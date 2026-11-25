@@ -2,7 +2,6 @@ using Copilot.Cqrs;
 using Copilot.Harness;
 using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Identity.Generated;
-using Copilot.Modules.Identity.Keys;
 using Copilot.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,7 +22,7 @@ public sealed class IdentityModule : IHarnessModule
         services.AddScoped<CurrentUser>();
         services.AddScoped<ICurrentUser>(sp => sp.GetRequiredService<CurrentUser>());
         services.AddScoped<WorkspaceAuthorizer>();
-        services.AddScoped<ApiKeyAuthenticator>();
+        services.AddScoped<RequestAuthenticator>();
         services.AddScoped<IRequestBehavior, AccessBehavior>();
         services.AddScoped<IRequestBehavior, AuthorizationBehavior>();
         services.AddScoped<IRequestBehavior, UnitOfWorkBehavior>();

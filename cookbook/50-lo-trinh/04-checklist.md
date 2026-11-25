@@ -7,7 +7,7 @@
 | Phase | Tiến độ |
 |---|---|
 | P0 Nền tảng & spike | ✅ 7/8 việc (DocGen ⬜) |
-| P1 Harness MVP + DevTools + Chatbox UI | 🟡 2/11 đợt xong, 2 đợt một phần · cổng nghiệm thu 0/9 (2 mục một phần) |
+| P1 Harness MVP + DevTools + Chatbox UI | 🟡 3/11 đợt xong, 2 đợt một phần · cổng nghiệm thu 0/9 (2 mục một phần) |
 | P2, P3 | ⬜ |
 
 ## P0
@@ -28,8 +28,8 @@
 | Đợt | | Đã có | Còn thiếu |
 |---|---|---|---|
 | 1.1 Lõi | ✅ | AgentLoop tự điều khiển tool, duyệt, tool client, checkpoint/resume, max steps, timeout, renderer template, `ScriptedChatClient`, 16 kịch bản | Tool call song song thật; `IContextProvider` (P2) |
-| 1.2 Dữ liệu & danh tính | ✅ | Schema `platform`/`iam`, vai trò, API key, embed key, mediator chung, `IdentityService`, CLI `db`/`admin bootstrap`, 16 kịch bản DB + gRPC | Đăng nhập mật khẩu/cookie/OIDC (cần cho 2 UI); dispatcher outbox |
-| 1.2b Đăng nhập phiên | ⬜ | `PasswordHasher` có sẵn trong Security | Mật khẩu + cookie phiên cho Chatbox và DevTools |
+| 1.2 Dữ liệu & danh tính | ✅ | Schema `platform`/`iam`, vai trò, API key, embed key, mediator chung, `IdentityService`, CLI `db`/`admin bootstrap`, 16 kịch bản DB + gRPC | Dispatcher outbox |
+| 1.2b Đăng nhập phiên | ✅ | Mật khẩu PBKDF2, khoá sau 5 lần sai, session cookie `HttpOnly`+`SameSite=Strict`, chặn cookie khác origin, đăng xuất, đổi mật khẩu (đăng xuất phiên khác), `AuthService`, 9 kịch bản | OIDC (P2); trang đăng nhập (làm cùng 2 UI) |
 | 1.3 Provider + BYOK + decision | ⬜ | Chỉ một connection tĩnh từ cấu hình + middleware `reasoning_effort` | Connection có chủ, SecretBox, phân giải key, router/fallback, quota, circuit, usage; Anthropic `IChatClient` tự viết; TypeSafe `IDecisionClient`, tool `decide`; đối chiếu tài liệu TypeSafe |
 | 1.4 Agent & tool | ⬜ | Catalog agent/tool trong bộ nhớ | Manifest lưu DB có version (draft/published), template DB, MCP client, thử tool, `AgentService`/`ToolService` |
 | 1.5 Governance & run | ⬜ | Giao diện `IToolMiddleware`/`IRunMiddleware`; checkpoint trong bộ nhớ | Engine policy YAML, kill-switch, audit, **lưu thread/run/step/span vào Postgres**, hàng đợi run nền, replay |
@@ -54,7 +54,6 @@
 | 9 | Server AOT 0 cảnh báo, khởi động < 300 ms | 🟡 | 0 cảnh báo ✅ · ~30 ms khi chưa có DB; chưa đo lại từ khi có Postgres |
 
 ## Việc tồn đọng ngoài đợt
-- ⬜ Commit đợt 1.2 (52 file đang thay đổi).
 - ⬜ Đối chiếu giao thức TypeSafe với tài liệu chính thức ([20/04 §11.4](../20-kien-truc/04-agent-runtime.md)).
 - ⬜ Ghim bản vá `Microsoft.Bcl.Memory` khi đưa tokenizer vào (NU1903).
 - ⬜ Thử stream qua Nginx/TLS (spike S5 mới thử trực tiếp).

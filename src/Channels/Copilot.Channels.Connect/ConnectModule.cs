@@ -20,5 +20,6 @@ public sealed class ConnectModule : IHarnessModule
         app.UseGrpcWeb(new GrpcWebOptions { DefaultEnabled = true });
         app.MapGrpcService<ChatGrpcService>();
         app.MapGrpcService<IdentityGrpcService>();
+        app.MapGrpcService<AuthGrpcService>();
     }
 }

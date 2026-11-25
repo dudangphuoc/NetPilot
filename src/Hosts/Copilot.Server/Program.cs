@@ -3,6 +3,7 @@ using Copilot.Data;
 using Copilot.Harness;
 using Copilot.Security;
 using Copilot.Server.Http;
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateSlimBuilder(args);
 builder.Host.UseDefaultServiceProvider(o =>
@@ -23,8 +24,16 @@ builder.Services.AddSingleton<ITemplateRenderer, TemplateRenderer>();
 builder.Services.AddSingleton<ToolCatalog>();
 builder.Services.AddSingleton<IAgentRunner, AgentLoop>();
 builder.Services.AddCopilotModules(builder.Configuration);
+var trustProxy = builder.Configuration.GetValue<bool>("Proxy:TrustForwardedHeaders");
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.KnownIPNetworks.Clear();
+    o.KnownProxies.Clear();
+});
 
 var app = builder.Build();
+if (trustProxy) app.UseForwardedHeaders();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 ConnectModule.Map(app);

@@ -20,14 +20,14 @@ public sealed class IdentityFixture(ScratchDatabase db) : IAsyncDisposable
     public async Task<T> AsBearer<T>(string? bearer, Func<IMediator, Task<T>> body)
     {
         await using var scope = _services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<ApiKeyAuthenticator>().AuthenticateAsync(bearer, default);
+        await scope.ServiceProvider.GetRequiredService<RequestAuthenticator>().AuthenticateAsync(new RequestCredentials(bearer, null, true), default);
         return await body(scope.ServiceProvider.GetRequiredService<IMediator>());
     }
 
     public async Task<bool> Authenticates(string bearer)
     {
         await using var scope = _services.CreateAsyncScope();
-        return await scope.ServiceProvider.GetRequiredService<ApiKeyAuthenticator>().AuthenticateAsync(bearer, default);
+        return await scope.ServiceProvider.GetRequiredService<RequestAuthenticator>().AuthenticateAsync(new RequestCredentials(bearer, null, true), default);
     }
 
     public async Task<string> IssueKeyAsync(string email)
@@ -39,6 +39,19 @@ public sealed class IdentityFixture(ScratchDatabase db) : IAsyncDisposable
         var hash = scope.ServiceProvider.GetRequiredService<TokenService>().Hash(token);
         await write.InsertApiKeyAsync(Ids.New(), userId, null, "scenario", hash, IdentityRules.Hint(token), scope.ServiceProvider.GetRequiredService<IClock>().UtcNow, default);
         return token;
+    }
+
+    public async Task<T> AsSession<T>(string? cookie, bool sameOrigin, Func<IMediator, ICurrentUser, Task<T>> body)
+    {
+        await using var scope = _services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<RequestAuthenticator>().AuthenticateAsync(new RequestCredentials(null, cookie, sameOrigin), default);
+        return await body(scope.ServiceProvider.GetRequiredService<IMediator>(), scope.ServiceProvider.GetRequiredService<ICurrentUser>());
+    }
+
+    public async Task<T> Anonymous<T>(Func<IMediator, Task<T>> body)
+    {
+        await using var scope = _services.CreateAsyncScope();
+        return await body(scope.ServiceProvider.GetRequiredService<IMediator>());
     }
 
     private async Task<T> Run<T>(Action<CurrentUser> who, Func<IMediator, Task<T>> body)

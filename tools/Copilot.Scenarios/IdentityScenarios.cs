@@ -12,7 +12,7 @@ public static partial class IdentityScenarios
     {
         var f = new IdentityFixture(db);
         var s = new IdentityState();
-        yield return new("db_migrations_applied", () => Task.FromResult(db.Applied == 2 ? null : $"applied {db.Applied}"));
+        yield return new("db_migrations_applied", () => Task.FromResult(db.Applied == 3 ? null : $"applied {db.Applied}"));
         yield return new("bootstrap_creates_admin_workspace_key", () => Bootstrap(f, s));
         yield return new("token_stored_only_as_hash", () => TokenHashed(db, s));
         yield return new("anonymous_call_is_unauthenticated", () => Anonymous(f));
@@ -24,6 +24,7 @@ public static partial class IdentityScenarios
         yield return new("embed_key_validation", () => EmbedValidation(f, s));
         yield return new("internal_command_needs_system", () => InternalOnly(f, s));
         yield return new("failed_command_rolls_back", () => Rollback(f, db, s));
+        foreach (var scenario in SessionScenarios(f, db)) yield return scenario;
     }
 
     private static async Task<string?> Bootstrap(IdentityFixture f, IdentityState s)

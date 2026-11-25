@@ -26,6 +26,7 @@ public sealed record CliOptions(string Command, IReadOnlyDictionary<string, stri
             copilot db apply   [--db db] [--conn …]          apply migrations in db/<schema>/
             copilot db status  [--db db] [--conn …]          list applied and pending migrations
             copilot admin bootstrap --email e --name n --workspace slug [--workspace-name n] [--pepper p] [--conn …]
+                                                   (COPILOT_ADMIN_PASSWORD sets the admin password)
             """);
         return 2;
     }

@@ -21,6 +21,12 @@ public sealed class IdentityGrpcService(IMediator mediator) : IdentityService.Id
         return response;
     }
 
+    public override async Task<CreateUserResponse> CreateUser(CreateUserRequest request, ServerCallContext context)
+    {
+        var command = new CreateUserCommand(request.Email, request.Name, request.InitialPassword.Length > 0 ? request.InitialPassword : null);
+        return new CreateUserResponse { UserId = (await mediator.Send(command, context.CancellationToken)).ToString() };
+    }
+
     public override async Task<CreateWorkspaceResponse> CreateWorkspace(CreateWorkspaceRequest request, ServerCallContext context) =>
         new() { WorkspaceId = (await mediator.Send(new CreateWorkspaceCommand(request.Slug, request.Name), context.CancellationToken)).ToString() };
 

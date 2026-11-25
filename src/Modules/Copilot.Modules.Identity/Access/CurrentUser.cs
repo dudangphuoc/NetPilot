@@ -13,8 +13,11 @@ public sealed class CurrentUser : ICurrentUser
 
     public Guid? KeyWorkspaceId { get; private set; }
 
-    public void SignIn(Guid userId, bool isInstanceAdmin, Guid? keyWorkspaceId)
+    public Guid? SessionId { get; private set; }
+
+    public void SignIn(Guid userId, bool isInstanceAdmin, Guid? keyWorkspaceId, Guid? sessionId = null)
     {
+        SessionId = sessionId;
         UserId = userId;
         IsInstanceAdmin = isInstanceAdmin;
         KeyWorkspaceId = keyWorkspaceId;

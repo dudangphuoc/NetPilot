@@ -28,14 +28,14 @@ Quyết định nền: C-02, C-11, C-13.
 - Thu hồi/xoay key có hiệu lực ngay ở lần gọi kế tiếp (cache client theo `connection_id + rotated_at`).
 - MAF runner không bao giờ nhận key: model call của agent trong runner đi ngược về server (`CallHostModel`).
 - Trace/sự kiện **che** tham số tool khai `[Secret]` và giá trị khớp mẫu bí mật (token, key) trước khi lưu.
-- Token theo tiền tố + 40 hex (như t-platform): `cpk_` API key người dùng, `cpe_` embed key (công khai), `cps_` token phiên widget (ngắn hạn), `cpp_` token plugin.
+- Token theo tiền tố + 40 hex (như t-platform): `cpk_` API key người dùng, `cpe_` embed key (công khai), `cps_` phiên đăng nhập trình duyệt (chỉ trong cookie), `cpp_` token plugin.
 
 ## 3. Xác thực & quyền
 | Bên gọi | Cách |
 |---|---|
-| DevTools (người dùng) | Cookie phiên (đăng nhập local; OIDC/Zitadel tuỳ chọn P2) |
+| Chatbox, DevTools (người dùng) | Email + mật khẩu (PBKDF2, khoá 15 phút sau 5 lần sai) → cookie `copilot_session` (`HttpOnly`, `SameSite=Strict`, `Secure` khi HTTPS; rảnh 12 giờ / tuyệt đối 7 ngày); cookie bị bỏ qua nếu `Origin` khác host; OIDC/Zitadel tuỳ chọn ở P2 |
 | SDK / CLI / server-to-server | `Authorization: Bearer cpk_…` |
-| Widget | `cpe_…` (công khai, gắn **origin** + **agent** + rate limit) đổi lấy `cps_…` 15 phút; app chủ có thể ký **user token** (HMAC/JWT) để gắn danh tính người dùng cuối |
+| Widget nhúng (P3) | `cpe_…` (công khai, gắn **origin** + **agent** + rate limit) đổi lấy token phiên ngắn hạn; app chủ có thể ký **user token** (HMAC/JWT) để gắn danh tính người dùng cuối |
 | Plugin gọi ngược | `cpp_…` theo plugin |
 
 Quyền theo vai trò workspace: `owner`, `admin`, `builder` (sửa agent/tool/policy), `approver`, `viewer`; quyền chi tiết khai bằng attribute trên command (`RequiresPermission`, như t-platform).

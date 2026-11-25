@@ -9,7 +9,7 @@ Theo [t-platform 20/07](../../../t-platform/cookbook/20-kien-truc/07-quy-uoc-chu
 | Key agent / tool | agent: slug `^[a-z0-9-]{1,64}$`; tool: `<namespace>_<name>` khớp `^[a-zA-Z0-9_-]{1,64}$` (OpenAI không nhận dấu chấm trong tên function); tool plugin: `<plugin>__<tool>`; glob `<namespace>_*` | `support-triage`, `ticket_update`, `github__create_issue` |
 | Version agent | số nguyên tăng dần, bất biến | `support-triage@3` |
 | Tên tài nguyên RPC | `workspaces/{ws}/agents/{key}` | |
-| Token | tiền tố + 40 hex: `cpk_`, `cpe_`, `cps_`, `cpp_` | |
+| Token | tiền tố + 40 hex: `cpk_` API key, `cpe_` embed key, `cps_` phiên đăng nhập (chỉ trong cookie), `cpp_` plugin | |
 
 ## 2. Thời gian
 UTC; nguồn duy nhất `IClock` (cấm `DateTime.UtcNow`); proto `google.protobuf.Timestamp`.

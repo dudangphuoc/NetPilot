@@ -18,7 +18,8 @@ public static class AdminCommands
         await using var scope = services.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<CurrentUser>().AsSystem();
         var slug = o.Require("workspace");
-        var command = new BootstrapInstanceCommand(o.Require("email"), o.Require("name"), slug, o.Get("workspace-name") ?? slug);
+        var command = new BootstrapInstanceCommand(o.Require("email"), o.Require("name"), slug, o.Get("workspace-name") ?? slug,
+            Environment.GetEnvironmentVariable("COPILOT_ADMIN_PASSWORD") is { Length: > 0 } pw ? pw : null);
         var result = await scope.ServiceProvider.GetRequiredService<IMediator>().Send(command);
         Console.WriteLine($"user       {result.UserId}");
         Console.WriteLine($"workspace  {result.WorkspaceId} ({slug})");

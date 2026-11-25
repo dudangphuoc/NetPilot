@@ -1,0 +1,43 @@
+using Copilot.Contracts.V1;
+using Copilot.Cqrs;
+using Copilot.Modules.Identity.Sessions;
+using Google.Protobuf.WellKnownTypes;
+using Grpc.Core;
+using Microsoft.AspNetCore.Http;
+
+namespace Copilot.Channels.Connect;
+
+/// <summary>AuthService: sign-in sets an HttpOnly, SameSite=Strict cookie; the token is never sent in a
+/// message.</summary>
+public sealed class AuthGrpcService(IMediator mediator) : AuthService.AuthServiceBase
+{
+    public override async Task<LoginResponse> Login(LoginRequest request, ServerCallContext context)
+    {
+        var http = context.GetHttpContext();
+        var outcome = await mediator.Send(new LoginCommand(request.Email, request.Password, http.Request.Headers.UserAgent.ToString()), context.CancellationToken);
+        if (!outcome.Ok)
+            throw new RpcException(new Status(StatusCode.Unauthenticated, outcome.FailureReason == "IAM_ACCOUNT_LOCKED" ? "Account temporarily locked" : "Incorrect email or password"),
+                new Metadata { { "x-error-reason", outcome.FailureReason ?? "IAM_INVALID_CREDENTIALS" } });
+        http.Response.Cookies.Append(SessionPolicy.CookieName, outcome.Token!, Cookie(http, outcome.ExpiresAt));
+        return new LoginResponse { UserId = outcome.UserId!.Value.ToString(), ExpiresAt = Timestamp.FromDateTimeOffset(outcome.ExpiresAt!.Value) };
+    }
+
+    public override async Task<LogoutResponse> Logout(LogoutRequest request, ServerCallContext context)
+    {
+        await mediator.Send(new LogoutCommand(), context.CancellationToken);
+        var http = context.GetHttpContext();
+        http.Response.Cookies.Delete(SessionPolicy.CookieName, Cookie(http, null));
+        return new LogoutResponse();
+    }
+
+    public override async Task<ChangePasswordResponse> ChangePassword(ChangePasswordRequest request, ServerCallContext context) =>
+        new() { OtherSessionsSignedOut = await mediator.Send(new ChangePasswordCommand(request.CurrentPassword, request.NewPassword), context.CancellationToken) };
+
+    public override async Task<SetUserPasswordResponse> SetUserPassword(SetUserPasswordRequest request, ServerCallContext context) =>
+        new() { UserId = (await mediator.Send(new SetUserPasswordCommand(request.Email, request.Password), context.CancellationToken)).ToString() };
+
+    private static CookieOptions Cookie(HttpContext http, DateTimeOffset? expires) => new()
+    {
+        HttpOnly = true, Secure = http.Request.IsHttps, SameSite = SameSiteMode.Strict, Path = "/", Expires = expires,
+    };
+}

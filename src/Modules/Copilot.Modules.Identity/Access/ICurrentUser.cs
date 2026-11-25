@@ -13,5 +13,8 @@ public interface ICurrentUser
     /// <summary>Set when the caller used an API key limited to one workspace.</summary>
     Guid? KeyWorkspaceId { get; }
 
+    /// <summary>Browser session id when signed in with the session cookie.</summary>
+    Guid? SessionId { get; }
+
     Guid RequireUser();
 }

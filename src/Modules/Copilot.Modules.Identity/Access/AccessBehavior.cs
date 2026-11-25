@@ -16,6 +16,7 @@ public sealed class AccessBehavior(ICurrentUser user) : IRequestBehavior
                 if (!user.IsSystem) throw new ForbiddenException("IAM_INTERNAL_ONLY", $"{context.Name} is internal");
                 break;
             case "InstanceAdmin":
+                if (user.IsSystem) break;
                 user.RequireUser();
                 if (!user.IsInstanceAdmin) throw new ForbiddenException("IAM_INSTANCE_ADMIN_ONLY", "Instance administrators only");
                 break;

@@ -14,6 +14,7 @@
 | **30-ui** | [01 DevTools](30-ui/01-devtools.md) · [02 Chatbox UI](30-ui/02-chatbox.md) | Đề xuất |
 | **40-module** | [Danh mục module](40-module/README.md) · [template](40-module/_template.md) | Spec viết khi tới phase |
 | **50-lo-trinh** | [01 Lộ trình P0–P3](50-lo-trinh/01-lo-trinh.md) · [02 Spec P0](50-lo-trinh/02-p0-nen-tang.md) · [03 Nhật ký P1](50-lo-trinh/03-p1-nhat-ky.md) · [04 Checklist](50-lo-trinh/04-checklist.md) | Kế hoạch |
+| **60-van-hanh** | [01 Compose & public subdomain](60-van-hanh/01-compose-va-tunnel.md) | Chuẩn |
 
 ## Nguồn tham chiếu (đọc-only)
 

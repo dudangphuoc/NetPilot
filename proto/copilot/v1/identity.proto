@@ -9,6 +9,7 @@ option csharp_namespace = "Copilot.Contracts.V1";
 // Identity (H01): the caller, workspaces, members, API keys and embed keys. Tokens are returned only at creation.
 service IdentityService {
   rpc GetMe(GetMeRequest) returns (GetMeResponse);
+  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
   rpc CreateWorkspace(CreateWorkspaceRequest) returns (CreateWorkspaceResponse);
   rpc SetMemberRole(SetMemberRoleRequest) returns (SetMemberRoleResponse);
   rpc CreateApiKey(CreateApiKeyRequest) returns (CreateApiKeyResponse);
@@ -35,6 +36,16 @@ message GetMeResponse {
   bool is_instance_admin = 4;
   string key_workspace_id = 5;
   repeated Membership workspaces = 6;
+}
+
+message CreateUserRequest {
+  string email = 1;
+  string name = 2;
+  string initial_password = 3;
+}
+
+message CreateUserResponse {
+  string user_id = 1;
 }
 
 message CreateWorkspaceRequest {
