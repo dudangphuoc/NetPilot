@@ -29,6 +29,9 @@ public static partial class IdentitySql
     [SqlQuery("Iam/GetMemberRole.sql")]
     public static partial Task<string?> GetMemberRoleAsync(this IReadSession db, Guid workspaceId, Guid userId, CancellationToken ct);
 
+    [SqlQuery("Iam/ListMembers.sql")]
+    public static partial Task<List<MemberRow>> ListMembersAsync(this IReadSession db, Guid workspaceId, CancellationToken ct);
+
     [SqlQuery("Iam/ListMemberships.sql")]
     public static partial Task<List<MembershipRow>> ListMembershipsAsync(this IReadSession db, Guid userId, CancellationToken ct);
 }

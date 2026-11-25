@@ -1,0 +1,115 @@
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api, errorMessage } from "@copilot/client";
+import { Badge, Card, Empty, ErrorBox, Field, PageHeader, RelTime, Sheet, Skeleton, Tabs } from "@copilot/ui";
+import { useWorkspaceId } from "../session";
+
+/** S-08: agents (draft → publish) and prompt templates. */
+export function Agents() {
+  const ws = useWorkspaceId();
+  const [tab, setTab] = useState<"agents" | "templates">("agents");
+  const [editing, setEditing] = useState<string | null>(null);
+  const agents = useQuery({ queryKey: ["agents", ws], queryFn: () => api.agents.listAgents({ workspaceId: ws }) });
+  return (
+    <>
+      <PageHeader title="Agents" actions={tab === "agents" && <button className="btn-primary" onClick={() => setEditing("")}>Agent mới</button>}>
+        Bản nháp là version kế tiếp; version đã publish không đổi. Agent MAF đăng ký trong mã, không sửa ở đây.
+      </PageHeader>
+      <Tabs tabs={[{ key: "agents", label: "Agents" }, { key: "templates", label: "Templates (partial)" }]} value={tab} onChange={setTab} />
+      {tab === "templates" ? <Templates /> : (
+        <Card>
+          <ErrorBox error={agents.error ? errorMessage(agents.error) : null} />
+          {agents.isLoading ? <Skeleton /> : (agents.data?.agents.length ?? 0) === 0 ? <Empty>Chưa có agent trong workspace (agent built-in như hello, maf-hello vẫn chạy được).</Empty> : (
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs text-fg-muted"><tr><th className="pb-2">Key</th><th>Tên</th><th>Published</th><th>Nháp</th><th className="text-right">Cập nhật</th></tr></thead>
+              <tbody>{agents.data!.agents.map((a) => (
+                <tr key={a.key} className="cursor-pointer border-t border-line hover:bg-surface-2" onClick={() => setEditing(a.key)}>
+                  <td className="py-1.5 mono">{a.key}</td><td>{a.name}</td>
+                  <td>{a.publishedVersion ? <Badge tone="emerald">v{a.publishedVersion}</Badge> : "—"}</td>
+                  <td>{a.draftVersion ? <Badge tone="amber">v{a.draftVersion}</Badge> : "—"}</td>
+                  <td className="text-right text-fg-muted"><RelTime at={a.updatedAt} /></td>
+                </tr>
+              ))}</tbody>
+            </table>
+          )}
+        </Card>
+      )}
+      {editing !== null && <AgentEditor agentKey={editing} onClose={() => setEditing(null)} />}
+    </>
+  );
+}
+
+function AgentEditor({ agentKey, onClose }: { agentKey: string; onClose: () => void }) {
+  const ws = useWorkspaceId();
+  const queries = useQueryClient();
+  const existing = useQuery({
+    queryKey: ["agent", ws, agentKey], enabled: !!agentKey, retry: false,
+    queryFn: async () => { try { return await api.agents.getAgent({ workspaceId: ws, ref: `${agentKey}@draft` }); } catch { return await api.agents.getAgent({ workspaceId: ws, ref: agentKey }); } },
+  });
+  const [form, setForm] = useState<{ key: string; name: string; description: string; instructions: string; variables: string; tools: string; tier: string; maxSteps: number; allowClientTools: boolean } | null>(null);
+  const loaded = existing.data;
+  const f = form ?? (loaded ? {
+    key: loaded.key, name: loaded.name, description: loaded.description, instructions: loaded.spec?.instructions ?? "", variables: loaded.spec?.variablesJson ?? "",
+    tools: (loaded.spec?.tools ?? []).join(", "), tier: loaded.spec?.tier || "standard", maxSteps: loaded.spec?.maxSteps ?? 16, allowClientTools: loaded.spec?.allowClientTools ?? false,
+  } : { key: agentKey, name: "", description: "", instructions: "Bạn là {{agent}}.", variables: "", tools: "get_*", tier: "standard", maxSteps: 16, allowClientTools: false });
+  const set = (patch: Partial<typeof f>) => setForm({ ...f, ...patch });
+  const save = useMutation({
+    mutationFn: () => api.agents.saveDraft({ workspaceId: ws, key: f.key, name: f.name, description: f.description, spec: {
+      instructions: f.instructions, variablesJson: f.variables, tools: f.tools.split(",").map((t) => t.trim()).filter(Boolean), tier: f.tier, maxSteps: f.maxSteps, allowClientTools: f.allowClientTools, toolTimeoutSeconds: 60,
+    } }),
+    onSuccess: () => queries.invalidateQueries({ queryKey: ["agents"] }),
+  });
+  const publish = useMutation({ mutationFn: () => api.agents.publish({ workspaceId: ws, key: f.key }), onSuccess: () => { queries.invalidateQueries({ queryKey: ["agents"] }); onClose(); } });
+  const err = save.error ?? publish.error;
+  return (
+    <Sheet title={agentKey ? `Agent ${agentKey}` : "Agent mới"} onClose={onClose} wide>
+      <div className="space-y-3">
+        {loaded && <div className="text-xs text-fg-muted">Đang xem v{loaded.version} ({loaded.state})</div>}
+        <ErrorBox error={err ? errorMessage(err) : null} />
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Key (slug)"><input className="input mono" value={f.key} disabled={!!agentKey} onChange={(e) => set({ key: e.target.value })} /></Field>
+          <Field label="Tên"><input className="input" value={f.name} onChange={(e) => set({ name: e.target.value })} /></Field>
+        </div>
+        <Field label="Mô tả"><input className="input" value={f.description} onChange={(e) => set({ description: e.target.value })} /></Field>
+        <Field label="Instructions (Handlebars: {{biến}}, {{> template}})"><textarea className="input mono h-48 text-xs" value={f.instructions} onChange={(e) => set({ instructions: e.target.value })} /></Field>
+        <Field label="Biến (JSON object)"><input className="input mono" value={f.variables} onChange={(e) => set({ variables: e.target.value })} placeholder='{"team":"CSKH"}' /></Field>
+        <div className="grid grid-cols-3 gap-3">
+          <Field label="Tools (phẩy, glob _*)"><input className="input mono" value={f.tools} onChange={(e) => set({ tools: e.target.value })} /></Field>
+          <Field label="Tier"><select className="input" value={f.tier} onChange={(e) => set({ tier: e.target.value })}>{["cheap", "standard", "reasoning"].map((t) => <option key={t}>{t}</option>)}</select></Field>
+          <Field label="Max steps"><input className="input" type="number" value={f.maxSteps} onChange={(e) => set({ maxSteps: Number(e.target.value) })} /></Field>
+        </div>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.allowClientTools} onChange={(e) => set({ allowClientTools: e.target.checked })} /> Cho phép tool phía client</label>
+        <div className="flex gap-2">
+          <button className="btn-ghost" disabled={save.isPending} onClick={() => save.mutate()}>{save.isSuccess ? `Đã lưu nháp v${save.data.version}` : "Lưu nháp"}</button>
+          <button className="btn-primary" disabled={publish.isPending} onClick={() => save.mutateAsync().then(() => publish.mutate())}>Lưu & publish</button>
+        </div>
+      </div>
+    </Sheet>
+  );
+}
+
+function Templates() {
+  const ws = useWorkspaceId();
+  const queries = useQueryClient();
+  const q = useQuery({ queryKey: ["templates", ws], queryFn: () => api.agents.listTemplates({ workspaceId: ws }) });
+  const [key, setKey] = useState("");
+  const [body, setBody] = useState("");
+  const save = useMutation({ mutationFn: () => api.agents.saveTemplate({ workspaceId: ws, key, body }), onSuccess: () => queries.invalidateQueries({ queryKey: ["templates"] }) });
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <Card title="Templates">
+        {(q.data?.templates.length ?? 0) === 0 ? <Empty>Chưa có template.</Empty> : q.data!.templates.map((t) => (
+          <button key={t.key} className="block w-full rounded px-2 py-1.5 text-left text-sm hover:bg-surface-2" onClick={() => { setKey(t.key); setBody(t.body); }}>
+            <span className="mono">{`{{> ${t.key}}}`}</span> <Badge>v{t.version}</Badge>
+          </button>
+        ))}
+      </Card>
+      <Card title="Sửa / tạo (mỗi lần lưu là version mới)">
+        <ErrorBox error={save.error ? errorMessage(save.error) : null} />
+        <Field label="Key"><input className="input mono mb-2" value={key} onChange={(e) => setKey(e.target.value)} /></Field>
+        <Field label="Nội dung"><textarea className="input mono h-40 text-xs" value={body} onChange={(e) => setBody(e.target.value)} /></Field>
+        <button className="btn-primary mt-2" disabled={!key || !body} onClick={() => save.mutate()}>Lưu version mới</button>
+      </Card>
+    </div>
+  );
+}

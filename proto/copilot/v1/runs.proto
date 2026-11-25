@@ -14,6 +14,7 @@ service RunService {
   rpc DecideApproval(DecideApprovalRequest) returns (DecideApprovalResponse);
   rpc CancelRun(CancelRunRequest) returns (CancelRunResponse);
   rpc ResumeRun(ResumeRunRequest) returns (ResumeRunResponse);
+  rpc ListApprovals(ListApprovalsRequest) returns (ListApprovalsResponse);
 }
 
 message RunSummary {
@@ -103,3 +104,14 @@ message ResumeRunRequest {
 }
 
 message ResumeRunResponse {}
+
+message ListApprovalsRequest {
+  string workspace_id = 1;
+  // pending (default) | approved | rejected | all
+  string status = 2;
+  int32 limit = 3;
+}
+
+message ListApprovalsResponse {
+  repeated Approval approvals = 1;
+}

@@ -62,7 +62,7 @@ public static class GrpcScenarios
         var ws = (await identity.GetMeAsync(new GetMeRequest(), auth)).Workspaces[0].WorkspaceId;
         var agents = new AgentService.AgentServiceClient(channel);
         var tools = new ToolService.ToolServiceClient(channel);
-        var key = "grpc-" + Guid.CreateVersion7().ToString("N")[..8];
+        var key = "grpc-" + Guid.NewGuid().ToString("N")[..8];
         var spec = new AgentSpec { Instructions = "Bạn là {{agent}}.", VariablesJson = """{"team":"x"}""", Tier = "standard" };
         spec.Tools.Add("get_*");
         var draft = await agents.SaveDraftAsync(new SaveDraftRequest { WorkspaceId = ws, Key = key, Name = "gRPC", Spec = spec }, auth);
@@ -86,6 +86,11 @@ public static class GrpcScenarios
         var view = await gov.GetGovernanceAsync(new GetGovernanceRequest { WorkspaceId = ws }, auth);
         await runs.ListRunsAsync(new ListRunsRequest { WorkspaceId = ws }, auth);
         var missing = await Status(() => runs.GetRunAsync(new GetRunRequest { RunId = "nope" }, auth).ResponseAsync);
+        var queue = await runs.ListApprovalsAsync(new ListApprovalsRequest { WorkspaceId = ws }, auth);
+        var badStatus = await Status(() => runs.ListApprovalsAsync(new ListApprovalsRequest { WorkspaceId = ws, Status = "maybe" }, auth).ResponseAsync);
+        var members = await new IdentityService.IdentityServiceClient(channel).ListMembersAsync(new ListMembersRequest { WorkspaceId = ws }, auth);
+        if (queue.Approvals.Any(a => a.Status != "pending") || badStatus.Code != StatusCode.InvalidArgument) return "ListApprovals";
+        if (!members.Members.Any(m => m.Role == "owner")) return "ListMembers has no owner";
         if (verdict.Action != "deny" || verdict.Rule != "no-rm") return $"verdict {verdict.Action} {verdict.Rule}";
         if (view.PolicyVersion < 1 || view.WorkspaceKilled) return "governance view";
         return missing is (StatusCode.NotFound, "RUN_NOT_FOUND", _) ? null : $"missing run: {missing.Code}";

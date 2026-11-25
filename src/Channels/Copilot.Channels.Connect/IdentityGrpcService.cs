@@ -33,6 +33,14 @@ public sealed class IdentityGrpcService(IMediator mediator) : IdentityService.Id
     public override async Task<SetMemberRoleResponse> SetMemberRole(SetMemberRoleRequest request, ServerCallContext context) =>
         new() { UserId = (await mediator.Send(new SetMemberRoleCommand(ProtoIds.Parse(request.WorkspaceId, "workspace_id"), request.Email, request.Role), context.CancellationToken)).ToString() };
 
+    public override async Task<ListMembersResponse> ListMembers(ListMembersRequest request, ServerCallContext context)
+    {
+        var response = new ListMembersResponse();
+        var rows = await mediator.Query(new ListMembersQuery(ProtoIds.Parse(request.WorkspaceId, "workspace_id")), context.CancellationToken);
+        response.Members.AddRange(rows.Select(m => new Member { UserId = m.UserId.ToString(), Email = m.Email, Name = m.Name, Role = m.Role }));
+        return response;
+    }
+
     public override async Task<CreateApiKeyResponse> CreateApiKey(CreateApiKeyRequest request, ServerCallContext context)
     {
         var key = await mediator.Send(new CreateApiKeyCommand(request.Name, ProtoIds.ParseOptional(request.KeyWorkspaceId, "key_workspace_id")), context.CancellationToken);

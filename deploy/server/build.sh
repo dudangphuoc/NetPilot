@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build copilot-server (AOT, linux-x64) ON THE SERVER and load it into k3s — nothing is compiled on the dev machine.
+# Build DevTools (Vite, node container) and copilot-server (AOT, linux-x64) ON THE SERVER, load into k3s.
 #   deploy/server/build.sh            → prints the image tag (copilot/server:<git-short-sha or timestamp>)
 # Env: COPILOT_HOST (ssh alias, default cenos), COPILOT_BUILD_CPUS (default 2: the cluster runs other services).
 set -euo pipefail
@@ -13,7 +13,9 @@ rsync -az --delete --exclude bin/ --exclude obj/ --exclude artifacts/ --exclude 
 ssh "$HOST" bash -s -- "$TAG" "$CPUS" >&2 <<'REMOTE'
 set -euo pipefail
 TAG=$1; CPUS=$2; W=/root/copilot-build
-rm -rf "$W/out" && mkdir -p "$W/out" "$W/nuget"
+rm -rf "$W/out" && mkdir -p "$W/out" "$W/nuget" "$W/npm"
+docker run --rm --cpus="$CPUS" -v "$W/src:/src" -v "$W/npm:/root/.npm" -w /src/web node:22-bookworm-slim \
+  sh -c 'npm ci --no-audit --no-fund --loglevel=error && npx tsc --noEmit -p apps/devtools && npx vite build --config apps/devtools/vite.config.ts --logLevel warn'
 docker run --rm --cpus="$CPUS" -v "$W/src:/src" -v "$W/out:/out" -v "$W/nuget:/root/.nuget/packages" -w /src \
   -e MSBUILDDISABLENODEREUSE=1 -e DOTNET_CLI_USE_MSBUILD_SERVER=0 -e UseSharedCompilation=false -e DOTNET_CLI_TELEMETRY_OPTOUT=1 \
   mcr.microsoft.com/dotnet/sdk:11.0 bash -c '

@@ -12,6 +12,7 @@ service IdentityService {
   rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
   rpc CreateWorkspace(CreateWorkspaceRequest) returns (CreateWorkspaceResponse);
   rpc SetMemberRole(SetMemberRoleRequest) returns (SetMemberRoleResponse);
+  rpc ListMembers(ListMembersRequest) returns (ListMembersResponse);
   rpc CreateApiKey(CreateApiKeyRequest) returns (CreateApiKeyResponse);
   rpc ListApiKeys(ListApiKeysRequest) returns (ListApiKeysResponse);
   rpc RevokeApiKey(RevokeApiKeyRequest) returns (RevokeApiKeyResponse);
@@ -137,3 +138,18 @@ message RevokeEmbedKeyRequest {
 }
 
 message RevokeEmbedKeyResponse {}
+
+message Member {
+  string user_id = 1;
+  string email = 2;
+  string name = 3;
+  string role = 4;
+}
+
+message ListMembersRequest {
+  string workspace_id = 1;
+}
+
+message ListMembersResponse {
+  repeated Member members = 1;
+}

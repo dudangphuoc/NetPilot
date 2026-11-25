@@ -14,7 +14,7 @@
 | 1.5 Governance & run | **Xong phần lõi** (2026-11-25) — còn hàng đợi `SKIP LOCKED`, replay, span |
 | 1.6 Kênh chat proto | **Xong** (2026-11-25) — trừ `OpenSession` (widget, P3) |
 | 1.7 MAF adapter | **Xong trong tiến trình** (2026-11-25) — MAF runner hoãn (S14) |
-| 1.8 DevTools | Chưa |
+| 1.8 DevTools | **Một phần** (2026-11-25) — 13/17 màn hình; chưa môi trường, evals, trace, `WatchRuns` |
 | 1.9 Chatbox UI | Chưa (có trang thử `wwwroot/index.html`) |
 | 1.10 Eval tối thiểu | Một phần: `ScriptedChatClient` + `tools/Copilot.Scenarios` |
 
@@ -56,6 +56,21 @@
 **Lỗi bắt được:** (1) dùng `DateTimeOffset.UtcNow` trong mã kịch bản — analyzer cấm, đổi sang `IClock`. (2) Trailer gRPC chỉ nhận ASCII; thông báo lỗi có "–" làm server ném lỗi, client nhận `Unknown` → percent-encode giá trị `x-error-field-*`.
 
 **Chưa làm / lệch:** đăng nhập bằng mật khẩu/cookie và OIDC để đợt DevTools (1.8); `OpenSession` đổi embed key → token phiên để 1.6; `ChatService` vẫn mở ẩn danh (siết ở 1.6); bảng `platform.outbox`/`jobs` đã có nhưng dispatcher chưa chạy (cần khi có sự kiện đầu tiên); audit (`gov.audit`) để 1.5.
+
+## 1.8 DevTools — 2026-11-25
+
+**Làm:**
+- `web/` theo C-14: `packages/client` (Connect client sinh từ proto, gRPC-Web cùng origin + cookie, `errorMessage` đọc trailer `x-error-reason`/`x-error-field-*`), `packages/ui` (token màu chép từ t-platform, component dùng chung), `apps/devtools` (React 19, TanStack Router/Query, Tailwind 4). Đăng nhập phiên, chọn workspace, điều hướng 4 nhóm theo 30/01.
+- **13 màn hình:** S-01 Tổng quan, S-02 Sessions (dừng, chạy tiếp run `interrupted`), S-03 Xem session (hội thoại dựng lại từ sự kiện + dòng thời gian qua `WatchRun`, dừng, duyệt thay), S-04 Duyệt (sửa tham số), S-05 Kill-switch (+ lịch sử từ audit), S-07 Providers & key (thêm, test, xoay, model theo tier, BYOK policy, usage), S-08 Agents (nháp/publish, template), S-09 Tools & MCP (thử tool, xác nhận side effect), S-10 Policies (editor YAML + thử luật), S-11 Thành viên & key, S-12 Playground (kênh chat thật), S-14 Decision playground, S-17 Audit.
+- Backend thêm: `RunService.ListApprovals` (hàng chờ theo workspace), `IdentityService.ListMembers`.
+- Server phục vụ SPA ở `/devtools/` (route không có file → `index.html`); `admin.<domain>/` chuyển hướng tới đó. `build.sh` build web trong container `node:22` trên server (`--cpus=2`) trước AOT.
+- `deploy/server/tunnel.sh` sửa: port-forward cũ trên server giữ cổng 55432 sau khi ssh đóng; kubectl xoá argv nên `pkill -f` không thấy → kill theo PID của tiến trình đang nghe cổng.
+
+**Kiểm chứng:** typecheck + build web sạch; deploy lên `https://admin.copilot.hexbox.vn`: chuyển hướng, trang đăng nhập, deep link `/devtools/sessions`, console không lỗi. `copilot-scenarios` **104/104** (DB trong cụm + HTTPS), kịch bản gRPC phủ `ListApprovals` (status sai → `INVALID_ARGUMENT`) và `ListMembers`. **Các màn hình sau đăng nhập chưa kiểm trên trình duyệt** (người dùng chọn bỏ qua; agent không tự nhập mật khẩu admin trên môi trường thật).
+
+**Sửa kịch bản:** key agent trong `grpc_agent_and_tool_catalog` lấy 8 hex đầu UUIDv7 (dấu thời gian, đổi ~65 s) → trùng khi chạy lại liền trên DB bền của server; đổi sang phần ngẫu nhiên.
+
+**Chưa làm / lệch spec:** S-06 Môi trường (chưa có backend), S-13 Evals (1.10), S-15 Trace (chưa có span), S-16 usage tổng (mới có theo connection), bảng lệnh ⌘K; Sessions/Duyệt **làm mới 3–5 s thay vì stream** (`WatchRuns` chưa có); bundle ~500 KB chưa tách chunk.
 
 ## Chuyển hạ tầng lên cụm k3s `cenos` — 2026-11-25 (C-26)
 

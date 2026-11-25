@@ -41,6 +41,9 @@ public static partial class RunsSql
     [SqlQuery("Runs/ListApprovals.sql")]
     public static partial Task<List<ApprovalRow>> ListApprovalsAsync(this IReadSession db, string runId, CancellationToken ct);
 
+    [SqlQuery("Runs/ListApprovals.Workspace.sql")]
+    public static partial Task<List<ApprovalRow>> ListWorkspaceApprovalsAsync(this IReadSession db, Guid workspaceId, ApprovalStatus? status, int limit, CancellationToken ct);
+
     [SqlQuery("Runs/MaxEventSeq.sql")]
     public static partial Task<long> MaxEventSeqAsync(this IReadSession db, string runId, CancellationToken ct);
 

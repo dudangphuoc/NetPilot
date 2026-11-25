@@ -7,7 +7,7 @@
 | Phase | Tiến độ |
 |---|---|
 | P0 Nền tảng & spike | ✅ 7/8 việc (DocGen ⬜) |
-| P1 Harness MVP + DevTools + Chatbox UI | 🟡 7/11 đợt xong, 2 đợt một phần · cổng nghiệm thu 2/9 (3 mục một phần) |
+| P1 Harness MVP + DevTools + Chatbox UI | 🟡 7/11 đợt xong, 3 đợt một phần · cổng nghiệm thu 2/9 (3 mục một phần) |
 | P2, P3 | ⬜ |
 
 ## P0
@@ -35,7 +35,7 @@
 | 1.5 Governance & run | 🟡 | Engine policy YAML, kill switch, audit, run/sự kiện/approval trong Postgres, duyệt sửa args + resume nền, huỷ, `interrupted`, `RunService`/`GovernanceService`; 12 kịch bản | Hàng đợi `SKIP LOCKED`, replay, span, ép `approvers`, `WatchRuns` |
 | 1.6 Kênh chat proto | ✅ | Lượt chat chạy nền + nối lại `after_seq`, heartbeat 20 s, bắt buộc đăng nhập, `Stream/Regenerate/Resume/SubmitToolResult/Cancel`, thread cây (sửa câu hỏi, regenerate), `ThreadService`; 10 kịch bản | `OpenSession` (P3), tiêu đề bằng model, huỷ xuyên tiến trình |
 | 1.7 MAF adapter | ✅ | `Copilot.Maf.Sdk`, module `Maf` (engine router, governance qua MEAI tool approval, BYOK scope), agent mẫu `maf-hello`; 7 kịch bản + chạy thật AOT | MAF runner (S14), chạy agent của agentic-assistant |
-| 1.8 DevTools | ⬜ | — | Toàn bộ ([30/01](../30-ui/01-devtools.md)) |
+| 1.8 DevTools | 🟡 | `web/` (client, ui, devtools), 13/17 màn hình, `ListApprovals`/`ListMembers`, phục vụ tại admin.copilot.hexbox.vn | S-06 môi trường, S-13 evals, S-15 trace, S-16 usage tổng, ⌘K, `WatchRuns` (đang làm mới định kỳ); kiểm UI sau đăng nhập |
 | 1.9 Chatbox UI | ⬜ | Trang thử `wwwroot/index.html` (không phải sản phẩm) | Toàn bộ ([30/02](../30-ui/02-chatbox.md)) |
 | 1.10 Eval tối thiểu | 🟡 | `ScriptedChatClient`, `tools/Copilot.Scenarios` (104 kịch bản) | Bộ eval theo agent (`EvalService`), chạy trong CI |
 

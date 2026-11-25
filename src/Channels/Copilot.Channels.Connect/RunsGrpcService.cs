@@ -30,10 +30,7 @@ public sealed class RunsGrpcService(IMediator mediator) : V1.RunService.RunServi
         var detail = await mediator.Query(new GetRunQuery(r.RunId, r.AfterSeq), context.CancellationToken);
         var response = new V1.GetRunResponse { Run = ToProto(detail.Run) };
         response.Events.AddRange(detail.Events.Select(ToProto));
-        response.Approvals.AddRange(detail.Approvals.Select(a => new V1.Approval
-        {
-            Id = a.Id, RunId = a.RunId, CallId = a.CallId, Tool = a.Tool, ArgsJson = a.Args, Rule = a.Rule, Status = SqlMapping.EnumToDb(a.Status), DecidedBy = a.DecidedBy?.ToString() ?? "",
-        }));
+        response.Approvals.AddRange(detail.Approvals.Select(ToProto));
         return response;
     }
 
@@ -74,6 +71,27 @@ public sealed class RunsGrpcService(IMediator mediator) : V1.RunService.RunServi
         await mediator.Send(new ResumeRunCommand(r.RunId), context.CancellationToken);
         return new();
     }
+
+    public override async Task<V1.ListApprovalsResponse> ListApprovals(V1.ListApprovalsRequest r, ServerCallContext context)
+    {
+        ApprovalStatus? status = r.Status switch
+        {
+            "" or "pending" => ApprovalStatus.Pending,
+            "approved" => ApprovalStatus.Approved,
+            "rejected" => ApprovalStatus.Rejected,
+            "all" => null,
+            _ => throw new InvalidArgumentException("VALIDATION_FAILED", "status: pending | approved | rejected | all"),
+        };
+        var rows = await mediator.Query(new ListApprovalsQuery(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), status, r.Limit > 0 ? r.Limit : 100), context.CancellationToken);
+        var response = new V1.ListApprovalsResponse();
+        response.Approvals.AddRange(rows.Select(ToProto));
+        return response;
+    }
+
+    private static V1.Approval ToProto(ApprovalRow a) => new()
+    {
+        Id = a.Id, RunId = a.RunId, CallId = a.CallId, Tool = a.Tool, ArgsJson = a.Args, Rule = a.Rule, Status = SqlMapping.EnumToDb(a.Status), DecidedBy = a.DecidedBy?.ToString() ?? "",
+    };
 
     private static V1.RunSummary ToProto(RunRow r) => new()
     {

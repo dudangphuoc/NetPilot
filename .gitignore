@@ -10,3 +10,6 @@ artifacts/
 .env
 tools/prototypes/out/
 node_modules
+web/node_modules/
+web/apps/*/dist/
+src/Hosts/Copilot.Server/wwwroot/devtools/
