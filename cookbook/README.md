@@ -1,0 +1,31 @@
+# Cookbook — Copilot (Agent Harness)
+
+**Copilot** là một **Agent Harness dạng module** trên .NET Native AOT: lõi chạy vòng lặp agent (model ↔ tool ↔ người duyệt), các năng lực (provider LLM, tool, memory, governance, workflow…) là **module** cắm vào lõi. Đứng trên hệ sinh thái **Microsoft Agent Framework / Microsoft.Extensions.AI** (giữ MAF làm adapter, không làm lại bánh xe). Đi kèm **DevTools** (web để dựng, chạy thử, soi trace agent) và **Chatbot plugin** (widget chuẩn bị sẵn để nhúng vào ứng dụng khác). Mọi kênh của ta nói **proto**; BYOK có sẵn từ đầu. Bắt đầu từ **[Toàn cảnh](00-tong-quan/01-toan-canh.md)**.
+
+> Trạng thái: **P0 xong** (trừ DocGen), **P1 đang làm** — xem [nhật ký P1](50-lo-trinh/03-p1-nhat-ky.md). Quyết định chốt dần qua [sổ quyết định](00-tong-quan/03-quyet-dinh.md).
+
+## Cấu trúc
+
+| Thư mục | Tài liệu | Tính chất |
+|---|---|---|
+| **00-tong-quan** | [01 Toàn cảnh](00-tong-quan/01-toan-canh.md) · [02 Thuật ngữ](00-tong-quan/02-thuat-ngu.md) · [03 Sổ quyết định](00-tong-quan/03-quyet-dinh.md) | Chuẩn |
+| **10-khao-sat** | [01 t-platform (kiến trúc nền)](10-khao-sat/01-t-platform.md) · [02 Bộ MAF: agentic-assistant / tetheron](10-khao-sat/02-bo-maf.md) · [03 aegis-kernel (module đóng gói)](10-khao-sat/03-aegis-kernel.md) · [04 Rủi ro AOT](10-khao-sat/04-rui-ro-aot.md) | Tham khảo, không phải spec |
+| **20-kien-truc** | [01 Hệ thống](20-kien-truc/01-he-thong.md) · [02 Backend AOT](20-kien-truc/02-backend-aot.md) · [03 Mô hình module](20-kien-truc/03-mo-hinh-module.md) · [04 Agent runtime](20-kien-truc/04-agent-runtime.md) · [05 Giao thức](20-kien-truc/05-giao-thuc.md) · [06 Dữ liệu & bảo mật](20-kien-truc/06-du-lieu-bao-mat.md) · [07 Quy ước](20-kien-truc/07-quy-uoc.md) | Đề xuất → chuẩn |
+| **30-ui** | [01 DevTools](30-ui/01-devtools.md) · [02 Chatbot plugin](30-ui/02-chatbot-plugin.md) | Đề xuất |
+| **40-module** | [Danh mục module](40-module/README.md) · [template](40-module/_template.md) | Spec viết khi tới phase |
+| **50-lo-trinh** | [01 Lộ trình P0–P3](50-lo-trinh/01-lo-trinh.md) · [02 Spec P0](50-lo-trinh/02-p0-nen-tang.md) · [03 Nhật ký P1](50-lo-trinh/03-p1-nhat-ky.md) | Kế hoạch |
+
+## Nguồn tham chiếu (đọc-only)
+
+| Thư mục | Vai trò với Copilot |
+|---|---|
+| `../t-platform` | **Kiến trúc chuẩn**: .NET AOT, không EF Core, SQL file + generator, CQRS sinh mã, proto/gRPC, gate, cookbook |
+| `../agentic-assistant`, `../tetheron` | **Bộ MAF** (Microsoft Agent Framework) — tính năng agent sẽ được **clone lại** theo kiểu AOT |
+| `../aegis-kernel` | Ý tưởng **module đóng gói, ký số, hot-reload, tách tiến trình** (Go) |
+| `../maestro-agent` (ngoài session) | Gốc của agent runtime đã port sang agentic-assistant |
+
+## Quy tắc viết tài liệu
+- Tài liệu tiếng Việt, mã/định danh tiếng Anh (như t-platform).
+- Quyết định mới → thêm dòng vào [sổ quyết định](00-tong-quan/03-quyet-dinh.md) và sửa tài liệu liên quan cùng lần; không dán banner "cập nhật".
+- Mỗi module đúng một file theo [template](40-module/_template.md), phase ghi bên trong file.
+- `10-khao-sat` là tham khảo; spec nằm ở `20`, `30`, `40`.

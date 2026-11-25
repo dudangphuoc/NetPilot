@@ -1,0 +1,12 @@
+bin/
+obj/
+node_modules/
+web/dist/
+artifacts/
+.idea/
+.claude/settings.local.json
+*.pfx
+*.key
+.env
+tools/prototypes/out/
+node_modules

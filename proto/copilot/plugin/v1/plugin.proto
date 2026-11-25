@@ -1,0 +1,108 @@
+syntax = "proto3";
+
+package copilot.plugin.v1;
+
+import "copilot/v1/common.proto";
+import "copilot/v1/events.proto";
+
+option csharp_namespace = "Copilot.Contracts.Plugin.V1";
+
+// Server -> plugin (MAF runner, tool or connector plugins; C-08, C-19).
+service PluginService {
+  rpc Handshake(HandshakeRequest) returns (HandshakeResponse);
+  rpc ListAgents(ListAgentsRequest) returns (ListAgentsResponse);
+  rpc RunAgent(RunAgentRequest) returns (stream RunAgentResponse);
+  rpc CancelAgent(CancelAgentRequest) returns (CancelAgentResponse);
+  rpc ListTools(ListToolsRequest) returns (ListToolsResponse);
+  rpc InvokeTool(InvokeToolRequest) returns (InvokeToolResponse);
+}
+
+// Plugin -> server: model calls (BYOK) and host tools stay governed by the server.
+service HostService {
+  rpc CallHostModel(CallHostModelRequest) returns (stream CallHostModelResponse);
+  rpc CallHostTool(CallHostToolRequest) returns (CallHostToolResponse);
+}
+
+message HandshakeRequest {
+  string host_version = 1;
+}
+
+message HandshakeResponse {
+  string kind = 1;
+  string version = 2;
+  repeated string capabilities = 3;
+}
+
+message AgentInfo {
+  string key = 1;
+  string version = 2;
+  string description = 3;
+}
+
+message ListAgentsRequest {}
+
+message ListAgentsResponse {
+  repeated AgentInfo agents = 1;
+}
+
+message RunAgentRequest {
+  string run_id = 1;
+  string agent_key = 2;
+  repeated copilot.v1.ChatMessage messages = 3;
+  bytes session = 4;
+}
+
+message RunAgentResponse {
+  copilot.v1.AgentEvent event = 1;
+}
+
+message CancelAgentRequest {
+  string run_id = 1;
+}
+
+message CancelAgentResponse {}
+
+message ToolInfo {
+  string key = 1;
+  string description = 2;
+  string json_schema = 3;
+  bool side_effect = 4;
+}
+
+message ListToolsRequest {}
+
+message ListToolsResponse {
+  repeated ToolInfo tools = 1;
+}
+
+message InvokeToolRequest {
+  string run_id = 1;
+  string tool = 2;
+  string args_json = 3;
+}
+
+message InvokeToolResponse {
+  string result_json = 1;
+  bool is_error = 2;
+}
+
+message CallHostModelRequest {
+  string run_id = 1;
+  repeated copilot.v1.ChatMessage messages = 2;
+  string options_json = 3;
+}
+
+message CallHostModelResponse {
+  string update_json = 1;
+}
+
+message CallHostToolRequest {
+  string run_id = 1;
+  string tool = 2;
+  string args_json = 3;
+}
+
+message CallHostToolResponse {
+  string result_json = 1;
+  bool is_error = 2;
+}

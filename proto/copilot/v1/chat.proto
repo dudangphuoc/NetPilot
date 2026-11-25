@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "copilot/v1/common.proto";
+import "copilot/v1/events.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Chat channel for the widget, Playground and SDK (C-10, 20/05 §2).
+service ChatService {
+  rpc Stream(StreamRequest) returns (stream StreamResponse);
+  rpc Resume(ResumeRequest) returns (stream ResumeResponse);
+  rpc SubmitToolResult(SubmitToolResultRequest) returns (SubmitToolResultResponse);
+  rpc Cancel(CancelRequest) returns (CancelResponse);
+  rpc OpenSession(OpenSessionRequest) returns (OpenSessionResponse);
+}
+
+message ClientTool {
+  string name = 1;
+  string description = 2;
+  string json_schema = 3;
+}
+
+message StreamRequest {
+  string agent = 1;
+  string thread_id = 2;
+  repeated ChatMessage messages = 3;
+  repeated ClientTool client_tools = 4;
+  string state_json = 5;
+  string context_json = 6;
+}
+
+message StreamResponse {
+  AgentEvent event = 1;
+}
+
+message ResumeResponse {
+  AgentEvent event = 1;
+}
+
+message ResumeRequest {
+  string run_id = 1;
+  int64 after_seq = 2;
+}
+
+message SubmitToolResultRequest {
+  string run_id = 1;
+  string call_id = 2;
+  string result_json = 3;
+  bool is_error = 4;
+}
+
+message SubmitToolResultResponse {}
+
+message CancelRequest {
+  string run_id = 1;
+}
+
+message CancelResponse {}
+
+message OpenSessionRequest {
+  string embed_key = 1;
+  string user_token = 2;
+}
+
+message OpenSessionResponse {
+  string session_token = 1;
+  int64 expires_in_seconds = 2;
+}

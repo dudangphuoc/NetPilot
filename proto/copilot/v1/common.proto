@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Token usage reported by a provider or estimated by the harness.
+message Usage {
+  int32 input_tokens = 1;
+  int32 output_tokens = 2;
+  double cost = 3;
+  bool estimated = 4;
+}
+
+message ChatMessage {
+  string id = 1;
+  string role = 2;
+  string text = 3;
+  string tool_call_id = 4;
+}

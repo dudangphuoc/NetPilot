@@ -1,0 +1,9 @@
+{
+  "layers": ["Kernel", "Foundation", "Core", "Products", "Channels"],
+  "modules": {
+    "identity":  { "layer": "Kernel",     "schema": "iam",   "spec": "cookbook/40-module/README.md" },
+    "providers": { "layer": "Foundation", "schema": "llm",   "uses": ["identity"], "spec": "cookbook/40-module/README.md" },
+    "tools":     { "layer": "Foundation", "schema": "tools", "spec": "cookbook/40-module/README.md" },
+    "connect":   { "layer": "Channels",   "spec": "cookbook/20-kien-truc/05-giao-thuc.md" }
+  }
+}

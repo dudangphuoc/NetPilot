@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <PublishAot>true</PublishAot>
+    <AssemblyName>copilot-server</AssemblyName>
+    <NoWarn>$(NoWarn);OPENAI001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Harness/Copilot.Harness/Copilot.Harness.csproj" />
+    <ProjectReference Include="../../Modules/Copilot.Modules.Identity/Copilot.Modules.Identity.csproj" />
+    <ProjectReference Include="../../Modules/Copilot.Modules.Providers/Copilot.Modules.Providers.csproj" />
+    <ProjectReference Include="../../Modules/Copilot.Modules.Tools/Copilot.Modules.Tools.csproj" />
+    <ProjectReference Include="../../Channels/Copilot.Channels.Connect/Copilot.Channels.Connect.csproj" />
+    <ProjectReference Include="../../Harness/Copilot.Harness.Generators/Copilot.Harness.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

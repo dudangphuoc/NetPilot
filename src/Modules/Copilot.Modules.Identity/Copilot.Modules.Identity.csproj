@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../Harness/Copilot.Harness.Abstractions/Copilot.Harness.Abstractions.csproj" />
+    <ProjectReference Include="../../Framework/Copilot.Cqrs/Copilot.Cqrs.csproj" />
+  </ItemGroup>
+</Project>

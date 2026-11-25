@@ -1,0 +1,65 @@
+using System.Runtime.CompilerServices;
+using Copilot.Security;
+using Microsoft.Extensions.AI;
+
+namespace Copilot.Harness;
+
+/// <summary>Agent loop (20/04 §1): model steps, tool decisions, approvals, client tools, resume.</summary>
+public sealed partial class AgentLoop(IChatClient chat, IAgentCatalog agents, ToolCatalog tools, IEnumerable<IToolMiddleware> toolMiddleware,
+    IEnumerable<IRunMiddleware> runMiddleware, IRunStore store, ITemplateRenderer renderer, IClock clock) : IAgentRunner
+{
+    private readonly IToolMiddleware[] _toolMiddleware = [.. toolMiddleware.OrderBy(m => m.Order)];
+    private readonly IRunMiddleware[] _runMiddleware = [.. runMiddleware];
+
+    public async IAsyncEnumerable<RunEvent> RunAsync(RunRequest request, [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        var run = new RunCheckpoint
+        {
+            RunId = Guid.CreateVersion7().ToString(), ThreadId = request.ThreadId, Agent = request.Agent, UserId = request.UserId,
+            ClientTools = [.. request.ClientTools],
+        };
+        yield return new RunStarted(run.RunId, ++run.Seq, clock.UtcNow, run.ThreadId, run.Agent);
+        var agent = await agents.GetAsync(request.Agent, cancellationToken);
+        var gate = agent is null ? new RunGate(false, "AGENT_NOT_FOUND", $"No agent '{request.Agent}'") : await CheckGatesAsync(run, cancellationToken);
+        if (!gate.Continue)
+        {
+            yield return await FailAsync(run, gate.Code, gate.Message, cancellationToken);
+            yield break;
+        }
+        run.Messages.Add(new ChatMessage(ChatRole.System, RenderInstructions(agent!, run)));
+        run.Messages.AddRange(request.Input);
+        await foreach (var e in ContinueAsync(run, agent!, cancellationToken)) yield return e;
+    }
+
+    private async ValueTask<RunGate> CheckGatesAsync(RunCheckpoint run, CancellationToken ct)
+    {
+        foreach (var middleware in _runMiddleware)
+            if (await middleware.BeforeRunAsync(run, ct) is { Continue: false } closed) return closed;
+        return RunGate.Open;
+    }
+
+    private string RenderInstructions(AgentDefinition agent, RunCheckpoint run)
+    {
+        var data = agent.Variables.DeepClone().AsObject();
+        data["now"] = clock.UtcNow.ToString("O");
+        data["agent"] = agent.Name;
+        data["user"] = run.UserId;
+        return renderer.Render(agent.InstructionsTemplate, data);
+    }
+
+    private async ValueTask<RunEvent> FailAsync(RunCheckpoint run, string code, string message, CancellationToken ct)
+    {
+        run.Status = RunStatus.Failed;
+        var failed = new RunFailed(run.RunId, ++run.Seq, clock.UtcNow, code, message);
+        await store.SaveAsync(run, ct);
+        return failed;
+    }
+
+    private async ValueTask<RunEvent> FinishAsync(RunCheckpoint run, string reason, CancellationToken ct)
+    {
+        run.Status = RunStatus.Completed;
+        var finished = new RunFinished(run.RunId, ++run.Seq, clock.UtcNow, reason, run.InputTokens, run.OutputTokens);
+        await store.SaveAsync(run, ct);
+        return finished;
+    }
+}

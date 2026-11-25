@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copilot hello-harness</title>
+<style>
+  :root { color-scheme: light dark; --bg:#fff; --fg:#1b1b1f; --muted:#6b6b76; --line:#e4e4ea; --tool:#f3f1ff; --err:#b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16161a; --fg:#ececf1; --muted:#9a9aa6; --line:#2c2c34; --tool:#24213a; --err:#f2b8b5; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:24px 16px; }
+  h1 { font-size:18px; margin:0 0 16px; }
+  form { display:flex; gap:8px; }
+  input { flex:1; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:transparent; color:inherit; font:inherit; }
+  button { padding:10px 16px; border:0; border-radius:8px; background:#5b4bdb; color:#fff; font:inherit; cursor:pointer; }
+  button:disabled { opacity:.5; }
+  #answer { white-space:pre-wrap; margin:16px 0; min-height:24px; }
+  #events { font:12px/1.6 ui-monospace, monospace; border-top:1px solid var(--line); padding-top:8px; color:var(--muted); }
+  .tool { background:var(--tool); color:var(--fg); border-radius:6px; padding:2px 6px; }
+  .err { color:var(--err); }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "@bufbuild/protobuf": "https://esm.sh/@bufbuild/protobuf@2.17.0",
+    "@bufbuild/protobuf/": "https://esm.sh/@bufbuild/protobuf@2.17.0/",
+    "@connectrpc/connect": "https://esm.sh/*@connectrpc/connect@2.3.0",
+    "@connectrpc/connect/": "https://esm.sh/*@connectrpc/connect@2.3.0/",
+    "@connectrpc/connect-web": "https://esm.sh/*@connectrpc/connect-web@2.3.0"
+  }
+}
+</script>
+</head>
+<body>
+<main>
+  <h1>Copilot · hello-harness</h1>
+  <form id="f">
+    <input id="q" autocomplete="off" value="Thời tiết Hà Nội thế nào? Bây giờ là mấy giờ UTC?">
+    <button id="send">Gửi</button>
+  </form>
+  <div id="answer"></div>
+  <div id="events"></div>
+</main>
+<script type="module">
+import { createClient } from "@connectrpc/connect";
+import { createGrpcWebTransport } from "@connectrpc/connect-web";
+import { ChatService } from "./gen/copilot/v1/chat_pb.js";
+
+const client = createClient(ChatService, createGrpcWebTransport({ baseUrl: location.origin }));
+const $ = (id) => document.getElementById(id);
+const log = (html) => { const d = document.createElement("div"); d.innerHTML = html; $("events").append(d); };
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+$("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("send").disabled = true; $("answer").textContent = ""; $("events").textContent = "";
+  try {
+    for await (const r of client.stream({ agent: "hello", messages: [{ role: "user", text: $("q").value }] })) {
+      const ev = r.event, k = ev.kind;
+      switch (k.case) {
+        case "textDelta": $("answer").textContent += k.value.delta; break;
+        case "toolCallStart": log(`#${ev.seq} <span class="tool">tool ${esc(k.value.tool)}</span>`); break;
+        case "toolCallArgs": log(`#${ev.seq} args ${esc(k.value.delta)}`); break;
+        case "toolResult": log(`#${ev.seq} result ${esc(k.value.resultJson)}`); break;
+        case "runStarted": log(`#${ev.seq} run ${esc(ev.runId.slice(0, 8))} agent=${esc(k.value.agent)}`); break;
+        case "runFinished": log(`#${ev.seq} finished ${esc(k.value.reason)} · in=${k.value.usage?.inputTokens} out=${k.value.usage?.outputTokens}`); break;
+        case "runError": log(`<span class="err">#${ev.seq} ${esc(k.value.code)}: ${esc(k.value.message)}</span>`); break;
+      }
+    }
+  } catch (err) {
+    log(`<span class="err">${esc(String(err))}</span>`);
+  } finally {
+    $("send").disabled = false;
+  }
+});
+</script>
+</body>
+</html>

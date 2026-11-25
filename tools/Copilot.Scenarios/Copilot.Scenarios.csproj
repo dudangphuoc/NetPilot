@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <PublishAot>true</PublishAot>
+    <AssemblyName>copilot-scenarios</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Harness/Copilot.Harness/Copilot.Harness.csproj" />
+    <ProjectReference Include="../../src/Harness/Copilot.Harness.Testing/Copilot.Harness.Testing.csproj" />
+  </ItemGroup>
+</Project>
