@@ -3,7 +3,13 @@ using Copilot.Scenarios;
 var options = ScenarioOptions.Parse(args);
 var scenarios = new List<Scenario>(HarnessScenarios.All(options.PromptsRoot));
 await using var db = options.Postgres is { } pg ? await ScratchDatabase.CreateAsync(pg, options.DbRoot) : null;
-if (db is not null) scenarios.AddRange(IdentityScenarios.All(db));
+if (db is not null)
+{
+    scenarios.AddRange(IdentityScenarios.All(db));
+    scenarios.AddRange(ProviderScenarios.All(db));
+    scenarios.AddRange(AgentScenarios.All(db));
+    scenarios.AddRange(RunScenarios.All(db, Path.Combine(options.PromptsRoot ?? ".", "..", "policies")));
+}
 if (options.ServerUrl is { } url && options.ApiKey is { } key) scenarios.AddRange(GrpcScenarios.All(url, key));
 var results = new List<ScenarioResult>();
 foreach (var scenario in scenarios) results.Add(await scenario.RunAsync());

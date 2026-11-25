@@ -1,0 +1,37 @@
+using Copilot.Data;
+
+namespace Copilot.Modules.Runs.Persistence;
+
+/// <summary>Typed SQL for threads, message trees and run links (Sql/Runs/Threads).</summary>
+public static partial class ThreadsSql
+{
+    [SqlQuery("Runs/Threads/InsertThread.sql")]
+    public static partial Task InsertThreadAsync(this IWriteSession db, Guid id, Guid? workspaceId, Guid userId, string agent, string title, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Runs/Threads/GetThread.sql")]
+    public static partial Task<ThreadRow?> GetThreadAsync(this IReadSession db, Guid id, CancellationToken ct);
+
+    [SqlQuery("Runs/Threads/TouchThread.sql")]
+    public static partial Task TouchThreadAsync(this IWriteSession db, Guid id, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Runs/Threads/ListThreads.sql")]
+    public static partial Task<List<ThreadRow>> ListThreadsAsync(this IReadSession db, Guid? workspaceId, Guid userId, string? query, int limit, CancellationToken ct);
+
+    [SqlQuery("Runs/Threads/UpdateThread.sql")]
+    public static partial Task<int> UpdateThreadAsync(this IWriteSession db, Guid id, Guid userId, string? title, bool? pinned, bool delete, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Runs/Threads/InsertMessage.sql")]
+    public static partial Task InsertMessageAsync(this IWriteSession db, Guid id, Guid threadId, Guid? parentId, string role, string text, string? runId, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Runs/Threads/ListMessages.sql")]
+    public static partial Task<List<MessageRow>> ListMessagesAsync(this IReadSession db, Guid threadId, CancellationToken ct);
+
+    [SqlQuery("Runs/Threads/InsertThreadRun.sql")]
+    public static partial Task InsertThreadRunAsync(this IWriteSession db, string runId, Guid threadId, Guid userMessageId, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Runs/Threads/GetThreadRun.sql")]
+    public static partial Task<ThreadRunRow?> GetThreadRunAsync(this IReadSession db, string runId, CancellationToken ct);
+
+    [SqlQuery("Runs/Threads/AnswerExists.sql")]
+    public static partial Task<bool> AnswerExistsAsync(this IReadSession db, string runId, CancellationToken ct);
+}

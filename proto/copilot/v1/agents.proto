@@ -1,0 +1,105 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Agent manifests per workspace (H06): the draft is the next version; published versions never change.
+// Templates are prompt partials ({{> key}}), versioned, latest used.
+service AgentService {
+  rpc SaveDraft(SaveDraftRequest) returns (SaveDraftResponse);
+  rpc Publish(PublishRequest) returns (PublishResponse);
+  rpc ListAgents(ListAgentsRequest) returns (ListAgentsResponse);
+  rpc GetAgent(GetAgentRequest) returns (GetAgentResponse);
+  rpc SaveTemplate(SaveTemplateRequest) returns (SaveTemplateResponse);
+  rpc ListTemplates(ListTemplatesRequest) returns (ListTemplatesResponse);
+}
+
+message AgentSpec {
+  string instructions = 1;
+  string variables_json = 2;
+  repeated string tools = 3;
+  bool allow_client_tools = 4;
+  int32 max_steps = 5;
+  int32 tool_timeout_seconds = 6;
+  string tier = 7;
+}
+
+message SaveDraftRequest {
+  string workspace_id = 1;
+  string key = 2;
+  string name = 3;
+  string description = 4;
+  AgentSpec spec = 5;
+}
+
+message SaveDraftResponse {
+  int32 version = 1;
+}
+
+message PublishRequest {
+  string workspace_id = 1;
+  string key = 2;
+}
+
+message PublishResponse {
+  int32 version = 1;
+}
+
+message AgentSummary {
+  string key = 1;
+  string name = 2;
+  int32 published_version = 3;
+  int32 draft_version = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+message ListAgentsRequest {
+  string workspace_id = 1;
+}
+
+message ListAgentsResponse {
+  repeated AgentSummary agents = 1;
+}
+
+message GetAgentRequest {
+  string workspace_id = 1;
+  // "key" (latest published), "key@3", "key@draft"
+  string ref = 2;
+}
+
+message GetAgentResponse {
+  string key = 1;
+  int32 version = 2;
+  string state = 3;
+  string name = 4;
+  string description = 5;
+  AgentSpec spec = 6;
+  google.protobuf.Timestamp published_at = 7;
+}
+
+message SaveTemplateRequest {
+  string workspace_id = 1;
+  string key = 2;
+  string body = 3;
+}
+
+message SaveTemplateResponse {
+  int32 version = 1;
+}
+
+message PromptTemplate {
+  string key = 1;
+  int32 version = 2;
+  string body = 3;
+}
+
+message ListTemplatesRequest {
+  string workspace_id = 1;
+}
+
+message ListTemplatesResponse {
+  repeated PromptTemplate templates = 1;
+}

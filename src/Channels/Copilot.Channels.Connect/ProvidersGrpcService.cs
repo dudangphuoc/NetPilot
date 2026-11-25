@@ -1,0 +1,68 @@
+using Copilot.Cqrs;
+using Copilot.Modules.Providers.Connections;
+using Grpc.Core;
+using V1 = Copilot.Contracts.V1;
+
+namespace Copilot.Channels.Connect;
+
+/// <summary>ProviderService: maps proto messages to provider commands/queries (no logic here).</summary>
+public sealed class ProvidersGrpcService(IMediator mediator) : V1.ProviderService.ProviderServiceBase
+{
+    public override async Task<V1.CreateConnectionResponse> CreateConnection(V1.CreateConnectionRequest r, ServerCallContext context)
+    {
+        var command = new CreateConnectionCommand(ProvidersMapper.Owner(r.Owner), ProtoIds.ParseOptional(r.WorkspaceId, "workspace_id"), r.Name,
+            ProvidersMapper.Protocol(r.Protocol), ProvidersMapper.Type(r.Type), r.Endpoint, r.ApiKey, r.DefaultModel);
+        return new() { ConnectionId = (await mediator.Send(command, context.CancellationToken)).ToString() };
+    }
+
+    public override async Task<V1.ListConnectionsResponse> ListConnections(V1.ListConnectionsRequest r, ServerCallContext context)
+    {
+        var response = new V1.ListConnectionsResponse();
+        var rows = await mediator.Query(new ListConnectionsQuery(ProtoIds.ParseOptional(r.WorkspaceId, "workspace_id")), context.CancellationToken);
+        response.Connections.AddRange(rows.Select(ProvidersMapper.ToProto));
+        return response;
+    }
+
+    public override async Task<V1.RotateConnectionKeyResponse> RotateConnectionKey(V1.RotateConnectionKeyRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new RotateConnectionKeyCommand(ProtoIds.Parse(r.ConnectionId, "connection_id"), r.ApiKey), context.CancellationToken);
+        return new();
+    }
+
+    public override async Task<V1.DeleteConnectionResponse> DeleteConnection(V1.DeleteConnectionRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new DeleteConnectionCommand(ProtoIds.Parse(r.ConnectionId, "connection_id")), context.CancellationToken);
+        return new();
+    }
+
+    public override async Task<V1.TestConnectionResponse> TestConnection(V1.TestConnectionRequest r, ServerCallContext context)
+    {
+        var t = await mediator.Query(new TestConnectionQuery(ProtoIds.Parse(r.ConnectionId, "connection_id")), context.CancellationToken);
+        return new() { Ok = t.Ok, Code = t.Code, Message = t.Message, LatencyMs = t.LatencyMs };
+    }
+
+    public override async Task<V1.UpsertModelResponse> UpsertModel(V1.UpsertModelRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new UpsertModelCommand(ProtoIds.Parse(r.ConnectionId, "connection_id"), r.Model, r.Tier,
+            r.MaxStateTokens > 0 ? r.MaxStateTokens : null, r.RpmLimit > 0 ? r.RpmLimit : null, r.Available), context.CancellationToken);
+        return new();
+    }
+
+    public override async Task<V1.SetByokPolicyResponse> SetByokPolicy(V1.SetByokPolicyRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new SetByokPolicyCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), r.AllowUserKeys, r.AllowInstanceFallback), context.CancellationToken);
+        return new();
+    }
+
+    public override async Task<V1.ListUsageResponse> ListUsage(V1.ListUsageRequest r, ServerCallContext context)
+    {
+        var since = r.Since?.ToDateTimeOffset() ?? DateTimeOffset.MinValue;
+        var rows = await mediator.Query(new ListUsageQuery(ProtoIds.Parse(r.ConnectionId, "connection_id"), since), context.CancellationToken);
+        var response = new V1.ListUsageResponse();
+        response.Minutes.AddRange(rows.Select(ProvidersMapper.ToProto));
+        return response;
+    }
+
+    public override async Task<V1.DecideResponse> Decide(V1.DecideRequest r, ServerCallContext context) =>
+        ProvidersMapper.ToProto(await mediator.Query(new DecideQuery(ProtoIds.ParseOptional(r.WorkspaceId, "workspace_id"), ProvidersMapper.ToRequest(r)), context.CancellationToken));
+}

@@ -22,6 +22,8 @@ public sealed class IdentityModule : IHarnessModule
         services.AddScoped<CurrentUser>();
         services.AddScoped<ICurrentUser>(sp => sp.GetRequiredService<CurrentUser>());
         services.AddScoped<WorkspaceAuthorizer>();
+        services.AddScoped<AfterCommitQueue>();
+        services.AddScoped<IAfterCommit>(sp => sp.GetRequiredService<AfterCommitQueue>());
         services.AddScoped<RequestAuthenticator>();
         services.AddScoped<IRequestBehavior, AccessBehavior>();
         services.AddScoped<IRequestBehavior, AuthorizationBehavior>();

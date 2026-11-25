@@ -10,4 +10,6 @@ public sealed class ModelTurn
     public List<FunctionCallContent> Calls { get; } = [];
 
     public string? Error { get; set; }
+
+    public string? ErrorCode { get; set; }
 }

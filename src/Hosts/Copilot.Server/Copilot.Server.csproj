@@ -6,7 +6,12 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../Harness/Copilot.Harness/Copilot.Harness.csproj" />
+    <ProjectReference Include="../../Modules/Copilot.Modules.Agents/Copilot.Modules.Agents.csproj" />
+    <ProjectReference Include="../../Modules/Copilot.Modules.Governance/Copilot.Modules.Governance.csproj" />
+    <ProjectReference Include="../../Modules/Copilot.Modules.Runs/Copilot.Modules.Runs.csproj" />
     <ProjectReference Include="../../Modules/Copilot.Modules.Identity/Copilot.Modules.Identity.csproj" />
+    <ProjectReference Include="../../Modules/Copilot.Modules.Maf/Copilot.Modules.Maf.csproj" />
+    <ProjectReference Include="../../Sdk/Copilot.Maf.Sdk/Copilot.Maf.Sdk.csproj" />
     <ProjectReference Include="../../Modules/Copilot.Modules.Providers/Copilot.Modules.Providers.csproj" />
     <ProjectReference Include="../../Modules/Copilot.Modules.Tools/Copilot.Modules.Tools.csproj" />
     <ProjectReference Include="../../Channels/Copilot.Channels.Connect/Copilot.Channels.Connect.csproj" />

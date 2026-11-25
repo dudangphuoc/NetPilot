@@ -6,7 +6,7 @@ namespace Copilot.Harness;
 
 /// <summary>Agent loop (20/04 §1): model steps, tool decisions, approvals, client tools, resume.</summary>
 public sealed partial class AgentLoop(IChatClient chat, IAgentCatalog agents, ToolCatalog tools, IEnumerable<IToolMiddleware> toolMiddleware,
-    IEnumerable<IRunMiddleware> runMiddleware, IRunStore store, ITemplateRenderer renderer, IClock clock) : IAgentRunner
+    IEnumerable<IRunMiddleware> runMiddleware, IRunStore store, ITemplateRenderer renderer, IClock clock) : IAgentEngine
 {
     private readonly IToolMiddleware[] _toolMiddleware = [.. toolMiddleware.OrderBy(m => m.Order)];
     private readonly IRunMiddleware[] _runMiddleware = [.. runMiddleware];
@@ -15,11 +15,12 @@ public sealed partial class AgentLoop(IChatClient chat, IAgentCatalog agents, To
     {
         var run = new RunCheckpoint
         {
-            RunId = Guid.CreateVersion7().ToString(), ThreadId = request.ThreadId, Agent = request.Agent, UserId = request.UserId,
+            RunId = request.RunId ?? Guid.CreateVersion7().ToString(), ThreadId = request.ThreadId, Agent = request.Agent, UserId = request.UserId, WorkspaceId = request.WorkspaceId,
             ClientTools = [.. request.ClientTools],
         };
         yield return new RunStarted(run.RunId, ++run.Seq, clock.UtcNow, run.ThreadId, run.Agent);
-        var agent = await agents.GetAsync(request.Agent, cancellationToken);
+        var agent = await agents.GetAsync(request.Agent, WorkspaceOf(run), cancellationToken);
+        if (agent is not null) run.AgentVersion = agent.Version;
         var gate = agent is null ? new RunGate(false, "AGENT_NOT_FOUND", $"No agent '{request.Agent}'") : await CheckGatesAsync(run, cancellationToken);
         if (!gate.Continue)
         {
@@ -28,6 +29,7 @@ public sealed partial class AgentLoop(IChatClient chat, IAgentCatalog agents, To
         }
         run.Messages.Add(new ChatMessage(ChatRole.System, RenderInstructions(agent!, run)));
         run.Messages.AddRange(request.Input);
+        await store.SaveAsync(run, cancellationToken);
         await foreach (var e in ContinueAsync(run, agent!, cancellationToken)) yield return e;
     }
 
@@ -44,7 +46,7 @@ public sealed partial class AgentLoop(IChatClient chat, IAgentCatalog agents, To
         data["now"] = clock.UtcNow.ToString("O");
         data["agent"] = agent.Name;
         data["user"] = run.UserId;
-        return renderer.Render(agent.InstructionsTemplate, data);
+        return agent.Partials is { Count: > 0 } partials ? renderer.Render(agent.InstructionsTemplate, data, partials) : renderer.Render(agent.InstructionsTemplate, data);
     }
 
     private async ValueTask<RunEvent> FailAsync(RunCheckpoint run, string code, string message, CancellationToken ct)

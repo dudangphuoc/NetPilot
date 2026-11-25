@@ -9,11 +9,11 @@
 | 1.1 Lõi | **Xong** (2026-11-25) |
 | 1.2 Dữ liệu & danh tính | **Xong** (2026-11-25) |
 | 1.2b Đăng nhập phiên | **Xong** (2026-11-25) |
-| 1.3 Provider + BYOK + decision model | Chưa |
-| 1.4 Agent & tool | Chưa |
-| 1.5 Governance & run | Chưa |
-| 1.6 Kênh chat proto | Một phần: `ChatService.Stream` chạy; `Resume`, `SubmitToolResult`, `Cancel`, `OpenSession` chưa |
-| 1.7 MAF adapter | Chưa |
+| 1.3 Provider + BYOK + decision model | **Xong** (2026-11-25) |
+| 1.4 Agent & tool | **Xong** (2026-11-25) |
+| 1.5 Governance & run | **Xong phần lõi** (2026-11-25) — còn hàng đợi `SKIP LOCKED`, replay, span |
+| 1.6 Kênh chat proto | **Xong** (2026-11-25) — trừ `OpenSession` (widget, P3) |
+| 1.7 MAF adapter | **Xong trong tiến trình** (2026-11-25) — MAF runner hoãn (S14) |
 | 1.8 DevTools | Chưa |
 | 1.9 Chatbox UI | Chưa (có trang thử `wwwroot/index.html`) |
 | 1.10 Eval tối thiểu | Một phần: `ScriptedChatClient` + `tools/Copilot.Scenarios` |
@@ -56,6 +56,147 @@
 **Lỗi bắt được:** (1) dùng `DateTimeOffset.UtcNow` trong mã kịch bản — analyzer cấm, đổi sang `IClock`. (2) Trailer gRPC chỉ nhận ASCII; thông báo lỗi có "–" làm server ném lỗi, client nhận `Unknown` → percent-encode giá trị `x-error-field-*`.
 
 **Chưa làm / lệch:** đăng nhập bằng mật khẩu/cookie và OIDC để đợt DevTools (1.8); `OpenSession` đổi embed key → token phiên để 1.6; `ChatService` vẫn mở ẩn danh (siết ở 1.6); bảng `platform.outbox`/`jobs` đã có nhưng dispatcher chưa chạy (cần khi có sự kiện đầu tiên); audit (`gov.audit`) để 1.5.
+
+## Chuyển hạ tầng lên cụm k3s `cenos` — 2026-11-25 (C-26)
+
+**Làm:** `deploy/k8s/copilot-k3s.yaml` (namespace `copilot`: Postgres `pgvector/pg17` riêng, `copilot-server` + initContainer migration, Certificate DNS-01, Ingress Traefik 3 host), `deploy/server/{secrets,build,deploy,tunnel}.sh`, `deploy/docker/server.runtime.Dockerfile`. Ảnh build **trên server** (container SDK `--cpus=2`, ~5 phút lần đầu), nạp vào containerd k3s, ghim node `cenos`. Secret sinh trên server. Admin đầu tiên (`admin@copilot.hexbox.vn`, workspace `demo`) tạo bằng Job một lần; mật khẩu ở Secret key `admin-password`; Job đã xoá. `CLAUDE.md` đổi sang lệnh server.
+
+**Kiểm chứng:** publish AOT linux-x64 0 cảnh báo IL; 9 migration áp trên Postgres mới; chứng chỉ cấp sau 50 s; `https://{copilot,admin.copilot,api.copilot}.hexbox.vn/health/live` → 200; `copilot-scenarios` **104/104** với DB trong cụm (đường hầm) và gRPC-Web qua HTTPS công khai.
+
+**Chưa làm:** cụm chưa có LLM → admin phải thêm connection BYOK trước khi chat; chưa có CI/registry (repo chưa có remote GitHub); cờ `Secure` của cookie sau Traefik chưa kiểm riêng; chưa có backup Postgres; docker Postgres local (volume `copilot-dev-pg`) vẫn còn trên máy, đã dừng, chưa xoá.
+
+## Nâng MAF 1.19 → 1.28 — 2026-11-25
+
+**Làm:** `Microsoft.Agents.AI` 1.28.0, kéo theo `Microsoft.Extensions.AI` (+ Abstractions, OpenAI) 10.9 → **10.11**; lock file cập nhật. Mã ngoài MAF adapter không phải sửa.
+
+**Vỡ ở MAF adapter, đã sửa (C-25 cập nhật):**
+1. 1.28 lưu yêu cầu duyệt đang chờ trong `session.stateBag._pendingApprovalRequests`; MafLoop dùng session mới mỗi lượt nên phản hồi duyệt bị bỏ qua (`no matching ToolApprovalResponseContent`). Khoanh vùng bằng spike S15c (FICC một mình chạy được; nạp lịch sử vào `InMemoryChatHistoryProvider` chưa đủ). Sửa: `MafSessionState` dựng session từ checkpoint (lịch sử + yêu cầu đang trả lời), input chỉ là phần mới.
+2. 1.28 gắn `AgentRequestMessageSourceAttribution` vào `AdditionalProperties` của message được truyền vào → checkpoint của Copilot không serialize được trong AOT. Sửa: gỡ khoá đó trước khi lưu (đây cũng là gốc của lỗi serialize session sau duyệt).
+3. Câu chữ kết quả từ chối của FICC đổi → sự kiện `GOV_DENIED` bị nhân đôi. Sửa: lọc theo call id đã bị chặn, không dựa câu chữ.
+
+**Kiểm chứng:** `copilot-scenarios` **104/104** (có gRPC trên server AOT); publish AOT 0 cảnh báo IL, 32,1 MB; `maf-hello` chạy với Ollama thật, gọi `get_utc_now`, `completed`. Sau khi tách hàm cho gate: build + gate sạch, 94/94 kịch bản DB (binary AOT đã thử là bản trước khi tách hàm — chỉ đổi cấu trúc, không đổi logic).
+
+**Rủi ro ghi lại:** MafLoop phụ thuộc định dạng session nội bộ của MAF (`stateBag`); đổi bản MAF phải chạy lại kịch bản `maf_*`.
+
+## 1.7 MAF adapter — 2026-11-25
+
+**Làm:**
+- Gói **`Copilot.Maf.Sdk`** (`src/Sdk`): `MafAgentContext` (chat client + tool của Copilot), `MafAgentRegistration`, `services.AddCopilotMafAgent(key, factory, toolPatterns)` — đăng ký tường minh, không quét assembly.
+- Module **`Copilot.Modules.Maf`**: `IAgentEngine` (mới, trong Abstractions) — `MafEngine` đưa agent MAF sang `MafLoop`, còn lại sang `AgentLoop`; `RecordingAgentRunner` ghi quanh engine nên run MAF có đủ: sự kiện, checkpoint, approval, thread, chạy nền, `Resume`.
+- **Governance cho agent MAF** (C-25): tool bọc `ApprovalRequiredAIFunction` → MAF biến mỗi call thành yêu cầu duyệt MEAI, Copilot trả lời theo policy (allow tự duyệt; deny từ chối kèm `GOV_DENIED`, audit **một lần**; require_approval → run treo, người duyệt, sửa args được). Kill switch áp cho run MAF. Model call mang `ProviderScope` (BYOK).
+- Lịch sử hội thoại MAF nằm trong checkpoint, mỗi lượt session mới.
+- Server có agent mẫu **`maf-hello`** (`ChatClientAgent` + tool `get_*`).
+
+**Kiểm chứng:** `copilot-scenarios` **104/104** (thêm 6 kịch bản MAF trên Postgres + 1 gRPC). Agent MAF: text + tool + scope BYOK + instructions; tool side effect treo chờ duyệt → duyệt có sửa args → MAF chạy tool với args mới, model nhận kết quả, run `completed`; từ chối → model được báo; deny → `GOV_DENIED`, run chạy tiếp, audit đúng một dòng; kill switch chặn; lượt chat MAF lưu vào thread. **Đầu-cuối trên server AOT (32,3 MB, 0 cảnh báo IL) với Ollama thật:** `maf-hello` gọi tool `get_utc_now` và trả lời, run `completed`.
+
+**Đổi thiết kế giữa chừng (ghi C-25):**
+1. Cách đầu: client bên dưới MAF tự đổi tool call thành `ToolApprovalRequestContent` → MAF/FICC **lọc mất**, run kết thúc như không có gì. Đổi sang `ApprovalRequiredAIFunction` để chính FICC tạo yêu cầu.
+2. `SerializeSessionAsync` hỏng trong AOT: `AgentRequestMessageSourceAttribution` trong `AdditionalProperties` không có metadata; truyền options riêng thì mất context JSON internal của MAF (`ChatClientAgentSession`). Bỏ serialize session, Copilot giữ lịch sử.
+3. FICC chạy tool bằng tham số của call gốc trong lịch sử, bỏ qua tham số trong phản hồi duyệt → ghi tham số đã sửa vào yêu cầu trong lịch sử.
+
+**Thử phá:** governance của MAF luôn allow → 3 kịch bản đỏ (duyệt, từ chối, deny). Đã khôi phục, 104/104.
+
+**Chưa làm:**
+- **MAF runner** (`Copilot.MafRunner`, JIT, `copilot.plugin.v1`) cho agent MAF phụ thuộc gói không AOT — hoãn (S14) tới khi có agent cụ thể.
+- Chạy lại agent của agentic-assistant (`DynamicPipelineAgent`…) như tiêu chí ở 20/04 §10: chưa — các agent đó dùng EF Core/Handlebars (cần runner).
+- Agent MAF có state session riêng ngoài lịch sử (memory provider) sẽ mất state đó giữa các lượt.
+- Mỗi tool call của agent MAF tốn thêm một vòng FICC (không thêm lời gọi model).
+
+## 1.6 Kênh chat proto — 2026-11-25
+
+**Làm:**
+- **Mỗi lượt chat là một run chạy nền** (`RunExecutor`): stream đứt thì run vẫn chạy tới hết; client nối lại bằng `ChatService.Resume(run_id, after_seq)`. `RunFollower`: đăng ký hub trước, phát lại log trong DB, rồi nhận sự kiện trực tiếp trong tiến trình (độ trễ thấp); run do tiến trình khác chạy thì đọc log mỗi 300 ms; im lặng 20 s → `Heartbeat`.
+- **Thread + message dạng cây** (migration `runs/202611251900_threads`): `threads` (riêng của từng user, tiêu đề tự động = 60 ký tự đầu câu hỏi, ghim, xoá mềm), `messages` (`parent_id`), `thread_runs` (run ↔ câu hỏi nó trả lời). Lịch sử gửi cho model = **nhánh** từ gốc tới câu hỏi. Sửa câu hỏi = gửi dưới cha của câu cũ (`parent_message_id`; UUID toàn 0 = gốc) → nhánh mới; `Regenerate` → câu trả lời anh em. Câu trả lời ghi vào thread khi run xong, kể cả xong sau duyệt / tool client.
+- `ChatService`: `Stream` (item đầu là `ChatTurn` gồm run/thread/user message id), `Regenerate`, `Resume`, `SubmitToolResult`, `Cancel`; **bắt buộc đăng nhập** (API key hoặc cookie). `ThreadService`: `ListThreads` (tìm theo tiêu đề), `GetThread` (mọi nhánh), `UpdateThread` (đổi tên, ghim), `DeleteThread`. `OpenSession` (embed key → phiên) để P3 cùng widget.
+- `RunRequest.RunId` do người gọi đặt; checkpoint lưu **ngay khi run bắt đầu**.
+- Trang thử `wwwroot/index.html`: ô API key (lưu localStorage), xử lý `ChatTurn`; mã JS sinh lại từ proto.
+
+**Kiểm chứng:** `copilot-scenarios` **97/97** (thêm 9 kịch bản chat + 1 gRPC). Lượt đầu tạo thread/tiêu đề/câu trả lời, stream liền mạch từ seq 1; lượt hai gửi đúng lịch sử; sửa câu hỏi tạo gốc thứ hai và không mang lịch sử cũ; regenerate thêm câu trả lời anh em; nối lại với `after_seq`; tool client (chờ → gửi kết quả → chạy tiếp, call sai bị từ chối, viewer không gửi hộ được); huỷ run đang chạy; thread riêng tư, ghim, tìm, xoá; chat ẩn danh bị từ chối. **Đầu-cuối gRPC-Web trên server AOT với model thật (Ollama):** run `completed`, câu trả lời lưu vào thread, `Resume` phát lại đúng phần còn lại, thread được liệt kê, ẩn danh → `UNAUTHENTICATED`. AOT 0 cảnh báo IL, 30,8 MB.
+
+**Lỗi thật tìm thấy:**
+- Run chỉ có dòng trong DB sau bước đầu tiên → đang chạy bước đầu thì không huỷ được, không ai thấy. Sửa: lưu checkpoint lúc bắt đầu.
+- `Seq` của checkpoint đi sau log sự kiện (checkpoint lưu mỗi bước) → sự kiện huỷ và sự kiện của run `interrupted` chạy tiếp **trùng seq và bị bỏ lặng lẽ** (`ON CONFLICT DO NOTHING`). Sửa tận gốc: `PostgresRunStore.LoadAsync` tiếp tục từ seq lớn nhất trong log. Kịch bản `interrupted_sweep_and_resume` giờ cố tình để checkpoint tụt 3 seq; bỏ bản sửa → kịch bản đỏ.
+
+**Thử phá:** lịch sử lấy cả thread thay vì nhánh → `chat_regenerate_adds_sibling_answer` đỏ. Đã khôi phục, 97/97.
+
+**Chưa làm / lệch:**
+- Tiêu đề tự động chỉ là cắt câu hỏi, chưa nhờ model tóm tắt.
+- Trang thử `wwwroot` sau khi sửa **chưa thử trong trình duyệt** (đường gRPC-Web đã thử bằng kịch bản .NET).
+- Hub sự kiện chỉ trong một tiến trình; nhiều node thì client của node khác đọc log mỗi 300 ms.
+- Huỷ một run đang chạy ở **tiến trình khác** chưa được (chỉ đánh dấu, tiến trình kia không biết).
+
+## 1.5 Governance & run — 2026-11-25
+
+**Làm:**
+- Module mới **Governance** (schema `gov`): policy pack theo workspace, định dạng YAML của AgentGovernance (C-13), đọc bằng node model của YamlDotNet; điều kiện `==`, `!=`, `in [..]`, `not in`, `and`, `or`, `not`, ngoặc; biến `tool_name`, `side_effect`, `agent`, `args.x` (hoặc tên tham số trần). Luật khớp có priority cao nhất thắng, **bằng priority thì luật chặt hơn thắng**; không khớp luật nào → tool side effect cần duyệt (trừ khi default là deny). Kill switch theo workspace hoặc toàn instance (chỉ instance admin). `gov.audit`: đổi policy, bật/tắt kill switch, duyệt/từ chối, tool bị chặn/chờ duyệt/warn/log.
+- `GovernanceToolMiddleware` (mọi tool call) + `KillSwitchRunMiddleware` (run mới **và** resume). `ToolCallContext` có `WorkspaceId`. SideEffectApproval tạm của kịch bản không còn dùng ở server.
+- Module mới **Runs** (Core, schema `runs`): `runs` (checkpoint jsonb + status/token/chủ), `events` (mọi `RunEvent`, phát lại bằng `after_seq`), `approvals`. `PostgresRunStore` thay bộ nhớ; `RecordingAgentRunner` bọc `AgentLoop` (kênh chat giờ cũng lưu run). Heartbeat ≤ 10 s; lúc khởi động server, run `running` mất heartbeat > 2 phút → `interrupted`, chạy tiếp bằng `ResumeRun`.
+- Duyệt: `DecideApproval` (sửa args, quyết định đầu tiên thắng → `GOV_APPROVAL_DECIDED`), audit, **resume chạy nền sau khi transaction commit** (`IAfterCommit` giờ có cài đặt thật trong `UnitOfWorkBehavior`). `CancelRun` (dừng chạy nền, đóng run đang chờ), `RunStatus` thêm `Cancelled`, `Interrupted`. Run cá nhân (không workspace) chỉ chủ của nó thấy.
+- Proto `governance.proto` (`GovernanceService`), `runs.proto` (`RunService`: `ListRuns`, `GetRun`, `WatchRun` — poll log sự kiện nên chạy được khi nhiều tiến trình, `DecideApproval`, `CancelRun`, `ResumeRun`).
+
+**Kiểm chứng:** `copilot-scenarios` **87/87** (thêm 11 kịch bản Runs/Governance trên Postgres + 1 gRPC). Policy `maestro.enforce.yaml` thật của agentic-assistant đọc được (6 luật); action lạ và `=` bị từ chối; điều kiện lồng nhau. Engine: deny, allow tường minh thắng mặc định side effect, bằng priority chọn luật chặt hơn. Run lưu đủ sự kiện seq 1..n không hổng, phát lại theo `after_seq`. Duyệt: viewer bị cấm, args sửa được dùng thật, duyệt lần hai bị từ chối, resume nền xong `completed`, audit có. Từ chối → `GOV_REJECTED`, run vẫn chạy tiếp. Deny được audit kèm tên luật. Kill switch chặn run mới và resume, tắt thì chạy lại. Huỷ run đang chờ. Run bị gián đoạn được quét và chạy tiếp. Run cá nhân không lộ. AOT 0 cảnh báo IL, binary 30,5 MB.
+
+**Lỗi tìm thấy khi làm:** `jsonb` của Postgres **sắp xếp lại khoá** → `$type` (phân loại đa hình của STJ) không còn đứng đầu → checkpoint đọc lại hỏng (5 kịch bản đỏ). Sửa: `AllowOutOfOrderMetadataProperties` trong `CheckpointJson`.
+
+**Thử phá:** bỏ mặc định "side effect cần duyệt" → 5 kịch bản đỏ; bỏ điều kiện `status = 'pending'` khi duyệt → `approval_edits_args_and_resumes` đỏ. Đã khôi phục, 87/87.
+
+**Chưa làm (còn trong 1.5 theo lộ trình):**
+- Hàng đợi run nền `FOR UPDATE SKIP LOCKED` (hiện chạy nền trong tiến trình, mất khi server tắt — được quét thành `interrupted`).
+- Replay run, `runs.spans` (trace). (Thread/message và nhánh hội thoại: xong ở 1.6.)
+- `approvers` trong policy được đọc nhưng **chưa ép** (ai có `gov.approve` đều duyệt được).
+- Resume run `interrupted` khi bước cuối là tool side effect chưa xác nhận: chưa chặn.
+- `TextDelta` lưu từng mẩu → bảng `events` lớn nhanh; chưa gom, chưa phân vùng/xoá theo hạn.
+- Chưa có `WatchRuns` (theo dõi nhiều run cho DevTools).
+
+## 1.4 Agent & tool — 2026-11-25
+
+**Làm:**
+- Module mới `Copilot.Modules.Agents` (schema `agents`): `definitions` (key + version theo workspace, `draft → published`, spec `jsonb`, chỉ một draft mỗi key) và `templates` (partial `{{> key}}`, có version, dùng bản mới nhất). Lệnh `SaveAgentDraft` (draft là version kế tiếp, sửa draft không đụng bản đã publish), `PublishAgent` (render thử để chắc mọi partial tồn tại → `AGENT_TEMPLATE_INVALID`), `GetAgent` (`key`, `key@3`, `key@draft`), `ListAgents`, `SaveTemplate`, `ListTemplates`.
+- `DbAgentCatalog` thay catalog trong bộ nhớ: agent của workspace (published / `@n` / `@draft`) + template làm partial; agent built-in trong mã trả lời khi workspace không có agent cùng key (agent workspace **che** built-in, chỉ trong workspace đó).
+- Harness: `IAgentCatalog.GetAsync` nhận workspace; `AgentDefinition` thêm `Tier` + `Partials`; run **ghim version** lúc bắt đầu (`RunCheckpoint.AgentVersion`) → resume sau khi publish bản mới vẫn chạy đúng bản cũ. `IToolSource` + `ToolCatalog.ResolveAsync(patterns, scope)`: tool tĩnh + nguồn theo workspace; nguồn lỗi chỉ mất tool của nó.
+- Module Tools có schema `tools.mcp_servers`: MCP server **Streamable HTTP** theo workspace (`ModelContextProtocol.Core` 2.2), tool tên `server__tool`, header `Authorization` mã hoá `SecretBox`. Tool **không** khai `readOnlyHint` bị coi là side effect → mặc định chờ duyệt. Chặn SSRF lúc thêm URL (loopback, private, link-local/metadata, `localhost`; mở bằng `Tools:Mcp:AllowPrivateNetworks`). Client cache theo `updated_at`, danh sách tool cache 1 phút.
+- `ListTools`, `TestTool` (chạy một tool không qua model; tool side effect cần `confirm_side_effect` → `TOOL_CONFIRM_REQUIRED`).
+- Proto `agents.proto` (`AgentService`), `tools.proto` (`ToolService`).
+
+**Kiểm chứng:** `copilot-scenarios` **75/75** (16 lõi + 21 Identity + 18 Providers + 13 Agents/Tools trên Postgres + 7 gRPC-Web trên server AOT). Agents: version draft/publish, `@1` giữ nguyên sau khi publish v2, `@draft`; validation (key, tool có dấu chấm, `{{#if}}` không đóng, giới hạn, tier); viewer không lưu được, không lộ sang workspace khác; publish thiếu partial bị chặn; run thật dùng prompt từ template mới nhất; built-in và che built-in. Tools: MCP liệt kê `docs__search` (read-only) và `docs__delete_page` (side effect), header auth tới server, token không nằm thô trong DB; 6 URL SSRF bị từ chối; thử tool built-in và MCP, side effect cần xác nhận; **run gọi tool MCP**, tool side effect chờ duyệt, publish v2 bỏ tool rồi duyệt → vẫn chạy bằng tool của v1; server MCP chết chỉ mất tool của nó; cách ly workspace; gỡ server thì mất tool. Publish AOT 0 cảnh báo IL, binary 28,7 MB.
+
+**Thử phá:** coi mọi tool MCP là read-only → 3 kịch bản đỏ; resume bỏ ghim version → `run_calls_mcp_tool_and_pins_version` đỏ (`TOOL_NOT_FOUND`). Đã khôi phục, chạy lại 75/75.
+
+**Phát hiện:** SDK MCP 2.2 mở đầu bằng `server/discover` (giao thức 2026-07-28); server cũ trả "method not found" thì SDK tự lùi về `initialize`. Kịch bản chỉ thử đường lùi này — **chưa thử với server MCP thật** dùng giao thức mới.
+
+**Lệch thiết kế / chưa làm:**
+- Import/export YAML manifest; archive agent; diff giữa các version.
+- `@draft` chạy được với quyền `workspace.read` (viewer chạy được draft) — siết ở 1.5/1.8.
+- `TestTool` chạy side effect thật, chưa ghi audit (audit ở 1.5).
+- SSRF chỉ kiểm IP literal/tên lúc thêm, chưa chặn DNS rebinding (cần egress proxy, P2). MCP stdio (tiến trình con) chưa hỗ trợ.
+- Ghi đè cấu hình tool theo agent (mô tả, timeout riêng) chưa có.
+
+## 1.3 Provider + BYOK + decision model — 2026-11-25
+
+**Đối chiếu TypeSafe trước khi viết** (docs.typesafe.ai, công khai, đọc 2026-11-25) — kết quả ghi vào [20/04 §11.4](../20-kien-truc/04-agent-runtime.md): `noul` = xác suất câu yes/no là đúng (0–1, **không có confidence**); context `jev-1.14/1.13` = 64k token/request, 32k/câu hỏi (262k với header long-context); lỗi 401 key, 429 rate, 400 `max_tokens_exceeded`, 413 body > 32 MiB, 422 validation, 529 quá tải; rate limit tính theo **tổ chức**, token+request mỗi giây, không có header `X-RateLimit-*`. Chưa có trong tài liệu: mã lỗi model không tồn tại, tokenizer, `nimble`.
+
+**Làm:**
+- Migration `llm/202611251600_llm`: `connections` (chủ `instance/workspace/user`, ràng buộc CHECK theo chủ, `secret` bytea + `key_version`, `key_hint`, `rotated_at`), `models` (tier, `max_state_tokens`, `rpm_limit`), `byok_policy`, `usage` theo phút.
+- `SecretBox` (Security): AES-256-GCM, **gắn id dòng làm associated data** (chép secret sang dòng khác không mở được), khoá chủ có version (`Security:SecretKeys` = `1:base64;2:base64`, version cao nhất mã hoá).
+- `ConnectionResolver`: user → workspace → instance theo `byok_policy` (`allow_user_keys`, `allow_instance_fallback`), đọc DB mỗi lần gọi → xoay/xoá key có hiệu lực ngay. Cấu hình `Providers:Default` chỉ còn là đường dev khi DB chưa có connection.
+- `ByokChatClient` (IChatClient harness dùng): fallback sang key được phép kế tiếp khi provider sập / rate limit / circuit mở — **không bao giờ sau key sai** (không âm thầm tiêu key của người khác); circuit 5 lỗi server liên tiếp → bỏ qua 30 s; RPM theo model; usage ghi về connection trả tiền. Mã lỗi đi tới `RunFailed` qua `ProviderException` (trước đây mọi lỗi model là `PROVIDER_UNAVAILABLE`).
+- `AnthropicChatClient` tự viết (SSE, JsonNode/JsonDocument, không reflection): system tách riêng, tool result gộp vào lượt user, tool call trả khi block đóng, usage.
+- `TypeSafeDecisionClient` + `DecisionService` (`IDecisionService`): kiểm kích thước state **trước khi gửi** (ký tự/2,5, giới hạn mặc định 32k), hạn chót 1,5 s, heuristic khi hết hạn / lỗi / confidence thấp, `DecidedBy` + `Fallback`. Lỗi của người gọi (state quá dài, request sai) **không** bị heuristic che.
+- Tool `decide` (choice), nhận scope BYOK của run qua `AIFunctionArguments.Context`. `RunRequest`/`RunCheckpoint` có `WorkspaceId`; `ChatService.Stream` thêm `workspace_id` (kiểm `workspace.read`).
+- `providers.proto` + `ProviderService` (create/list/rotate/delete/test connection, upsert model, BYOK policy, usage, decide). Key chỉ đi vào, ra chỉ có `key_hint`.
+- Compose: biến `COPILOT_SECRET_KEYS` bắt buộc.
+
+**Kiểm chứng:** `copilot-scenarios` **61/61** (16 lõi + 21 Identity + 18 Providers trên Postgres với endpoint giả offline + 6 gRPC-Web trên server AOT). Providers: quyền (viewer không tạo key workspace, không phải admin không tạo key instance, key cá nhân của người khác trả NOT_FOUND); secret trong DB không chứa key thô, API chỉ trả hint; thứ tự user → workspace → instance; policy tắt key cá nhân / tắt rơi về instance (`PROVIDER_NO_ELIGIBLE_MODEL`); xoay key có hiệu lực lần gọi kế; key bị thu hồi → `PROVIDER_KEY_INVALID`, không rơi sang key workspace; provider sập → rơi về instance, sau 5 lỗi circuit ngừng gọi; RPM đầy → key kế; usage đúng chủ, người khác không xem được; TestConnection báo mã. Anthropic: text, tool call với tham số tiếng Việt, usage, dạng request. TypeSafe: choice/score/noul và dạng `criteria`; hạn chót 300 ms → heuristic trong < 1,5 s; confidence thấp → heuristic; choice ngoài danh sách → `PROVIDER_BAD_RESPONSE`; key sai 6 lần **không** mở circuit; 400 `max_tokens_exceeded` → `PROVIDER_STATE_TOO_LARGE` không bị heuristic che; state quá giới hạn không được gửi. gRPC: tạo key cá nhân → list chỉ thấy hint → test cổng đóng `PROVIDER_UNAVAILABLE` → decide khi chưa có key decision `FAILED_PRECONDITION`. Publish AOT 0 cảnh báo IL, binary 24 MB.
+
+**Thử phá:** bỏ kiểm `allow_user_keys` và cho key sai được rơi sang key khác → 3 kịch bản đỏ (policy, key bị thu hồi, circuit). Đã khôi phục, chạy lại 61/61.
+
+**Lệch thiết kế / chưa làm:**
+- Escalation theo tier khi retry và trần chi phí mỗi run: chưa (chưa có giá trong `models`).
+- Circuit, RPM là trong tiến trình (một node); usage ghi đồng bộ sau mỗi lần gọi, chưa gom lô.
+- Thêm mã `PROVIDER_BAD_REQUEST` (400/422 do request sai) — không có trong danh sách 20/07 cũ.
+- Tool `decide` chỉ hỏi `choice`; governance đánh giá rủi ro và guardrail bằng decision model để 1.5.
+- Chưa thử với TypeSafe/Anthropic **thật** (cần key của người dùng); mọi kiểm chứng giao thức dùng endpoint giả theo tài liệu.
+- Đường `Providers:Default` (dev, chưa có connection trong DB) không có kịch bản riêng.
 
 ## 1.2b Đăng nhập phiên — 2026-11-25
 

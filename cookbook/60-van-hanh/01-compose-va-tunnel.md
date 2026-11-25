@@ -1,6 +1,28 @@
-# 60/01 — Vận hành local: docker compose + public subdomain
+# 60/01 — Vận hành: cụm k3s (hiện hành) · docker compose + tunnel (tham khảo)
 
-Quyết định: C-24 ([sổ quyết định](../00-tong-quan/03-quyet-dinh.md)). Mẫu lấy từ t-platform (`deploy/compose`, `deploy/docker/net`, `deploy/k8s/mlp-routes.yaml`).
+Quyết định: **C-26** (hiện hành), C-24 (compose, chỉ tham khảo) — [sổ quyết định](../00-tong-quan/03-quyet-dinh.md).
+
+## 0. Hiện hành: k3s trên `cenos` (45.119.212.162)
+
+```
+ Internet ─TLS─► Traefik (k3s, Let's Encrypt DNS-01) ─► svc copilot:8080 ─► copilot-server (AOT)
+   copilot.hexbox.vn · admin.copilot.hexbox.vn · api.copilot.hexbox.vn          │ initContainer: copilot db apply
+                                                                                 ▼
+                                                    StatefulSet postgres (pgvector/pg17, PVC local-path 10 Gi)
+ Máy dev ── ssh cenos -L 55432 ── kubectl port-forward svc/postgres ──────────────┘ (chỉ khi cần DB)
+```
+
+| Việc | Lệnh | Ghi chú |
+|---|---|---|
+| Secret (một lần) | `deploy/server/secrets.sh` | `db-password`, `token-pepper`, `secret-keys` sinh ngẫu nhiên **trên server**, không in ra |
+| Build | `IMG=$(deploy/server/build.sh)` | rsync mã (không bin/obj/prototypes/.git) → `dotnet publish` AOT linux-x64 trong container SDK `--cpus=2` → ảnh chiseled `copilot/server:<sha>-<thời điểm>` → `k3s ctr images import` |
+| Deploy | `deploy/server/deploy.sh "$IMG"` | `deploy/k8s/copilot-k3s.yaml`; `imagePullPolicy: Never`, ghim node `cenos.hexbox.vn` |
+| DB cho dev / kịch bản | `deploy/server/tunnel.sh` + `PGPASSWORD=$(deploy/server/tunnel.sh --password)` | 127.0.0.1:55432 |
+| Admin đầu tiên | Job một lần chạy `/app/copilot admin bootstrap` (mật khẩu qua env từ Secret) | xem §0.1 |
+
+Server không có model mặc định trong cụm (`Providers__Default__Endpoint` rỗng): admin thêm connection BYOK (instance/workspace) qua `ProviderService` trước khi chat.
+
+ Mẫu lấy từ t-platform (`deploy/compose`, `deploy/docker/net`, `deploy/k8s/mlp-routes.yaml`).
 
 ## 1. Sơ đồ
 

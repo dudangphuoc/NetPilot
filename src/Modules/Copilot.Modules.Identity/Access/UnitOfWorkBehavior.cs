@@ -3,8 +3,9 @@ using Copilot.Data;
 
 namespace Copilot.Modules.Identity.Access;
 
-/// <summary>Commands run in one transaction; nested commands join the outermost one.</summary>
-public sealed class UnitOfWorkBehavior(IWriteSession session) : IRequestBehavior
+/// <summary>Commands run in one transaction; nested commands join the outermost one; IAfterCommit work runs after
+/// commit.</summary>
+public sealed class UnitOfWorkBehavior(IWriteSession session, AfterCommitQueue afterCommit) : IRequestBehavior
 {
     public async ValueTask<object?> Handle(RequestContext context, Func<ValueTask<object?>> next, CancellationToken ct)
     {
@@ -14,10 +15,12 @@ public sealed class UnitOfWorkBehavior(IWriteSession session) : IRequestBehavior
         {
             var result = await next();
             await session.CommitAsync(ct);
+            await afterCommit.RunAsync(ct);
             return result;
         }
         catch
         {
+            afterCommit.Clear();
             await session.RollbackAsync(ct);
             throw;
         }

@@ -6,7 +6,8 @@ using Microsoft.Extensions.AI;
 
 namespace Copilot.Harness;
 
-/// <summary>Checkpoint (de)serialization: harness types source-generated, chat content via MEAI's resolver.</summary>
+/// <summary>Checkpoint (de)serialization: harness types source-generated, chat content via MEAI's resolver; "$type"
+/// may come after other keys because Postgres jsonb reorders them.</summary>
 [JsonSerializable(typeof(RunCheckpoint))]
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UseStringEnumConverter = true)]
 public sealed partial class CheckpointJson : JsonSerializerContext
@@ -15,6 +16,7 @@ public sealed partial class CheckpointJson : JsonSerializerContext
     {
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        AllowOutOfOrderMetadataProperties = true,
         TypeInfoResolver = JsonTypeInfoResolver.Combine(new CheckpointJson(new JsonSerializerOptions()), AIJsonUtilities.DefaultOptions.TypeInfoResolver),
     };
 

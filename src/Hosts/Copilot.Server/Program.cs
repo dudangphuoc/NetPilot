@@ -1,3 +1,6 @@
+using Copilot.Maf.Sdk;
+using Microsoft.Agents.AI;
+using Microsoft.Extensions.AI;
 using Copilot.Channels.Connect;
 using Copilot.Data;
 using Copilot.Harness;
@@ -18,11 +21,11 @@ builder.Services.AddSingleton<IClock, SystemClock>();
 builder.Services.AddSingleton(new AgentDefinition("hello", 1, "trợ lý thử nghiệm của Copilot",
     "Bạn là {{agent}}. Trả lời ngắn gọn bằng tiếng Việt. Khi được hỏi thời tiết hoặc giờ, luôn dùng tool.",
     [], ["get_*"], true, new AgentLimits(MaxSteps: 6)));
-builder.Services.AddSingleton<IAgentCatalog, InMemoryAgentCatalog>();
-builder.Services.AddSingleton<IRunStore, InMemoryRunStore>();
 builder.Services.AddSingleton<ITemplateRenderer, TemplateRenderer>();
-builder.Services.AddSingleton<ToolCatalog>();
-builder.Services.AddSingleton<IAgentRunner, AgentLoop>();
+builder.Services.AddSingleton<AgentLoop>();
+builder.Services.AddSingleton<IAgentEngine>(sp => sp.GetRequiredService<AgentLoop>());
+builder.Services.AddCopilotMafAgent("maf-hello", ctx => ctx.ChatClient.AsAIAgent(name: "maf-hello",
+    instructions: "Bạn là trợ lý viết bằng Microsoft Agent Framework, chạy trong Copilot. Trả lời ngắn gọn bằng tiếng Việt.", tools: [.. ctx.Tools]), ["get_*"]);
 builder.Services.AddCopilotModules(builder.Configuration);
 var trustProxy = builder.Configuration.GetValue<bool>("Proxy:TrustForwardedHeaders");
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
@@ -38,4 +41,5 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 ConnectModule.Map(app);
 app.MapHealth();
+await app.Services.GetRequiredService<Copilot.Modules.Runs.Recording.RunsMaintenance>().MarkInterruptedAsync(CancellationToken.None);
 app.Run();

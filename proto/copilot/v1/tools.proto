@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Tool catalog per workspace (H04): built-in tools + MCP servers over HTTP (tools named server__tool), test a tool.
+service ToolService {
+  rpc ListTools(ListToolsRequest) returns (ListToolsResponse);
+  rpc TestTool(TestToolRequest) returns (TestToolResponse);
+  rpc AddMcpServer(AddMcpServerRequest) returns (AddMcpServerResponse);
+  rpc ListMcpServers(ListMcpServersRequest) returns (ListMcpServersResponse);
+  rpc RemoveMcpServer(RemoveMcpServerRequest) returns (RemoveMcpServerResponse);
+}
+
+message ToolInfo {
+  string name = 1;
+  string description = 2;
+  string json_schema = 3;
+  bool side_effect = 4;
+  // "builtin" or "mcp:<server>"
+  string source = 5;
+}
+
+message ListToolsRequest {
+  string workspace_id = 1;
+}
+
+message ListToolsResponse {
+  repeated ToolInfo tools = 1;
+}
+
+message TestToolRequest {
+  string workspace_id = 1;
+  string name = 2;
+  string arguments_json = 3;
+  bool confirm_side_effect = 4;
+}
+
+message TestToolResponse {
+  string result_json = 1;
+  bool is_error = 2;
+  int64 latency_ms = 3;
+}
+
+message AddMcpServerRequest {
+  string workspace_id = 1;
+  string name = 2;
+  string url = 3;
+  // Full Authorization header value, e.g. "Bearer …"; stored sealed, never returned.
+  string authorization = 4;
+}
+
+message AddMcpServerResponse {
+  string server_id = 1;
+}
+
+message McpServer {
+  string id = 1;
+  string name = 2;
+  string url = 3;
+  string auth_hint = 4;
+}
+
+message ListMcpServersRequest {
+  string workspace_id = 1;
+}
+
+message ListMcpServersResponse {
+  repeated McpServer servers = 1;
+}
+
+message RemoveMcpServerRequest {
+  string workspace_id = 1;
+  string server_id = 2;
+}
+
+message RemoveMcpServerResponse {}

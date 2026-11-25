@@ -16,7 +16,7 @@ public sealed partial class AgentLoop
             await foreach (var e in CallModelAsync(run, agent, turn, ct)) yield return e;
             if (turn.Error is not null)
             {
-                yield return await FailAsync(run, "PROVIDER_UNAVAILABLE", turn.Error, ct);
+                yield return await FailAsync(run, turn.ErrorCode ?? ProviderCodes.Unavailable, turn.Error, ct);
                 yield break;
             }
             if (turn.Calls.Count == 0)
@@ -39,13 +39,14 @@ public sealed partial class AgentLoop
 
     private async IAsyncEnumerable<RunEvent> CallModelAsync(RunCheckpoint run, AgentDefinition agent, ModelTurn turn, [EnumeratorCancellation] CancellationToken ct)
     {
-        var options = new ChatOptions { Tools = [.. ToolsFor(agent, run)] };
+        var scope = ScopeOf(run) with { Tier = agent.Tier };
+        var options = scope.ApplyTo(new ChatOptions { Tools = [.. ToolsFor(agent, run, await tools.ResolveAsync(agent.Tools, scope, ct))] });
         var messageId = Guid.CreateVersion7().ToString();
         await using var updates = chat.GetStreamingResponseAsync(run.Messages, options, ct).GetAsyncEnumerator(ct);
         while (true)
         {
-            var (ok, error) = await TryMoveNextAsync(updates);
-            turn.Error = error;
+            var (ok, code, error) = await TryMoveNextAsync(updates);
+            (turn.ErrorCode, turn.Error) = (code, error);
             if (!ok) break;
             turn.Updates.Add(updates.Current);
             if (updates.Current.Text is { Length: > 0 } text) yield return new TextDelta(run.RunId, ++run.Seq, clock.UtcNow, messageId, text);
@@ -62,19 +63,25 @@ public sealed partial class AgentLoop
         turn.Calls.AddRange(response.Messages.SelectMany(m => m.Contents).OfType<FunctionCallContent>());
     }
 
-    private IEnumerable<AITool> ToolsFor(AgentDefinition agent, RunCheckpoint run)
+    private static IEnumerable<AITool> ToolsFor(AgentDefinition agent, RunCheckpoint run, IReadOnlyList<AIFunction> resolved)
     {
-        foreach (var tool in tools.Resolve(agent.Tools)) yield return tool;
+        foreach (var tool in resolved) yield return tool;
         if (!agent.AllowClientTools) yield break;
         foreach (var c in run.ClientTools)
             yield return AIFunctionFactory.CreateDeclaration(c.Name, c.Description, ToolJson.ParseObject(c.JsonSchema));
     }
 
-    private static async ValueTask<(bool Ok, string? Error)> TryMoveNextAsync(IAsyncEnumerator<ChatResponseUpdate> updates)
+    private static async ValueTask<(bool Ok, string? Code, string? Error)> TryMoveNextAsync(IAsyncEnumerator<ChatResponseUpdate> updates)
     {
-        try { return (await updates.MoveNextAsync(), null); }
-        catch (Exception e) when (e is not OperationCanceledException) { return (false, e.Message); }
+        try { return (await updates.MoveNextAsync(), null, null); }
+        catch (ProviderException e) { return (false, e.Code, e.Message); }
+        catch (Exception e) when (e is not OperationCanceledException) { return (false, null, e.Message); }
     }
+
+    private static Guid? WorkspaceOf(RunCheckpoint run) => Guid.TryParse(run.WorkspaceId, out var ws) ? ws : null;
+
+    private static ProviderScope ScopeOf(RunCheckpoint run) =>
+        new(Guid.TryParse(run.WorkspaceId, out var ws) ? ws : null, Guid.TryParse(run.UserId, out var user) ? user : null, run.RunId);
 
     private async ValueTask<RunEvent> SuspendAsync(RunCheckpoint run, CancellationToken ct)
     {

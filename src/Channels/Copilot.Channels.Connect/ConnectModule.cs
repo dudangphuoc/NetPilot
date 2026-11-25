@@ -21,5 +21,11 @@ public sealed class ConnectModule : IHarnessModule
         app.MapGrpcService<ChatGrpcService>();
         app.MapGrpcService<IdentityGrpcService>();
         app.MapGrpcService<AuthGrpcService>();
+        app.MapGrpcService<ProvidersGrpcService>();
+        app.MapGrpcService<AgentsGrpcService>();
+        app.MapGrpcService<ToolsGrpcService>();
+        app.MapGrpcService<RunsGrpcService>();
+        app.MapGrpcService<GovernanceGrpcService>();
+        app.MapGrpcService<ThreadsGrpcService>();
     }
 }

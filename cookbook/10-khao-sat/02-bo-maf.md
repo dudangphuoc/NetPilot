@@ -6,7 +6,12 @@
 
 | Gói | Dùng cho | AOT | Copilot |
 |---|---|---|---|
-| `Microsoft.Agents.AI` (+ Abstractions, OpenAI) 1.13 | `AIAgent`, `ChatClientAgent`, `DelegatingAIAgent`, session | **Đạt AOT** (spike S3, bản 1.19) | **Giữ làm adapter** (C-19): trong tiến trình nếu AOT đạt, ngược lại qua MAF runner |
+| `Microsoft.Agents.AI` (+ Abstractions, OpenAI) 1.13 | `AIAgent`, `ChatClientAgent`, `DelegatingAIAgent`, session | **Đạt AOT** (S3 bản 1.19, S15 bản 1.28) — trừ serialize session sau luồng duyệt (lỗi ở cả 1.19, 1.28 → C-25) | **Giữ làm adapter** (C-19), chạy trong tiến trình (1.7); **repo dùng 1.28** (MEAI 10.11) |
+| `Microsoft.Agents.AI.Harness` 1.28 (mới) | `HarnessAgent`: pipeline có sẵn (function invocation, lưu lịch sử, compaction, auto-approval, loop evaluator) | **Đạt AOT** (S15) | Đáng xem lại khi làm compaction/loop: có thể dùng thay phần tự viết |
+| `Microsoft.Agents.AI.Workflows` 1.28 | Workflow agent tuần tự/song song, checkpoint | **Đạt AOT** (S15, sequential in-process) | Ứng viên cho module Workflows (P2, 20/04 §9) |
+| `Microsoft.Agents.AI.Declarative` 1.28-rc1 / `Workflows.Declarative` | Agent/workflow từ YAML (PowerFx) | Chạy được nhưng 88 cảnh báo reflection (S15); Workflows.Declarative chưa thử | Không dùng mặc định; manifest Copilot tự quản (1.4) |
+| `Microsoft.Agents.AI.Anthropic` 1.28 | Agent trên SDK Anthropic | **Không đạt** (S15, như S4) | Dùng `AnthropicChatClient` tự viết (C-21) |
+| `Microsoft.Agents.AI.A2A`, `.Mcp`, `.Tools.Shell` 1.28 | Agent A2A từ xa, MCP skill, tool shell (bọc approval) | Đạt AOT ở phần đã gọi (S15); chưa chạy với server thật | A2A/MCP cho P2; shell tool chỉ sau governance + sandbox |
 | `Microsoft.Extensions.AI.OpenAI` 10.7 | `IChatClient`, `AITool`, function invocation | **Đạt AOT** (spike S1, S2, S2b — kể cả `AIFunctionFactory` khi có serializer source-gen) | **Abstraction lõi** (C-06); tool sinh bằng generator |
 | `Microsoft.Agents.AI.Hosting.AGUI.AspNetCore` (preview) | Endpoint `/ag-ui` | — | Không dùng: kênh chat là proto (C-10) |
 | `A2A`, `A2A.AspNetCore` 0.3.1-preview | `/a2a` + agent card | Cần spike | Dùng nếu đạt AOT (P2) |

@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Governance (H05, C-13): workspace policy pack (AgentGovernance YAML), kill switches, audit.
+service GovernanceService {
+  rpc GetGovernance(GetGovernanceRequest) returns (GetGovernanceResponse);
+  rpc SetPolicy(SetPolicyRequest) returns (SetPolicyResponse);
+  rpc EvaluatePolicy(EvaluatePolicyRequest) returns (EvaluatePolicyResponse);
+  rpc SetKillSwitch(SetKillSwitchRequest) returns (SetKillSwitchResponse);
+  rpc ListAudit(ListAuditRequest) returns (ListAuditResponse);
+}
+
+message GetGovernanceRequest {
+  string workspace_id = 1;
+}
+
+message GetGovernanceResponse {
+  int32 policy_version = 1;
+  string policy_yaml = 2;
+  bool workspace_killed = 3;
+  bool instance_killed = 4;
+}
+
+message SetPolicyRequest {
+  string workspace_id = 1;
+  string yaml = 2;
+}
+
+message SetPolicyResponse {
+  int32 version = 1;
+}
+
+message EvaluatePolicyRequest {
+  string workspace_id = 1;
+  string tool = 2;
+  bool side_effect = 3;
+  string agent = 4;
+  string arguments_json = 5;
+}
+
+message EvaluatePolicyResponse {
+  // allow | log | warn | require_approval | deny
+  string action = 1;
+  string rule = 2;
+  repeated string approvers = 3;
+}
+
+message SetKillSwitchRequest {
+  // Empty: the instance-wide switch (instance admin only).
+  string workspace_id = 1;
+  bool active = 2;
+  string reason = 3;
+}
+
+message SetKillSwitchResponse {}
+
+message ListAuditRequest {
+  string workspace_id = 1;
+  int32 limit = 2;
+}
+
+message AuditEntry {
+  string id = 1;
+  google.protobuf.Timestamp at = 2;
+  string actor = 3;
+  string action = 4;
+  string target = 5;
+  string detail_json = 6;
+}
+
+message ListAuditResponse {
+  repeated AuditEntry entries = 1;
+}

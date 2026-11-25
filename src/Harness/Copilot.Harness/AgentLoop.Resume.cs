@@ -8,15 +8,21 @@ public sealed partial class AgentLoop
     public async IAsyncEnumerable<RunEvent> ResumeAsync(ResumeRequest request, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         var run = await store.LoadAsync(request.RunId, cancellationToken);
-        if (run is not { Status: RunStatus.Suspended })
+        if (run is not { Status: RunStatus.Suspended or RunStatus.Interrupted })
         {
             yield return new RunFailed(request.RunId, 0, clock.UtcNow, "RUN_NOT_SUSPENDED", $"Run '{request.RunId}' is not waiting");
             yield break;
         }
-        var agent = await agents.GetAsync(run.Agent, cancellationToken);
+        var agentKey = run.Agent.Split('@')[0];
+        var agent = await agents.GetAsync(run.AgentVersion > 0 ? $"{agentKey}@{run.AgentVersion}" : run.Agent, WorkspaceOf(run), cancellationToken);
         if (agent is null)
         {
             yield return await FailAsync(run, "AGENT_NOT_FOUND", $"No agent '{run.Agent}'", cancellationToken);
+            yield break;
+        }
+        if (await CheckGatesAsync(run, cancellationToken) is { Continue: false } gate)
+        {
+            yield return await FailAsync(run, gate.Code, gate.Message, cancellationToken);
             yield break;
         }
         foreach (var d in request.Approvals)
@@ -43,10 +49,10 @@ public sealed partial class AgentLoop
             yield return AddResult(run, pending.CallId, ToolJson.Error("GOV_REJECTED", $"Rejected by {d.DecidedBy}"), true);
             yield break;
         }
-        var tool = tools.Resolve(agent.Tools).FirstOrDefault(t => t.Name == pending.Tool);
+        var tool = (await tools.ResolveAsync(agent.Tools, ScopeOf(run), ct)).FirstOrDefault(t => t.Name == pending.Tool);
         var (json, isError) = tool is null
             ? (ToolJson.Error("TOOL_NOT_FOUND", pending.Tool), true)
-            : await InvokeAsync(tool, ToolJson.ParseArguments(d.ArgsJsonOverride ?? pending.ArgsJson), agent.Limits, ct);
+            : await InvokeAsync(tool, ToolJson.ParseArguments(d.ArgsJsonOverride ?? pending.ArgsJson), ScopeOf(run), agent.Limits, ct);
         yield return AddResult(run, pending.CallId, json, isError);
     }
 

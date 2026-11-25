@@ -14,9 +14,16 @@
     <Project Path="src/Harness/Copilot.Harness.Generators/Copilot.Harness.Generators.csproj" />
     <Project Path="src/Harness/Copilot.Harness.Testing/Copilot.Harness.Testing.csproj" />
   </Folder>
+  <Folder Name="/src/Sdk/">
+    <Project Path="src/Sdk/Copilot.Maf.Sdk/Copilot.Maf.Sdk.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/">
+    <Project Path="src/Modules/Copilot.Modules.Agents/Copilot.Modules.Agents.csproj" />
+    <Project Path="src/Modules/Copilot.Modules.Governance/Copilot.Modules.Governance.csproj" />
     <Project Path="src/Modules/Copilot.Modules.Identity/Copilot.Modules.Identity.csproj" />
+    <Project Path="src/Modules/Copilot.Modules.Maf/Copilot.Modules.Maf.csproj" />
     <Project Path="src/Modules/Copilot.Modules.Providers/Copilot.Modules.Providers.csproj" />
+    <Project Path="src/Modules/Copilot.Modules.Runs/Copilot.Modules.Runs.csproj" />
     <Project Path="src/Modules/Copilot.Modules.Tools/Copilot.Modules.Tools.csproj" />
   </Folder>
   <Folder Name="/src/Channels/">

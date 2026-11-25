@@ -13,6 +13,14 @@ public sealed class RunCheckpoint
 
     public string? UserId { get; init; }
 
+    public string? WorkspaceId { get; init; }
+
+    /// <summary>Version the run started with; resume uses it so a later publish does not change a running agent.</summary>
+    public int AgentVersion { get; set; }
+
+    /// <summary>Engine-specific state, e.g. a serialized MAF AgentSession (C-19).</summary>
+    public string? ExternalState { get; set; }
+
     public RunStatus Status { get; set; }
 
     public int Step { get; set; }

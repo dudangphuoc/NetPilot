@@ -115,8 +115,8 @@ Mục tiêu: **agent viết sẵn bằng MAF chạy được trong Copilot mà k
 
 | Hướng | Cách |
 |---|---|
-| MAF → Copilot | `IAgentSource` của module Maf đăng ký `AIAgent` (từ code trong tiến trình, hoặc từ MAF runner) vào catalog với `kind = maf`, key + version. Run: gọi `RunStreamingAsync`, đổi `AgentResponseUpdate` → `AgentEvent`; `AgentSession` được serialize vào checkpoint của Copilot |
-| Copilot → MAF | Agent MAF nhận `IChatClient` đã bọc middleware Copilot (trace, quota, BYOK) và tool `AIFunction` của Copilot đã bọc governance — nên mọi model call / tool call của agent MAF vẫn hiện trong trace và vẫn bị policy chặn/xin duyệt |
+| MAF → Copilot | Dev MAF đăng ký factory bằng `services.AddCopilotMafAgent(key, ctx => …AIAgent, toolPatterns)` (gói `Copilot.Maf.Sdk`, không quét assembly — AOT). `MafEngine` đưa agent MAF sang `MafLoop`, còn lại sang `AgentLoop`. Run: gọi `RunStreamingAsync`, đổi `AgentResponseUpdate` → cùng bộ `RunEvent`. **Lịch sử hội thoại nằm trong checkpoint của Copilot**; mỗi lượt MAF chạy với session mới + toàn bộ lịch sử (không serialize `AgentSession`: MAF 1.19 để kiểu không có metadata AOT trong `AdditionalProperties`, và context JSON của nó là internal) |
+| Copilot → MAF | Agent MAF nhận `IChatClient` của Copilot gắn `ProviderScope` (BYOK, quota, usage) và tool Copilot bọc **`ApprovalRequiredAIFunction`**: function-invoking client của MAF biến **mọi** tool call thành yêu cầu duyệt MEAI, governance Copilot trả lời — allow → tự duyệt, deny → từ chối kèm `GOV_DENIED`, require_approval → run treo chờ người (sửa args được: ghi vào yêu cầu trong lịch sử) |
 | Governance | Bọc `AIAgent` bằng `DelegatingAIAgent` (kill-switch, run-level policy) giống `GovernanceEnforcingAgent` của agentic-assistant; tool-level qua function middleware |
 | Chạy ở đâu | **Trong tiến trình** nếu spike S3 đạt AOT (cờ `maf.in_process`). Nếu không: **MAF runner** (`Copilot.MafRunner`, .NET JIT) nạp assembly agent MAF, nói `copilot.plugin.v1` (gRPC): server gửi `RunAgent`, runner stream sự kiện về; model call và tool call của agent trong runner **đi ngược về server** (`CallHostModel`, `CallHostTool`) để BYOK + governance + trace vẫn ở một chỗ |
 | Đóng gói | Gói `Copilot.Maf.Sdk`: dev MAF đánh dấu `[CopilotAgent("key")]` trên factory trả `AIAgent`; runner đọc danh sách lúc khởi động |
@@ -125,32 +125,37 @@ Mục tiêu: **agent viết sẵn bằng MAF chạy được trong Copilot mà k
 ## 11. Decision model (C-21, C-22)
 Họ provider thứ hai bên cạnh LLM chat: **model quyết định có kiểu** — TypeSafe (`https://api.typesafe.ai`, model `jev`) và server tự host cùng giao thức "System One". Không trả lời chat; nhận **trạng thái** + **câu hỏi có kiểu**, trả **đáp án có cấu trúc + độ tin cậy**. Giao thức lấy từ bản đã chạy trong t-platform (`AiProviders.DecideAsync`); khi làm sẽ đối chiếu lại tài liệu chính thức của TypeSafe.
 
-### 11.1 Giao thức
+### 11.1 Giao thức (đã đối chiếu docs.typesafe.ai, 2026-11-25)
 ```
 POST {root}/v1/systemone          Authorization: Bearer <key BYOK>   (root chấp nhận có/không "/v1")
-{ "model": "jev",
-  "state": "<văn bản trạng thái>",
+{ "model": "jev-latest",
+  "state": "<văn bản trạng thái>",                 // string | object | array
   "questions": {
     "route":  { "type": "choice", "instructions": "Agent nào xử lý?", "criteria": { "billing": "…", "tech": "…" } },
-    "risk":   { "type": "score",  "instructions": "Mức rủi ro của hành động", "criteria": ["…", "…"] } } }
-→ { "answers": { "route": { "choice": "tech", "confidence": 0.91, "probabilities": {…} },
-                 "risk":  { "score": 0.2, "confidence": 0.8 } },
-    "usage": { "input_tokens": …, "output_tokens": … } }
-GET {root}/v1/models               danh sách model
+    "risk":   { "type": "score",  "instructions": "Mức rủi ro", "criteria": ["thấp", "vừa", "cao"] },
+    "refund": { "type": "noul",   "instructions": "Khách muốn hoàn tiền" } } }
+→ { "model": "jev-1.14.0",
+    "answers": { "route":  { "type": "choice", "choice": "tech", "confidence": 0.91, "probabilities": {…} },
+                 "risk":   { "type": "score", "score": 0.4, "confidence": 0.8, "legend": {…}, "probabilities": {"0":…} },
+                 "refund": { "type": "noul", "noul": 0.83 } },
+    "usage": { "input_tokens": …, "output_tokens": … } }       // chỉ input tính tiền
+GET {root}/v1/models  → { "models": [ { "name", "description", "release_date" } ] }  (hiện chỉ liệt kê alias)
 ```
-- Loại câu hỏi: `choice` (chọn một key trong `criteria`), `score` (điểm theo danh sách tiêu chí), `noul` (giá trị số — như t-platform; nghĩa chính xác cần xác nhận với TypeSafe). — xem §11.4.
-- Giới hạn `state` theo model, lấy từ `llm.models.max_state_tokens` (mặc định ban đầu theo t-platform: `jev` 32 000 token, `nimble` 8 192, khác 2 000; ước lượng ký tự/3 — chưa xác minh, §11.4) → vượt thì **từ chối trước khi gửi** (`PROVIDER_STATE_TOO_LARGE`), không tự cắt.
-- Đáp án `choice` không nằm trong `criteria` → lỗi `bad-response`, không chấp nhận.
+- `choice`: `criteria` = object {tên lựa chọn: mô tả | null}, 1–255 lựa chọn; trả lựa chọn xác suất cao nhất + `confidence` 0–1.
+- `score`: `criteria` = mảng mức theo thứ tự (mức 0, 1, …), 1–10 mức (văn bản tài liệu nói "ít nhất 2", schema cho 1); `score` = kỳ vọng theo xác suất, nằm giữa các mức.
+- `noul`: câu yes/no → `noul` = xác suất "đúng" 0–1, **không có confidence**; `criteria` tuỳ chọn `{"true": …, "false": …}`. Ngưỡng gợi ý của TypeSafe 0,7 / 0,3 (khuyến nghị, không phải hành vi API).
+- Context `jev-1.14.0` / `jev-1.13.0`: **64k token mỗi request, 32k mỗi câu hỏi** (state + một câu); header `TypeSafe-Danger-Zone-Long-Context: true` nâng lên 262k (chậm, kém chính xác hơn). Body ≤ 32 MiB. Alias `jev-latest`, `jev-preview` → `jev-1.14.0`.
+- Đáp án `choice` không nằm trong `criteria` → `PROVIDER_BAD_RESPONSE`, không chấp nhận.
 
 ### 11.2 Trong Harness
 ```csharp
-public interface IDecisionClient   // không có tương đương trong MEAI/MAF → tự định nghĩa (C-05)
-{
-    ValueTask<DecisionResult> DecideAsync(DecisionRequest request, CancellationToken ct);
-}
-public sealed record DecisionRequest(string State, IReadOnlyList<DecisionQuestion> Questions, TimeSpan? Deadline = null);
+public interface IDecisionClient  { ValueTask<DecisionResult> DecideAsync(DecisionRequest request, CancellationToken ct); }   // wire (TypeSafe)
+public interface IDecisionService { ValueTask<DecisionResult> DecideAsync(ProviderScope scope, DecisionRequest request,
+                                                                          Func<DecisionResult>? heuristic, CancellationToken ct); } // BYOK + hạn chót
+public sealed record DecisionRequest(string State, IReadOnlyList<DecisionQuestion> Questions, TimeSpan? Deadline = null, double? MinConfidence = null, string? Model = null);
 public sealed record DecisionQuestion(string Id, DecisionKind Kind, string Instructions, IReadOnlyList<DecisionOption> Options);
-public sealed record DecisionResult(IReadOnlyDictionary<string, DecisionAnswer> Answers, string DecidedBy, double? MinConfidence, UsageDetails? Usage);
+public sealed record DecisionAnswer(DecisionKind Kind, string? Choice, double? Score, double? Value, double? Confidence, IReadOnlyDictionary<string, double>? Probabilities);
+public sealed record DecisionResult(IReadOnlyDictionary<string, DecisionAnswer> Answers, string DecidedBy, UsageDetails? Usage, string? Fallback);
 ```
 - Đi qua cùng pipeline với model chat: BYOK (key của user → workspace → instance), quota, circuit, trace (`span: decision`, ghi state rút gọn, câu hỏi, đáp án, confidence, `decided_by`).
 - **Hạn chót cứng** mặc định 1,5 s; hết hạn / lỗi / confidence dưới ngưỡng → **heuristic dự phòng** do nơi gọi cung cấp; nếu không có heuristic → lỗi có mã. `decided_by` = `model:<id>` hoặc `heuristic`.
@@ -175,25 +180,27 @@ decision:
   deadlineMs: 1500
 ```
 
-### 11.4 Điểm chưa xác minh với tài liệu TypeSafe
-Giao thức ở §11.1 chép từ **mã t-platform**, chưa đối chiếu tài liệu chính thức của TypeSafe. Bốn điểm dưới chưa chắc; thiết kế **không viết cứng** chúng, để sửa sau chỉ là đổi cấu hình/bảng ánh xạ.
+### 11.4 Đối chiếu với tài liệu TypeSafe (xong 2026-11-25, đầu đợt P1 1.3)
 
-| Điểm | t-platform đang làm | Chưa rõ | Ảnh hưởng nếu sai | Copilot thiết kế để chịu được |
-|---|---|---|---|---|
-| Loại câu hỏi `noul` | Trả một số thực trong field `noul`; gửi `criteria` dạng object nếu có option | Nghĩa của con số, khoảng giá trị, cách gửi `criteria` | Đặt sai chỗ dùng (risk, guardrail, eval); kiểu `DecisionKind` sai | P1 chỉ dùng `choice` và `score`; `noul` có trong kiểu nhưng **không nơi nào trong Harness dùng** cho tới khi xác minh |
-| Giới hạn state của `jev` | Viết cứng 32 000 token (`nimble` 8 192, khác 2 000), ước lượng ký tự/3 — spike S12 đo tiếng Việt ≈ 2,65 ký tự/token (o200k), tức ký tự/3 đếm thiếu ~13 % | Giới hạn thật; cách TypeSafe đếm token (tiếng Việt có dấu tốn nhiều token hơn) | Giới hạn thấp hơn thật → từ chối oan; cao hơn thật → gửi rồi mới lỗi, tốn hạn chót 1,5 s | Giới hạn là cột `llm.models.max_state_tokens` (admin sửa được), hệ số ước lượng là cấu hình; giá trị t-platform chỉ là mặc định ban đầu |
-| Mã lỗi | Gom thô 4 nhóm: `timeout`, `unreachable`, `rejected`, `bad-response` | HTTP status + body lỗi cho từng trường hợp | Circuit breaker ngắt cả connection vì một người nhập key sai | Bảng ánh xạ lỗi theo `provider_type` (dưới), đặt ở một chỗ trong Providers |
-| Rate limit | Không có gì riêng | Đơn vị (request hay token / phút), theo key hay tài khoản, header `Retry-After` / `X-RateLimit-*` | Đốt hết hạn mức của người dùng; chờ sai thời gian | Quota RPM/TPM theo connection (C-18) là cột cấu hình; đọc `Retry-After` nếu có, nhưng hạn chót 1,5 s thắng → chuyển heuristic |
+Nguồn: docs.typesafe.ai (công khai). Mã t-platform đúng phần lớn; khác ở các điểm dưới, Copilot làm theo tài liệu.
 
-Bảng ánh xạ lỗi mục tiêu (cột "Nhận biết" điền sau khi đối chiếu):
+| Điểm | t-platform | Tài liệu TypeSafe | Copilot |
+|---|---|---|---|
+| `noul` | Số thực, nghĩa chưa rõ | Xác suất câu yes/no là đúng, 0–1, không có confidence | `DecisionKind.Noul` → `DecisionAnswer.Value`, `Confidence = null`; chưa nơi nào trong Harness dùng |
+| Giới hạn state | `jev` 32 000 token viết cứng, ký tự/3 | 64k/request, 32k/câu hỏi; tokenizer **không công bố** | Kiểm trước khi gửi: (state + câu hỏi dài nhất) / **2,5 ký tự/token** ≤ `llm.models.max_state_tokens` (mặc định 32 000); hệ số là cấu hình `Providers:Decision:CharsPerToken` |
+| Rate limit | Không có | Theo **tổ chức**, token/s và request/s; số cụ thể trong console; không có `X-RateLimit-*`, SDK đọc `Retry-After` | RPM theo model (`rpm_limit`) trong tiến trình; đọc `Retry-After` vào `ProviderException.RetryAfter`; hạn chót 1,5 s vẫn thắng → heuristic |
+| `nimble`, model khác | Có trong mã | Không có trong tài liệu | Không viết cứng tên model |
+
+Bảng ánh xạ lỗi (chính thức, một chỗ: `ProviderErrors`):
 
 | Lớp lỗi | Nhận biết | Mã Copilot | Circuit breaker | Hành động |
 |---|---|---|---|---|
-| Key sai / bị thu hồi | _(chờ xác minh — tạm: 401/403)_ | `PROVIDER_KEY_INVALID` | **Không** mở | Báo chủ key; không thử key khác trừ khi policy BYOK cho phép rơi về key workspace/instance |
-| Hết hạn mức | _(tạm: 429)_ | `RATE_LIMITED` | Không mở | Chờ nếu còn trong hạn chót, không thì heuristic |
-| State quá dài | _(tạm: 400/413 kèm thông điệp)_ | `PROVIDER_STATE_TOO_LARGE` | Không mở | Lỗi của người gọi, không thử lại |
-| Model không tồn tại | _(tạm: 404 / 400)_ | `PROVIDER_MODEL_NOT_FOUND` | Không mở | Báo admin, đánh dấu model `unavailable` |
-| Server lỗi / quá chậm / không kết nối được | 5xx, timeout, lỗi mạng | `PROVIDER_UNAVAILABLE` | Mở | Heuristic; connection khác cùng chủ key nếu có |
-| Đáp án sai định dạng | Thiếu field, `choice` ngoài `criteria` | `PROVIDER_BAD_RESPONSE` | Đếm như lỗi server | Heuristic |
+| Key sai / bị thu hồi | 401 (403 theo SDK) | `PROVIDER_KEY_INVALID` | **Không** mở | Báo chủ key; **không** rơi sang key khác |
+| Hết hạn mức | 429 (+ `Retry-After` nếu có) | `RATE_LIMITED` | Không mở | Chat: key được phép kế tiếp; decision: heuristic |
+| State quá dài | 400 có `max_tokens_exceeded`, 413 | `PROVIDER_STATE_TOO_LARGE` | Không mở | Lỗi của người gọi, không thử lại, **không** bị heuristic che |
+| Request sai | 400 khác, 422 (`detail[]` kiểu FastAPI) | `PROVIDER_BAD_REQUEST` | Không mở | Như trên |
+| Model không tồn tại | _404 — tài liệu không nói, tạm theo SDK_ | `PROVIDER_MODEL_NOT_FOUND` | Không mở | Báo admin |
+| Server lỗi / quá tải / không kết nối | 5xx, **529**, timeout, lỗi mạng | `PROVIDER_UNAVAILABLE` | Mở (5 lỗi liên tiếp → 30 s) | Heuristic / key kế tiếp |
+| Đáp án sai định dạng | Thiếu field, `choice` ngoài `criteria` | `PROVIDER_BAD_RESPONSE` | Mở | Heuristic |
 
-**Khi nào đối chiếu:** đầu đợt **P1 1.3**, trước khi viết `IDecisionClient` ([50/01](../50-lo-trinh/01-lo-trinh.md)). Không chặn P0. Nguồn: tài liệu công khai của TypeSafe; phần nằm sau đăng nhập (`console.typesafe.ai`) cần người dùng cung cấp. Kết quả: điền bảng trên, sửa §11.1, chuyển các ô "tạm" thành chính thức, xoá mục ở [50/02 §4](../50-lo-trinh/02-p0-nen-tang.md).
+Còn hỏi TypeSafe (không chặn): mã lỗi khi model không tồn tại; tokenizer để đếm chính xác; con số rate limit của tổ chức.

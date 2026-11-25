@@ -1,0 +1,44 @@
+using Copilot.Cqrs;
+using Copilot.Modules.Tools.Catalog;
+using Grpc.Core;
+using V1 = Copilot.Contracts.V1;
+
+namespace Copilot.Channels.Connect;
+
+/// <summary>ToolService: maps proto messages to tool commands/queries (no logic here).</summary>
+public sealed class ToolsGrpcService(IMediator mediator) : V1.ToolService.ToolServiceBase
+{
+    public override async Task<V1.ListToolsResponse> ListTools(V1.ListToolsRequest r, ServerCallContext context)
+    {
+        var response = new V1.ListToolsResponse();
+        foreach (var t in await mediator.Query(new ListToolsQuery(ProtoIds.Parse(r.WorkspaceId, "workspace_id")), context.CancellationToken))
+            response.Tools.Add(new V1.ToolInfo { Name = t.Name, Description = t.Description, JsonSchema = t.JsonSchema, SideEffect = t.SideEffect, Source = t.Source });
+        return response;
+    }
+
+    public override async Task<V1.TestToolResponse> TestTool(V1.TestToolRequest r, ServerCallContext context)
+    {
+        var result = await mediator.Send(new TestToolCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), r.Name, r.ArgumentsJson, r.ConfirmSideEffect), context.CancellationToken);
+        return new() { ResultJson = result.ResultJson, IsError = result.IsError, LatencyMs = result.LatencyMs };
+    }
+
+    public override async Task<V1.AddMcpServerResponse> AddMcpServer(V1.AddMcpServerRequest r, ServerCallContext context)
+    {
+        var command = new AddMcpServerCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), r.Name, r.Url, r.Authorization.Length > 0 ? r.Authorization : null);
+        return new() { ServerId = (await mediator.Send(command, context.CancellationToken)).ToString() };
+    }
+
+    public override async Task<V1.ListMcpServersResponse> ListMcpServers(V1.ListMcpServersRequest r, ServerCallContext context)
+    {
+        var response = new V1.ListMcpServersResponse();
+        var rows = await mediator.Query(new ListMcpServersQuery(ProtoIds.Parse(r.WorkspaceId, "workspace_id")), context.CancellationToken);
+        response.Servers.AddRange(rows.Select(s => new V1.McpServer { Id = s.Id.ToString(), Name = s.Name, Url = s.Url, AuthHint = s.AuthHint ?? "" }));
+        return response;
+    }
+
+    public override async Task<V1.RemoveMcpServerResponse> RemoveMcpServer(V1.RemoveMcpServerRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new RemoveMcpServerCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), ProtoIds.Parse(r.ServerId, "server_id")), context.CancellationToken);
+        return new();
+    }
+}

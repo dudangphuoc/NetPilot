@@ -22,7 +22,7 @@ Quyết định nền: C-02, C-11, C-13.
 - `runs.steps` / `runs.spans` có thể rất lớn → phân vùng theo tháng (TimescaleDB tuỳ chọn), giữ mặc định 30 ngày, cấu hình được.
 
 ## 2. Bí mật và BYOK (C-18)
-- API key provider mã hoá `SecretBox` (AES-GCM, khoá chủ từ env/file, có `key_version` để xoay khoá chủ), giải mã trong bộ nhớ khi gọi, **không bao giờ** trả ra API, log, trace, sự kiện; API chỉ trả `key_hint`.
+- API key provider mã hoá `SecretBox` (AES-256-GCM, associated data = id connection; khoá chủ `Security:SecretKeys` = `1:base64;2:base64` — version cao nhất mã hoá, mọi version liệt kê đều giải được; cột `key_version` để xoay khoá chủ), giải mã trong bộ nhớ khi gọi, **không bao giờ** trả ra API, log, trace, sự kiện; API chỉ trả `key_hint`.
 - Key của **người dùng** chỉ người đó dùng được (kể cả admin không đọc được, chỉ thu hồi được); key của **workspace** chỉ thành viên workspace; key **instance** do Instance Admin quản lý.
 - Mỗi lần dùng key ghi usage (connection, run, token, chi phí); `TestConnection` gọi một request nhỏ nhất để kiểm key.
 - Thu hồi/xoay key có hiệu lực ngay ở lần gọi kế tiếp (cache client theo `connection_id + rotated_at`).

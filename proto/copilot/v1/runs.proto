@@ -1,0 +1,105 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Runs (H07): stored runs, their event log (replay with after_seq), approvals, cancel and resume.
+service RunService {
+  rpc ListRuns(ListRunsRequest) returns (ListRunsResponse);
+  rpc GetRun(GetRunRequest) returns (GetRunResponse);
+  rpc WatchRun(WatchRunRequest) returns (stream WatchRunResponse);
+  rpc DecideApproval(DecideApprovalRequest) returns (DecideApprovalResponse);
+  rpc CancelRun(CancelRunRequest) returns (CancelRunResponse);
+  rpc ResumeRun(ResumeRunRequest) returns (ResumeRunResponse);
+}
+
+message RunSummary {
+  string id = 1;
+  string workspace_id = 2;
+  string user_id = 3;
+  string thread_id = 4;
+  string agent = 5;
+  int32 agent_version = 6;
+  // running | suspended | completed | failed | cancelled | interrupted
+  string status = 7;
+  int64 input_tokens = 8;
+  int64 output_tokens = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+message RunEventRecord {
+  int64 seq = 1;
+  google.protobuf.Timestamp at = 2;
+  string type = 3;
+  string payload_json = 4;
+}
+
+message Approval {
+  string id = 1;
+  string run_id = 2;
+  string call_id = 3;
+  string tool = 4;
+  string args_json = 5;
+  string rule = 6;
+  // pending | approved | rejected
+  string status = 7;
+  string decided_by = 8;
+}
+
+message ListRunsRequest {
+  // Empty: the caller's personal runs.
+  string workspace_id = 1;
+  string status = 2;
+  int32 limit = 3;
+}
+
+message ListRunsResponse {
+  repeated RunSummary runs = 1;
+}
+
+message GetRunRequest {
+  string run_id = 1;
+  int64 after_seq = 2;
+}
+
+message GetRunResponse {
+  RunSummary run = 1;
+  repeated RunEventRecord events = 2;
+  repeated Approval approvals = 3;
+}
+
+message WatchRunRequest {
+  string run_id = 1;
+  int64 after_seq = 2;
+}
+
+message WatchRunResponse {
+  oneof item {
+    RunEventRecord event = 1;
+    RunSummary run = 2;
+  }
+}
+
+message DecideApprovalRequest {
+  string approval_id = 1;
+  bool approve = 2;
+  string args_json_override = 3;
+}
+
+message DecideApprovalResponse {}
+
+message CancelRunRequest {
+  string run_id = 1;
+}
+
+message CancelRunResponse {}
+
+message ResumeRunRequest {
+  string run_id = 1;
+}
+
+message ResumeRunResponse {}

@@ -33,11 +33,16 @@ nice -n 19 dotnet tools/Copilot.Scenarios/bin/Debug/net11.0/copilot-scenarios.dl
 ```
 Phải đạt toàn bộ trước khi sang bước kế. Tiến độ P1: `cookbook/50-lo-trinh/03-p1-nhat-ky.md`.
 
-## Database dev
+## Hạ tầng: cụm k3s trên server 45.119.212.162 (ssh alias `cenos`) — không chạy Postgres/Docker trên máy local
+Build và chạy đều trên server; máy dev chỉ sửa mã, build/kiểm tra .NET nhẹ, và mở đường hầm khi cần DB.
 ```bash
-docker compose -f deploy/dev/docker-compose.yml up -d          # Postgres 17 + pgvector, 127.0.0.1:55432
-export COPILOT_DB="Host=127.0.0.1;Port=55432;Username=copilot;Password=copilot-dev;Database=copilot"
-nice -n 19 dotnet tools/Copilot.Cli/bin/Debug/net11.0/copilot.dll db apply
-COPILOT_TOKEN_PEPPER=<giống Security:TokenPepper> nice -n 19 dotnet tools/Copilot.Cli/bin/Debug/net11.0/copilot.dll admin bootstrap --email … --name … --workspace demo
+deploy/server/secrets.sh                      # một lần: Secret copilot-env sinh ngẫu nhiên trên server
+IMG=$(deploy/server/build.sh)                 # build AOT linux-x64 TRÊN SERVER (container SDK --cpus=2), nạp vào k3s
+deploy/server/deploy.sh "$IMG"                # namespace copilot: Postgres pgvector + server + ingress
+deploy/server/tunnel.sh                       # cửa sổ riêng: 127.0.0.1:55432 → Postgres trong cụm (Ctrl-C để đóng)
+export PGPASSWORD="$(deploy/server/tunnel.sh --password)"
 ```
-Kịch bản có DB: thêm `--pg "Host=127.0.0.1;Port=55432;Username=copilot;Password=copilot-dev;Database=postgres"`; có server đang chạy: thêm `--server http://127.0.0.1:5199 --api-key cpk_…`. Xong việc thì `docker compose -f deploy/dev/docker-compose.yml stop`.
+URL: https://copilot.hexbox.vn · https://admin.copilot.hexbox.vn · https://api.copilot.hexbox.vn.
+Kịch bản có DB (qua đường hầm): `--pg "Host=127.0.0.1;Port=55432;Username=copilot;Password=$PGPASSWORD;Database=postgres"`;
+với server thật: `--server https://api.copilot.hexbox.vn --api-key cpk_…`. Cụm dùng chung với dịch vụ khác: giữ build ≤ 2 CPU, không đổi tài nguyên namespace khác.
+`deploy/dev/docker-compose.yml` và `deploy/compose` (C-24 cũ) chỉ còn để tham khảo.

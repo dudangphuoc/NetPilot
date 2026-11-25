@@ -5,7 +5,7 @@ public sealed class InMemoryAgentCatalog(IEnumerable<AgentDefinition> definition
 {
     private readonly AgentDefinition[] _definitions = [.. definitions];
 
-    public ValueTask<AgentDefinition?> GetAsync(string agentRef, CancellationToken cancellationToken)
+    public ValueTask<AgentDefinition?> GetAsync(string agentRef, Guid? workspaceId, CancellationToken cancellationToken)
     {
         var at = agentRef.IndexOf('@');
         var key = at < 0 ? agentRef : agentRef[..at];

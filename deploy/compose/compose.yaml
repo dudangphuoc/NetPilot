@@ -30,6 +30,7 @@ services:
       ConnectionStrings__Copilot: Host=postgres;Port=5432;Username=copilot;Password=${COPILOT_DB_PASSWORD};Database=copilot
       Security__TokenPepper: ${COPILOT_TOKEN_PEPPER:?set COPILOT_TOKEN_PEPPER (openssl rand -hex 32)}
       COPILOT_TOKEN_PEPPER: ${COPILOT_TOKEN_PEPPER}
+      Security__SecretKeys: ${COPILOT_SECRET_KEYS:?set COPILOT_SECRET_KEYS ("1:" + openssl rand -base64 32) — encrypts BYOK keys}
       Proxy__TrustForwardedHeaders: "true"
       Providers__Default__Endpoint: ${COPILOT_LLM_ENDPOINT:-http://host.docker.internal:11434/v1}
       Providers__Default__Model: ${COPILOT_LLM_MODEL:-tev1:0.8b}

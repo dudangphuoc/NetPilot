@@ -13,6 +13,21 @@ public sealed partial class TemplateRenderer(IReadOnlyDictionary<string, string>
     {
     }
 
+    public string Render(string template, JsonNode? data, IReadOnlyDictionary<string, string> extra)
+    {
+        if (extra.Count == 0) return Render(template, data);
+        var merged = new Dictionary<string, string>(partials);
+        foreach (var (k, v) in extra) merged[k] = v;
+        return new TemplateRenderer(merged).Render(template, data);
+    }
+
+    /// <summary>Null when the template parses; otherwise the syntax error.</summary>
+    public static string? CheckSyntax(string template)
+    {
+        try { Parse(template); return null; }
+        catch (Exception e) when (e is FormatException or InvalidOperationException) { return e.Message; }
+    }
+
     public string Render(string template, JsonNode? data)
     {
         var sb = new StringBuilder(template.Length);

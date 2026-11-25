@@ -15,7 +15,7 @@ Theo [t-platform 20/07](../../../t-platform/cookbook/20-kien-truc/07-quy-uoc-chu
 UTC; nguồn duy nhất `IClock` (cấm `DateTime.UtcNow`); proto `google.protobuf.Timestamp`.
 
 ## 3. Mã lỗi
-`<MODULE>_<REASON>`; tiền tố: `IAM`, `PROVIDER`, `TOOL`, `AGENT`, `GOV`, `RUN`, `MEM`, `WF`, `EVAL`, `MAF`, `PLUGIN`, `CHANNEL`; mã provider: `PROVIDER_KEY_INVALID`, `PROVIDER_STATE_TOO_LARGE`, `PROVIDER_MODEL_NOT_FOUND`, `PROVIDER_UNAVAILABLE`, `PROVIDER_BAD_RESPONSE`, `PROVIDER_NO_ELIGIBLE_MODEL`; chung: `CONCURRENCY_CONFLICT`, `VALIDATION_FAILED`, `RATE_LIMITED`. Lỗi tool trả cho model dạng `{ "error": { "code", "message" } }`, không ném xuyên run.
+`<MODULE>_<REASON>`; tiền tố: `IAM`, `PROVIDER`, `TOOL`, `AGENT`, `GOV`, `RUN`, `MEM`, `WF`, `EVAL`, `MAF`, `PLUGIN`, `CHANNEL`; mã provider: `PROVIDER_KEY_INVALID`, `PROVIDER_STATE_TOO_LARGE`, `PROVIDER_MODEL_NOT_FOUND`, `PROVIDER_UNAVAILABLE`, `PROVIDER_BAD_RESPONSE`, `PROVIDER_BAD_REQUEST` (provider từ chối request sai, 400/422), `PROVIDER_NO_ELIGIBLE_MODEL`; chung: `CONCURRENCY_CONFLICT`, `VALIDATION_FAILED`, `RATE_LIMITED`. Lỗi tool trả cho model dạng `{ "error": { "code", "message" } }`, không ném xuyên run.
 
 ## 4. Sự kiện outbox
 `{module}.{Entity}{PastTense}` (`gov.ApprovalGranted`, `agents.AgentPublished`), idempotent theo `event_id`. Khác với **sự kiện run** (proto `AgentEvent`) — sự kiện run không đi outbox mà ghi `runs.steps`.

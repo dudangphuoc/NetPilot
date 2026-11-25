@@ -35,6 +35,7 @@
 <main>
   <h1>Copilot · hello-harness</h1>
   <form id="f">
+    <input id="key" type="password" autocomplete="off" placeholder="API key cpk_… (lưu trong trình duyệt này)">
     <input id="q" autocomplete="off" value="Thời tiết Hà Nội thế nào? Bây giờ là mấy giờ UTC?">
     <button id="send">Gửi</button>
   </form>
@@ -46,16 +47,20 @@ import { createClient } from "@connectrpc/connect";
 import { createGrpcWebTransport } from "@connectrpc/connect-web";
 import { ChatService } from "./gen/copilot/v1/chat_pb.js";
 
-const client = createClient(ChatService, createGrpcWebTransport({ baseUrl: location.origin }));
 const $ = (id) => document.getElementById(id);
+try { $("key").value = localStorage.getItem("copilot.apiKey") ?? ""; } catch {}
+const auth = { interceptors: [(next) => (req) => { if ($("key").value) req.header.set("authorization", "Bearer " + $("key").value); return next(req); }] };
+const client = createClient(ChatService, createGrpcWebTransport({ baseUrl: location.origin, ...auth }));
 const log = (html) => { const d = document.createElement("div"); d.innerHTML = html; $("events").append(d); };
 const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
 $("f").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("send").disabled = true; $("answer").textContent = ""; $("events").textContent = "";
+  try { localStorage.setItem("copilot.apiKey", $("key").value); } catch {}
   try {
     for await (const r of client.stream({ agent: "hello", messages: [{ role: "user", text: $("q").value }] })) {
+      if (r.turn) { log(`thread ${esc(r.turn.threadId.slice(0, 8))} · run ${esc(r.turn.runId.slice(0, 8))}`); continue; }
       const ev = r.event, k = ev.kind;
       switch (k.case) {
         case "textDelta": $("answer").textContent += k.value.delta; break;

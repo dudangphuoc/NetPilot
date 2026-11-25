@@ -24,10 +24,10 @@ public sealed partial class AgentLoop
 
     private async ValueTask<RunEvent> DecideAndRunAsync(RunCheckpoint run, AgentDefinition agent, FunctionCallContent call, string args, CancellationToken ct)
     {
-        var tool = tools.Resolve(agent.Tools).FirstOrDefault(t => t.Name == call.Name);
+        var tool = (await tools.ResolveAsync(agent.Tools, ScopeOf(run), ct)).FirstOrDefault(t => t.Name == call.Name);
         if (tool is null) return AddResult(run, call.CallId, ToolJson.Error("TOOL_NOT_FOUND", $"Tool '{call.Name}' is not available to this agent"), true);
         var context = new ToolCallContext(run.RunId, run.Agent, run.UserId, call.CallId, call.Name,
-            call.Arguments?.AsReadOnly() ?? new Dictionary<string, object?>().AsReadOnly(), ToolMetadata.IsSideEffect(tool));
+            call.Arguments?.AsReadOnly() ?? new Dictionary<string, object?>().AsReadOnly(), ToolMetadata.IsSideEffect(tool), run.WorkspaceId);
         var decision = await DecideAsync(context, ct);
         switch (decision.Kind)
         {
@@ -38,7 +38,7 @@ public sealed partial class AgentLoop
                 run.Pending.Add(new PendingCall(call.CallId, call.Name, args, "approval", approvalId, decision.Rule));
                 return new ApprovalRequested(run.RunId, ++run.Seq, clock.UtcNow, approvalId, call.CallId, call.Name, args, decision.Rule);
             default:
-                var (json, isError) = await InvokeAsync(tool, call.Arguments, agent.Limits, ct);
+                var (json, isError) = await InvokeAsync(tool, call.Arguments, ScopeOf(run), agent.Limits, ct);
                 return AddResult(run, call.CallId, json, isError);
         }
     }
@@ -50,11 +50,11 @@ public sealed partial class AgentLoop
         return ToolDecision.Allow;
     }
 
-    private static async ValueTask<(string Json, bool IsError)> InvokeAsync(AIFunction tool, IDictionary<string, object?>? args, AgentLimits limits, CancellationToken ct)
+    private static async ValueTask<(string Json, bool IsError)> InvokeAsync(AIFunction tool, IDictionary<string, object?>? args, ProviderScope scope, AgentLimits limits, CancellationToken ct)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(limits.ToolTimeoutSeconds));
-        try { return (ToolJson.Value(await tool.InvokeAsync(new AIFunctionArguments(args), timeout.Token)), false); }
+        try { return (ToolJson.Value(await tool.InvokeAsync(new AIFunctionArguments(args) { Context = new Dictionary<object, object?> { [ProviderScope.Key] = scope } }, timeout.Token)), false); }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return (ToolJson.Error("TOOL_TIMEOUT", $"{tool.Name} exceeded {limits.ToolTimeoutSeconds}s"), true); }
         catch (Exception e) when (e is not OperationCanceledException) { return (ToolJson.Error("TOOL_FAILED", e.Message), true); }
     }
