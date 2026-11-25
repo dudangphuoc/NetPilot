@@ -10,8 +10,8 @@ Ba sản phẩm trên cùng một lõi:
 | Sản phẩm | Cho ai | Làm gì |
 |---|---|---|
 | **Harness server** (`Copilot.*`) | Dev backend, admin | Định nghĩa agent bằng manifest hoặc mang agent MAF có sẵn vào; tool viết bằng attribute hoặc cắm MCP; BYOK; governance; lưu trữ run/trace |
-| **DevTools** (web) | Dev / người dựng agent | Playground chat, soi trace từng lượt (prompt, tool call, token, chi phí), sửa manifest, thử tool, chạy eval, replay |
-| **Chatbot plugin** (widget web + gói JS) | App muốn nhúng chat (chuẩn bị sẵn, chưa gắn app nào — C-20) | Khung chat nhúng bằng một thẻ script, nói **proto qua Connect**; app chủ khai tool phía client; thẻ duyệt HITL trong chat |
+| **DevTools** (web) | Người vận hành, dev dựng agent | **Cấu hình môi trường vận hành** (dev/staging/prod, provider & key, agent, tool, policy, thành viên), **kiểm soát session** (xem trực tiếp, dừng, duyệt, chạy tiếp, kill-switch), Playground, trace, eval |
+| **Chatbox UI** (web) | Người dùng cuối | App chat kiểu ChatGPT/Gemini: danh sách hội thoại, stream, markdown/code, đính kèm, tạo lại, sửa câu hỏi, thẻ duyệt HITL; nói **proto qua Connect** (C-23). Widget nhúng để P3 |
 
 ## 2. "Dạng module" nghĩa là gì
 - **Lõi (Kernel + Harness)** chỉ biết: chạy vòng lặp agent, pipeline middleware, sự kiện, lưu trữ, bảo mật.
@@ -21,7 +21,7 @@ Ba sản phẩm trên cùng một lõi:
 
 ## 3. Sơ đồ
 ```
- Widget (chuẩn bị sẵn) ──┐
+ Chatbox UI ─────────────┐
  DevTools (React) ───────┼─ Connect / gRPC-Web (proto) ─┐
  CLI / SDK .NET ─────────┘                              │      ┌──────────── COPILOT SERVER (AOT) ─────────────┐
  Agent khác ──────────────── A2A (P2) ──────────────────┼────► │ Channels: Chat/Admin (proto) · MCP · A2A      │
@@ -44,14 +44,14 @@ Ba sản phẩm trên cùng một lõi:
 | 3 | Tạo agent bằng manifest **hoặc** đăng ký agent MAF viết sẵn | Dev | Agents, Maf |
 | 4 | Thử trong Playground, xem trace, sửa, so sánh version | Dev | DevTools, Runs |
 | 5 | Viết bộ eval, chạy chấm điểm trước khi publish | Dev | Evals |
-| 6 | Publish version; (khi có app chủ) cấp embed key cho widget | Admin | Agents, Identity |
+| 6 | Publish version vào môi trường `prod` | Admin | Agents |
 | 7 | Người dùng chat; tool đổi trạng thái dừng chờ duyệt | Người dùng cuối | Channels, Governance/HITL |
 | 8 | Audit, chi phí token theo chủ key, sự cố → kill-switch | Admin | Observability, Governance |
 
 ## 5. Không làm (ít nhất tới P2)
 - Không train/fine-tune model (đó là việc của t-platform).
 - Không chế độ nhúng harness vào app khác (C-17) — để sau, dưới dạng plugin.
-- Không gắn widget vào app thật ở P1 (C-20).
+- Không làm widget nhúng ở P1 (C-23) — chỉ Chatbox UI.
 - Không AG-UI/SSE (C-10); không giao diện kéo-thả workflow ở P1.
 - Không thu phí; token/chi phí chỉ để quan sát.
 
@@ -61,6 +61,6 @@ Ba sản phẩm trên cùng một lõi:
 | Gói MAF/MEAI/MCP SDK/A2A không sạch AOT | **Spike AOT ở P0** từng gói ([10/04](../10-khao-sat/04-rui-ro-aot.md)); phần không đạt chạy trong **plugin tiến trình ngoài** (MAF runner), không viết lại |
 | AOT cấm nạp module động | Module biên dịch cùng + generator; mở rộng động qua plugin |
 | Tool sinh schema JSON bằng reflection | Generator sinh lớp con `AIFunction` |
-| Widget nói proto qua Connect: kích thước gói, tương thích trình duyệt | Connect-ES đã chạy ở web t-platform; đo kích thước ở P0 |
+| UI nói proto qua Connect: kích thước gói, tương thích trình duyệt (spike S5: client 34 KB gzip) | Connect-ES đã chạy ở web t-platform; đo kích thước ở P0 |
 | Agent gọi tool phá hoại | Governance + HITL + kill-switch, mặc định bật cho tool `side_effect` |
 | Lộ key BYOK | Mã hoá at-rest, chỉ giải mã trong bộ nhớ, không bao giờ vào DTO/log/trace; audit mỗi lần dùng key |

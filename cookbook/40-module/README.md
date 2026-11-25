@@ -23,4 +23,4 @@ Mỗi module một file theo [template](_template.md); spec chi tiết viết kh
 | H16 | Channel A2A | Channels | P2 | `MapA2A`, agent card | — |
 | H17 | Adapter AG-UI / OpenAI-compatible | Channels | P3 (nếu cần) | `MapAGUI` | — |
 
-Sản phẩm (không phải module backend): **DevTools** ([30/01](../30-ui/01-devtools.md)), **Chatbot plugin** ([30/02](../30-ui/02-chatbot-plugin.md)), **CLI** (`copilot db|agent|eval|plugin`), **SDK** .NET/JS.
+Sản phẩm (không phải module backend): **DevTools** ([30/01](../30-ui/01-devtools.md)), **Chatbox UI** ([30/02](../30-ui/02-chatbox.md)), **CLI** (`copilot db|agent|eval|plugin`), **SDK** .NET/JS.

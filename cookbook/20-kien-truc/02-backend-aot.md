@@ -45,7 +45,8 @@ sdk/
 plugins/                                         # MCP server ngoài (không buộc AOT): browser, github, wiki, slack…
 web/
   apps/devtools/                                 # React SPA
-  packages/chat-widget/                          # Web Component + React
+  apps/chat/                                     # Chatbox UI (C-23)
+  packages/client/                               # Connect-ES client: stream, nối lại, duyệt
   packages/ui/                                   # hệ thiết kế dùng chung (từ t-platform web)
 tools/ Copilot.CodeGate/ · Copilot.DocGen/
 db/<schema>/                                     # script migration theo module

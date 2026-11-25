@@ -1,4 +1,9 @@
+using Copilot.Cqrs;
 using Copilot.Harness;
+using Copilot.Modules.Identity.Access;
+using Copilot.Modules.Identity.Generated;
+using Copilot.Modules.Identity.Keys;
+using Copilot.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -6,10 +11,22 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Copilot.Modules.Identity;
 
-/// <summary>Module identity (cookbook/40-module). P0 skeleton: registers nothing yet.</summary>
+/// <summary>Module identity (H01): users, workspaces, roles, API and embed keys; the request pipeline's access
+/// checks.</summary>
 public sealed class IdentityModule : IHarnessModule
 {
     public static void Register(IServiceCollection services, IConfiguration configuration)
     {
+        var pepper = configuration["Security:TokenPepper"];
+        if (string.IsNullOrEmpty(pepper) || pepper.Length < 32) throw new InvalidOperationException("Security:TokenPepper must be set (32+ chars)");
+        services.AddSingleton(new TokenService(System.Text.Encoding.UTF8.GetBytes(pepper)));
+        services.AddScoped<CurrentUser>();
+        services.AddScoped<ICurrentUser>(sp => sp.GetRequiredService<CurrentUser>());
+        services.AddScoped<WorkspaceAuthorizer>();
+        services.AddScoped<ApiKeyAuthenticator>();
+        services.AddScoped<IRequestBehavior, AccessBehavior>();
+        services.AddScoped<IRequestBehavior, AuthorizationBehavior>();
+        services.AddScoped<IRequestBehavior, UnitOfWorkBehavior>();
+        services.AddGeneratedHandlers();
     }
 }

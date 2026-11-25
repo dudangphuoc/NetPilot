@@ -8,7 +8,7 @@
 | **Run** | Một lượt chạy agent cho một yêu cầu; gồm nhiều **step** (model call, tool call, approval) | `AgentRunContext`, `AgentResponse` |
 | **Thread / Session** | Chuỗi hội thoại giữ lịch sử qua nhiều run | `AgentSession` / `ChatSession` |
 | **Tool** | Hàm agent được gọi; có schema JSON, nhãn `read_only` hoặc `side_effect` | `AITool` / `AIFunction` |
-| **Tool provider** | Nguồn tool: trong code (generator), MCP server, tool phía client (widget) | `IAgentToolProvider` |
+| **Tool provider** | Nguồn tool: trong code (generator), MCP server, tool phía client (Chatbox) | `IAgentToolProvider` |
 | **Middleware** | Bước bọc quanh run, model call hoặc tool call (trace, quota, governance, retry, HITL) | `DelegatingAIAgent`, `DelegatingChatClient`, function middleware |
 | **Provider / Connection** | Kết nối tới một nhà cung cấp LLM (endpoint, key mã hoá, giới hạn) | `ProviderConfig` |
 | **Capability tier** | Bậc năng lực model: `cheap`, `standard`, `reasoning` — manifest chọn tier, router chọn model cụ thể | `CapabilityTier`, `IModelRouter` |
@@ -26,7 +26,10 @@
 | **MAF runner** | Plugin tiến trình .NET (JIT) chứa agent MAF không chạy được AOT, nói gRPC với server | — |
 | **A2A** | Agent2Agent — agent gọi agent qua HTTP, có agent card | gói `A2A` |
 | **MCP** | Model Context Protocol — Copilot vừa là **client** (dùng tool ngoài) vừa là **server** (cho Claude/Cursor dùng) | t-platform `McpServer` |
-| **Embed key** | Khoá công khai cho widget, gắn origin + agent + hạn mức | — |
+| **Embed key** | Khoá công khai cho widget nhúng (P3), gắn origin + agent + hạn mức | — |
+| **Chatbox UI** | App chat cho người dùng cuối, kiểu ChatGPT/Gemini (C-23) | — |
+| **Session** | Một hội thoại (thread) cùng các run của nó; DevTools xem, dừng, duyệt, chạy tiếp | `AgentSession` |
+| **Môi trường** | `dev` / `staging` / `prod` của workspace: ghim version agent, policy, connection, giới hạn | — |
 | **Module** | Đơn vị năng lực có `module.json`, schema DB riêng, đăng ký bằng generator | t-platform `modules.json` |
 | **Plugin (tiến trình ngoài)** | Tiến trình riêng nói MCP/gRPC để thêm tool/connector mà không build lại host | aegis-kernel go-plugin |
 | **Trace** | Cây span OTel của một run, lưu để DevTools xem lại | `ActivityLog`, `AgentActivitySource` |

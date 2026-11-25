@@ -1,9 +1,17 @@
 using Copilot.Channels.Connect;
+using Copilot.Data;
 using Copilot.Harness;
 using Copilot.Security;
 using Copilot.Server.Http;
 
 var builder = WebApplication.CreateSlimBuilder(args);
+builder.Host.UseDefaultServiceProvider(o =>
+{
+    o.ValidateOnBuild = true;
+    o.ValidateScopes = true;
+});
+builder.Services.AddCopilotData(builder.Configuration.GetConnectionString("Copilot")
+    ?? throw new InvalidOperationException("ConnectionStrings:Copilot is not set"));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IClock, SystemClock>();
 builder.Services.AddSingleton(new AgentDefinition("hello", 1, "trợ lý thử nghiệm của Copilot",

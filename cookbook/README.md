@@ -1,6 +1,6 @@
 # Cookbook — Copilot (Agent Harness)
 
-**Copilot** là một **Agent Harness dạng module** trên .NET Native AOT: lõi chạy vòng lặp agent (model ↔ tool ↔ người duyệt), các năng lực (provider LLM, tool, memory, governance, workflow…) là **module** cắm vào lõi. Đứng trên hệ sinh thái **Microsoft Agent Framework / Microsoft.Extensions.AI** (giữ MAF làm adapter, không làm lại bánh xe). Đi kèm **DevTools** (web để dựng, chạy thử, soi trace agent) và **Chatbot plugin** (widget chuẩn bị sẵn để nhúng vào ứng dụng khác). Mọi kênh của ta nói **proto**; BYOK có sẵn từ đầu. Bắt đầu từ **[Toàn cảnh](00-tong-quan/01-toan-canh.md)**.
+**Copilot** là một **Agent Harness dạng module** trên .NET Native AOT: lõi chạy vòng lặp agent (model ↔ tool ↔ người duyệt), các năng lực (provider LLM, tool, memory, governance, workflow…) là **module** cắm vào lõi. Đứng trên hệ sinh thái **Microsoft Agent Framework / Microsoft.Extensions.AI** (giữ MAF làm adapter, không làm lại bánh xe). Đi kèm **DevTools** (web để dựng, chạy thử, soi trace agent) và **Chatbox UI** (app chat cho người dùng cuối, kiểu ChatGPT/Gemini). Mọi kênh của ta nói **proto**; BYOK có sẵn từ đầu. Bắt đầu từ **[Toàn cảnh](00-tong-quan/01-toan-canh.md)**.
 
 > Trạng thái: **P0 xong** (trừ DocGen), **P1 đang làm** — xem [nhật ký P1](50-lo-trinh/03-p1-nhat-ky.md). Quyết định chốt dần qua [sổ quyết định](00-tong-quan/03-quyet-dinh.md).
 
@@ -11,9 +11,9 @@
 | **00-tong-quan** | [01 Toàn cảnh](00-tong-quan/01-toan-canh.md) · [02 Thuật ngữ](00-tong-quan/02-thuat-ngu.md) · [03 Sổ quyết định](00-tong-quan/03-quyet-dinh.md) | Chuẩn |
 | **10-khao-sat** | [01 t-platform (kiến trúc nền)](10-khao-sat/01-t-platform.md) · [02 Bộ MAF: agentic-assistant / tetheron](10-khao-sat/02-bo-maf.md) · [03 aegis-kernel (module đóng gói)](10-khao-sat/03-aegis-kernel.md) · [04 Rủi ro AOT](10-khao-sat/04-rui-ro-aot.md) | Tham khảo, không phải spec |
 | **20-kien-truc** | [01 Hệ thống](20-kien-truc/01-he-thong.md) · [02 Backend AOT](20-kien-truc/02-backend-aot.md) · [03 Mô hình module](20-kien-truc/03-mo-hinh-module.md) · [04 Agent runtime](20-kien-truc/04-agent-runtime.md) · [05 Giao thức](20-kien-truc/05-giao-thuc.md) · [06 Dữ liệu & bảo mật](20-kien-truc/06-du-lieu-bao-mat.md) · [07 Quy ước](20-kien-truc/07-quy-uoc.md) | Đề xuất → chuẩn |
-| **30-ui** | [01 DevTools](30-ui/01-devtools.md) · [02 Chatbot plugin](30-ui/02-chatbot-plugin.md) | Đề xuất |
+| **30-ui** | [01 DevTools](30-ui/01-devtools.md) · [02 Chatbox UI](30-ui/02-chatbox.md) | Đề xuất |
 | **40-module** | [Danh mục module](40-module/README.md) · [template](40-module/_template.md) | Spec viết khi tới phase |
-| **50-lo-trinh** | [01 Lộ trình P0–P3](50-lo-trinh/01-lo-trinh.md) · [02 Spec P0](50-lo-trinh/02-p0-nen-tang.md) · [03 Nhật ký P1](50-lo-trinh/03-p1-nhat-ky.md) | Kế hoạch |
+| **50-lo-trinh** | [01 Lộ trình P0–P3](50-lo-trinh/01-lo-trinh.md) · [02 Spec P0](50-lo-trinh/02-p0-nen-tang.md) · [03 Nhật ký P1](50-lo-trinh/03-p1-nhat-ky.md) · [04 Checklist](50-lo-trinh/04-checklist.md) | Kế hoạch |
 
 ## Nguồn tham chiếu (đọc-only)
 

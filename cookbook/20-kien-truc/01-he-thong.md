@@ -6,7 +6,7 @@ Quyết định nền: C-01, C-03, C-05, C-07, C-08, C-10, C-11, C-17, C-18, C-1
 
 ```
                     ┌──────────────────────────── COPILOT SERVER (1 binary AOT) ─────────────────────────────┐
- Widget ───────────►│ Channels                                                                               │
+ Chatbox UI ───────►│ Channels                                                                               │
  DevTools ─────────►│  ├─ Connect / gRPC-Web (proto)   ChatService (stream AgentEvent) + API quản trị        │
  CLI / SDK ────────►│  ├─ /mcp                          MCP server (P2)                                       │
  Agent khác ───────►│  └─ /a2a/{agent}                  A2A + agent card (P2)                                 │
@@ -29,7 +29,7 @@ Quyết định nền: C-01, C-03, C-05, C-07, C-08, C-10, C-11, C-17, C-18, C-1
 | MAF runner | Plugin tiến trình .NET JIT chứa agent MAF không chạy được AOT (C-19, tuỳ spike S3) | — |
 | Plugin MCP | Tiến trình ngoài, host quản lý vòng đời (stdio) hoặc trỏ URL (HTTP) | Tool ngoài |
 | `devtools` (web tĩnh) | SPA phục vụ bởi server hoặc Nginx | — |
-| `chat-widget` (JS) | Chuẩn bị sẵn, có trang demo `/demo/chat` (C-20) | Trạng thái UI phiên chat |
+| `chat` (web tĩnh) | Chatbox UI tại `/` (C-23) | Trạng thái UI phiên chat |
 
 Lõi `Copilot.Harness` vẫn **không phụ thuộc DB/ASP.NET** (store qua interface) — không để phát hành bản nhúng, mà để giữ ranh giới sạch và cho plugin nhúng sau này dùng lại.
 
@@ -37,9 +37,9 @@ Lõi `Copilot.Harness` vẫn **không phụ thuộc DB/ASP.NET** (store qua inte
 
 | Luồng | Đường đi |
 |---|---|
-| Chat qua widget / Playground | Client → `ChatService.Stream(StreamRequest)` (server streaming) → Runtime → Provider (key BYOK) → (tool) → `AgentEvent` stream về |
+| Chat qua Chatbox / Playground | Client → `ChatService.Stream(StreamRequest)` (server streaming) → Runtime → Provider (key BYOK) → (tool) → `AgentEvent` stream về |
 | Tool phía client | Runtime phát `ToolCallStart/Args/End` cho tool client khai trong request → run `awaiting_client` → client gọi `ChatService.SubmitToolResult` → Runtime resume từ checkpoint, client mở lại stream với `after_seq` |
-| Duyệt HITL | Tool `require_approval` → run `awaiting_approval`, phát `ApprovalRequested` → người duyệt (widget hoặc DevTools) → `GovernanceService.Approve` → outbox → Runtime resume |
+| Duyệt HITL | Tool `require_approval` → run `awaiting_approval`, phát `ApprovalRequested` → người duyệt (Chatbox hoặc DevTools) → `GovernanceService.Approve` → outbox → Runtime resume |
 | Agent MAF | Run có `agent.kind = maf` → Maf adapter: trong tiến trình gọi `AIAgent.RunStreamingAsync`; hoặc gửi sang MAF runner qua gRPC, nhận `AgentResponseUpdate` → đổi thành `AgentEvent`; tool của Copilot mà agent MAF gọi đi ngược về server qua governance |
 | DevTools xem trace | `RunService.WatchRun` (server stream); run cũ đọc từ `runs.steps` / `runs.spans` |
 | Agent gọi tool MCP | Runtime → Tools module → MCP client → plugin → kết quả (qua governance) |

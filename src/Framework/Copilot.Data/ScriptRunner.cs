@@ -98,6 +98,19 @@ public sealed class ScriptRunner(NpgsqlDataSource dataSource, TextWriter log)
         return count;
     }
 
+    /// <summary>Scripts not yet recorded in platform.migrations (empty ledger when the table does not exist).</summary>
+    public async Task<IReadOnlyList<Script>> PendingAsync(IReadOnlyList<Script> scripts, CancellationToken ct)
+    {
+        await using var conn = await dataSource.OpenConnectionAsync(ct);
+        await using var check = new NpgsqlCommand("SELECT to_regclass('platform.migrations') IS NOT NULL", conn);
+        if (await check.ExecuteScalarAsync(ct) is not true) return scripts;
+        var applied = new HashSet<string>(StringComparer.Ordinal);
+        await using (var cmd = new NpgsqlCommand("SELECT id FROM platform.migrations", conn))
+        await using (var r = await cmd.ExecuteReaderAsync(ct))
+            while (await r.ReadAsync(ct)) applied.Add(r.GetString(0));
+        return [.. scripts.Where(s => !applied.Contains(s.Id))];
+    }
+
     private async Task ApplyOneAsync(NpgsqlConnection conn, Script s, CancellationToken ct)
     {
         await using var tx = await conn.BeginTransactionAsync(ct);

@@ -7,5 +7,6 @@
   <ItemGroup>
     <ProjectReference Include="../../Framework/Copilot.Contracts/Copilot.Contracts.csproj" />
     <ProjectReference Include="../../Harness/Copilot.Harness.Abstractions/Copilot.Harness.Abstractions.csproj" />
+    <ProjectReference Include="../../Modules/Copilot.Modules.Identity/Copilot.Modules.Identity.csproj" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,71 @@
+using Copilot.Cqrs;
+using Copilot.Modules.Identity.Keys;
+using Copilot.Modules.Identity.Workspaces;
+using Npgsql;
+
+namespace Copilot.Scenarios;
+
+/// <summary>P1 1.2 identity scenarios on a real PostgreSQL (scratch database, migrations from db/).</summary>
+public static partial class IdentityScenarios
+{
+    public static IEnumerable<Scenario> All(ScratchDatabase db)
+    {
+        var f = new IdentityFixture(db);
+        var s = new IdentityState();
+        yield return new("db_migrations_applied", () => Task.FromResult(db.Applied == 2 ? null : $"applied {db.Applied}"));
+        yield return new("bootstrap_creates_admin_workspace_key", () => Bootstrap(f, s));
+        yield return new("token_stored_only_as_hash", () => TokenHashed(db, s));
+        yield return new("anonymous_call_is_unauthenticated", () => Anonymous(f));
+        yield return new("get_me_lists_owned_workspace", () => GetMe(f, s));
+        yield return new("viewer_cannot_manage_embed_keys", () => ViewerForbidden(f, s));
+        yield return new("non_member_is_forbidden", () => NonMember(f, s));
+        yield return new("workspace_scoped_key_stays_in_workspace", () => ScopedKey(f, s));
+        yield return new("revoked_key_stops_working", () => RevokedKey(f, s));
+        yield return new("embed_key_validation", () => EmbedValidation(f, s));
+        yield return new("internal_command_needs_system", () => InternalOnly(f, s));
+        yield return new("failed_command_rolls_back", () => Rollback(f, db, s));
+    }
+
+    private static async Task<string?> Bootstrap(IdentityFixture f, IdentityState s)
+    {
+        var r = await f.AsSystem(m => m.Send(new BootstrapInstanceCommand("admin@copilot.local", "Quản trị", "demo", "Demo")).AsTask());
+        (s.AdminId, s.WorkspaceId, s.OwnerKey) = (r.UserId, r.WorkspaceId, r.ApiKey);
+        var again = await Throws<ConflictException>(() => f.AsSystem(m => m.Send(new BootstrapInstanceCommand("b@c.d", "B", "other", "O")).AsTask()));
+        return Expect(r.ApiKey.StartsWith("cpk_", StringComparison.Ordinal) && r.ApiKey.Length == 44, "key format")
+            ?? Expect(await f.Authenticates("Bearer " + r.ApiKey), "key does not authenticate")
+            ?? Expect(again?.Reason == "IAM_ALREADY_BOOTSTRAPPED", $"second bootstrap: {again?.Reason}");
+    }
+
+    private static async Task<string?> TokenHashed(ScratchDatabase db, IdentityState s)
+    {
+        await using var conn = new NpgsqlConnection(db.Connection);
+        await conn.OpenAsync();
+        await using var cmd = new NpgsqlCommand("SELECT count(*) FILTER (WHERE token_hash = @t OR position(@t in token_hash) > 0), max(hint) FROM iam.api_keys", conn);
+        cmd.Parameters.AddWithValue("t", s.OwnerKey);
+        await using var r = await cmd.ExecuteReaderAsync();
+        await r.ReadAsync();
+        return Expect(r.GetInt64(0) == 0, "plaintext token found") ?? Expect(r.GetString(1).StartsWith("cpk_", StringComparison.Ordinal), "hint missing");
+    }
+
+    private static async Task<string?> Anonymous(IdentityFixture f)
+    {
+        var e = await Throws<UnauthenticatedException>(() => f.AsBearer(null, m => m.Query(new GetMeQuery()).AsTask()));
+        var bad = await Throws<UnauthenticatedException>(() => f.AsBearer("Bearer cpk_" + new string('0', 40), m => m.Query(new GetMeQuery()).AsTask()));
+        return Expect(e?.Reason == "IAM_UNAUTHENTICATED", "anonymous allowed") ?? Expect(bad is not null, "unknown key allowed");
+    }
+
+    private static async Task<string?> GetMe(IdentityFixture f, IdentityState s)
+    {
+        var me = await f.AsBearer("Bearer " + s.OwnerKey, m => m.Query(new GetMeQuery()).AsTask());
+        return Expect(me.User.IsInstanceAdmin && me.User.Name == "Quản trị", "user")
+            ?? Expect(me.Workspaces.Single() is { Slug: "demo", Role: "owner" }, "membership");
+    }
+
+    private static string? Expect(bool condition, string message) => condition ? null : message;
+
+    private static async Task<T?> Throws<T>(Func<Task> body) where T : Exception
+    {
+        try { await body(); return null; }
+        catch (T e) { return e; }
+    }
+}

@@ -7,14 +7,18 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Copilot.Channels.Connect;
 
-/// <summary>Channel connect: every proto service over gRPC + gRPC-Web (C-10).</summary>
+/// <summary>Channel connect: every proto service over gRPC + gRPC-Web (C-10), bearer authentication, typed
+/// errors.</summary>
 public sealed class ConnectModule : IHarnessModule
 {
-    public static void Register(IServiceCollection services, IConfiguration configuration) => services.AddGrpc();
+    public static void Register(IServiceCollection services, IConfiguration configuration) =>
+        services.AddGrpc(o => o.Interceptors.Add<ErrorInterceptor>());
 
     public static void Map(WebApplication app)
     {
+        app.UseMiddleware<BearerAuthenticationMiddleware>();
         app.UseGrpcWeb(new GrpcWebOptions { DefaultEnabled = true });
         app.MapGrpcService<ChatGrpcService>();
+        app.MapGrpcService<IdentityGrpcService>();
     }
 }

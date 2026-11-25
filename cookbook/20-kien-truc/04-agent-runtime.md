@@ -23,7 +23,7 @@ RunAsync(agentRef, input, thread)
 
 - **Checkpoint sau mỗi step** (messages, tool call dở, chi phí đã dùng) → run **resume được** sau duyệt, sau kết quả tool client, hoặc sau khi server khởi động lại.
 - **Giới hạn mặc định:** `MaxSteps=16`, timeout tool 60 s, trần chi phí theo `ModelBinding.MaxCostPerRun`, số tool call song song tối đa 4.
-- **Huỷ:** `CancellationToken` xuyên suốt; widget đóng không huỷ run (chỉ ngừng stream), `CancelRun` mới huỷ.
+- **Huỷ:** `CancellationToken` xuyên suốt; Chatbox đóng tab không huỷ run (chỉ ngừng stream), `CancelRun` mới huỷ.
 
 ## 2. Sự kiện (một nguồn cho mọi kênh)
 Union C# 15 trong `Harness.Abstractions`, ánh xạ 1-1 sang `copilot.v1.AgentEvent` (proto `oneof`) — **một định dạng** cho widget, DevTools, CLI (C-10). Mỗi sự kiện có `seq` tăng dần trong run để client nối lại bằng `after_seq`. `AgentResponseUpdate` của agent MAF được đổi sang cùng bộ sự kiện này:
@@ -57,7 +57,7 @@ model:
   maxCostPerRun: 0.20
   options: { temperature: 0.2, thinking: off }
 tools: [ kb_search, ticket_get, ticket_update ]           # theo tên; glob `kb_*` được phép
-clientTools: allow            # widget được khai thêm tool phía client
+clientTools: allow            # client (Chatbox) được khai thêm tool phía client
 memory: { thread: true, longTerm: { collection: support, topK: 5 } }
 policy: support-default       # policy pack (Governance)
 limits: { maxSteps: 12, toolTimeoutSec: 30 }
@@ -82,7 +82,7 @@ public static partial class TicketTools
 ```
 - Generator sinh **lớp con `AIFunction`** (kiểu MEAI — agent MAF dùng được ngay): JSON Schema tham số (record lồng, enum, nullable, `[Description]`, `[Range]`…), `JsonTypeInfo`, `InvokeCoreAsync` không reflection, kèm `ToolDescriptor { key, description, sideEffect, schema, timeout }` trong `AdditionalProperties`.
 - `ToolContext` cho tool: run id, user, workspace, `IServiceProvider` có scope, logger, cách phát `Custom` event.
-- Nguồn tool hợp nhất qua `IToolSource`: nội bộ (generator), MCP (plugin), client (widget khai lúc mở phiên), agent-as-tool (gọi agent khác như một tool — P2).
+- Nguồn tool hợp nhất qua `IToolSource`: nội bộ (generator), MCP (plugin), client (Chatbox khai lúc mở phiên), agent-as-tool (gọi agent khác như một tool — P2).
 
 ## 5. Model và BYOK
 - Abstraction là **`IChatClient` của MEAI** (C-06). Client: OpenAI-compatible dùng `Microsoft.Extensions.AI.OpenAI` (spike S1 đạt); Anthropic dùng `IChatClient` tự viết trên HTTP + STJ source-gen (spike S4: SDK chính thức hỏng trong AOT; mẫu `AiProviders` t-platform). P1: **OpenAI-compatible** (OpenAI, DeepSeek, Gemini OAI-compat, vLLM, Ollama…) + **Anthropic Messages**.

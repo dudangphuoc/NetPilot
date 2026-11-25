@@ -32,6 +32,6 @@ UTC; nguồn duy nhất `IClock` (cấm `DateTime.UtcNow`); proto `google.protob
 | Khởi động server | < 300 ms tới `ready` (AOT) |
 | Bộ nhớ nhàn rỗi | < 80 MB |
 | Overhead harness mỗi step (ngoài thời gian model/tool) | p95 < 15 ms |
-| Sự kiện tới widget | < 100 ms sau khi nhận từ provider |
+| Sự kiện tới Chatbox | < 100 ms sau khi nhận từ provider |
 | Run đồng thời | ≥ 500 trên 4 vCPU (bị chặn bởi provider, không bởi harness) |
 | Kích thước binary | < 60 MB |

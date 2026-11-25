@@ -102,12 +102,9 @@ public sealed class CqrsGenerator : IIncrementalGenerator
         sb.AppendLine();
         EmitRegistration(sb, list);
         sb.AppendLine("[global::System.CodeDom.Compiler.GeneratedCode(\"Copilot.Cqrs.Generators\", \"1.0\")]");
-        sb.AppendLine("internal sealed class GeneratedMediator(global::System.IServiceProvider sp, global::System.Collections.Generic.IEnumerable<IRequestBehavior> behaviors) : IMediator");
+        sb.AppendLine("internal sealed class GeneratedDispatcher : IRequestDispatcher");
         sb.AppendLine("{");
-        sb.AppendLine("    private readonly IRequestBehavior[] _behaviors = global::System.Linq.Enumerable.ToArray(behaviors);");
-        sb.AppendLine();
-        EmitDispatch(sb, list.Where(h => h.IsCommand).ToList(), "Send", "ICommand");
-        EmitDispatch(sb, list.Where(h => !h.IsCommand).ToList(), "Query", "IQuery");
+        EmitDispatch(sb, list);
         sb.AppendLine("}");
         spc.AddSource("Cqrs.g.cs", sb.ToString());
     }
@@ -117,12 +114,13 @@ public sealed class CqrsGenerator : IIncrementalGenerator
         sb.AppendLine("[global::System.CodeDom.Compiler.GeneratedCode(\"Copilot.Cqrs.Generators\", \"1.0\")]");
         sb.AppendLine("public static class CqrsRegistration");
         sb.AppendLine("{");
-        sb.AppendLine("    /// <summary>Registers every handler + the generated mediator.</summary>");
+        sb.AppendLine("    /// <summary>Registers this assembly's handlers + dispatcher; IMediator is shared by every module.</summary>");
         sb.AppendLine("    public static IServiceCollection AddGeneratedHandlers(this IServiceCollection services)");
         sb.AppendLine("    {");
         foreach (var h in list)
             sb.AppendLine($"        services.AddScoped<{h.Handler}>();");
-        sb.AppendLine("        services.AddScoped<IMediator, GeneratedMediator>();");
+        sb.AppendLine("        services.AddSingleton<IRequestDispatcher, GeneratedDispatcher>();");
+        sb.AppendLine("        global::Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped<IMediator, Mediator>(services);");
         sb.AppendLine("        return services;");
         sb.AppendLine("    }");
         sb.AppendLine();
@@ -140,23 +138,19 @@ public sealed class CqrsGenerator : IIncrementalGenerator
         sb.AppendLine();
     }
 
-    private static void EmitDispatch(StringBuilder sb, List<HandlerInfo> hs, string method, string iface)
+    private static void EmitDispatch(StringBuilder sb, List<HandlerInfo> hs)
     {
-        sb.AppendLine($"    public async global::System.Threading.Tasks.ValueTask<TResult> {method}<TResult>({iface}<TResult> request, global::System.Threading.CancellationToken ct = default)");
+        sb.AppendLine("    public global::System.Threading.Tasks.ValueTask<object?>? Dispatch(object request, global::System.IServiceProvider sp, global::System.Collections.Generic.IReadOnlyList<IRequestBehavior> behaviors, global::System.Threading.CancellationToken ct) => request switch");
         sb.AppendLine("    {");
-        sb.AppendLine("        object? result = request switch");
-        sb.AppendLine("        {");
         foreach (var h in hs)
         {
-            sb.AppendLine($"            {h.Request} r => await Pipeline.Run(_behaviors,");
-            sb.AppendLine($"                new RequestContext(r, \"{Short(h.Request)}\", {(h.IsCommand ? "true" : "false")}, {Lit(h.Permission)}, {(h.HasWorkspace ? "r.WorkspaceId" : "null")}),");
-            sb.AppendLine($"                async () => (object?)await sp.GetRequiredService<{h.Handler}>().Handle(r, ct), ct),");
+            var access = h.Access.Split('|')[0];
+            sb.AppendLine($"        {h.Request} r => Pipeline.Run(behaviors,");
+            sb.AppendLine($"            new RequestContext(r, \"{Short(h.Request)}\", {(h.IsCommand ? "true" : "false")}, {Lit(h.Permission)}, {(h.HasWorkspace ? "r.WorkspaceId" : "null")}, \"{access}\"),");
+            sb.AppendLine($"            async () => (object?)await sp.GetRequiredService<{h.Handler}>().Handle(r, ct), ct),");
         }
-        sb.AppendLine($"            _ => throw new global::System.InvalidOperationException(\"No handler for \" + request.GetType().Name),");
-        sb.AppendLine("        };");
-        sb.AppendLine("        return (TResult)result!;");
-        sb.AppendLine("    }");
-        sb.AppendLine();
+        sb.AppendLine("        _ => null,");
+        sb.AppendLine("    };");
     }
 
     private static string Short(string fq) => fq.Substring(fq.LastIndexOf('.') + 1);
