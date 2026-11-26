@@ -11,12 +11,16 @@ namespace Copilot.Channels.Connect;
 /// errors.</summary>
 public sealed class ConnectModule : IHarnessModule
 {
-    public static void Register(IServiceCollection services, IConfiguration configuration) =>
+    public static void Register(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddSingleton<ServiceChecks>();
+        services.AddSingleton<FlowStats>();
         services.AddGrpc(o =>
         {
             o.Interceptors.Add<ErrorInterceptor>();
             o.MaxReceiveMessageSize = 27 * 1024 * 1024;
         });
+    }
 
     public static void Map(WebApplication app)
     {
@@ -34,5 +38,7 @@ public sealed class ConnectModule : IHarnessModule
         app.MapGrpcService<OpsGrpcService>();
         app.MapGrpcService<FilesGrpcService>();
         app.MapGrpcService<EvalsGrpcService>();
+        app.MapGrpcService<KnowledgeGrpcService>();
+        if (app.Configuration["Maf:Runner:Token"] is { Length: >= 16 }) app.MapGrpcService<PluginHostGrpcService>();
     }
 }

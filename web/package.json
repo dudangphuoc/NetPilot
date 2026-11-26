@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "gen": "buf generate ../proto --template buf.gen.yaml",
+    "i18n": "node scripts/i18n-check.mjs",
     "typecheck": "tsc --noEmit -p apps/devtools && tsc --noEmit -p apps/chat",
     "build:chat": "tsc --noEmit -p apps/chat && vite build --config apps/chat/vite.config.ts",
     "dev:chat": "vite --config apps/chat/vite.config.ts",

@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/tools.proto.
  */
 export const file_copilot_v1_tools: GenFile = /*@__PURE__*/
-  fileDesc("ChZjb3BpbG90L3YxL3Rvb2xzLnByb3RvEgpjb3BpbG90LnYxImcKCFRvb2xJbmZvEgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSEwoLanNvbl9zY2hlbWEYAyABKAkSEwoLc2lkZV9lZmZlY3QYBCABKAgSDgoGc291cmNlGAUgASgJIigKEExpc3RUb29sc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIjgKEUxpc3RUb29sc1Jlc3BvbnNlEiMKBXRvb2xzGAEgAygLMhQuY29waWxvdC52MS5Ub29sSW5mbyJqCg9UZXN0VG9vbFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgwKBG5hbWUYAiABKAkSFgoOYXJndW1lbnRzX2pzb24YAyABKAkSGwoTY29uZmlybV9zaWRlX2VmZmVjdBgEIAEoCCJNChBUZXN0VG9vbFJlc3BvbnNlEhMKC3Jlc3VsdF9qc29uGAEgASgJEhAKCGlzX2Vycm9yGAIgASgIEhIKCmxhdGVuY3lfbXMYAyABKAMiXQoTQWRkTWNwU2VydmVyUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDAoEbmFtZRgCIAEoCRILCgN1cmwYAyABKAkSFQoNYXV0aG9yaXphdGlvbhgEIAEoCSIpChRBZGRNY3BTZXJ2ZXJSZXNwb25zZRIRCglzZXJ2ZXJfaWQYASABKAkiRQoJTWNwU2VydmVyEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSCwoDdXJsGAMgASgJEhEKCWF1dGhfaGludBgEIAEoCSItChVMaXN0TWNwU2VydmVyc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIkAKFkxpc3RNY3BTZXJ2ZXJzUmVzcG9uc2USJgoHc2VydmVycxgBIAMoCzIVLmNvcGlsb3QudjEuTWNwU2VydmVyIkEKFlJlbW92ZU1jcFNlcnZlclJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhEKCXNlcnZlcl9pZBgCIAEoCSIZChdSZW1vdmVNY3BTZXJ2ZXJSZXNwb25zZTKmAwoLVG9vbFNlcnZpY2USSAoJTGlzdFRvb2xzEhwuY29waWxvdC52MS5MaXN0VG9vbHNSZXF1ZXN0Gh0uY29waWxvdC52MS5MaXN0VG9vbHNSZXNwb25zZRJFCghUZXN0VG9vbBIbLmNvcGlsb3QudjEuVGVzdFRvb2xSZXF1ZXN0GhwuY29waWxvdC52MS5UZXN0VG9vbFJlc3BvbnNlElEKDEFkZE1jcFNlcnZlchIfLmNvcGlsb3QudjEuQWRkTWNwU2VydmVyUmVxdWVzdBogLmNvcGlsb3QudjEuQWRkTWNwU2VydmVyUmVzcG9uc2USVwoOTGlzdE1jcFNlcnZlcnMSIS5jb3BpbG90LnYxLkxpc3RNY3BTZXJ2ZXJzUmVxdWVzdBoiLmNvcGlsb3QudjEuTGlzdE1jcFNlcnZlcnNSZXNwb25zZRJaCg9SZW1vdmVNY3BTZXJ2ZXISIi5jb3BpbG90LnYxLlJlbW92ZU1jcFNlcnZlclJlcXVlc3QaIy5jb3BpbG90LnYxLlJlbW92ZU1jcFNlcnZlclJlc3BvbnNlQheqAhRDb3BpbG90LkNvbnRyYWN0cy5WMWIGcHJvdG8z");
+  fileDesc("ChZjb3BpbG90L3YxL3Rvb2xzLnByb3RvEgpjb3BpbG90LnYxImcKCFRvb2xJbmZvEgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSEwoLanNvbl9zY2hlbWEYAyABKAkSEwoLc2lkZV9lZmZlY3QYBCABKAgSDgoGc291cmNlGAUgASgJIigKEExpc3RUb29sc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJImEKEUxpc3RUb29sc1Jlc3BvbnNlEiMKBXRvb2xzGAEgAygLMhQuY29waWxvdC52MS5Ub29sSW5mbxInCgdwbHVnaW5zGAIgAygLMhYuY29waWxvdC52MS5QbHVnaW5JbmZvIl0KClBsdWdpbkluZm8SCwoDa2V5GAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSDQoFdG9vbHMYBCADKAkSEAoIa2V5d29yZHMYBSADKAkiagoPVGVzdFRvb2xSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIMCgRuYW1lGAIgASgJEhYKDmFyZ3VtZW50c19qc29uGAMgASgJEhsKE2NvbmZpcm1fc2lkZV9lZmZlY3QYBCABKAgiTQoQVGVzdFRvb2xSZXNwb25zZRITCgtyZXN1bHRfanNvbhgBIAEoCRIQCghpc19lcnJvchgCIAEoCBISCgpsYXRlbmN5X21zGAMgASgDIl0KE0FkZE1jcFNlcnZlclJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgwKBG5hbWUYAiABKAkSCwoDdXJsGAMgASgJEhUKDWF1dGhvcml6YXRpb24YBCABKAkiKQoUQWRkTWNwU2VydmVyUmVzcG9uc2USEQoJc2VydmVyX2lkGAEgASgJIkUKCU1jcFNlcnZlchIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEgsKA3VybBgDIAEoCRIRCglhdXRoX2hpbnQYBCABKAkiLQoVTGlzdE1jcFNlcnZlcnNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSJAChZMaXN0TWNwU2VydmVyc1Jlc3BvbnNlEiYKB3NlcnZlcnMYASADKAsyFS5jb3BpbG90LnYxLk1jcFNlcnZlciJBChZSZW1vdmVNY3BTZXJ2ZXJSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglzZXJ2ZXJfaWQYAiABKAkiGQoXUmVtb3ZlTWNwU2VydmVyUmVzcG9uc2UypgMKC1Rvb2xTZXJ2aWNlEkgKCUxpc3RUb29scxIcLmNvcGlsb3QudjEuTGlzdFRvb2xzUmVxdWVzdBodLmNvcGlsb3QudjEuTGlzdFRvb2xzUmVzcG9uc2USRQoIVGVzdFRvb2wSGy5jb3BpbG90LnYxLlRlc3RUb29sUmVxdWVzdBocLmNvcGlsb3QudjEuVGVzdFRvb2xSZXNwb25zZRJRCgxBZGRNY3BTZXJ2ZXISHy5jb3BpbG90LnYxLkFkZE1jcFNlcnZlclJlcXVlc3QaIC5jb3BpbG90LnYxLkFkZE1jcFNlcnZlclJlc3BvbnNlElcKDkxpc3RNY3BTZXJ2ZXJzEiEuY29waWxvdC52MS5MaXN0TWNwU2VydmVyc1JlcXVlc3QaIi5jb3BpbG90LnYxLkxpc3RNY3BTZXJ2ZXJzUmVzcG9uc2USWgoPUmVtb3ZlTWNwU2VydmVyEiIuY29waWxvdC52MS5SZW1vdmVNY3BTZXJ2ZXJSZXF1ZXN0GiMuY29waWxvdC52MS5SZW1vdmVNY3BTZXJ2ZXJSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw");
 
 /**
  * @generated from message copilot.v1.ToolInfo
@@ -76,6 +76,13 @@ export type ListToolsResponse = Message<"copilot.v1.ListToolsResponse"> & {
    * @generated from field: repeated copilot.v1.ToolInfo tools = 1;
    */
   tools: ToolInfo[];
+
+  /**
+   * Plugins (C-28): named tool bundles the dynamic expert loads by keyword or with tool_load.
+   *
+   * @generated from field: repeated copilot.v1.PluginInfo plugins = 2;
+   */
+  plugins: PluginInfo[];
 };
 
 /**
@@ -84,6 +91,43 @@ export type ListToolsResponse = Message<"copilot.v1.ListToolsResponse"> & {
  */
 export const ListToolsResponseSchema: GenMessage<ListToolsResponse> = /*@__PURE__*/
   messageDesc(file_copilot_v1_tools, 2);
+
+/**
+ * @generated from message copilot.v1.PluginInfo
+ */
+export type PluginInfo = Message<"copilot.v1.PluginInfo"> & {
+  /**
+   * @generated from field: string key = 1;
+   */
+  key: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string description = 3;
+   */
+  description: string;
+
+  /**
+   * @generated from field: repeated string tools = 4;
+   */
+  tools: string[];
+
+  /**
+   * @generated from field: repeated string keywords = 5;
+   */
+  keywords: string[];
+};
+
+/**
+ * Describes the message copilot.v1.PluginInfo.
+ * Use `create(PluginInfoSchema)` to create a new message.
+ */
+export const PluginInfoSchema: GenMessage<PluginInfo> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tools, 3);
 
 /**
  * @generated from message copilot.v1.TestToolRequest
@@ -115,7 +159,7 @@ export type TestToolRequest = Message<"copilot.v1.TestToolRequest"> & {
  * Use `create(TestToolRequestSchema)` to create a new message.
  */
 export const TestToolRequestSchema: GenMessage<TestToolRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tools, 3);
+  messageDesc(file_copilot_v1_tools, 4);
 
 /**
  * @generated from message copilot.v1.TestToolResponse
@@ -142,7 +186,7 @@ export type TestToolResponse = Message<"copilot.v1.TestToolResponse"> & {
  * Use `create(TestToolResponseSchema)` to create a new message.
  */
 export const TestToolResponseSchema: GenMessage<TestToolResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tools, 4);
+  messageDesc(file_copilot_v1_tools, 5);
 
 /**
  * @generated from message copilot.v1.AddMcpServerRequest
@@ -176,7 +220,7 @@ export type AddMcpServerRequest = Message<"copilot.v1.AddMcpServerRequest"> & {
  * Use `create(AddMcpServerRequestSchema)` to create a new message.
  */
 export const AddMcpServerRequestSchema: GenMessage<AddMcpServerRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tools, 5);
+  messageDesc(file_copilot_v1_tools, 6);
 
 /**
  * @generated from message copilot.v1.AddMcpServerResponse
@@ -193,7 +237,7 @@ export type AddMcpServerResponse = Message<"copilot.v1.AddMcpServerResponse"> & 
  * Use `create(AddMcpServerResponseSchema)` to create a new message.
  */
 export const AddMcpServerResponseSchema: GenMessage<AddMcpServerResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tools, 6);
+  messageDesc(file_copilot_v1_tools, 7);
 
 /**
  * @generated from message copilot.v1.McpServer
@@ -225,7 +269,7 @@ export type McpServer = Message<"copilot.v1.McpServer"> & {
  * Use `create(McpServerSchema)` to create a new message.
  */
 export const McpServerSchema: GenMessage<McpServer> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tools, 7);
+  messageDesc(file_copilot_v1_tools, 8);
 
 /**
  * @generated from message copilot.v1.ListMcpServersRequest
@@ -242,7 +286,7 @@ export type ListMcpServersRequest = Message<"copilot.v1.ListMcpServersRequest"> 
  * Use `create(ListMcpServersRequestSchema)` to create a new message.
  */
 export const ListMcpServersRequestSchema: GenMessage<ListMcpServersRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tools, 8);
+  messageDesc(file_copilot_v1_tools, 9);
 
 /**
  * @generated from message copilot.v1.ListMcpServersResponse
@@ -259,7 +303,7 @@ export type ListMcpServersResponse = Message<"copilot.v1.ListMcpServersResponse"
  * Use `create(ListMcpServersResponseSchema)` to create a new message.
  */
 export const ListMcpServersResponseSchema: GenMessage<ListMcpServersResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tools, 9);
+  messageDesc(file_copilot_v1_tools, 10);
 
 /**
  * @generated from message copilot.v1.RemoveMcpServerRequest
@@ -281,7 +325,7 @@ export type RemoveMcpServerRequest = Message<"copilot.v1.RemoveMcpServerRequest"
  * Use `create(RemoveMcpServerRequestSchema)` to create a new message.
  */
 export const RemoveMcpServerRequestSchema: GenMessage<RemoveMcpServerRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tools, 10);
+  messageDesc(file_copilot_v1_tools, 11);
 
 /**
  * @generated from message copilot.v1.RemoveMcpServerResponse
@@ -294,7 +338,7 @@ export type RemoveMcpServerResponse = Message<"copilot.v1.RemoveMcpServerRespons
  * Use `create(RemoveMcpServerResponseSchema)` to create a new message.
  */
 export const RemoveMcpServerResponseSchema: GenMessage<RemoveMcpServerResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tools, 11);
+  messageDesc(file_copilot_v1_tools, 12);
 
 /**
  * Tool catalog per workspace (H04): built-in tools + MCP servers over HTTP (tools named server__tool), test a tool.

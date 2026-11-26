@@ -28,7 +28,23 @@ services:
       Providers__Default__Model: ${COPILOT_DEFAULT_MODEL:-qwen3:8b}
       Providers__Default__ApiKey: ollama
       Providers__Default__ReasoningEffort: ${COPILOT_REASONING_EFFORT:-none}
+      Maf__Runner__Url: http://127.0.0.1:8091/
+      Maf__Runner__Token: ${COPILOT_PLUGIN_TOKEN:?run deploy/node/init.sh}
     volumes: [state:/state]
     ports: ["${COPILOT_BIND:-127.0.0.1}:${COPILOT_PORT:-8088}:8080"]
     cpus: 2
+  # MAF runner (C-30): shares the node's network namespace — host and runner talk over 127.0.0.1 (8080 ↔ 8091).
+  maf-runner:
+    image: ${COPILOT_RUNNER_IMAGE:-copilot/maf-runner:latest}
+    container_name: copilot-maf-runner
+    restart: unless-stopped
+    network_mode: "service:copilot"
+    depends_on: [copilot]
+    environment:
+      Runner__Token: ${COPILOT_PLUGIN_TOKEN:?run deploy/node/init.sh}
+      Runner__HostUrl: http://127.0.0.1:8080/
+    read_only: true
+    tmpfs: ["/tmp"]
+    cpus: 1
+
 volumes: { state: {} }

@@ -9,6 +9,9 @@ option csharp_namespace = "Copilot.Contracts.V1";
 // Operations view of this node (instance admins): database, default model on the infra host, WireGuard link (C-27).
 service OpsService {
   rpc GetInfraStatus(GetInfraStatusRequest) returns (GetInfraStatusResponse);
+  // How data moves through the system right now (DevTools "Dòng dữ liệu"): queue, runs, model and tool calls per service
+  // over the last window, knowledge and file stores.
+  rpc GetFlowStats(GetFlowStatsRequest) returns (GetFlowStatsResponse);
 }
 
 message GetInfraStatusRequest {}
@@ -32,4 +35,32 @@ message GetInfraStatusResponse {
   string hub_endpoint = 10;
   // Seconds since the last WireGuard handshake with the hub; -1 when the node has no overlay.
   int64 handshake_age_seconds = 11;
+  // Other services the node uses: sandbox, vision model, MAF runner, embedding model, pgvector, Apache AGE (C-28…C-31).
+  repeated ServiceCheck services = 12;
 }
+
+message ServiceCheck {
+  string name = 1;
+  // "sandbox" | "model" | "runner" | "extension"
+  string kind = 2;
+  string endpoint = 3;
+  CheckResult result = 4;
+}
+
+message GetFlowStatsRequest {
+  // Look-back window for the activity counters (default 15).
+  int32 minutes = 1;
+}
+
+message FlowCounter {
+  // Stable id of the edge or store in the diagram ("queue", "model", "tool:sandbox", "store:chunks"…).
+  string key = 1;
+  int64 value = 2;
+  string detail = 3;
+}
+
+message GetFlowStatsResponse {
+  int32 minutes = 1;
+  repeated FlowCounter counters = 2;
+}
+

@@ -100,19 +100,25 @@ public sealed partial class MafLoop
         switch (decision.Kind)
         {
             case ToolDecisionKind.Allow:
-                run.Pending.Add(new PendingCall(call.CallId, call.Name, args, AutoAllow, request.RequestId, decision.Rule));
+                run.Pending.Add(new PendingCall(call.CallId, call.Name, args, AutoAllow, ApprovalKey(run, request.RequestId), decision.Rule));
                 break;
             case ToolDecisionKind.Deny:
-                run.Pending.Add(new PendingCall(call.CallId, call.Name, args, AutoDeny, request.RequestId, decision.Reason));
+                run.Pending.Add(new PendingCall(call.CallId, call.Name, args, AutoDeny, ApprovalKey(run, request.RequestId), decision.Reason));
                 denied.Add(call.CallId);
                 yield return new ToolCallCompleted(run.RunId, ++run.Seq, clock.UtcNow, call.CallId, ToolJson.Error("GOV_DENIED", decision.Reason), true);
                 break;
             default:
-                run.Pending.Add(new PendingCall(call.CallId, call.Name, args, "approval", request.RequestId, decision.Rule));
-                yield return new ApprovalRequested(run.RunId, ++run.Seq, clock.UtcNow, request.RequestId, call.CallId, call.Name, args, decision.Rule);
+                run.Pending.Add(new PendingCall(call.CallId, call.Name, args, "approval", ApprovalKey(run, request.RequestId), decision.Rule));
+                yield return new ApprovalRequested(run.RunId, ++run.Seq, clock.UtcNow, ApprovalKey(run, request.RequestId), call.CallId, call.Name, args, decision.Rule);
                 break;
         }
     }
+
+    /// <summary>Copilot's approval id: MAF request ids come from the model's call ids, which are not unique across runs
+    /// (scripted or deterministic models reuse them), so the run id scopes them.</summary>
+    private static string ApprovalKey(RunCheckpoint run, string requestId) => run.RunId + "/" + requestId;
+
+    private static string RequestIdOf(string approvalId) => approvalId[(approvalId.IndexOf('/') + 1)..];
 
     /// <summary>Decided calls as MEAI approval responses (consumed: removed from Pending). MAF invokes the call stored with
     /// the request, so arguments edited by the approver are written into that request too.</summary>
@@ -122,11 +128,11 @@ public sealed partial class MafLoop
         run.Pending.RemoveAll(p => p.Kind is AutoAllow or AutoDeny);
         if (decided.Count == 0) return ([], []);
         foreach (var request in run.Messages.SelectMany(m => m.Contents).OfType<ToolApprovalRequestContent>())
-            if (request.ToolCall is FunctionCallContent call && decided.FirstOrDefault(p => p.ApprovalId == request.RequestId && p.Kind == AutoAllow) is { } d)
+            if (request.ToolCall is FunctionCallContent call && decided.FirstOrDefault(p => p.ApprovalId == ApprovalKey(run, request.RequestId) && p.Kind == AutoAllow) is { } d)
                 call.Arguments = ToolJson.ParseArguments(d.ArgsJson);
-        List<ChatMessage> messages = [new ChatMessage(ChatRole.User, [.. decided.Select(p => (AIContent)new ToolApprovalResponseContent(p.ApprovalId!, p.Kind == AutoAllow,
+        List<ChatMessage> messages = [new ChatMessage(ChatRole.User, [.. decided.Select(p => (AIContent)new ToolApprovalResponseContent(RequestIdOf(p.ApprovalId!), p.Kind == AutoAllow,
             new FunctionCallContent(p.CallId, p.Tool, ToolJson.ParseArguments(p.ArgsJson))) { Reason = p.Kind == AutoDeny ? "GOV_DENIED: " + p.Rule : null })])];
-        return (messages, [.. decided.Select(p => p.ApprovalId!)]);
+        return (messages, [.. decided.Select(p => RequestIdOf(p.ApprovalId!))]);
     }
 
     /// <summary>MAF updates → RunEvents; results of calls Copilot denied are skipped (their GOV_DENIED event was already

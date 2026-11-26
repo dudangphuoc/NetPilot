@@ -151,13 +151,13 @@ export function OnceSecret({ value, onDone }: { value: string; onDone: () => voi
       <div className="flex gap-2">
         <code className="input mono flex-1 select-all">{value}</code>
         <button className="btn-ghost" onClick={() => navigator.clipboard.writeText(value)}>{t("Chép")}</button>
-        <button className="btn-primary" onClick={onDone}>Xong</button>
+        <button className="btn-primary" onClick={onDone}>{t("Xong")}</button>
       </div>
     </div>
   );
 }
 
-export { SessionProvider, useSession, useWorkspaceId } from "./session";
+export { SessionProvider, useSession, useWorkspaceId, LanguageSwitch } from "./session";
 export { Login } from "./Login";
 export { Avatar } from "./Avatar";
-export { t, setLanguage, getLanguage, languages, locale, I18nRoot, useLanguage, LanguageSwitch, type Lang } from "./i18n";
+export { t, setLanguage, getLanguage, languages, locale, I18nRoot, useLanguage, type Lang } from "./i18n";

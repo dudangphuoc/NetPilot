@@ -17,7 +17,8 @@ public sealed record StartChatCommand(Guid? WorkspaceId, string Agent, Guid? Thr
 
 /// <summary>Handles <see cref="StartChatCommand"/>.</summary>
 public sealed class StartChatCommandHandler(IWriteSession db, IClock clock, ICurrentUser user, WorkspaceAuthorizer auth, ThreadAccess threads,
-    Queue.RunQueue queue, FileStore files) : ICommandHandler<StartChatCommand, ChatStarted>
+    Queue.RunQueue queue, FileStore files,
+    Copilot.Modules.Knowledge.Ingestion.KnowledgeStore knowledge) : ICommandHandler<StartChatCommand, ChatStarted>
 {
     public async ValueTask<ChatStarted> Handle(StartChatCommand c, CancellationToken ct)
     {
@@ -36,8 +37,8 @@ public sealed class StartChatCommandHandler(IWriteSession db, IClock clock, ICur
         else await db.InsertThreadAsync(threadId, c.WorkspaceId, userId, c.Agent, ThreadTree.Title(c.Text), clock.UtcNow, ct);
         var parent = c.ParentMessageId == Guid.Empty ? null : c.ParentMessageId ?? messages.LastOrDefault()?.Id;
         if (parent is { } p && messages.All(m => m.Id != p)) throw new NotFoundException("THREAD_MESSAGE_NOT_FOUND", "parent_message_id is not in this thread");
-        var history = ThreadTree.AsHistory(ThreadTree.Branch(messages, parent)).ToList();
-        var text = await WithAttachmentsAsync(c, userId, ct);
+        var history = ThreadTree.History(messages, parent, c.ThreadId is { } t ? await db.ListCompactionsAsync(t, ct) : []);
+        var text = await WithAttachmentsAsync(c, userId, threadId, ct);
         var userMessage = Ids.New();
         var runId = Guid.CreateVersion7().ToString();
         await db.InsertMessageAsync(userMessage, threadId, parent, "user", text, null, clock.UtcNow, ct);
@@ -49,12 +50,15 @@ public sealed class StartChatCommandHandler(IWriteSession db, IClock clock, ICur
         return new ChatStarted(runId, threadId, userMessage);
     }
 
-    private async Task<string> WithAttachmentsAsync(StartChatCommand c, Guid userId, CancellationToken ct)
+    private async Task<string> WithAttachmentsAsync(StartChatCommand c, Guid userId, Guid threadId, CancellationToken ct)
     {
         if (c.FileIds is not { Count: > 0 } ids) return c.Text;
         if (ids.Count > 20) throw new InvalidArgumentException("FILE_TOO_MANY", "At most 20 attachments per message");
         var found = await files.InfosAsync(userId, [.. ids.Distinct()], ct);
         if (found.Count != ids.Distinct().Count()) throw new NotFoundException("FILE_NOT_FOUND", "An attached file does not exist");
+        if (c.WorkspaceId is { } ws)
+            foreach (var f in found.Where(f => Copilot.Modules.Knowledge.Ingestion.KnowledgeStore.Indexable(f.MediaType)))
+                await knowledge.EnqueueAsync(ws, threadId, f, userId, ct);
         var lines = found.Select(f => f.Manifest);
         return c.Text.TrimEnd() + "\n\n" + string.Join("\n", lines);
     }

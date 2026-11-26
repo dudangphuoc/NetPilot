@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/agents.proto.
  */
 export const file_copilot_v1_agents: GenFile = /*@__PURE__*/
-  fileDesc("Chdjb3BpbG90L3YxL2FnZW50cy5wcm90bxIKY29waWxvdC52MSKjAQoJQWdlbnRTcGVjEhQKDGluc3RydWN0aW9ucxgBIAEoCRIWCg52YXJpYWJsZXNfanNvbhgCIAEoCRINCgV0b29scxgDIAMoCRIaChJhbGxvd19jbGllbnRfdG9vbHMYBCABKAgSEQoJbWF4X3N0ZXBzGAUgASgFEhwKFHRvb2xfdGltZW91dF9zZWNvbmRzGAYgASgFEgwKBHRpZXIYByABKAkifQoQU2F2ZURyYWZ0UmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSCwoDa2V5GAIgASgJEgwKBG5hbWUYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSIwoEc3BlYxgFIAEoCzIVLmNvcGlsb3QudjEuQWdlbnRTcGVjIiQKEVNhdmVEcmFmdFJlc3BvbnNlEg8KB3ZlcnNpb24YASABKAUiMwoOUHVibGlzaFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgsKA2tleRgCIAEoCSIiCg9QdWJsaXNoUmVzcG9uc2USDwoHdmVyc2lvbhgBIAEoBSKLAQoMQWdlbnRTdW1tYXJ5EgsKA2tleRgBIAEoCRIMCgRuYW1lGAIgASgJEhkKEXB1Ymxpc2hlZF92ZXJzaW9uGAMgASgFEhUKDWRyYWZ0X3ZlcnNpb24YBCABKAUSLgoKdXBkYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiKQoRTGlzdEFnZW50c1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIj4KEkxpc3RBZ2VudHNSZXNwb25zZRIoCgZhZ2VudHMYASADKAsyGC5jb3BpbG90LnYxLkFnZW50U3VtbWFyeSI0Cg9HZXRBZ2VudFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgsKA3JlZhgCIAEoCSK5AQoQR2V0QWdlbnRSZXNwb25zZRILCgNrZXkYASABKAkSDwoHdmVyc2lvbhgCIAEoBRINCgVzdGF0ZRgDIAEoCRIMCgRuYW1lGAQgASgJEhMKC2Rlc2NyaXB0aW9uGAUgASgJEiMKBHNwZWMYBiABKAsyFS5jb3BpbG90LnYxLkFnZW50U3BlYxIwCgxwdWJsaXNoZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkYKE1NhdmVUZW1wbGF0ZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgsKA2tleRgCIAEoCRIMCgRib2R5GAMgASgJIicKFFNhdmVUZW1wbGF0ZVJlc3BvbnNlEg8KB3ZlcnNpb24YASABKAUiPAoOUHJvbXB0VGVtcGxhdGUSCwoDa2V5GAEgASgJEg8KB3ZlcnNpb24YAiABKAUSDAoEYm9keRgDIAEoCSIsChRMaXN0VGVtcGxhdGVzUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkiRgoVTGlzdFRlbXBsYXRlc1Jlc3BvbnNlEi0KCXRlbXBsYXRlcxgBIAMoCzIaLmNvcGlsb3QudjEuUHJvbXB0VGVtcGxhdGUy2QMKDEFnZW50U2VydmljZRJICglTYXZlRHJhZnQSHC5jb3BpbG90LnYxLlNhdmVEcmFmdFJlcXVlc3QaHS5jb3BpbG90LnYxLlNhdmVEcmFmdFJlc3BvbnNlEkIKB1B1Ymxpc2gSGi5jb3BpbG90LnYxLlB1Ymxpc2hSZXF1ZXN0GhsuY29waWxvdC52MS5QdWJsaXNoUmVzcG9uc2USSwoKTGlzdEFnZW50cxIdLmNvcGlsb3QudjEuTGlzdEFnZW50c1JlcXVlc3QaHi5jb3BpbG90LnYxLkxpc3RBZ2VudHNSZXNwb25zZRJFCghHZXRBZ2VudBIbLmNvcGlsb3QudjEuR2V0QWdlbnRSZXF1ZXN0GhwuY29waWxvdC52MS5HZXRBZ2VudFJlc3BvbnNlElEKDFNhdmVUZW1wbGF0ZRIfLmNvcGlsb3QudjEuU2F2ZVRlbXBsYXRlUmVxdWVzdBogLmNvcGlsb3QudjEuU2F2ZVRlbXBsYXRlUmVzcG9uc2USVAoNTGlzdFRlbXBsYXRlcxIgLmNvcGlsb3QudjEuTGlzdFRlbXBsYXRlc1JlcXVlc3QaIS5jb3BpbG90LnYxLkxpc3RUZW1wbGF0ZXNSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("Chdjb3BpbG90L3YxL2FnZW50cy5wcm90bxIKY29waWxvdC52MSKjAQoJQWdlbnRTcGVjEhQKDGluc3RydWN0aW9ucxgBIAEoCRIWCg52YXJpYWJsZXNfanNvbhgCIAEoCRINCgV0b29scxgDIAMoCRIaChJhbGxvd19jbGllbnRfdG9vbHMYBCABKAgSEQoJbWF4X3N0ZXBzGAUgASgFEhwKFHRvb2xfdGltZW91dF9zZWNvbmRzGAYgASgFEgwKBHRpZXIYByABKAkifQoQU2F2ZURyYWZ0UmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSCwoDa2V5GAIgASgJEgwKBG5hbWUYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSIwoEc3BlYxgFIAEoCzIVLmNvcGlsb3QudjEuQWdlbnRTcGVjIiQKEVNhdmVEcmFmdFJlc3BvbnNlEg8KB3ZlcnNpb24YASABKAUiMwoOUHVibGlzaFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgsKA2tleRgCIAEoCSIiCg9QdWJsaXNoUmVzcG9uc2USDwoHdmVyc2lvbhgBIAEoBSKLAQoMQWdlbnRTdW1tYXJ5EgsKA2tleRgBIAEoCRIMCgRuYW1lGAIgASgJEhkKEXB1Ymxpc2hlZF92ZXJzaW9uGAMgASgFEhUKDWRyYWZ0X3ZlcnNpb24YBCABKAUSLgoKdXBkYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiKQoRTGlzdEFnZW50c1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJImkKEkxpc3RBZ2VudHNSZXNwb25zZRIoCgZhZ2VudHMYASADKAsyGC5jb3BpbG90LnYxLkFnZW50U3VtbWFyeRIpCgdydW50aW1lGAIgAygLMhguY29waWxvdC52MS5SdW50aW1lQWdlbnQi7AEKDFJ1bnRpbWVBZ2VudBILCgNrZXkYASABKAkSDAoEbmFtZRgCIAEoCRIPCgd2ZXJzaW9uGAMgASgFEgwKBGtpbmQYBCABKAkSDQoFdG9vbHMYBSADKAkSDwoHZHluYW1pYxgGIAEoCBJJChFkZWZhdWx0X3RlbXBsYXRlcxgHIAMoCzIuLmNvcGlsb3QudjEuUnVudGltZUFnZW50LkRlZmF1bHRUZW1wbGF0ZXNFbnRyeRo3ChVEZWZhdWx0VGVtcGxhdGVzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASI0Cg9HZXRBZ2VudFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgsKA3JlZhgCIAEoCSK5AQoQR2V0QWdlbnRSZXNwb25zZRILCgNrZXkYASABKAkSDwoHdmVyc2lvbhgCIAEoBRINCgVzdGF0ZRgDIAEoCRIMCgRuYW1lGAQgASgJEhMKC2Rlc2NyaXB0aW9uGAUgASgJEiMKBHNwZWMYBiABKAsyFS5jb3BpbG90LnYxLkFnZW50U3BlYxIwCgxwdWJsaXNoZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkYKE1NhdmVUZW1wbGF0ZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgsKA2tleRgCIAEoCRIMCgRib2R5GAMgASgJIicKFFNhdmVUZW1wbGF0ZVJlc3BvbnNlEg8KB3ZlcnNpb24YASABKAUiPAoOUHJvbXB0VGVtcGxhdGUSCwoDa2V5GAEgASgJEg8KB3ZlcnNpb24YAiABKAUSDAoEYm9keRgDIAEoCSIsChRMaXN0VGVtcGxhdGVzUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkiRgoVTGlzdFRlbXBsYXRlc1Jlc3BvbnNlEi0KCXRlbXBsYXRlcxgBIAMoCzIaLmNvcGlsb3QudjEuUHJvbXB0VGVtcGxhdGUy2QMKDEFnZW50U2VydmljZRJICglTYXZlRHJhZnQSHC5jb3BpbG90LnYxLlNhdmVEcmFmdFJlcXVlc3QaHS5jb3BpbG90LnYxLlNhdmVEcmFmdFJlc3BvbnNlEkIKB1B1Ymxpc2gSGi5jb3BpbG90LnYxLlB1Ymxpc2hSZXF1ZXN0GhsuY29waWxvdC52MS5QdWJsaXNoUmVzcG9uc2USSwoKTGlzdEFnZW50cxIdLmNvcGlsb3QudjEuTGlzdEFnZW50c1JlcXVlc3QaHi5jb3BpbG90LnYxLkxpc3RBZ2VudHNSZXNwb25zZRJFCghHZXRBZ2VudBIbLmNvcGlsb3QudjEuR2V0QWdlbnRSZXF1ZXN0GhwuY29waWxvdC52MS5HZXRBZ2VudFJlc3BvbnNlElEKDFNhdmVUZW1wbGF0ZRIfLmNvcGlsb3QudjEuU2F2ZVRlbXBsYXRlUmVxdWVzdBogLmNvcGlsb3QudjEuU2F2ZVRlbXBsYXRlUmVzcG9uc2USVAoNTGlzdFRlbXBsYXRlcxIgLmNvcGlsb3QudjEuTGlzdFRlbXBsYXRlc1JlcXVlc3QaIS5jb3BpbG90LnYxLkxpc3RUZW1wbGF0ZXNSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message copilot.v1.AgentSpec
@@ -216,6 +216,14 @@ export type ListAgentsResponse = Message<"copilot.v1.ListAgentsResponse"> & {
    * @generated from field: repeated copilot.v1.AgentSummary agents = 1;
    */
   agents: AgentSummary[];
+
+  /**
+   * Agents defined in code rather than in this workspace: built-ins ("auto", "hello") and MAF agents, in-process or
+   * served by the MAF runner (C-30).
+   *
+   * @generated from field: repeated copilot.v1.RuntimeAgent runtime = 2;
+   */
+  runtime: RuntimeAgent[];
 };
 
 /**
@@ -224,6 +232,59 @@ export type ListAgentsResponse = Message<"copilot.v1.ListAgentsResponse"> & {
  */
 export const ListAgentsResponseSchema: GenMessage<ListAgentsResponse> = /*@__PURE__*/
   messageDesc(file_copilot_v1_agents, 7);
+
+/**
+ * @generated from message copilot.v1.RuntimeAgent
+ */
+export type RuntimeAgent = Message<"copilot.v1.RuntimeAgent"> & {
+  /**
+   * @generated from field: string key = 1;
+   */
+  key: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: int32 version = 3;
+   */
+  version: number;
+
+  /**
+   * "builtin" | "maf" | "maf_runner"
+   *
+   * @generated from field: string kind = 4;
+   */
+  kind: string;
+
+  /**
+   * Tool patterns ("get_*"); a dynamic agent loads more at run time (C-28).
+   *
+   * @generated from field: repeated string tools = 5;
+   */
+  tools: string[];
+
+  /**
+   * @generated from field: bool dynamic = 6;
+   */
+  dynamic: boolean;
+
+  /**
+   * Built-in prompt partials (key → body), overridden by the workspace template of the same key (C-29).
+   *
+   * @generated from field: map<string, string> default_templates = 7;
+   */
+  defaultTemplates: { [key: string]: string };
+};
+
+/**
+ * Describes the message copilot.v1.RuntimeAgent.
+ * Use `create(RuntimeAgentSchema)` to create a new message.
+ */
+export const RuntimeAgentSchema: GenMessage<RuntimeAgent> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_agents, 8);
 
 /**
  * @generated from message copilot.v1.GetAgentRequest
@@ -247,7 +308,7 @@ export type GetAgentRequest = Message<"copilot.v1.GetAgentRequest"> & {
  * Use `create(GetAgentRequestSchema)` to create a new message.
  */
 export const GetAgentRequestSchema: GenMessage<GetAgentRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_agents, 8);
+  messageDesc(file_copilot_v1_agents, 9);
 
 /**
  * @generated from message copilot.v1.GetAgentResponse
@@ -294,7 +355,7 @@ export type GetAgentResponse = Message<"copilot.v1.GetAgentResponse"> & {
  * Use `create(GetAgentResponseSchema)` to create a new message.
  */
 export const GetAgentResponseSchema: GenMessage<GetAgentResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_agents, 9);
+  messageDesc(file_copilot_v1_agents, 10);
 
 /**
  * @generated from message copilot.v1.SaveTemplateRequest
@@ -321,7 +382,7 @@ export type SaveTemplateRequest = Message<"copilot.v1.SaveTemplateRequest"> & {
  * Use `create(SaveTemplateRequestSchema)` to create a new message.
  */
 export const SaveTemplateRequestSchema: GenMessage<SaveTemplateRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_agents, 10);
+  messageDesc(file_copilot_v1_agents, 11);
 
 /**
  * @generated from message copilot.v1.SaveTemplateResponse
@@ -338,7 +399,7 @@ export type SaveTemplateResponse = Message<"copilot.v1.SaveTemplateResponse"> & 
  * Use `create(SaveTemplateResponseSchema)` to create a new message.
  */
 export const SaveTemplateResponseSchema: GenMessage<SaveTemplateResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_agents, 11);
+  messageDesc(file_copilot_v1_agents, 12);
 
 /**
  * @generated from message copilot.v1.PromptTemplate
@@ -365,7 +426,7 @@ export type PromptTemplate = Message<"copilot.v1.PromptTemplate"> & {
  * Use `create(PromptTemplateSchema)` to create a new message.
  */
 export const PromptTemplateSchema: GenMessage<PromptTemplate> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_agents, 12);
+  messageDesc(file_copilot_v1_agents, 13);
 
 /**
  * @generated from message copilot.v1.ListTemplatesRequest
@@ -382,7 +443,7 @@ export type ListTemplatesRequest = Message<"copilot.v1.ListTemplatesRequest"> & 
  * Use `create(ListTemplatesRequestSchema)` to create a new message.
  */
 export const ListTemplatesRequestSchema: GenMessage<ListTemplatesRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_agents, 13);
+  messageDesc(file_copilot_v1_agents, 14);
 
 /**
  * @generated from message copilot.v1.ListTemplatesResponse
@@ -399,7 +460,7 @@ export type ListTemplatesResponse = Message<"copilot.v1.ListTemplatesResponse"> 
  * Use `create(ListTemplatesResponseSchema)` to create a new message.
  */
 export const ListTemplatesResponseSchema: GenMessage<ListTemplatesResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_agents, 14);
+  messageDesc(file_copilot_v1_agents, 15);
 
 /**
  * Agent manifests per workspace (H06): the draft is the next version; published versions never change.

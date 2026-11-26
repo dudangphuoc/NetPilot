@@ -44,16 +44,3 @@ export function I18nRoot({ children }: { children: ReactNode }) {
 export function useLanguage(): Lang {
   return useSyncExternalStore((cb) => { listeners.add(cb); return () => listeners.delete(cb); }, getLanguage, getLanguage);
 }
-
-/** Compact VI | EN switch (login screen, DevTools); signed-in Chatbox users set it in their profile. */
-export function LanguageSwitch() {
-  const lang = useLanguage();
-  return (
-    <span className="inline-flex overflow-hidden rounded-md border border-line text-xs" role="group" aria-label="Language">
-      {languages.map((l) => (
-        <button key={l.code} onClick={() => setLanguage(l.code)} aria-pressed={lang === l.code}
-          className={lang === l.code ? "bg-primary px-2 py-0.5 text-white" : "px-2 py-0.5 text-fg-muted hover:text-fg"}>{l.code.toUpperCase()}</button>
-      ))}
-    </span>
-  );
-}

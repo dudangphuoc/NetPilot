@@ -18,7 +18,11 @@ public sealed class RunsModule : IHarnessModule
         services.AddSingleton<IRunStore, PostgresRunStore>();
         services.AddSingleton<Live.RunEventHub>();
         services.AddSingleton<Live.RunFollower>();
+        services.AddSingleton(new Threads.ContextWindows(configuration));
         services.AddSingleton<Threads.ThreadWriter>();
+        services.AddSingleton(sp => ActivatorUtilities.CreateInstance<Threads.ThreadSummarizer>(sp, configuration["Chat:CompactionSuffix"] ?? "/no_think"));
+        services.AddSingleton<Threads.CompactionWorker>();
+        services.AddHostedService(sp => sp.GetRequiredService<Threads.CompactionWorker>());
         services.AddSingleton<IAgentRunner>(sp => ActivatorUtilities.CreateInstance<RecordingAgentRunner>(sp));
         services.AddSingleton<RunExecutor>();
         var maxConcurrent = int.TryParse(configuration["Runs:MaxConcurrent"], out var n) ? n : 4;

@@ -13,6 +13,21 @@ export function Tools() {
     <>
       <PageHeader title="Tools & MCP">{tr("Tool không khai read-only bị coi là có side effect → mặc định chờ duyệt.")}</PageHeader>
       <ErrorBox error={tools.error ? errorMessage(tools.error) : null} />
+      <Card title={tr("Plugin của chuyên gia")} className="mb-4">
+        <p className="mb-2 text-xs text-fg-muted">{tr("Chuyên gia `auto` tự nạp plugin khi tin nhắn khớp từ khoá, hoặc gọi tool_search / tool_load giữa chừng.")}</p>
+        <div className="grid gap-2 md:grid-cols-2">
+          {(tools.data?.plugins ?? []).map((p) => (
+            <div key={p.key} className="rounded-md border border-line p-2 text-sm">
+              <div className="flex items-center gap-2"><span className="font-medium">{p.name}</span><Badge tone="violet">{p.key}</Badge></div>
+              <div className="text-xs text-fg-muted">{p.description}</div>
+              <div className="mt-1 flex flex-wrap gap-1">
+                {(tools.data?.tools ?? []).filter((x) => p.tools.some((pat) => pat.endsWith("*") ? x.name.startsWith(pat.slice(0, -1)) : x.name === pat)).map((x) => <Badge key={x.name}>{x.name}</Badge>)}
+              </div>
+              <div className="mt-1 text-[11px] text-fg-subtle">{tr("Từ khoá:")} {p.keywords.join(", ")}</div>
+            </div>
+          ))}
+        </div>
+      </Card>
       <McpServers />
       <Card title="Catalog">
         {tools.isLoading ? <Skeleton /> : (

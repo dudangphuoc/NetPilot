@@ -6,8 +6,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Copilot.Modules.Maf;
 
-/// <summary>Module maf (H14, C-19): MAF agents registered with Copilot.Maf.Sdk run in-process through Copilot's run
-/// model; the engine routes them, everything else goes to AgentLoop.</summary>
+/// <summary>Module maf (H14, C-19, C-30): MAF agents run through Copilot's run model, in-process or in the MAF
+/// runner (Maf:Runner:Url); the engine routes them, everything else goes to AgentLoop.</summary>
 public sealed class MafModule : IHarnessModule
 {
     public static void Register(IServiceCollection services, IConfiguration configuration)
@@ -15,5 +15,12 @@ public sealed class MafModule : IHarnessModule
         services.AddSingleton<MafRegistry>();
         services.AddSingleton(sp => ActivatorUtilities.CreateInstance<MafLoop>(sp));
         services.AddSingleton<IAgentEngine>(sp => ActivatorUtilities.CreateInstance<MafEngine>(sp));
+        services.AddSingleton<Remote.RunnerCallbacks>();
+        services.AddSingleton<Remote.PluginHostCore>();
+        if (configuration["Maf:Runner:Url"] is { Length: > 0 } url)
+        {
+            services.AddSingleton<Remote.IMafRunnerClient>(_ => new Remote.GrpcMafRunnerClient(new Uri(url), configuration["Maf:Runner:Token"] ?? ""));
+            services.AddHostedService<Remote.RunnerAgentLoader>();
+        }
     }
 }

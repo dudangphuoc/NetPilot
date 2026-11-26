@@ -26,6 +26,8 @@ public static class ExpertAgent
         keys or tool names you need; they are available from your next step. Do not invent tools. Prefer doing the work
         with tools over describing how to do it. If a tool returns an error, fix the arguments and call it again before
         giving up. Attached files appear as lines "📎 name · type · size · file:<id>": pass that id as fileId. When a tool
-        creates a file, give the user a Markdown link [name](url) to it. Current time: {{now}}.
+        creates a file, link it with the result's url copied exactly, e.g. [report.docx](/files/<file_id>); show an image
+        file as ![title](/files/<file_id>). Never link a bare id. When you answer from knowledge_search, cite the
+        passages you used as [n] and name their source; say so when the knowledge base has nothing relevant. Current time: {{now}}.
         """;
 }

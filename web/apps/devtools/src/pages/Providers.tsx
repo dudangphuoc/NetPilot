@@ -125,8 +125,8 @@ function ConnectionSheet({ connection: c, onClose }: { connection: Connection; o
           <button className="btn-ghost" disabled={run.isPending} onClick={() => run.mutate()}>{run.isPending ? t("Đang gọi…") : "Test"}</button>
           {test && <div className={test.ok ? "mt-2 text-success" : "mt-2 text-danger"}>{test.ok ? "OK" : test.code} · {test.message} · {String(test.latencyMs)} ms</div>}
         </Card>
-        <Card title="Xoay key"><div className="flex gap-2"><input className="input mono" type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder={t("key mới")} /><button className="btn-primary" disabled={!key || rotate.isPending} onClick={() => rotate.mutate()}>Xoay</button></div></Card>
-        <Card title="Model theo tier">
+        <Card title={t("Xoay key")}><div className="flex gap-2"><input className="input mono" type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder={t("key mới")} /><button className="btn-primary" disabled={!key || rotate.isPending} onClick={() => rotate.mutate()}>{t("Xoay")}</button></div></Card>
+        <Card title={t("Model theo tier")}>
           <div className="grid grid-cols-2 gap-2">
             <Field label="Model"><input className="input mono" value={model.model} onChange={(e) => setModel({ ...model, model: e.target.value })} /></Field>
             <Field label="Tier"><select className="input" value={model.tier} onChange={(e) => setModel({ ...model, tier: e.target.value })}>{["cheap", "standard", "reasoning", "decision"].map((t) => <option key={t}>{t}</option>)}</select></Field>

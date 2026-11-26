@@ -14,6 +14,7 @@ import { ThreadService } from "./gen/copilot/v1/threads_pb";
 import { OpsService } from "./gen/copilot/v1/ops_pb";
 import { FilesService } from "./gen/copilot/v1/files_pb";
 import { EvalsService } from "./gen/copilot/v1/evals_pb";
+import { KnowledgeService } from "./gen/copilot/v1/knowledge_pb";
 
 const transport = createGrpcWebTransport({ baseUrl: location.origin, fetch: (input, init) => fetch(input, { ...init, credentials: "same-origin" }) });
 
@@ -30,6 +31,7 @@ export const api = {
   ops: createClient(OpsService, transport),
   files: createClient(FilesService, transport),
   evals: createClient(EvalsService, transport),
+  knowledge: createClient(KnowledgeService, transport),
 } satisfies Record<string, Client<never> | object>;
 
 /** Copilot error reason (x-error-reason trailer), e.g. IAM_PERMISSION_DENIED; "" when unknown. */
@@ -58,5 +60,6 @@ export * from "./gen/copilot/v1/threads_pb";
 export * from "./gen/copilot/v1/ops_pb";
 export * from "./gen/copilot/v1/files_pb";
 export * from "./gen/copilot/v1/evals_pb";
+export * from "./gen/copilot/v1/knowledge_pb";
 export * from "./gen/copilot/v1/events_pb";
 export * from "./gen/copilot/v1/common_pb";

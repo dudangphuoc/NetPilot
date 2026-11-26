@@ -1,4 +1,5 @@
-import { LanguageSwitch, t } from "./i18n";
+import { t } from "./i18n";
+import { LanguageSwitch } from "./session";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@copilot/client";

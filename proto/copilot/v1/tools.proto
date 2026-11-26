@@ -28,6 +28,16 @@ message ListToolsRequest {
 
 message ListToolsResponse {
   repeated ToolInfo tools = 1;
+  // Plugins (C-28): named tool bundles the dynamic expert loads by keyword or with tool_load.
+  repeated PluginInfo plugins = 2;
+}
+
+message PluginInfo {
+  string key = 1;
+  string name = 2;
+  string description = 3;
+  repeated string tools = 4;
+  repeated string keywords = 5;
 }
 
 message TestToolRequest {

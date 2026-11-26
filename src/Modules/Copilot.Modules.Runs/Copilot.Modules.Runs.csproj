@@ -7,6 +7,7 @@
     <ProjectReference Include="../../Framework/Copilot.Security/Copilot.Security.csproj" />
     <ProjectReference Include="../Copilot.Modules.Identity/Copilot.Modules.Identity.csproj" />
     <ProjectReference Include="../Copilot.Modules.Files/Copilot.Modules.Files.csproj" />
+    <ProjectReference Include="../Copilot.Modules.Knowledge/Copilot.Modules.Knowledge.csproj" />
     <ProjectReference Include="../Copilot.Modules.Governance/Copilot.Modules.Governance.csproj" />
     <ProjectReference Include="../../Framework/Copilot.Cqrs.Generators/Copilot.Cqrs.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../Framework/Copilot.Data.Generators/Copilot.Data.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />

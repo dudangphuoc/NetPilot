@@ -15,6 +15,10 @@ service ThreadService {
   rpc DeleteThread(DeleteThreadRequest) returns (DeleteThreadResponse);
   // 👍 (1) / 👎 (-1) on an answer in one of the caller's threads, with an optional reason (feeds Evals, 1.10).
   rpc RateMessage(RateMessageRequest) returns (RateMessageResponse);
+  // Usage per turn, reasoning and tool calls kept after the answer, compactions and context windows (C-32).
+  rpc GetThreadInsights(GetThreadInsightsRequest) returns (GetThreadInsightsResponse);
+  // Queue a summary of the branch up to message_id (default: the latest); later turns send it instead (C-32).
+  rpc CompactThread(CompactThreadRequest) returns (CompactThreadResponse);
 }
 
 message Thread {
@@ -76,3 +80,77 @@ message RateMessageRequest {
   string reason = 3;
 }
 message RateMessageResponse {}
+
+message ToolActivity {
+  string call_id = 1;
+  string tool = 2;
+  string args_json = 3;
+  string result_json = 4;
+  bool is_error = 5;
+  bool done = 6;
+  // "" | pending | approved | rejected
+  string approval = 7;
+}
+
+// One turn (run) of a thread. last_* is the last model call: its input tokens are what the context held; *_chars split
+// that request into system prompt, compaction summary, tool schemas and messages.
+message RunInsight {
+  string run_id = 1;
+  string status = 2;
+  string model = 3;
+  int64 input_tokens = 4;
+  int64 output_tokens = 5;
+  int32 calls = 6;
+  int64 duration_ms = 7;
+  int32 tool_calls = 8;
+  int64 last_input_tokens = 9;
+  int64 last_output_tokens = 10;
+  int64 system_chars = 11;
+  int64 summary_chars = 12;
+  int64 tool_chars = 13;
+  int64 message_chars = 14;
+  int64 context_window = 15;
+  string reasoning = 16;
+  repeated ToolActivity tools = 17;
+  google.protobuf.Timestamp created_at = 18;
+  google.protobuf.Timestamp updated_at = 19;
+}
+
+message Compaction {
+  string id = 1;
+  // The last message the summary covers; later turns on a branch through it send the summary instead.
+  string upto_message_id = 2;
+  // manual | auto
+  string trigger = 3;
+  // pending | running | done | failed
+  string status = 4;
+  string summary = 5;
+  int32 messages = 6;
+  int64 tokens_before = 7;
+  int64 tokens_after = 8;
+  string model = 9;
+  string error = 10;
+  google.protobuf.Timestamp created_at = 11;
+}
+
+message GetThreadInsightsRequest {
+  string thread_id = 1;
+}
+
+message GetThreadInsightsResponse {
+  repeated RunInsight runs = 1;
+  repeated Compaction compactions = 2;
+  // Auto-compaction starts when the last call filled this share of the window (0 = off).
+  int32 auto_compact_percent = 3;
+  int64 default_context_window = 4;
+}
+
+message CompactThreadRequest {
+  string thread_id = 1;
+  string message_id = 2;
+  string instructions = 3;
+}
+
+message CompactThreadResponse {
+  string compaction_id = 1;
+}

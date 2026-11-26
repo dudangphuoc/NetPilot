@@ -37,6 +37,15 @@ export function Infra() {
               {d.model?.detail && <div className="mono text-xs text-fg-muted">{d.model.detail}</div>}
             </div>
           </Card>
+          {d.services.map((s) => (
+            <Card key={s.name} title={s.name} actions={<StatusBadge status={s.result?.ok ? "ok" : "failed"} />}>
+              <div className="space-y-1 text-sm">
+                <div className="mono text-xs break-all text-fg-muted">{s.endpoint}</div>
+                <div className={s.result?.ok ? "text-xs" : "text-xs text-danger"}>{s.result?.detail}</div>
+                {s.result && Number(s.result.latencyMs) > 0 && <div className="text-xs text-fg-subtle">{String(s.result.latencyMs)} ms</div>}
+              </div>
+            </Card>
+          ))}
           <Card title="Modules" className="md:col-span-3"><div className="flex flex-wrap gap-1">{d.modules.map((m) => <Badge key={m}>{m}</Badge>)}</div></Card>
         </div>
       )}

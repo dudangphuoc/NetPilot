@@ -1,6 +1,6 @@
 # Copilot infra (C-27): runs on the infra host (192.168.1.85, Docker Desktop + RTX 3060). Every Copilot node, on any PC,
 # joins the WireGuard overlay 10.90.0.0/16 through wg-hub and reaches these services at fixed IPs on 172.31.90.0/24:
-#   postgres 172.31.90.10:5432 (pgvector, own instance) · ollama 172.31.90.20:11434 (GPU: qwen3:8b chat, bge-m3 embeddings,
+#   postgres 172.31.90.10:5432 (pgvector + Apache AGE graph, own instance) · ollama 172.31.90.20:11434 (GPU: qwen3:8b chat, bge-m3 embeddings,
 #   qwen2.5vl:7b vision) · sandbox 172.31.91.30:8090 (fixed file operations, C-28) on an internal network without internet
 # Nothing but the WireGuard UDP port is published; remote PCs come in through frp on 45.119.212.162 (same port).
 #   deploy/infra/up.sh   (from the dev machine: copies this folder, builds wg-hub, starts, pulls models)
@@ -36,8 +36,10 @@ services:
     cpus: 0.5
 
   postgres:
-    image: pgvector/pgvector:pg17
+    build: { context: ./postgres }
+    image: copilot/postgres:age
     container_name: copilot-postgres
+    command: ["postgres", "-c", "session_preload_libraries=age"]
     restart: unless-stopped
     environment:
       POSTGRES_USER: copilot
@@ -56,6 +58,11 @@ services:
       OLLAMA_HOST: 0.0.0.0:11434
       OLLAMA_KEEP_ALIVE: 30m
       OLLAMA_MAX_LOADED_MODELS: "2"
+      # Context served to every model (Ollama's default is 4096); must match Chat:ContextWindows of the node (C-32).
+      # 16k keeps qwen3:8b + its KV cache (flash attention, q8_0) well inside the RTX 3060's 12 GB.
+      OLLAMA_CONTEXT_LENGTH: "16384"
+      OLLAMA_FLASH_ATTENTION: "1"
+      OLLAMA_KV_CACHE_TYPE: q8_0
     volumes: [ollama:/root/.ollama]
     networks: { infra: { ipv4_address: 172.31.90.20 } }
     deploy:

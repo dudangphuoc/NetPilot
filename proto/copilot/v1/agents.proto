@@ -62,6 +62,22 @@ message ListAgentsRequest {
 
 message ListAgentsResponse {
   repeated AgentSummary agents = 1;
+  // Agents defined in code rather than in this workspace: built-ins ("auto", "hello") and MAF agents, in-process or
+  // served by the MAF runner (C-30).
+  repeated RuntimeAgent runtime = 2;
+}
+
+message RuntimeAgent {
+  string key = 1;
+  string name = 2;
+  int32 version = 3;
+  // "builtin" | "maf" | "maf_runner"
+  string kind = 4;
+  // Tool patterns ("get_*"); a dynamic agent loads more at run time (C-28).
+  repeated string tools = 5;
+  bool dynamic = 6;
+  // Built-in prompt partials (key → body), overridden by the workspace template of the same key (C-29).
+  map<string, string> default_templates = 7;
 }
 
 message GetAgentRequest {

@@ -16,8 +16,20 @@ export function Agents() {
         {t("Bản nháp là version kế tiếp; version đã publish không đổi. Agent MAF đăng ký trong mã, không sửa ở đây.")}
       </PageHeader>
       <Tabs tabs={[{ key: "agents", label: "Agents" }, { key: "templates", label: "Templates (partial)" }]} value={tab} onChange={setTab} />
-      {tab === "templates" ? <Templates /> : (
-        <Card>
+      {tab === "templates" ? <Templates defaults={Object.fromEntries((agents.data?.runtime ?? []).flatMap((r) => Object.entries(r.defaultTemplates)))} /> : (<>
+        <Card title={t("Agent trong mã (built-in, MAF)")} className="mb-4">
+          <table className="w-full text-sm">
+            <tbody>{(agents.data?.runtime ?? []).map((r) => (
+              <tr key={r.key} className="border-t border-line align-top">
+                <td className="py-1.5 mono">{r.key}</td><td>{r.name}</td>
+                <td><Badge tone={r.kind === "builtin" ? "slate" : r.kind === "maf_runner" ? "violet" : "sky"}>{r.kind === "maf_runner" ? "MAF runner" : r.kind === "maf" ? "MAF" : "built-in"}</Badge>{r.dynamic && <Badge tone="emerald">{t("chuyên gia động")}</Badge>}</td>
+                <td className="mono text-xs text-fg-muted">{r.tools.join(", ") || (r.dynamic ? t("nạp theo nhu cầu") : "—")}</td>
+                <td className="text-xs text-fg-muted">{Object.keys(r.defaultTemplates).map((k) => `{{> ${k}}}`).join(" ")}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </Card>
+        <Card title={t("Agent của workspace")}>
           <ErrorBox error={agents.error ? errorMessage(agents.error) : null} />
           {agents.isLoading ? <Skeleton /> : (agents.data?.agents.length ?? 0) === 0 ? <Empty>{t("Chưa có agent trong workspace (agent built-in như hello, maf-hello vẫn chạy được).")}</Empty> : (
             <table className="w-full text-sm">
@@ -33,7 +45,7 @@ export function Agents() {
             </table>
           )}
         </Card>
-      )}
+      </>)}
       {editing !== null && <AgentEditor agentKey={editing} onClose={() => setEditing(null)} />}
     </>
   );
@@ -88,7 +100,7 @@ function AgentEditor({ agentKey, onClose }: { agentKey: string; onClose: () => v
   );
 }
 
-function Templates() {
+function Templates({ defaults }: { defaults: Record<string, string> }) {
   const ws = useWorkspaceId();
   const queries = useQueryClient();
   const q = useQuery({ queryKey: ["templates", ws], queryFn: () => api.agents.listTemplates({ workspaceId: ws }) });
@@ -98,11 +110,17 @@ function Templates() {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Card title="Templates">
-        {(q.data?.templates.length ?? 0) === 0 ? <Empty>{t("Chưa có template.")}</Empty> : q.data!.templates.map((t) => (
-          <button key={t.key} className="block w-full rounded px-2 py-1.5 text-left text-sm hover:bg-surface-2" onClick={() => { setKey(t.key); setBody(t.body); }}>
-            <span className="mono">{`{{> ${t.key}}}`}</span> <Badge>v{t.version}</Badge>
+        {Object.entries(defaults).filter(([k]) => !q.data?.templates.some((x) => x.key === k)).map(([k, v]) => (
+          <button key={k} className="block w-full rounded px-2 py-1.5 text-left text-sm hover:bg-surface-2" onClick={() => { setKey(k); setBody(v); }}>
+            <span className="mono">{`{{> ${k}}}`}</span> <Badge tone="slate">{t("mặc định trong mã")}</Badge>
           </button>
         ))}
+        {(q.data?.templates.length ?? 0) === 0 && Object.keys(defaults).length === 0 ? <Empty>{t("Chưa có template.")}</Empty> : q.data?.templates.map((x) => (
+          <button key={x.key} className="block w-full rounded px-2 py-1.5 text-left text-sm hover:bg-surface-2" onClick={() => { setKey(x.key); setBody(x.body); }}>
+            <span className="mono">{`{{> ${x.key}}}`}</span> <Badge>v{x.version}</Badge>{x.key in defaults && <Badge tone="amber">{t("ghi đè mặc định")}</Badge>}
+          </button>
+        ))}
+        <p className="mt-2 text-xs text-fg-muted">{t("Run đang chạy giữ bản đã render lúc bắt đầu (snapshot); bản mới áp dụng cho lượt sau.")}</p>
       </Card>
       <Card title={t("Sửa / tạo (mỗi lần lưu là version mới)")}>
         <ErrorBox error={save.error ? errorMessage(save.error) : null} />

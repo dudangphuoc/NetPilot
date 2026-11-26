@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Sample plugin for the MAF runner (C-30): uses Handlebars.Net, which Native AOT cannot run. Built into the runner's
+       plugins folder; Copilot.Maf.Sdk and MAF come from the runner (Private=false). -->
+  <PropertyGroup>
+    <IsAotCompatible>false</IsAotCompatible>
+    <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>false</EnableAotAnalyzer>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <NoWarn>$(NoWarn);MEAI001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Handlebars.Net" />
+    <PackageReference Include="Microsoft.Agents.AI" ExcludeAssets="runtime" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sdk/Copilot.Maf.Sdk/Copilot.Maf.Sdk.csproj" Private="false" ExcludeAssets="runtime" />
+  </ItemGroup>
+</Project>

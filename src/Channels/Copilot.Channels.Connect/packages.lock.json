@@ -69,6 +69,43 @@
           "Grpc.Core.Api": "2.85.0"
         }
       },
+      "Microsoft.Agents.AI.Abstractions": {
+        "type": "Transitive",
+        "resolved": "1.28.0",
+        "contentHash": "f0pcDqs9JUHffTMjdsktAF+pa7On+q3w8MoyuWzl8mYTT+U+tMuP5N2qvQtyfC3N2SvVWkdkdZNqnRdonySkjg==",
+        "dependencies": {
+          "Microsoft.Extensions.AI.Abstractions": "10.11.0"
+        }
+      },
+      "Microsoft.Extensions.AI.Evaluation": {
+        "type": "Transitive",
+        "resolved": "10.11.0",
+        "contentHash": "bCGBQzk+8HtfwKx8prJUloncDonqNWBIijhoieArgSg0WzJAgGNoDhG1f698mvEdNd7DFoZEoSjZz7PKxB8Evg==",
+        "dependencies": {
+          "Microsoft.Extensions.AI.Abstractions": "10.11.0"
+        }
+      },
+      "Microsoft.Extensions.Compliance.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.10.0",
+        "contentHash": "Sh3ujDRJpCMNY4x+43ljCROt4qBOoWfsL8l816RPYZS1S+Tw277r5002rbB15Sh6hFcCT8mGYBO7NtpfSYrQ0Q=="
+      },
+      "Microsoft.Extensions.VectorData.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.10.0",
+        "contentHash": "bZdR7QbdLLqmc9xPJIiD5U6H678xyv8eMATjQ0SmH7OZyi+/12G/nFAGCE6DNG22q76YNwkXo+V7GMyUckjjgw==",
+        "dependencies": {
+          "Microsoft.Extensions.AI.Abstractions": "10.10.0"
+        }
+      },
+      "Microsoft.ML.Tokenizers": {
+        "type": "Transitive",
+        "resolved": "2.0.0",
+        "contentHash": "+b8lT4cLLO/sBR2hjvE/qG6qrZG15h7/PBvnIrzTh4xDaAxdHUY6449rC+1pHzQUsBiCHZVbj+VMn+xS0sL7TA==",
+        "dependencies": {
+          "Google.Protobuf": "3.30.2"
+        }
+      },
       "OpenAI": {
         "type": "Transitive",
         "resolved": "2.14.0",
@@ -124,6 +161,14 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.AI.Abstractions": "[10.11.0, )"
+        }
+      },
+      "copilot.maf.sdk": {
+        "type": "Project",
+        "dependencies": {
+          "Copilot.Contracts": "[1.0.0, )",
+          "Microsoft.Agents.AI": "[1.28.0, )",
+          "Microsoft.Extensions.AI": "[10.11.0, )"
         }
       },
       "copilot.modules.agents": {
@@ -182,6 +227,32 @@
           "Copilot.Security": "[1.0.0, )"
         }
       },
+      "copilot.modules.knowledge": {
+        "type": "Project",
+        "dependencies": {
+          "Copilot.Cqrs": "[1.0.0, )",
+          "Copilot.Data": "[1.0.0, )",
+          "Copilot.Harness": "[1.0.0, )",
+          "Copilot.Harness.Abstractions": "[1.0.0, )",
+          "Copilot.Modules.Files": "[1.0.0, )",
+          "Copilot.Modules.Identity": "[1.0.0, )",
+          "Copilot.Security": "[1.0.0, )",
+          "Microsoft.Extensions.AI": "[10.11.0, )"
+        }
+      },
+      "copilot.modules.maf": {
+        "type": "Project",
+        "dependencies": {
+          "Copilot.Contracts": "[1.0.0, )",
+          "Copilot.Harness": "[1.0.0, )",
+          "Copilot.Harness.Abstractions": "[1.0.0, )",
+          "Copilot.Maf.Sdk": "[1.0.0, )",
+          "Copilot.Security": "[1.0.0, )",
+          "Grpc.Net.Client.Web": "[2.85.0, )",
+          "Microsoft.Agents.AI": "[1.28.0, )",
+          "Microsoft.Extensions.AI": "[10.11.0, )"
+        }
+      },
       "copilot.modules.providers": {
         "type": "Project",
         "dependencies": {
@@ -204,6 +275,7 @@
           "Copilot.Modules.Files": "[1.0.0, )",
           "Copilot.Modules.Governance": "[1.0.0, )",
           "Copilot.Modules.Identity": "[1.0.0, )",
+          "Copilot.Modules.Knowledge": "[1.0.0, )",
           "Copilot.Security": "[1.0.0, )"
         }
       },
@@ -238,11 +310,32 @@
           "Grpc.Net.Common": "2.85.0"
         }
       },
+      "Grpc.Net.Client.Web": {
+        "type": "CentralTransitive",
+        "requested": "[2.85.0, )",
+        "resolved": "2.85.0",
+        "contentHash": "jHYy1eNACnFoZeyecg3e+GcCgwp/ce3uh35B10B+Ha9zKgzuzED160ONxdJXGWvU+R6Pv2vwmxYcQB6pLNSveQ=="
+      },
       "Grpc.Tools": {
         "type": "CentralTransitive",
         "requested": "[2.85.0, )",
         "resolved": "2.85.0",
         "contentHash": "JpACpJuD56v9MBlgJEakwBLbbDifYwE3fpktbsKMPOI3yvs/VFFQVGnmWatu6mgZSNo7gzFe+TDmda9SOKg+NQ=="
+      },
+      "Microsoft.Agents.AI": {
+        "type": "CentralTransitive",
+        "requested": "[1.28.0, )",
+        "resolved": "1.28.0",
+        "contentHash": "PyT62X25Exr12ELJakcQZSIJdaBTouyPzXbDwcCWHpK/sjMxV4sJDnBqjz6xYxfYifO16cAXC93FHVKb+mk1gg==",
+        "dependencies": {
+          "Microsoft.Agents.AI.Abstractions": "1.28.0",
+          "Microsoft.Extensions.AI": "10.11.0",
+          "Microsoft.Extensions.AI.Abstractions": "10.11.0",
+          "Microsoft.Extensions.AI.Evaluation": "10.11.0",
+          "Microsoft.Extensions.Compliance.Abstractions": "10.10.0",
+          "Microsoft.Extensions.VectorData.Abstractions": "10.10.0",
+          "Microsoft.ML.Tokenizers": "2.0.0"
+        }
       },
       "Microsoft.Extensions.AI": {
         "type": "CentralTransitive",

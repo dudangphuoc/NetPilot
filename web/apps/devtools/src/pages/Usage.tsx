@@ -25,7 +25,7 @@ export function Usage() {
         <Stat label={t("Token ra")} value={sum((r) => Number(r.outputTokens)).toLocaleString(locale())} />
       </div>
       {byAgent.length > 0 && (
-        <Card title="Token theo agent" className="mb-4">
+        <Card title={t("Token theo agent")} className="mb-4">
           {byAgent.map(([agent, tokens]) => (
             <div key={agent} className="mb-1 flex items-center gap-2 text-sm">
               <span className="w-28 truncate mono">{agent}</span>

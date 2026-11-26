@@ -1,31 +1,34 @@
-import { createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
+import { createRootRoute, createRoute, createRouter, lazyRouteComponent } from "@tanstack/react-router";
 import { Login, SessionProvider } from "@copilot/ui";
 import { Shell } from "./Shell";
 import { Overview } from "./pages/Overview";
-import { Sessions } from "./pages/Sessions";
-import { SessionView } from "./pages/SessionView";
-import { Approvals } from "./pages/Approvals";
-import { KillSwitch } from "./pages/KillSwitch";
-import { Providers } from "./pages/Providers";
-import { Agents } from "./pages/Agents";
-import { Tools } from "./pages/Tools";
-import { Policies } from "./pages/Policies";
-import { Members } from "./pages/Members";
-import { Playground } from "./pages/Playground";
-import { Decision } from "./pages/Decision";
-import { Audit } from "./pages/Audit";
-import { Infra } from "./pages/Infra";
-import { Evals } from "./pages/Evals";
-import { Usage } from "./pages/Usage";
+
+// Pages load on first visit (one chunk each) so the shell and the overview stay small.
+const Sessions = lazyRouteComponent(() => import("./pages/Sessions"), "Sessions");
+const Approvals = lazyRouteComponent(() => import("./pages/Approvals"), "Approvals");
+const KillSwitch = lazyRouteComponent(() => import("./pages/KillSwitch"), "KillSwitch");
+const Providers = lazyRouteComponent(() => import("./pages/Providers"), "Providers");
+const Agents = lazyRouteComponent(() => import("./pages/Agents"), "Agents");
+const Tools = lazyRouteComponent(() => import("./pages/Tools"), "Tools");
+const Policies = lazyRouteComponent(() => import("./pages/Policies"), "Policies");
+const Members = lazyRouteComponent(() => import("./pages/Members"), "Members");
+const Playground = lazyRouteComponent(() => import("./pages/Playground"), "Playground");
+const Decision = lazyRouteComponent(() => import("./pages/Decision"), "Decision");
+const Audit = lazyRouteComponent(() => import("./pages/Audit"), "Audit");
+const Infra = lazyRouteComponent(() => import("./pages/Infra"), "Infra");
+const Evals = lazyRouteComponent(() => import("./pages/Evals"), "Evals");
+const Usage = lazyRouteComponent(() => import("./pages/Usage"), "Usage");
+const Knowledge = lazyRouteComponent(() => import("./pages/Knowledge"), "Knowledge");
+const DataFlow = lazyRouteComponent(() => import("./pages/DataFlow"), "DataFlow");
 
 const root = createRootRoute({ component: () => <SessionProvider signedOut={<Login title="Copilot DevTools" />}><Shell /></SessionProvider> });
-const page = <P extends string>(path: P, component: () => React.ReactNode) => createRoute({ getParentRoute: () => root, path, component });
-const sessionView = createRoute({ getParentRoute: () => root, path: "/sessions/$runId", component: () => <SessionView runId={sessionView.useParams().runId} /> });
+const page = <P extends string>(path: P, component: Parameters<typeof createRoute>[0]["component"]) => createRoute({ getParentRoute: () => root, path, component });
+const sessionView = createRoute({ getParentRoute: () => root, path: "/sessions/$runId", component: lazyRouteComponent(() => import("./pages/SessionView").then((m) => ({ default: () => <m.SessionView runId={sessionView.useParams().runId} /> }))) });
 
 const tree = root.addChildren([
   page("/", Overview), page("/sessions", Sessions), sessionView, page("/approvals", Approvals), page("/kill-switch", KillSwitch),
   page("/providers", Providers), page("/agents", Agents), page("/tools", Tools), page("/policies", Policies), page("/members", Members),
-  page("/playground", Playground), page("/decision", Decision), page("/audit", Audit), page("/infra", Infra), page("/evals", Evals), page("/usage", Usage),
+  page("/playground", Playground), page("/decision", Decision), page("/audit", Audit), page("/infra", Infra), page("/evals", Evals), page("/usage", Usage), page("/knowledge", Knowledge), page("/flow", DataFlow),
 ]);
 
 export const router = createRouter({ routeTree: tree, basepath: "/devtools" });

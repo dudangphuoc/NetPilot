@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, Outlet } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, Bot, CheckCheck, FileText, FlaskConical, Gauge, ListChecks, BarChart3, Network, KeyRound, LogOut, Plug, Power, Scale, ScrollText, Shield, Sparkles, Users, Wrench } from "lucide-react";
+import { Activity, Bot, CheckCheck, FileText, FlaskConical, Gauge, ListChecks, BarChart3, BookOpen, Workflow, Network, KeyRound, LogOut, Plug, Power, Scale, ScrollText, Shield, Sparkles, Users, Wrench } from "lucide-react";
 import { api } from "@copilot/client";
 import { useSession, useWorkspaceId, t, LanguageSwitch } from "@copilot/ui";
 
@@ -10,6 +10,7 @@ const groups: { title: string; items: Item[] }[] = [
   { title: "Vận hành", items: [
     { to: "/", label: "Tổng quan", icon: <Gauge size={16} /> },
     { to: "/infra", label: "Hạ tầng", icon: <Network size={16} /> },
+    { to: "/flow", label: "Dòng dữ liệu", icon: <Workflow size={16} /> },
     { to: "/sessions", label: "Sessions", icon: <Activity size={16} /> },
     { to: "/approvals", label: "Duyệt", icon: <CheckCheck size={16} /> },
     { to: "/kill-switch", label: "Sự cố & kill-switch", icon: <Power size={16} /> },
@@ -17,6 +18,7 @@ const groups: { title: string; items: Item[] }[] = [
   { title: "Cấu hình", items: [
     { to: "/providers", label: "Providers & key", icon: <Plug size={16} /> },
     { to: "/agents", label: "Agents", icon: <Bot size={16} /> },
+    { to: "/knowledge", label: "Tri thức", icon: <BookOpen size={16} /> },
     { to: "/tools", label: "Tools & MCP", icon: <Wrench size={16} /> },
     { to: "/policies", label: "Policies", icon: <Shield size={16} /> },
     { to: "/members", label: "Thành viên & key", icon: <Users size={16} /> },

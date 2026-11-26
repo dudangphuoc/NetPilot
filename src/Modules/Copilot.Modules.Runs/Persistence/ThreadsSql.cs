@@ -44,4 +44,27 @@ public static partial class ThreadsSql
 
     [SqlQuery("Runs/Threads/ListFeedback.sql")]
     public static partial Task<List<FeedbackRow>> ListFeedbackAsync(this IReadSession db, Guid workspaceId, short? rating, int limit, CancellationToken ct);
+
+    [SqlQuery("Runs/Threads/InsertCompaction.sql")]
+    public static partial Task<int> InsertCompactionAsync(this IWriteSession db, Guid id, Guid threadId, Guid uptoMessageId, Guid? workspaceId, Guid requestedBy,
+        string trigger, string instructions, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Runs/Threads/ListCompactions.sql")]
+    public static partial Task<List<CompactionRow>> ListCompactionsAsync(this IReadSession db, Guid threadId, CancellationToken ct);
+
+    [SqlQuery("Runs/Threads/ClaimCompaction.sql")]
+    public static partial Task<ClaimedCompaction?> ClaimCompactionAsync(this IWriteSession db, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Runs/Threads/FinishCompaction.sql")]
+    public static partial Task FinishCompactionAsync(this IWriteSession db, Guid id, string status, string summary, int messages, long tokensBefore,
+        long tokensAfter, string model, string error, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Runs/Threads/ThreadRunStats.sql")]
+    public static partial Task<List<RunStatRow>> ThreadRunStatsAsync(this IReadSession db, Guid threadId, CancellationToken ct);
+
+    [SqlQuery("Runs/Threads/ThreadActivity.sql")]
+    public static partial Task<List<ActivityRow>> ThreadActivityAsync(this IReadSession db, Guid threadId, CancellationToken ct);
+
+    [SqlQuery("Runs/Threads/LastStep.sql")]
+    public static partial Task<LastStepRow?> LastStepAsync(this IReadSession db, string runId, CancellationToken ct);
 }

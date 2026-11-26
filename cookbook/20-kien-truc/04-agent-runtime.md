@@ -103,9 +103,19 @@ Cú pháp con của Handlebars (C-12): `{{var}}`, `{{#if}}`, `{{#each}}`, `{{> p
 
 ## 8. Memory (P2)
 `IContextProvider` trước run trả về đoạn ngữ cảnh (có trích nguồn), sau run nhận transcript để ghi:
-- L1 thread: N lượt gần nhất + tóm tắt cuộn khi vượt ngân sách token.
+- L1 thread: **đã có từ C-32** dưới dạng compact — xem §8a.
 - L3 vector: `pgvector`, collection theo workspace/agent, embedding qua Providers; trả kèm `source_id` để trích dẫn.
 - L2 graph: hoãn P3 (bảng cạnh trong Postgres trước, Memgraph tuỳ chọn).
+
+## 8a. Context và compact (C-32)
+- **Đo:** mỗi lần gọi model, `StepFinished` mang `system_chars`, `summary_chars`, `tool_chars`, `message_chars` của yêu cầu (`ContextSize`). Token vào do provider báo được chia theo tỉ lệ ký tự → phần tách system / tool / tóm tắt / tin nhắn; câu trả lời cộng vào tin nhắn.
+- **Cửa sổ:** `Chat:ContextWindows` (tiền tố tên model dài nhất thắng, tên có `:` được giữ), mặc định `Chat:DefaultContextWindow`. Với Ollama phải khớp `OLLAMA_CONTEXT_LENGTH` của infra (16384), vì Ollama cắt prompt theo giá trị này chứ không theo cửa sổ huấn luyện.
+- **Compact:** `runs.compactions`. Có ba cách kích hoạt:
+  - `CompactThread` (nút "Tóm tắt ngay" hoặc `/compact [hướng dẫn]`);
+  - tự động: `ThreadWriter` xếp một bản `auto` khi lần gọi cuối dùng ≥ `Chat:AutoCompactPercent` (mặc định 80) cửa sổ;
+  - `CompactionWorker` (`SKIP LOCKED`) gọi `ThreadSummarizer` bằng model của người yêu cầu (BYOK, `/no_think`, `reasoning_effort=none`).
+- **Lịch sử:** `ThreadTree.History` tìm compact `done` mới nhất nằm trên nhánh. Nội dung gửi = system prompt + `system: bản tóm tắt` + các tin nhắn sau điểm đó. Compact kế tiếp tóm tắt bản trước cộng phần mới. Nhánh rẽ trước điểm compact vẫn gửi nguyên văn.
+- **Chatbox:** `GetThreadInsights` trả usage từng lượt, suy luận và tool call (lưu lại sau khi trả lời), các compact. UI có vòng context, bảng Context và mốc compact giữa hội thoại; tin nhắn đã bị tóm tắt hiện mờ.
 
 ## 9. Workflow (P2)
 Đồ thị có trạng thái: node = agent | tool | điều kiện | người duyệt | song song/gộp; cạnh có điều kiện; trạng thái chung JSON. Mỗi node chạy như một run con (trace lồng nhau). Ưu tiên dùng **MAF Workflows** (qua adapter) thay vì tự viết engine, nếu chạy được trong tiến trình hoặc MAF runner. Mẫu đầu tiên: pipeline phần mềm Planner → Breakdown → Test Writer → Coder → Test Runner từ agentic-assistant.

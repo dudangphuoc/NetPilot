@@ -1,0 +1,85 @@
+using Copilot.Data;
+using Copilot.Harness.Testing;
+using Copilot.Modules.Files.Commands;
+using Copilot.Modules.Knowledge.Commands;
+using Copilot.Modules.Knowledge.Ingestion;
+using Copilot.Modules.Knowledge.Persistence;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Copilot.Scenarios;
+
+/// <summary>C-31 knowledge on a real Postgres (pgvector + Apache AGE) and the real bge-m3 embedding model: ingest a
+/// document, search it by meaning, see its entity graph, scope chat attachments to their thread, delete.</summary>
+public static class KnowledgeScenarios
+{
+    private const string Policy = """
+        Quy định nghỉ phép của công ty Sao Mai.
+
+        Nhân viên chính thức được nghỉ phép năm 14 ngày. Đơn nghỉ phép gửi cho trưởng phòng trước 3 ngày làm việc.
+
+        Phòng Nhân sự do chị Lan phụ trách duyệt các trường hợp nghỉ dài hơn 5 ngày liên tiếp.
+        """;
+
+    private const string Graph = """
+        {"entities":[{"name":"Sao Mai","type":"organization"},{"name":"Phòng Nhân sự","type":"organization"},{"name":"Lan","type":"person"}],
+         "relations":[{"from":"Lan","type":"phụ trách","to":"Phòng Nhân sự"},{"from":"Phòng Nhân sự","type":"thuộc","to":"Sao Mai"}]}
+        """;
+
+    public static IEnumerable<Scenario> All(RunsFixture f)
+    {
+        yield return new("knowledge_ingest_search_graph_delete", () => IngestSearch(f));
+        yield return new("knowledge_thread_attachments_stay_in_thread", () => ThreadScope(f));
+    }
+
+    private static async Task<Guid> IngestAsync(RunsFixture f, Guid? thread, string name, string text)
+    {
+        var file = await f.As(f.Gina, m => m.Send(new UploadFileCommand(f.Workspace, name, "text/plain", System.Text.Encoding.UTF8.GetBytes(text))).AsTask());
+        var id = thread is { } t
+            ? await f.Get<KnowledgeStore>().EnqueueAsync(f.Workspace, t, file, f.Gina, CancellationToken.None)
+            : await f.As(f.Gina, m => m.Send(new AddSourceCommand(f.Workspace, file.Id)).AsTask());
+        ClaimedSource? claimed;
+        do
+        {
+            await using var scope = f.Get<IServiceScopeFactory>().CreateAsyncScope();
+            claimed = await scope.ServiceProvider.GetRequiredService<IWriteSession>().ClaimSourceAsync(TimeProvider.System.GetUtcNow(), CancellationToken.None)
+                ?? throw new InvalidOperationException("source was not queued");
+            f.Model.Current = new ScriptedChatClient(ScriptedTurn.Say(claimed.Id == id ? Graph : "{}"));
+            await f.Get<SourceProcessor>().RunAsync(claimed, CancellationToken.None);
+        }
+        while (claimed.Id != id);
+        await using (var scope = f.Get<IServiceScopeFactory>().CreateAsyncScope())
+            await scope.ServiceProvider.GetRequiredService<IWriteSession>().FinishSourceAsync(id, "ready", "", TimeProvider.System.GetUtcNow(), CancellationToken.None);
+        return id;
+    }
+
+    private static async Task<string?> IngestSearch(RunsFixture f)
+    {
+        var id = await IngestAsync(f, null, "nghi-phep.txt", Policy);
+        var detail = await f.As(f.Gina, m => m.Query(new GetSourceQuery(f.Workspace, id)).AsTask());
+        var search = await f.As(f.Erin, m => m.Query(new SearchKnowledgeQuery(f.Workspace, "Được nghỉ phép bao nhiêu ngày một năm?", 3)).AsTask());
+        var graph = await f.As(f.Erin, m => m.Query(new GetGraphQuery(f.Workspace, 100)).AsTask());
+        await f.As(f.Gina, m => m.Send(new DeleteSourceCommand(f.Workspace, id)).AsTask());
+        var after = await f.As(f.Erin, m => m.Query(new SearchKnowledgeQuery(f.Workspace, "nghỉ phép", 3)).AsTask());
+        var graphAfter = await f.As(f.Erin, m => m.Query(new GetGraphQuery(f.Workspace, 100)).AsTask());
+        return Expect(detail.Source is { Status: "ready", Entities: 3, Relations: 2 } && detail.Chunks.Count >= 1, $"source {detail.Source.Status} {detail.Source.Entities}/{detail.Source.Relations}")
+            ?? Expect(EmbeddingClient.FromVector(detail.Chunks[0].Embedding).Length == EmbeddingClient.Dimensions, "embedding dims")
+            ?? Expect(search.Hits.FirstOrDefault() is { SourceName: "nghi-phep.txt", Score: > 0.4 } h && h.Text.Contains("14 ngày", StringComparison.Ordinal), $"top hit {search.Hits.FirstOrDefault()?.Score}")
+            ?? Expect(graph.Edges.Any(e => e[1] == "Lan" && e[3] == "phụ trách" && e[5] == "Phòng Nhân sự"), $"graph edges {graph.Edges.Count}")
+            ?? Expect(after.Hits.All(x => x.SourceId != id) && graphAfter.Edges.All(e => e[7] != id.ToString()), "deleted source still searchable");
+    }
+
+    private static async Task<string?> ThreadScope(RunsFixture f)
+    {
+        var threadA = Guid.NewGuid();
+        var id = await IngestAsync(f, threadA, "hop-dong.txt", "Hợp đồng số HD-2026-77 có giá trị 500 triệu đồng, ký với công ty Bình Minh.");
+        var search = f.Get<KnowledgeSearch>();
+        var inA = await search.SearchAsync(f.Workspace, threadA, "giá trị hợp đồng HD-2026-77", 5, CancellationToken.None);
+        var inB = await search.SearchAsync(f.Workspace, Guid.NewGuid(), "giá trị hợp đồng HD-2026-77", 5, CancellationToken.None);
+        var list = await f.As(f.Gina, m => m.Query(new ListSourcesQuery(f.Workspace, false)).AsTask());
+        return Expect(inA.Hits.Any(h => h.SourceId == id), "attachment not found in its own thread")
+            ?? Expect(inB.Hits.All(h => h.SourceId != id), "attachment leaked into another thread")
+            ?? Expect(list.All(s => s.Id != id), "thread attachment listed in the workspace knowledge base");
+    }
+
+    private static string? Expect(bool condition, string message) => condition ? null : message;
+}

@@ -13,9 +13,9 @@
 | 1.4 Agent & tool | **Xong** (2026-11-25) |
 | 1.5 Governance & run | **Xong** (2026-11-26) — hàng đợi `runs.queue` (`SKIP LOCKED`), replay từ bước, trace từ sự kiện |
 | 1.6 Kênh chat proto | **Xong** (2026-11-25) — trừ `OpenSession` (widget, P3) |
-| 1.7 MAF adapter | **Xong trong tiến trình** (2026-11-25) — MAF runner hoãn (S14) |
+| 1.7 MAF adapter | **Xong** (2026-11-26) — trong tiến trình + MAF runner (C-30) |
 | 1.8 DevTools | **Gần xong** (2026-11-26) — 16/17 màn hình + Hạ tầng; chưa S-06 môi trường dev/prod |
-| 1.9 Chatbox UI | **Gần xong** (2026-11-26) — chat, đính kèm, Key của tôi, 👍/👎, khối suy luận; chưa đổi model khi tạo lại, i18n EN |
+| 1.9 Chatbox UI | **Gần xong** (2026-11-26) — chat, đính kèm, Key của tôi, 👍/👎, suy luận/tool lưu lại, token từng lượt, bảng Context + compact (C-32), i18n EN; chưa đổi model khi tạo lại |
 | 1.10 Eval tối thiểu | **Xong** (2026-11-26) — module evals, 👎 → case, bộ mẫu 10 case đạt 10/10 trên qwen3:8b |
 
 ## 1.1 Lõi — 2026-11-25
@@ -56,6 +56,88 @@
 **Lỗi bắt được:** (1) dùng `DateTimeOffset.UtcNow` trong mã kịch bản — analyzer cấm, đổi sang `IClock`. (2) Trailer gRPC chỉ nhận ASCII; thông báo lỗi có "–" làm server ném lỗi, client nhận `Unknown` → percent-encode giá trị `x-error-field-*`.
 
 **Chưa làm / lệch:** đăng nhập bằng mật khẩu/cookie và OIDC để đợt DevTools (1.8); `OpenSession` đổi embed key → token phiên để 1.6; `ChatService` vẫn mở ẩn danh (siết ở 1.6); bảng `platform.outbox`/`jobs` đã có nhưng dispatcher chưa chạy (cần khi có sự kiện đầu tiên); audit (`gov.audit`) để 1.5.
+
+## Chatbox: lượt rõ ràng, token, context, compact; cổng i18n — 2026-11-26 (C-32)
+
+**Bối cảnh:** người dùng (lấy Claude làm thước đo) phản ánh bốn điều:
+- khó phân biệt các lượt;
+- suy luận và tool biến mất sau khi trả lời;
+- không biết token và context đang dùng;
+- thiếu compact.
+
+Cùng lúc phát hiện thêm: Ollama 0.9.6 mặc định chỉ có 4096 token context, và còn chuỗi giao diện chưa dịch.
+
+**Làm:**
+- **BE:**
+  - `StepFinished` mang số ký tự của yêu cầu theo phần (`ContextSize`).
+  - `GetThreadInsights` trả usage từng lượt, phần tách của lần gọi cuối, suy luận và tool call của từng lượt (dựng lại từ log sự kiện), các compact và cửa sổ context theo model.
+  - `CompactThread` cộng với `CompactionWorker` / `ThreadSummarizer`; compact tự động ở 80% cửa sổ.
+  - Lịch sử gửi model thay phần đã compact bằng `system: bản tóm tắt`.
+  - Migration `runs/202611262000_compactions`.
+- **Infra:** Ollama `OLLAMA_CONTEXT_LENGTH=16384`, flash attention, KV cache `q8_0` (RTX 3060 12 GB).
+- **Chatbox:**
+  - Mỗi lượt cách nhau bằng đường kẻ. Câu trả lời có avatar, tên Copilot, model và giờ.
+  - Suy luận và tool (tham số, kết quả, trạng thái duyệt) gập lại nhưng không mất sau khi tải lại.
+  - Mỗi câu trả lời có dòng token vào/ra, số lần gọi model, số tool và thời gian; lượt đang chạy cập nhật trực tiếp.
+  - Vòng % context ở thanh đầu mở bảng Context kiểu Claude: đã dùng / cửa sổ; thanh phân bổ system / tool / tóm tắt / tin nhắn, dự phòng tự tóm tắt, còn trống; tổng của hội thoại; nút tóm tắt kèm hướng dẫn; lịch sử compact.
+  - `/compact` gõ trong ô nhập.
+  - Mốc compact giữa hội thoại: mở xem được bản tóm tắt, các tin nhắn đã bị tóm tắt hiện mờ.
+  - Ô nhập tự giãn tới 12 dòng (trước đây kẹt 1 dòng với thanh cuộn); dòng dưới ô nhập báo context và còn bao nhiêu % trước khi tự tóm tắt.
+- **i18n:**
+  - `web/scripts/i18n-check.mjs` chạy trong `deploy/node/build.sh`: mọi `t()` phải có bản EN; chữ tiếng Việt ngoài `t()` (kể cả không dấu như "Token theo agent", "Xoay", "Ghim") phải là khoá có trong từ điển.
+  - Sửa 15 chuỗi sót: DataFlow, SessionFlow, Knowledge, Agents, Providers, Usage, Trace, Sheet, Sidebar.
+
+**Kiểm chứng:** 116/116, thêm hai kịch bản:
+- `chat_compaction_replaces_history`:
+  - compact thứ hai khi bản trước còn mở bị từ chối; người khác không compact được;
+  - prompt tóm tắt có tin nhắn và hướng dẫn; bỏ thẻ `<think>`;
+  - lượt sau chỉ gửi `[system, system: tóm tắt, câu hỏi mới]`; phần tách ký tự đúng.
+- `chat_insights_usage_and_tools`:
+  - usage 2 lần gọi, tool giữ tham số và kết quả;
+  - 30k/32k token tự xếp compact `auto`; người khác không đọc được;
+  - cửa sổ theo tiền tố và ngưỡng 75% đúng biên.
+
+Trên UI thật (DeepSeek BYOK), hội thoại "phụ cấp công tác":
+- sau khi tải lại vẫn thấy suy luận và 4 tool; dòng "4.2K in · 701 out · 3 model calls · 4 tools · 5.2s"; vòng context 2% của 131K;
+- lượt mới hiện suy luận và tool trực tiếp;
+- `/compact giữ các con số` → mốc "Compacted 4 messages · 584 → 441 tokens", tin nhắn cũ mờ;
+- câu hỏi tiếp theo cần ngữ cảnh cũ: model trả lời đúng ("Giám đốc Bình duyệt…") từ bản tóm tắt;
+- bảng Context tách system 660 / tool 916 / tóm tắt 421 / tin nhắn 113 token.
+
+Ollama trên infra được tạo lại với `OLLAMA_CONTEXT_LENGTH=16384`.
+
+**Lỗi không tải được file do tool tạo (sửa cùng đợt):**
+- Nguyên nhân: tool `report_create` trả đúng `url: /files/<id>`, nhưng DeepSeek viết link `[tên](<id>)`. Trình duyệt hiểu id trần là đường dẫn tương đối → `/chat/t/<id>`.
+- Sửa ba lớp:
+  - Markdown chuẩn hoá link và ảnh dạng `<id>`, `files/<id>`, `file:<id>` thành `/files/<id>`;
+  - dưới mỗi câu trả lời có khối "Tệp đã tạo" lấy từ `files[]` trong kết quả tool (ảnh có xem trước), không phụ thuộc link model viết;
+  - prompt `expert` yêu cầu chép nguyên `url` và nhúng ảnh bằng `![…](/files/<id>)`.
+- Kiểm trên đúng hội thoại lỗi: cả hai file (`.docx`, `.png`) trả 200.
+
+## Tri thức (vector + graph), sửa DevTools, luồng dữ liệu — 2026-11-26 (C-31)
+
+**Làm:**
+- **Postgres infra** có Apache AGE: ảnh `copilot/postgres:age` (`pgvector:pg17` + AGE PG17 1.6 build từ mã nguồn), `session_preload_libraries=age`; dữ liệu cũ giữ nguyên.
+- **Module `knowledge`**: nguồn (workspace / file chat theo thread) → trích text → chunk → bge-m3 (1024, HNSW cosine) → model rút thực thể/quan hệ → graph AGE `kgraph`; worker nền `SKIP LOCKED`; plugin `knowledge_search` (vector + 1 bước đồ thị, trích `[n]`); file đính kèm chat được nạp tự động, chỉ tra được trong hội thoại đó.
+- **DevTools**: Tri thức (nguồn + tiến độ, chunk + vector, tìm thử, đồ thị lực), Dòng dữ liệu (`GetFlowStats`: queue, run, model call + token, tool theo dịch vụ, tri thức, file — đường có hoạt động thì chạy), Session → Luồng (sơ đồ tuần tự trực tiếp), Infra có kiểm sandbox / vision / embedding / MAF runner / pgvector / AGE, Tools có plugin, Agents có agent trong mã + template `expert` mặc định/ghi đè.
+- **Sửa lỗi DevTools**: không chuyển được ngôn ngữ (ngôn ngữ hồ sơ bị áp lại mỗi lần render lại; nay áp một lần mỗi lần tải trang và công tắc VI/EN lưu vào hồ sơ); nhãn nhóm bị khoá một ngôn ngữ (hằng số cấp module); Sheet bị kẹt trong thanh bên (portal).
+
+**Lỗi tìm thấy khi chạy thật (đã sửa):** AGE tạo schema trùng tên graph (graph `knowledge` đụng schema `knowledge` → `kgraph`, tên ≥ 3 ký tự); toán tử AGE cần `ag_catalog` trong `search_path` (`DataSources.Graph`); `NOT (e)-[]-()` không được AGE hỗ trợ; Npgsql slim không đọc `agtype` (ép `::text`); trình tạo CQRS gọi `Pipeline.Run` không định danh đầy đủ → namespace `Pipeline` của module làm hỏng build (đổi `Ingestion`; nên sửa generator); rút thực thể trả rỗng vì model suy nghĩ hết ngân sách token (qwen3 cần `/no_think`; người dùng có key DeepSeek riêng → `reasoning_effort=none`).
+
+**Vẽ lại Dòng dữ liệu + làm nhẹ DevTools:** bản đầu bị chê → vẽ theo kiểu board Monitoring của `agentic` (bo mạch: chip có chân, đường đồng Manhattan bo góc, màu theo tải xám → xanh → tím → cam → vàng) nhưng không dùng thư viện đồ thị: một SVG tĩnh (memo, chỉ vẽ lại khi số liệu đổi) + một canvas cho hạt, `requestAnimationFrame` chỉ chạy khi còn hạt, không sinh hạt khi tab ẩn, tối đa 80 hạt. Hạt = phần tăng thật giữa hai lần đọc `GetFlowStats` (5 s). Đường dày ở cột phải có làn riêng (`mid`), nhãn hiện thành huy hiệu trên chip đích. Mọi trang trừ Tổng quan tải lười: bundle đầu 610 → 308 KB (gzip 186 → 99 KB), trang Dòng dữ liệu 12 KB. Index `runs.events (type, at)` cho truy vấn đếm theo loại sự kiện.
+
+**Kiểm chứng:** 114/114 (thêm `knowledge_ingest_search_graph_delete` và `knowledge_thread_attachments_stay_in_thread` trên Postgres + AGE + bge-m3 thật). Trên UI: nạp `quy-che-cong-tac-phi.md` → 1 chunk, 8 thực thể, 7 quan hệ; hỏi trong Chatbox "đi công tác nước ngoài được phụ cấp bao nhiêu và ai duyệt?" → chuyên gia gọi `knowledge_search`, trả đúng (60 USD/ngày, Giám đốc Bình) và trích `[1]`; Luồng và Dòng dữ liệu hiện đúng lượt đó; đổi EN rồi tải lại vẫn EN.
+
+## 1.7 MAF runner — 2026-11-26 (C-30)
+
+**Làm:**
+- `copilot.plugin.v1` mở rộng (không phá): `RunAgentRequest.call_token/input_json/session_json/tools`, `RunAgentResponse.update_json`, `CallHostModelRequest.messages_json/tools`, `ToolDeclaration`.
+- Host (module maf): `RemoteAIAgent`, `RemoteSession`, `RunnerCallbacks` (token theo lượt), `PluginHostCore` + `PluginHostGrpcService`, `GrpcMafRunnerClient` (gRPC-Web), `RunnerAgentLoader`; `MafRegistry` thêm được agent lúc chạy.
+- SDK: `RunnerCore`, `HostChatClient`, `HostFunction`, `MeaiJson` (bỏ `AgentRequestMessageSourceAttribution` khi lên dây), `[CopilotAgent]`.
+- Runner `src/Hosts/Copilot.MafRunner` (JIT) + mẫu `samples/Copilot.MafAgents.Samples` (agent `briefing`, Handlebars.Net); ảnh `copilot/maf-runner`, dịch vụ `maf-runner` trong compose.
+- Sửa lỗi thật tìm được: id duyệt MAF lấy thẳng `RequestId` của model → hai run trùng id thì duyệt sau bị `ON CONFLICT DO NOTHING` nuốt; nay `runId/requestId`.
+
+**Kiểm chứng:** 112/112 — 6 kịch bản `maf_*` chạy lại nguyên vẹn qua runner loopback (`maf_runner_*`: văn bản + tool + BYOK scope, duyệt sửa tham số rồi resume, từ chối tới model, policy deny, kill-switch, lượt chat trong thread).
 
 ## Rà soát MAF, template snapshot, hồ sơ, đa ngôn ngữ — 2026-11-26 (C-29)
 

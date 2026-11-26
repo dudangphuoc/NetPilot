@@ -11,7 +11,11 @@ export type LiveRun = {
   approvals: LiveApproval[];
   status: "streaming" | "waiting" | "done" | "failed" | "stopped";
   error?: { code: string; message: string };
+  /** Model calls so far (StepFinished): tokens, time, the answering model. */
+  usage: LiveUsage;
 };
+export type LiveUsage = { calls: number; input: number; output: number; lastInput: number; durationMs: number; model: string };
+const NO_USAGE: LiveUsage = { calls: 0, input: 0, output: 0, lastInput: 0, durationMs: 0, model: "" };
 
 type Turn = { runId: string; threadId: string; userMessageId: string };
 
@@ -40,6 +44,12 @@ export function useLiveRun(onSettled: () => void) {
             next.approvals.push({ approvalId: k.value.approvalId, callId: k.value.callId, tool: k.value.tool, argsJson: k.value.argsJson, rule: k.value.rule, state: "pending" });
           break;
         case "approvalResolved": { const a = next.approvals.find((x) => x.approvalId === k.value.approvalId); if (a) { a.state = k.value.state === "approved" ? "approved" : "rejected"; a.decidedBy = k.value.decidedBy; } break; }
+        case "stepFinished":
+          if (k.value.type === "model") next.usage = {
+            calls: prev.usage.calls + 1, input: prev.usage.input + Number(k.value.inputTokens), output: prev.usage.output + Number(k.value.outputTokens),
+            lastInput: Number(k.value.inputTokens), durationMs: prev.usage.durationMs + Number(k.value.durationMs), model: k.value.model || prev.usage.model,
+          };
+          break;
         case "runSuspended": next.status = "waiting"; break;
         case "runFinished": next.status = "done"; break;
         case "runError": next.status = k.value.code === "RUN_CANCELLED" ? "stopped" : "failed"; next.error = { code: k.value.code, message: k.value.message }; break;
@@ -71,14 +81,14 @@ export function useLiveRun(onSettled: () => void) {
 
   const begin = (runId: string) => {
     lastSeq.current = 0n;
-    setLive({ runId, text: "", reasoning: "", tools: [], approvals: [], status: "streaming" });
+    setLive({ runId, text: "", reasoning: "", tools: [], approvals: [], status: "streaming", usage: NO_USAGE });
   };
 
   /** New turn or regenerate: the first item carries the ids; the rest are events. */
   const start = useCallback(async (open: (signal: AbortSignal) => AsyncIterable<{ turn?: Turn; event?: AgentEvent }>, onTurn: (t: Turn) => void) => {
     const controller = new AbortController();
     abort.current = controller;
-    setLive({ runId: "", text: "", reasoning: "", tools: [], approvals: [], status: "streaming" });
+    setLive({ runId: "", text: "", reasoning: "", tools: [], approvals: [], status: "streaming", usage: NO_USAGE });
     lastSeq.current = 0n;
     try {
       const iterator = open(controller.signal)[Symbol.asyncIterator]();
@@ -89,7 +99,7 @@ export function useLiveRun(onSettled: () => void) {
       setLive((p) => p && { ...p, runId: turn.runId });
       await pump(turn.runId, { [Symbol.asyncIterator]: () => iterator });
     } catch (err) {
-      if (!controller.signal.aborted) setLive((p) => ({ ...(p ?? { runId: "", text: "", reasoning: "", tools: [], approvals: [] }), status: "failed", error: { code: "", message: errorMessage(err) } }));
+      if (!controller.signal.aborted) setLive((p) => ({ ...(p ?? { runId: "", text: "", reasoning: "", tools: [], approvals: [], usage: NO_USAGE }), status: "failed", error: { code: "", message: errorMessage(err) } }));
       onSettled();
     }
   }, [pump, onSettled]);

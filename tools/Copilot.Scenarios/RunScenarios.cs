@@ -55,6 +55,7 @@ public static partial class RunScenarios
         yield return new("personal_runs_private", () => Personal(f));
         foreach (var scenario in ChatScenarios.All(f)) yield return scenario;
         foreach (var scenario in MafScenarios.All(f)) yield return scenario;
+        foreach (var scenario in KnowledgeScenarios.All(f)) yield return scenario;
     }
 
     private static Dictionary<string, object?> Args(params (string K, object? V)[] kv) => kv.ToDictionary(x => x.K, x => x.V);

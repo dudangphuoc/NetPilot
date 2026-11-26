@@ -5,6 +5,7 @@ import { api, errorMessage, type RunEventRecord } from "@copilot/client";
 import { Card, ErrorBox, Json, PageHeader, StatusBadge, Tabs, t } from "@copilot/ui";
 import { ApprovalCard } from "./ApprovalCard";
 import { Trace } from "./Trace";
+import { SessionFlow } from "./SessionFlow";
 
 type Turn = { kind: "user" | "assistant" | "tool"; text: string; seq: number };
 
@@ -12,7 +13,7 @@ type Turn = { kind: "user" | "assistant" | "tool"; text: string; seq: number };
 export function SessionView({ runId }: { runId: string }) {
   const [events, setEvents] = useState<RunEventRecord[]>([]);
   const [selected, setSelected] = useState<RunEventRecord | null>(null);
-  const [view, setView] = useState<"trace" | "events">("trace");
+  const [view, setView] = useState<"flow" | "trace" | "events">("flow");
   const queries = useQueryClient();
   const run = useQuery({ queryKey: ["run", runId], queryFn: () => api.runs.getRun({ runId, afterSeq: BigInt(Number.MAX_SAFE_INTEGER) }), refetchInterval: 3000 });
   useEffect(() => {
@@ -40,7 +41,7 @@ export function SessionView({ runId }: { runId: string }) {
         {r && <span className="flex items-center gap-2"><StatusBadge status={r.status} /> {r.agent}@{r.agentVersion} · thread <span className="mono">{r.threadId.slice(0, 8)}</span> · {Number(r.inputTokens)}/{Number(r.outputTokens)} token</span>}
       </PageHeader>
       <ErrorBox error={run.error ? errorMessage(run.error) : cancel.error ? errorMessage(cancel.error) : null} />
-      <div className="grid gap-4 lg:grid-cols-[1fr_460px]">
+      <div className={view === "flow" ? "grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : "grid gap-4 lg:grid-cols-[1fr_460px]"}>
         <Card title={t("Hội thoại")}>
           <div className="space-y-3">
             {turns.map((t) => (
@@ -50,8 +51,8 @@ export function SessionView({ runId }: { runId: string }) {
           {pending.length > 0 && <div className="mt-4 space-y-2"><div className="text-sm font-medium">{t("Chờ duyệt (duyệt thay được ghi audit)")}</div>{pending.map((a) => <ApprovalCard key={a.id} approval={a} />)}</div>}
         </Card>
         <Card title={t("Trace · {n} sự kiện", { n: events.length })}>
-          <Tabs tabs={[{ key: "trace", label: "Trace" }, { key: "events", label: t("Sự kiện") }]} value={view} onChange={setView} />
-          {view === "trace" ? <div className="max-h-[70vh] overflow-y-auto"><Trace events={events} runId={runId} finished={!!r && ["completed", "failed", "cancelled"].includes(r.status)} /></div> : <>
+          <Tabs tabs={[{ key: "flow", label: t("Luồng") }, { key: "trace", label: "Trace" }, { key: "events", label: t("Sự kiện") }]} value={view} onChange={setView} />
+          {view === "flow" ? <div className="max-h-[70vh] overflow-y-auto"><SessionFlow events={events} /></div> : view === "trace" ? <div className="max-h-[70vh] overflow-y-auto"><Trace events={events} runId={runId} finished={!!r && ["completed", "failed", "cancelled"].includes(r.status)} /></div> : <>
           <ol className="max-h-[70vh] space-y-1 overflow-y-auto text-xs">
             {events.filter((e) => e.type !== "TextDelta" && e.type !== "ReasoningDelta").map((e) => (
               <li key={String(e.seq)}><button className="w-full rounded px-2 py-1 text-left hover:bg-surface-2" onClick={() => setSelected(e)}>

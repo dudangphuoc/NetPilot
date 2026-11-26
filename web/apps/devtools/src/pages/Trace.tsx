@@ -62,7 +62,7 @@ export function Trace({ events, runId, finished }: { events: RunEventRecord[]; r
           {s.tools.map((t) => (
             <details key={t.callId} className="ml-4 mt-1 border-l border-line pl-2">
               <summary className="cursor-pointer text-xs">
-                <span className="mono">{t.tool}</span> {t.isError ? <Badge tone="rose">{tr("lỗi")}</Badge> : t.result !== undefined ? <Badge tone="emerald">xong</Badge> : <Badge tone="amber">{tr("đang chạy")}</Badge>}
+                <span className="mono">{t.tool}</span> {t.isError ? <Badge tone="rose">{tr("lỗi")}</Badge> : t.result !== undefined ? <Badge tone="emerald">{tr("xong")}</Badge> : <Badge tone="amber">{tr("đang chạy")}</Badge>}
                 {t.approval && <span className="ml-1 text-amber-600">· {t.approval}</span>} <span className="text-fg-subtle">{secs(t.ms)}</span>
               </summary>
               <div className="mt-1 space-y-1"><div className="text-xs text-fg-muted">{tr("Tham số")}</div><Json value={t.args || "{}"} />

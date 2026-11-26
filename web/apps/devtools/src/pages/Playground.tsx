@@ -37,7 +37,7 @@ export function Playground() {
       }
     } catch (e) { setError(errorMessage(e)); } finally { setBusy(false); }
   };
-  const options = ["hello", "maf-hello", ...(agents.data?.agents ?? []).flatMap((a) => [a.key, ...(a.draftVersion ? [`${a.key}@draft`] : [])])];
+  const options = [...new Set([...(agents.data?.runtime ?? []).map((a) => a.key), ...(agents.data?.agents ?? []).flatMap((a) => [a.key, ...(a.draftVersion ? [`${a.key}@draft`] : [])])])];
   return (
     <>
       <PageHeader title="Playground" actions={<button className="btn-ghost" onClick={() => { setLines([]); setEvents([]); setThread(""); setRunId(""); }}>{t("Hội thoại mới")}</button>}>

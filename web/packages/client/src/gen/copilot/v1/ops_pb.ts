@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/ops.proto.
  */
 export const file_copilot_v1_ops: GenFile = /*@__PURE__*/
-  fileDesc("ChRjb3BpbG90L3YxL29wcy5wcm90bxIKY29waWxvdC52MSIXChVHZXRJbmZyYVN0YXR1c1JlcXVlc3QiPQoLQ2hlY2tSZXN1bHQSCgoCb2sYASABKAgSEgoKbGF0ZW5jeV9tcxgCIAEoAxIOCgZkZXRhaWwYAyABKAkizAIKFkdldEluZnJhU3RhdHVzUmVzcG9uc2USDAoEbm9kZRgBIAEoCRIuCgpzdGFydGVkX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIPCgdtb2R1bGVzGAMgAygJEikKCGRhdGFiYXNlGAQgASgLMhcuY29waWxvdC52MS5DaGVja1Jlc3VsdBIaChJtaWdyYXRpb25zX2FwcGxpZWQYBSABKAUSFgoObW9kZWxfZW5kcG9pbnQYBiABKAkSJgoFbW9kZWwYByABKAsyFy5jb3BpbG90LnYxLkNoZWNrUmVzdWx0Eg4KBm1vZGVscxgIIAMoCRIXCg9vdmVybGF5X2FkZHJlc3MYCSABKAkSFAoMaHViX2VuZHBvaW50GAogASgJEh0KFWhhbmRzaGFrZV9hZ2Vfc2Vjb25kcxgLIAEoAzJlCgpPcHNTZXJ2aWNlElcKDkdldEluZnJhU3RhdHVzEiEuY29waWxvdC52MS5HZXRJbmZyYVN0YXR1c1JlcXVlc3QaIi5jb3BpbG90LnYxLkdldEluZnJhU3RhdHVzUmVzcG9uc2VCF6oCFENvcGlsb3QuQ29udHJhY3RzLlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("ChRjb3BpbG90L3YxL29wcy5wcm90bxIKY29waWxvdC52MSIXChVHZXRJbmZyYVN0YXR1c1JlcXVlc3QiPQoLQ2hlY2tSZXN1bHQSCgoCb2sYASABKAgSEgoKbGF0ZW5jeV9tcxgCIAEoAxIOCgZkZXRhaWwYAyABKAki+AIKFkdldEluZnJhU3RhdHVzUmVzcG9uc2USDAoEbm9kZRgBIAEoCRIuCgpzdGFydGVkX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIPCgdtb2R1bGVzGAMgAygJEikKCGRhdGFiYXNlGAQgASgLMhcuY29waWxvdC52MS5DaGVja1Jlc3VsdBIaChJtaWdyYXRpb25zX2FwcGxpZWQYBSABKAUSFgoObW9kZWxfZW5kcG9pbnQYBiABKAkSJgoFbW9kZWwYByABKAsyFy5jb3BpbG90LnYxLkNoZWNrUmVzdWx0Eg4KBm1vZGVscxgIIAMoCRIXCg9vdmVybGF5X2FkZHJlc3MYCSABKAkSFAoMaHViX2VuZHBvaW50GAogASgJEh0KFWhhbmRzaGFrZV9hZ2Vfc2Vjb25kcxgLIAEoAxIqCghzZXJ2aWNlcxgMIAMoCzIYLmNvcGlsb3QudjEuU2VydmljZUNoZWNrImUKDFNlcnZpY2VDaGVjaxIMCgRuYW1lGAEgASgJEgwKBGtpbmQYAiABKAkSEAoIZW5kcG9pbnQYAyABKAkSJwoGcmVzdWx0GAQgASgLMhcuY29waWxvdC52MS5DaGVja1Jlc3VsdCImChNHZXRGbG93U3RhdHNSZXF1ZXN0Eg8KB21pbnV0ZXMYASABKAUiOQoLRmxvd0NvdW50ZXISCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgDEg4KBmRldGFpbBgDIAEoCSJSChRHZXRGbG93U3RhdHNSZXNwb25zZRIPCgdtaW51dGVzGAEgASgFEikKCGNvdW50ZXJzGAIgAygLMhcuY29waWxvdC52MS5GbG93Q291bnRlcjK4AQoKT3BzU2VydmljZRJXCg5HZXRJbmZyYVN0YXR1cxIhLmNvcGlsb3QudjEuR2V0SW5mcmFTdGF0dXNSZXF1ZXN0GiIuY29waWxvdC52MS5HZXRJbmZyYVN0YXR1c1Jlc3BvbnNlElEKDEdldEZsb3dTdGF0cxIfLmNvcGlsb3QudjEuR2V0Rmxvd1N0YXRzUmVxdWVzdBogLmNvcGlsb3QudjEuR2V0Rmxvd1N0YXRzUmVzcG9uc2VCF6oCFENvcGlsb3QuQ29udHJhY3RzLlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message copilot.v1.GetInfraStatusRequest
@@ -114,6 +114,13 @@ export type GetInfraStatusResponse = Message<"copilot.v1.GetInfraStatusResponse"
    * @generated from field: int64 handshake_age_seconds = 11;
    */
   handshakeAgeSeconds: bigint;
+
+  /**
+   * Other services the node uses: sandbox, vision model, MAF runner, embedding model, pgvector, Apache AGE (C-28…C-31).
+   *
+   * @generated from field: repeated copilot.v1.ServiceCheck services = 12;
+   */
+  services: ServiceCheck[];
 };
 
 /**
@@ -122,6 +129,110 @@ export type GetInfraStatusResponse = Message<"copilot.v1.GetInfraStatusResponse"
  */
 export const GetInfraStatusResponseSchema: GenMessage<GetInfraStatusResponse> = /*@__PURE__*/
   messageDesc(file_copilot_v1_ops, 2);
+
+/**
+ * @generated from message copilot.v1.ServiceCheck
+ */
+export type ServiceCheck = Message<"copilot.v1.ServiceCheck"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * "sandbox" | "model" | "runner" | "extension"
+   *
+   * @generated from field: string kind = 2;
+   */
+  kind: string;
+
+  /**
+   * @generated from field: string endpoint = 3;
+   */
+  endpoint: string;
+
+  /**
+   * @generated from field: copilot.v1.CheckResult result = 4;
+   */
+  result?: CheckResult | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.ServiceCheck.
+ * Use `create(ServiceCheckSchema)` to create a new message.
+ */
+export const ServiceCheckSchema: GenMessage<ServiceCheck> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_ops, 3);
+
+/**
+ * @generated from message copilot.v1.GetFlowStatsRequest
+ */
+export type GetFlowStatsRequest = Message<"copilot.v1.GetFlowStatsRequest"> & {
+  /**
+   * Look-back window for the activity counters (default 15).
+   *
+   * @generated from field: int32 minutes = 1;
+   */
+  minutes: number;
+};
+
+/**
+ * Describes the message copilot.v1.GetFlowStatsRequest.
+ * Use `create(GetFlowStatsRequestSchema)` to create a new message.
+ */
+export const GetFlowStatsRequestSchema: GenMessage<GetFlowStatsRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_ops, 4);
+
+/**
+ * @generated from message copilot.v1.FlowCounter
+ */
+export type FlowCounter = Message<"copilot.v1.FlowCounter"> & {
+  /**
+   * Stable id of the edge or store in the diagram ("queue", "model", "tool:sandbox", "store:chunks"…).
+   *
+   * @generated from field: string key = 1;
+   */
+  key: string;
+
+  /**
+   * @generated from field: int64 value = 2;
+   */
+  value: bigint;
+
+  /**
+   * @generated from field: string detail = 3;
+   */
+  detail: string;
+};
+
+/**
+ * Describes the message copilot.v1.FlowCounter.
+ * Use `create(FlowCounterSchema)` to create a new message.
+ */
+export const FlowCounterSchema: GenMessage<FlowCounter> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_ops, 5);
+
+/**
+ * @generated from message copilot.v1.GetFlowStatsResponse
+ */
+export type GetFlowStatsResponse = Message<"copilot.v1.GetFlowStatsResponse"> & {
+  /**
+   * @generated from field: int32 minutes = 1;
+   */
+  minutes: number;
+
+  /**
+   * @generated from field: repeated copilot.v1.FlowCounter counters = 2;
+   */
+  counters: FlowCounter[];
+};
+
+/**
+ * Describes the message copilot.v1.GetFlowStatsResponse.
+ * Use `create(GetFlowStatsResponseSchema)` to create a new message.
+ */
+export const GetFlowStatsResponseSchema: GenMessage<GetFlowStatsResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_ops, 6);
 
 /**
  * Operations view of this node (instance admins): database, default model on the infra host, WireGuard link (C-27).
@@ -136,6 +247,17 @@ export const OpsService: GenService<{
     methodKind: "unary";
     input: typeof GetInfraStatusRequestSchema;
     output: typeof GetInfraStatusResponseSchema;
+  },
+  /**
+   * How data moves through the system right now (DevTools "Dòng dữ liệu"): queue, runs, model and tool calls per service
+   * over the last window, knowledge and file stores.
+   *
+   * @generated from rpc copilot.v1.OpsService.GetFlowStats
+   */
+  getFlowStats: {
+    methodKind: "unary";
+    input: typeof GetFlowStatsRequestSchema;
+    output: typeof GetFlowStatsResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_copilot_v1_ops, 0);

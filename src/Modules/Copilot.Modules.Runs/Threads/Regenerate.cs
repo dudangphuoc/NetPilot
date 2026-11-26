@@ -23,7 +23,7 @@ public sealed class RegenerateCommandHandler(IWriteSession db, IClock clock, ICu
         var messages = await db.ListMessagesAsync(c.ThreadId, ct);
         var question = messages.FirstOrDefault(m => m.Id == c.UserMessageId && m.Role == "user")
             ?? throw new NotFoundException("THREAD_MESSAGE_NOT_FOUND", "user_message_id is not a user message of this thread");
-        var history = ThreadTree.AsHistory(ThreadTree.Branch(messages, question.Id)).ToList();
+        var history = ThreadTree.History(messages, question.Id, await db.ListCompactionsAsync(c.ThreadId, ct));
         var runId = Guid.CreateVersion7().ToString();
         await db.InsertThreadRunAsync(runId, c.ThreadId, question.Id, clock.UtcNow, ct);
         await db.TouchThreadAsync(c.ThreadId, clock.UtcNow, ct);

@@ -1,16 +1,21 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowDown, Check, ChevronLeft, ChevronRight, Copy, Menu, Paperclip, Pencil, RefreshCw, Send, Square, Wrench } from "lucide-react";
+import { Archive, ArrowDown, Check, ChevronLeft, ChevronRight, Copy, Menu, Paperclip, Pencil, RefreshCw, Send, Sparkles, Square } from "lucide-react";
 import { FileChip, parseMessage, UserText, useUploads } from "./Attachments";
 import { Feedback } from "./Feedback";
-import { api, errorMessage, type ThreadMessage } from "@copilot/client";
-import { cx, useWorkspaceId, t as tr } from "@copilot/ui";
+import { api, errorMessage, type Compaction, type RunInsight, type ThreadMessage } from "@copilot/client";
+import { cx, locale, useWorkspaceId, t as tr } from "@copilot/ui";
+import { Activity } from "./Activity";
+import { GeneratedFiles } from "./GeneratedFiles";
+import { ContextMeter, ContextPanel } from "./ContextPanel";
+import { compact, contextOf, percent, seconds, type ContextView } from "./context";
 import { Markdown } from "./Markdown";
-import { branch } from "./tree";
-import { useLiveRun, type LiveApproval, type LiveRun } from "./useLiveRun";
+import { branch, type Node } from "./tree";
+import { useLiveRun, type LiveApproval, type LiveRun, type LiveUsage } from "./useLiveRun";
 
 const ROOT = "00000000-0000-0000-0000-000000000000";
+const COMPACT = /^\/compact(?:\s+([\s\S]*))?$/;
 
 function stored(key: string, fallback = ""): string {
   try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
@@ -19,18 +24,25 @@ function store(key: string, value: string) {
   try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch { /* private mode */ }
 }
 
-/** One conversation (or a new one when threadId is undefined): the chosen branch, the live run, the composer. */
+/** One conversation (or a new one when threadId is undefined): the chosen branch with each turn's activity and usage,
+ * compaction markers, the live run, the context meter / view and the composer. */
 export function Conversation({ threadId, onMenu }: { threadId?: string; onMenu: () => void }) {
   const ws = useWorkspaceId();
   const queries = useQueryClient();
   const navigate = useNavigate();
   const thread = useQuery({ queryKey: ["thread", threadId], queryFn: () => api.threads.getThread({ threadId: threadId! }), enabled: !!threadId });
+  const insights = useQuery({
+    queryKey: ["insights", threadId], queryFn: () => api.threads.getThreadInsights({ threadId: threadId! }), enabled: !!threadId,
+    refetchInterval: (q) => (q.state.data?.compactions.some((c) => c.status === "pending" || c.status === "running") ? 2500 : false),
+  });
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [pending, setPending] = useState<{ anchor: string; text?: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [panel, setPanel] = useState(false);
   const settled = useCallback(() => {
     void queries.invalidateQueries({ queryKey: ["thread"] });
     void queries.invalidateQueries({ queryKey: ["threads"] });
+    void queries.invalidateQueries({ queryKey: ["insights"] });
   }, [queries]);
   const { live, start, follow, stop, decide, clear } = useLiveRun(settled);
 
@@ -51,9 +63,29 @@ export function Conversation({ threadId, onMenu }: { threadId?: string; onMenu: 
   const nodes = useMemo(() => branch(messages, picked), [messages, picked]);
   const busy = live?.status === "streaming";
   const agent = thread.data?.thread?.agent && thread.data.thread.agent !== "auto" ? thread.data.thread.agent : "";
+  const runs = useMemo(() => new Map((insights.data?.runs ?? []).map((r) => [r.runId, r])), [insights.data]);
+  const compactions = insights.data?.compactions ?? [];
+
+  // Context: the last turn on the visible branch (and a compaction right after it, which shrinks the next request).
+  const lastAnswer = [...nodes].reverse().find((n) => n.message.role === "assistant")?.message;
+  const after = compactions.filter((c) => c.uptoMessageId === nodes.at(-1)?.message.id).at(-1);
+  const view = contextOf(lastAnswer ? runs.get(lastAnswer.runId) : undefined, insights.data, after,
+    { system: tr("System prompt"), tools: tr("Tool"), summary: tr("Bản tóm tắt"), messages: tr("Lịch sử tin nhắn") });
+
+  const compactNow = async (instructions: string) => {
+    if (!threadId) return;
+    await api.threads.compactThread({ threadId, messageId: nodes.at(-1)?.message.id ?? "", instructions });
+    await queries.invalidateQueries({ queryKey: ["insights", threadId] });
+  };
 
   const send = async (raw: string, parentId?: string, extraFiles: string[] = []) => {
     setError(null);
+    const command = COMPACT.exec(raw.trim());
+    if (command && !parentId && extraFiles.length === 0) {
+      if (!threadId) { setError(tr("Chưa có gì để tóm tắt.")); return; }
+      try { await compactNow(command[1]?.trim() ?? ""); } catch (e) { setError(errorMessage(e)); }
+      return;
+    }
     const parsed = parseMessage(raw);
     const fileIds = [...parsed.files.map((f) => f.id), ...extraFiles];
     const text = parsed.body.trim() || (fileIds.length ? tr("Xem tệp đính kèm.") : "");
@@ -80,57 +112,93 @@ export function Conversation({ threadId, onMenu }: { threadId?: string; onMenu: 
     <div className="flex h-full flex-col">
       <header className="flex items-center gap-2 border-b border-line px-4 py-2">
         <button className="btn-ghost px-2 md:hidden" onClick={onMenu} aria-label={tr("Hội thoại")}><Menu size={16} /></button>
-        <div className="flex-1 truncate text-sm text-fg-muted">{thread.data?.thread?.title}</div>
+        <div className="min-w-0 flex-1 truncate text-sm font-medium">{thread.data?.thread?.title ?? (threadId ? "" : tr("Cuộc trò chuyện mới"))}</div>
+        {threadId && <ContextMeter view={view} onOpen={() => setPanel(true)} />}
       </header>
       <Messages
-        nodes={visible} live={pending && live ? { ...live, question: pending.text } : null} busy={busy}
+        nodes={visible} runs={runs} compactions={compactions} live={pending && live ? { ...live, question: pending.text } : null} busy={busy}
         onPick={(parent, id) => setPicked((p) => ({ ...p, [parent]: id }))}
         onEdit={(m, text) => void send(text, m.parentId || ROOT)}
         onRegenerate={(m) => void regenerate(m)}
         onDecide={(a, ok, args) => decide(a, ok, args).catch((e) => setError(errorMessage(e)))}
       />
       {(error || thread.error) && <div className="mx-auto w-full max-w-3xl px-4 pb-2 text-sm text-danger">{error ?? errorMessage(thread.error)}</div>}
-      <Composer key={threadId ?? "new"} threadId={threadId} busy={busy} workspaceId={ws} onSend={(t, files) => void send(t, undefined, files)} onStop={() => void stop()} />
+      <Composer key={threadId ?? "new"} threadId={threadId} busy={busy} workspaceId={ws} view={view} autoPercent={insights.data?.autoCompactPercent ?? 0}
+        onSend={(t, files) => void send(t, undefined, files)} onStop={() => void stop()} />
+      {panel && <ContextPanel view={view} insights={insights.data} onCompact={compactNow} onClose={() => setPanel(false)} />}
     </div>
   );
 }
 
 /** Branch shown before the live exchange: up to the anchor message; "" = new thread (nothing); "*" = all of it. */
-function cut(nodes: ReturnType<typeof branch>, anchor: string) {
+function cut(nodes: Node[], anchor: string) {
   if (anchor === "*") return nodes;
   if (!anchor) return [];
   const i = nodes.findIndex((n) => n.message.id === anchor);
   return i < 0 ? nodes : nodes.slice(0, i + 1);
 }
 
-function Messages({ nodes, live, busy, onPick, onEdit, onRegenerate, onDecide }: {
-  nodes: ReturnType<typeof branch>; live: (LiveRun & { question?: string }) | null; busy: boolean;
+function Messages({ nodes, runs, compactions, live, busy, onPick, onEdit, onRegenerate, onDecide }: {
+  nodes: Node[]; runs: Map<string, RunInsight>; compactions: Compaction[]; live: (LiveRun & { question?: string }) | null; busy: boolean;
   onPick: (parent: string, id: string) => void; onEdit: (m: ThreadMessage, text: string) => void; onRegenerate: (m: ThreadMessage) => void;
   onDecide: (a: LiveApproval, ok: boolean, args?: string) => void;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(true);
-  useEffect(() => { if (stuck) scroller.current?.scrollTo({ top: scroller.current.scrollHeight }); }, [nodes, live, stuck]);
+  useEffect(() => { if (stuck) scroller.current?.scrollTo({ top: scroller.current.scrollHeight }); }, [nodes, live, stuck, runs]);
   const onScroll = () => { const el = scroller.current!; setStuck(el.scrollHeight - el.scrollTop - el.clientHeight < 80); };
   const empty = nodes.length === 0 && !live;
+  // Messages up to the latest finished compaction on this branch are no longer sent verbatim.
+  const markers = new Map(compactions.map((c) => [c.uptoMessageId, c]));
+  const cutAt = nodes.map((n) => markers.get(n.message.id)?.status === "done").lastIndexOf(true);
   return (
     <div className="relative flex-1 overflow-y-auto" ref={scroller} onScroll={onScroll}>
-      <div className="mx-auto max-w-3xl space-y-5 px-4 py-6" aria-live="polite">
+      <div className="mx-auto max-w-3xl px-4 py-6" aria-live="polite">
         {empty && <div className="pt-24 text-center text-2xl font-semibold text-fg-muted">{tr("Tôi có thể giúp gì?")}</div>}
-        {nodes.map((n, i) => n.message.role === "user"
-          ? <UserMessage key={n.message.id} node={n} disabled={busy} onPick={onPick} onEdit={onEdit} />
-          : <AssistantMessage key={n.message.id} node={n} question={nodes[i - 1]?.message} disabled={busy} onPick={onPick} onRegenerate={onRegenerate} />)}
+        {nodes.map((n, i) => (
+          <div key={n.message.id} className={cx(i <= cutAt && "opacity-60")}>
+            {n.message.role === "user"
+              ? <TurnStart first={i === 0}><UserMessage node={n} disabled={busy} onPick={onPick} onEdit={onEdit} /></TurnStart>
+              : <AssistantMessage node={n} insight={runs.get(n.message.runId)} question={nodes[i - 1]?.message} disabled={busy} onPick={onPick} onRegenerate={onRegenerate} />}
+            {markers.get(n.message.id) && <CompactionMarker c={markers.get(n.message.id)!} />}
+          </div>
+        ))}
         {live && <>
-          {live.question && <UserText text={live.question} />}
+          {live.question && <TurnStart first={nodes.length === 0}><UserText text={live.question} /></TurnStart>}
           <LiveAnswer live={live} onDecide={onDecide} />
         </>}
       </div>
-      {!stuck && <button className="btn-ghost absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full px-2" onClick={() => setStuck(true)} aria-label={tr("Về cuối")}><ArrowDown size={16} /></button>}
+      {!stuck && <button className="btn-ghost absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-line bg-surface px-2 shadow" onClick={() => setStuck(true)} aria-label={tr("Về cuối")}><ArrowDown size={16} /></button>}
     </div>
   );
 }
 
-function SiblingNav({ node, onPick }: { node: ReturnType<typeof branch>[number]; onPick: (parent: string, id: string) => void }) {
+/** A turn opens with the user's message; turns are separated by a rule so each exchange reads as one block. */
+function TurnStart({ first, children }: { first: boolean; children: React.ReactNode }) {
+  return <div className={cx("pb-4", !first && "mt-6 border-t border-line pt-6")}>{children}</div>;
+}
+
+function CompactionMarker({ c }: { c: Compaction }) {
+  const [open, setOpen] = useState(false);
+  const label = c.status === "done"
+    ? tr("Đã tóm tắt {n} tin nhắn · {a} → {b} token", { n: c.messages, a: compact(c.tokensBefore), b: compact(c.tokensAfter) })
+    : c.status === "failed" ? tr("Tóm tắt lỗi: {e}", { e: c.error }) : tr("Đang tóm tắt hội thoại…");
+  return (
+    <div className="my-5 opacity-100">
+      <div className="flex items-center gap-3 text-xs text-fg-muted">
+        <div className="h-px flex-1 bg-line" />
+        <button className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 hover:text-fg" onClick={() => setOpen(!open)} disabled={!c.summary}>
+          <Archive size={12} /> {label}{c.trigger === "auto" && ` · ${tr("tự động")}`}
+        </button>
+        <div className="h-px flex-1 bg-line" />
+      </div>
+      {open && c.summary && <div className="mt-2 rounded-lg border border-line bg-surface p-3 text-sm"><Markdown text={c.summary} /></div>}
+      {c.status === "done" && <p className="mt-1 text-center text-[11px] text-fg-subtle">{tr("Các tin nhắn phía trên chỉ còn được gửi cho model dưới dạng bản tóm tắt.")}</p>}
+    </div>
+  );
+}
+
+function SiblingNav({ node, onPick }: { node: Node; onPick: (parent: string, id: string) => void }) {
   if (node.siblings.length < 2) return null;
   const go = (d: number) => onPick(node.message.parentId, node.siblings[node.index + d].id);
   return (
@@ -142,7 +210,11 @@ function SiblingNav({ node, onPick }: { node: ReturnType<typeof branch>[number];
   );
 }
 
-function UserMessage({ node, disabled, onPick, onEdit }: { node: ReturnType<typeof branch>[number]; disabled: boolean; onPick: (p: string, id: string) => void; onEdit: (m: ThreadMessage, t: string) => void }) {
+function time(m: ThreadMessage): string {
+  return m.createdAt ? new Date(Number(m.createdAt.seconds) * 1000).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" }) : "";
+}
+
+function UserMessage({ node, disabled, onPick, onEdit }: { node: Node; disabled: boolean; onPick: (p: string, id: string) => void; onEdit: (m: ThreadMessage, t: string) => void }) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(node.message.text);
   if (editing) return (
@@ -157,49 +229,86 @@ function UserMessage({ node, disabled, onPick, onEdit }: { node: ReturnType<type
   return (
     <div className="group flex flex-col items-end gap-1">
       <UserText text={node.message.text} />
-      <div className="flex items-center gap-2 opacity-0 transition group-hover:opacity-100 touch-show">
+      <div className="flex items-center gap-2 text-xs text-fg-subtle opacity-0 transition group-hover:opacity-100 touch-show">
+        <span>{time(node.message)}</span>
         <SiblingNav node={node} onPick={onPick} />
         <CopyButton text={node.message.text} />
-        <button className="text-fg-subtle hover:text-fg" disabled={disabled} onClick={() => { setText(node.message.text); setEditing(true); }} aria-label={tr("Sửa và gửi lại")}><Pencil size={14} /></button>
+        <button className="hover:text-fg" disabled={disabled} onClick={() => { setText(node.message.text); setEditing(true); }} aria-label={tr("Sửa và gửi lại")}><Pencil size={14} /></button>
       </div>
     </div>
   );
 }
 
-function AssistantMessage({ node, question, disabled, onPick, onRegenerate }: { node: ReturnType<typeof branch>[number]; question?: ThreadMessage; disabled: boolean; onPick: (p: string, id: string) => void; onRegenerate: (m: ThreadMessage) => void }) {
+/** The assistant side of a turn: who answered (model), what it did (reasoning, tools), the answer, and its usage. */
+function AssistantShell({ model, when, children, footer }: { model: string; when?: string; children: React.ReactNode; footer?: React.ReactNode }) {
   return (
-    <div className="group">
-      {node.message.text ? <Markdown text={node.message.text} /> : <div className="text-sm text-fg-subtle">{tr("(không có nội dung)")}</div>}
-      <div className="mt-1 flex items-center gap-2 opacity-0 transition group-hover:opacity-100 touch-show">
-        <SiblingNav node={node} onPick={onPick} />
-        <CopyButton text={node.message.text} />
-        {question && <button className="text-fg-subtle hover:text-fg" disabled={disabled} onClick={() => onRegenerate(question)} aria-label={tr("Tạo lại")}><RefreshCw size={14} /></button>}
-        <Feedback key={node.message.id} messageId={node.message.id} />
+    <div className="flex gap-3">
+      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-fg" aria-hidden><Sparkles size={14} /></div>
+      <div className="min-w-0 flex-1">
+        <div className="mb-1 flex items-center gap-2 text-xs text-fg-muted">
+          <span className="font-semibold text-fg">Copilot</span>
+          {model && <span className="mono rounded bg-surface-2 px-1.5 py-0.5">{model}</span>}
+          {when && <span>{when}</span>}
+        </div>
+        {children}
+        {footer}
       </div>
     </div>
+  );
+}
+
+function UsageLine({ usage, tools }: { usage: LiveUsage; tools: number }) {
+  if (usage.calls === 0) return null;
+  const parts = [
+    tr("{i} vào · {o} ra", { i: compact(usage.input), o: compact(usage.output) }),
+    usage.calls > 1 ? tr("{n} lần gọi model", { n: usage.calls }) : "",
+    tools > 0 ? tr("{n} tool", { n: tools }) : "",
+    seconds(usage.durationMs),
+  ].filter(Boolean);
+  return <span className="tabular-nums" title={tr("Token vào / ra của lượt này")}>{parts.join(" · ")}</span>;
+}
+
+function usageOf(r: RunInsight | undefined): LiveUsage {
+  return r ? { calls: r.calls, input: Number(r.inputTokens), output: Number(r.outputTokens), lastInput: Number(r.lastInputTokens), durationMs: Number(r.durationMs), model: r.model }
+    : { calls: 0, input: 0, output: 0, lastInput: 0, durationMs: 0, model: "" };
+}
+
+function AssistantMessage({ node, insight, question, disabled, onPick, onRegenerate }: {
+  node: Node; insight?: RunInsight; question?: ThreadMessage; disabled: boolean; onPick: (p: string, id: string) => void; onRegenerate: (m: ThreadMessage) => void;
+}) {
+  const tools = (insight?.tools ?? []).map((t) => ({ callId: t.callId, tool: t.tool, args: t.argsJson, result: t.done ? t.resultJson : undefined, isError: t.isError, approval: t.approval }));
+  return (
+    <AssistantShell model={insight?.model ?? ""} when={time(node.message)}
+      footer={
+        <div className="group mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-fg-subtle">
+          <UsageLine usage={usageOf(insight)} tools={insight?.toolCalls ?? 0} />
+          <span className="flex items-center gap-2">
+            <SiblingNav node={node} onPick={onPick} />
+            <CopyButton text={node.message.text} />
+            {question && <button className="hover:text-fg" disabled={disabled} onClick={() => onRegenerate(question)} aria-label={tr("Tạo lại")}><RefreshCw size={14} /></button>}
+            <Feedback key={node.message.id} messageId={node.message.id} />
+          </span>
+        </div>
+      }>
+      <Activity reasoning={insight?.reasoning ?? ""} tools={tools} />
+      {node.message.text ? <Markdown text={node.message.text} /> : <div className="text-sm text-fg-subtle">{tr("(không có nội dung)")}</div>}
+      <GeneratedFiles tools={tools} />
+    </AssistantShell>
   );
 }
 
 function LiveAnswer({ live, onDecide }: { live: LiveRun; onDecide: (a: LiveApproval, ok: boolean, args?: string) => void }) {
+  const thinking = live.status === "streaming" && !live.text && !!live.reasoning;
   return (
-    <div className="space-y-2">
-      {live.reasoning && (
-        <details className="rounded-lg border border-line px-3 py-1.5 text-sm text-fg-muted" open={live.status === "streaming" && !live.text}>
-          <summary className="cursor-pointer select-none">{tr("Suy luận")}{live.status === "streaming" && !live.text ? "…" : ""}</summary>
-          <div className="mt-1 max-h-64 overflow-y-auto whitespace-pre-wrap text-xs">{live.reasoning}</div>
-        </details>
-      )}
-      {live.tools.map((t) => (
-        <details key={t.callId} className="text-sm text-fg-muted">
-          <summary className="cursor-pointer"><Wrench size={12} className="mr-1 inline" />{t.result === undefined ? tr("Đang dùng") : tr("Đã dùng")} <span className="mono">{t.tool}</span>{t.isError && <span className="text-danger"> {tr("· lỗi")}</span>}</summary>
-          <pre className="mt-1 overflow-x-auto rounded bg-surface-2 p-2 text-xs mono">{t.args}{t.result !== undefined && `\n→ ${t.result}`}</pre>
-        </details>
-      ))}
+    <AssistantShell model={live.usage.model}
+      footer={<div className="mt-2 text-xs text-fg-subtle"><UsageLine usage={live.usage} tools={live.tools.length} /></div>}>
+      <Activity reasoning={live.reasoning} tools={live.tools} thinking={thinking} />
       {live.approvals.map((a) => <ApprovalCard key={a.approvalId} approval={a} onDecide={onDecide} />)}
-      {live.text ? <Markdown text={live.text} /> : live.status === "streaming" && <div className="h-4 w-2 animate-pulse bg-fg-muted" aria-label={tr("Đang trả lời")} />}
+      {live.text ? <Markdown text={live.text} /> : live.status === "streaming" && !thinking && <div className="h-4 w-2 animate-pulse bg-fg-muted" aria-label={tr("Đang trả lời")} />}
+      <GeneratedFiles tools={live.tools} />
       {live.status === "stopped" && <div className="text-xs text-fg-subtle">{tr("Đã dừng.")}</div>}
       {live.status === "failed" && live.error && <ErrorCard code={live.error.code} message={live.error.message} />}
-    </div>
+    </AssistantShell>
   );
 }
 
@@ -208,7 +317,7 @@ function ApprovalCard({ approval, onDecide }: { approval: LiveApproval; onDecide
   const [args, setArgs] = useState(approval.argsJson);
   const locked = approval.state !== "pending";
   return (
-    <div className={cx("rounded-xl border p-3", locked ? "border-line" : "border-amber-200 bg-amber-50")}>
+    <div className={cx("my-2 rounded-xl border p-3", locked ? "border-line" : "border-amber-200 bg-amber-50")}>
       <div className="mb-1 text-sm font-medium">{locked ? (approval.state === "approved" ? tr("Đã duyệt") : tr("Đã từ chối")) : tr("Cần bạn duyệt")} · <span className="mono">{approval.tool}</span></div>
       {approval.rule && <div className="mb-2 text-xs text-fg-muted">{tr("Luật:")} {approval.rule}</div>}
       {editing && !locked ? <textarea className="input mono min-h-24 text-xs" value={args} onChange={(e) => setArgs(e.target.value)} />
@@ -229,17 +338,29 @@ function ErrorCard({ code, message }: { code: string; message: string }) {
 
 function CopyButton({ text }: { text: string }) {
   const [done, setDone] = useState(false);
-  return <button className="text-fg-subtle hover:text-fg" onClick={() => void navigator.clipboard.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1200); })} aria-label={tr("Sao chép")}>{done ? <Check size={14} /> : <Copy size={14} />}</button>;
+  return <button className="hover:text-fg" onClick={() => void navigator.clipboard.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1200); })} aria-label={tr("Sao chép")}>{done ? <Check size={14} /> : <Copy size={14} />}</button>;
 }
 
-function Composer({ threadId, workspaceId, busy, onSend, onStop }: { threadId?: string; workspaceId: string; busy: boolean; onSend: (t: string, files: string[]) => void; onStop: () => void }) {
+function Composer({ threadId, workspaceId, busy, view, autoPercent, onSend, onStop }: {
+  threadId?: string; workspaceId: string; busy: boolean; view: ContextView | null; autoPercent: number; onSend: (t: string, files: string[]) => void; onStop: () => void;
+}) {
   const key = `copilot.draft.${threadId ?? "new"}`;
   const [text, setText] = useState(() => stored(key));
   const files = useUploads(workspaceId);
   const picker = useRef<HTMLInputElement>(null);
+  const area = useRef<HTMLTextAreaElement>(null);
   useEffect(() => store(key, text), [key, text]);
+  // Grow with the text up to 12 lines, then scroll inside.
+  useLayoutEffect(() => {
+    const el = area.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 288)}px`;
+    el.style.overflowY = el.scrollHeight > 288 ? "auto" : "hidden";
+  }, [text]);
   const canSend = (text.trim() || files.ready.length > 0) && !files.pending && !busy;
   const submit = () => { if (!canSend) return; onSend(text.trim(), files.ready); setText(""); files.clear(); };
+  const left = view && autoPercent > 0 ? Math.max(0, Math.round(autoPercent - (view.used * 100) / view.window)) : null;
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-4">
       {files.uploads.length > 0 && (
@@ -247,18 +368,24 @@ function Composer({ threadId, workspaceId, busy, onSend, onStop }: { threadId?: 
           {files.uploads.map((u) => <FileChip key={u.key} file={u.file ?? { name: u.name }} busy={!u.file && !u.error} error={u.error} onRemove={() => files.remove(u.key)} />)}
         </div>
       )}
-      <div className="flex items-end gap-2 rounded-2xl border border-line bg-surface p-2"
+      <div className="flex items-end gap-2 rounded-2xl border border-line bg-surface p-2 shadow-sm focus-within:border-primary"
         onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); files.add(e.dataTransfer.files); }}>
         <input ref={picker} type="file" multiple hidden onChange={(e) => { if (e.target.files) files.add(e.target.files); e.target.value = ""; }} />
         <button className="btn-ghost rounded-full px-2" onClick={() => picker.current?.click()} aria-label={tr("Đính kèm tệp")} title={tr("Đính kèm tệp (hoặc kéo thả, dán ảnh)")}><Paperclip size={16} /></button>
-        <textarea className="max-h-48 min-h-10 flex-1 resize-none bg-transparent px-2 py-1.5 outline-none" rows={1} placeholder={tr("Nhập tin nhắn…")} value={text}
+        <textarea ref={area} className="composer-input min-h-10 flex-1 resize-none bg-transparent px-2 py-2 leading-6 outline-none" rows={1} placeholder={tr("Nhập tin nhắn… (/compact để tóm tắt)")} value={text}
           onChange={(e) => setText(e.target.value)} aria-label={tr("Tin nhắn")}
           onPaste={(e) => { if (e.clipboardData.files.length) { e.preventDefault(); files.add(e.clipboardData.files); } }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } if (e.key === "Escape" && busy) onStop(); }} />
         {busy ? <button className="btn-ghost rounded-full px-2" onClick={onStop} aria-label={tr("Dừng")}><Square size={16} /></button>
           : <button className="btn-primary rounded-full px-2" onClick={submit} disabled={!canSend} aria-label={tr("Gửi")}><Send size={16} /></button>}
       </div>
-      <div className="mt-1 text-center text-[11px] text-fg-subtle">{tr("Enter gửi · Shift+Enter xuống dòng · Esc dừng")}</div>
+      <div className="mt-1 flex flex-wrap justify-between gap-x-3 text-[11px] text-fg-subtle">
+        <span>{tr("Enter gửi · Shift+Enter xuống dòng · Esc dừng")}</span>
+        {view && <span className="tabular-nums">
+          {tr("Context {p} · {u}/{w}", { p: percent(view.used, view.window), u: compact(view.used), w: compact(view.window) })}
+          {left !== null && ` · ${left > 0 ? tr("còn {n}% trước khi tự tóm tắt", { n: left }) : tr("sẽ tự tóm tắt")}`}
+        </span>}
+      </div>
     </div>
   );
 }

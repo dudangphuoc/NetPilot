@@ -46,10 +46,18 @@ public sealed class RunsFixture : IAsyncDisposable
         IdentityModule.Register(services, config);
         GovernanceModule.Register(services, config);
         Copilot.Modules.Files.FilesModule.Register(services, config);
+        Copilot.Modules.Knowledge.KnowledgeModule.Register(services, config);
         RunsModule.Register(services, config);
         services.AddCopilotMafAgent("maf-ops", ctx => ctx.ChatClient.AsAIAgent(instructions: "Bạn là trợ lý MAF.", tools: [.. ctx.Tools]), ["ticket_*", "weather_*"]);
         Copilot.Modules.Maf.MafModule.Register(services, config);
         _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+        var host = new LoopbackHost(() => Get<Copilot.Modules.Maf.Remote.PluginHostCore>());
+        Copilot.Maf.Sdk.Runner.RunnerCore? core = null;
+        core = new Copilot.Maf.Sdk.Runner.RunnerCore([new("maf-remote", 1, "maf-remote", ["ticket_*", "weather_*"],
+            ctx => ctx.ChatClient.AsAIAgent(instructions: "Bạn là trợ lý MAF.", tools: [.. ctx.Tools]))], host, _services);
+        Runner = new LoopbackRunner(() => core);
+        new Copilot.Modules.Maf.Remote.RunnerAgentLoader(Runner, Get<Copilot.Modules.Maf.Remote.RunnerCallbacks>(), Get<Copilot.Modules.Maf.MafRegistry>(),
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<Copilot.Modules.Maf.Remote.RunnerAgentLoader>.Instance).LoadAsync(CancellationToken.None).GetAwaiter().GetResult();
     }
 
     public ModelSlot Model { get; } = new();
@@ -60,6 +68,9 @@ public sealed class RunsFixture : IAsyncDisposable
     public string Connection => _db.Connection;
 
     public T Get<T>() where T : notnull => _services.GetRequiredService<T>();
+
+    /// <summary>The in-process MAF runner serving "maf-remote" (C-30).</summary>
+    public Copilot.Modules.Maf.Remote.IMafRunnerClient Runner { get; } = null!;
 
     public async Task SeedAsync()
     {

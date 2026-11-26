@@ -6,13 +6,14 @@ using V1 = Copilot.Contracts.V1;
 namespace Copilot.Channels.Connect;
 
 /// <summary>ToolService: maps proto messages to tool commands/queries (no logic here).</summary>
-public sealed class ToolsGrpcService(IMediator mediator) : V1.ToolService.ToolServiceBase
+public sealed class ToolsGrpcService(IMediator mediator, Copilot.Harness.ToolCatalog catalog) : V1.ToolService.ToolServiceBase
 {
     public override async Task<V1.ListToolsResponse> ListTools(V1.ListToolsRequest r, ServerCallContext context)
     {
         var response = new V1.ListToolsResponse();
         foreach (var t in await mediator.Query(new ListToolsQuery(ProtoIds.Parse(r.WorkspaceId, "workspace_id")), context.CancellationToken))
             response.Tools.Add(new V1.ToolInfo { Name = t.Name, Description = t.Description, JsonSchema = t.JsonSchema, SideEffect = t.SideEffect, Source = t.Source });
+        response.Plugins.AddRange(catalog.Plugins.Select(p => new V1.PluginInfo { Key = p.Key, Name = p.Name, Description = p.Description, Tools = { p.Tools }, Keywords = { p.Keywords } }));
         return response;
     }
 

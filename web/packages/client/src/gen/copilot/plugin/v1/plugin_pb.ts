@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/plugin/v1/plugin.proto.
  */
 export const file_copilot_plugin_v1_plugin: GenFile = /*@__PURE__*/
-  fileDesc("Ch5jb3BpbG90L3BsdWdpbi92MS9wbHVnaW4ucHJvdG8SEWNvcGlsb3QucGx1Z2luLnYxIigKEEhhbmRzaGFrZVJlcXVlc3QSFAoMaG9zdF92ZXJzaW9uGAEgASgJIkgKEUhhbmRzaGFrZVJlc3BvbnNlEgwKBGtpbmQYASABKAkSDwoHdmVyc2lvbhgCIAEoCRIUCgxjYXBhYmlsaXRpZXMYAyADKAkiPgoJQWdlbnRJbmZvEgsKA2tleRgBIAEoCRIPCgd2ZXJzaW9uGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJIhMKEUxpc3RBZ2VudHNSZXF1ZXN0IkIKEkxpc3RBZ2VudHNSZXNwb25zZRIsCgZhZ2VudHMYASADKAsyHC5jb3BpbG90LnBsdWdpbi52MS5BZ2VudEluZm8icAoPUnVuQWdlbnRSZXF1ZXN0Eg4KBnJ1bl9pZBgBIAEoCRIRCglhZ2VudF9rZXkYAiABKAkSKQoIbWVzc2FnZXMYAyADKAsyFy5jb3BpbG90LnYxLkNoYXRNZXNzYWdlEg8KB3Nlc3Npb24YBCABKAwiOQoQUnVuQWdlbnRSZXNwb25zZRIlCgVldmVudBgBIAEoCzIWLmNvcGlsb3QudjEuQWdlbnRFdmVudCIkChJDYW5jZWxBZ2VudFJlcXVlc3QSDgoGcnVuX2lkGAEgASgJIhUKE0NhbmNlbEFnZW50UmVzcG9uc2UiVgoIVG9vbEluZm8SCwoDa2V5GAEgASgJEhMKC2Rlc2NyaXB0aW9uGAIgASgJEhMKC2pzb25fc2NoZW1hGAMgASgJEhMKC3NpZGVfZWZmZWN0GAQgASgIIhIKEExpc3RUb29sc1JlcXVlc3QiPwoRTGlzdFRvb2xzUmVzcG9uc2USKgoFdG9vbHMYASADKAsyGy5jb3BpbG90LnBsdWdpbi52MS5Ub29sSW5mbyJEChFJbnZva2VUb29sUmVxdWVzdBIOCgZydW5faWQYASABKAkSDAoEdG9vbBgCIAEoCRIRCglhcmdzX2pzb24YAyABKAkiOwoSSW52b2tlVG9vbFJlc3BvbnNlEhMKC3Jlc3VsdF9qc29uGAEgASgJEhAKCGlzX2Vycm9yGAIgASgIImcKFENhbGxIb3N0TW9kZWxSZXF1ZXN0Eg4KBnJ1bl9pZBgBIAEoCRIpCghtZXNzYWdlcxgCIAMoCzIXLmNvcGlsb3QudjEuQ2hhdE1lc3NhZ2USFAoMb3B0aW9uc19qc29uGAMgASgJIiwKFUNhbGxIb3N0TW9kZWxSZXNwb25zZRITCgt1cGRhdGVfanNvbhgBIAEoCSJGChNDYWxsSG9zdFRvb2xSZXF1ZXN0Eg4KBnJ1bl9pZBgBIAEoCRIMCgR0b29sGAIgASgJEhEKCWFyZ3NfanNvbhgDIAEoCSI9ChRDYWxsSG9zdFRvb2xSZXNwb25zZRITCgtyZXN1bHRfanNvbhgBIAEoCRIQCghpc19lcnJvchgCIAEoCDKqBAoNUGx1Z2luU2VydmljZRJWCglIYW5kc2hha2USIy5jb3BpbG90LnBsdWdpbi52MS5IYW5kc2hha2VSZXF1ZXN0GiQuY29waWxvdC5wbHVnaW4udjEuSGFuZHNoYWtlUmVzcG9uc2USWQoKTGlzdEFnZW50cxIkLmNvcGlsb3QucGx1Z2luLnYxLkxpc3RBZ2VudHNSZXF1ZXN0GiUuY29waWxvdC5wbHVnaW4udjEuTGlzdEFnZW50c1Jlc3BvbnNlElUKCFJ1bkFnZW50EiIuY29waWxvdC5wbHVnaW4udjEuUnVuQWdlbnRSZXF1ZXN0GiMuY29waWxvdC5wbHVnaW4udjEuUnVuQWdlbnRSZXNwb25zZTABElwKC0NhbmNlbEFnZW50EiUuY29waWxvdC5wbHVnaW4udjEuQ2FuY2VsQWdlbnRSZXF1ZXN0GiYuY29waWxvdC5wbHVnaW4udjEuQ2FuY2VsQWdlbnRSZXNwb25zZRJWCglMaXN0VG9vbHMSIy5jb3BpbG90LnBsdWdpbi52MS5MaXN0VG9vbHNSZXF1ZXN0GiQuY29waWxvdC5wbHVnaW4udjEuTGlzdFRvb2xzUmVzcG9uc2USWQoKSW52b2tlVG9vbBIkLmNvcGlsb3QucGx1Z2luLnYxLkludm9rZVRvb2xSZXF1ZXN0GiUuY29waWxvdC5wbHVnaW4udjEuSW52b2tlVG9vbFJlc3BvbnNlMtQBCgtIb3N0U2VydmljZRJkCg1DYWxsSG9zdE1vZGVsEicuY29waWxvdC5wbHVnaW4udjEuQ2FsbEhvc3RNb2RlbFJlcXVlc3QaKC5jb3BpbG90LnBsdWdpbi52MS5DYWxsSG9zdE1vZGVsUmVzcG9uc2UwARJfCgxDYWxsSG9zdFRvb2wSJi5jb3BpbG90LnBsdWdpbi52MS5DYWxsSG9zdFRvb2xSZXF1ZXN0GicuY29waWxvdC5wbHVnaW4udjEuQ2FsbEhvc3RUb29sUmVzcG9uc2VCHqoCG0NvcGlsb3QuQ29udHJhY3RzLlBsdWdpbi5WMWIGcHJvdG8z", [file_copilot_v1_common, file_copilot_v1_events]);
+  fileDesc("Ch5jb3BpbG90L3BsdWdpbi92MS9wbHVnaW4ucHJvdG8SEWNvcGlsb3QucGx1Z2luLnYxIigKEEhhbmRzaGFrZVJlcXVlc3QSFAoMaG9zdF92ZXJzaW9uGAEgASgJIkgKEUhhbmRzaGFrZVJlc3BvbnNlEgwKBGtpbmQYASABKAkSDwoHdmVyc2lvbhgCIAEoCRIUCgxjYXBhYmlsaXRpZXMYAyADKAkiWwoJQWdlbnRJbmZvEgsKA2tleRgBIAEoCRIPCgd2ZXJzaW9uGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEg0KBXRvb2xzGAQgAygJEgwKBG5hbWUYBSABKAkiSQoPVG9vbERlY2xhcmF0aW9uEgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSEwoLanNvbl9zY2hlbWEYAyABKAkiEwoRTGlzdEFnZW50c1JlcXVlc3QiQgoSTGlzdEFnZW50c1Jlc3BvbnNlEiwKBmFnZW50cxgBIAMoCzIcLmNvcGlsb3QucGx1Z2luLnYxLkFnZW50SW5mbyKfAgoPUnVuQWdlbnRSZXF1ZXN0Eg4KBnJ1bl9pZBgBIAEoCRIRCglhZ2VudF9rZXkYAiABKAkSKQoIbWVzc2FnZXMYAyADKAsyFy5jb3BpbG90LnYxLkNoYXRNZXNzYWdlEg8KB3Nlc3Npb24YBCABKAwSEgoKY2FsbF90b2tlbhgFIAEoCRIVCg1hZ2VudF92ZXJzaW9uGAYgASgFEhIKCmlucHV0X2pzb24YByABKAkSFAoMc2Vzc2lvbl9qc29uGAggASgJEjEKBXRvb2xzGAkgAygLMiIuY29waWxvdC5wbHVnaW4udjEuVG9vbERlY2xhcmF0aW9uEhQKDHdvcmtzcGFjZV9pZBgKIAEoCRIPCgd1c2VyX2lkGAsgASgJImQKEFJ1bkFnZW50UmVzcG9uc2USJQoFZXZlbnQYASABKAsyFi5jb3BpbG90LnYxLkFnZW50RXZlbnQSEwoLdXBkYXRlX2pzb24YAiABKAkSFAoMc2Vzc2lvbl9qc29uGAMgASgJIiQKEkNhbmNlbEFnZW50UmVxdWVzdBIOCgZydW5faWQYASABKAkiFQoTQ2FuY2VsQWdlbnRSZXNwb25zZSJWCghUb29sSW5mbxILCgNrZXkYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSEwoLanNvbl9zY2hlbWEYAyABKAkSEwoLc2lkZV9lZmZlY3QYBCABKAgiEgoQTGlzdFRvb2xzUmVxdWVzdCI/ChFMaXN0VG9vbHNSZXNwb25zZRIqCgV0b29scxgBIAMoCzIbLmNvcGlsb3QucGx1Z2luLnYxLlRvb2xJbmZvIkQKEUludm9rZVRvb2xSZXF1ZXN0Eg4KBnJ1bl9pZBgBIAEoCRIMCgR0b29sGAIgASgJEhEKCWFyZ3NfanNvbhgDIAEoCSI7ChJJbnZva2VUb29sUmVzcG9uc2USEwoLcmVzdWx0X2pzb24YASABKAkSEAoIaXNfZXJyb3IYAiABKAgi1wEKFENhbGxIb3N0TW9kZWxSZXF1ZXN0Eg4KBnJ1bl9pZBgBIAEoCRIpCghtZXNzYWdlcxgCIAMoCzIXLmNvcGlsb3QudjEuQ2hhdE1lc3NhZ2USFAoMb3B0aW9uc19qc29uGAMgASgJEhIKCmNhbGxfdG9rZW4YBCABKAkSFQoNbWVzc2FnZXNfanNvbhgFIAEoCRIxCgV0b29scxgGIAMoCzIiLmNvcGlsb3QucGx1Z2luLnYxLlRvb2xEZWNsYXJhdGlvbhIQCghtb2RlbF9pZBgHIAEoCSIsChVDYWxsSG9zdE1vZGVsUmVzcG9uc2USEwoLdXBkYXRlX2pzb24YASABKAkiWgoTQ2FsbEhvc3RUb29sUmVxdWVzdBIOCgZydW5faWQYASABKAkSDAoEdG9vbBgCIAEoCRIRCglhcmdzX2pzb24YAyABKAkSEgoKY2FsbF90b2tlbhgEIAEoCSI9ChRDYWxsSG9zdFRvb2xSZXNwb25zZRITCgtyZXN1bHRfanNvbhgBIAEoCRIQCghpc19lcnJvchgCIAEoCDKqBAoNUGx1Z2luU2VydmljZRJWCglIYW5kc2hha2USIy5jb3BpbG90LnBsdWdpbi52MS5IYW5kc2hha2VSZXF1ZXN0GiQuY29waWxvdC5wbHVnaW4udjEuSGFuZHNoYWtlUmVzcG9uc2USWQoKTGlzdEFnZW50cxIkLmNvcGlsb3QucGx1Z2luLnYxLkxpc3RBZ2VudHNSZXF1ZXN0GiUuY29waWxvdC5wbHVnaW4udjEuTGlzdEFnZW50c1Jlc3BvbnNlElUKCFJ1bkFnZW50EiIuY29waWxvdC5wbHVnaW4udjEuUnVuQWdlbnRSZXF1ZXN0GiMuY29waWxvdC5wbHVnaW4udjEuUnVuQWdlbnRSZXNwb25zZTABElwKC0NhbmNlbEFnZW50EiUuY29waWxvdC5wbHVnaW4udjEuQ2FuY2VsQWdlbnRSZXF1ZXN0GiYuY29waWxvdC5wbHVnaW4udjEuQ2FuY2VsQWdlbnRSZXNwb25zZRJWCglMaXN0VG9vbHMSIy5jb3BpbG90LnBsdWdpbi52MS5MaXN0VG9vbHNSZXF1ZXN0GiQuY29waWxvdC5wbHVnaW4udjEuTGlzdFRvb2xzUmVzcG9uc2USWQoKSW52b2tlVG9vbBIkLmNvcGlsb3QucGx1Z2luLnYxLkludm9rZVRvb2xSZXF1ZXN0GiUuY29waWxvdC5wbHVnaW4udjEuSW52b2tlVG9vbFJlc3BvbnNlMtQBCgtIb3N0U2VydmljZRJkCg1DYWxsSG9zdE1vZGVsEicuY29waWxvdC5wbHVnaW4udjEuQ2FsbEhvc3RNb2RlbFJlcXVlc3QaKC5jb3BpbG90LnBsdWdpbi52MS5DYWxsSG9zdE1vZGVsUmVzcG9uc2UwARJfCgxDYWxsSG9zdFRvb2wSJi5jb3BpbG90LnBsdWdpbi52MS5DYWxsSG9zdFRvb2xSZXF1ZXN0GicuY29waWxvdC5wbHVnaW4udjEuQ2FsbEhvc3RUb29sUmVzcG9uc2VCHqoCG0NvcGlsb3QuQ29udHJhY3RzLlBsdWdpbi5WMWIGcHJvdG8z", [file_copilot_v1_common, file_copilot_v1_events]);
 
 /**
  * @generated from message copilot.plugin.v1.HandshakeRequest
@@ -78,6 +78,18 @@ export type AgentInfo = Message<"copilot.plugin.v1.AgentInfo"> & {
    * @generated from field: string description = 3;
    */
   description: string;
+
+  /**
+   * Host tool patterns the agent may use ("get_*").
+   *
+   * @generated from field: repeated string tools = 4;
+   */
+  tools: string[];
+
+  /**
+   * @generated from field: string name = 5;
+   */
+  name: string;
 };
 
 /**
@@ -86,6 +98,33 @@ export type AgentInfo = Message<"copilot.plugin.v1.AgentInfo"> & {
  */
 export const AgentInfoSchema: GenMessage<AgentInfo> = /*@__PURE__*/
   messageDesc(file_copilot_plugin_v1_plugin, 2);
+
+/**
+ * @generated from message copilot.plugin.v1.ToolDeclaration
+ */
+export type ToolDeclaration = Message<"copilot.plugin.v1.ToolDeclaration"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string description = 2;
+   */
+  description: string;
+
+  /**
+   * @generated from field: string json_schema = 3;
+   */
+  jsonSchema: string;
+};
+
+/**
+ * Describes the message copilot.plugin.v1.ToolDeclaration.
+ * Use `create(ToolDeclarationSchema)` to create a new message.
+ */
+export const ToolDeclarationSchema: GenMessage<ToolDeclaration> = /*@__PURE__*/
+  messageDesc(file_copilot_plugin_v1_plugin, 3);
 
 /**
  * @generated from message copilot.plugin.v1.ListAgentsRequest
@@ -98,7 +137,7 @@ export type ListAgentsRequest = Message<"copilot.plugin.v1.ListAgentsRequest"> &
  * Use `create(ListAgentsRequestSchema)` to create a new message.
  */
 export const ListAgentsRequestSchema: GenMessage<ListAgentsRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_plugin_v1_plugin, 3);
+  messageDesc(file_copilot_plugin_v1_plugin, 4);
 
 /**
  * @generated from message copilot.plugin.v1.ListAgentsResponse
@@ -115,7 +154,7 @@ export type ListAgentsResponse = Message<"copilot.plugin.v1.ListAgentsResponse">
  * Use `create(ListAgentsResponseSchema)` to create a new message.
  */
 export const ListAgentsResponseSchema: GenMessage<ListAgentsResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_plugin_v1_plugin, 4);
+  messageDesc(file_copilot_plugin_v1_plugin, 5);
 
 /**
  * @generated from message copilot.plugin.v1.RunAgentRequest
@@ -140,6 +179,47 @@ export type RunAgentRequest = Message<"copilot.plugin.v1.RunAgentRequest"> & {
    * @generated from field: bytes session = 4;
    */
   session: Uint8Array;
+
+  /**
+   * MAF runner: the secret the runner sends back on HostService calls for this pass.
+   *
+   * @generated from field: string call_token = 5;
+   */
+  callToken: string;
+
+  /**
+   * @generated from field: int32 agent_version = 6;
+   */
+  agentVersion: number;
+
+  /**
+   * JSON array of Microsoft.Extensions.AI ChatMessage: what is new for this pass.
+   *
+   * @generated from field: string input_json = 7;
+   */
+  inputJson: string;
+
+  /**
+   * The AgentSession as AIAgent.SerializeSession produces it (history + MAF state).
+   *
+   * @generated from field: string session_json = 8;
+   */
+  sessionJson: string;
+
+  /**
+   * @generated from field: repeated copilot.plugin.v1.ToolDeclaration tools = 9;
+   */
+  tools: ToolDeclaration[];
+
+  /**
+   * @generated from field: string workspace_id = 10;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string user_id = 11;
+   */
+  userId: string;
 };
 
 /**
@@ -147,7 +227,7 @@ export type RunAgentRequest = Message<"copilot.plugin.v1.RunAgentRequest"> & {
  * Use `create(RunAgentRequestSchema)` to create a new message.
  */
 export const RunAgentRequestSchema: GenMessage<RunAgentRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_plugin_v1_plugin, 5);
+  messageDesc(file_copilot_plugin_v1_plugin, 6);
 
 /**
  * @generated from message copilot.plugin.v1.RunAgentResponse
@@ -157,6 +237,20 @@ export type RunAgentResponse = Message<"copilot.plugin.v1.RunAgentResponse"> & {
    * @generated from field: copilot.v1.AgentEvent event = 1;
    */
   event?: AgentEvent | undefined;
+
+  /**
+   * MAF runner: one AgentResponseUpdate {"role","contents":[AIContent…],"messageId","responseId"}.
+   *
+   * @generated from field: string update_json = 2;
+   */
+  updateJson: string;
+
+  /**
+   * MAF runner: the session after the pass (last item of the stream).
+   *
+   * @generated from field: string session_json = 3;
+   */
+  sessionJson: string;
 };
 
 /**
@@ -164,7 +258,7 @@ export type RunAgentResponse = Message<"copilot.plugin.v1.RunAgentResponse"> & {
  * Use `create(RunAgentResponseSchema)` to create a new message.
  */
 export const RunAgentResponseSchema: GenMessage<RunAgentResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_plugin_v1_plugin, 6);
+  messageDesc(file_copilot_plugin_v1_plugin, 7);
 
 /**
  * @generated from message copilot.plugin.v1.CancelAgentRequest
@@ -181,7 +275,7 @@ export type CancelAgentRequest = Message<"copilot.plugin.v1.CancelAgentRequest">
  * Use `create(CancelAgentRequestSchema)` to create a new message.
  */
 export const CancelAgentRequestSchema: GenMessage<CancelAgentRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_plugin_v1_plugin, 7);
+  messageDesc(file_copilot_plugin_v1_plugin, 8);
 
 /**
  * @generated from message copilot.plugin.v1.CancelAgentResponse
@@ -194,7 +288,7 @@ export type CancelAgentResponse = Message<"copilot.plugin.v1.CancelAgentResponse
  * Use `create(CancelAgentResponseSchema)` to create a new message.
  */
 export const CancelAgentResponseSchema: GenMessage<CancelAgentResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_plugin_v1_plugin, 8);
+  messageDesc(file_copilot_plugin_v1_plugin, 9);
 
 /**
  * @generated from message copilot.plugin.v1.ToolInfo
@@ -226,7 +320,7 @@ export type ToolInfo = Message<"copilot.plugin.v1.ToolInfo"> & {
  * Use `create(ToolInfoSchema)` to create a new message.
  */
 export const ToolInfoSchema: GenMessage<ToolInfo> = /*@__PURE__*/
-  messageDesc(file_copilot_plugin_v1_plugin, 9);
+  messageDesc(file_copilot_plugin_v1_plugin, 10);
 
 /**
  * @generated from message copilot.plugin.v1.ListToolsRequest
@@ -239,7 +333,7 @@ export type ListToolsRequest = Message<"copilot.plugin.v1.ListToolsRequest"> & {
  * Use `create(ListToolsRequestSchema)` to create a new message.
  */
 export const ListToolsRequestSchema: GenMessage<ListToolsRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_plugin_v1_plugin, 10);
+  messageDesc(file_copilot_plugin_v1_plugin, 11);
 
 /**
  * @generated from message copilot.plugin.v1.ListToolsResponse
@@ -256,7 +350,7 @@ export type ListToolsResponse = Message<"copilot.plugin.v1.ListToolsResponse"> &
  * Use `create(ListToolsResponseSchema)` to create a new message.
  */
 export const ListToolsResponseSchema: GenMessage<ListToolsResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_plugin_v1_plugin, 11);
+  messageDesc(file_copilot_plugin_v1_plugin, 12);
 
 /**
  * @generated from message copilot.plugin.v1.InvokeToolRequest
@@ -283,7 +377,7 @@ export type InvokeToolRequest = Message<"copilot.plugin.v1.InvokeToolRequest"> &
  * Use `create(InvokeToolRequestSchema)` to create a new message.
  */
 export const InvokeToolRequestSchema: GenMessage<InvokeToolRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_plugin_v1_plugin, 12);
+  messageDesc(file_copilot_plugin_v1_plugin, 13);
 
 /**
  * @generated from message copilot.plugin.v1.InvokeToolResponse
@@ -305,7 +399,7 @@ export type InvokeToolResponse = Message<"copilot.plugin.v1.InvokeToolResponse">
  * Use `create(InvokeToolResponseSchema)` to create a new message.
  */
 export const InvokeToolResponseSchema: GenMessage<InvokeToolResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_plugin_v1_plugin, 13);
+  messageDesc(file_copilot_plugin_v1_plugin, 14);
 
 /**
  * @generated from message copilot.plugin.v1.CallHostModelRequest
@@ -325,6 +419,28 @@ export type CallHostModelRequest = Message<"copilot.plugin.v1.CallHostModelReque
    * @generated from field: string options_json = 3;
    */
   optionsJson: string;
+
+  /**
+   * @generated from field: string call_token = 4;
+   */
+  callToken: string;
+
+  /**
+   * JSON array of ChatMessage.
+   *
+   * @generated from field: string messages_json = 5;
+   */
+  messagesJson: string;
+
+  /**
+   * @generated from field: repeated copilot.plugin.v1.ToolDeclaration tools = 6;
+   */
+  tools: ToolDeclaration[];
+
+  /**
+   * @generated from field: string model_id = 7;
+   */
+  modelId: string;
 };
 
 /**
@@ -332,7 +448,7 @@ export type CallHostModelRequest = Message<"copilot.plugin.v1.CallHostModelReque
  * Use `create(CallHostModelRequestSchema)` to create a new message.
  */
 export const CallHostModelRequestSchema: GenMessage<CallHostModelRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_plugin_v1_plugin, 14);
+  messageDesc(file_copilot_plugin_v1_plugin, 15);
 
 /**
  * @generated from message copilot.plugin.v1.CallHostModelResponse
@@ -349,7 +465,7 @@ export type CallHostModelResponse = Message<"copilot.plugin.v1.CallHostModelResp
  * Use `create(CallHostModelResponseSchema)` to create a new message.
  */
 export const CallHostModelResponseSchema: GenMessage<CallHostModelResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_plugin_v1_plugin, 15);
+  messageDesc(file_copilot_plugin_v1_plugin, 16);
 
 /**
  * @generated from message copilot.plugin.v1.CallHostToolRequest
@@ -369,6 +485,11 @@ export type CallHostToolRequest = Message<"copilot.plugin.v1.CallHostToolRequest
    * @generated from field: string args_json = 3;
    */
   argsJson: string;
+
+  /**
+   * @generated from field: string call_token = 4;
+   */
+  callToken: string;
 };
 
 /**
@@ -376,7 +497,7 @@ export type CallHostToolRequest = Message<"copilot.plugin.v1.CallHostToolRequest
  * Use `create(CallHostToolRequestSchema)` to create a new message.
  */
 export const CallHostToolRequestSchema: GenMessage<CallHostToolRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_plugin_v1_plugin, 16);
+  messageDesc(file_copilot_plugin_v1_plugin, 17);
 
 /**
  * @generated from message copilot.plugin.v1.CallHostToolResponse
@@ -398,10 +519,13 @@ export type CallHostToolResponse = Message<"copilot.plugin.v1.CallHostToolRespon
  * Use `create(CallHostToolResponseSchema)` to create a new message.
  */
 export const CallHostToolResponseSchema: GenMessage<CallHostToolResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_plugin_v1_plugin, 17);
+  messageDesc(file_copilot_plugin_v1_plugin, 18);
 
 /**
- * Server -> plugin (MAF runner, tool or connector plugins; C-08, C-19).
+ * Server -> plugin (MAF runner, tool or connector plugins; C-08, C-19). The MAF runner (C-30) is a JIT process hosting
+ * MAF agents that need packages Native AOT cannot run (Handlebars.Net, EF Core…); every model and tool call of its agents
+ * comes back through HostService, so BYOK, governance, approvals and the trace stay in the host. MEAI messages and
+ * updates travel as JSON (*_json fields): copilot.v1.ChatMessage carries text only.
  *
  * @generated from service copilot.plugin.v1.PluginService
  */

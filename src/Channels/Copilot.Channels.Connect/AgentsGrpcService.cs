@@ -10,7 +10,8 @@ using V1 = Copilot.Contracts.V1;
 namespace Copilot.Channels.Connect;
 
 /// <summary>AgentService: maps proto messages to agent commands/queries (no logic here).</summary>
-public sealed class AgentsGrpcService(IMediator mediator) : V1.AgentService.AgentServiceBase
+public sealed class AgentsGrpcService(IMediator mediator, IEnumerable<Copilot.Harness.AgentDefinition> builtins, Copilot.Modules.Maf.MafRegistry maf)
+    : V1.AgentService.AgentServiceBase
 {
     public override async Task<V1.SaveDraftResponse> SaveDraft(V1.SaveDraftRequest r, ServerCallContext context)
     {
@@ -29,6 +30,15 @@ public sealed class AgentsGrpcService(IMediator mediator) : V1.AgentService.Agen
             {
                 Key = a.Key, Name = a.Name, PublishedVersion = a.PublishedVersion ?? 0, DraftVersion = a.DraftVersion ?? 0, UpdatedAt = Timestamp.FromDateTimeOffset(a.UpdatedAt),
             });
+        foreach (var b in builtins)
+        {
+            var agent = new V1.RuntimeAgent { Key = b.Key, Name = b.Name, Version = b.Version, Kind = "builtin", Dynamic = b.Dynamic };
+            agent.Tools.AddRange(b.Tools);
+            foreach (var (k, v) in b.Partials ?? new Dictionary<string, string>()) agent.DefaultTemplates[k] = v;
+            response.Runtime.Add(agent);
+        }
+        response.Runtime.AddRange(maf.All.GroupBy(m => m.Key).Select(g => g.MaxBy(m => m.Version)!)
+            .Select(m => new V1.RuntimeAgent { Key = m.Key, Name = m.Name, Version = m.Version, Kind = m.Remote ? "maf_runner" : "maf", Tools = { m.Tools } }));
         return response;
     }
 

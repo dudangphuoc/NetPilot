@@ -56,7 +56,9 @@ public static partial class ModuleGraph
     [GeneratedRegex(@"\[SqlQuery\(""[^""]+""\)\][^;{]*?\s(\w+Async)\s*\(", RegexOptions.Singleline)]
     private static partial Regex SqlDeclaration();
 
-    [GeneratedRegex(@"\.(\w+Async)\s*\(")]
+    /// <summary>A typed-SQL call: on a session variable (`db.`) or a resolved IReadSession/IWriteSession; other
+    /// `.XxxAsync(` calls (gRPC clients…) that share a name are not SQL.</summary>
+    [GeneratedRegex(@"(?:\bdb|Session>\(\))\.(\w+Async)\s*\(")]
     private static partial Regex SqlCall();
 
     [GeneratedRegex(@"//[^\n]*")]

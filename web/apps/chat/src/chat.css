@@ -8,3 +8,11 @@
 .prose-chat blockquote { border-left: 3px solid var(--t-line); padding-left: 0.75rem; color: var(--t-fg-muted); }
 .prose-chat :not(pre) > code { background: var(--t-surface-2); border-radius: 4px; padding: 0.1rem 0.3rem; font-size: 0.85em; }
 .prose-chat th, .prose-chat td { border: 1px solid var(--t-line); padding: 0.3rem 0.5rem; }
+
+/* Composer: grows with the text (Conversation.tsx); a thin scrollbar once it passes 12 lines. */
+.composer-input { scrollbar-width: thin; scrollbar-color: var(--t-line) transparent; }
+.composer-input::-webkit-scrollbar { width: 6px; }
+.composer-input::-webkit-scrollbar-thumb { background: var(--t-line); border-radius: 3px; }
+
+/* Context view: the auto-compaction buffer at the end of the window bar. */
+.ctx-buffer { background: repeating-linear-gradient(135deg, var(--t-line) 0 3px, transparent 3px 6px); }

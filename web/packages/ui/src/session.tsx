@@ -1,7 +1,11 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { setLanguage, t, type Lang } from "./i18n";
-import { useQuery } from "@tanstack/react-query";
+import { languages, setLanguage, t, useLanguage, type Lang } from "./i18n";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorReason, type GetMeResponse, type Membership } from "@copilot/client";
+
+/** The profile language is applied once per page load and user: switching language re-mounts the app (I18nRoot), and
+ * re-applying it then would undo the switch the user just made. */
+let appliedFor: string | null = null;
 
 type Session = { me: GetMeResponse; workspace: Membership | undefined; setWorkspace: (id: string) => void };
 const SessionContext = createContext<Session | null>(null);
@@ -15,7 +19,12 @@ export function SessionProvider({ children, signedOut }: { children: ReactNode; 
   const me = useQuery({ queryKey: ["me"], queryFn: () => api.identity.getMe({}), retry: false });
   const [chosen, setChosen] = useState(stored);
   const lang = me.data?.language;
-  useEffect(() => { if (lang === "vi" || lang === "en") setLanguage(lang as Lang); }, [lang]);
+  const userId = me.data?.userId;
+  useEffect(() => {
+    if (!userId || appliedFor === userId) return;
+    appliedFor = userId;
+    if (lang === "vi" || lang === "en") setLanguage(lang as Lang);
+  }, [lang, userId]);
   if (me.isLoading) return <div className="p-6 text-fg-muted">{t("Đang tải…")}</div>;
   if (me.error) return errorReason(me.error) === "IAM_UNAUTHENTICATED" ? <>{signedOut}</> : <div className="p-6 text-danger">{String(me.error)}</div>;
   const workspaces = me.data!.workspaces;
@@ -36,4 +45,27 @@ export function useSession(): Session {
 /** Current workspace id (empty when the user has none). */
 export function useWorkspaceId(): string {
   return useSession().workspace?.workspaceId ?? "";
+}
+
+/** Compact VI | EN switch (login screen, DevTools). Signed in, the choice is also saved to the profile, so it survives
+ * reloads and other devices (the profile language is applied when a page loads). */
+export function LanguageSwitch() {
+  const lang = useLanguage();
+  const session = useContext(SessionContext);
+  const queries = useQueryClient();
+  const pick = (code: Lang) => {
+    setLanguage(code);
+    const me = session?.me;
+    if (!me || me.language === code) return;
+    void api.identity.updateProfile({ name: me.name, language: code, timezone: me.timezone || "Asia/Ho_Chi_Minh", jobTitle: me.jobTitle, instructions: me.instructions,
+      avatarFileId: me.avatarUrl ? me.avatarUrl.replace("/files/", "") : "" }).then(() => queries.invalidateQueries({ queryKey: ["me"] })).catch(() => undefined);
+  };
+  return (
+    <span className="inline-flex overflow-hidden rounded-md border border-line text-xs" role="group" aria-label="Language">
+      {languages.map((l) => (
+        <button key={l.code} onClick={() => pick(l.code)} aria-pressed={lang === l.code}
+          className={lang === l.code ? "bg-primary px-2 py-0.5 text-white" : "px-2 py-0.5 text-fg-muted hover:text-fg"}>{l.code.toUpperCase()}</button>
+      ))}
+    </span>
+  );
 }

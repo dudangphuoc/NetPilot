@@ -7,11 +7,11 @@ import { api, type Thread } from "@copilot/client";
 import { Avatar, cx, t as tr, useSession, useWorkspaceId } from "@copilot/ui";
 
 function group(t: Thread): string {
-  if (t.pinned) return tr("Đã ghim");
+  if (t.pinned) return "Đã ghim";
   const age = Date.now() / 1000 - Number(t.updatedAt?.seconds ?? 0);
-  return age < 86400 ? tr("Hôm nay") : age < 7 * 86400 ? tr("7 ngày qua") : age < 30 * 86400 ? tr("30 ngày qua") : tr("Cũ hơn");
+  return age < 86400 ? "Hôm nay" : age < 7 * 86400 ? "7 ngày qua" : age < 30 * 86400 ? "30 ngày qua" : "Cũ hơn";
 }
-const order = [tr("Đã ghim"), tr("Hôm nay"), tr("7 ngày qua"), tr("30 ngày qua"), tr("Cũ hơn")];
+const order = ["Đã ghim", "Hôm nay", "7 ngày qua", "30 ngày qua", "Cũ hơn"];
 
 /** Conversations: new, search by title, grouped by time, pin / rename / delete per row. */
 export function Sidebar({ activeId, onNavigate }: { activeId?: string; onNavigate?: () => void }) {
@@ -52,7 +52,7 @@ export function Sidebar({ activeId, onNavigate }: { activeId?: string; onNavigat
       <nav className="flex-1 overflow-y-auto px-2" aria-label={tr("Hội thoại")}>
         {order.filter((g) => groups.has(g)).map((g) => (
           <div key={g} className="mb-3">
-            <div className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-fg-subtle">{g}</div>
+            <div className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-fg-subtle">{tr(g)}</div>
             {groups.get(g)!.map((t) => (
               <div key={t.id} className={cx("group relative flex items-center rounded-md", t.id === activeId ? "bg-surface-2" : "hover:bg-surface-2")}>
                 <Link to="/t/$threadId" params={{ threadId: t.id }} onClick={onNavigate} className="flex-1 truncate px-2 py-1.5 text-sm" title={t.title}>
@@ -61,7 +61,7 @@ export function Sidebar({ activeId, onNavigate }: { activeId?: string; onNavigat
                 <button className="touch-show px-1.5 text-fg-subtle opacity-0 hover:text-fg group-hover:opacity-100" onClick={() => setMenu(menu === t.id ? null : t.id)} aria-label={tr("Tuỳ chọn")}><MoreHorizontal size={16} /></button>
                 {menu === t.id && (
                   <div className="absolute right-0 top-8 z-10 w-40 rounded-md border border-line bg-overlay p-1 text-sm shadow-lg">
-                    <button className="block w-full rounded px-2 py-1 text-left hover:bg-surface-2" onClick={() => update.mutate({ t, kind: "pin" })}>{t.pinned ? tr("Bỏ ghim") : "Ghim"}</button>
+                    <button className="block w-full rounded px-2 py-1 text-left hover:bg-surface-2" onClick={() => update.mutate({ t, kind: "pin" })}>{t.pinned ? tr("Bỏ ghim") : tr("Ghim")}</button>
                     <button className="block w-full rounded px-2 py-1 text-left hover:bg-surface-2" onClick={() => update.mutate({ t, kind: "rename" })}>{tr("Đổi tên")}</button>
                     <button className="block w-full rounded px-2 py-1 text-left text-danger hover:bg-surface-2" onClick={() => confirm(tr("Xoá hội thoại này?")) && update.mutate({ t, kind: "delete" })}>{tr("Xoá")}</button>
                   </div>

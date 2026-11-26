@@ -42,6 +42,7 @@ public sealed partial class AgentLoop
         var scope = ScopeOf(run) with { Tier = agent.Tier };
         var options = scope.ApplyTo(new ChatOptions { Tools = [.. ToolsFor(agent, run, await tools.ResolveAsync(PatternsOf(agent, run), scope, ct))] });
         var messageId = Guid.CreateVersion7().ToString();
+        var size = ContextSize.Of(run.Messages, options.Tools);
         var started = System.Diagnostics.Stopwatch.GetTimestamp();
         await using var updates = chat.GetStreamingResponseAsync(run.Messages, options, ct).GetAsyncEnumerator(ct);
         while (true)
@@ -56,7 +57,10 @@ public sealed partial class AgentLoop
         if (turn.Error is not null) yield break;
         var response = Complete(run, turn);
         yield return new StepFinished(run.RunId, ++run.Seq, clock.UtcNow, run.Step, "model", response.Usage?.InputTokenCount ?? 0,
-            response.Usage?.OutputTokenCount ?? 0, (long)System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds, response.ModelId ?? "");
+            response.Usage?.OutputTokenCount ?? 0, (long)System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds, response.ModelId ?? "")
+        {
+            SystemChars = size.System, SummaryChars = size.Summary, ToolChars = size.Tools, MessageChars = size.Messages,
+        };
     }
 
     private static string Reasoning(ChatResponseUpdate update) => string.Concat(update.Contents.OfType<TextReasoningContent>().Select(r => r.Text));
@@ -90,7 +94,8 @@ public sealed partial class AgentLoop
     private static Guid? WorkspaceOf(RunCheckpoint run) => Guid.TryParse(run.WorkspaceId, out var ws) ? ws : null;
 
     private static ProviderScope ScopeOf(RunCheckpoint run) =>
-        new(Guid.TryParse(run.WorkspaceId, out var ws) ? ws : null, Guid.TryParse(run.UserId, out var user) ? user : null, run.RunId);
+        new(Guid.TryParse(run.WorkspaceId, out var ws) ? ws : null, Guid.TryParse(run.UserId, out var user) ? user : null, run.RunId,
+            ThreadId: Guid.TryParse(run.ThreadId, out var thread) ? thread : null);
 
     private async ValueTask<RunEvent> SuspendAsync(RunCheckpoint run, CancellationToken ct)
     {

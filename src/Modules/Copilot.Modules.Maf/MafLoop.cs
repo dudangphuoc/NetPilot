@@ -78,7 +78,8 @@ public sealed partial class MafLoop(MafRegistry registry, IChatClient chat, Tool
     /// Copilot governance answers it (allow / deny automatically, or a person).</summary>
     private async Task<(AIAgent Agent, GovernanceGate Gate)> BuildAsync(RunCheckpoint run, MafAgentRegistration reg, CancellationToken ct)
     {
-        var scope = new ProviderScope(Guid.TryParse(run.WorkspaceId, out var ws) ? ws : null, Guid.TryParse(run.UserId, out var u) ? u : null, run.RunId);
+        var scope = new ProviderScope(Guid.TryParse(run.WorkspaceId, out var ws) ? ws : null, Guid.TryParse(run.UserId, out var u) ? u : null, run.RunId,
+            ThreadId: Guid.TryParse(run.ThreadId, out var thread) ? thread : null);
         var resolved = await tools.ResolveAsync(reg.Tools, scope, ct);
         var gated = resolved.Select(t => (AITool)new ApprovalRequiredAIFunction(new ScopedFunction(t, scope))).ToList();
         var context = new MafAgentContext(new ScopedChatClient(chat, scope), gated, services, run.WorkspaceId, run.UserId);

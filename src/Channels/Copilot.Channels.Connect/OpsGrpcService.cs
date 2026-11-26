@@ -17,7 +17,8 @@ namespace Copilot.Channels.Connect;
 /// <summary>OpsService: live checks of what this node depends on — Postgres, the default model endpoint (Ollama on the
 /// infra host) and the WireGuard handshake written by the container entrypoint to /tmp/wg-status.</summary>
 public sealed class OpsGrpcService(ICurrentUser user, DataSources data, ProviderHttp http, IConfiguration configuration, IClock clock,
-    IEnumerable<ModuleDescriptor> modules) : V1.OpsService.OpsServiceBase
+    IEnumerable<ModuleDescriptor> modules, ServiceChecks checks,
+    FlowStats flow) : V1.OpsService.OpsServiceBase
 {
 
     public override async Task<V1.GetInfraStatusResponse> GetInfraStatus(V1.GetInfraStatusRequest request, ServerCallContext context)
@@ -35,7 +36,14 @@ public sealed class OpsGrpcService(ICurrentUser user, DataSources data, Provider
         (response.Database, response.MigrationsApplied) = await DatabaseAsync(ct);
         (response.Model, var models) = await ModelAsync(response.ModelEndpoint, ct);
         response.Models.AddRange(models);
+        response.Services.AddRange(await checks.RunAsync(models, ct));
         return response;
+    }
+
+    public override async Task<V1.GetFlowStatsResponse> GetFlowStats(V1.GetFlowStatsRequest request, ServerCallContext context)
+    {
+        if (!user.IsInstanceAdmin && !user.IsSystem) throw new ForbiddenException("IAM_PERMISSION_DENIED", "Instance admins only");
+        return await flow.ReadAsync(request.Minutes, context.CancellationToken);
     }
 
     private async Task<(V1.CheckResult, int)> DatabaseAsync(CancellationToken ct)

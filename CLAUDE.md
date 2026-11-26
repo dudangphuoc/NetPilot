@@ -18,6 +18,7 @@ Trạng thái hiện tại: `cookbook/50-lo-trinh/02-p0-nen-tang.md`.
 nice -n 19 dotnet build Copilot.slnx -m:1
 nice -n 19 dotnet tools/Copilot.CodeGate/bin/Debug/net11.0/copilot-codegate.dll .
 (cd proto && buf lint)
+(cd web && node scripts/i18n-check.mjs)   # mọi t("…") có bản EN; chuỗi UI mới viết tiếng Việt trong t()
 nice -n 19 dotnet publish src/Hosts/Copilot.Server -c Release -r osx-arm64 -m:1 -o artifacts/publish/server
 ```
 
@@ -36,7 +37,8 @@ Phải đạt toàn bộ trước khi sang bước kế. Tiến độ P1: `cookb
 
 ## Hạ tầng (C-27): infra Docker trên 192.168.1.85, node chạy ở PC bất kỳ qua WireGuard
 Infra (`deploy/infra`, project `copilot-infra`): `wg-hub` 10.90.0.1 (UDP 51830), Postgres pgvector 172.31.90.10,
-Ollama GPU 172.31.90.20 (`qwen3:8b`, `bge-m3`, `qwen2.5vl:7b`), sandbox file 172.31.91.30 (mạng internal, C-28). SSH: `admin@192.168.1.85`, key `~/Server/id_ed25519_45.119.212.162_2224`
+Ollama GPU 172.31.90.20 (`qwen3:8b`, `bge-m3`, `qwen2.5vl:7b`), sandbox file 172.31.91.30 (mạng internal, C-28);
+Postgres là ảnh `copilot/postgres:age` (pgvector + Apache AGE, graph `kgraph`, C-31). SSH: `admin@192.168.1.85`, key `~/Server/id_ed25519_45.119.212.162_2224`
 (cổng 2224 của 45.119.212.162 chuyển vào máy này). Không động vào container dự án khác trên máy đó. Ngoài LAN: frp UDP 51830.
 ```bash
 deploy/infra/up.sh                    # dựng/cập nhật infra, pull model
@@ -46,6 +48,7 @@ docker compose up -d                  # compose.yaml ở gốc → http://127.0.
 docker compose logs -f                # theo dõi; docker compose down để dừng
 deploy/reset.sh --yes [--keep-models]  # XOÁ DB + key, dựng lại từ đầu (hỏi người dùng trước khi chạy)
 ```
+Node gồm 2 container: `copilot-node` (AOT) + `copilot-maf-runner` (JIT, agent MAF từ `samples/`/plugin `[CopilotAgent]`, C-30; chung mạng với node).
 Admin seed từ `deploy/node/.env` (`COPILOT_ADMIN_EMAIL` / `_PASSWORD`). Postgres/Ollama chỉ vào được qua overlay (từ trong container node). Docker trên máy dev **chỉ** dùng cho node và build node;
 kiểm xong thì dọn container/image mình tạo. Chi tiết: `cookbook/60-van-hanh/02-infra-va-node.md`.
 `deploy/server` (k3s cenos, C-26), `deploy/dev`, `deploy/compose` (C-24) chỉ còn để tham khảo.

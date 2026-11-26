@@ -47,6 +47,43 @@ public sealed class ThreadsGrpcService(IMediator mediator) : V1.ThreadService.Th
         return new V1.RateMessageResponse();
     }
 
+    public override async Task<V1.GetThreadInsightsResponse> GetThreadInsights(V1.GetThreadInsightsRequest r, ServerCallContext context)
+    {
+        var insights = await mediator.Query(new GetThreadInsightsQuery(ProtoIds.Parse(r.ThreadId, "thread_id")), context.CancellationToken);
+        var response = new V1.GetThreadInsightsResponse { AutoCompactPercent = insights.AutoCompactPercent, DefaultContextWindow = insights.DefaultContextWindow };
+        response.Runs.AddRange(insights.Runs.Select(ToProto));
+        response.Compactions.AddRange(insights.Compactions.Select(c => new V1.Compaction
+        {
+            Id = c.Id.ToString(), UptoMessageId = c.UptoMessageId.ToString(), Trigger = c.Trigger, Status = c.Status, Summary = c.Summary, Messages = c.Messages,
+            TokensBefore = c.TokensBefore, TokensAfter = c.TokensAfter, Model = c.Model, Error = c.Error, CreatedAt = Timestamp.FromDateTimeOffset(c.CreatedAt),
+        }));
+        return response;
+    }
+
+    public override async Task<V1.CompactThreadResponse> CompactThread(V1.CompactThreadRequest r, ServerCallContext context)
+    {
+        var id = await mediator.Send(new CompactThreadCommand(ProtoIds.Parse(r.ThreadId, "thread_id"), ProtoIds.ParseOptional(r.MessageId, "message_id"), r.Instructions),
+            context.CancellationToken);
+        return new V1.CompactThreadResponse { CompactionId = id.ToString() };
+    }
+
+    private static V1.RunInsight ToProto(RunInsight i)
+    {
+        var s = i.Stats;
+        var run = new V1.RunInsight
+        {
+            RunId = s.RunId, Status = s.Status, Model = s.Model, InputTokens = s.InputTokens, OutputTokens = s.OutputTokens, Calls = s.Calls, DurationMs = s.DurationMs,
+            ToolCalls = s.ToolCalls, LastInputTokens = s.LastInputTokens, LastOutputTokens = s.LastOutputTokens, SystemChars = s.SystemChars, SummaryChars = s.SummaryChars,
+            ToolChars = s.ToolChars, MessageChars = s.MessageChars, ContextWindow = i.ContextWindow, Reasoning = i.Reasoning,
+            CreatedAt = Timestamp.FromDateTimeOffset(s.CreatedAt), UpdatedAt = Timestamp.FromDateTimeOffset(s.UpdatedAt),
+        };
+        run.Tools.AddRange(i.Tools.Select(t => new V1.ToolActivity
+        {
+            CallId = t.CallId, Tool = t.Tool, ArgsJson = t.Args, ResultJson = t.Result, IsError = t.IsError, Done = t.Done, Approval = t.Approval,
+        }));
+        return run;
+    }
+
     private static V1.Thread ToProto(ThreadRow t) => new()
     {
         Id = t.Id.ToString(), WorkspaceId = t.WorkspaceId?.ToString() ?? "", Agent = t.Agent, Title = t.Title, Pinned = t.Pinned,
