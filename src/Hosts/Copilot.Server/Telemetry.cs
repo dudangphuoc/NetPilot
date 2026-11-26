@@ -4,8 +4,8 @@ using OpenTelemetry.Trace;
 
 namespace Copilot.Server;
 
-/// <summary>OTLP traces (FIX-04) when OTEL_EXPORTER_OTLP_ENDPOINT is set: Copilot spans (runs, model and tool calls,
-/// governance, providers, CQRS) plus incoming HTTP / gRPC-Web and outgoing HTTP. Without it nothing is registered.</summary>
+/// <summary>OTLP traces (FIX-04) when OTEL_EXPORTER_OTLP_ENDPOINT is set: Copilot spans (runs, model/tool calls,
+/// governance, providers, CQRS) plus incoming and outgoing HTTP. Without it nothing is registered.</summary>
 public static class Telemetry
 {
     public static IServiceCollection AddCopilotTelemetry(this IServiceCollection services, IConfiguration configuration)
