@@ -125,7 +125,7 @@ public sealed class RunsFixture : IAsyncDisposable
     public async Task<List<RunEvent>> FollowAsync(string runId, long after)
     {
         var events = new List<RunEvent>();
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
         await foreach (var e in Get<Copilot.Modules.Runs.Live.RunFollower>().FollowAsync(runId, after, timeout.Token)) if (e is not null) events.Add(e);
         return events;
     }

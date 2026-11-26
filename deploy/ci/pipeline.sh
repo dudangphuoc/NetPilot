@@ -25,7 +25,7 @@ verify() {
   docker run -d --name "$PG" --network "$NET" -e POSTGRES_USER=copilot -e POSTGRES_DB=copilot -e POSTGRES_PASSWORD="$PW" \
     "$REG/postgres:$PGTAG" postgres -c session_preload_libraries=age >/dev/null
   docker run -d --name "$OL" --network "$NET" -v "$C/ollama:/root/.ollama" ollama/ollama:0.9.6 >/dev/null
-  run --cpus=6 -w "$C/ws/dbg" "$IMG" sh -c 'dotnet build Copilot.slnx -v q -nologo -clp:ErrorsOnly \
+  run --cpus=4 -w "$C/ws/dbg" "$IMG" sh -c 'dotnet build Copilot.slnx -v q -nologo -clp:ErrorsOnly \
     && dotnet tools/Copilot.CodeGate/bin/Debug/net11.0/copilot-codegate.dll . && (cd proto && buf lint)'
   echo "-- build + CodeGate + buf ok (+$(( $(date +%s) - T0 ))s)"
   until docker exec "$PG" pg_isready -U copilot -d copilot >/dev/null 2>&1; do sleep 1; done
@@ -47,7 +47,7 @@ run --cpus=4 -w "$C/ws/aot/web" "$IMG" sh -c 'h=$(sha256sum package-lock.json | 
   node scripts/i18n-check.mjs && npx tsc --noEmit -p apps/devtools && npx tsc --noEmit -p apps/chat \
   && npx vite build --config apps/devtools/vite.config.ts --logLevel error && npx vite build --config apps/chat/vite.config.ts --logLevel error'
 step "AOT publish"
-run --cpus=10 -w "$C/ws/aot" "$IMG" sh -c "rm -rf $C/out && \
+run --cpus=8 -w "$C/ws/aot" "$IMG" sh -c "rm -rf $C/out && \
   dotnet publish src/Hosts/Copilot.Server -c Release -r linux-x64 -o $C/out/server -v q -nologo -clp:ErrorsOnly && \
   dotnet publish tools/Copilot.Cli -c Release -r linux-x64 -o $C/out/cli -v q -nologo -clp:ErrorsOnly && \
   dotnet publish src/Hosts/Copilot.MafRunner -c Release -o $C/out/runner -v q -nologo -clp:ErrorsOnly && \
