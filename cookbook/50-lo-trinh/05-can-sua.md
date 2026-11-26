@@ -51,7 +51,7 @@ Thứ tự ưu tiên: **P0** sửa ngay (rẻ, lệch spec/bảo mật) · **P1*
 |---|---|---|---|---|
 | **FIX-12** ◐ gộp `runs.events` xong (`EventCompactionWorker`, 5 phút/lần, run kết thúc > 10 phút); `IFileBlobStore` S3 chưa làm | `runs.events` phình (mỗi `TextDelta` một dòng), file `bytea` ≤ 25 MB trong DB | Không có job dọn/gộp event; `FileStore.MaxBytes = 25 MB` | Job nền gộp `TextDelta`/`ReasoningDelta` liên tiếp sau khi run kết thúc; giữ driver file Postgres mặc định, thêm `IFileBlobStore` với driver S3/MinIO tuỳ chọn. | Run xong còn ít dòng event, replay vẫn đúng; đổi driver file bằng cấu hình. |
 | **FIX-13** ✅ huỷ xuyên node + đẩy sự kiện + WatchRuns qua `LISTEN/NOTIFY` (`RunNotifications`); `CircuitBreaker`/`RateGate` vẫn theo từng node | Trạng thái trong RAM cản chạy ≥ 2 node | `CancelRun.cs:23` chỉ huỷ `executor` cục bộ; `RunFollower.Poll` 300 ms; `RunsGrpcService.cs:51` poll 2 s; `CircuitBreaker`, `RateGate` theo node | Postgres `LISTEN/NOTIFY` cho event mới và lệnh huỷ (không thêm Redis). | Huỷ ở node B dừng run ở node A; `WatchRuns` nhận đẩy ngay. |
-| **FIX-14** | Phụ thuộc nội bộ MAF + AGE bản RC | `Copilot.Modules.Maf/MafSessionState.cs:34` (`_pendingApprovalRequests`) · `deploy/infra/postgres/Dockerfile:4` (`PG17/v1.6.0-rc0`) | Theo dõi bản MAF có `ChatHistoryProvider` sạch AOT; nâng AGE lên bản GA khi có. Giữ scenario `maf_*` làm lưới an toàn. | Có mục theo dõi phiên bản trong nhật ký P2. |
+| **FIX-14** ✅ (bảng theo dõi ở §5) | Phụ thuộc nội bộ MAF + AGE bản RC | `Copilot.Modules.Maf/MafSessionState.cs:34` (`_pendingApprovalRequests`) · `deploy/infra/postgres/Dockerfile:4` (`PG17/v1.6.0-rc0`) | Theo dõi bản MAF có `ChatHistoryProvider` sạch AOT; nâng AGE lên bản GA khi có. Giữ scenario `maf_*` làm lưới an toàn. | Có mục theo dõi phiên bản trong nhật ký P2. |
 
 ## 3. FIX-10 — Local Standalone Dev (chi tiết)
 
@@ -74,6 +74,16 @@ Thứ tự ưu tiên: **P0** sửa ngay (rẻ, lệch spec/bảo mật) · **P1*
 4. `CLAUDE.md` + `cookbook/60-van-hanh/`: mục "Chạy local".
 
 **Xong khi:** `docker compose -f compose.local.yaml up -d` (sau lần build đầu) mở được `http://127.0.0.1:8088/chat/` và `/devtools/`, đăng nhập admin seed, chat được với một model (Ollama profile hoặc BYOK); scenario chạy được với Postgres local.
+
+## 5. Phụ thuộc cần theo dõi (FIX-14)
+
+| Phụ thuộc | Đang ghim | Vì sao theo dõi | Khi có bản mới |
+|---|---|---|---|
+| `Microsoft.Agents.AI` (MAF) | 1.28.0 | `MafSessionState` dựng JSON session với khoá nội bộ `_pendingApprovalRequests` (C-25); `SerializeSessionAsync` hỏng AOT sau duyệt (C-30) | chạy nhóm kịch bản `maf_*` / `maf_runner_*`; nếu `ChatHistoryProvider` sạch AOT thì bỏ khoá nội bộ |
+| Apache AGE | `PG17/v1.6.0-rc0` (build từ nguồn, `deploy/infra/postgres`) | bản RC | lên GA: đổi tag trong Dockerfile + `PGTAG` của `deploy/ci/pipeline.sh` + `postgres.version` của gitops `apps/copilot`; kịch bản `knowledge_*` |
+| `Microsoft.Extensions.AI` | 10.11.0 | `AgentLoop` tự điều khiển vòng lặp trên kiểu MEAI | đọc changelog phần `FunctionCallContent`, streaming usage |
+| `ModelContextProtocol.Core` | 2.2.0 | adapter MCP | kịch bản `mcp_*` |
+| Ollama | 0.9.6 | API `/v1` + `OLLAMA_CONTEXT_LENGTH` | khớp `Chat:ContextWindows` (C-32) |
 
 ## 4. Tính năng mới đi kèm
 

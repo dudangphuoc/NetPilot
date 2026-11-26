@@ -506,3 +506,24 @@ Ollama trên infra được tạo lại với `OLLAMA_CONTEXT_LENGTH=16384`.
 **Thử phá:** cho `Login` ném lỗi khi sai mật khẩu → kịch bản khoá tài khoản đỏ. Lưu ý trung thực: nó đỏ vì ngoại lệ lọt ra khỏi kịch bản, chưa phải vì đo được bộ đếm bị rollback — đủ để chặn cách làm sai này quay lại, nhưng không phải phép đo trực tiếp.
 
 **Chưa làm:** OIDC/Zitadel (P2); trang đăng nhập trên UI (làm cùng 1.8/1.9); giới hạn tần suất đăng nhập theo IP (hiện chỉ theo tài khoản).
+
+
+## 2026-11-26/27 — Prod trên cenos (C-35) và danh sách cần sửa (50/05)
+
+**Làm:**
+- Prod: k3s `cenos`, chart `gitops-org/apps/copilot` (server + MAF runner chung pod, `db` pgvector + AGE, `sandbox` cô lập),
+  DB cũ chuyển sang (8 user, 14 run khớp), WireGuard tới Ollama ở nhà qua frp.
+- CI/CD: runner `infra-i7` ở máy infra (dind riêng, cache bền), `deploy/ci/pipeline.sh` build tăng dần + chạy song song;
+  merge vào `main` → ảnh GHCR → tag gitops → ArgoCD. Đổi PR làm việc: CI chạy trên PR, không triển khai.
+- 50/05: FIX-01 SecretBox, FIX-02 outbox (giữ bảng), FIX-03 tool đọc song song, FIX-04 OpenTelemetry, FIX-07 CPCODE004,
+  FIX-08 code sinh ra đĩa, FIX-09 bài 00/04, FIX-10 chạy một mình trên laptop, FIX-11 CI, FIX-12 gộp `runs.events`,
+  FIX-13 `LISTEN/NOTIFY`, FIX-14 bảng theo dõi phụ thuộc.
+
+**Kiểm chứng:** CI 122/122 kịch bản (thêm `read_only_tools_run_together_in_order`, `events_deltas_merged_after_run`,
+`remote_run_events_pushed_by_notify`); thời gian CI 1–2,5 phút (mã server đổi thì AOT biên dịch lại).
+Thử phá: hai job chồng nhau trên runner làm hai ILC cùng ghi `obj/` → thêm nhãn container và dọn khi huỷ.
+
+**Lệch thiết kế / chưa làm:**
+- ARC trên cenos (2 lõi N100) mất ~21 phút mỗi lần → bỏ, runner chuyển về máy infra.
+- `IFileBlobStore` (S3) của FIX-12 chưa làm; `CircuitBreaker`/`RateGate` vẫn theo từng node.
+- Cổng LAN 51830 của máy Windows đóng → prod đi frp `45.119.212.162:51830`.
