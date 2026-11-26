@@ -35,6 +35,8 @@ public sealed class RunsModule : IHarnessModule
         services.AddSingleton(sp => ActivatorUtilities.CreateInstance<Queue.RunQueueWorker>(sp, maxConcurrent));
         services.AddScoped<Queue.RunQueue>();
         services.AddHostedService<Queue.RunQueuePoller>();
+        services.AddSingleton<Recording.EventCompactionWorker>();
+        services.AddHostedService(sp => sp.GetRequiredService<Recording.EventCompactionWorker>());
         services.AddSingleton<RunsMaintenance>();
         services.AddScoped<RunAccess>();
         services.AddScoped<Threads.ThreadAccess>();
