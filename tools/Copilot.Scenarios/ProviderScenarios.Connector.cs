@@ -14,7 +14,7 @@ public static partial class ProviderScenarios
     /// with a refreshed token; no API-key path, never workspace-owned.</summary>
     private static async Task<string?> ConnectorDeviceFlow(ProvidersFixture f)
     {
-        var carol = await f.AddUserAsync("carol@copilot.local");
+        var carol = await f.AddUserAsync("connector-user@copilot.local");
         var started = await f.As(carol, m => m.Send(new StartGitHubLoginCommand()).AsTask());
         var first = await f.As(carol, m => m.Send(new PollGitHubLoginCommand(started.LoginId)).AsTask());
         var second = await f.As(carol, m => m.Send(new PollGitHubLoginCommand(started.LoginId)).AsTask());
