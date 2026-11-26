@@ -27,6 +27,7 @@ public static partial class ChatScenarios
         yield return new("chat_feedback_votes", () => Feedback(f));
         yield return new("chat_compaction_replaces_history", () => Compaction(f));
         yield return new("chat_insights_usage_and_tools", () => Insights(f));
+        yield return new("chat_model_title_and_waiting_dot", () => TitleAndWaiting(f));
     }
 
     private sealed class ChatState

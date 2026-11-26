@@ -11,6 +11,8 @@ option csharp_namespace = "Copilot.Contracts.V1";
 service ProviderService {
   rpc CreateConnection(CreateConnectionRequest) returns (CreateConnectionResponse);
   rpc ListConnections(ListConnectionsRequest) returns (ListConnectionsResponse);
+  // Chat models the caller may pick for a turn (own, workspace and instance keys as the BYOK policy allows).
+  rpc ListMyModels(ListMyModelsRequest) returns (ListMyModelsResponse);
   rpc RotateConnectionKey(RotateConnectionKeyRequest) returns (RotateConnectionKeyResponse);
   rpc DeleteConnection(DeleteConnectionRequest) returns (DeleteConnectionResponse);
   rpc TestConnection(TestConnectionRequest) returns (TestConnectionResponse);
@@ -78,6 +80,24 @@ message ListConnectionsRequest {
 
 message ListConnectionsResponse {
   repeated Connection connections = 1;
+}
+
+message ListMyModelsRequest {
+  string workspace_id = 1;
+}
+
+message ModelChoice {
+  string model = 1;
+  // cheap | standard | reasoning
+  string tier = 2;
+  // Name of the connection that would serve it (most specific owner first).
+  string connection = 3;
+  // user | workspace | instance
+  string owner = 4;
+}
+
+message ListMyModelsResponse {
+  repeated ModelChoice models = 1;
 }
 
 message RotateConnectionKeyRequest {

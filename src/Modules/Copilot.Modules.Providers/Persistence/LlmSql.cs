@@ -24,7 +24,10 @@ public static partial class LlmSql
 
     [SqlQuery("Llm/FindCandidates.sql")]
     public static partial Task<List<CandidateRow>> FindCandidatesAsync(this IReadSession db, ProviderProtocol protocol, string tier, Guid? workspaceId, Guid? userId,
-        Guid? onlyConnection, CancellationToken ct);
+        Guid? onlyConnection, string? model, CancellationToken ct);
+
+    [SqlQuery("Llm/ListModelChoices.sql")]
+    public static partial Task<List<ModelChoiceRow>> ListModelChoicesAsync(this IReadSession db, Guid? workspaceId, Guid userId, CancellationToken ct);
 
     [SqlQuery("Llm/GetPolicy.sql")]
     public static partial Task<PolicyRow?> GetPolicyAsync(this IReadSession db, Guid workspaceId, CancellationToken ct);

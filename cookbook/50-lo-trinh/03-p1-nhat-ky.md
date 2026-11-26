@@ -15,7 +15,7 @@
 | 1.6 Kênh chat proto | **Xong** (2026-11-25) — trừ `OpenSession` (widget, P3) |
 | 1.7 MAF adapter | **Xong** (2026-11-26) — trong tiến trình + MAF runner (C-30) |
 | 1.8 DevTools | **Gần xong** (2026-11-26) — 16/17 màn hình + Hạ tầng; chưa S-06 môi trường dev/prod |
-| 1.9 Chatbox UI | **Gần xong** (2026-11-26) — chat, đính kèm, Key của tôi, 👍/👎, suy luận/tool lưu lại, token từng lượt, bảng Context + compact (C-32), i18n EN; chưa đổi model khi tạo lại |
+| 1.9 Chatbox UI | **Gần xong** (2026-11-26) — chat, đính kèm, Key của tôi, 👍/👎, suy luận/tool lưu lại, token từng lượt, bảng Context + compact (C-32), i18n EN, chọn model theo lượt / tạo lại, tiêu đề do model, chấm chờ duyệt, ⌘K, trích nguồn |
 | 1.10 Eval tối thiểu | **Xong** (2026-11-26) — module evals, 👎 → case, bộ mẫu 10 case đạt 10/10 trên qwen3:8b |
 
 ## 1.1 Lõi — 2026-11-25
@@ -56,6 +56,24 @@
 **Lỗi bắt được:** (1) dùng `DateTimeOffset.UtcNow` trong mã kịch bản — analyzer cấm, đổi sang `IClock`. (2) Trailer gRPC chỉ nhận ASCII; thông báo lỗi có "–" làm server ném lỗi, client nhận `Unknown` → percent-encode giá trị `x-error-field-*`.
 
 **Chưa làm / lệch:** đăng nhập bằng mật khẩu/cookie và OIDC để đợt DevTools (1.8); `OpenSession` đổi embed key → token phiên để 1.6; `ChatService` vẫn mở ẩn danh (siết ở 1.6); bảng `platform.outbox`/`jobs` đã có nhưng dispatcher chưa chạy (cần khi có sự kiện đầu tiên); audit (`gov.audit`) để 1.5.
+
+## 1.9 (tiếp): chọn model theo lượt, tiêu đề do model đặt, chấm chờ duyệt, ⌘K, trích nguồn — 2026-11-26
+
+**Làm:**
+- **Chọn model theo lượt:**
+  - `ProviderScope.Model`; `FindCandidates` nhận `@model`, chỉ lấy các key có model đó, ở bất kỳ tier nào.
+  - `RunRequest` và `RunCheckpoint.Model` giữ lựa chọn khi resume và replay.
+  - Proto: `StreamRequest.model`, `RegenerateRequest.model`; `ProvidersService.ListMyModels` liệt kê model của key cá nhân, workspace, instance theo chính sách BYOK.
+  - Chatbox: chip model ở ô nhập (nhớ lựa chọn), menu "Tạo lại với…" cạnh nút tạo lại.
+- **Tiêu đề do model đặt:** `ThreadTitler`, bật bằng `Chat:ModelTitles`. Sau câu trả lời đầu tiên, gọi model tier `cheap` bằng key của người dùng. `AutoTitle` chỉ thay tiêu đề lấy từ tin nhắn đầu, một lần, và không đè tên người dùng đã đổi.
+- **Chấm chờ duyệt:** `ThreadRow.Waiting` (có run `suspended`) → chấm vàng ở thanh bên. Index `runs.thread_runs (thread_id)`.
+- **⌘K / Ctrl+K:** tạo hội thoại mới hoặc tìm và nhảy tới hội thoại; điều khiển bằng bàn phím.
+- **Trích nguồn:** `[n]` khớp kết quả `knowledge_search` của cùng lượt thành chip; rê chuột thấy nguồn và đoạn trích.
+
+**Kiểm chứng:** 117/117. Kịch bản mới `chat_model_title_and_waiting_dot`:
+- tiêu đề được làm sạch (bỏ `<think>`, ngoặc kép, dấu chấm cuối); lần đặt thứ hai không đè;
+- thread có run chờ client tool hiện `Waiting`;
+- model chọn cho lượt đi tới `ProviderScope.Model`.
 
 ## Chatbox: lượt rõ ràng, token, context, compact; cổng i18n — 2026-11-26 (C-32)
 

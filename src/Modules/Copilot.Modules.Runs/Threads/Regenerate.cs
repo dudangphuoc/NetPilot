@@ -9,9 +9,9 @@ using Microsoft.Extensions.AI;
 
 namespace Copilot.Modules.Runs.Threads;
 
-/// <summary>Answer a user message again: a new run whose answer is a sibling branch of the earlier ones.</summary>
+/// <summary>Answer a user message again (optionally with another model) as a sibling branch.</summary>
 [Access(AccessKind.Authenticated)]
-public sealed record RegenerateCommand(Guid ThreadId, Guid UserMessageId, string? Agent = null) : ICommand<ChatStarted>;
+public sealed record RegenerateCommand(Guid ThreadId, Guid UserMessageId, string? Agent = null, string? Model = null) : ICommand<ChatStarted>;
 
 /// <summary>Handles <see cref="RegenerateCommand"/>.</summary>
 public sealed class RegenerateCommandHandler(IWriteSession db, IClock clock, ICurrentUser user, ThreadAccess threads, Queue.RunQueue queue)
@@ -27,7 +27,8 @@ public sealed class RegenerateCommandHandler(IWriteSession db, IClock clock, ICu
         var runId = Guid.CreateVersion7().ToString();
         await db.InsertThreadRunAsync(runId, c.ThreadId, question.Id, clock.UtcNow, ct);
         await db.TouchThreadAsync(c.ThreadId, clock.UtcNow, ct);
-        var request = new RunRequest(c.Agent ?? thread.Agent, c.ThreadId.ToString(), history, [], user.RequireUser().ToString(), thread.WorkspaceId?.ToString(), runId);
+        var request = new RunRequest(c.Agent ?? thread.Agent, c.ThreadId.ToString(), history, [], user.RequireUser().ToString(), thread.WorkspaceId?.ToString(), runId,
+            StartChatCommandHandler.Model(c.Model?.Length > 120 ? throw new InvalidArgumentException("MODEL_INVALID", "model is too long") : c.Model));
         await queue.EnqueueAsync(request, ct);
         return new ChatStarted(runId, c.ThreadId, question.Id);
     }

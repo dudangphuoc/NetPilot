@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/providers.proto.
  */
 export const file_copilot_v1_providers: GenFile = /*@__PURE__*/
-  fileDesc("Chpjb3BpbG90L3YxL3Byb3ZpZGVycy5wcm90bxIKY29waWxvdC52MSLsAgoKQ29ubmVjdGlvbhIKCgJpZBgBIAEoCRIqCgVvd25lchgCIAEoDjIbLmNvcGlsb3QudjEuQ29ubmVjdGlvbk93bmVyEhQKDHdvcmtzcGFjZV9pZBgDIAEoCRIPCgd1c2VyX2lkGAQgASgJEgwKBG5hbWUYBSABKAkSLgoIcHJvdG9jb2wYBiABKA4yHC5jb3BpbG90LnYxLlByb3ZpZGVyUHJvdG9jb2wSJgoEdHlwZRgHIAEoDjIYLmNvcGlsb3QudjEuUHJvdmlkZXJUeXBlEhAKCGVuZHBvaW50GAggASgJEhAKCGtleV9oaW50GAkgASgJEhUKDWRlZmF1bHRfbW9kZWwYCiABKAkSLgoKY3JlYXRlZF9hdBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKcm90YXRlZF9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAi+wEKF0NyZWF0ZUNvbm5lY3Rpb25SZXF1ZXN0EioKBW93bmVyGAEgASgOMhsuY29waWxvdC52MS5Db25uZWN0aW9uT3duZXISFAoMd29ya3NwYWNlX2lkGAIgASgJEgwKBG5hbWUYAyABKAkSLgoIcHJvdG9jb2wYBCABKA4yHC5jb3BpbG90LnYxLlByb3ZpZGVyUHJvdG9jb2wSJgoEdHlwZRgFIAEoDjIYLmNvcGlsb3QudjEuUHJvdmlkZXJUeXBlEhAKCGVuZHBvaW50GAYgASgJEg8KB2FwaV9rZXkYByABKAkSFQoNZGVmYXVsdF9tb2RlbBgIIAEoCSIxChhDcmVhdGVDb25uZWN0aW9uUmVzcG9uc2USFQoNY29ubmVjdGlvbl9pZBgBIAEoCSIuChZMaXN0Q29ubmVjdGlvbnNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSJGChdMaXN0Q29ubmVjdGlvbnNSZXNwb25zZRIrCgtjb25uZWN0aW9ucxgBIAMoCzIWLmNvcGlsb3QudjEuQ29ubmVjdGlvbiJEChpSb3RhdGVDb25uZWN0aW9uS2V5UmVxdWVzdBIVCg1jb25uZWN0aW9uX2lkGAEgASgJEg8KB2FwaV9rZXkYAiABKAkiHQobUm90YXRlQ29ubmVjdGlvbktleVJlc3BvbnNlIjAKF0RlbGV0ZUNvbm5lY3Rpb25SZXF1ZXN0EhUKDWNvbm5lY3Rpb25faWQYASABKAkiGgoYRGVsZXRlQ29ubmVjdGlvblJlc3BvbnNlIi4KFVRlc3RDb25uZWN0aW9uUmVxdWVzdBIVCg1jb25uZWN0aW9uX2lkGAEgASgJIlcKFlRlc3RDb25uZWN0aW9uUmVzcG9uc2USCgoCb2sYASABKAgSDAoEY29kZRgCIAEoCRIPCgdtZXNzYWdlGAMgASgJEhIKCmxhdGVuY3lfbXMYBCABKAMiiAEKElVwc2VydE1vZGVsUmVxdWVzdBIVCg1jb25uZWN0aW9uX2lkGAEgASgJEg0KBW1vZGVsGAIgASgJEgwKBHRpZXIYAyABKAkSGAoQbWF4X3N0YXRlX3Rva2VucxgEIAEoBRIRCglycG1fbGltaXQYBSABKAUSEQoJYXZhaWxhYmxlGAYgASgIIhUKE1Vwc2VydE1vZGVsUmVzcG9uc2UiZgoUU2V0Qnlva1BvbGljeVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhcKD2FsbG93X3VzZXJfa2V5cxgCIAEoCBIfChdhbGxvd19pbnN0YW5jZV9mYWxsYmFjaxgDIAEoCCIXChVTZXRCeW9rUG9saWN5UmVzcG9uc2UiVAoQTGlzdFVzYWdlUmVxdWVzdBIVCg1jb25uZWN0aW9uX2lkGAEgASgJEikKBXNpbmNlGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKIAQoLVXNhZ2VNaW51dGUSKgoGbWludXRlGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIQCghyZXF1ZXN0cxgCIAEoBRIOCgZlcnJvcnMYAyABKAUSFAoMaW5wdXRfdG9rZW5zGAQgASgDEhUKDW91dHB1dF90b2tlbnMYBSABKAMiPQoRTGlzdFVzYWdlUmVzcG9uc2USKAoHbWludXRlcxgBIAMoCzIXLmNvcGlsb3QudjEuVXNhZ2VNaW51dGUiMgoORGVjaXNpb25PcHRpb24SCwoDa2V5GAEgASgJEhMKC2Rlc2NyaXB0aW9uGAIgASgJIokBChBEZWNpc2lvblF1ZXN0aW9uEgoKAmlkGAEgASgJEiYKBGtpbmQYAiABKA4yGC5jb3BpbG90LnYxLkRlY2lzaW9uS2luZBIUCgxpbnN0cnVjdGlvbnMYAyABKAkSKwoHb3B0aW9ucxgEIAMoCzIaLmNvcGlsb3QudjEuRGVjaXNpb25PcHRpb24iegoNRGVjaWRlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDQoFc3RhdGUYAiABKAkSLwoJcXVlc3Rpb25zGAMgAygLMhwuY29waWxvdC52MS5EZWNpc2lvblF1ZXN0aW9uEhMKC2RlYWRsaW5lX21zGAQgASgFIr0CCg5EZWNpc2lvbkFuc3dlchITCgtxdWVzdGlvbl9pZBgBIAEoCRImCgRraW5kGAIgASgOMhguY29waWxvdC52MS5EZWNpc2lvbktpbmQSDgoGY2hvaWNlGAMgASgJEhIKBXNjb3JlGAQgASgBSACIAQESEgoFdmFsdWUYBSABKAFIAYgBARIXCgpjb25maWRlbmNlGAYgASgBSAKIAQESRAoNcHJvYmFiaWxpdGllcxgHIAMoCzItLmNvcGlsb3QudjEuRGVjaXNpb25BbnN3ZXIuUHJvYmFiaWxpdGllc0VudHJ5GjQKElByb2JhYmlsaXRpZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAE6AjgBQggKBl9zY29yZUIICgZfdmFsdWVCDQoLX2NvbmZpZGVuY2UiZwoORGVjaWRlUmVzcG9uc2USKwoHYW5zd2VycxgBIAMoCzIaLmNvcGlsb3QudjEuRGVjaXNpb25BbnN3ZXISEgoKZGVjaWRlZF9ieRgCIAEoCRIUCgxpbnB1dF90b2tlbnMYAyABKAMqjQEKD0Nvbm5lY3Rpb25Pd25lchIgChxDT05ORUNUSU9OX09XTkVSX1VOU1BFQ0lGSUVEEAASHQoZQ09OTkVDVElPTl9PV05FUl9JTlNUQU5DRRABEh4KGkNPTk5FQ1RJT05fT1dORVJfV09SS1NQQUNFEAISGQoVQ09OTkVDVElPTl9PV05FUl9VU0VSEAMqcQoQUHJvdmlkZXJQcm90b2NvbBIhCh1QUk9WSURFUl9QUk9UT0NPTF9VTlNQRUNJRklFRBAAEhoKFlBST1ZJREVSX1BST1RPQ09MX0NIQVQQARIeChpQUk9WSURFUl9QUk9UT0NPTF9ERUNJU0lPThACKqcBCgxQcm92aWRlclR5cGUSHQoZUFJPVklERVJfVFlQRV9VTlNQRUNJRklFRBAAEiMKH1BST1ZJREVSX1RZUEVfT1BFTkFJX0NPTVBBVElCTEUQARIbChdQUk9WSURFUl9UWVBFX0FOVEhST1BJQxACEhoKFlBST1ZJREVSX1RZUEVfVFlQRVNBRkUQAxIaChZQUk9WSURFUl9UWVBFX0RFRVBTRUVLEAQqeAoMRGVjaXNpb25LaW5kEh0KGURFQ0lTSU9OX0tJTkRfVU5TUEVDSUZJRUQQABIYChRERUNJU0lPTl9LSU5EX0NIT0lDRRABEhcKE0RFQ0lTSU9OX0tJTkRfU0NPUkUQAhIWChJERUNJU0lPTl9LSU5EX05PVUwQAzKdBgoPUHJvdmlkZXJTZXJ2aWNlEl0KEENyZWF0ZUNvbm5lY3Rpb24SIy5jb3BpbG90LnYxLkNyZWF0ZUNvbm5lY3Rpb25SZXF1ZXN0GiQuY29waWxvdC52MS5DcmVhdGVDb25uZWN0aW9uUmVzcG9uc2USWgoPTGlzdENvbm5lY3Rpb25zEiIuY29waWxvdC52MS5MaXN0Q29ubmVjdGlvbnNSZXF1ZXN0GiMuY29waWxvdC52MS5MaXN0Q29ubmVjdGlvbnNSZXNwb25zZRJmChNSb3RhdGVDb25uZWN0aW9uS2V5EiYuY29waWxvdC52MS5Sb3RhdGVDb25uZWN0aW9uS2V5UmVxdWVzdBonLmNvcGlsb3QudjEuUm90YXRlQ29ubmVjdGlvbktleVJlc3BvbnNlEl0KEERlbGV0ZUNvbm5lY3Rpb24SIy5jb3BpbG90LnYxLkRlbGV0ZUNvbm5lY3Rpb25SZXF1ZXN0GiQuY29waWxvdC52MS5EZWxldGVDb25uZWN0aW9uUmVzcG9uc2USVwoOVGVzdENvbm5lY3Rpb24SIS5jb3BpbG90LnYxLlRlc3RDb25uZWN0aW9uUmVxdWVzdBoiLmNvcGlsb3QudjEuVGVzdENvbm5lY3Rpb25SZXNwb25zZRJOCgtVcHNlcnRNb2RlbBIeLmNvcGlsb3QudjEuVXBzZXJ0TW9kZWxSZXF1ZXN0Gh8uY29waWxvdC52MS5VcHNlcnRNb2RlbFJlc3BvbnNlElQKDVNldEJ5b2tQb2xpY3kSIC5jb3BpbG90LnYxLlNldEJ5b2tQb2xpY3lSZXF1ZXN0GiEuY29waWxvdC52MS5TZXRCeW9rUG9saWN5UmVzcG9uc2USSAoJTGlzdFVzYWdlEhwuY29waWxvdC52MS5MaXN0VXNhZ2VSZXF1ZXN0Gh0uY29waWxvdC52MS5MaXN0VXNhZ2VSZXNwb25zZRI/CgZEZWNpZGUSGS5jb3BpbG90LnYxLkRlY2lkZVJlcXVlc3QaGi5jb3BpbG90LnYxLkRlY2lkZVJlc3BvbnNlQheqAhRDb3BpbG90LkNvbnRyYWN0cy5WMWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Chpjb3BpbG90L3YxL3Byb3ZpZGVycy5wcm90bxIKY29waWxvdC52MSLsAgoKQ29ubmVjdGlvbhIKCgJpZBgBIAEoCRIqCgVvd25lchgCIAEoDjIbLmNvcGlsb3QudjEuQ29ubmVjdGlvbk93bmVyEhQKDHdvcmtzcGFjZV9pZBgDIAEoCRIPCgd1c2VyX2lkGAQgASgJEgwKBG5hbWUYBSABKAkSLgoIcHJvdG9jb2wYBiABKA4yHC5jb3BpbG90LnYxLlByb3ZpZGVyUHJvdG9jb2wSJgoEdHlwZRgHIAEoDjIYLmNvcGlsb3QudjEuUHJvdmlkZXJUeXBlEhAKCGVuZHBvaW50GAggASgJEhAKCGtleV9oaW50GAkgASgJEhUKDWRlZmF1bHRfbW9kZWwYCiABKAkSLgoKY3JlYXRlZF9hdBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKcm90YXRlZF9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAi+wEKF0NyZWF0ZUNvbm5lY3Rpb25SZXF1ZXN0EioKBW93bmVyGAEgASgOMhsuY29waWxvdC52MS5Db25uZWN0aW9uT3duZXISFAoMd29ya3NwYWNlX2lkGAIgASgJEgwKBG5hbWUYAyABKAkSLgoIcHJvdG9jb2wYBCABKA4yHC5jb3BpbG90LnYxLlByb3ZpZGVyUHJvdG9jb2wSJgoEdHlwZRgFIAEoDjIYLmNvcGlsb3QudjEuUHJvdmlkZXJUeXBlEhAKCGVuZHBvaW50GAYgASgJEg8KB2FwaV9rZXkYByABKAkSFQoNZGVmYXVsdF9tb2RlbBgIIAEoCSIxChhDcmVhdGVDb25uZWN0aW9uUmVzcG9uc2USFQoNY29ubmVjdGlvbl9pZBgBIAEoCSIuChZMaXN0Q29ubmVjdGlvbnNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSJGChdMaXN0Q29ubmVjdGlvbnNSZXNwb25zZRIrCgtjb25uZWN0aW9ucxgBIAMoCzIWLmNvcGlsb3QudjEuQ29ubmVjdGlvbiIrChNMaXN0TXlNb2RlbHNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSJNCgtNb2RlbENob2ljZRINCgVtb2RlbBgBIAEoCRIMCgR0aWVyGAIgASgJEhIKCmNvbm5lY3Rpb24YAyABKAkSDQoFb3duZXIYBCABKAkiPwoUTGlzdE15TW9kZWxzUmVzcG9uc2USJwoGbW9kZWxzGAEgAygLMhcuY29waWxvdC52MS5Nb2RlbENob2ljZSJEChpSb3RhdGVDb25uZWN0aW9uS2V5UmVxdWVzdBIVCg1jb25uZWN0aW9uX2lkGAEgASgJEg8KB2FwaV9rZXkYAiABKAkiHQobUm90YXRlQ29ubmVjdGlvbktleVJlc3BvbnNlIjAKF0RlbGV0ZUNvbm5lY3Rpb25SZXF1ZXN0EhUKDWNvbm5lY3Rpb25faWQYASABKAkiGgoYRGVsZXRlQ29ubmVjdGlvblJlc3BvbnNlIi4KFVRlc3RDb25uZWN0aW9uUmVxdWVzdBIVCg1jb25uZWN0aW9uX2lkGAEgASgJIlcKFlRlc3RDb25uZWN0aW9uUmVzcG9uc2USCgoCb2sYASABKAgSDAoEY29kZRgCIAEoCRIPCgdtZXNzYWdlGAMgASgJEhIKCmxhdGVuY3lfbXMYBCABKAMiiAEKElVwc2VydE1vZGVsUmVxdWVzdBIVCg1jb25uZWN0aW9uX2lkGAEgASgJEg0KBW1vZGVsGAIgASgJEgwKBHRpZXIYAyABKAkSGAoQbWF4X3N0YXRlX3Rva2VucxgEIAEoBRIRCglycG1fbGltaXQYBSABKAUSEQoJYXZhaWxhYmxlGAYgASgIIhUKE1Vwc2VydE1vZGVsUmVzcG9uc2UiZgoUU2V0Qnlva1BvbGljeVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhcKD2FsbG93X3VzZXJfa2V5cxgCIAEoCBIfChdhbGxvd19pbnN0YW5jZV9mYWxsYmFjaxgDIAEoCCIXChVTZXRCeW9rUG9saWN5UmVzcG9uc2UiVAoQTGlzdFVzYWdlUmVxdWVzdBIVCg1jb25uZWN0aW9uX2lkGAEgASgJEikKBXNpbmNlGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKIAQoLVXNhZ2VNaW51dGUSKgoGbWludXRlGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIQCghyZXF1ZXN0cxgCIAEoBRIOCgZlcnJvcnMYAyABKAUSFAoMaW5wdXRfdG9rZW5zGAQgASgDEhUKDW91dHB1dF90b2tlbnMYBSABKAMiPQoRTGlzdFVzYWdlUmVzcG9uc2USKAoHbWludXRlcxgBIAMoCzIXLmNvcGlsb3QudjEuVXNhZ2VNaW51dGUiMgoORGVjaXNpb25PcHRpb24SCwoDa2V5GAEgASgJEhMKC2Rlc2NyaXB0aW9uGAIgASgJIokBChBEZWNpc2lvblF1ZXN0aW9uEgoKAmlkGAEgASgJEiYKBGtpbmQYAiABKA4yGC5jb3BpbG90LnYxLkRlY2lzaW9uS2luZBIUCgxpbnN0cnVjdGlvbnMYAyABKAkSKwoHb3B0aW9ucxgEIAMoCzIaLmNvcGlsb3QudjEuRGVjaXNpb25PcHRpb24iegoNRGVjaWRlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDQoFc3RhdGUYAiABKAkSLwoJcXVlc3Rpb25zGAMgAygLMhwuY29waWxvdC52MS5EZWNpc2lvblF1ZXN0aW9uEhMKC2RlYWRsaW5lX21zGAQgASgFIr0CCg5EZWNpc2lvbkFuc3dlchITCgtxdWVzdGlvbl9pZBgBIAEoCRImCgRraW5kGAIgASgOMhguY29waWxvdC52MS5EZWNpc2lvbktpbmQSDgoGY2hvaWNlGAMgASgJEhIKBXNjb3JlGAQgASgBSACIAQESEgoFdmFsdWUYBSABKAFIAYgBARIXCgpjb25maWRlbmNlGAYgASgBSAKIAQESRAoNcHJvYmFiaWxpdGllcxgHIAMoCzItLmNvcGlsb3QudjEuRGVjaXNpb25BbnN3ZXIuUHJvYmFiaWxpdGllc0VudHJ5GjQKElByb2JhYmlsaXRpZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAE6AjgBQggKBl9zY29yZUIICgZfdmFsdWVCDQoLX2NvbmZpZGVuY2UiZwoORGVjaWRlUmVzcG9uc2USKwoHYW5zd2VycxgBIAMoCzIaLmNvcGlsb3QudjEuRGVjaXNpb25BbnN3ZXISEgoKZGVjaWRlZF9ieRgCIAEoCRIUCgxpbnB1dF90b2tlbnMYAyABKAMqjQEKD0Nvbm5lY3Rpb25Pd25lchIgChxDT05ORUNUSU9OX09XTkVSX1VOU1BFQ0lGSUVEEAASHQoZQ09OTkVDVElPTl9PV05FUl9JTlNUQU5DRRABEh4KGkNPTk5FQ1RJT05fT1dORVJfV09SS1NQQUNFEAISGQoVQ09OTkVDVElPTl9PV05FUl9VU0VSEAMqcQoQUHJvdmlkZXJQcm90b2NvbBIhCh1QUk9WSURFUl9QUk9UT0NPTF9VTlNQRUNJRklFRBAAEhoKFlBST1ZJREVSX1BST1RPQ09MX0NIQVQQARIeChpQUk9WSURFUl9QUk9UT0NPTF9ERUNJU0lPThACKqcBCgxQcm92aWRlclR5cGUSHQoZUFJPVklERVJfVFlQRV9VTlNQRUNJRklFRBAAEiMKH1BST1ZJREVSX1RZUEVfT1BFTkFJX0NPTVBBVElCTEUQARIbChdQUk9WSURFUl9UWVBFX0FOVEhST1BJQxACEhoKFlBST1ZJREVSX1RZUEVfVFlQRVNBRkUQAxIaChZQUk9WSURFUl9UWVBFX0RFRVBTRUVLEAQqeAoMRGVjaXNpb25LaW5kEh0KGURFQ0lTSU9OX0tJTkRfVU5TUEVDSUZJRUQQABIYChRERUNJU0lPTl9LSU5EX0NIT0lDRRABEhcKE0RFQ0lTSU9OX0tJTkRfU0NPUkUQAhIWChJERUNJU0lPTl9LSU5EX05PVUwQAzLwBgoPUHJvdmlkZXJTZXJ2aWNlEl0KEENyZWF0ZUNvbm5lY3Rpb24SIy5jb3BpbG90LnYxLkNyZWF0ZUNvbm5lY3Rpb25SZXF1ZXN0GiQuY29waWxvdC52MS5DcmVhdGVDb25uZWN0aW9uUmVzcG9uc2USWgoPTGlzdENvbm5lY3Rpb25zEiIuY29waWxvdC52MS5MaXN0Q29ubmVjdGlvbnNSZXF1ZXN0GiMuY29waWxvdC52MS5MaXN0Q29ubmVjdGlvbnNSZXNwb25zZRJRCgxMaXN0TXlNb2RlbHMSHy5jb3BpbG90LnYxLkxpc3RNeU1vZGVsc1JlcXVlc3QaIC5jb3BpbG90LnYxLkxpc3RNeU1vZGVsc1Jlc3BvbnNlEmYKE1JvdGF0ZUNvbm5lY3Rpb25LZXkSJi5jb3BpbG90LnYxLlJvdGF0ZUNvbm5lY3Rpb25LZXlSZXF1ZXN0GicuY29waWxvdC52MS5Sb3RhdGVDb25uZWN0aW9uS2V5UmVzcG9uc2USXQoQRGVsZXRlQ29ubmVjdGlvbhIjLmNvcGlsb3QudjEuRGVsZXRlQ29ubmVjdGlvblJlcXVlc3QaJC5jb3BpbG90LnYxLkRlbGV0ZUNvbm5lY3Rpb25SZXNwb25zZRJXCg5UZXN0Q29ubmVjdGlvbhIhLmNvcGlsb3QudjEuVGVzdENvbm5lY3Rpb25SZXF1ZXN0GiIuY29waWxvdC52MS5UZXN0Q29ubmVjdGlvblJlc3BvbnNlEk4KC1Vwc2VydE1vZGVsEh4uY29waWxvdC52MS5VcHNlcnRNb2RlbFJlcXVlc3QaHy5jb3BpbG90LnYxLlVwc2VydE1vZGVsUmVzcG9uc2USVAoNU2V0Qnlva1BvbGljeRIgLmNvcGlsb3QudjEuU2V0Qnlva1BvbGljeVJlcXVlc3QaIS5jb3BpbG90LnYxLlNldEJ5b2tQb2xpY3lSZXNwb25zZRJICglMaXN0VXNhZ2USHC5jb3BpbG90LnYxLkxpc3RVc2FnZVJlcXVlc3QaHS5jb3BpbG90LnYxLkxpc3RVc2FnZVJlc3BvbnNlEj8KBkRlY2lkZRIZLmNvcGlsb3QudjEuRGVjaWRlUmVxdWVzdBoaLmNvcGlsb3QudjEuRGVjaWRlUmVzcG9uc2VCF6oCFENvcGlsb3QuQ29udHJhY3RzLlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message copilot.v1.Connection
@@ -190,6 +190,78 @@ export const ListConnectionsResponseSchema: GenMessage<ListConnectionsResponse> 
   messageDesc(file_copilot_v1_providers, 4);
 
 /**
+ * @generated from message copilot.v1.ListMyModelsRequest
+ */
+export type ListMyModelsRequest = Message<"copilot.v1.ListMyModelsRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+};
+
+/**
+ * Describes the message copilot.v1.ListMyModelsRequest.
+ * Use `create(ListMyModelsRequestSchema)` to create a new message.
+ */
+export const ListMyModelsRequestSchema: GenMessage<ListMyModelsRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_providers, 5);
+
+/**
+ * @generated from message copilot.v1.ModelChoice
+ */
+export type ModelChoice = Message<"copilot.v1.ModelChoice"> & {
+  /**
+   * @generated from field: string model = 1;
+   */
+  model: string;
+
+  /**
+   * cheap | standard | reasoning
+   *
+   * @generated from field: string tier = 2;
+   */
+  tier: string;
+
+  /**
+   * Name of the connection that would serve it (most specific owner first).
+   *
+   * @generated from field: string connection = 3;
+   */
+  connection: string;
+
+  /**
+   * user | workspace | instance
+   *
+   * @generated from field: string owner = 4;
+   */
+  owner: string;
+};
+
+/**
+ * Describes the message copilot.v1.ModelChoice.
+ * Use `create(ModelChoiceSchema)` to create a new message.
+ */
+export const ModelChoiceSchema: GenMessage<ModelChoice> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_providers, 6);
+
+/**
+ * @generated from message copilot.v1.ListMyModelsResponse
+ */
+export type ListMyModelsResponse = Message<"copilot.v1.ListMyModelsResponse"> & {
+  /**
+   * @generated from field: repeated copilot.v1.ModelChoice models = 1;
+   */
+  models: ModelChoice[];
+};
+
+/**
+ * Describes the message copilot.v1.ListMyModelsResponse.
+ * Use `create(ListMyModelsResponseSchema)` to create a new message.
+ */
+export const ListMyModelsResponseSchema: GenMessage<ListMyModelsResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_providers, 7);
+
+/**
  * @generated from message copilot.v1.RotateConnectionKeyRequest
  */
 export type RotateConnectionKeyRequest = Message<"copilot.v1.RotateConnectionKeyRequest"> & {
@@ -209,7 +281,7 @@ export type RotateConnectionKeyRequest = Message<"copilot.v1.RotateConnectionKey
  * Use `create(RotateConnectionKeyRequestSchema)` to create a new message.
  */
 export const RotateConnectionKeyRequestSchema: GenMessage<RotateConnectionKeyRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_providers, 5);
+  messageDesc(file_copilot_v1_providers, 8);
 
 /**
  * @generated from message copilot.v1.RotateConnectionKeyResponse
@@ -222,7 +294,7 @@ export type RotateConnectionKeyResponse = Message<"copilot.v1.RotateConnectionKe
  * Use `create(RotateConnectionKeyResponseSchema)` to create a new message.
  */
 export const RotateConnectionKeyResponseSchema: GenMessage<RotateConnectionKeyResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_providers, 6);
+  messageDesc(file_copilot_v1_providers, 9);
 
 /**
  * @generated from message copilot.v1.DeleteConnectionRequest
@@ -239,7 +311,7 @@ export type DeleteConnectionRequest = Message<"copilot.v1.DeleteConnectionReques
  * Use `create(DeleteConnectionRequestSchema)` to create a new message.
  */
 export const DeleteConnectionRequestSchema: GenMessage<DeleteConnectionRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_providers, 7);
+  messageDesc(file_copilot_v1_providers, 10);
 
 /**
  * @generated from message copilot.v1.DeleteConnectionResponse
@@ -252,7 +324,7 @@ export type DeleteConnectionResponse = Message<"copilot.v1.DeleteConnectionRespo
  * Use `create(DeleteConnectionResponseSchema)` to create a new message.
  */
 export const DeleteConnectionResponseSchema: GenMessage<DeleteConnectionResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_providers, 8);
+  messageDesc(file_copilot_v1_providers, 11);
 
 /**
  * @generated from message copilot.v1.TestConnectionRequest
@@ -269,7 +341,7 @@ export type TestConnectionRequest = Message<"copilot.v1.TestConnectionRequest"> 
  * Use `create(TestConnectionRequestSchema)` to create a new message.
  */
 export const TestConnectionRequestSchema: GenMessage<TestConnectionRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_providers, 9);
+  messageDesc(file_copilot_v1_providers, 12);
 
 /**
  * @generated from message copilot.v1.TestConnectionResponse
@@ -301,7 +373,7 @@ export type TestConnectionResponse = Message<"copilot.v1.TestConnectionResponse"
  * Use `create(TestConnectionResponseSchema)` to create a new message.
  */
 export const TestConnectionResponseSchema: GenMessage<TestConnectionResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_providers, 10);
+  messageDesc(file_copilot_v1_providers, 13);
 
 /**
  * @generated from message copilot.v1.UpsertModelRequest
@@ -343,7 +415,7 @@ export type UpsertModelRequest = Message<"copilot.v1.UpsertModelRequest"> & {
  * Use `create(UpsertModelRequestSchema)` to create a new message.
  */
 export const UpsertModelRequestSchema: GenMessage<UpsertModelRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_providers, 11);
+  messageDesc(file_copilot_v1_providers, 14);
 
 /**
  * @generated from message copilot.v1.UpsertModelResponse
@@ -356,7 +428,7 @@ export type UpsertModelResponse = Message<"copilot.v1.UpsertModelResponse"> & {
  * Use `create(UpsertModelResponseSchema)` to create a new message.
  */
 export const UpsertModelResponseSchema: GenMessage<UpsertModelResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_providers, 12);
+  messageDesc(file_copilot_v1_providers, 15);
 
 /**
  * @generated from message copilot.v1.SetByokPolicyRequest
@@ -383,7 +455,7 @@ export type SetByokPolicyRequest = Message<"copilot.v1.SetByokPolicyRequest"> & 
  * Use `create(SetByokPolicyRequestSchema)` to create a new message.
  */
 export const SetByokPolicyRequestSchema: GenMessage<SetByokPolicyRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_providers, 13);
+  messageDesc(file_copilot_v1_providers, 16);
 
 /**
  * @generated from message copilot.v1.SetByokPolicyResponse
@@ -396,7 +468,7 @@ export type SetByokPolicyResponse = Message<"copilot.v1.SetByokPolicyResponse"> 
  * Use `create(SetByokPolicyResponseSchema)` to create a new message.
  */
 export const SetByokPolicyResponseSchema: GenMessage<SetByokPolicyResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_providers, 14);
+  messageDesc(file_copilot_v1_providers, 17);
 
 /**
  * @generated from message copilot.v1.ListUsageRequest
@@ -418,7 +490,7 @@ export type ListUsageRequest = Message<"copilot.v1.ListUsageRequest"> & {
  * Use `create(ListUsageRequestSchema)` to create a new message.
  */
 export const ListUsageRequestSchema: GenMessage<ListUsageRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_providers, 15);
+  messageDesc(file_copilot_v1_providers, 18);
 
 /**
  * @generated from message copilot.v1.UsageMinute
@@ -455,7 +527,7 @@ export type UsageMinute = Message<"copilot.v1.UsageMinute"> & {
  * Use `create(UsageMinuteSchema)` to create a new message.
  */
 export const UsageMinuteSchema: GenMessage<UsageMinute> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_providers, 16);
+  messageDesc(file_copilot_v1_providers, 19);
 
 /**
  * @generated from message copilot.v1.ListUsageResponse
@@ -472,7 +544,7 @@ export type ListUsageResponse = Message<"copilot.v1.ListUsageResponse"> & {
  * Use `create(ListUsageResponseSchema)` to create a new message.
  */
 export const ListUsageResponseSchema: GenMessage<ListUsageResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_providers, 17);
+  messageDesc(file_copilot_v1_providers, 20);
 
 /**
  * @generated from message copilot.v1.DecisionOption
@@ -494,7 +566,7 @@ export type DecisionOption = Message<"copilot.v1.DecisionOption"> & {
  * Use `create(DecisionOptionSchema)` to create a new message.
  */
 export const DecisionOptionSchema: GenMessage<DecisionOption> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_providers, 18);
+  messageDesc(file_copilot_v1_providers, 21);
 
 /**
  * @generated from message copilot.v1.DecisionQuestion
@@ -526,7 +598,7 @@ export type DecisionQuestion = Message<"copilot.v1.DecisionQuestion"> & {
  * Use `create(DecisionQuestionSchema)` to create a new message.
  */
 export const DecisionQuestionSchema: GenMessage<DecisionQuestion> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_providers, 19);
+  messageDesc(file_copilot_v1_providers, 22);
 
 /**
  * @generated from message copilot.v1.DecideRequest
@@ -558,7 +630,7 @@ export type DecideRequest = Message<"copilot.v1.DecideRequest"> & {
  * Use `create(DecideRequestSchema)` to create a new message.
  */
 export const DecideRequestSchema: GenMessage<DecideRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_providers, 20);
+  messageDesc(file_copilot_v1_providers, 23);
 
 /**
  * @generated from message copilot.v1.DecisionAnswer
@@ -605,7 +677,7 @@ export type DecisionAnswer = Message<"copilot.v1.DecisionAnswer"> & {
  * Use `create(DecisionAnswerSchema)` to create a new message.
  */
 export const DecisionAnswerSchema: GenMessage<DecisionAnswer> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_providers, 21);
+  messageDesc(file_copilot_v1_providers, 24);
 
 /**
  * @generated from message copilot.v1.DecideResponse
@@ -632,7 +704,7 @@ export type DecideResponse = Message<"copilot.v1.DecideResponse"> & {
  * Use `create(DecideResponseSchema)` to create a new message.
  */
 export const DecideResponseSchema: GenMessage<DecideResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_providers, 22);
+  messageDesc(file_copilot_v1_providers, 25);
 
 /**
  * @generated from enum copilot.v1.ConnectionOwner
@@ -782,6 +854,16 @@ export const ProviderService: GenService<{
     methodKind: "unary";
     input: typeof ListConnectionsRequestSchema;
     output: typeof ListConnectionsResponseSchema;
+  },
+  /**
+   * Chat models the caller may pick for a turn (own, workspace and instance keys as the BYOK policy allows).
+   *
+   * @generated from rpc copilot.v1.ProviderService.ListMyModels
+   */
+  listMyModels: {
+    methodKind: "unary";
+    input: typeof ListMyModelsRequestSchema;
+    output: typeof ListMyModelsResponseSchema;
   },
   /**
    * @generated from rpc copilot.v1.ProviderService.RotateConnectionKey

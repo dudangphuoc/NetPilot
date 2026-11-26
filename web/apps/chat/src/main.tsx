@@ -8,6 +8,7 @@ import "./chat.css";
 import { Login, SessionProvider, cx } from "@copilot/ui";
 import { Sidebar } from "./Sidebar";
 import { Conversation } from "./Conversation";
+import { CommandPalette } from "./CommandPalette";
 
 function Layout() {
   const [open, setOpen] = useState(false);
@@ -22,6 +23,7 @@ function Layout() {
         <main className="min-w-0 flex-1"><Outlet /></main>
       </div>
       <MenuBridge set={setOpen} />
+      <CommandPalette />
     </SessionProvider>
   );
 }

@@ -65,6 +65,9 @@ public static partial class ThreadsSql
     [SqlQuery("Runs/Threads/ThreadActivity.sql")]
     public static partial Task<List<ActivityRow>> ThreadActivityAsync(this IReadSession db, Guid threadId, CancellationToken ct);
 
+    [SqlQuery("Runs/Threads/AutoTitle.sql")]
+    public static partial Task<int> AutoTitleAsync(this IWriteSession db, Guid id, string title, string old, CancellationToken ct);
+
     [SqlQuery("Runs/Threads/LastStep.sql")]
     public static partial Task<LastStepRow?> LastStepAsync(this IReadSession db, string runId, CancellationToken ct);
 }

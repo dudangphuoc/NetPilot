@@ -95,7 +95,7 @@ public sealed partial class AgentLoop
 
     private static ProviderScope ScopeOf(RunCheckpoint run) =>
         new(Guid.TryParse(run.WorkspaceId, out var ws) ? ws : null, Guid.TryParse(run.UserId, out var user) ? user : null, run.RunId,
-            ThreadId: Guid.TryParse(run.ThreadId, out var thread) ? thread : null);
+            ThreadId: Guid.TryParse(run.ThreadId, out var thread) ? thread : null, Model: run.Model);
 
     private async ValueTask<RunEvent> SuspendAsync(RunCheckpoint run, CancellationToken ct)
     {

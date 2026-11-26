@@ -3,6 +3,8 @@ using Copilot.Harness.Testing;
 using Copilot.Modules.Runs.Threads;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Copilot.Scenarios;
 
@@ -35,6 +37,29 @@ public static partial class ChatScenarios
                     && sent[1].Text.Contains("200 triệu", StringComparison.Ordinal) && sent[2].Text == "Gửi báo giá đi",
                 "history after compaction: " + string.Join(" | ", sent.Select(m => $"{m.Role}:{m.Text[..Math.Min(30, m.Text.Length)]}")))
             ?? Expect(last.SummaryChars > 0 && last.SystemChars > 0 && last.MessageChars == "Gửi báo giá đi".Length, $"request split {last.SystemChars}/{last.SummaryChars}/{last.MessageChars}");
+    }
+
+    private static async Task<string?> TitleAndWaiting(RunsFixture f)
+    {
+        var (turn, _) = await f.ChatAsync(f.Erin, Turn(f, "cho mình hỏi về báo giá ba máy chủ cho văn phòng mới nhé"), ScriptedTurn.Say("Được."));
+        var old = (await f.As(f.Erin, m => m.Query(new GetThreadQuery(turn.ThreadId)).AsTask())).Thread.Title;
+        var scope = new Copilot.Harness.ProviderScope(f.Workspace, f.Erin);
+        var titler = new ThreadTitler(new ScriptedChatClient(ScriptedTurn.Say("<think></think>\"Báo giá máy chủ.\"")), f.Get<IServiceScopeFactory>(),
+            NullLogger<ThreadTitler>.Instance, "");
+        await titler.TitleAsync(turn.ThreadId, old, "q", "a", scope, CancellationToken.None);
+        var titled = (await f.As(f.Erin, m => m.Query(new GetThreadQuery(turn.ThreadId)).AsTask())).Thread.Title;
+        var again = new ThreadTitler(new ScriptedChatClient(ScriptedTurn.Say("Khác")), f.Get<IServiceScopeFactory>(), NullLogger<ThreadTitler>.Instance, "");
+        await again.TitleAsync(turn.ThreadId, old, "q", "a", scope, CancellationToken.None);
+        var kept = (await f.As(f.Erin, m => m.Query(new GetThreadQuery(turn.ThreadId)).AsTask())).Thread.Title;
+        var spec = new Copilot.Harness.ClientToolSpec("pick_date", "Ask the user for a date", """{"type":"object","properties":{}}""");
+        var (waiting, _) = await f.ChatAsync(f.Erin, Turn(f, "Đặt lịch", agent: "client", tools: [spec]), ScriptedTurn.Call("pick_date", "d9"));
+        var list = await f.As(f.Erin, m => m.Query(new ListThreadsQuery(f.Workspace, null, 50)).AsTask());
+        await f.ChatAsync(f.Erin, Turn(f, "trả lời bằng model khác", turn.ThreadId) with { Model = "deepseek-pro" }, ScriptedTurn.Say("ok"));
+        var picked = Copilot.Harness.ProviderScope.From(((ScriptedChatClient)f.Model.Current).Requests[0].Options).Model;
+        return Expect(titled == "Báo giá máy chủ", $"title '{titled}'")
+            ?? Expect(kept == "Báo giá máy chủ", $"a second title must not replace the first: '{kept}'")
+            ?? Expect(list.Single(t => t.Id == waiting.ThreadId).Waiting && !list.Single(t => t.Id == turn.ThreadId).Waiting, "waiting dot")
+            ?? Expect(picked == "deepseek-pro", $"picked model must reach the provider scope, got '{picked}'");
     }
 
     private static async Task<string?> Insights(RunsFixture f)

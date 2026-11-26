@@ -18,14 +18,16 @@ public sealed class ConnectionResolver(IServiceScopeFactory scopes, SecretBox bo
         var db = services.ServiceProvider.GetRequiredService<IReadSession>();
         var policy = scope.WorkspaceId is { } ws ? await db.GetPolicyAsync(ws, ct) ?? Defaults : Defaults;
         var tier = protocol == ProviderProtocol.Decision ? "decision" : scope.Tier;
-        var rows = await db.FindCandidatesAsync(protocol, tier, scope.WorkspaceId, scope.UserId, onlyConnection, ct);
+        var model = protocol == ProviderProtocol.Chat && scope.Model is { Length: > 0 } picked ? picked : null;
+        var rows = await db.FindCandidatesAsync(protocol, tier, scope.WorkspaceId, scope.UserId, onlyConnection, model, ct);
         IReadOnlyList<ResolvedConnection> allowed = [.. rows.Where(r => Allowed(r.OwnerKind, scope, policy) || r.Id == onlyConnection).Select(Open)];
         return (allowed, Allowed(OwnerKind.Instance, scope, policy));
     }
 
-    private static readonly PolicyRow Defaults = new(AllowUserKeys: true, AllowInstanceFallback: true);
+    public static readonly PolicyRow Defaults = new(AllowUserKeys: true, AllowInstanceFallback: true);
 
-    private static bool Allowed(OwnerKind owner, ProviderScope scope, PolicyRow policy) => owner switch
+    /// <summary>True when the workspace BYOK policy lets this scope use a key of that owner.</summary>
+    public static bool Allowed(OwnerKind owner, ProviderScope scope, PolicyRow policy) => owner switch
     {
         OwnerKind.User => scope.WorkspaceId is null || policy.AllowUserKeys,
         OwnerKind.Workspace => true,

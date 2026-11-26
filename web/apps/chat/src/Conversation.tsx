@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Archive, ArrowDown, Check, ChevronLeft, ChevronRight, Copy, Menu, Paperclip, Pencil, RefreshCw, Send, Sparkles, Square } from "lucide-react";
+import { Archive, ArrowDown, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Menu, Paperclip, Pencil, RefreshCw, Send, Sparkles, Square } from "lucide-react";
 import { FileChip, parseMessage, UserText, useUploads } from "./Attachments";
 import { Feedback } from "./Feedback";
 import { api, errorMessage, type Compaction, type RunInsight, type ThreadMessage } from "@copilot/client";
 import { cx, locale, useWorkspaceId, t as tr } from "@copilot/ui";
 import { Activity } from "./Activity";
 import { GeneratedFiles } from "./GeneratedFiles";
+import { ModelChip, ModelMenu, useModels } from "./ModelMenu";
+import { citesOf } from "./citations";
 import { ContextMeter, ContextPanel } from "./ContextPanel";
 import { compact, contextOf, percent, seconds, type ContextView } from "./context";
 import { Markdown } from "./Markdown";
@@ -39,10 +41,14 @@ export function Conversation({ threadId, onMenu }: { threadId?: string; onMenu: 
   const [pending, setPending] = useState<{ anchor: string; text?: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [panel, setPanel] = useState(false);
+  const [model, setModelState] = useState(() => stored("copilot.model"));
+  const setModel = (m: string) => { setModelState(m); store("copilot.model", m); };
   const settled = useCallback(() => {
     void queries.invalidateQueries({ queryKey: ["thread"] });
     void queries.invalidateQueries({ queryKey: ["threads"] });
     void queries.invalidateQueries({ queryKey: ["insights"] });
+    // The model-written title lands a few seconds after the first answer.
+    window.setTimeout(() => void queries.invalidateQueries({ queryKey: ["threads"] }), 6000);
   }, [queries]);
   const { live, start, follow, stop, decide, clear } = useLiveRun(settled);
 
@@ -92,15 +98,15 @@ export function Conversation({ threadId, onMenu }: { threadId?: string; onMenu: 
     const parent = parentId ?? nodes.at(-1)?.message.id ?? "";
     setPending({ anchor: parent === ROOT ? "" : parent, text });
     if (parent) setPicked((p) => { const next = { ...p }; delete next[parent === ROOT ? "" : parent]; return next; });
-    await start((signal) => api.chat.stream({ agent, workspaceId: ws, threadId: threadId ?? "", parentMessageId: parent, messages: [{ role: "user", text }], fileIds }, { signal }),
+    await start((signal) => api.chat.stream({ agent, workspaceId: ws, threadId: threadId ?? "", parentMessageId: parent, messages: [{ role: "user", text }], fileIds, model }, { signal }),
       (turn) => { if (!threadId) void navigate({ to: "/t/$threadId", params: { threadId: turn.threadId }, replace: true }); });
   };
 
-  const regenerate = async (question: ThreadMessage) => {
+  const regenerate = async (question: ThreadMessage, with_?: string) => {
     setError(null);
     setPending({ anchor: question.id });
     setPicked((p) => { const next = { ...p }; delete next[question.id]; return next; });
-    await start((signal) => api.chat.regenerate({ threadId: threadId!, userMessageId: question.id }, { signal }), () => undefined);
+    await start((signal) => api.chat.regenerate({ threadId: threadId!, userMessageId: question.id, model: with_ ?? model }, { signal }), () => undefined);
   };
 
   // While a turn is live, the branch is cut at its anchor and the live exchange is drawn after it.
@@ -119,11 +125,12 @@ export function Conversation({ threadId, onMenu }: { threadId?: string; onMenu: 
         nodes={visible} runs={runs} compactions={compactions} live={pending && live ? { ...live, question: pending.text } : null} busy={busy}
         onPick={(parent, id) => setPicked((p) => ({ ...p, [parent]: id }))}
         onEdit={(m, text) => void send(text, m.parentId || ROOT)}
-        onRegenerate={(m) => void regenerate(m)}
+        onRegenerate={(m, with_) => void regenerate(m, with_)}
         onDecide={(a, ok, args) => decide(a, ok, args).catch((e) => setError(errorMessage(e)))}
       />
       {(error || thread.error) && <div className="mx-auto w-full max-w-3xl px-4 pb-2 text-sm text-danger">{error ?? errorMessage(thread.error)}</div>}
       <Composer key={threadId ?? "new"} threadId={threadId} busy={busy} workspaceId={ws} view={view} autoPercent={insights.data?.autoCompactPercent ?? 0}
+        model={model} onModel={setModel}
         onSend={(t, files) => void send(t, undefined, files)} onStop={() => void stop()} />
       {panel && <ContextPanel view={view} insights={insights.data} onCompact={compactNow} onClose={() => setPanel(false)} />}
     </div>
@@ -140,7 +147,7 @@ function cut(nodes: Node[], anchor: string) {
 
 function Messages({ nodes, runs, compactions, live, busy, onPick, onEdit, onRegenerate, onDecide }: {
   nodes: Node[]; runs: Map<string, RunInsight>; compactions: Compaction[]; live: (LiveRun & { question?: string }) | null; busy: boolean;
-  onPick: (parent: string, id: string) => void; onEdit: (m: ThreadMessage, text: string) => void; onRegenerate: (m: ThreadMessage) => void;
+  onPick: (parent: string, id: string) => void; onEdit: (m: ThreadMessage, text: string) => void; onRegenerate: (m: ThreadMessage, model?: string) => void;
   onDecide: (a: LiveApproval, ok: boolean, args?: string) => void;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
@@ -152,7 +159,7 @@ function Messages({ nodes, runs, compactions, live, busy, onPick, onEdit, onRege
   const markers = new Map(compactions.map((c) => [c.uptoMessageId, c]));
   const cutAt = nodes.map((n) => markers.get(n.message.id)?.status === "done").lastIndexOf(true);
   return (
-    <div className="relative flex-1 overflow-y-auto" ref={scroller} onScroll={onScroll}>
+    <div className="relative flex-1 overflow-x-hidden overflow-y-auto" ref={scroller} onScroll={onScroll}>
       <div className="mx-auto max-w-3xl px-4 py-6" aria-live="polite">
         {empty && <div className="pt-24 text-center text-2xl font-semibold text-fg-muted">{tr("Tôi có thể giúp gì?")}</div>}
         {nodes.map((n, i) => (
@@ -274,8 +281,9 @@ function usageOf(r: RunInsight | undefined): LiveUsage {
 }
 
 function AssistantMessage({ node, insight, question, disabled, onPick, onRegenerate }: {
-  node: Node; insight?: RunInsight; question?: ThreadMessage; disabled: boolean; onPick: (p: string, id: string) => void; onRegenerate: (m: ThreadMessage) => void;
+  node: Node; insight?: RunInsight; question?: ThreadMessage; disabled: boolean; onPick: (p: string, id: string) => void; onRegenerate: (m: ThreadMessage, model?: string) => void;
 }) {
+  const models = useModels();
   const tools = (insight?.tools ?? []).map((t) => ({ callId: t.callId, tool: t.tool, args: t.argsJson, result: t.done ? t.resultJson : undefined, isError: t.isError, approval: t.approval }));
   return (
     <AssistantShell model={insight?.model ?? ""} when={time(node.message)}
@@ -285,13 +293,17 @@ function AssistantMessage({ node, insight, question, disabled, onPick, onRegener
           <span className="flex items-center gap-2">
             <SiblingNav node={node} onPick={onPick} />
             <CopyButton text={node.message.text} />
-            {question && <button className="hover:text-fg" disabled={disabled} onClick={() => onRegenerate(question)} aria-label={tr("Tạo lại")}><RefreshCw size={14} /></button>}
+            {question && <span className="inline-flex items-center">
+              <button className="hover:text-fg" disabled={disabled} onClick={() => onRegenerate(question)} aria-label={tr("Tạo lại")} title={tr("Tạo lại")}><RefreshCw size={14} /></button>
+              {!disabled && <ModelMenu models={models} onPick={(m) => onRegenerate(question, m)} title={tr("Tạo lại với…")}
+                trigger={<span className="flex px-0.5 hover:text-fg" aria-label={tr("Tạo lại với model khác")}><ChevronDown size={12} /></span>} />}
+            </span>}
             <Feedback key={node.message.id} messageId={node.message.id} />
           </span>
         </div>
       }>
       <Activity reasoning={insight?.reasoning ?? ""} tools={tools} />
-      {node.message.text ? <Markdown text={node.message.text} /> : <div className="text-sm text-fg-subtle">{tr("(không có nội dung)")}</div>}
+      {node.message.text ? <Markdown text={node.message.text} cites={citesOf(tools)} /> : <div className="text-sm text-fg-subtle">{tr("(không có nội dung)")}</div>}
       <GeneratedFiles tools={tools} />
     </AssistantShell>
   );
@@ -304,7 +316,7 @@ function LiveAnswer({ live, onDecide }: { live: LiveRun; onDecide: (a: LiveAppro
       footer={<div className="mt-2 text-xs text-fg-subtle"><UsageLine usage={live.usage} tools={live.tools.length} /></div>}>
       <Activity reasoning={live.reasoning} tools={live.tools} thinking={thinking} />
       {live.approvals.map((a) => <ApprovalCard key={a.approvalId} approval={a} onDecide={onDecide} />)}
-      {live.text ? <Markdown text={live.text} /> : live.status === "streaming" && !thinking && <div className="h-4 w-2 animate-pulse bg-fg-muted" aria-label={tr("Đang trả lời")} />}
+      {live.text ? <Markdown text={live.text} cites={citesOf(live.tools)} /> : live.status === "streaming" && !thinking && <div className="h-4 w-2 animate-pulse bg-fg-muted" aria-label={tr("Đang trả lời")} />}
       <GeneratedFiles tools={live.tools} />
       {live.status === "stopped" && <div className="text-xs text-fg-subtle">{tr("Đã dừng.")}</div>}
       {live.status === "failed" && live.error && <ErrorCard code={live.error.code} message={live.error.message} />}
@@ -341,9 +353,11 @@ function CopyButton({ text }: { text: string }) {
   return <button className="hover:text-fg" onClick={() => void navigator.clipboard.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1200); })} aria-label={tr("Sao chép")}>{done ? <Check size={14} /> : <Copy size={14} />}</button>;
 }
 
-function Composer({ threadId, workspaceId, busy, view, autoPercent, onSend, onStop }: {
-  threadId?: string; workspaceId: string; busy: boolean; view: ContextView | null; autoPercent: number; onSend: (t: string, files: string[]) => void; onStop: () => void;
+function Composer({ threadId, workspaceId, busy, view, autoPercent, model, onModel, onSend, onStop }: {
+  threadId?: string; workspaceId: string; busy: boolean; view: ContextView | null; autoPercent: number; model: string; onModel: (m: string) => void;
+  onSend: (t: string, files: string[]) => void; onStop: () => void;
 }) {
+  const models = useModels();
   const key = `copilot.draft.${threadId ?? "new"}`;
   const [text, setText] = useState(() => stored(key));
   const files = useUploads(workspaceId);
@@ -376,6 +390,7 @@ function Composer({ threadId, workspaceId, busy, view, autoPercent, onSend, onSt
           onChange={(e) => setText(e.target.value)} aria-label={tr("Tin nhắn")}
           onPaste={(e) => { if (e.clipboardData.files.length) { e.preventDefault(); files.add(e.clipboardData.files); } }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } if (e.key === "Escape" && busy) onStop(); }} />
+        <ModelMenu up value={model} models={models} onPick={onModel} title={tr("Model cho lượt tiếp theo")} trigger={<ModelChip value={model} />} />
         {busy ? <button className="btn-ghost rounded-full px-2" onClick={onStop} aria-label={tr("Dừng")}><Square size={16} /></button>
           : <button className="btn-primary rounded-full px-2" onClick={submit} disabled={!canSend} aria-label={tr("Gửi")}><Send size={16} /></button>}
       </div>

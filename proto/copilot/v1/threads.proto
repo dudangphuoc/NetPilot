@@ -29,6 +29,8 @@ message Thread {
   bool pinned = 5;
   google.protobuf.Timestamp created_at = 6;
   google.protobuf.Timestamp updated_at = 7;
+  // A run of this thread waits for an approval or a client tool.
+  bool waiting = 8;
 }
 
 message ThreadMessage {

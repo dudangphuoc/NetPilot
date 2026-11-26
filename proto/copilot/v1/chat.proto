@@ -39,6 +39,8 @@ message StreamRequest {
   string parent_message_id = 8;
   // Files from FilesService.Upload attached to this message (at most 20); listed in the message for the expert's tools.
   repeated string file_ids = 9;
+  // Model picked for this turn (from ProvidersService.ListMyModels); empty: the tier's model.
+  string model = 10;
 }
 
 // First item of a Stream/Regenerate: ids the client needs to resume, cancel and place the answer in the thread.
@@ -51,6 +53,8 @@ message ChatTurn {
 message RegenerateRequest {
   string thread_id = 1;
   string user_message_id = 2;
+  // Answer again with this model (empty: the tier's model).
+  string model = 3;
 }
 
 message RegenerateResponse {

@@ -13,7 +13,7 @@ namespace Copilot.Modules.Runs.Threads;
 /// (edit: old parent; Guid.Empty: root; default: latest); run starts after commit with the branch as history.</summary>
 [Access(AccessKind.Authenticated)]
 public sealed record StartChatCommand(Guid? WorkspaceId, string Agent, Guid? ThreadId, Guid? ParentMessageId, string Text, IReadOnlyList<ClientToolSpec> ClientTools,
-    IReadOnlyList<Guid>? FileIds = null) : ICommand<ChatStarted>;
+    IReadOnlyList<Guid>? FileIds = null, string? Model = null) : ICommand<ChatStarted>;
 
 /// <summary>Handles <see cref="StartChatCommand"/>.</summary>
 public sealed class StartChatCommandHandler(IWriteSession db, IClock clock, ICurrentUser user, WorkspaceAuthorizer auth, ThreadAccess threads,
@@ -23,7 +23,7 @@ public sealed class StartChatCommandHandler(IWriteSession db, IClock clock, ICur
     public async ValueTask<ChatStarted> Handle(StartChatCommand c, CancellationToken ct)
     {
         var userId = user.RequireUser();
-        if (c.Text.Trim().Length is 0 or > 100_000 || c.Agent.Length is 0 or > 80)
+        if (c.Text.Trim().Length is 0 or > 100_000 || c.Agent.Length is 0 or > 80 || c.Model?.Length > 120)
             throw new ValidationException(new Dictionary<string, string> { ["messages"] = "a user message of 1–100 000 characters and an agent are required" });
         if (c.WorkspaceId is { } ws) await auth.RequireAsync(ws, "workspace.read", ct);
         var threadId = c.ThreadId ?? Ids.New();
@@ -45,10 +45,13 @@ public sealed class StartChatCommandHandler(IWriteSession db, IClock clock, ICur
         await db.InsertThreadRunAsync(runId, threadId, userMessage, clock.UtcNow, ct);
         await db.TouchThreadAsync(threadId, clock.UtcNow, ct);
         history.Add(new Microsoft.Extensions.AI.ChatMessage(Microsoft.Extensions.AI.ChatRole.User, text));
-        var request = new RunRequest(c.Agent, threadId.ToString(), history, c.ClientTools, userId.ToString(), c.WorkspaceId?.ToString(), runId);
+        var request = new RunRequest(c.Agent, threadId.ToString(), history, c.ClientTools, userId.ToString(), c.WorkspaceId?.ToString(), runId, Model(c.Model));
         await queue.EnqueueAsync(request, ct);
         return new ChatStarted(runId, threadId, userMessage);
     }
+
+    /// <summary>A picked model, or null for the tier's model.</summary>
+    public static string? Model(string? model) => string.IsNullOrWhiteSpace(model) ? null : model.Trim();
 
     private async Task<string> WithAttachmentsAsync(StartChatCommand c, Guid userId, Guid threadId, CancellationToken ct)
     {

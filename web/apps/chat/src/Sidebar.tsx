@@ -43,7 +43,8 @@ export function Sidebar({ activeId, onNavigate }: { activeId?: string; onNavigat
   return (
     <div className="flex h-full flex-col">
       <div className="p-3">
-        <Link to="/" onClick={onNavigate} className="btn-ghost w-full justify-start"><Plus size={16} /> {tr("Cuộc trò chuyện mới")}</Link>
+        <Link to="/" onClick={onNavigate} className="btn-ghost w-full justify-start"><Plus size={16} /> {tr("Cuộc trò chuyện mới")}
+          <kbd className="ml-auto rounded border border-line px-1 text-[10px] text-fg-subtle">⌘K</kbd></Link>
         <div className="relative mt-2">
           <Search size={14} className="absolute left-2.5 top-2.5 text-fg-subtle" />
           <input className="input pl-8" placeholder={tr("Tìm theo tiêu đề")} value={search} onChange={(e) => setSearch(e.target.value)} aria-label={tr("Tìm hội thoại")} />
@@ -58,6 +59,7 @@ export function Sidebar({ activeId, onNavigate }: { activeId?: string; onNavigat
                 <Link to="/t/$threadId" params={{ threadId: t.id }} onClick={onNavigate} className="flex-1 truncate px-2 py-1.5 text-sm" title={t.title}>
                   {t.pinned && <Pin size={12} className="mr-1 inline text-fg-subtle" />}{t.title}
                 </Link>
+                {t.waiting && <span className="mr-1 h-2 w-2 shrink-0 rounded-full bg-amber-500" title={tr("Đang chờ bạn duyệt")} aria-label={tr("Đang chờ bạn duyệt")} />}
                 <button className="touch-show px-1.5 text-fg-subtle opacity-0 hover:text-fg group-hover:opacity-100" onClick={() => setMenu(menu === t.id ? null : t.id)} aria-label={tr("Tuỳ chọn")}><MoreHorizontal size={16} /></button>
                 {menu === t.id && (
                   <div className="absolute right-0 top-8 z-10 w-40 rounded-md border border-line bg-overlay p-1 text-sm shadow-lg">

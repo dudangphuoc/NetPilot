@@ -87,6 +87,6 @@ public sealed class ThreadsGrpcService(IMediator mediator) : V1.ThreadService.Th
     private static V1.Thread ToProto(ThreadRow t) => new()
     {
         Id = t.Id.ToString(), WorkspaceId = t.WorkspaceId?.ToString() ?? "", Agent = t.Agent, Title = t.Title, Pinned = t.Pinned,
-        CreatedAt = Timestamp.FromDateTimeOffset(t.CreatedAt), UpdatedAt = Timestamp.FromDateTimeOffset(t.UpdatedAt),
+        CreatedAt = Timestamp.FromDateTimeOffset(t.CreatedAt), UpdatedAt = Timestamp.FromDateTimeOffset(t.UpdatedAt), Waiting = t.Waiting,
     };
 }

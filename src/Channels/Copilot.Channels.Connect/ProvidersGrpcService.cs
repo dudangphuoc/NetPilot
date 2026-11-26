@@ -23,6 +23,17 @@ public sealed class ProvidersGrpcService(IMediator mediator) : V1.ProviderServic
         return response;
     }
 
+    public override async Task<V1.ListMyModelsResponse> ListMyModels(V1.ListMyModelsRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListMyModelsQuery(ProtoIds.ParseOptional(r.WorkspaceId, "workspace_id")), context.CancellationToken);
+        var response = new V1.ListMyModelsResponse();
+        response.Models.AddRange(rows.Select(m => new V1.ModelChoice
+        {
+            Model = m.Model, Tier = m.Tier, Connection = m.Connection, Owner = m.OwnerKind.ToString().ToLowerInvariant(),
+        }));
+        return response;
+    }
+
     public override async Task<V1.RotateConnectionKeyResponse> RotateConnectionKey(V1.RotateConnectionKeyRequest r, ServerCallContext context)
     {
         await mediator.Send(new RotateConnectionKeyCommand(ProtoIds.Parse(r.ConnectionId, "connection_id"), r.ApiKey), context.CancellationToken);

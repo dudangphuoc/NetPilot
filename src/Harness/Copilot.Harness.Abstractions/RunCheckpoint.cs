@@ -15,6 +15,9 @@ public sealed class RunCheckpoint
 
     public string? WorkspaceId { get; init; }
 
+    /// <summary>Model the user picked for this turn; resume keeps it.</summary>
+    public string? Model { get; init; }
+
     /// <summary>Version the run started with; resume uses it so a later publish does not change a running agent.</summary>
     public int AgentVersion { get; set; }
 
