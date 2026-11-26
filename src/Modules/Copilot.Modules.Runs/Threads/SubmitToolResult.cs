@@ -11,7 +11,7 @@ namespace Copilot.Modules.Runs.Threads;
 public sealed record SubmitToolResultCommand(string RunId, string CallId, string ResultJson, bool IsError) : ICommand<bool>;
 
 /// <summary>Handles <see cref="SubmitToolResultCommand"/>.</summary>
-public sealed class SubmitToolResultCommandHandler(RunAccess access, IRunStore store, IAfterCommit afterCommit, RunExecutor executor)
+public sealed class SubmitToolResultCommandHandler(RunAccess access, IRunStore store, Queue.RunQueue queue)
     : ICommandHandler<SubmitToolResultCommand, bool>
 {
     public async ValueTask<bool> Handle(SubmitToolResultCommand c, CancellationToken ct)
@@ -20,11 +20,7 @@ public sealed class SubmitToolResultCommandHandler(RunAccess access, IRunStore s
         var run = await store.LoadAsync(c.RunId, ct);
         if (run is not { Status: RunStatus.Suspended } || run.Pending.All(p => p.CallId != c.CallId || p.Kind != "client"))
             throw new PreconditionException("RUN_NOT_AWAITING_CLIENT", "The run is not waiting for this client tool call");
-        afterCommit.Enqueue("client:" + c.RunId + ":" + c.CallId, _ =>
-        {
-            executor.Start(new ResumeRequest(c.RunId, [], [new ClientToolResult(c.CallId, c.ResultJson, c.IsError)]));
-            return Task.CompletedTask;
-        });
+        await queue.EnqueueAsync(new ResumeRequest(c.RunId, [], [new ClientToolResult(c.CallId, c.ResultJson, c.IsError)]), ct);
         return true;
     }
 }

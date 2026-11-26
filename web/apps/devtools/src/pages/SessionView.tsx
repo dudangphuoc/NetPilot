@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { api, errorMessage, type RunEventRecord } from "@copilot/client";
-import { Card, ErrorBox, Json, PageHeader, StatusBadge } from "@copilot/ui";
+import { Card, ErrorBox, Json, PageHeader, StatusBadge, Tabs, t } from "@copilot/ui";
 import { ApprovalCard } from "./ApprovalCard";
+import { Trace } from "./Trace";
 
 type Turn = { kind: "user" | "assistant" | "tool"; text: string; seq: number };
 
@@ -11,6 +12,7 @@ type Turn = { kind: "user" | "assistant" | "tool"; text: string; seq: number };
 export function SessionView({ runId }: { runId: string }) {
   const [events, setEvents] = useState<RunEventRecord[]>([]);
   const [selected, setSelected] = useState<RunEventRecord | null>(null);
+  const [view, setView] = useState<"trace" | "events">("trace");
   const queries = useQueryClient();
   const run = useQuery({ queryKey: ["run", runId], queryFn: () => api.runs.getRun({ runId, afterSeq: BigInt(Number.MAX_SAFE_INTEGER) }), refetchInterval: 3000 });
   useEffect(() => {
@@ -33,29 +35,32 @@ export function SessionView({ runId }: { runId: string }) {
     <>
       <PageHeader title={`Run ${runId.slice(0, 8)}`} actions={<>
         <Link to="/sessions" className="btn-ghost">← Sessions</Link>
-        {r && ["running", "suspended", "interrupted"].includes(r.status) && <button className="btn-danger" onClick={() => cancel.mutate()}>Dừng run</button>}
+        {r && ["running", "suspended", "interrupted"].includes(r.status) && <button className="btn-danger" onClick={() => cancel.mutate()}>{t("Dừng run")}</button>}
       </>}>
         {r && <span className="flex items-center gap-2"><StatusBadge status={r.status} /> {r.agent}@{r.agentVersion} · thread <span className="mono">{r.threadId.slice(0, 8)}</span> · {Number(r.inputTokens)}/{Number(r.outputTokens)} token</span>}
       </PageHeader>
       <ErrorBox error={run.error ? errorMessage(run.error) : cancel.error ? errorMessage(cancel.error) : null} />
-      <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
-        <Card title="Hội thoại">
+      <div className="grid gap-4 lg:grid-cols-[1fr_460px]">
+        <Card title={t("Hội thoại")}>
           <div className="space-y-3">
             {turns.map((t) => (
               <div key={t.seq} className={t.kind === "user" ? "ml-auto max-w-[80%] rounded-lg bg-primary/15 px-3 py-2" : t.kind === "tool" ? "rounded-md border border-dashed border-line px-3 py-1.5 text-xs text-fg-muted mono" : "max-w-[90%] whitespace-pre-wrap rounded-lg bg-surface-2 px-3 py-2"}>{t.text}</div>
             ))}
           </div>
-          {pending.length > 0 && <div className="mt-4 space-y-2"><div className="text-sm font-medium">Chờ duyệt (duyệt thay được ghi audit)</div>{pending.map((a) => <ApprovalCard key={a.id} approval={a} />)}</div>}
+          {pending.length > 0 && <div className="mt-4 space-y-2"><div className="text-sm font-medium">{t("Chờ duyệt (duyệt thay được ghi audit)")}</div>{pending.map((a) => <ApprovalCard key={a.id} approval={a} />)}</div>}
         </Card>
-        <Card title={`Dòng thời gian (${events.length})`}>
+        <Card title={t("Trace · {n} sự kiện", { n: events.length })}>
+          <Tabs tabs={[{ key: "trace", label: "Trace" }, { key: "events", label: t("Sự kiện") }]} value={view} onChange={setView} />
+          {view === "trace" ? <div className="max-h-[70vh] overflow-y-auto"><Trace events={events} runId={runId} finished={!!r && ["completed", "failed", "cancelled"].includes(r.status)} /></div> : <>
           <ol className="max-h-[70vh] space-y-1 overflow-y-auto text-xs">
-            {events.filter((e) => e.type !== "TextDelta").map((e) => (
+            {events.filter((e) => e.type !== "TextDelta" && e.type !== "ReasoningDelta").map((e) => (
               <li key={String(e.seq)}><button className="w-full rounded px-2 py-1 text-left hover:bg-surface-2" onClick={() => setSelected(e)}>
                 <span className="mono text-fg-subtle">#{String(e.seq)}</span> {e.type}{summary(e)}
               </button></li>
             ))}
           </ol>
           {selected && <div className="mt-3"><div className="mb-1 text-xs text-fg-muted">#{String(selected.seq)} {selected.type}</div><Json value={selected.payloadJson} /></div>}
+          </>}
         </Card>
       </div>
     </>

@@ -38,6 +38,12 @@ public sealed class RunCheckpoint
     /// <summary>Tool names or patterns a dynamic expert loaded during the run (preload + tool_load), C-28.</summary>
     public List<string> LoadedTools { get; init; } = [];
 
+    /// <summary>The run user's profile at start (name, language, instructions…), rendered as {{profile.*}}.</summary>
+    public Dictionary<string, string> Profile { get; init; } = [];
+
+    /// <summary>Template and partial versions this run rendered (C-29); resume and replay never re-render.</summary>
+    public PromptSnapshot? Prompt { get; set; }
+
     public List<PendingCall> Pending { get; init; } = [];
 
     public List<FunctionResultContent> CompletedResults { get; init; } = [];

@@ -14,7 +14,7 @@ namespace Copilot.Modules.Runs.Threads;
 public sealed record RegenerateCommand(Guid ThreadId, Guid UserMessageId, string? Agent = null) : ICommand<ChatStarted>;
 
 /// <summary>Handles <see cref="RegenerateCommand"/>.</summary>
-public sealed class RegenerateCommandHandler(IWriteSession db, IClock clock, ICurrentUser user, ThreadAccess threads, IAfterCommit afterCommit, RunExecutor executor)
+public sealed class RegenerateCommandHandler(IWriteSession db, IClock clock, ICurrentUser user, ThreadAccess threads, Queue.RunQueue queue)
     : ICommandHandler<RegenerateCommand, ChatStarted>
 {
     public async ValueTask<ChatStarted> Handle(RegenerateCommand c, CancellationToken ct)
@@ -28,11 +28,7 @@ public sealed class RegenerateCommandHandler(IWriteSession db, IClock clock, ICu
         await db.InsertThreadRunAsync(runId, c.ThreadId, question.Id, clock.UtcNow, ct);
         await db.TouchThreadAsync(c.ThreadId, clock.UtcNow, ct);
         var request = new RunRequest(c.Agent ?? thread.Agent, c.ThreadId.ToString(), history, [], user.RequireUser().ToString(), thread.WorkspaceId?.ToString(), runId);
-        afterCommit.Enqueue("chat:" + runId, _ =>
-        {
-            executor.Start(request);
-            return Task.CompletedTask;
-        });
+        await queue.EnqueueAsync(request, ct);
         return new ChatStarted(runId, c.ThreadId, question.Id);
     }
 }

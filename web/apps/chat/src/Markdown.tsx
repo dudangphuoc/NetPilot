@@ -1,3 +1,4 @@
+import { t } from "@copilot/ui";
 import { useState, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -27,7 +28,7 @@ function CodeBlock({ children }: { children: ReactNode }) {
   };
   return (
     <div className="relative my-2">
-      <button onClick={copy} className="absolute right-2 top-2 rounded bg-surface px-2 py-0.5 text-xs text-fg-muted hover:text-fg">{copied ? "Đã chép" : "Chép"}</button>
+      <button onClick={copy} className="absolute right-2 top-2 rounded bg-surface px-2 py-0.5 text-xs text-fg-muted hover:text-fg">{copied ? t("Đã chép") : t("Chép")}</button>
       <pre className="overflow-x-auto rounded-lg bg-surface-2 p-3 text-xs mono">{children}</pre>
     </div>
   );

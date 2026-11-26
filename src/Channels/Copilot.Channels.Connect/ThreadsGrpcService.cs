@@ -41,6 +41,12 @@ public sealed class ThreadsGrpcService(IMediator mediator) : V1.ThreadService.Th
         return new();
     }
 
+    public override async Task<V1.RateMessageResponse> RateMessage(V1.RateMessageRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new RateMessageCommand(ProtoIds.Parse(r.MessageId, "message_id"), r.Rating, r.Reason), context.CancellationToken);
+        return new V1.RateMessageResponse();
+    }
+
     private static V1.Thread ToProto(ThreadRow t) => new()
     {
         Id = t.Id.ToString(), WorkspaceId = t.WorkspaceId?.ToString() ?? "", Agent = t.Agent, Title = t.Title, Pinned = t.Pinned,

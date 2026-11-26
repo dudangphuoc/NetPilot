@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { api, errorMessage, type AgentEvent } from "@copilot/client";
-import { Card, ErrorBox, Field, PageHeader } from "@copilot/ui";
+import { Card, ErrorBox, Field, PageHeader, t } from "@copilot/ui";
 import { useWorkspaceId } from "@copilot/ui";
 
 type Line = { role: "user" | "assistant" | "event"; text: string };
@@ -33,15 +33,15 @@ export function Playground() {
         setEvents((x) => [...x, e]);
         if (e.kind.case === "textDelta") { const d = e.kind.value.delta; setLines((l) => { const c = [...l]; c[c.length - 1] = { role: "assistant", text: c[c.length - 1].text + d }; return c; }); }
         if (e.kind.case === "runError") setError(`${e.kind.value.code}: ${e.kind.value.message}`);
-        if (e.kind.case === "approvalRequested") { const tool = e.kind.value.tool; setLines((l) => [...l, { role: "event", text: `⏸ chờ duyệt ${tool} — duyệt ở trang Duyệt` }]); }
+        if (e.kind.case === "approvalRequested") { const tool = e.kind.value.tool; setLines((l) => [...l, { role: "event", text: t("⏸ chờ duyệt {tool} — duyệt ở trang Duyệt", { tool }) }]); }
       }
     } catch (e) { setError(errorMessage(e)); } finally { setBusy(false); }
   };
   const options = ["hello", "maf-hello", ...(agents.data?.agents ?? []).flatMap((a) => [a.key, ...(a.draftVersion ? [`${a.key}@draft`] : [])])];
   return (
     <>
-      <PageHeader title="Playground" actions={<button className="btn-ghost" onClick={() => { setLines([]); setEvents([]); setThread(""); setRunId(""); }}>Hội thoại mới</button>}>
-        Chạy qua kênh chat thật (BYOK, governance, lưu run). {runId && <Link to="/sessions/$runId" params={{ runId }} className="text-primary">Mở run →</Link>}
+      <PageHeader title="Playground" actions={<button className="btn-ghost" onClick={() => { setLines([]); setEvents([]); setThread(""); setRunId(""); }}>{t("Hội thoại mới")}</button>}>
+        {t("Chạy qua kênh chat thật (BYOK, governance, lưu run).")} {runId && <Link to="/sessions/$runId" params={{ runId }} className="text-primary">{t("Mở run →")}</Link>}
       </PageHeader>
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
         <Card>
@@ -51,11 +51,11 @@ export function Playground() {
           </div>
           <ErrorBox error={error} />
           <div className="flex gap-2">
-            <input className="input" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && !busy && send()} placeholder="Nhắn cho agent…" />
-            {busy ? <button className="btn-ghost" onClick={() => abort.current?.abort()}>Dừng xem</button> : <button className="btn-primary" onClick={send}>Gửi</button>}
+            <input className="input" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && !busy && send()} placeholder={t("Nhắn cho agent…")} />
+            {busy ? <button className="btn-ghost" onClick={() => abort.current?.abort()}>{t("Dừng xem")}</button> : <button className="btn-primary" onClick={send}>{t("Gửi")}</button>}
           </div>
         </Card>
-        <Card title={`Sự kiện (${events.length})`}>
+        <Card title={t("Sự kiện ({n})", { n: events.length })}>
           <ol className="max-h-[60vh] space-y-0.5 overflow-y-auto text-xs mono">
             {events.filter((e) => e.kind.case !== "textDelta").map((e) => <li key={String(e.seq)}>#{String(e.seq)} {e.kind.case}</li>)}
           </ol>

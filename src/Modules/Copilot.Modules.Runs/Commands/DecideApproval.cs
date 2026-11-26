@@ -17,8 +17,7 @@ namespace Copilot.Modules.Runs.Commands;
 public sealed record DecideApprovalCommand(string ApprovalId, bool Approve, string? ArgsJsonOverride = null) : ICommand<bool>;
 
 /// <summary>Handles <see cref="DecideApprovalCommand"/>.</summary>
-public sealed class DecideApprovalCommandHandler(IWriteSession db, IClock clock, ICurrentUser user, RunAccess access, AuditLog audit, IAfterCommit afterCommit,
-    RunExecutor executor) : ICommandHandler<DecideApprovalCommand, bool>
+public sealed class DecideApprovalCommandHandler(IWriteSession db, IClock clock, ICurrentUser user, RunAccess access, AuditLog audit, Queue.RunQueue queue) : ICommandHandler<DecideApprovalCommand, bool>
 {
     public async ValueTask<bool> Handle(DecideApprovalCommand c, CancellationToken ct)
     {
@@ -32,11 +31,7 @@ public sealed class DecideApprovalCommandHandler(IWriteSession db, IClock clock,
         await audit.WriteAsync(db, approval.WorkspaceId, user.UserId, c.Approve ? "gov.ApprovalGranted" : "gov.ApprovalRejected", approval.Tool,
             new JsonObject { ["run_id"] = approval.RunId, ["approval_id"] = approval.Id, ["rule"] = approval.Rule, ["args_edited"] = c.ArgsJsonOverride is not null }, ct);
         var decision = new ApprovalDecision(approval.Id, c.Approve, user.UserId?.ToString() ?? "system", c.Approve ? c.ArgsJsonOverride : null);
-        afterCommit.Enqueue("resume:" + approval.RunId + ":" + approval.Id, _ =>
-        {
-            executor.Start(new ResumeRequest(approval.RunId, [decision], []));
-            return Task.CompletedTask;
-        });
+        await queue.EnqueueAsync(new ResumeRequest(approval.RunId, [decision], []), ct);
         return true;
     }
 

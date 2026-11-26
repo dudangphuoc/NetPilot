@@ -1,0 +1,125 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Evals (1.10, H09, DevTools S-13): cases with deterministic criteria run against the live model; 👍/👎 from the
+// Chatbox, a 👎 becomes a case.
+service EvalsService {
+  rpc ListCases(ListCasesRequest) returns (ListCasesResponse);
+  rpc SaveCase(SaveCaseRequest) returns (SaveCaseResponse);
+  rpc DeleteCase(DeleteCaseRequest) returns (DeleteCaseResponse);
+  rpc SeedDefaultSuite(SeedDefaultSuiteRequest) returns (SeedDefaultSuiteResponse);
+  rpc RunSuite(RunSuiteRequest) returns (RunSuiteResponse);
+  rpc ListEvalRuns(ListEvalRunsRequest) returns (ListEvalRunsResponse);
+  rpc ListFeedback(ListFeedbackRequest) returns (ListFeedbackResponse);
+}
+
+message EvalCriteria {
+  repeated string contains = 1;
+  repeated string not_contains = 2;
+  repeated string tools = 3;
+}
+
+message EvalCase {
+  string id = 1;
+  string name = 2;
+  string agent = 3;
+  string input = 4;
+  EvalCriteria criteria = 5;
+  string source_message_id = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+message ListCasesRequest {
+  string workspace_id = 1;
+}
+message ListCasesResponse {
+  repeated EvalCase cases = 1;
+}
+
+message SaveCaseRequest {
+  string workspace_id = 1;
+  // Empty: new case.
+  string id = 2;
+  string name = 3;
+  string agent = 4;
+  string input = 5;
+  EvalCriteria criteria = 6;
+  string source_message_id = 7;
+}
+message SaveCaseResponse {
+  string id = 1;
+}
+
+message DeleteCaseRequest {
+  string workspace_id = 1;
+  string id = 2;
+}
+message DeleteCaseResponse {}
+
+message SeedDefaultSuiteRequest {
+  string workspace_id = 1;
+}
+message SeedDefaultSuiteResponse {
+  int32 added = 1;
+}
+
+message RunSuiteRequest {
+  string workspace_id = 1;
+}
+message RunSuiteResponse {
+  string run_id = 1;
+}
+
+message CaseResult {
+  string case_id = 1;
+  string name = 2;
+  bool passed = 3;
+  repeated string failures = 4;
+  string answer = 5;
+  repeated string tools_called = 6;
+  int64 duration_ms = 7;
+}
+
+message EvalRun {
+  string id = 1;
+  string status = 2;
+  int32 total = 3;
+  int32 passed = 4;
+  repeated CaseResult results = 5;
+  google.protobuf.Timestamp started_at = 6;
+  google.protobuf.Timestamp finished_at = 7;
+}
+
+message ListEvalRunsRequest {
+  string workspace_id = 1;
+  int32 limit = 2;
+}
+message ListEvalRunsResponse {
+  repeated EvalRun runs = 1;
+}
+
+message Feedback {
+  string message_id = 1;
+  string thread_id = 2;
+  int32 rating = 3;
+  string reason = 4;
+  string question = 5;
+  string answer = 6;
+  string agent = 7;
+  string user_id = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+message ListFeedbackRequest {
+  string workspace_id = 1;
+  // 0: all, 1: 👍 only, -1: 👎 only.
+  int32 rating = 2;
+}
+message ListFeedbackResponse {
+  repeated Feedback items = 1;
+}

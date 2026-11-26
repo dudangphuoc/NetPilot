@@ -21,6 +21,10 @@ public sealed class RunsModule : IHarnessModule
         services.AddSingleton<Threads.ThreadWriter>();
         services.AddSingleton<IAgentRunner>(sp => ActivatorUtilities.CreateInstance<RecordingAgentRunner>(sp));
         services.AddSingleton<RunExecutor>();
+        var maxConcurrent = int.TryParse(configuration["Runs:MaxConcurrent"], out var n) ? n : 4;
+        services.AddSingleton(sp => ActivatorUtilities.CreateInstance<Queue.RunQueueWorker>(sp, maxConcurrent));
+        services.AddScoped<Queue.RunQueue>();
+        services.AddHostedService<Queue.RunQueuePoller>();
         services.AddSingleton<RunsMaintenance>();
         services.AddScoped<RunAccess>();
         services.AddScoped<Threads.ThreadAccess>();

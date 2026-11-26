@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/threads.proto.
  */
 export const file_copilot_v1_threads: GenFile = /*@__PURE__*/
-  fileDesc("Chhjb3BpbG90L3YxL3RocmVhZHMucHJvdG8SCmNvcGlsb3QudjEiuAEKBlRocmVhZBIKCgJpZBgBIAEoCRIUCgx3b3Jrc3BhY2VfaWQYAiABKAkSDQoFYWdlbnQYAyABKAkSDQoFdGl0bGUYBCABKAkSDgoGcGlubmVkGAUgASgIEi4KCmNyZWF0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIooBCg1UaHJlYWRNZXNzYWdlEgoKAmlkGAEgASgJEhEKCXBhcmVudF9pZBgCIAEoCRIMCgRyb2xlGAMgASgJEgwKBHRleHQYBCABKAkSDgoGcnVuX2lkGAUgASgJEi4KCmNyZWF0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkkKEkxpc3RUaHJlYWRzUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDgoGc2VhcmNoGAIgASgJEg0KBWxpbWl0GAMgASgFIjoKE0xpc3RUaHJlYWRzUmVzcG9uc2USIwoHdGhyZWFkcxgBIAMoCzISLmNvcGlsb3QudjEuVGhyZWFkIiUKEEdldFRocmVhZFJlcXVlc3QSEQoJdGhyZWFkX2lkGAEgASgJImQKEUdldFRocmVhZFJlc3BvbnNlEiIKBnRocmVhZBgBIAEoCzISLmNvcGlsb3QudjEuVGhyZWFkEisKCG1lc3NhZ2VzGAIgAygLMhkuY29waWxvdC52MS5UaHJlYWRNZXNzYWdlImYKE1VwZGF0ZVRocmVhZFJlcXVlc3QSEQoJdGhyZWFkX2lkGAEgASgJEhIKBXRpdGxlGAIgASgJSACIAQESEwoGcGlubmVkGAMgASgISAGIAQFCCAoGX3RpdGxlQgkKB19waW5uZWQiFgoUVXBkYXRlVGhyZWFkUmVzcG9uc2UiKAoTRGVsZXRlVGhyZWFkUmVxdWVzdBIRCgl0aHJlYWRfaWQYASABKAkiFgoURGVsZXRlVGhyZWFkUmVzcG9uc2UyzwIKDVRocmVhZFNlcnZpY2USTgoLTGlzdFRocmVhZHMSHi5jb3BpbG90LnYxLkxpc3RUaHJlYWRzUmVxdWVzdBofLmNvcGlsb3QudjEuTGlzdFRocmVhZHNSZXNwb25zZRJICglHZXRUaHJlYWQSHC5jb3BpbG90LnYxLkdldFRocmVhZFJlcXVlc3QaHS5jb3BpbG90LnYxLkdldFRocmVhZFJlc3BvbnNlElEKDFVwZGF0ZVRocmVhZBIfLmNvcGlsb3QudjEuVXBkYXRlVGhyZWFkUmVxdWVzdBogLmNvcGlsb3QudjEuVXBkYXRlVGhyZWFkUmVzcG9uc2USUQoMRGVsZXRlVGhyZWFkEh8uY29waWxvdC52MS5EZWxldGVUaHJlYWRSZXF1ZXN0GiAuY29waWxvdC52MS5EZWxldGVUaHJlYWRSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("Chhjb3BpbG90L3YxL3RocmVhZHMucHJvdG8SCmNvcGlsb3QudjEiuAEKBlRocmVhZBIKCgJpZBgBIAEoCRIUCgx3b3Jrc3BhY2VfaWQYAiABKAkSDQoFYWdlbnQYAyABKAkSDQoFdGl0bGUYBCABKAkSDgoGcGlubmVkGAUgASgIEi4KCmNyZWF0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIooBCg1UaHJlYWRNZXNzYWdlEgoKAmlkGAEgASgJEhEKCXBhcmVudF9pZBgCIAEoCRIMCgRyb2xlGAMgASgJEgwKBHRleHQYBCABKAkSDgoGcnVuX2lkGAUgASgJEi4KCmNyZWF0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkkKEkxpc3RUaHJlYWRzUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDgoGc2VhcmNoGAIgASgJEg0KBWxpbWl0GAMgASgFIjoKE0xpc3RUaHJlYWRzUmVzcG9uc2USIwoHdGhyZWFkcxgBIAMoCzISLmNvcGlsb3QudjEuVGhyZWFkIiUKEEdldFRocmVhZFJlcXVlc3QSEQoJdGhyZWFkX2lkGAEgASgJImQKEUdldFRocmVhZFJlc3BvbnNlEiIKBnRocmVhZBgBIAEoCzISLmNvcGlsb3QudjEuVGhyZWFkEisKCG1lc3NhZ2VzGAIgAygLMhkuY29waWxvdC52MS5UaHJlYWRNZXNzYWdlImYKE1VwZGF0ZVRocmVhZFJlcXVlc3QSEQoJdGhyZWFkX2lkGAEgASgJEhIKBXRpdGxlGAIgASgJSACIAQESEwoGcGlubmVkGAMgASgISAGIAQFCCAoGX3RpdGxlQgkKB19waW5uZWQiFgoUVXBkYXRlVGhyZWFkUmVzcG9uc2UiKAoTRGVsZXRlVGhyZWFkUmVxdWVzdBIRCgl0aHJlYWRfaWQYASABKAkiFgoURGVsZXRlVGhyZWFkUmVzcG9uc2UiSAoSUmF0ZU1lc3NhZ2VSZXF1ZXN0EhIKCm1lc3NhZ2VfaWQYASABKAkSDgoGcmF0aW5nGAIgASgFEg4KBnJlYXNvbhgDIAEoCSIVChNSYXRlTWVzc2FnZVJlc3BvbnNlMp8DCg1UaHJlYWRTZXJ2aWNlEk4KC0xpc3RUaHJlYWRzEh4uY29waWxvdC52MS5MaXN0VGhyZWFkc1JlcXVlc3QaHy5jb3BpbG90LnYxLkxpc3RUaHJlYWRzUmVzcG9uc2USSAoJR2V0VGhyZWFkEhwuY29waWxvdC52MS5HZXRUaHJlYWRSZXF1ZXN0Gh0uY29waWxvdC52MS5HZXRUaHJlYWRSZXNwb25zZRJRCgxVcGRhdGVUaHJlYWQSHy5jb3BpbG90LnYxLlVwZGF0ZVRocmVhZFJlcXVlc3QaIC5jb3BpbG90LnYxLlVwZGF0ZVRocmVhZFJlc3BvbnNlElEKDERlbGV0ZVRocmVhZBIfLmNvcGlsb3QudjEuRGVsZXRlVGhyZWFkUmVxdWVzdBogLmNvcGlsb3QudjEuRGVsZXRlVGhyZWFkUmVzcG9uc2USTgoLUmF0ZU1lc3NhZ2USHi5jb3BpbG90LnYxLlJhdGVNZXNzYWdlUmVxdWVzdBofLmNvcGlsb3QudjEuUmF0ZU1lc3NhZ2VSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message copilot.v1.Thread
@@ -259,6 +259,46 @@ export const DeleteThreadResponseSchema: GenMessage<DeleteThreadResponse> = /*@_
   messageDesc(file_copilot_v1_threads, 9);
 
 /**
+ * @generated from message copilot.v1.RateMessageRequest
+ */
+export type RateMessageRequest = Message<"copilot.v1.RateMessageRequest"> & {
+  /**
+   * @generated from field: string message_id = 1;
+   */
+  messageId: string;
+
+  /**
+   * @generated from field: int32 rating = 2;
+   */
+  rating: number;
+
+  /**
+   * @generated from field: string reason = 3;
+   */
+  reason: string;
+};
+
+/**
+ * Describes the message copilot.v1.RateMessageRequest.
+ * Use `create(RateMessageRequestSchema)` to create a new message.
+ */
+export const RateMessageRequestSchema: GenMessage<RateMessageRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_threads, 10);
+
+/**
+ * @generated from message copilot.v1.RateMessageResponse
+ */
+export type RateMessageResponse = Message<"copilot.v1.RateMessageResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.RateMessageResponse.
+ * Use `create(RateMessageResponseSchema)` to create a new message.
+ */
+export const RateMessageResponseSchema: GenMessage<RateMessageResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_threads, 11);
+
+/**
  * Conversations of the Chatbox (private to their user). Messages form a tree: parent_id links a message to the one
  * it follows; editing a question or regenerating an answer creates a sibling branch.
  *
@@ -296,6 +336,16 @@ export const ThreadService: GenService<{
     methodKind: "unary";
     input: typeof DeleteThreadRequestSchema;
     output: typeof DeleteThreadResponseSchema;
+  },
+  /**
+   * 👍 (1) / 👎 (-1) on an answer in one of the caller's threads, with an optional reason (feeds Evals, 1.10).
+   *
+   * @generated from rpc copilot.v1.ThreadService.RateMessage
+   */
+  rateMessage: {
+    methodKind: "unary";
+    input: typeof RateMessageRequestSchema;
+    output: typeof RateMessageResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_copilot_v1_threads, 0);

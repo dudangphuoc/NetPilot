@@ -42,6 +42,7 @@ public sealed partial class AgentLoop
         var scope = ScopeOf(run) with { Tier = agent.Tier };
         var options = scope.ApplyTo(new ChatOptions { Tools = [.. ToolsFor(agent, run, await tools.ResolveAsync(PatternsOf(agent, run), scope, ct))] });
         var messageId = Guid.CreateVersion7().ToString();
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
         await using var updates = chat.GetStreamingResponseAsync(run.Messages, options, ct).GetAsyncEnumerator(ct);
         while (true)
         {
@@ -49,18 +50,25 @@ public sealed partial class AgentLoop
             (turn.ErrorCode, turn.Error) = (code, error);
             if (!ok) break;
             turn.Updates.Add(updates.Current);
+            if (Reasoning(updates.Current) is { Length: > 0 } thought) yield return new ReasoningDelta(run.RunId, ++run.Seq, clock.UtcNow, messageId, thought);
             if (updates.Current.Text is { Length: > 0 } text) yield return new TextDelta(run.RunId, ++run.Seq, clock.UtcNow, messageId, text);
         }
-        if (turn.Error is null) Complete(run, turn);
+        if (turn.Error is not null) yield break;
+        var response = Complete(run, turn);
+        yield return new StepFinished(run.RunId, ++run.Seq, clock.UtcNow, run.Step, "model", response.Usage?.InputTokenCount ?? 0,
+            response.Usage?.OutputTokenCount ?? 0, (long)System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds, response.ModelId ?? "");
     }
 
-    private static void Complete(RunCheckpoint run, ModelTurn turn)
+    private static string Reasoning(ChatResponseUpdate update) => string.Concat(update.Contents.OfType<TextReasoningContent>().Select(r => r.Text));
+
+    private static ChatResponse Complete(RunCheckpoint run, ModelTurn turn)
     {
         var response = turn.Updates.ToChatResponse();
         run.Messages.AddRange(response.Messages);
         run.InputTokens += response.Usage?.InputTokenCount ?? 0;
         run.OutputTokens += response.Usage?.OutputTokenCount ?? 0;
         turn.Calls.AddRange(response.Messages.SelectMany(m => m.Contents).OfType<FunctionCallContent>());
+        return response;
     }
 
     private static IEnumerable<AITool> ToolsFor(AgentDefinition agent, RunCheckpoint run, IReadOnlyList<AIFunction> resolved)

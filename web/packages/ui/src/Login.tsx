@@ -1,3 +1,4 @@
+import { LanguageSwitch, t } from "./i18n";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@copilot/client";
@@ -30,17 +31,17 @@ export function Login({ title, allowSignup = false }: { title: string; allowSign
   return (
     <div className="flex h-full items-center justify-center p-4">
       <form onSubmit={submit} className="card w-full max-w-sm space-y-3">
-        <h1 className="text-lg font-semibold">{title}</h1>
+        <div className="flex items-center justify-between"><h1 className="text-lg font-semibold">{title}</h1><LanguageSwitch /></div>
         <ErrorBox error={error} />
-        {mode === "register" && <Field label="Tên hiển thị"><input className="input" autoComplete="name" value={form.name} onChange={set("name")} required /></Field>}
+        {mode === "register" && <Field label={t("Tên hiển thị")}><input className="input" autoComplete="name" value={form.name} onChange={set("name")} required /></Field>}
         <Field label="Email"><input className="input" type="email" autoComplete="username" value={form.email} onChange={set("email")} required /></Field>
-        <Field label={mode === "register" ? "Mật khẩu (≥ 10 ký tự)" : "Mật khẩu"}>
+        <Field label={mode === "register" ? t("Mật khẩu (≥ 10 ký tự)") : t("Mật khẩu")}>
           <input className="input" type="password" autoComplete={mode === "register" ? "new-password" : "current-password"} value={form.password} onChange={set("password")} required minLength={mode === "register" ? 10 : undefined} />
         </Field>
-        <button className="btn-primary w-full" disabled={busy}>{busy ? "Đang xử lý…" : mode === "register" ? "Tạo tài khoản" : "Đăng nhập"}</button>
+        <button className="btn-primary w-full" disabled={busy}>{busy ? t("Đang xử lý…") : mode === "register" ? t("Tạo tài khoản") : t("Đăng nhập")}</button>
         {canRegister && (
           <button type="button" className="w-full text-center text-sm text-primary" onClick={() => { setMode(mode === "login" ? "register" : "login"); setError(null); }}>
-            {mode === "login" ? "Chưa có tài khoản? Tạo tài khoản" : "Đã có tài khoản? Đăng nhập"}
+            {mode === "login" ? t("Chưa có tài khoản? Tạo tài khoản") : t("Đã có tài khoản? Đăng nhập")}
           </button>
         )}
       </form>

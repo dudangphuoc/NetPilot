@@ -49,4 +49,22 @@ public static partial class RunsSql
 
     [SqlQuery("Runs/StaleRunning.sql")]
     public static partial Task<List<StaleRunRow>> StaleRunningAsync(this IReadSession db, DateTimeOffset before, CancellationToken ct);
+
+    [SqlQuery("Runs/RunUsage.sql")]
+    public static partial Task<List<UsageRow>> RunUsageAsync(this IReadSession db, Guid workspaceId, DateTimeOffset since, CancellationToken ct);
+
+    [SqlQuery("Runs/Queue/EnqueueRun.sql")]
+    public static partial Task EnqueueRunAsync(this IWriteSession db, Guid id, string runId, string kind, string payload, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Runs/Queue/ClaimRuns.sql")]
+    public static partial Task<List<QueueRow>> ClaimRunsAsync(this IWriteSession db, string node, int limit, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Runs/Queue/FinishJob.sql")]
+    public static partial Task FinishJobAsync(this IWriteSession db, Guid id, string state, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Runs/Queue/FailNodeJobs.sql")]
+    public static partial Task FailNodeJobsAsync(this IWriteSession db, string node, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Runs/Queue/QueuedFor.sql")]
+    public static partial Task<int> QueuedForAsync(this IReadSession db, string runId, CancellationToken ct);
 }

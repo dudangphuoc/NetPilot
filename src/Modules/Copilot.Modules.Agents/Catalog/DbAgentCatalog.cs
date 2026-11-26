@@ -14,20 +14,29 @@ public sealed class DbAgentCatalog(IServiceScopeFactory scopes, IEnumerable<Agen
 
     public async ValueTask<AgentDefinition?> GetAsync(string agentRef, Guid? workspaceId, CancellationToken cancellationToken)
     {
-        if (workspaceId is { } ws)
-        {
-            await using var scope = scopes.CreateAsyncScope();
-            var db = scope.ServiceProvider.GetRequiredService<IReadSession>();
-            if (await AgentRef.LoadAsync(db, ws, agentRef, cancellationToken) is { } row)
-                return ToDefinition(row, await db.LatestTemplatesAsync(ws, cancellationToken));
-        }
-        return await _builtins.GetAsync(agentRef, null, cancellationToken);
+        var builtin = await _builtins.GetAsync(agentRef, null, cancellationToken);
+        if (workspaceId is not { } ws) return builtin;
+        await using var scope = scopes.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<IReadSession>();
+        var templates = await db.LatestTemplatesAsync(ws, cancellationToken);
+        if (await AgentRef.LoadAsync(db, ws, agentRef, cancellationToken) is { } row) return ToDefinition(row, templates);
+        return builtin is null ? null : WithWorkspaceTemplates(builtin, templates);
+    }
+
+    /// <summary>A built-in agent's default partials (version 0) overridden by the workspace's latest templates.</summary>
+    private static AgentDefinition WithWorkspaceTemplates(AgentDefinition builtin, List<TemplateRow> templates)
+    {
+        var partials = new Dictionary<string, string>(builtin.Partials ?? new Dictionary<string, string>());
+        var versions = partials.Keys.ToDictionary(k => k, _ => 0);
+        foreach (var t in templates) (partials[t.Key], versions[t.Key]) = (t.Body, t.Version);
+        return builtin with { Partials = partials, PartialVersions = versions };
     }
 
     private static AgentDefinition ToDefinition(AgentRow row, List<TemplateRow> templates)
     {
         var spec = AgentRules.Deserialize(row.Spec);
         return new AgentDefinition(row.Key, row.Version, row.Name, spec.Instructions, spec.Variables ?? [], spec.Tools, spec.AllowClientTools,
-            new AgentLimits(spec.MaxSteps, spec.ToolTimeoutSeconds), spec.Tier, templates.ToDictionary(t => t.Key, t => t.Body));
+            new AgentLimits(spec.MaxSteps, spec.ToolTimeoutSeconds), spec.Tier, templates.ToDictionary(t => t.Key, t => t.Body),
+            PartialVersions: templates.ToDictionary(t => t.Key, t => t.Version));
     }
 }

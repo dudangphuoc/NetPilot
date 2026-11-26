@@ -16,8 +16,8 @@ public sealed record StartChatCommand(Guid? WorkspaceId, string Agent, Guid? Thr
     IReadOnlyList<Guid>? FileIds = null) : ICommand<ChatStarted>;
 
 /// <summary>Handles <see cref="StartChatCommand"/>.</summary>
-public sealed class StartChatCommandHandler(IWriteSession db, IClock clock, ICurrentUser user, WorkspaceAuthorizer auth, ThreadAccess threads, IAfterCommit afterCommit,
-    RunExecutor executor, FileStore files) : ICommandHandler<StartChatCommand, ChatStarted>
+public sealed class StartChatCommandHandler(IWriteSession db, IClock clock, ICurrentUser user, WorkspaceAuthorizer auth, ThreadAccess threads,
+    Queue.RunQueue queue, FileStore files) : ICommandHandler<StartChatCommand, ChatStarted>
 {
     public async ValueTask<ChatStarted> Handle(StartChatCommand c, CancellationToken ct)
     {
@@ -45,11 +45,7 @@ public sealed class StartChatCommandHandler(IWriteSession db, IClock clock, ICur
         await db.TouchThreadAsync(threadId, clock.UtcNow, ct);
         history.Add(new Microsoft.Extensions.AI.ChatMessage(Microsoft.Extensions.AI.ChatRole.User, text));
         var request = new RunRequest(c.Agent, threadId.ToString(), history, c.ClientTools, userId.ToString(), c.WorkspaceId?.ToString(), runId);
-        afterCommit.Enqueue("chat:" + runId, _ =>
-        {
-            executor.Start(request);
-            return Task.CompletedTask;
-        });
+        await queue.EnqueueAsync(request, ct);
         return new ChatStarted(runId, threadId, userMessage);
     }
 

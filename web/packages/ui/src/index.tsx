@@ -1,6 +1,8 @@
 // @copilot/ui — shared components for DevTools and the Chatbox (design tokens from t-platform, C-14).
 import { useEffect, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { locale, t } from "./i18n";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 
 export function cx(...parts: (string | false | null | undefined)[]) {
@@ -100,24 +102,26 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { key:
   );
 }
 
-/** Right-side sheet (t-platform pattern) closed by Esc or the overlay. */
+/** Right-side sheet (t-platform pattern) closed by Esc or the overlay; portalled to <body> so a transformed or
+ * scrolling parent (the Chatbox sidebar) cannot trap it. */
 export function Sheet({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50">
       <div data-state="open" className="sheet-overlay absolute inset-0 bg-black/40" onClick={onClose} />
       <div data-state="open" className={cx("sheet-panel absolute right-0 top-0 flex h-full w-full flex-col border-l border-line bg-surface", wide ? "max-w-3xl" : "max-w-lg")}>
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <h2 className="font-semibold">{title}</h2>
-          <button className="btn-ghost px-2" onClick={onClose} aria-label="Đóng"><X size={16} /></button>
+          <button className="btn-ghost px-2" onClick={onClose} aria-label={t("Đóng")}><X size={16} /></button>
         </div>
         <div className="flex-1 overflow-y-auto p-4">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -135,18 +139,18 @@ export function RelTime({ at }: { at?: Timestamp }) {
   if (!at) return <span className="text-fg-subtle">—</span>;
   const date = new Date(Number(at.seconds) * 1000);
   const s = Math.round((Date.now() - date.getTime()) / 1000);
-  const text = s < 60 ? `${s}s trước` : s < 3600 ? `${Math.round(s / 60)} phút trước` : s < 86400 ? `${Math.round(s / 3600)} giờ trước` : date.toLocaleString("vi-VN");
-  return <span title={date.toLocaleString("vi-VN")}>{text}</span>;
+  const text = s < 60 ? t("{n}s trước", { n: s }) : s < 3600 ? t("{n} phút trước", { n: Math.round(s / 60) }) : s < 86400 ? t("{n} giờ trước", { n: Math.round(s / 3600) }) : date.toLocaleString(locale());
+  return <span title={date.toLocaleString(locale())}>{text}</span>;
 }
 
 /** A one-time secret (new API key): shown once with a copy button. */
 export function OnceSecret({ value, onDone }: { value: string; onDone: () => void }) {
   return (
     <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm">
-      <div className="mb-2 text-amber-800">Chỉ hiện một lần — lưu lại ngay.</div>
+      <div className="mb-2 text-amber-800">{t("Chỉ hiện một lần — lưu lại ngay.")}</div>
       <div className="flex gap-2">
         <code className="input mono flex-1 select-all">{value}</code>
-        <button className="btn-ghost" onClick={() => navigator.clipboard.writeText(value)}>Chép</button>
+        <button className="btn-ghost" onClick={() => navigator.clipboard.writeText(value)}>{t("Chép")}</button>
         <button className="btn-primary" onClick={onDone}>Xong</button>
       </div>
     </div>
@@ -155,3 +159,5 @@ export function OnceSecret({ value, onDone }: { value: string; onDone: () => voi
 
 export { SessionProvider, useSession, useWorkspaceId } from "./session";
 export { Login } from "./Login";
+export { Avatar } from "./Avatar";
+export { t, setLanguage, getLanguage, languages, locale, I18nRoot, useLanguage, LanguageSwitch, type Lang } from "./i18n";

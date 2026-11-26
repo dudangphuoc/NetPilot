@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/runs.proto.
  */
 export const file_copilot_v1_runs: GenFile = /*@__PURE__*/
-  fileDesc("ChVjb3BpbG90L3YxL3J1bnMucHJvdG8SCmNvcGlsb3QudjEilQIKClJ1blN1bW1hcnkSCgoCaWQYASABKAkSFAoMd29ya3NwYWNlX2lkGAIgASgJEg8KB3VzZXJfaWQYAyABKAkSEQoJdGhyZWFkX2lkGAQgASgJEg0KBWFnZW50GAUgASgJEhUKDWFnZW50X3ZlcnNpb24YBiABKAUSDgoGc3RhdHVzGAcgASgJEhQKDGlucHV0X3Rva2VucxgIIAEoAxIVCg1vdXRwdXRfdG9rZW5zGAkgASgDEi4KCmNyZWF0ZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wImkKDlJ1bkV2ZW50UmVjb3JkEgsKA3NlcRgBIAEoAxImCgJhdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDAoEdHlwZRgDIAEoCRIUCgxwYXlsb2FkX2pzb24YBCABKAkiigEKCEFwcHJvdmFsEgoKAmlkGAEgASgJEg4KBnJ1bl9pZBgCIAEoCRIPCgdjYWxsX2lkGAMgASgJEgwKBHRvb2wYBCABKAkSEQoJYXJnc19qc29uGAUgASgJEgwKBHJ1bGUYBiABKAkSDgoGc3RhdHVzGAcgASgJEhIKCmRlY2lkZWRfYnkYCCABKAkiRgoPTGlzdFJ1bnNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSDQoFbGltaXQYAyABKAUiOAoQTGlzdFJ1bnNSZXNwb25zZRIkCgRydW5zGAEgAygLMhYuY29waWxvdC52MS5SdW5TdW1tYXJ5IjIKDUdldFJ1blJlcXVlc3QSDgoGcnVuX2lkGAEgASgJEhEKCWFmdGVyX3NlcRgCIAEoAyKKAQoOR2V0UnVuUmVzcG9uc2USIwoDcnVuGAEgASgLMhYuY29waWxvdC52MS5SdW5TdW1tYXJ5EioKBmV2ZW50cxgCIAMoCzIaLmNvcGlsb3QudjEuUnVuRXZlbnRSZWNvcmQSJwoJYXBwcm92YWxzGAMgAygLMhQuY29waWxvdC52MS5BcHByb3ZhbCI0Cg9XYXRjaFJ1blJlcXVlc3QSDgoGcnVuX2lkGAEgASgJEhEKCWFmdGVyX3NlcRgCIAEoAyJuChBXYXRjaFJ1blJlc3BvbnNlEisKBWV2ZW50GAEgASgLMhouY29waWxvdC52MS5SdW5FdmVudFJlY29yZEgAEiUKA3J1bhgCIAEoCzIWLmNvcGlsb3QudjEuUnVuU3VtbWFyeUgAQgYKBGl0ZW0iWQoVRGVjaWRlQXBwcm92YWxSZXF1ZXN0EhMKC2FwcHJvdmFsX2lkGAEgASgJEg8KB2FwcHJvdmUYAiABKAgSGgoSYXJnc19qc29uX292ZXJyaWRlGAMgASgJIhgKFkRlY2lkZUFwcHJvdmFsUmVzcG9uc2UiIgoQQ2FuY2VsUnVuUmVxdWVzdBIOCgZydW5faWQYASABKAkiEwoRQ2FuY2VsUnVuUmVzcG9uc2UiIgoQUmVzdW1lUnVuUmVxdWVzdBIOCgZydW5faWQYASABKAkiEwoRUmVzdW1lUnVuUmVzcG9uc2UiSwoUTGlzdEFwcHJvdmFsc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg4KBnN0YXR1cxgCIAEoCRINCgVsaW1pdBgDIAEoBSJAChVMaXN0QXBwcm92YWxzUmVzcG9uc2USJwoJYXBwcm92YWxzGAEgAygLMhQuY29waWxvdC52MS5BcHByb3ZhbDKgBAoKUnVuU2VydmljZRJFCghMaXN0UnVucxIbLmNvcGlsb3QudjEuTGlzdFJ1bnNSZXF1ZXN0GhwuY29waWxvdC52MS5MaXN0UnVuc1Jlc3BvbnNlEj8KBkdldFJ1bhIZLmNvcGlsb3QudjEuR2V0UnVuUmVxdWVzdBoaLmNvcGlsb3QudjEuR2V0UnVuUmVzcG9uc2USRwoIV2F0Y2hSdW4SGy5jb3BpbG90LnYxLldhdGNoUnVuUmVxdWVzdBocLmNvcGlsb3QudjEuV2F0Y2hSdW5SZXNwb25zZTABElcKDkRlY2lkZUFwcHJvdmFsEiEuY29waWxvdC52MS5EZWNpZGVBcHByb3ZhbFJlcXVlc3QaIi5jb3BpbG90LnYxLkRlY2lkZUFwcHJvdmFsUmVzcG9uc2USSAoJQ2FuY2VsUnVuEhwuY29waWxvdC52MS5DYW5jZWxSdW5SZXF1ZXN0Gh0uY29waWxvdC52MS5DYW5jZWxSdW5SZXNwb25zZRJICglSZXN1bWVSdW4SHC5jb3BpbG90LnYxLlJlc3VtZVJ1blJlcXVlc3QaHS5jb3BpbG90LnYxLlJlc3VtZVJ1blJlc3BvbnNlElQKDUxpc3RBcHByb3ZhbHMSIC5jb3BpbG90LnYxLkxpc3RBcHByb3ZhbHNSZXF1ZXN0GiEuY29waWxvdC52MS5MaXN0QXBwcm92YWxzUmVzcG9uc2VCF6oCFENvcGlsb3QuQ29udHJhY3RzLlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("ChVjb3BpbG90L3YxL3J1bnMucHJvdG8SCmNvcGlsb3QudjEilQIKClJ1blN1bW1hcnkSCgoCaWQYASABKAkSFAoMd29ya3NwYWNlX2lkGAIgASgJEg8KB3VzZXJfaWQYAyABKAkSEQoJdGhyZWFkX2lkGAQgASgJEg0KBWFnZW50GAUgASgJEhUKDWFnZW50X3ZlcnNpb24YBiABKAUSDgoGc3RhdHVzGAcgASgJEhQKDGlucHV0X3Rva2VucxgIIAEoAxIVCg1vdXRwdXRfdG9rZW5zGAkgASgDEi4KCmNyZWF0ZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wImkKDlJ1bkV2ZW50UmVjb3JkEgsKA3NlcRgBIAEoAxImCgJhdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDAoEdHlwZRgDIAEoCRIUCgxwYXlsb2FkX2pzb24YBCABKAkiigEKCEFwcHJvdmFsEgoKAmlkGAEgASgJEg4KBnJ1bl9pZBgCIAEoCRIPCgdjYWxsX2lkGAMgASgJEgwKBHRvb2wYBCABKAkSEQoJYXJnc19qc29uGAUgASgJEgwKBHJ1bGUYBiABKAkSDgoGc3RhdHVzGAcgASgJEhIKCmRlY2lkZWRfYnkYCCABKAkiRgoPTGlzdFJ1bnNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSDQoFbGltaXQYAyABKAUiOAoQTGlzdFJ1bnNSZXNwb25zZRIkCgRydW5zGAEgAygLMhYuY29waWxvdC52MS5SdW5TdW1tYXJ5IjIKDUdldFJ1blJlcXVlc3QSDgoGcnVuX2lkGAEgASgJEhEKCWFmdGVyX3NlcRgCIAEoAyKKAQoOR2V0UnVuUmVzcG9uc2USIwoDcnVuGAEgASgLMhYuY29waWxvdC52MS5SdW5TdW1tYXJ5EioKBmV2ZW50cxgCIAMoCzIaLmNvcGlsb3QudjEuUnVuRXZlbnRSZWNvcmQSJwoJYXBwcm92YWxzGAMgAygLMhQuY29waWxvdC52MS5BcHByb3ZhbCI0Cg9XYXRjaFJ1blJlcXVlc3QSDgoGcnVuX2lkGAEgASgJEhEKCWFmdGVyX3NlcRgCIAEoAyJuChBXYXRjaFJ1blJlc3BvbnNlEisKBWV2ZW50GAEgASgLMhouY29waWxvdC52MS5SdW5FdmVudFJlY29yZEgAEiUKA3J1bhgCIAEoCzIWLmNvcGlsb3QudjEuUnVuU3VtbWFyeUgAQgYKBGl0ZW0iWQoVRGVjaWRlQXBwcm92YWxSZXF1ZXN0EhMKC2FwcHJvdmFsX2lkGAEgASgJEg8KB2FwcHJvdmUYAiABKAgSGgoSYXJnc19qc29uX292ZXJyaWRlGAMgASgJIhgKFkRlY2lkZUFwcHJvdmFsUmVzcG9uc2UiIgoQQ2FuY2VsUnVuUmVxdWVzdBIOCgZydW5faWQYASABKAkiEwoRQ2FuY2VsUnVuUmVzcG9uc2UiIgoQUmVzdW1lUnVuUmVxdWVzdBIOCgZydW5faWQYASABKAkiEwoRUmVzdW1lUnVuUmVzcG9uc2UiSwoUTGlzdEFwcHJvdmFsc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg4KBnN0YXR1cxgCIAEoCRINCgVsaW1pdBgDIAEoBSJAChVMaXN0QXBwcm92YWxzUmVzcG9uc2USJwoJYXBwcm92YWxzGAEgAygLMhQuY29waWxvdC52MS5BcHByb3ZhbCJHChBXYXRjaFJ1bnNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSDQoFbGltaXQYAyABKAUiOAoRV2F0Y2hSdW5zUmVzcG9uc2USIwoDcnVuGAEgASgLMhYuY29waWxvdC52MS5SdW5TdW1tYXJ5IjUKD0dldFVzYWdlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDAoEZGF5cxgCIAEoBSKeAQoIVXNhZ2VSb3cSJwoDZGF5GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBINCgVhZ2VudBgCIAEoCRIPCgd1c2VyX2lkGAMgASgJEgwKBHJ1bnMYBCABKAUSDgoGZmFpbGVkGAUgASgFEhQKDGlucHV0X3Rva2VucxgGIAEoAxIVCg1vdXRwdXRfdG9rZW5zGAcgASgDIjYKEEdldFVzYWdlUmVzcG9uc2USIgoEcm93cxgBIAMoCzIULmNvcGlsb3QudjEuVXNhZ2VSb3ciSwoQUmVwbGF5UnVuUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDgoGcnVuX2lkGAIgASgJEhEKCWZyb21fc3RlcBgDIAEoBSIjChFSZXBsYXlSdW5SZXNwb25zZRIOCgZydW5faWQYASABKAky/QUKClJ1blNlcnZpY2USRQoITGlzdFJ1bnMSGy5jb3BpbG90LnYxLkxpc3RSdW5zUmVxdWVzdBocLmNvcGlsb3QudjEuTGlzdFJ1bnNSZXNwb25zZRI/CgZHZXRSdW4SGS5jb3BpbG90LnYxLkdldFJ1blJlcXVlc3QaGi5jb3BpbG90LnYxLkdldFJ1blJlc3BvbnNlEkcKCFdhdGNoUnVuEhsuY29waWxvdC52MS5XYXRjaFJ1blJlcXVlc3QaHC5jb3BpbG90LnYxLldhdGNoUnVuUmVzcG9uc2UwARJKCglXYXRjaFJ1bnMSHC5jb3BpbG90LnYxLldhdGNoUnVuc1JlcXVlc3QaHS5jb3BpbG90LnYxLldhdGNoUnVuc1Jlc3BvbnNlMAESSAoJUmVwbGF5UnVuEhwuY29waWxvdC52MS5SZXBsYXlSdW5SZXF1ZXN0Gh0uY29waWxvdC52MS5SZXBsYXlSdW5SZXNwb25zZRJFCghHZXRVc2FnZRIbLmNvcGlsb3QudjEuR2V0VXNhZ2VSZXF1ZXN0GhwuY29waWxvdC52MS5HZXRVc2FnZVJlc3BvbnNlElcKDkRlY2lkZUFwcHJvdmFsEiEuY29waWxvdC52MS5EZWNpZGVBcHByb3ZhbFJlcXVlc3QaIi5jb3BpbG90LnYxLkRlY2lkZUFwcHJvdmFsUmVzcG9uc2USSAoJQ2FuY2VsUnVuEhwuY29waWxvdC52MS5DYW5jZWxSdW5SZXF1ZXN0Gh0uY29waWxvdC52MS5DYW5jZWxSdW5SZXNwb25zZRJICglSZXN1bWVSdW4SHC5jb3BpbG90LnYxLlJlc3VtZVJ1blJlcXVlc3QaHS5jb3BpbG90LnYxLlJlc3VtZVJ1blJlc3BvbnNlElQKDUxpc3RBcHByb3ZhbHMSIC5jb3BpbG90LnYxLkxpc3RBcHByb3ZhbHNSZXF1ZXN0GiEuY29waWxvdC52MS5MaXN0QXBwcm92YWxzUmVzcG9uc2VCF6oCFENvcGlsb3QuQ29udHJhY3RzLlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message copilot.v1.RunSummary
@@ -462,6 +462,180 @@ export const ListApprovalsResponseSchema: GenMessage<ListApprovalsResponse> = /*
   messageDesc(file_copilot_v1_runs, 16);
 
 /**
+ * @generated from message copilot.v1.WatchRunsRequest
+ */
+export type WatchRunsRequest = Message<"copilot.v1.WatchRunsRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string status = 2;
+   */
+  status: string;
+
+  /**
+   * @generated from field: int32 limit = 3;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message copilot.v1.WatchRunsRequest.
+ * Use `create(WatchRunsRequestSchema)` to create a new message.
+ */
+export const WatchRunsRequestSchema: GenMessage<WatchRunsRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_runs, 17);
+
+/**
+ * @generated from message copilot.v1.WatchRunsResponse
+ */
+export type WatchRunsResponse = Message<"copilot.v1.WatchRunsResponse"> & {
+  /**
+   * @generated from field: copilot.v1.RunSummary run = 1;
+   */
+  run?: RunSummary | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.WatchRunsResponse.
+ * Use `create(WatchRunsResponseSchema)` to create a new message.
+ */
+export const WatchRunsResponseSchema: GenMessage<WatchRunsResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_runs, 18);
+
+/**
+ * @generated from message copilot.v1.GetUsageRequest
+ */
+export type GetUsageRequest = Message<"copilot.v1.GetUsageRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: int32 days = 2;
+   */
+  days: number;
+};
+
+/**
+ * Describes the message copilot.v1.GetUsageRequest.
+ * Use `create(GetUsageRequestSchema)` to create a new message.
+ */
+export const GetUsageRequestSchema: GenMessage<GetUsageRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_runs, 19);
+
+/**
+ * @generated from message copilot.v1.UsageRow
+ */
+export type UsageRow = Message<"copilot.v1.UsageRow"> & {
+  /**
+   * @generated from field: google.protobuf.Timestamp day = 1;
+   */
+  day?: Timestamp | undefined;
+
+  /**
+   * @generated from field: string agent = 2;
+   */
+  agent: string;
+
+  /**
+   * @generated from field: string user_id = 3;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: int32 runs = 4;
+   */
+  runs: number;
+
+  /**
+   * @generated from field: int32 failed = 5;
+   */
+  failed: number;
+
+  /**
+   * @generated from field: int64 input_tokens = 6;
+   */
+  inputTokens: bigint;
+
+  /**
+   * @generated from field: int64 output_tokens = 7;
+   */
+  outputTokens: bigint;
+};
+
+/**
+ * Describes the message copilot.v1.UsageRow.
+ * Use `create(UsageRowSchema)` to create a new message.
+ */
+export const UsageRowSchema: GenMessage<UsageRow> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_runs, 20);
+
+/**
+ * @generated from message copilot.v1.GetUsageResponse
+ */
+export type GetUsageResponse = Message<"copilot.v1.GetUsageResponse"> & {
+  /**
+   * @generated from field: repeated copilot.v1.UsageRow rows = 1;
+   */
+  rows: UsageRow[];
+};
+
+/**
+ * Describes the message copilot.v1.GetUsageResponse.
+ * Use `create(GetUsageResponseSchema)` to create a new message.
+ */
+export const GetUsageResponseSchema: GenMessage<GetUsageResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_runs, 21);
+
+/**
+ * @generated from message copilot.v1.ReplayRunRequest
+ */
+export type ReplayRunRequest = Message<"copilot.v1.ReplayRunRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string run_id = 2;
+   */
+  runId: string;
+
+  /**
+   * @generated from field: int32 from_step = 3;
+   */
+  fromStep: number;
+};
+
+/**
+ * Describes the message copilot.v1.ReplayRunRequest.
+ * Use `create(ReplayRunRequestSchema)` to create a new message.
+ */
+export const ReplayRunRequestSchema: GenMessage<ReplayRunRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_runs, 22);
+
+/**
+ * @generated from message copilot.v1.ReplayRunResponse
+ */
+export type ReplayRunResponse = Message<"copilot.v1.ReplayRunResponse"> & {
+  /**
+   * @generated from field: string run_id = 1;
+   */
+  runId: string;
+};
+
+/**
+ * Describes the message copilot.v1.ReplayRunResponse.
+ * Use `create(ReplayRunResponseSchema)` to create a new message.
+ */
+export const ReplayRunResponseSchema: GenMessage<ReplayRunResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_runs, 23);
+
+/**
  * Runs (H07): stored runs, their event log (replay with after_seq), approvals, cancel and resume.
  *
  * @generated from service copilot.v1.RunService
@@ -490,6 +664,36 @@ export const RunService: GenService<{
     methodKind: "server_streaming";
     input: typeof WatchRunRequestSchema;
     output: typeof WatchRunResponseSchema;
+  },
+  /**
+   * Live run list (DevTools S-02): the current list first, then every run whose state changes.
+   *
+   * @generated from rpc copilot.v1.RunService.WatchRuns
+   */
+  watchRuns: {
+    methodKind: "server_streaming";
+    input: typeof WatchRunsRequestSchema;
+    output: typeof WatchRunsResponseSchema;
+  },
+  /**
+   * New run from model step from_step of a finished run, on the current model/prompt/tools (DevTools S-15).
+   *
+   * @generated from rpc copilot.v1.RunService.ReplayRun
+   */
+  replayRun: {
+    methodKind: "unary";
+    input: typeof ReplayRunRequestSchema;
+    output: typeof ReplayRunResponseSchema;
+  },
+  /**
+   * Runs and tokens per day, agent and user (DevTools S-16).
+   *
+   * @generated from rpc copilot.v1.RunService.GetUsage
+   */
+  getUsage: {
+    methodKind: "unary";
+    input: typeof GetUsageRequestSchema;
+    output: typeof GetUsageResponseSchema;
   },
   /**
    * @generated from rpc copilot.v1.RunService.DecideApproval

@@ -1,6 +1,8 @@
 using Copilot.Contracts.V1;
 using Copilot.Cqrs;
 using Copilot.Modules.Identity.Keys;
+using Copilot.Modules.Identity.Profile;
+using Google.Protobuf.WellKnownTypes;
 using Copilot.Modules.Identity.Workspaces;
 using Grpc.Core;
 
@@ -15,10 +17,36 @@ public sealed class IdentityGrpcService(IMediator mediator) : IdentityService.Id
         var response = new GetMeResponse
         {
             UserId = me.User.Id.ToString(), Email = me.User.Email, Name = me.User.Name, IsInstanceAdmin = me.User.IsInstanceAdmin,
-            KeyWorkspaceId = me.KeyWorkspaceId?.ToString() ?? "",
+            KeyWorkspaceId = me.KeyWorkspaceId?.ToString() ?? "", Language = me.User.Language, Timezone = me.User.Timezone, JobTitle = me.User.JobTitle,
+            Instructions = me.User.Instructions, AvatarUrl = me.User.AvatarFileId is { } a ? $"/files/{a}" : "", CreatedAt = Timestamp.FromDateTimeOffset(me.User.CreatedAt),
         };
         response.Workspaces.AddRange(me.Workspaces.Select(w => new Membership { WorkspaceId = w.WorkspaceId.ToString(), Slug = w.Slug, Name = w.Name, Role = w.Role }));
         return response;
+    }
+
+    public override async Task<UpdateProfileResponse> UpdateProfile(UpdateProfileRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new UpdateProfileCommand(r.Name, r.Language, r.Timezone, r.JobTitle, r.Instructions, ProtoIds.ParseOptional(r.AvatarFileId, "avatar_file_id")),
+            context.CancellationToken);
+        return new UpdateProfileResponse();
+    }
+
+    public override async Task<ListMySessionsResponse> ListMySessions(ListMySessionsRequest r, ServerCallContext context)
+    {
+        var mine = await mediator.Query(new ListMySessionsQuery(), context.CancellationToken);
+        var response = new ListMySessionsResponse();
+        response.Sessions.AddRange(mine.Sessions.Select(s => new UserSession
+        {
+            Id = s.Id.ToString(), UserAgent = s.UserAgent, CreatedAt = Timestamp.FromDateTimeOffset(s.CreatedAt), LastSeenAt = Timestamp.FromDateTimeOffset(s.LastSeenAt),
+            ExpiresAt = Timestamp.FromDateTimeOffset(s.ExpiresAt), Current = s.Id == mine.Current,
+        }));
+        return response;
+    }
+
+    public override async Task<RevokeMySessionResponse> RevokeMySession(RevokeMySessionRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new RevokeMySessionCommand(ProtoIds.Parse(r.Id, "id")), context.CancellationToken);
+        return new RevokeMySessionResponse();
     }
 
     public override async Task<CreateUserResponse> CreateUser(CreateUserRequest request, ServerCallContext context)

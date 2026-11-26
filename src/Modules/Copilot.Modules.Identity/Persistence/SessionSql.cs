@@ -34,4 +34,14 @@ public static partial class SessionSql
 
     [SqlQuery("Iam/RevokeOtherSessions.sql")]
     public static partial Task<int> RevokeOtherSessionsAsync(this IWriteSession db, Guid userId, Guid keepId, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Iam/UpdateProfile.sql")]
+    public static partial Task<int> UpdateProfileAsync(this IWriteSession db, Guid id, string name, string language, string timezone, string jobTitle,
+        string instructions, Guid? avatarFileId, CancellationToken ct);
+
+    [SqlQuery("Iam/ListUserSessions.sql")]
+    public static partial Task<List<UserSessionRow>> ListUserSessionsAsync(this IReadSession db, Guid userId, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Iam/RevokeUserSession.sql")]
+    public static partial Task<int> RevokeUserSessionAsync(this IWriteSession db, Guid id, Guid userId, DateTimeOffset now, CancellationToken ct);
 }

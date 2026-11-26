@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, errorMessage } from "@copilot/client";
-import { Card, ErrorBox, Json, PageHeader, RelTime, ShortId, Skeleton } from "@copilot/ui";
+import { Card, ErrorBox, Json, PageHeader, RelTime, ShortId, Skeleton, t } from "@copilot/ui";
 import { useWorkspaceId } from "@copilot/ui";
 
 /** S-17: audit log of the workspace (policy changes, approvals, governed tool calls, kill switch). */
@@ -14,7 +14,7 @@ export function Audit() {
   return (
     <>
       <PageHeader title="Audit" />
-      <input className="input mb-3 max-w-72" placeholder="Lọc theo hành động / đối tượng" value={filter} onChange={(e) => setFilter(e.target.value)} />
+      <input className="input mb-3 max-w-72" placeholder={t("Lọc theo hành động / đối tượng")} value={filter} onChange={(e) => setFilter(e.target.value)} />
       <ErrorBox error={q.error ? errorMessage(q.error) : null} />
       <Card>
         {q.isLoading ? <Skeleton rows={6} /> : (

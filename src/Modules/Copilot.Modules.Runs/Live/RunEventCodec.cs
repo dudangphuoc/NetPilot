@@ -11,7 +11,9 @@ public static class RunEventCodec
     {
         nameof(RunStarted) => JsonSerializer.Deserialize(payload, RunsJson.Default.RunStarted),
         nameof(StepStarted) => JsonSerializer.Deserialize(payload, RunsJson.Default.StepStarted),
+        nameof(StepFinished) => JsonSerializer.Deserialize(payload, RunsJson.Default.StepFinished),
         nameof(TextDelta) => JsonSerializer.Deserialize(payload, RunsJson.Default.TextDelta),
+        nameof(ReasoningDelta) => JsonSerializer.Deserialize(payload, RunsJson.Default.ReasoningDelta),
         nameof(ToolCallStarted) => JsonSerializer.Deserialize(payload, RunsJson.Default.ToolCallStarted),
         nameof(ToolCallArguments) => JsonSerializer.Deserialize(payload, RunsJson.Default.ToolCallArguments),
         nameof(ToolCallCompleted) => JsonSerializer.Deserialize(payload, RunsJson.Default.ToolCallCompleted),

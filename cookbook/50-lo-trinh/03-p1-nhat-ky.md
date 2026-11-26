@@ -11,12 +11,12 @@
 | 1.2b Đăng nhập phiên | **Xong** (2026-11-25) |
 | 1.3 Provider + BYOK + decision model | **Xong** (2026-11-25) |
 | 1.4 Agent & tool | **Xong** (2026-11-25) |
-| 1.5 Governance & run | **Xong phần lõi** (2026-11-25) — còn hàng đợi `SKIP LOCKED`, replay, span |
+| 1.5 Governance & run | **Xong** (2026-11-26) — hàng đợi `runs.queue` (`SKIP LOCKED`), replay từ bước, trace từ sự kiện |
 | 1.6 Kênh chat proto | **Xong** (2026-11-25) — trừ `OpenSession` (widget, P3) |
 | 1.7 MAF adapter | **Xong trong tiến trình** (2026-11-25) — MAF runner hoãn (S14) |
-| 1.8 DevTools | **Một phần** (2026-11-25) — 13/17 màn hình; chưa môi trường, evals, trace, `WatchRuns` |
-| 1.9 Chatbox UI | **Một phần** (2026-11-25) — luồng chat chính; chưa đính kèm, 👍/👎, chọn model, i18n EN |
-| 1.10 Eval tối thiểu | Một phần: `ScriptedChatClient` + `tools/Copilot.Scenarios` |
+| 1.8 DevTools | **Gần xong** (2026-11-26) — 16/17 màn hình + Hạ tầng; chưa S-06 môi trường dev/prod |
+| 1.9 Chatbox UI | **Gần xong** (2026-11-26) — chat, đính kèm, Key của tôi, 👍/👎, khối suy luận; chưa đổi model khi tạo lại, i18n EN |
+| 1.10 Eval tối thiểu | **Xong** (2026-11-26) — module evals, 👎 → case, bộ mẫu 10 case đạt 10/10 trên qwen3:8b |
 
 ## 1.1 Lõi — 2026-11-25
 
@@ -56,6 +56,44 @@
 **Lỗi bắt được:** (1) dùng `DateTimeOffset.UtcNow` trong mã kịch bản — analyzer cấm, đổi sang `IClock`. (2) Trailer gRPC chỉ nhận ASCII; thông báo lỗi có "–" làm server ném lỗi, client nhận `Unknown` → percent-encode giá trị `x-error-field-*`.
 
 **Chưa làm / lệch:** đăng nhập bằng mật khẩu/cookie và OIDC để đợt DevTools (1.8); `OpenSession` đổi embed key → token phiên để 1.6; `ChatService` vẫn mở ẩn danh (siết ở 1.6); bảng `platform.outbox`/`jobs` đã có nhưng dispatcher chưa chạy (cần khi có sự kiện đầu tiên); audit (`gov.audit`) để 1.5.
+
+## Rà soát MAF, template snapshot, hồ sơ, đa ngôn ngữ — 2026-11-26 (C-29)
+
+**Làm:**
+- **Rà soát MAF** theo tài liệu Microsoft (C#): `10-khao-sat/05-ra-soat-maf.md`. Khớp: tạo agent, chạy stream, duyệt tool (`ApprovalRequiredAIFunction` → `ToolApprovalRequestContent` → `CreateResponse`), middleware IChatClient. Lệch: session dựng tay bằng khoá nội bộ thay vì `ChatHistoryProvider`; chưa có OpenTelemetry; chưa dùng `AIContextProvider`. 1.28 là bản mới nhất.
+- **Template:** prompt chuyên gia thành template `expert` sửa được theo workspace; snapshot `RunCheckpoint.Prompt` (template + partial@version) và `RunCheckpoint.Profile` khi run bắt đầu.
+- **Hồ sơ** (`UpdateProfile`, `ListMySessions`, `RevokeMySession`; migration `iam/202611261400_profile`): Chatbox → avatar ở thanh bên mở trang Tài khoản: thẻ danh tính (ảnh, tên, chức danh, email, workspace/vai trò, ngày tham gia), tab Hồ sơ (ảnh, tên, chức danh, ngôn ngữ, múi giờ), Cá nhân hoá (hướng dẫn cho chuyên gia, 4000 ký tự), Bảo mật (đổi mật khẩu, thiết bị đăng nhập + đăng xuất từng thiết bị), Key của tôi, Đăng xuất.
+- **Đa ngôn ngữ:** `t()` + từ điển tiếng Anh 320 chuỗi cho Chatbox, DevTools và trang đăng nhập; số/ngày theo ngôn ngữ; công tắc VI/EN ở trang đăng nhập và DevTools; Chatbox lấy ngôn ngữ từ hồ sơ.
+
+**Kiểm chứng:** 106/106 (thêm `prompt_snapshot_survives_template_edit` — sửa template giữa lúc run chờ duyệt, resume vẫn dùng prompt cũ, snapshot ghi expert@3; `profile_update_and_devices` — lưu hồ sơ, từ chối dữ liệu sai, đăng xuất một thiết bị làm phiên đó mất hiệu lực).
+
+**Chưa làm:** đổi session MAF sang `ChatHistoryProvider` (cần đổi API SDK, làm cùng MAF runner); OpenTelemetry (chưa có collector); tập Handlebars mở rộng (`#unless`, `#with`, helper).
+
+## 1.8 (tiếp) + 1.5 (tiếp) — 2026-11-26
+
+**Làm:**
+- **`StepFinished`** sau mỗi lần gọi model: token vào/ra, độ trễ, model trả lời (proto mở rộng, không phá tương thích).
+- **S-15 Trace** trong trang session: cây bước → lần gọi model (model, token, thời gian, thanh tỉ lệ) → tool call (tham số, kết quả, thời gian, duyệt); tab "Sự kiện" giữ dòng thời gian cũ.
+- **Replay** (`RunService.ReplayRun`): run mới chép checkpoint tới trước bước N (các bước của run là `run.Step` câu trả lời assistant cuối), đánh dấu interrupted rồi xếp hàng resume; run gốc và thread không đổi; nút ↻ trên mỗi bước của trace.
+- **S-16 Usage** (`RunService.GetUsage`): run, lỗi, token theo ngày/agent/người dùng; thống kê và thanh token theo agent.
+- **S-02 trực tiếp** (`RunService.WatchRuns`): server đọc lại danh sách mỗi 2 s, chỉ đẩy run đổi `updated_at`; UI tự nối lại sau lỗi.
+- **Hàng đợi run** (`runs.queue`): cả 5 chỗ khởi chạy (chat, tạo lại, duyệt, kết quả tool phía client, resume) ghi job trong giao dịch của lệnh; sau commit node nhận ngay bằng `FOR UPDATE SKIP LOCKED` (không chậm hơn trước); `RunQueuePoller` nhận mỗi 3 s phần còn lại; giới hạn `Runs:MaxConcurrent` (mặc định 4) mỗi node; khởi động lại thì job node đó đang giữ chuyển `failed` (run bị quét thành interrupted như cũ).
+
+**Kiểm chứng:** 104/104 (thêm `run_queue_claims_once` — 3 claimer đồng thời lấy 6 job, không trùng; lượt chat qua hàng đợi xong và job đóng; `run_replay_from_step` — model mới thấy kết quả tool của bước 1, run gốc không đổi, bước không tồn tại bị từ chối).
+
+**Chưa làm:** S-06 môi trường dev/prod; replay đổi model/prompt (hiện dùng model/prompt hiện tại); chi phí tiền (chưa có bảng giá model); `WatchRuns` đẩy qua LISTEN/NOTIFY thay vì đọc lại 2 s.
+
+## 1.9 (tiếp) + 1.10 Eval — 2026-11-26
+
+**Làm:**
+- **👍/👎:** `ThreadService.RateMessage` (một phiếu mỗi người mỗi câu trả lời, đổi được, 👎 hỏi lý do); bảng `runs.feedback`.
+- **Khối suy luận:** sự kiện `ReasoningDelta` (từ `TextReasoningContent`: DeepSeek `reasoning_content`, thẻ `<think>`) → khối "Suy luận" gập lại trong Chatbox; ghi vào log sự kiện, không vào thread.
+- **Module `evals`** (Products): `evals.cases` (tiêu chí xác định: phải có / không được có / tool phải gọi), `evals.runs` (kết quả từng case); chạy nền tuần tự, mỗi case ≤ 5 phút, một lần chạy mỗi workspace; bộ mẫu 10 case cho chuyên gia `auto`.
+- **DevTools S-13 Evals:** lần chạy (tự làm mới khi đang chạy, mở xem từng case), bộ case (thêm/sửa/xoá, nạp bộ mẫu), phản hồi 👍/👎 → "Tạo case".
+
+**Kiểm chứng:** kịch bản 102/102 (thêm `chat_feedback_votes`, `eval_runner_checks_criteria` chạy bằng `ScriptedChatClient` — phần CI của 1.10). Trên UI thật: 👎 kèm lý do hiện trong DevTools; nạp bộ mẫu rồi chạy trên qwen3:8b: **10/10 đạt** (cổng ≥ 8), 3–18 s mỗi case.
+
+**Chưa làm:** đổi model khi tạo lại (cần chọn connection/model theo lượt); giao diện tiếng Anh; LLM-as-judge (P2).
 
 ## Chuyên gia động, plugin, file, sandbox, vision, DeepSeek — 2026-11-26 (C-28)
 

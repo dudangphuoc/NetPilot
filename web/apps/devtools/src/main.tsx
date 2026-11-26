@@ -1,3 +1,4 @@
+import { I18nRoot } from "@copilot/ui";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -9,8 +10,8 @@ const queries = new QueryClient({ defaultOptions: { queries: { retry: 1, refetch
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <QueryClientProvider client={queries}>
+    <I18nRoot><QueryClientProvider client={queries}>
       <RouterProvider router={router} />
-    </QueryClientProvider>
+    </QueryClientProvider></I18nRoot>
   </StrictMode>,
 );

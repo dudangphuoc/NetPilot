@@ -22,8 +22,9 @@ builder.Services.AddSingleton<IClock, SystemClock>();
 builder.Services.AddSingleton(new AgentDefinition("hello", 1, "trợ lý thử nghiệm của Copilot",
     "Bạn là {{agent}}. Trả lời ngắn gọn bằng tiếng Việt. Khi được hỏi thời tiết hoặc giờ, luôn dùng tool.",
     [], ["get_*"], true, new AgentLimits(MaxSteps: 6)));
-builder.Services.AddSingleton(new AgentDefinition(ExpertAgent.Key, 1, "Copilot", ExpertAgent.Instructions, [], [], true,
-    new AgentLimits(MaxSteps: 24, ToolTimeoutSeconds: 180), Dynamic: true));
+builder.Services.AddSingleton(new AgentDefinition(ExpertAgent.Key, 1, "Copilot", "{{> " + ExpertAgent.TemplateKey + "}}", [], [], true,
+    new AgentLimits(MaxSteps: 24, ToolTimeoutSeconds: 180), Partials: new Dictionary<string, string> { [ExpertAgent.TemplateKey] = ExpertAgent.Instructions },
+    Dynamic: true));
 builder.Services.AddSingleton(new ToolPlugin("clock-weather", "Giờ và thời tiết", "Current UTC time and weather by city.", ["get_*"],
     ["time", "clock", "weather", "giờ", "thời tiết", "hôm nay", "now"]));
 builder.Services.AddSingleton<ITemplateRenderer, TemplateRenderer>();

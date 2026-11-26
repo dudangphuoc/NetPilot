@@ -9,6 +9,7 @@
     "files":     { "layer": "Foundation", "schema": "files",  "uses": ["identity"], "spec": "cookbook/20-kien-truc/08-chuyen-gia-va-plugin.md" },
     "maf":       { "layer": "Foundation", "spec": "cookbook/20-kien-truc/04-agent-runtime.md" },
     "runs":      { "layer": "Core",       "schema": "runs",   "uses": ["identity", "governance", "files"], "spec": "cookbook/40-module/README.md" },
+    "evals":     { "layer": "Products",   "schema": "evals",  "uses": ["identity", "runs"], "spec": "cookbook/50-lo-trinh/01-lo-trinh.md" },
     "connect":   { "layer": "Channels",   "spec": "cookbook/20-kien-truc/05-giao-thuc.md" }
   }
 }

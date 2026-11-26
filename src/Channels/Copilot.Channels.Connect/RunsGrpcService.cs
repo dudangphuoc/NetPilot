@@ -34,6 +34,39 @@ public sealed class RunsGrpcService(IMediator mediator) : V1.RunService.RunServi
         return response;
     }
 
+    public override async Task WatchRuns(V1.WatchRunsRequest r, IServerStreamWriter<V1.WatchRunsResponse> stream, ServerCallContext context)
+    {
+        RunStatus? status = r.Status.Length == 0 ? null
+            : System.Enum.TryParse<RunStatus>(r.Status, true, out var s) ? s : throw new InvalidArgumentException("VALIDATION_FAILED", "Unknown status");
+        var seen = new Dictionary<string, DateTimeOffset>();
+        while (!context.CancellationToken.IsCancellationRequested)
+        {
+            var rows = await mediator.Query(new ListRunsQuery(ProtoIds.ParseOptional(r.WorkspaceId, "workspace_id"), status, r.Limit > 0 ? r.Limit : 50),
+                context.CancellationToken);
+            foreach (var row in rows.Where(x => !seen.TryGetValue(x.Id, out var at) || at != x.UpdatedAt).Reverse())
+            {
+                await stream.WriteAsync(new V1.WatchRunsResponse { Run = ToProto(row) }, context.CancellationToken);
+                seen[row.Id] = row.UpdatedAt;
+            }
+            await Task.Delay(TimeSpan.FromSeconds(2), context.CancellationToken);
+        }
+    }
+
+    public override async Task<V1.ReplayRunResponse> ReplayRun(V1.ReplayRunRequest r, ServerCallContext context) =>
+        new() { RunId = await mediator.Send(new ReplayRunCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), r.RunId, r.FromStep), context.CancellationToken) };
+
+    public override async Task<V1.GetUsageResponse> GetUsage(V1.GetUsageRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new GetUsageQuery(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), r.Days > 0 ? r.Days : 30), context.CancellationToken);
+        var response = new V1.GetUsageResponse();
+        response.Rows.AddRange(rows.Select(u => new V1.UsageRow
+        {
+            Day = Timestamp.FromDateTimeOffset(u.Day), Agent = u.Agent, UserId = u.UserId?.ToString() ?? "", Runs = u.Runs, Failed = u.Failed,
+            InputTokens = u.InputTokens, OutputTokens = u.OutputTokens,
+        }));
+        return response;
+    }
+
     public override async Task WatchRun(V1.WatchRunRequest r, IServerStreamWriter<V1.WatchRunResponse> stream, ServerCallContext context)
     {
         var after = r.AfterSeq;

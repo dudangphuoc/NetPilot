@@ -7,6 +7,8 @@ namespace Copilot.Modules.Runs.Recording;
 [JsonSerializable(typeof(RunStarted))]
 [JsonSerializable(typeof(StepStarted))]
 [JsonSerializable(typeof(TextDelta))]
+[JsonSerializable(typeof(ReasoningDelta))]
+[JsonSerializable(typeof(StepFinished))]
 [JsonSerializable(typeof(ToolCallStarted))]
 [JsonSerializable(typeof(ToolCallArguments))]
 [JsonSerializable(typeof(ToolCallCompleted))]

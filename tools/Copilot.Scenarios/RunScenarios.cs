@@ -44,6 +44,8 @@ public static partial class RunScenarios
         yield return new("policy_yaml_parse_and_validate", () => PolicyParsing(f, policiesRoot));
         yield return new("policy_engine_decisions", () => Decisions(f));
         yield return new("run_and_events_persisted", () => Persisted(f));
+        yield return new("run_queue_claims_once", () => QueueClaimsOnce(f));
+        yield return new("run_replay_from_step", () => Replay(f));
         yield return new("approval_edits_args_and_resumes", () => Approve(f));
         yield return new("rejection_continues_run", () => Reject(f));
         yield return new("policy_deny_audited", () => Deny(f));

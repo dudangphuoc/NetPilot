@@ -19,6 +19,11 @@ service IdentityService {
   rpc CreateEmbedKey(CreateEmbedKeyRequest) returns (CreateEmbedKeyResponse);
   rpc ListEmbedKeys(ListEmbedKeysRequest) returns (ListEmbedKeysResponse);
   rpc RevokeEmbedKey(RevokeEmbedKeyRequest) returns (RevokeEmbedKeyResponse);
+  // The caller's own profile (name, language, time zone, job title, personal instructions for the expert, avatar).
+  rpc UpdateProfile(UpdateProfileRequest) returns (UpdateProfileResponse);
+  // The caller's signed-in devices; revoke one to sign it out.
+  rpc ListMySessions(ListMySessionsRequest) returns (ListMySessionsResponse);
+  rpc RevokeMySession(RevokeMySessionRequest) returns (RevokeMySessionResponse);
 }
 
 message Membership {
@@ -37,6 +42,13 @@ message GetMeResponse {
   bool is_instance_admin = 4;
   string key_workspace_id = 5;
   repeated Membership workspaces = 6;
+  string language = 7;
+  string timezone = 8;
+  string job_title = 9;
+  string instructions = 10;
+  // Empty when no avatar; otherwise /files/{id} (only the owner can load it).
+  string avatar_url = 11;
+  google.protobuf.Timestamp created_at = 12;
 }
 
 message CreateUserRequest {
@@ -153,3 +165,32 @@ message ListMembersRequest {
 message ListMembersResponse {
   repeated Member members = 1;
 }
+
+message UpdateProfileRequest {
+  string name = 1;
+  string language = 2;
+  string timezone = 3;
+  string job_title = 4;
+  string instructions = 5;
+  // A file from FilesService.Upload; empty: no avatar.
+  string avatar_file_id = 6;
+}
+message UpdateProfileResponse {}
+
+message UserSession {
+  string id = 1;
+  string user_agent = 2;
+  google.protobuf.Timestamp created_at = 3;
+  google.protobuf.Timestamp last_seen_at = 4;
+  google.protobuf.Timestamp expires_at = 5;
+  bool current = 6;
+}
+message ListMySessionsRequest {}
+message ListMySessionsResponse {
+  repeated UserSession sessions = 1;
+}
+message RevokeMySessionRequest {
+  string id = 1;
+}
+message RevokeMySessionResponse {}
+

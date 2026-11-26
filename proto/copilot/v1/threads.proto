@@ -13,6 +13,8 @@ service ThreadService {
   rpc GetThread(GetThreadRequest) returns (GetThreadResponse);
   rpc UpdateThread(UpdateThreadRequest) returns (UpdateThreadResponse);
   rpc DeleteThread(DeleteThreadRequest) returns (DeleteThreadResponse);
+  // 👍 (1) / 👎 (-1) on an answer in one of the caller's threads, with an optional reason (feeds Evals, 1.10).
+  rpc RateMessage(RateMessageRequest) returns (RateMessageResponse);
 }
 
 message Thread {
@@ -67,3 +69,10 @@ message DeleteThreadRequest {
 }
 
 message DeleteThreadResponse {}
+
+message RateMessageRequest {
+  string message_id = 1;
+  int32 rating = 2;
+  string reason = 3;
+}
+message RateMessageResponse {}

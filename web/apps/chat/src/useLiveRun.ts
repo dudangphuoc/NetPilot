@@ -6,6 +6,7 @@ export type LiveApproval = { approvalId: string; callId: string; tool: string; a
 export type LiveRun = {
   runId: string;
   text: string;
+  reasoning: string;
   tools: LiveTool[];
   approvals: LiveApproval[];
   status: "streaming" | "waiting" | "done" | "failed" | "stopped";
@@ -30,6 +31,7 @@ export function useLiveRun(onSettled: () => void) {
       const k = e.kind;
       switch (k.case) {
         case "textDelta": next.text += k.value.delta; next.status = "streaming"; break;
+        case "reasoningDelta": next.reasoning += k.value.delta; break;
         case "toolCallStart": next.tools.push({ callId: k.value.callId, tool: k.value.tool, args: "", clientSide: k.value.clientSide }); break;
         case "toolCallArgs": { const t = next.tools.find((x) => x.callId === k.value.callId); if (t) t.args += k.value.delta; break; }
         case "toolResult": { const t = next.tools.find((x) => x.callId === k.value.callId); if (t) { t.result = k.value.resultJson; t.isError = k.value.isError; } break; }
@@ -69,14 +71,14 @@ export function useLiveRun(onSettled: () => void) {
 
   const begin = (runId: string) => {
     lastSeq.current = 0n;
-    setLive({ runId, text: "", tools: [], approvals: [], status: "streaming" });
+    setLive({ runId, text: "", reasoning: "", tools: [], approvals: [], status: "streaming" });
   };
 
   /** New turn or regenerate: the first item carries the ids; the rest are events. */
   const start = useCallback(async (open: (signal: AbortSignal) => AsyncIterable<{ turn?: Turn; event?: AgentEvent }>, onTurn: (t: Turn) => void) => {
     const controller = new AbortController();
     abort.current = controller;
-    setLive({ runId: "", text: "", tools: [], approvals: [], status: "streaming" });
+    setLive({ runId: "", text: "", reasoning: "", tools: [], approvals: [], status: "streaming" });
     lastSeq.current = 0n;
     try {
       const iterator = open(controller.signal)[Symbol.asyncIterator]();
@@ -87,7 +89,7 @@ export function useLiveRun(onSettled: () => void) {
       setLive((p) => p && { ...p, runId: turn.runId });
       await pump(turn.runId, { [Symbol.asyncIterator]: () => iterator });
     } catch (err) {
-      if (!controller.signal.aborted) setLive((p) => ({ ...(p ?? { runId: "", text: "", tools: [], approvals: [] }), status: "failed", error: { code: "", message: errorMessage(err) } }));
+      if (!controller.signal.aborted) setLive((p) => ({ ...(p ?? { runId: "", text: "", reasoning: "", tools: [], approvals: [] }), status: "failed", error: { code: "", message: errorMessage(err) } }));
       onSettled();
     }
   }, [pump, onSettled]);

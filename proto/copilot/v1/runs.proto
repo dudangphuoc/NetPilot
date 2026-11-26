@@ -11,6 +11,12 @@ service RunService {
   rpc ListRuns(ListRunsRequest) returns (ListRunsResponse);
   rpc GetRun(GetRunRequest) returns (GetRunResponse);
   rpc WatchRun(WatchRunRequest) returns (stream WatchRunResponse);
+  // Live run list (DevTools S-02): the current list first, then every run whose state changes.
+  rpc WatchRuns(WatchRunsRequest) returns (stream WatchRunsResponse);
+  // New run from model step from_step of a finished run, on the current model/prompt/tools (DevTools S-15).
+  rpc ReplayRun(ReplayRunRequest) returns (ReplayRunResponse);
+  // Runs and tokens per day, agent and user (DevTools S-16).
+  rpc GetUsage(GetUsageRequest) returns (GetUsageResponse);
   rpc DecideApproval(DecideApprovalRequest) returns (DecideApprovalResponse);
   rpc CancelRun(CancelRunRequest) returns (CancelRunResponse);
   rpc ResumeRun(ResumeRunRequest) returns (ResumeRunResponse);
@@ -114,4 +120,39 @@ message ListApprovalsRequest {
 
 message ListApprovalsResponse {
   repeated Approval approvals = 1;
+}
+
+message WatchRunsRequest {
+  string workspace_id = 1;
+  string status = 2;
+  int32 limit = 3;
+}
+message WatchRunsResponse {
+  RunSummary run = 1;
+}
+
+message GetUsageRequest {
+  string workspace_id = 1;
+  int32 days = 2;
+}
+message UsageRow {
+  google.protobuf.Timestamp day = 1;
+  string agent = 2;
+  string user_id = 3;
+  int32 runs = 4;
+  int32 failed = 5;
+  int64 input_tokens = 6;
+  int64 output_tokens = 7;
+}
+message GetUsageResponse {
+  repeated UsageRow rows = 1;
+}
+
+message ReplayRunRequest {
+  string workspace_id = 1;
+  string run_id = 2;
+  int32 from_step = 3;
+}
+message ReplayRunResponse {
+  string run_id = 1;
 }

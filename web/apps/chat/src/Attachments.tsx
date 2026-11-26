@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FileText, Image as ImageIcon, Loader2, X } from "lucide-react";
 import { api, errorMessage } from "@copilot/client";
-import { cx } from "@copilot/ui";
+import { cx, t } from "@copilot/ui";
 
 const manifest = /^📎 (.+) · (.+) · (\d+) B · file:([0-9a-f-]{36})$/;
 export type Attached = { id: string; name: string; mediaType: string; size: number };
@@ -27,7 +27,7 @@ export function FileChip({ file, onRemove, busy, error }: { file: { name: string
     <span className={cx("inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs", error ? "border-rose-300 text-danger" : "border-line bg-surface")} title={error ?? file.name}>
       {icon}
       {file.id ? <a className="inline-flex gap-1.5 hover:underline" href={`/files/${file.id}`} target="_blank" rel="noopener noreferrer">{label}</a> : label}
-      {onRemove && <button className="text-fg-subtle hover:text-fg" onClick={onRemove} aria-label={`Bỏ ${file.name}`}><X size={12} /></button>}
+      {onRemove && <button className="text-fg-subtle hover:text-fg" onClick={onRemove} aria-label={t("Bỏ {name}", { name: file.name })}><X size={12} /></button>}
     </span>
   );
 }
@@ -51,7 +51,7 @@ export function useUploads(workspaceId: string) {
       const key = `${f.name}-${f.size}-${Math.random()}`;
       setUploads((u) => [...u, { key, name: f.name }]);
       const done = (patch: Partial<Upload>) => setUploads((u) => u.map((x) => (x.key === key ? { ...x, ...patch } : x)));
-      if (f.size > 25 * 1024 * 1024) { done({ error: "Lớn hơn 25 MB" }); continue; }
+      if (f.size > 25 * 1024 * 1024) { done({ error: t("Lớn hơn 25 MB") }); continue; }
       void f.arrayBuffer()
         .then((buf) => api.files.upload({ workspaceId, name: f.name, mediaType: f.type, content: new Uint8Array(buf) }))
         .then((r) => done({ file: { id: r.file!.id, name: r.file!.name, mediaType: r.file!.mediaType, size: Number(r.file!.sizeBytes) } }))

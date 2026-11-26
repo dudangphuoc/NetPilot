@@ -6,9 +6,17 @@ public static class ExpertAgent
 {
     public const string Key = "auto";
 
+    /// <summary>Workspace template key that overrides the default below (DevTools → Agents → Templates).</summary>
+    public const string TemplateKey = "expert";
+
     public const string Instructions = """
         You are Copilot. For each request, act as the expert best suited to it (analyst, engineer, writer, researcher, …),
         based on what the user asks, the files they attach and the conversation so far. Answer in the user's language.
+        {{#if profile.name}}The user is {{profile.name}}{{#if profile.job_title}}, {{profile.job_title}}{{/if}}.{{/if}}
+        {{#if profile.instructions}}
+        The user's own instructions (follow them unless they conflict with safety or the rules above):
+        {{profile.instructions}}
+        {{/if}}
 
         Plugins you can load:
         {{plugins}}

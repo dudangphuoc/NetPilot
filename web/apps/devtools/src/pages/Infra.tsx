@@ -1,27 +1,27 @@
 import { useQuery } from "@tanstack/react-query";
 import { api, errorMessage } from "@copilot/client";
-import { Badge, Card, ErrorBox, PageHeader, RelTime, Skeleton, StatusBadge } from "@copilot/ui";
+import { Badge, Card, ErrorBox, PageHeader, RelTime, Skeleton, StatusBadge, t } from "@copilot/ui";
 import { useSession } from "@copilot/ui";
 
 /** C-27: this node's view of the infra — database, model endpoint and the WireGuard link to the hub. */
 export function Infra() {
   const { me } = useSession();
   const q = useQuery({ queryKey: ["infra"], queryFn: () => api.ops.getInfraStatus({}), refetchInterval: 10_000, enabled: !!me?.isInstanceAdmin });
-  if (!me?.isInstanceAdmin) return <><PageHeader title="Hạ tầng" /><ErrorBox error="Chỉ quản trị instance xem được trang này." /></>;
+  if (!me?.isInstanceAdmin) return <><PageHeader title={t("Hạ tầng")} /><ErrorBox error={t("Chỉ quản trị instance xem được trang này.")} /></>;
   const d = q.data;
   const age = d ? Number(d.handshakeAgeSeconds) : -1;
   const wgOk = age >= 0 && age < 180;
   return (
     <>
-      <PageHeader title="Hạ tầng">Node <span className="mono">{d?.node ?? "…"}</span> · khởi động <RelTime at={d?.startedAt} /> · tự làm mới 10 giây</PageHeader>
+      <PageHeader title={t("Hạ tầng")}>Node <span className="mono">{d?.node ?? "…"}</span> {t("· khởi động")} <RelTime at={d?.startedAt} /> {t("· tự làm mới 10 giây")}</PageHeader>
       <ErrorBox error={q.error ? errorMessage(q.error) : null} />
       {!d ? <Skeleton rows={4} /> : (
         <div className="grid gap-4 md:grid-cols-3">
           <Card title="WireGuard" actions={<StatusBadge status={d.overlayAddress ? (wgOk ? "ok" : "failed") : "cancelled"} />}>
             <div className="space-y-1 text-sm">
-              <div>Overlay <span className="mono">{d.overlayAddress || "— (không bật)"}</span></div>
+              <div>Overlay <span className="mono">{d.overlayAddress || t("— (không bật)")}</span></div>
               <div>Hub <span className="mono">{d.hubEndpoint || "—"}</span></div>
-              <div>Handshake {age < 0 ? "—" : `${age}s trước`}</div>
+              <div>Handshake {age < 0 ? "—" : t("{n}s trước", { n: age })}</div>
             </div>
           </Card>
           <Card title="PostgreSQL" actions={<StatusBadge status={d.database?.ok ? "ok" : "failed"} />}>

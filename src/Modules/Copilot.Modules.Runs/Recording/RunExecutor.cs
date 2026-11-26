@@ -36,6 +36,8 @@ public sealed class RunExecutor(IAgentRunner runner, Live.RunEventHub hub, ILogg
         return true;
     }
 
+    public int ActiveCount => _active.Count;
+
     public bool Cancel(string runId)
     {
         if (!_active.TryGetValue(runId, out var entry)) return false;

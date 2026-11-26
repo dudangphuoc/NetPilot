@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/identity.proto.
  */
 export const file_copilot_v1_identity: GenFile = /*@__PURE__*/
-  fileDesc("Chljb3BpbG90L3YxL2lkZW50aXR5LnByb3RvEgpjb3BpbG90LnYxIkwKCk1lbWJlcnNoaXASFAoMd29ya3NwYWNlX2lkGAEgASgJEgwKBHNsdWcYAiABKAkSDAoEbmFtZRgDIAEoCRIMCgRyb2xlGAQgASgJIg4KDEdldE1lUmVxdWVzdCKeAQoNR2V0TWVSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJEg0KBWVtYWlsGAIgASgJEgwKBG5hbWUYAyABKAkSGQoRaXNfaW5zdGFuY2VfYWRtaW4YBCABKAgSGAoQa2V5X3dvcmtzcGFjZV9pZBgFIAEoCRIqCgp3b3Jrc3BhY2VzGAYgAygLMhYuY29waWxvdC52MS5NZW1iZXJzaGlwIkoKEUNyZWF0ZVVzZXJSZXF1ZXN0Eg0KBWVtYWlsGAEgASgJEgwKBG5hbWUYAiABKAkSGAoQaW5pdGlhbF9wYXNzd29yZBgDIAEoCSIlChJDcmVhdGVVc2VyUmVzcG9uc2USDwoHdXNlcl9pZBgBIAEoCSI0ChZDcmVhdGVXb3Jrc3BhY2VSZXF1ZXN0EgwKBHNsdWcYASABKAkSDAoEbmFtZRgCIAEoCSIvChdDcmVhdGVXb3Jrc3BhY2VSZXNwb25zZRIUCgx3b3Jrc3BhY2VfaWQYASABKAkiSQoUU2V0TWVtYmVyUm9sZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg0KBWVtYWlsGAIgASgJEgwKBHJvbGUYAyABKAkiKAoVU2V0TWVtYmVyUm9sZVJlc3BvbnNlEg8KB3VzZXJfaWQYASABKAkiPQoTQ3JlYXRlQXBpS2V5UmVxdWVzdBIMCgRuYW1lGAEgASgJEhgKEGtleV93b3Jrc3BhY2VfaWQYAiABKAkiNQoUQ3JlYXRlQXBpS2V5UmVzcG9uc2USDgoGa2V5X2lkGAEgASgJEg0KBXRva2VuGAIgASgJIuABCgZBcGlLZXkSDgoGa2V5X2lkGAEgASgJEgwKBG5hbWUYAiABKAkSDAoEaGludBgDIAEoCRIYChBrZXlfd29ya3NwYWNlX2lkGAQgASgJEi4KCmNyZWF0ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKDGxhc3RfdXNlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKcmV2b2tlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiFAoSTGlzdEFwaUtleXNSZXF1ZXN0IjcKE0xpc3RBcGlLZXlzUmVzcG9uc2USIAoEa2V5cxgBIAMoCzISLmNvcGlsb3QudjEuQXBpS2V5IiUKE1Jldm9rZUFwaUtleVJlcXVlc3QSDgoGa2V5X2lkGAEgASgJIhYKFFJldm9rZUFwaUtleVJlc3BvbnNlInwKFUNyZWF0ZUVtYmVkS2V5UmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDQoFYWdlbnQYAiABKAkSDAoEbmFtZRgDIAEoCRIXCg9hbGxvd2VkX29yaWdpbnMYBCADKAkSFwoPcmF0ZV9wZXJfbWludXRlGAUgASgFIjcKFkNyZWF0ZUVtYmVkS2V5UmVzcG9uc2USDgoGa2V5X2lkGAEgASgJEg0KBXRva2VuGAIgASgJItcBCghFbWJlZEtleRIOCgZrZXlfaWQYASABKAkSDQoFYWdlbnQYAiABKAkSDAoEbmFtZRgDIAEoCRIMCgRoaW50GAQgASgJEhcKD2FsbG93ZWRfb3JpZ2lucxgFIAMoCRIXCg9yYXRlX3Blcl9taW51dGUYBiABKAUSLgoKY3JlYXRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKcmV2b2tlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiLAoUTGlzdEVtYmVkS2V5c1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIjsKFUxpc3RFbWJlZEtleXNSZXNwb25zZRIiCgRrZXlzGAEgAygLMhQuY29waWxvdC52MS5FbWJlZEtleSI9ChVSZXZva2VFbWJlZEtleVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg4KBmtleV9pZBgCIAEoCSIYChZSZXZva2VFbWJlZEtleVJlc3BvbnNlIkQKBk1lbWJlchIPCgd1c2VyX2lkGAEgASgJEg0KBWVtYWlsGAIgASgJEgwKBG5hbWUYAyABKAkSDAoEcm9sZRgEIAEoCSIqChJMaXN0TWVtYmVyc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIjoKE0xpc3RNZW1iZXJzUmVzcG9uc2USIwoHbWVtYmVycxgBIAMoCzISLmNvcGlsb3QudjEuTWVtYmVyMpwHCg9JZGVudGl0eVNlcnZpY2USPAoFR2V0TWUSGC5jb3BpbG90LnYxLkdldE1lUmVxdWVzdBoZLmNvcGlsb3QudjEuR2V0TWVSZXNwb25zZRJLCgpDcmVhdGVVc2VyEh0uY29waWxvdC52MS5DcmVhdGVVc2VyUmVxdWVzdBoeLmNvcGlsb3QudjEuQ3JlYXRlVXNlclJlc3BvbnNlEloKD0NyZWF0ZVdvcmtzcGFjZRIiLmNvcGlsb3QudjEuQ3JlYXRlV29ya3NwYWNlUmVxdWVzdBojLmNvcGlsb3QudjEuQ3JlYXRlV29ya3NwYWNlUmVzcG9uc2USVAoNU2V0TWVtYmVyUm9sZRIgLmNvcGlsb3QudjEuU2V0TWVtYmVyUm9sZVJlcXVlc3QaIS5jb3BpbG90LnYxLlNldE1lbWJlclJvbGVSZXNwb25zZRJOCgtMaXN0TWVtYmVycxIeLmNvcGlsb3QudjEuTGlzdE1lbWJlcnNSZXF1ZXN0Gh8uY29waWxvdC52MS5MaXN0TWVtYmVyc1Jlc3BvbnNlElEKDENyZWF0ZUFwaUtleRIfLmNvcGlsb3QudjEuQ3JlYXRlQXBpS2V5UmVxdWVzdBogLmNvcGlsb3QudjEuQ3JlYXRlQXBpS2V5UmVzcG9uc2USTgoLTGlzdEFwaUtleXMSHi5jb3BpbG90LnYxLkxpc3RBcGlLZXlzUmVxdWVzdBofLmNvcGlsb3QudjEuTGlzdEFwaUtleXNSZXNwb25zZRJRCgxSZXZva2VBcGlLZXkSHy5jb3BpbG90LnYxLlJldm9rZUFwaUtleVJlcXVlc3QaIC5jb3BpbG90LnYxLlJldm9rZUFwaUtleVJlc3BvbnNlElcKDkNyZWF0ZUVtYmVkS2V5EiEuY29waWxvdC52MS5DcmVhdGVFbWJlZEtleVJlcXVlc3QaIi5jb3BpbG90LnYxLkNyZWF0ZUVtYmVkS2V5UmVzcG9uc2USVAoNTGlzdEVtYmVkS2V5cxIgLmNvcGlsb3QudjEuTGlzdEVtYmVkS2V5c1JlcXVlc3QaIS5jb3BpbG90LnYxLkxpc3RFbWJlZEtleXNSZXNwb25zZRJXCg5SZXZva2VFbWJlZEtleRIhLmNvcGlsb3QudjEuUmV2b2tlRW1iZWRLZXlSZXF1ZXN0GiIuY29waWxvdC52MS5SZXZva2VFbWJlZEtleVJlc3BvbnNlQheqAhRDb3BpbG90LkNvbnRyYWN0cy5WMWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Chljb3BpbG90L3YxL2lkZW50aXR5LnByb3RvEgpjb3BpbG90LnYxIkwKCk1lbWJlcnNoaXASFAoMd29ya3NwYWNlX2lkGAEgASgJEgwKBHNsdWcYAiABKAkSDAoEbmFtZRgDIAEoCRIMCgRyb2xlGAQgASgJIg4KDEdldE1lUmVxdWVzdCKvAgoNR2V0TWVSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJEg0KBWVtYWlsGAIgASgJEgwKBG5hbWUYAyABKAkSGQoRaXNfaW5zdGFuY2VfYWRtaW4YBCABKAgSGAoQa2V5X3dvcmtzcGFjZV9pZBgFIAEoCRIqCgp3b3Jrc3BhY2VzGAYgAygLMhYuY29waWxvdC52MS5NZW1iZXJzaGlwEhAKCGxhbmd1YWdlGAcgASgJEhAKCHRpbWV6b25lGAggASgJEhEKCWpvYl90aXRsZRgJIAEoCRIUCgxpbnN0cnVjdGlvbnMYCiABKAkSEgoKYXZhdGFyX3VybBgLIAEoCRIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJKChFDcmVhdGVVc2VyUmVxdWVzdBINCgVlbWFpbBgBIAEoCRIMCgRuYW1lGAIgASgJEhgKEGluaXRpYWxfcGFzc3dvcmQYAyABKAkiJQoSQ3JlYXRlVXNlclJlc3BvbnNlEg8KB3VzZXJfaWQYASABKAkiNAoWQ3JlYXRlV29ya3NwYWNlUmVxdWVzdBIMCgRzbHVnGAEgASgJEgwKBG5hbWUYAiABKAkiLwoXQ3JlYXRlV29ya3NwYWNlUmVzcG9uc2USFAoMd29ya3NwYWNlX2lkGAEgASgJIkkKFFNldE1lbWJlclJvbGVSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRINCgVlbWFpbBgCIAEoCRIMCgRyb2xlGAMgASgJIigKFVNldE1lbWJlclJvbGVSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJIj0KE0NyZWF0ZUFwaUtleVJlcXVlc3QSDAoEbmFtZRgBIAEoCRIYChBrZXlfd29ya3NwYWNlX2lkGAIgASgJIjUKFENyZWF0ZUFwaUtleVJlc3BvbnNlEg4KBmtleV9pZBgBIAEoCRINCgV0b2tlbhgCIAEoCSLgAQoGQXBpS2V5Eg4KBmtleV9pZBgBIAEoCRIMCgRuYW1lGAIgASgJEgwKBGhpbnQYAyABKAkSGAoQa2V5X3dvcmtzcGFjZV9pZBgEIAEoCRIuCgpjcmVhdGVkX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxsYXN0X3VzZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnJldm9rZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIhQKEkxpc3RBcGlLZXlzUmVxdWVzdCI3ChNMaXN0QXBpS2V5c1Jlc3BvbnNlEiAKBGtleXMYASADKAsyEi5jb3BpbG90LnYxLkFwaUtleSIlChNSZXZva2VBcGlLZXlSZXF1ZXN0Eg4KBmtleV9pZBgBIAEoCSIWChRSZXZva2VBcGlLZXlSZXNwb25zZSJ8ChVDcmVhdGVFbWJlZEtleVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg0KBWFnZW50GAIgASgJEgwKBG5hbWUYAyABKAkSFwoPYWxsb3dlZF9vcmlnaW5zGAQgAygJEhcKD3JhdGVfcGVyX21pbnV0ZRgFIAEoBSI3ChZDcmVhdGVFbWJlZEtleVJlc3BvbnNlEg4KBmtleV9pZBgBIAEoCRINCgV0b2tlbhgCIAEoCSLXAQoIRW1iZWRLZXkSDgoGa2V5X2lkGAEgASgJEg0KBWFnZW50GAIgASgJEgwKBG5hbWUYAyABKAkSDAoEaGludBgEIAEoCRIXCg9hbGxvd2VkX29yaWdpbnMYBSADKAkSFwoPcmF0ZV9wZXJfbWludXRlGAYgASgFEi4KCmNyZWF0ZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnJldm9rZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIiwKFExpc3RFbWJlZEtleXNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSI7ChVMaXN0RW1iZWRLZXlzUmVzcG9uc2USIgoEa2V5cxgBIAMoCzIULmNvcGlsb3QudjEuRW1iZWRLZXkiPQoVUmV2b2tlRW1iZWRLZXlSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIOCgZrZXlfaWQYAiABKAkiGAoWUmV2b2tlRW1iZWRLZXlSZXNwb25zZSJECgZNZW1iZXISDwoHdXNlcl9pZBgBIAEoCRINCgVlbWFpbBgCIAEoCRIMCgRuYW1lGAMgASgJEgwKBHJvbGUYBCABKAkiKgoSTGlzdE1lbWJlcnNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSI6ChNMaXN0TWVtYmVyc1Jlc3BvbnNlEiMKB21lbWJlcnMYASADKAsyEi5jb3BpbG90LnYxLk1lbWJlciKJAQoUVXBkYXRlUHJvZmlsZVJlcXVlc3QSDAoEbmFtZRgBIAEoCRIQCghsYW5ndWFnZRgCIAEoCRIQCgh0aW1lem9uZRgDIAEoCRIRCglqb2JfdGl0bGUYBCABKAkSFAoMaW5zdHJ1Y3Rpb25zGAUgASgJEhYKDmF2YXRhcl9maWxlX2lkGAYgASgJIhcKFVVwZGF0ZVByb2ZpbGVSZXNwb25zZSLQAQoLVXNlclNlc3Npb24SCgoCaWQYASABKAkSEgoKdXNlcl9hZ2VudBgCIAEoCRIuCgpjcmVhdGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxsYXN0X3NlZW5fYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmV4cGlyZXNfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg8KB2N1cnJlbnQYBiABKAgiFwoVTGlzdE15U2Vzc2lvbnNSZXF1ZXN0IkMKFkxpc3RNeVNlc3Npb25zUmVzcG9uc2USKQoIc2Vzc2lvbnMYASADKAsyFy5jb3BpbG90LnYxLlVzZXJTZXNzaW9uIiQKFlJldm9rZU15U2Vzc2lvblJlcXVlc3QSCgoCaWQYASABKAkiGQoXUmV2b2tlTXlTZXNzaW9uUmVzcG9uc2UypwkKD0lkZW50aXR5U2VydmljZRI8CgVHZXRNZRIYLmNvcGlsb3QudjEuR2V0TWVSZXF1ZXN0GhkuY29waWxvdC52MS5HZXRNZVJlc3BvbnNlEksKCkNyZWF0ZVVzZXISHS5jb3BpbG90LnYxLkNyZWF0ZVVzZXJSZXF1ZXN0Gh4uY29waWxvdC52MS5DcmVhdGVVc2VyUmVzcG9uc2USWgoPQ3JlYXRlV29ya3NwYWNlEiIuY29waWxvdC52MS5DcmVhdGVXb3Jrc3BhY2VSZXF1ZXN0GiMuY29waWxvdC52MS5DcmVhdGVXb3Jrc3BhY2VSZXNwb25zZRJUCg1TZXRNZW1iZXJSb2xlEiAuY29waWxvdC52MS5TZXRNZW1iZXJSb2xlUmVxdWVzdBohLmNvcGlsb3QudjEuU2V0TWVtYmVyUm9sZVJlc3BvbnNlEk4KC0xpc3RNZW1iZXJzEh4uY29waWxvdC52MS5MaXN0TWVtYmVyc1JlcXVlc3QaHy5jb3BpbG90LnYxLkxpc3RNZW1iZXJzUmVzcG9uc2USUQoMQ3JlYXRlQXBpS2V5Eh8uY29waWxvdC52MS5DcmVhdGVBcGlLZXlSZXF1ZXN0GiAuY29waWxvdC52MS5DcmVhdGVBcGlLZXlSZXNwb25zZRJOCgtMaXN0QXBpS2V5cxIeLmNvcGlsb3QudjEuTGlzdEFwaUtleXNSZXF1ZXN0Gh8uY29waWxvdC52MS5MaXN0QXBpS2V5c1Jlc3BvbnNlElEKDFJldm9rZUFwaUtleRIfLmNvcGlsb3QudjEuUmV2b2tlQXBpS2V5UmVxdWVzdBogLmNvcGlsb3QudjEuUmV2b2tlQXBpS2V5UmVzcG9uc2USVwoOQ3JlYXRlRW1iZWRLZXkSIS5jb3BpbG90LnYxLkNyZWF0ZUVtYmVkS2V5UmVxdWVzdBoiLmNvcGlsb3QudjEuQ3JlYXRlRW1iZWRLZXlSZXNwb25zZRJUCg1MaXN0RW1iZWRLZXlzEiAuY29waWxvdC52MS5MaXN0RW1iZWRLZXlzUmVxdWVzdBohLmNvcGlsb3QudjEuTGlzdEVtYmVkS2V5c1Jlc3BvbnNlElcKDlJldm9rZUVtYmVkS2V5EiEuY29waWxvdC52MS5SZXZva2VFbWJlZEtleVJlcXVlc3QaIi5jb3BpbG90LnYxLlJldm9rZUVtYmVkS2V5UmVzcG9uc2USVAoNVXBkYXRlUHJvZmlsZRIgLmNvcGlsb3QudjEuVXBkYXRlUHJvZmlsZVJlcXVlc3QaIS5jb3BpbG90LnYxLlVwZGF0ZVByb2ZpbGVSZXNwb25zZRJXCg5MaXN0TXlTZXNzaW9ucxIhLmNvcGlsb3QudjEuTGlzdE15U2Vzc2lvbnNSZXF1ZXN0GiIuY29waWxvdC52MS5MaXN0TXlTZXNzaW9uc1Jlc3BvbnNlEloKD1Jldm9rZU15U2Vzc2lvbhIiLmNvcGlsb3QudjEuUmV2b2tlTXlTZXNzaW9uUmVxdWVzdBojLmNvcGlsb3QudjEuUmV2b2tlTXlTZXNzaW9uUmVzcG9uc2VCF6oCFENvcGlsb3QuQ29udHJhY3RzLlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message copilot.v1.Membership
@@ -92,6 +92,38 @@ export type GetMeResponse = Message<"copilot.v1.GetMeResponse"> & {
    * @generated from field: repeated copilot.v1.Membership workspaces = 6;
    */
   workspaces: Membership[];
+
+  /**
+   * @generated from field: string language = 7;
+   */
+  language: string;
+
+  /**
+   * @generated from field: string timezone = 8;
+   */
+  timezone: string;
+
+  /**
+   * @generated from field: string job_title = 9;
+   */
+  jobTitle: string;
+
+  /**
+   * @generated from field: string instructions = 10;
+   */
+  instructions: string;
+
+  /**
+   * Empty when no avatar; otherwise /files/{id} (only the owner can load it).
+   *
+   * @generated from field: string avatar_url = 11;
+   */
+  avatarUrl: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 12;
+   */
+  createdAt?: Timestamp | undefined;
 };
 
 /**
@@ -626,6 +658,165 @@ export const ListMembersResponseSchema: GenMessage<ListMembersResponse> = /*@__P
   messageDesc(file_copilot_v1_identity, 25);
 
 /**
+ * @generated from message copilot.v1.UpdateProfileRequest
+ */
+export type UpdateProfileRequest = Message<"copilot.v1.UpdateProfileRequest"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string language = 2;
+   */
+  language: string;
+
+  /**
+   * @generated from field: string timezone = 3;
+   */
+  timezone: string;
+
+  /**
+   * @generated from field: string job_title = 4;
+   */
+  jobTitle: string;
+
+  /**
+   * @generated from field: string instructions = 5;
+   */
+  instructions: string;
+
+  /**
+   * A file from FilesService.Upload; empty: no avatar.
+   *
+   * @generated from field: string avatar_file_id = 6;
+   */
+  avatarFileId: string;
+};
+
+/**
+ * Describes the message copilot.v1.UpdateProfileRequest.
+ * Use `create(UpdateProfileRequestSchema)` to create a new message.
+ */
+export const UpdateProfileRequestSchema: GenMessage<UpdateProfileRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 26);
+
+/**
+ * @generated from message copilot.v1.UpdateProfileResponse
+ */
+export type UpdateProfileResponse = Message<"copilot.v1.UpdateProfileResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.UpdateProfileResponse.
+ * Use `create(UpdateProfileResponseSchema)` to create a new message.
+ */
+export const UpdateProfileResponseSchema: GenMessage<UpdateProfileResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 27);
+
+/**
+ * @generated from message copilot.v1.UserSession
+ */
+export type UserSession = Message<"copilot.v1.UserSession"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string user_agent = 2;
+   */
+  userAgent: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 3;
+   */
+  createdAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp last_seen_at = 4;
+   */
+  lastSeenAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp expires_at = 5;
+   */
+  expiresAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: bool current = 6;
+   */
+  current: boolean;
+};
+
+/**
+ * Describes the message copilot.v1.UserSession.
+ * Use `create(UserSessionSchema)` to create a new message.
+ */
+export const UserSessionSchema: GenMessage<UserSession> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 28);
+
+/**
+ * @generated from message copilot.v1.ListMySessionsRequest
+ */
+export type ListMySessionsRequest = Message<"copilot.v1.ListMySessionsRequest"> & {
+};
+
+/**
+ * Describes the message copilot.v1.ListMySessionsRequest.
+ * Use `create(ListMySessionsRequestSchema)` to create a new message.
+ */
+export const ListMySessionsRequestSchema: GenMessage<ListMySessionsRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 29);
+
+/**
+ * @generated from message copilot.v1.ListMySessionsResponse
+ */
+export type ListMySessionsResponse = Message<"copilot.v1.ListMySessionsResponse"> & {
+  /**
+   * @generated from field: repeated copilot.v1.UserSession sessions = 1;
+   */
+  sessions: UserSession[];
+};
+
+/**
+ * Describes the message copilot.v1.ListMySessionsResponse.
+ * Use `create(ListMySessionsResponseSchema)` to create a new message.
+ */
+export const ListMySessionsResponseSchema: GenMessage<ListMySessionsResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 30);
+
+/**
+ * @generated from message copilot.v1.RevokeMySessionRequest
+ */
+export type RevokeMySessionRequest = Message<"copilot.v1.RevokeMySessionRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message copilot.v1.RevokeMySessionRequest.
+ * Use `create(RevokeMySessionRequestSchema)` to create a new message.
+ */
+export const RevokeMySessionRequestSchema: GenMessage<RevokeMySessionRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 31);
+
+/**
+ * @generated from message copilot.v1.RevokeMySessionResponse
+ */
+export type RevokeMySessionResponse = Message<"copilot.v1.RevokeMySessionResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.RevokeMySessionResponse.
+ * Use `create(RevokeMySessionResponseSchema)` to create a new message.
+ */
+export const RevokeMySessionResponseSchema: GenMessage<RevokeMySessionResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 32);
+
+/**
  * Identity (H01): the caller, workspaces, members, API keys and embed keys. Tokens are returned only at creation.
  *
  * @generated from service copilot.v1.IdentityService
@@ -718,6 +909,34 @@ export const IdentityService: GenService<{
     methodKind: "unary";
     input: typeof RevokeEmbedKeyRequestSchema;
     output: typeof RevokeEmbedKeyResponseSchema;
+  },
+  /**
+   * The caller's own profile (name, language, time zone, job title, personal instructions for the expert, avatar).
+   *
+   * @generated from rpc copilot.v1.IdentityService.UpdateProfile
+   */
+  updateProfile: {
+    methodKind: "unary";
+    input: typeof UpdateProfileRequestSchema;
+    output: typeof UpdateProfileResponseSchema;
+  },
+  /**
+   * The caller's signed-in devices; revoke one to sign it out.
+   *
+   * @generated from rpc copilot.v1.IdentityService.ListMySessions
+   */
+  listMySessions: {
+    methodKind: "unary";
+    input: typeof ListMySessionsRequestSchema;
+    output: typeof ListMySessionsResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.IdentityService.RevokeMySession
+   */
+  revokeMySession: {
+    methodKind: "unary";
+    input: typeof RevokeMySessionRequestSchema;
+    output: typeof RevokeMySessionResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_copilot_v1_identity, 0);

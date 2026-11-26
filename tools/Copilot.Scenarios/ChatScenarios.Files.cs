@@ -22,4 +22,19 @@ public static partial class ChatScenarios
             ?? Expect(stolen?.Reason == "FILE_NOT_FOUND", "another user attached someone else's file")
             ?? Expect(download?.Reason == "FILE_NOT_FOUND", "another user downloaded someone else's file");
     }
+
+    private static async Task<string?> Feedback(RunsFixture f)
+    {
+        var (turn, _) = await f.ChatAsync(f.Erin, Turn(f, "câu hỏi để chấm"), ScriptedTurn.Say("câu trả lời sai"));
+        var answer = (await f.As(f.Erin, m => m.Query(new GetThreadQuery(turn.ThreadId)).AsTask())).Messages.Single(m => m.Role == "assistant");
+        await f.As(f.Erin, m => m.Send(new RateMessageCommand(answer.Id, 1, "")).AsTask());
+        await f.As(f.Erin, m => m.Send(new RateMessageCommand(answer.Id, -1, "sai số liệu")).AsTask());
+        var other = await Throws<NotFoundException>(() => f.As(f.Frank, m => m.Send(new RateMessageCommand(answer.Id, -1, "")).AsTask()));
+        var question = await Throws<NotFoundException>(() => f.As(f.Erin, m => m.Send(new RateMessageCommand(turn.UserMessageId, -1, "")).AsTask()));
+        var list = await f.As(f.Gina, m => m.Query(new ListFeedbackQuery(f.Workspace, -1)).AsTask());
+        var mine = list.SingleOrDefault(x => x.MessageId == answer.Id);
+        return Expect(mine is { Rating: -1, Reason: "sai số liệu", Question: "câu hỏi để chấm", Answer: "câu trả lời sai" }, "vote not replaced or not listed")
+            ?? Expect(other?.Reason == "THREAD_NOT_FOUND", "another user voted on someone else's answer")
+            ?? Expect(question?.Reason == "THREAD_MESSAGE_NOT_FOUND", "a question was rated");
+    }
 }

@@ -3,8 +3,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowDown, Check, ChevronLeft, ChevronRight, Copy, Menu, Paperclip, Pencil, RefreshCw, Send, Square, Wrench } from "lucide-react";
 import { FileChip, parseMessage, UserText, useUploads } from "./Attachments";
+import { Feedback } from "./Feedback";
 import { api, errorMessage, type ThreadMessage } from "@copilot/client";
-import { cx, useWorkspaceId } from "@copilot/ui";
+import { cx, useWorkspaceId, t as tr } from "@copilot/ui";
 import { Markdown } from "./Markdown";
 import { branch } from "./tree";
 import { useLiveRun, type LiveApproval, type LiveRun } from "./useLiveRun";
@@ -55,7 +56,7 @@ export function Conversation({ threadId, onMenu }: { threadId?: string; onMenu: 
     setError(null);
     const parsed = parseMessage(raw);
     const fileIds = [...parsed.files.map((f) => f.id), ...extraFiles];
-    const text = parsed.body.trim() || (fileIds.length ? "Xem tệp đính kèm." : "");
+    const text = parsed.body.trim() || (fileIds.length ? tr("Xem tệp đính kèm.") : "");
     const parent = parentId ?? nodes.at(-1)?.message.id ?? "";
     setPending({ anchor: parent === ROOT ? "" : parent, text });
     if (parent) setPicked((p) => { const next = { ...p }; delete next[parent === ROOT ? "" : parent]; return next; });
@@ -78,7 +79,7 @@ export function Conversation({ threadId, onMenu }: { threadId?: string; onMenu: 
   return (
     <div className="flex h-full flex-col">
       <header className="flex items-center gap-2 border-b border-line px-4 py-2">
-        <button className="btn-ghost px-2 md:hidden" onClick={onMenu} aria-label="Hội thoại"><Menu size={16} /></button>
+        <button className="btn-ghost px-2 md:hidden" onClick={onMenu} aria-label={tr("Hội thoại")}><Menu size={16} /></button>
         <div className="flex-1 truncate text-sm text-fg-muted">{thread.data?.thread?.title}</div>
       </header>
       <Messages
@@ -115,7 +116,7 @@ function Messages({ nodes, live, busy, onPick, onEdit, onRegenerate, onDecide }:
   return (
     <div className="relative flex-1 overflow-y-auto" ref={scroller} onScroll={onScroll}>
       <div className="mx-auto max-w-3xl space-y-5 px-4 py-6" aria-live="polite">
-        {empty && <div className="pt-24 text-center text-2xl font-semibold text-fg-muted">Tôi có thể giúp gì?</div>}
+        {empty && <div className="pt-24 text-center text-2xl font-semibold text-fg-muted">{tr("Tôi có thể giúp gì?")}</div>}
         {nodes.map((n, i) => n.message.role === "user"
           ? <UserMessage key={n.message.id} node={n} disabled={busy} onPick={onPick} onEdit={onEdit} />
           : <AssistantMessage key={n.message.id} node={n} question={nodes[i - 1]?.message} disabled={busy} onPick={onPick} onRegenerate={onRegenerate} />)}
@@ -124,7 +125,7 @@ function Messages({ nodes, live, busy, onPick, onEdit, onRegenerate, onDecide }:
           <LiveAnswer live={live} onDecide={onDecide} />
         </>}
       </div>
-      {!stuck && <button className="btn-ghost absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full px-2" onClick={() => setStuck(true)} aria-label="Về cuối"><ArrowDown size={16} /></button>}
+      {!stuck && <button className="btn-ghost absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full px-2" onClick={() => setStuck(true)} aria-label={tr("Về cuối")}><ArrowDown size={16} /></button>}
     </div>
   );
 }
@@ -134,9 +135,9 @@ function SiblingNav({ node, onPick }: { node: ReturnType<typeof branch>[number];
   const go = (d: number) => onPick(node.message.parentId, node.siblings[node.index + d].id);
   return (
     <span className="inline-flex items-center gap-1 text-xs text-fg-muted">
-      <button disabled={node.index === 0} onClick={() => go(-1)} aria-label="Nhánh trước"><ChevronLeft size={14} /></button>
+      <button disabled={node.index === 0} onClick={() => go(-1)} aria-label={tr("Nhánh trước")}><ChevronLeft size={14} /></button>
       {node.index + 1}/{node.siblings.length}
-      <button disabled={node.index === node.siblings.length - 1} onClick={() => go(1)} aria-label="Nhánh sau"><ChevronRight size={14} /></button>
+      <button disabled={node.index === node.siblings.length - 1} onClick={() => go(1)} aria-label={tr("Nhánh sau")}><ChevronRight size={14} /></button>
     </span>
   );
 }
@@ -148,8 +149,8 @@ function UserMessage({ node, disabled, onPick, onEdit }: { node: ReturnType<type
     <div className="ml-auto max-w-[85%] space-y-2">
       <textarea className="input min-h-24" value={text} onChange={(e) => setText(e.target.value)} autoFocus />
       <div className="flex justify-end gap-2">
-        <button className="btn-ghost" onClick={() => setEditing(false)}>Huỷ</button>
-        <button className="btn-primary" disabled={!text.trim()} onClick={() => { setEditing(false); onEdit(node.message, text); }}>Gửi</button>
+        <button className="btn-ghost" onClick={() => setEditing(false)}>{tr("Huỷ")}</button>
+        <button className="btn-primary" disabled={!text.trim()} onClick={() => { setEditing(false); onEdit(node.message, text); }}>{tr("Gửi")}</button>
       </div>
     </div>
   );
@@ -159,7 +160,7 @@ function UserMessage({ node, disabled, onPick, onEdit }: { node: ReturnType<type
       <div className="flex items-center gap-2 opacity-0 transition group-hover:opacity-100 touch-show">
         <SiblingNav node={node} onPick={onPick} />
         <CopyButton text={node.message.text} />
-        <button className="text-fg-subtle hover:text-fg" disabled={disabled} onClick={() => { setText(node.message.text); setEditing(true); }} aria-label="Sửa và gửi lại"><Pencil size={14} /></button>
+        <button className="text-fg-subtle hover:text-fg" disabled={disabled} onClick={() => { setText(node.message.text); setEditing(true); }} aria-label={tr("Sửa và gửi lại")}><Pencil size={14} /></button>
       </div>
     </div>
   );
@@ -168,11 +169,12 @@ function UserMessage({ node, disabled, onPick, onEdit }: { node: ReturnType<type
 function AssistantMessage({ node, question, disabled, onPick, onRegenerate }: { node: ReturnType<typeof branch>[number]; question?: ThreadMessage; disabled: boolean; onPick: (p: string, id: string) => void; onRegenerate: (m: ThreadMessage) => void }) {
   return (
     <div className="group">
-      {node.message.text ? <Markdown text={node.message.text} /> : <div className="text-sm text-fg-subtle">(không có nội dung)</div>}
+      {node.message.text ? <Markdown text={node.message.text} /> : <div className="text-sm text-fg-subtle">{tr("(không có nội dung)")}</div>}
       <div className="mt-1 flex items-center gap-2 opacity-0 transition group-hover:opacity-100 touch-show">
         <SiblingNav node={node} onPick={onPick} />
         <CopyButton text={node.message.text} />
-        {question && <button className="text-fg-subtle hover:text-fg" disabled={disabled} onClick={() => onRegenerate(question)} aria-label="Tạo lại"><RefreshCw size={14} /></button>}
+        {question && <button className="text-fg-subtle hover:text-fg" disabled={disabled} onClick={() => onRegenerate(question)} aria-label={tr("Tạo lại")}><RefreshCw size={14} /></button>}
+        <Feedback key={node.message.id} messageId={node.message.id} />
       </div>
     </div>
   );
@@ -181,15 +183,21 @@ function AssistantMessage({ node, question, disabled, onPick, onRegenerate }: { 
 function LiveAnswer({ live, onDecide }: { live: LiveRun; onDecide: (a: LiveApproval, ok: boolean, args?: string) => void }) {
   return (
     <div className="space-y-2">
+      {live.reasoning && (
+        <details className="rounded-lg border border-line px-3 py-1.5 text-sm text-fg-muted" open={live.status === "streaming" && !live.text}>
+          <summary className="cursor-pointer select-none">{tr("Suy luận")}{live.status === "streaming" && !live.text ? "…" : ""}</summary>
+          <div className="mt-1 max-h-64 overflow-y-auto whitespace-pre-wrap text-xs">{live.reasoning}</div>
+        </details>
+      )}
       {live.tools.map((t) => (
         <details key={t.callId} className="text-sm text-fg-muted">
-          <summary className="cursor-pointer"><Wrench size={12} className="mr-1 inline" />{t.result === undefined ? "Đang dùng" : "Đã dùng"} <span className="mono">{t.tool}</span>{t.isError && <span className="text-danger"> · lỗi</span>}</summary>
+          <summary className="cursor-pointer"><Wrench size={12} className="mr-1 inline" />{t.result === undefined ? tr("Đang dùng") : tr("Đã dùng")} <span className="mono">{t.tool}</span>{t.isError && <span className="text-danger"> {tr("· lỗi")}</span>}</summary>
           <pre className="mt-1 overflow-x-auto rounded bg-surface-2 p-2 text-xs mono">{t.args}{t.result !== undefined && `\n→ ${t.result}`}</pre>
         </details>
       ))}
       {live.approvals.map((a) => <ApprovalCard key={a.approvalId} approval={a} onDecide={onDecide} />)}
-      {live.text ? <Markdown text={live.text} /> : live.status === "streaming" && <div className="h-4 w-2 animate-pulse bg-fg-muted" aria-label="Đang trả lời" />}
-      {live.status === "stopped" && <div className="text-xs text-fg-subtle">Đã dừng.</div>}
+      {live.text ? <Markdown text={live.text} /> : live.status === "streaming" && <div className="h-4 w-2 animate-pulse bg-fg-muted" aria-label={tr("Đang trả lời")} />}
+      {live.status === "stopped" && <div className="text-xs text-fg-subtle">{tr("Đã dừng.")}</div>}
       {live.status === "failed" && live.error && <ErrorCard code={live.error.code} message={live.error.message} />}
     </div>
   );
@@ -201,27 +209,27 @@ function ApprovalCard({ approval, onDecide }: { approval: LiveApproval; onDecide
   const locked = approval.state !== "pending";
   return (
     <div className={cx("rounded-xl border p-3", locked ? "border-line" : "border-amber-200 bg-amber-50")}>
-      <div className="mb-1 text-sm font-medium">{locked ? (approval.state === "approved" ? "Đã duyệt" : "Đã từ chối") : "Cần bạn duyệt"} · <span className="mono">{approval.tool}</span></div>
-      {approval.rule && <div className="mb-2 text-xs text-fg-muted">Luật: {approval.rule}</div>}
+      <div className="mb-1 text-sm font-medium">{locked ? (approval.state === "approved" ? tr("Đã duyệt") : tr("Đã từ chối")) : tr("Cần bạn duyệt")} · <span className="mono">{approval.tool}</span></div>
+      {approval.rule && <div className="mb-2 text-xs text-fg-muted">{tr("Luật:")} {approval.rule}</div>}
       {editing && !locked ? <textarea className="input mono min-h-24 text-xs" value={args} onChange={(e) => setArgs(e.target.value)} />
         : <pre className="overflow-x-auto rounded bg-surface-2 p-2 text-xs mono">{approval.argsJson}</pre>}
       {!locked && <div className="mt-2 flex gap-2">
-        <button className="btn-primary" onClick={() => onDecide(approval, true, editing && args !== approval.argsJson ? args : undefined)}><Check size={14} /> Duyệt</button>
-        <button className="btn-danger" onClick={() => onDecide(approval, false)}>Từ chối</button>
-        <button className="btn-ghost" onClick={() => setEditing(!editing)}>{editing ? "Huỷ sửa" : "Sửa"}</button>
+        <button className="btn-primary" onClick={() => onDecide(approval, true, editing && args !== approval.argsJson ? args : undefined)}><Check size={14} /> {tr("Duyệt")}</button>
+        <button className="btn-danger" onClick={() => onDecide(approval, false)}>{tr("Từ chối")}</button>
+        <button className="btn-ghost" onClick={() => setEditing(!editing)}>{editing ? tr("Huỷ sửa") : tr("Sửa")}</button>
       </div>}
     </div>
   );
 }
 
 function ErrorCard({ code, message }: { code: string; message: string }) {
-  const hint = code === "PROVIDER_KEY_INVALID" ? "Key bị từ chối — kiểm tra lại key trong DevTools." : code === "PROVIDER_NO_ELIGIBLE_MODEL" ? "Chưa có key model nào dùng được — thêm connection trong DevTools." : code === "RATE_LIMITED" ? "Hết hạn mức — thử lại sau ít phút." : "";
-  return <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700"><div className="font-medium">{code || "Lỗi"}</div><div>{message}</div>{hint && <div className="mt-1">{hint}</div>}</div>;
+  const hint = code === "PROVIDER_KEY_INVALID" ? tr("Key bị từ chối — kiểm tra lại key trong DevTools.") : code === "PROVIDER_NO_ELIGIBLE_MODEL" ? tr("Chưa có key model nào dùng được — thêm connection trong DevTools.") : code === "RATE_LIMITED" ? tr("Hết hạn mức — thử lại sau ít phút.") : "";
+  return <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700"><div className="font-medium">{code || tr("Lỗi")}</div><div>{message}</div>{hint && <div className="mt-1">{hint}</div>}</div>;
 }
 
 function CopyButton({ text }: { text: string }) {
   const [done, setDone] = useState(false);
-  return <button className="text-fg-subtle hover:text-fg" onClick={() => void navigator.clipboard.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1200); })} aria-label="Sao chép">{done ? <Check size={14} /> : <Copy size={14} />}</button>;
+  return <button className="text-fg-subtle hover:text-fg" onClick={() => void navigator.clipboard.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1200); })} aria-label={tr("Sao chép")}>{done ? <Check size={14} /> : <Copy size={14} />}</button>;
 }
 
 function Composer({ threadId, workspaceId, busy, onSend, onStop }: { threadId?: string; workspaceId: string; busy: boolean; onSend: (t: string, files: string[]) => void; onStop: () => void }) {
@@ -242,15 +250,15 @@ function Composer({ threadId, workspaceId, busy, onSend, onStop }: { threadId?: 
       <div className="flex items-end gap-2 rounded-2xl border border-line bg-surface p-2"
         onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); files.add(e.dataTransfer.files); }}>
         <input ref={picker} type="file" multiple hidden onChange={(e) => { if (e.target.files) files.add(e.target.files); e.target.value = ""; }} />
-        <button className="btn-ghost rounded-full px-2" onClick={() => picker.current?.click()} aria-label="Đính kèm tệp" title="Đính kèm tệp (hoặc kéo thả, dán ảnh)"><Paperclip size={16} /></button>
-        <textarea className="max-h-48 min-h-10 flex-1 resize-none bg-transparent px-2 py-1.5 outline-none" rows={1} placeholder="Nhập tin nhắn…" value={text}
-          onChange={(e) => setText(e.target.value)} aria-label="Tin nhắn"
+        <button className="btn-ghost rounded-full px-2" onClick={() => picker.current?.click()} aria-label={tr("Đính kèm tệp")} title={tr("Đính kèm tệp (hoặc kéo thả, dán ảnh)")}><Paperclip size={16} /></button>
+        <textarea className="max-h-48 min-h-10 flex-1 resize-none bg-transparent px-2 py-1.5 outline-none" rows={1} placeholder={tr("Nhập tin nhắn…")} value={text}
+          onChange={(e) => setText(e.target.value)} aria-label={tr("Tin nhắn")}
           onPaste={(e) => { if (e.clipboardData.files.length) { e.preventDefault(); files.add(e.clipboardData.files); } }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } if (e.key === "Escape" && busy) onStop(); }} />
-        {busy ? <button className="btn-ghost rounded-full px-2" onClick={onStop} aria-label="Dừng"><Square size={16} /></button>
-          : <button className="btn-primary rounded-full px-2" onClick={submit} disabled={!canSend} aria-label="Gửi"><Send size={16} /></button>}
+        {busy ? <button className="btn-ghost rounded-full px-2" onClick={onStop} aria-label={tr("Dừng")}><Square size={16} /></button>
+          : <button className="btn-primary rounded-full px-2" onClick={submit} disabled={!canSend} aria-label={tr("Gửi")}><Send size={16} /></button>}
       </div>
-      <div className="mt-1 text-center text-[11px] text-fg-subtle">Enter gửi · Shift+Enter xuống dòng · Esc dừng</div>
+      <div className="mt-1 text-center text-[11px] text-fg-subtle">{tr("Enter gửi · Shift+Enter xuống dòng · Esc dừng")}</div>
     </div>
   );
 }

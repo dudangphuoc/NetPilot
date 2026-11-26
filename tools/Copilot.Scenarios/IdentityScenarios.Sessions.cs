@@ -15,6 +15,7 @@ public static partial class IdentityScenarios
         yield return new("login_session_authenticates", () => LoginWorks(f));
         yield return new("session_cookie_ignored_cross_origin", () => CrossOrigin(f));
         yield return new("logout_revokes_session", () => Logout(f));
+        yield return new("profile_update_and_devices", () => ProfileAndDevices(f));
         yield return new("lockout_after_five_failures_survives_rollback", () => Lockout(f));
         yield return new("change_password_signs_out_other_sessions", () => ChangePassword(f));
         yield return new("expired_and_idle_sessions_rejected", () => Expired(f, db));
@@ -112,5 +113,25 @@ public static partial class IdentityScenarios
         await conn.OpenAsync();
         await using var cmd = new NpgsqlCommand(sql, conn);
         await cmd.ExecuteNonQueryAsync();
+    }
+
+    private static async Task<string?> ProfileAndDevices(IdentityFixture f)
+    {
+        var email = await UserWithPassword(f, "profile@copilot.local");
+        var a = await Login(f, email, Password);
+        var b = await Login(f, email, Password);
+        await f.AsSession(a.Token, true, (m, _) => m.Send(new Copilot.Modules.Identity.Profile.UpdateProfileCommand("Lan Anh", "en", "Asia/Ho_Chi_Minh",
+            "Kế toán trưởng", "Luôn trả lời bằng bảng", null)).AsTask());
+        var me = await f.AsSession(a.Token, true, (m, _) => m.Query(new GetMeQuery()).AsTask());
+        var bad = await Throws<ValidationException>(() => f.AsSession(a.Token, true, (m, _) => m.Send(new Copilot.Modules.Identity.Profile.UpdateProfileCommand(
+            "", "fr", "Mars/Olympus", "", "", null)).AsTask()));
+        var devices = await f.AsSession(a.Token, true, (m, _) => m.Query(new Copilot.Modules.Identity.Profile.ListMySessionsQuery()).AsTask());
+        var other = devices.Sessions.First(s => s.Id != devices.Current);
+        await f.AsSession(a.Token, true, (m, _) => m.Send(new Copilot.Modules.Identity.Profile.RevokeMySessionCommand(other.Id)).AsTask());
+        var gone = await Throws<UnauthenticatedException>(() => f.AsSession(b.Token, true, (m, _) => m.Query(new GetMeQuery()).AsTask()));
+        return Expect(me.User is { Name: "Lan Anh", Language: "en", JobTitle: "Kế toán trưởng", Instructions: "Luôn trả lời bằng bảng" }, "profile not saved")
+            ?? Expect(bad is not null && bad.Metadata.Count == 3, $"validation errors: {bad?.Metadata.Count}")
+            ?? Expect(devices.Sessions.Count == 2 && devices.Current is not null, $"devices {devices.Sessions.Count}")
+            ?? Expect(gone is not null, "revoked device still signed in");
     }
 }

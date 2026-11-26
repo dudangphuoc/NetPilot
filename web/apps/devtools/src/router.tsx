@@ -15,6 +15,8 @@ import { Playground } from "./pages/Playground";
 import { Decision } from "./pages/Decision";
 import { Audit } from "./pages/Audit";
 import { Infra } from "./pages/Infra";
+import { Evals } from "./pages/Evals";
+import { Usage } from "./pages/Usage";
 
 const root = createRootRoute({ component: () => <SessionProvider signedOut={<Login title="Copilot DevTools" />}><Shell /></SessionProvider> });
 const page = <P extends string>(path: P, component: () => React.ReactNode) => createRoute({ getParentRoute: () => root, path, component });
@@ -23,7 +25,7 @@ const sessionView = createRoute({ getParentRoute: () => root, path: "/sessions/$
 const tree = root.addChildren([
   page("/", Overview), page("/sessions", Sessions), sessionView, page("/approvals", Approvals), page("/kill-switch", KillSwitch),
   page("/providers", Providers), page("/agents", Agents), page("/tools", Tools), page("/policies", Policies), page("/members", Members),
-  page("/playground", Playground), page("/decision", Decision), page("/audit", Audit), page("/infra", Infra),
+  page("/playground", Playground), page("/decision", Decision), page("/audit", Audit), page("/infra", Infra), page("/evals", Evals), page("/usage", Usage),
 ]);
 
 export const router = createRouter({ routeTree: tree, basepath: "/devtools" });

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Link, Outlet } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, Bot, CheckCheck, FileText, FlaskConical, Gauge, Network, KeyRound, LogOut, Plug, Power, Scale, ScrollText, Shield, Sparkles, Users, Wrench } from "lucide-react";
+import { Activity, Bot, CheckCheck, FileText, FlaskConical, Gauge, ListChecks, BarChart3, Network, KeyRound, LogOut, Plug, Power, Scale, ScrollText, Shield, Sparkles, Users, Wrench } from "lucide-react";
 import { api } from "@copilot/client";
-import { useSession, useWorkspaceId } from "@copilot/ui";
+import { useSession, useWorkspaceId, t, LanguageSwitch } from "@copilot/ui";
 
 type Item = { to: string; label: string; icon: ReactNode };
 const groups: { title: string; items: Item[] }[] = [
@@ -23,9 +23,11 @@ const groups: { title: string; items: Item[] }[] = [
   ] },
   { title: "Dựng & thử", items: [
     { to: "/playground", label: "Playground", icon: <Sparkles size={16} /> },
+    { to: "/evals", label: "Evals", icon: <ListChecks size={16} /> },
     { to: "/decision", label: "Decision playground", icon: <Scale size={16} /> },
   ] },
   { title: "Quan sát", items: [
+    { to: "/usage", label: "Usage & token", icon: <BarChart3 size={16} /> },
     { to: "/audit", label: "Audit", icon: <ScrollText size={16} /> },
   ] },
 ];
@@ -50,13 +52,13 @@ export function Shell() {
         </div>
         <nav className="flex-1 overflow-y-auto px-2">
           {groups.map((g) => (
-            <div key={g.title} className="mb-3">
-              <div className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-fg-subtle">{g.title}</div>
+            <div key={t(g.title)} className="mb-3">
+              <div className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-fg-subtle">{t(g.title)}</div>
               {g.items.map((i) => (
                 <Link key={i.to} to={i.to} activeOptions={{ exact: i.to === "/" }}
                   className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-fg-muted hover:bg-surface-2 hover:text-fg"
                   activeProps={{ className: "bg-surface-2 !text-fg" }}>
-                  {i.icon}<span className="flex-1">{i.label}</span>
+                  {i.icon}<span className="flex-1">{t(i.label)}</span>
                   {i.to === "/approvals" && (pending.data?.approvals.length ?? 0) > 0 && <span className="badge bg-amber-100 text-amber-700">{pending.data!.approvals.length}</span>}
                 </Link>
               ))}
@@ -65,11 +67,12 @@ export function Shell() {
         </nav>
         <div className="flex items-center gap-2 border-t border-line px-3 py-2 text-xs text-fg-muted">
           <KeyRound size={14} /><span className="flex-1 truncate" title={me.email}>{me.name}</span>
-          <button className="btn-ghost px-2 py-1" onClick={logout} title="Đăng xuất"><LogOut size={14} /></button>
+          <LanguageSwitch />
+          <button className="btn-ghost px-2 py-1" onClick={logout} title={t("Đăng xuất")}><LogOut size={14} /></button>
         </div>
       </aside>
       <main className="min-w-0 flex-1 overflow-y-auto p-6">
-        {ws ? <Outlet /> : <div className="text-fg-muted"><FileText size={16} className="inline" /> Tài khoản chưa thuộc workspace nào.</div>}
+        {ws ? <Outlet /> : <div className="text-fg-muted"><FileText size={16} className="inline" /> {t("Tài khoản chưa thuộc workspace nào.")}</div>}
       </main>
     </div>
   );

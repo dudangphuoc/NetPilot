@@ -33,5 +33,6 @@ public sealed class ConnectModule : IHarnessModule
         app.MapGrpcService<ThreadsGrpcService>();
         app.MapGrpcService<OpsGrpcService>();
         app.MapGrpcService<FilesGrpcService>();
+        app.MapGrpcService<EvalsGrpcService>();
     }
 }

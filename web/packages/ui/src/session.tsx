@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { setLanguage, t, type Lang } from "./i18n";
 import { useQuery } from "@tanstack/react-query";
 import { api, errorReason, type GetMeResponse, type Membership } from "@copilot/client";
 
@@ -13,7 +14,9 @@ function stored(): string {
 export function SessionProvider({ children, signedOut }: { children: ReactNode; signedOut: ReactNode }) {
   const me = useQuery({ queryKey: ["me"], queryFn: () => api.identity.getMe({}), retry: false });
   const [chosen, setChosen] = useState(stored);
-  if (me.isLoading) return <div className="p-6 text-fg-muted">Đang tải…</div>;
+  const lang = me.data?.language;
+  useEffect(() => { if (lang === "vi" || lang === "en") setLanguage(lang as Lang); }, [lang]);
+  if (me.isLoading) return <div className="p-6 text-fg-muted">{t("Đang tải…")}</div>;
   if (me.error) return errorReason(me.error) === "IAM_UNAUTHENTICATED" ? <>{signedOut}</> : <div className="p-6 text-danger">{String(me.error)}</div>;
   const workspaces = me.data!.workspaces;
   const workspace = workspaces.find((w) => w.workspaceId === chosen) ?? workspaces[0];

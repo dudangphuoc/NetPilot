@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using System.Runtime.CompilerServices;
 using Copilot.Security;
 using Microsoft.Extensions.AI;
@@ -49,6 +50,9 @@ public sealed partial class AgentLoop(IChatClient chat, IAgentCatalog agents, To
         data["user"] = run.UserId;
         data["plugins"] = PluginList();
         data["loaded"] = string.Join(", ", run.LoadedTools);
+        data["profile"] = new JsonObject([.. run.Profile.Select(p => KeyValuePair.Create(p.Key, (JsonNode?)p.Value))]);
+        run.Prompt = new PromptSnapshot(agent.Key, agent.Version, agent.InstructionsTemplate,
+            [.. (agent.Partials ?? new Dictionary<string, string>()).Select(p => new TemplateUse(p.Key, agent.PartialVersions?.GetValueOrDefault(p.Key) ?? 0, p.Value))]);
         return agent.Partials is { Count: > 0 } partials ? renderer.Render(agent.InstructionsTemplate, data, partials) : renderer.Render(agent.InstructionsTemplate, data);
     }
 

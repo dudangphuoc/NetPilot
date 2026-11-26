@@ -34,4 +34,14 @@ public static partial class ThreadsSql
 
     [SqlQuery("Runs/Threads/AnswerExists.sql")]
     public static partial Task<bool> AnswerExistsAsync(this IReadSession db, string runId, CancellationToken ct);
+
+    [SqlQuery("Runs/Threads/GetMessage.sql")]
+    public static partial Task<MessageRow?> GetMessageAsync(this IReadSession db, Guid id, CancellationToken ct);
+
+    [SqlQuery("Runs/Threads/UpsertFeedback.sql")]
+    public static partial Task UpsertFeedbackAsync(this IWriteSession db, Guid messageId, Guid userId, Guid? workspaceId, short rating, string reason,
+        DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Runs/Threads/ListFeedback.sql")]
+    public static partial Task<List<FeedbackRow>> ListFeedbackAsync(this IReadSession db, Guid workspaceId, short? rating, int limit, CancellationToken ct);
 }

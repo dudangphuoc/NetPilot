@@ -13,6 +13,8 @@ public static partial class HarnessScenarios
         yield return new("expert_loads_tools_in_loop", ExpertLoadsToolsInLoop);
         yield return new("expert_preloads_from_message", ExpertPreloadsFromMessage);
         yield return new("plugin_tools_match_catalog", PluginToolsMatchCatalog);
+        yield return new("eval_runner_checks_criteria", EvalRunnerChecksCriteria);
+        yield return new("prompt_snapshot_survives_template_edit", PromptSnapshotSurvivesTemplateEdit);
         yield return new("read_only_tool_runs_without_approval", ReadOnlyTool);
         yield return new("side_effect_waits_then_approved", ApprovalApproved);
         yield return new("side_effect_rejected_tool_not_called", ApprovalRejected);
