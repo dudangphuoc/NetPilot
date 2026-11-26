@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api, errorMessage } from "@copilot/client";
 import { Card, Empty, ErrorBox, PageHeader, Skeleton } from "@copilot/ui";
-import { useWorkspaceId } from "../session";
+import { useWorkspaceId } from "@copilot/ui";
 import { ApprovalCard } from "./ApprovalCard";
 
 /** S-04: approval queue of the workspace. */

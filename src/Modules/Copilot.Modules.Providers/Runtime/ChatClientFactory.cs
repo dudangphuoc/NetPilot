@@ -24,8 +24,8 @@ public sealed class ChatClientFactory(ProviderHttp http)
         _ => throw new InvalidOperationException($"{c.Type} is not a chat provider"),
     };
 
-    public IChatClient OpenAi(string endpoint, string apiKey, string model) =>
+    public IChatClient OpenAi(string endpoint, string apiKey, string model) => new ThinkTagChatClient(
         new OpenAIClient(new ApiKeyCredential(apiKey), new OpenAIClientOptions { Endpoint = new Uri(endpoint), Transport = new HttpClientPipelineTransport(_client), RetryPolicy = new ClientRetryPolicy(0) })
             .GetChatClient(model)
-            .AsIChatClient();
+            .AsIChatClient());
 }

@@ -1,0 +1,62 @@
+# Copilot infra (C-27): runs on the infra host (192.168.1.85, Docker Desktop + RTX 3060). Every Copilot node, on any PC,
+# joins the WireGuard overlay 10.90.0.0/16 through wg-hub and reaches these services at fixed IPs on 172.31.90.0/24:
+#   postgres 172.31.90.10:5432 (pgvector, own instance) · ollama 172.31.90.20:11434 (GPU: qwen3:8b chat, bge-m3 embeddings)
+# Nothing but the WireGuard UDP port is published; remote PCs come in through frp on 45.119.212.162 (same port).
+#   deploy/infra/up.sh   (from the dev machine: copies this folder, builds wg-hub, starts, pulls models)
+name: copilot-infra
+networks:
+  infra:
+    name: copilot-infra
+    ipam: { config: [{ subnet: 172.31.90.0/24 }] }
+
+services:
+  wg-hub:
+    build: { context: ./net }
+    image: copilot/net:infra
+    container_name: copilot-wg-hub
+    command: ["hub"]
+    restart: unless-stopped
+    environment:
+      WG_ADDR: 10.90.0.1/16
+      WG_PORT: "51830"
+      MTU: "1380"
+      ROUTE_OUT: "1"
+      OVERLAY_CIDR: 10.90.0.0/16
+    cap_add: [NET_ADMIN]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    sysctls: { net.ipv4.ip_forward: 1 }
+    volumes: [wg-state:/state, wg-net:/net]
+    ports: ["51830:51830/udp"]
+    networks: { infra: { ipv4_address: 172.31.90.2 } }
+    cpus: 0.5
+
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: copilot-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: copilot
+      POSTGRES_DB: copilot
+      POSTGRES_PASSWORD: ${COPILOT_DB_PASSWORD:?set in .env}
+    volumes: [pg:/var/lib/postgresql/data]
+    networks: { infra: { ipv4_address: 172.31.90.10 } }
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U copilot -d copilot"], interval: 5s, retries: 30 }
+    cpus: 2
+
+  ollama:
+    image: ollama/ollama:${OLLAMA_VERSION:-0.9.6}
+    container_name: copilot-ollama
+    restart: unless-stopped
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_KEEP_ALIVE: 30m
+      OLLAMA_MAX_LOADED_MODELS: "2"
+    volumes: [ollama:/root/.ollama]
+    networks: { infra: { ipv4_address: 172.31.90.20 } }
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: all, capabilities: [gpu] }]
+    cpus: 4
+
+volumes: { wg-state: {}, wg-net: {}, pg: {}, ollama: {} }

@@ -15,7 +15,7 @@ set -euo pipefail
 TAG=$1; CPUS=$2; W=/root/copilot-build
 rm -rf "$W/out" && mkdir -p "$W/out" "$W/nuget" "$W/npm"
 docker run --rm --cpus="$CPUS" -v "$W/src:/src" -v "$W/npm:/root/.npm" -w /src/web node:22-bookworm-slim \
-  sh -c 'npm ci --no-audit --no-fund --loglevel=error && npx tsc --noEmit -p apps/devtools && npx vite build --config apps/devtools/vite.config.ts --logLevel warn'
+  sh -c 'npm ci --no-audit --no-fund --loglevel=error && npx tsc --noEmit -p apps/devtools && npx vite build --config apps/devtools/vite.config.ts --logLevel warn && npx tsc --noEmit -p apps/chat && npx vite build --config apps/chat/vite.config.ts --logLevel warn'
 docker run --rm --cpus="$CPUS" -v "$W/src:/src" -v "$W/out:/out" -v "$W/nuget:/root/.nuget/packages" -w /src \
   -e MSBUILDDISABLENODEREUSE=1 -e DOTNET_CLI_USE_MSBUILD_SERVER=0 -e UseSharedCompilation=false -e DOTNET_CLI_TELEMETRY_OPTOUT=1 \
   mcr.microsoft.com/dotnet/sdk:11.0 bash -c '

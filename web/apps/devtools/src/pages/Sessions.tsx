@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { api, errorMessage } from "@copilot/client";
 import { Card, Empty, ErrorBox, PageHeader, RelTime, ShortId, Skeleton, StatusBadge } from "@copilot/ui";
-import { useWorkspaceId } from "../session";
+import { useWorkspaceId } from "@copilot/ui";
 
 const statuses = ["", "running", "suspended", "interrupted", "completed", "failed", "cancelled"];
 

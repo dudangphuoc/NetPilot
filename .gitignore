@@ -13,3 +13,6 @@ node_modules
 web/node_modules/
 web/apps/*/dist/
 src/Hosts/Copilot.Server/wwwroot/devtools/
+src/Hosts/Copilot.Server/wwwroot/chat/
+deploy/infra/.env
+deploy/node/.env

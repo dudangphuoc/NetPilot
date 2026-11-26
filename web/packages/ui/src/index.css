@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Apps import this file; shared components here must be scanned too, whichever app builds. */
+@source "./";
 
 /*
  * Design system copied from t-platform web (C-14). Semantic tokens (bg, surface, fg, primary, success…) and the Tailwind palettes (slate, white, brand, rose, amber,

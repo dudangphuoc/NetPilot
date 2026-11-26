@@ -6,10 +6,10 @@ type Session = { me: GetMeResponse; workspace: Membership | undefined; setWorksp
 const SessionContext = createContext<Session | null>(null);
 
 function stored(): string {
-  try { return localStorage.getItem("copilot.devtools.workspace") ?? ""; } catch { return ""; }
+  try { return localStorage.getItem("copilot.workspace") ?? ""; } catch { return ""; }
 }
 
-/** Who is signed in and which workspace DevTools works on (remembered per browser). */
+/** Who is signed in and which workspace the app works on (remembered per browser, shared by Chatbox and DevTools). */
 export function SessionProvider({ children, signedOut }: { children: ReactNode; signedOut: ReactNode }) {
   const me = useQuery({ queryKey: ["me"], queryFn: () => api.identity.getMe({}), retry: false });
   const [chosen, setChosen] = useState(stored);
@@ -19,7 +19,7 @@ export function SessionProvider({ children, signedOut }: { children: ReactNode; 
   const workspace = workspaces.find((w) => w.workspaceId === chosen) ?? workspaces[0];
   const setWorkspace = (id: string) => {
     setChosen(id);
-    try { localStorage.setItem("copilot.devtools.workspace", id); } catch { /* private mode */ }
+    try { localStorage.setItem("copilot.workspace", id); } catch { /* private mode */ }
   };
   return <SessionContext.Provider value={{ me: me.data!, workspace, setWorkspace }}>{children}</SessionContext.Provider>;
 }

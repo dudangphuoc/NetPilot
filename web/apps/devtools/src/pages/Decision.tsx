@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { api, errorMessage, DecisionKind } from "@copilot/client";
 import { Card, ErrorBox, Field, PageHeader } from "@copilot/ui";
-import { useWorkspaceId } from "../session";
+import { useWorkspaceId } from "@copilot/ui";
 
 /** S-14: ask the decision model (TypeSafe) a typed question with the workspace's decision connection. */
 export function Decision() {

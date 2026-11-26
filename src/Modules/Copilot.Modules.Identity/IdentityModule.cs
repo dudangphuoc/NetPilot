@@ -19,6 +19,7 @@ public sealed class IdentityModule : IHarnessModule
         var pepper = configuration["Security:TokenPepper"];
         if (string.IsNullOrEmpty(pepper) || pepper.Length < 32) throw new InvalidOperationException("Security:TokenPepper must be set (32+ chars)");
         services.AddSingleton(new TokenService(System.Text.Encoding.UTF8.GetBytes(pepper)));
+        services.AddSingleton(new Sessions.SignupPolicy(configuration["Identity:AllowSignup"] == "true"));
         services.AddScoped<CurrentUser>();
         services.AddScoped<ICurrentUser>(sp => sp.GetRequiredService<CurrentUser>());
         services.AddScoped<WorkspaceAuthorizer>();

@@ -1,14 +1,15 @@
 import type { ReactNode } from "react";
 import { Link, Outlet } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, Bot, CheckCheck, FileText, FlaskConical, Gauge, KeyRound, LogOut, Plug, Power, Scale, ScrollText, Shield, Sparkles, Users, Wrench } from "lucide-react";
+import { Activity, Bot, CheckCheck, FileText, FlaskConical, Gauge, Network, KeyRound, LogOut, Plug, Power, Scale, ScrollText, Shield, Sparkles, Users, Wrench } from "lucide-react";
 import { api } from "@copilot/client";
-import { useSession, useWorkspaceId } from "./session";
+import { useSession, useWorkspaceId } from "@copilot/ui";
 
 type Item = { to: string; label: string; icon: ReactNode };
 const groups: { title: string; items: Item[] }[] = [
   { title: "Vận hành", items: [
     { to: "/", label: "Tổng quan", icon: <Gauge size={16} /> },
+    { to: "/infra", label: "Hạ tầng", icon: <Network size={16} /> },
     { to: "/sessions", label: "Sessions", icon: <Activity size={16} /> },
     { to: "/approvals", label: "Duyệt", icon: <CheckCheck size={16} /> },
     { to: "/kill-switch", label: "Sự cố & kill-switch", icon: <Power size={16} /> },

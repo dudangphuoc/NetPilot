@@ -9,7 +9,7 @@ namespace Copilot.Channels.Connect;
 
 /// <summary>AuthService: sign-in sets an HttpOnly, SameSite=Strict cookie; the token is never sent in a
 /// message.</summary>
-public sealed class AuthGrpcService(IMediator mediator) : AuthService.AuthServiceBase
+public sealed class AuthGrpcService(IMediator mediator, SignupPolicy signup) : AuthService.AuthServiceBase
 {
     public override async Task<LoginResponse> Login(LoginRequest request, ServerCallContext context)
     {
@@ -21,6 +21,16 @@ public sealed class AuthGrpcService(IMediator mediator) : AuthService.AuthServic
         http.Response.Cookies.Append(SessionPolicy.CookieName, outcome.Token!, Cookie(http, outcome.ExpiresAt));
         return new LoginResponse { UserId = outcome.UserId!.Value.ToString(), ExpiresAt = Timestamp.FromDateTimeOffset(outcome.ExpiresAt!.Value) };
     }
+
+    public override async Task<RegisterResponse> Register(RegisterRequest request, ServerCallContext context)
+    {
+        var created = await mediator.Send(new RegisterCommand(request.Email, request.Name, request.Password), context.CancellationToken);
+        var signedIn = await Login(new LoginRequest { Email = request.Email, Password = request.Password }, context);
+        return new RegisterResponse { UserId = created.UserId.ToString(), WorkspaceId = created.WorkspaceId.ToString(), ExpiresAt = signedIn.ExpiresAt };
+    }
+
+    public override Task<GetAuthConfigResponse> GetAuthConfig(GetAuthConfigRequest request, ServerCallContext context) =>
+        Task.FromResult(new GetAuthConfigResponse { SignupEnabled = signup.Enabled });
 
     public override async Task<LogoutResponse> Logout(LogoutRequest request, ServerCallContext context)
     {

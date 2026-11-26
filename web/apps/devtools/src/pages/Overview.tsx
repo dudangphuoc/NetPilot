@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { api } from "@copilot/client";
 import { Card, PageHeader, RelTime, ShortId, Stat, StatusBadge } from "@copilot/ui";
-import { useWorkspaceId } from "../session";
+import { useWorkspaceId } from "@copilot/ui";
 
 /** S-01: what needs attention now. */
 export function Overview() {

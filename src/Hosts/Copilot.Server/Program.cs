@@ -27,6 +27,7 @@ builder.Services.AddSingleton<IAgentEngine>(sp => sp.GetRequiredService<AgentLoo
 builder.Services.AddCopilotMafAgent("maf-hello", ctx => ctx.ChatClient.AsAIAgent(name: "maf-hello",
     instructions: "Bạn là trợ lý viết bằng Microsoft Agent Framework, chạy trong Copilot. Trả lời ngắn gọn bằng tiếng Việt.", tools: [.. ctx.Tools]), ["get_*"]);
 builder.Services.AddCopilotModules(builder.Configuration);
+foreach (var module in CopilotModules.All) builder.Services.AddSingleton(module);
 var trustProxy = builder.Configuration.GetValue<bool>("Proxy:TrustForwardedHeaders");
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {

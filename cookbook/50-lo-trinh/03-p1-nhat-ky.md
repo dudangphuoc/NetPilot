@@ -15,7 +15,7 @@
 | 1.6 Kênh chat proto | **Xong** (2026-11-25) — trừ `OpenSession` (widget, P3) |
 | 1.7 MAF adapter | **Xong trong tiến trình** (2026-11-25) — MAF runner hoãn (S14) |
 | 1.8 DevTools | **Một phần** (2026-11-25) — 13/17 màn hình; chưa môi trường, evals, trace, `WatchRuns` |
-| 1.9 Chatbox UI | Chưa (có trang thử `wwwroot/index.html`) |
+| 1.9 Chatbox UI | **Một phần** (2026-11-25) — luồng chat chính; chưa đính kèm, 👍/👎, chọn model, i18n EN |
 | 1.10 Eval tối thiểu | Một phần: `ScriptedChatClient` + `tools/Copilot.Scenarios` |
 
 ## 1.1 Lõi — 2026-11-25
@@ -56,6 +56,39 @@
 **Lỗi bắt được:** (1) dùng `DateTimeOffset.UtcNow` trong mã kịch bản — analyzer cấm, đổi sang `IClock`. (2) Trailer gRPC chỉ nhận ASCII; thông báo lỗi có "–" làm server ném lỗi, client nhận `Unknown` → percent-encode giá trị `x-error-field-*`.
 
 **Chưa làm / lệch:** đăng nhập bằng mật khẩu/cookie và OIDC để đợt DevTools (1.8); `OpenSession` đổi embed key → token phiên để 1.6; `ChatService` vẫn mở ẩn danh (siết ở 1.6); bảng `platform.outbox`/`jobs` đã có nhưng dispatcher chưa chạy (cần khi có sự kiện đầu tiên); audit (`gov.audit`) để 1.5.
+
+## Infra Docker + node WireGuard, tự đăng ký, BYOK cá nhân — 2026-11-26 (C-27)
+
+**Bối cảnh:** cenos (k3s) mất kết nối → chuyển sang infra Docker trên 192.168.1.85 (Windows 11, RTX 3060) và node chạy ở PC bất kỳ.
+
+**Làm:**
+- `deploy/infra`: `wg-hub` (10.90.0.1/16, UDP 51830, `ROUTE_OUT` NAT overlay → mạng infra 172.31.90.0/24), Postgres pgvector pg17, Ollama GPU với `qwen3:8b` + `bge-m3`; `up.sh` (Docker Desktop qua SSH: `DOCKER_CONFIG` riêng, `DOCKER_BUILDKIT=0`), `add-peer.sh`.
+- Ảnh `copilot/node` (Debian slim + wireguard-tools): sinh key trong volume `/state`, dựng `wg0`, chạy migration (thử lại 12 lần), hạ quyền `app` rồi chạy server; `/tmp/wg-status` cho trang Hạ tầng. `deploy/node/init.sh`, `build.sh` (build trên chính PC, 2 CPU), `compose.yaml` ở gốc repo (`include` node compose).
+- **Tự đăng ký** (`Identity:AllowSignup`): `RegisterCommand` ẩn danh → user + mật khẩu + workspace cá nhân (owner); `AuthService.Register` / `GetAuthConfig`; trang đăng nhập dùng chung có chế độ đăng ký (bật ở Chatbox).
+- **Chatbox → "Key của tôi"**: thêm/kiểm tra/xoá connection cá nhân (OpenAI, OpenAI-compatible, Anthropic, TypeSafe); owner/admin workspace có thể chia sẻ cho workspace.
+- **DevTools → Hạ tầng** (`OpsService.GetInfraStatus`, chỉ instance admin): WireGuard (overlay, hub, tuổi handshake), Postgres (độ trễ, số migration), model (endpoint, danh sách model), modules; làm mới 10 giây. Preset provider mặc định trỏ Ollama infra.
+- **`ThinkTagChatClient`** bọc mọi client OpenAI-compatible: văn bản trong `<think>…</think>` (Ollama 0.9.6 bỏ qua `reasoning_effort`) thành `TextReasoningContent` — không hiện, không lưu; xử lý thẻ bị cắt giữa các chunk.
+
+**Kiểm chứng:** infra 3 container chạy; node `10.90.0.10` handshake với hub, áp 9 migration qua overlay, `/health/live` 200; trên trình duyệt (localhost): đăng ký tài khoản test → workspace riêng → chat với qwen3:8b qua GPU infra; sau khi sửa, câu trả lời và bản lưu trong `runs.messages` không còn phần suy luận. Typecheck web, `buf lint`, build .NET, gate sạch.
+
+**Chưa làm / lệch:** kịch bản `think_tags_become_reasoning` đã viết nhưng chưa chạy (Postgres chỉ vào được qua overlay, runner cần DB); chưa bootstrap admin trên node nên trang Hạ tầng và "Key của tôi" chưa kiểm trên trình duyệt; frp UDP 51830 trên 45.119.212.162 do người dùng cấu hình; `bge-m3` đã tải nhưng chưa dùng (RAG ở đợt sau).
+
+**Sai sót vận hành:** để lại container/volume cũ của C-24 trên máy dev và kiểm chứng bằng lệnh chạy ngầm không cho người dùng thấy — đã dọn (5 container, network, image, 2 volume Postgres cũ) và thêm luật dọn vào CLAUDE.md.
+
+## 1.9 Chatbox UI — 2026-11-25
+
+**Làm:**
+- `web/apps/chat` (cùng stack, dùng chung `packages/client` + `packages/ui`); đăng nhập/phiên chuyển sang `packages/ui` dùng chung với DevTools. Phục vụ tại `/chat/`; `copilot.hexbox.vn/` chuyển hướng tới đó (`admin.*/` → `/devtools/`). `build.sh` build cả hai app trên server.
+- **Thanh bên:** hội thoại mới, tìm theo tiêu đề, nhóm Đã ghim / Hôm nay / 7 ngày / 30 ngày / Cũ hơn, menu ghim · đổi tên · xoá, ngăn kéo trên mobile, sáng/tối, đăng xuất.
+- **Hội thoại:** cây tin nhắn → nhánh đang chọn, `‹ i/n ›` ở mọi tin có anh em; **sửa câu hỏi** gửi dưới cha của nó (gốc = UUID 0) → nhánh mới; **tạo lại** (`Regenerate`) → câu trả lời anh em; sao chép; chọn agent (built-in + agent đã publish, khoá khi hội thoại đã có tin).
+- **Run trực tiếp** (`useLiveRun`): stream `TextDelta`, dòng tool call mở xem tham số/kết quả, **thẻ duyệt trong hội thoại** (Duyệt / Từ chối / Sửa tham số, khoá sau khi quyết định) → `DecideApproval` rồi `Resume(after_seq)` để xem tiếp; **Dừng** (`Cancel`, Esc); mất mạng → tự `Resume` từ seq cuối (6 lần, lùi dần); mở lại hội thoại có run `running`/`suspended` → theo dõi lại từ đầu run; thẻ lỗi có mã + gợi ý (`PROVIDER_KEY_INVALID`, `PROVIDER_NO_ELIGIBLE_MODEL`, `RATE_LIMITED`).
+- **Markdown:** `react-markdown` + `remark-gfm`, `skipHtml` (không HTML thô), link `target=_blank rel=noopener noreferrer`, code có nút chép. Ô soạn: Enter gửi, Shift+Enter xuống dòng, bỏ qua Enter khi đang gõ IME, bản nháp theo hội thoại, `aria-live` cho vùng trả lời, nút về cuối khi cuộn lên.
+
+**Kiểm chứng:** typecheck + build cả hai app sạch; deploy; `/` → 302 `/chat/`, deep link `/chat/t/…` 200, `admin.*/` → 302 `/devtools/`; trang đăng nhập Chatbox và DevTools hiển thị đúng, console không lỗi; kịch bản gRPC 26/26 qua HTTPS. **Luồng chat sau đăng nhập chưa kiểm trên trình duyệt** (agent không nhập mật khẩu admin trên môi trường thật; cụm chưa có connection LLM nên mọi lượt sẽ ra thẻ `PROVIDER_NO_ELIGIBLE_MODEL`).
+
+**Lỗi tìm thấy khi deploy:** Tailwind v4 chỉ quét file của app đang build → class trong `packages/ui` (trang đăng nhập dùng chung) không được sinh, form vỡ bố cục ở Chatbox (DevTools tình cờ trùng class). Sửa: `@source "./"` trong `packages/ui/src/index.css`.
+
+**Chưa làm (ghi rõ):** đính kèm file/ảnh (cần upload + `DataContent`), giọng nói, khối suy luận, trích nguồn, 👍/👎 (1.10), chọn model/tier, tiêu đề bằng model, xuất Markdown, chấm vàng "chờ duyệt" ở thanh bên (cần trạng thái run theo thread), nhiều tab chế độ xem, gợi ý lệnh `/`, ⌘K và phím tắt khác, ảo hoá danh sách 200 tin, giao diện tiếng Anh, tô màu code (shiki), tool phía client chạy trong trình duyệt (mới hiện dòng tool call, chưa có bộ thực thi).
 
 ## 1.8 DevTools — 2026-11-25
 

@@ -25,6 +25,12 @@ case "${1:-}" in
       for r in "FORWARD -i $IF -j ACCEPT" "FORWARD -o $IF -j ACCEPT"; do iptables -C $r 2>/dev/null || iptables -I $r; done
       r="POSTROUTING -o $IF ! -s 10.88.0.0/16 -j MASQUERADE"; iptables -t nat -C $r 2>/dev/null || iptables -t nat -I $r
     fi
+    if [ "${ROUTE_OUT:-0}" = 1 ]; then
+      # Copilot infra: overlay peers reach the hub's other networks (Postgres, Ollama) through NAT on the hub.
+      OVL=${OVERLAY_CIDR:-10.90.0.0/16}
+      for r in "FORWARD -i $IF -j ACCEPT" "FORWARD -o $IF -j ACCEPT"; do iptables -C $r 2>/dev/null || iptables -I $r; done
+      r="POSTROUTING -s $OVL ! -o $IF -j MASQUERADE"; iptables -t nat -C $r 2>/dev/null || iptables -t nat -I $r
+    fi
     echo "mlp-net hub ${WG_ADDR:-10.88.0.1/16} :${WG_PORT:-51820} if=$IF pub=$PUB"
     last=""
     while true; do

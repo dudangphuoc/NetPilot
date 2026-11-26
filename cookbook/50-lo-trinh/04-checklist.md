@@ -7,7 +7,7 @@
 | Phase | Tiến độ |
 |---|---|
 | P0 Nền tảng & spike | ✅ 7/8 việc (DocGen ⬜) |
-| P1 Harness MVP + DevTools + Chatbox UI | 🟡 7/11 đợt xong, 3 đợt một phần · cổng nghiệm thu 2/9 (3 mục một phần) |
+| P1 Harness MVP + DevTools + Chatbox UI | 🟡 7/11 đợt xong, 4 đợt một phần · cổng nghiệm thu 2/9 (3 mục một phần) |
 | P2, P3 | ⬜ |
 
 ## P0
@@ -36,7 +36,7 @@
 | 1.6 Kênh chat proto | ✅ | Lượt chat chạy nền + nối lại `after_seq`, heartbeat 20 s, bắt buộc đăng nhập, `Stream/Regenerate/Resume/SubmitToolResult/Cancel`, thread cây (sửa câu hỏi, regenerate), `ThreadService`; 10 kịch bản | `OpenSession` (P3), tiêu đề bằng model, huỷ xuyên tiến trình |
 | 1.7 MAF adapter | ✅ | `Copilot.Maf.Sdk`, module `Maf` (engine router, governance qua MEAI tool approval, BYOK scope), agent mẫu `maf-hello`; 7 kịch bản + chạy thật AOT | MAF runner (S14), chạy agent của agentic-assistant |
 | 1.8 DevTools | 🟡 | `web/` (client, ui, devtools), 13/17 màn hình, `ListApprovals`/`ListMembers`, phục vụ tại admin.copilot.hexbox.vn | S-06 môi trường, S-13 evals, S-15 trace, S-16 usage tổng, ⌘K, `WatchRuns` (đang làm mới định kỳ); kiểm UI sau đăng nhập |
-| 1.9 Chatbox UI | ⬜ | Trang thử `wwwroot/index.html` (không phải sản phẩm) | Toàn bộ ([30/02](../30-ui/02-chatbox.md)) |
+| 1.9 Chatbox UI | 🟡 | App chat tại copilot.hexbox.vn: hội thoại (tìm, nhóm, ghim, đổi tên, xoá), stream, markdown an toàn, sửa câu hỏi → nhánh `‹i/n›`, tạo lại, thẻ duyệt, dừng, tự nối lại, mở lại run dở, sáng/tối | Đính kèm, 👍/👎, chọn model, tiêu đề bằng model, chấm chờ duyệt, ⌘K, ảo hoá, EN, shiki, tool client; kiểm UI sau đăng nhập |
 | 1.10 Eval tối thiểu | 🟡 | `ScriptedChatClient`, `tools/Copilot.Scenarios` (104 kịch bản) | Bộ eval theo agent (`EvalService`), chạy trong CI |
 
 ## Cổng nghiệm thu P1

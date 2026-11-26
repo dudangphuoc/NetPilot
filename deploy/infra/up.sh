@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Deploy / update the infra stack on the infra host and pull the embedded models.
+#   deploy/infra/up.sh            Env: INFRA_SSH (default admin@192.168.1.85), INFRA_KEY (ssh key), INFRA_DIR (remote dir)
+# Secrets: deploy/infra/.env (gitignored) holds COPILOT_DB_PASSWORD; created once with a random value and copied over.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+SSH_TARGET="${INFRA_SSH:-admin@192.168.1.85}"; KEY="${INFRA_KEY:-$HOME/Server/id_ed25519_45.119.212.162_2224}"
+DIR="${INFRA_DIR:-C:/Users/ADMIN/copilot-infra}"
+SSH=(ssh -o BatchMode=yes -o IdentitiesOnly=yes -i "$KEY" "$SSH_TARGET")
+ENV="$ROOT/deploy/infra/.env"
+[ -f "$ENV" ] || { umask 077; printf 'COPILOT_DB_PASSWORD=%s\n' "$(openssl rand -hex 24)" > "$ENV"; }
+# Docker Desktop's credential helper fails in a non-interactive SSH session; our commands use their own DOCKER_CONFIG
+# without a helper (only public images are pulled). The machine's own Docker config is left alone.
+"${SSH[@]}" "powershell -NoProfile -Command \"New-Item -ItemType Directory -Force -Path '$DIR/net','$DIR/.docker' | Out-Null; Set-Content -Path '$DIR/.docker/config.json' -Value '{}'\""
+DOCKER="set DOCKER_CONFIG=$DIR/.docker&& docker"
+scp -q -o BatchMode=yes -o IdentitiesOnly=yes -i "$KEY" "$ROOT/deploy/infra/compose.yaml" "$ENV" "$SSH_TARGET:$DIR/"
+scp -q -o BatchMode=yes -o IdentitiesOnly=yes -i "$KEY" "$ROOT/deploy/docker/net/Dockerfile" "$ROOT/deploy/docker/net/copilot-net.sh" "$SSH_TARGET:$DIR/net/"
+# BuildKit / compose pulls still call the helper → pre-pull with docker pull and build with the classic builder.
+"${SSH[@]}" "$DOCKER pull -q pgvector/pgvector:pg17 && $DOCKER pull -q ollama/ollama:${OLLAMA_VERSION:-0.9.6} && $DOCKER pull -q alpine:3.22"
+"${SSH[@]}" "cd /d $DIR && set DOCKER_BUILDKIT=0&& $DOCKER build -q -t copilot/net:infra net && $DOCKER compose up -d --no-build"
+for m in ${COPILOT_MODELS:-qwen3:8b bge-m3}; do "${SSH[@]}" "docker exec copilot-ollama ollama pull $m" | tail -1; done
+echo "hub public key: $("${SSH[@]}" "docker exec copilot-wg-hub cat /net/hub.pub" | tr -d '\r')"

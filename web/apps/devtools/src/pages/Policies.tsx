@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@copilot/client";
 import { Card, ErrorBox, Field, PageHeader } from "@copilot/ui";
-import { useWorkspaceId } from "../session";
+import { useWorkspaceId } from "@copilot/ui";
 
 const sample = `apiVersion: governance.toolkit/v1
 name: workspace-policy

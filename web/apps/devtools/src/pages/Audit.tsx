@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, errorMessage } from "@copilot/client";
 import { Card, ErrorBox, Json, PageHeader, RelTime, ShortId, Skeleton } from "@copilot/ui";
-import { useWorkspaceId } from "../session";
+import { useWorkspaceId } from "@copilot/ui";
 
 /** S-17: audit log of the workspace (policy changes, approvals, governed tool calls, kill switch). */
 export function Audit() {

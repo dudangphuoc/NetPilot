@@ -33,16 +33,17 @@ nice -n 19 dotnet tools/Copilot.Scenarios/bin/Debug/net11.0/copilot-scenarios.dl
 ```
 Phải đạt toàn bộ trước khi sang bước kế. Tiến độ P1: `cookbook/50-lo-trinh/03-p1-nhat-ky.md`.
 
-## Hạ tầng: cụm k3s trên server 45.119.212.162 (ssh alias `cenos`) — không chạy Postgres/Docker trên máy local
-Build và chạy đều trên server; máy dev chỉ sửa mã, build/kiểm tra .NET nhẹ, và mở đường hầm khi cần DB.
+## Hạ tầng (C-27): infra Docker trên 192.168.1.85, node chạy ở PC bất kỳ qua WireGuard
+Infra (`deploy/infra`, project `copilot-infra`): `wg-hub` 10.90.0.1 (UDP 51830), Postgres pgvector 172.31.90.10,
+Ollama GPU 172.31.90.20 (`qwen3:8b`, `bge-m3`). SSH: `admin@192.168.1.85`, key `~/Server/id_ed25519_45.119.212.162_2224`
+(cổng 2224 của 45.119.212.162 chuyển vào máy này). Không động vào container dự án khác trên máy đó. Ngoài LAN: frp UDP 51830.
 ```bash
-deploy/server/secrets.sh                      # một lần: Secret copilot-env sinh ngẫu nhiên trên server
-IMG=$(deploy/server/build.sh)                 # build AOT linux-x64 TRÊN SERVER (container SDK --cpus=2), nạp vào k3s
-deploy/server/deploy.sh "$IMG"                # namespace copilot: Postgres pgvector + server + ingress
-deploy/server/tunnel.sh                       # cửa sổ riêng: 127.0.0.1:55432 → Postgres trong cụm (Ctrl-C để đóng)
-export PGPASSWORD="$(deploy/server/tunnel.sh --password)"
+deploy/infra/up.sh                    # dựng/cập nhật infra, pull model
+deploy/node/init.sh 10.90.0.10        # một lần mỗi PC: deploy/node/.env + key node → hub (mỗi PC một IP overlay)
+deploy/node/build.sh                  # build copilot/node trên PC này (2 CPU, nice)
+docker compose up -d                  # compose.yaml ở gốc → http://127.0.0.1:8088 (chat/, devtools/)
+docker compose logs -f                # theo dõi; docker compose down để dừng
 ```
-URL: https://copilot.hexbox.vn · https://admin.copilot.hexbox.vn · https://api.copilot.hexbox.vn.
-Kịch bản có DB (qua đường hầm): `--pg "Host=127.0.0.1;Port=55432;Username=copilot;Password=$PGPASSWORD;Database=postgres"`;
-với server thật: `--server https://api.copilot.hexbox.vn --api-key cpk_…`. Cụm dùng chung với dịch vụ khác: giữ build ≤ 2 CPU, không đổi tài nguyên namespace khác.
-`deploy/dev/docker-compose.yml` và `deploy/compose` (C-24 cũ) chỉ còn để tham khảo.
+Postgres/Ollama chỉ vào được qua overlay (từ trong container node). Docker trên máy dev **chỉ** dùng cho node và build node;
+kiểm xong thì dọn container/image mình tạo. Chi tiết: `cookbook/60-van-hanh/02-infra-va-node.md`.
+`deploy/server` (k3s cenos, C-26), `deploy/dev`, `deploy/compose` (C-24) chỉ còn để tham khảo.

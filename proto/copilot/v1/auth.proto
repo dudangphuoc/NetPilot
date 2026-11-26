@@ -10,6 +10,9 @@ option csharp_namespace = "Copilot.Contracts.V1";
 // message; programs use API keys (IdentityService.CreateApiKey) instead.
 service AuthService {
   rpc Login(LoginRequest) returns (LoginResponse);
+  // Self sign-up (Identity:AllowSignup): user + personal workspace, then signed in (cookie) like Login.
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+  rpc GetAuthConfig(GetAuthConfigRequest) returns (GetAuthConfigResponse);
   rpc Logout(LogoutRequest) returns (LogoutResponse);
   rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse);
   rpc SetUserPassword(SetUserPasswordRequest) returns (SetUserPasswordResponse);
@@ -45,4 +48,22 @@ message SetUserPasswordRequest {
 
 message SetUserPasswordResponse {
   string user_id = 1;
+}
+
+message RegisterRequest {
+  string email = 1;
+  string name = 2;
+  string password = 3;
+}
+
+message RegisterResponse {
+  string user_id = 1;
+  string workspace_id = 2;
+  google.protobuf.Timestamp expires_at = 3;
+}
+
+message GetAuthConfigRequest {}
+
+message GetAuthConfigResponse {
+  bool signup_enabled = 1;
 }

@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Operations view of this node (instance admins): database, default model on the infra host, WireGuard link (C-27).
+service OpsService {
+  rpc GetInfraStatus(GetInfraStatusRequest) returns (GetInfraStatusResponse);
+}
+
+message GetInfraStatusRequest {}
+
+message CheckResult {
+  bool ok = 1;
+  int64 latency_ms = 2;
+  string detail = 3;
+}
+
+message GetInfraStatusResponse {
+  string node = 1;
+  google.protobuf.Timestamp started_at = 2;
+  repeated string modules = 3;
+  CheckResult database = 4;
+  int32 migrations_applied = 5;
+  string model_endpoint = 6;
+  CheckResult model = 7;
+  repeated string models = 8;
+  string overlay_address = 9;
+  string hub_endpoint = 10;
+  // Seconds since the last WireGuard handshake with the hub; -1 when the node has no overlay.
+  int64 handshake_age_seconds = 11;
+}

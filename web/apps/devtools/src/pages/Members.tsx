@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@copilot/client";
 import { Card, ErrorBox, Field, OnceSecret, PageHeader, RelTime } from "@copilot/ui";
-import { useSession, useWorkspaceId } from "../session";
+import { useSession, useWorkspaceId } from "@copilot/ui";
 
 const roles = ["owner", "admin", "builder", "approver", "viewer"];
 

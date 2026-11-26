@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { api, errorMessage, type AgentEvent } from "@copilot/client";
 import { Card, ErrorBox, Field, PageHeader } from "@copilot/ui";
-import { useWorkspaceId } from "../session";
+import { useWorkspaceId } from "@copilot/ui";
 
 type Line = { role: "user" | "assistant" | "event"; text: string };
 

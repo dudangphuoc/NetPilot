@@ -1,0 +1,84 @@
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { KeyRound, LogOut, Moon, MoreHorizontal, Pin, Plus, Search, Sun } from "lucide-react";
+import { MyKeys } from "./MyKeys";
+import { api, type Thread } from "@copilot/client";
+import { cx, useSession, useWorkspaceId } from "@copilot/ui";
+
+function group(t: Thread): string {
+  if (t.pinned) return "Đã ghim";
+  const age = Date.now() / 1000 - Number(t.updatedAt?.seconds ?? 0);
+  return age < 86400 ? "Hôm nay" : age < 7 * 86400 ? "7 ngày qua" : age < 30 * 86400 ? "30 ngày qua" : "Cũ hơn";
+}
+const order = ["Đã ghim", "Hôm nay", "7 ngày qua", "30 ngày qua", "Cũ hơn"];
+
+/** Conversations: new, search by title, grouped by time, pin / rename / delete per row. */
+export function Sidebar({ activeId, onNavigate }: { activeId?: string; onNavigate?: () => void }) {
+  const ws = useWorkspaceId();
+  const { me } = useSession();
+  const [search, setSearch] = useState("");
+  const [menu, setMenu] = useState<string | null>(null);
+  const [keys, setKeys] = useState(false);
+  const queries = useQueryClient();
+  const navigate = useNavigate();
+  const threads = useQuery({ queryKey: ["threads", ws, search], queryFn: () => api.threads.listThreads({ workspaceId: ws, search, limit: 200 }) });
+  const update = useMutation({
+    mutationFn: async ({ t, kind }: { t: Thread; kind: "pin" | "rename" | "delete" }) => {
+      if (kind === "delete") { await api.threads.deleteThread({ threadId: t.id }); if (t.id === activeId) await navigate({ to: "/" }); return; }
+      if (kind === "pin") { await api.threads.updateThread({ threadId: t.id, pinned: !t.pinned }); return; }
+      const title = prompt("Tên mới", t.title);
+      if (title?.trim()) await api.threads.updateThread({ threadId: t.id, title });
+    },
+    onSettled: () => { setMenu(null); void queries.invalidateQueries({ queryKey: ["threads"] }); },
+  });
+  const groups = new Map<string, Thread[]>();
+  for (const t of threads.data?.threads ?? []) { const g = group(t); groups.set(g, [...(groups.get(g) ?? []), t]); }
+  const theme = () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("copilot.theme", next); } catch { /* private mode */ }
+  };
+  const logout = async () => { await api.auth.logout({}); await queries.invalidateQueries({ queryKey: ["me"] }); };
+  return (
+    <div className="flex h-full flex-col">
+      <div className="p-3">
+        <Link to="/" onClick={onNavigate} className="btn-ghost w-full justify-start"><Plus size={16} /> Cuộc trò chuyện mới</Link>
+        <div className="relative mt-2">
+          <Search size={14} className="absolute left-2.5 top-2.5 text-fg-subtle" />
+          <input className="input pl-8" placeholder="Tìm theo tiêu đề" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Tìm hội thoại" />
+        </div>
+      </div>
+      <nav className="flex-1 overflow-y-auto px-2" aria-label="Hội thoại">
+        {order.filter((g) => groups.has(g)).map((g) => (
+          <div key={g} className="mb-3">
+            <div className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-fg-subtle">{g}</div>
+            {groups.get(g)!.map((t) => (
+              <div key={t.id} className={cx("group relative flex items-center rounded-md", t.id === activeId ? "bg-surface-2" : "hover:bg-surface-2")}>
+                <Link to="/t/$threadId" params={{ threadId: t.id }} onClick={onNavigate} className="flex-1 truncate px-2 py-1.5 text-sm" title={t.title}>
+                  {t.pinned && <Pin size={12} className="mr-1 inline text-fg-subtle" />}{t.title}
+                </Link>
+                <button className="touch-show px-1.5 text-fg-subtle opacity-0 hover:text-fg group-hover:opacity-100" onClick={() => setMenu(menu === t.id ? null : t.id)} aria-label="Tuỳ chọn"><MoreHorizontal size={16} /></button>
+                {menu === t.id && (
+                  <div className="absolute right-0 top-8 z-10 w-40 rounded-md border border-line bg-overlay p-1 text-sm shadow-lg">
+                    <button className="block w-full rounded px-2 py-1 text-left hover:bg-surface-2" onClick={() => update.mutate({ t, kind: "pin" })}>{t.pinned ? "Bỏ ghim" : "Ghim"}</button>
+                    <button className="block w-full rounded px-2 py-1 text-left hover:bg-surface-2" onClick={() => update.mutate({ t, kind: "rename" })}>Đổi tên</button>
+                    <button className="block w-full rounded px-2 py-1 text-left text-danger hover:bg-surface-2" onClick={() => confirm("Xoá hội thoại này?") && update.mutate({ t, kind: "delete" })}>Xoá</button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        ))}
+        {threads.data && threads.data.threads.length === 0 && <div className="px-2 text-sm text-fg-subtle">{search ? "Không thấy hội thoại." : "Chưa có hội thoại."}</div>}
+      </nav>
+      <div className="flex items-center gap-2 border-t border-line px-3 py-2 text-sm">
+        <span className="flex-1 truncate" title={me.email}>{me.name}</span>
+        <button className="btn-ghost px-2 py-1" onClick={() => setKeys(true)} aria-label="Key của tôi" title="Key của tôi"><KeyRound size={14} /></button>
+        <button className="btn-ghost px-2 py-1" onClick={theme} aria-label="Sáng / tối"><Sun size={14} className="hidden dark:inline" /><Moon size={14} className="dark:hidden" /></button>
+        <button className="btn-ghost px-2 py-1" onClick={logout} aria-label="Đăng xuất"><LogOut size={14} /></button>
+      </div>
+      {keys && <MyKeys onClose={() => setKeys(false)} />}
+    </div>
+  );
+}

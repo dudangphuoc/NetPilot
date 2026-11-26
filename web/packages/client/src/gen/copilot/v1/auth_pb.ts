@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/auth.proto.
  */
 export const file_copilot_v1_auth: GenFile = /*@__PURE__*/
-  fileDesc("ChVjb3BpbG90L3YxL2F1dGgucHJvdG8SCmNvcGlsb3QudjEiLwoMTG9naW5SZXF1ZXN0Eg0KBWVtYWlsGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIlAKDUxvZ2luUmVzcG9uc2USDwoHdXNlcl9pZBgBIAEoCRIuCgpleHBpcmVzX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCIPCg1Mb2dvdXRSZXF1ZXN0IhAKDkxvZ291dFJlc3BvbnNlIkcKFUNoYW5nZVBhc3N3b3JkUmVxdWVzdBIYChBjdXJyZW50X3Bhc3N3b3JkGAEgASgJEhQKDG5ld19wYXNzd29yZBgCIAEoCSI7ChZDaGFuZ2VQYXNzd29yZFJlc3BvbnNlEiEKGW90aGVyX3Nlc3Npb25zX3NpZ25lZF9vdXQYASABKAUiOQoWU2V0VXNlclBhc3N3b3JkUmVxdWVzdBINCgVlbWFpbBgBIAEoCRIQCghwYXNzd29yZBgCIAEoCSIqChdTZXRVc2VyUGFzc3dvcmRSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJMsECCgtBdXRoU2VydmljZRI8CgVMb2dpbhIYLmNvcGlsb3QudjEuTG9naW5SZXF1ZXN0GhkuY29waWxvdC52MS5Mb2dpblJlc3BvbnNlEj8KBkxvZ291dBIZLmNvcGlsb3QudjEuTG9nb3V0UmVxdWVzdBoaLmNvcGlsb3QudjEuTG9nb3V0UmVzcG9uc2USVwoOQ2hhbmdlUGFzc3dvcmQSIS5jb3BpbG90LnYxLkNoYW5nZVBhc3N3b3JkUmVxdWVzdBoiLmNvcGlsb3QudjEuQ2hhbmdlUGFzc3dvcmRSZXNwb25zZRJaCg9TZXRVc2VyUGFzc3dvcmQSIi5jb3BpbG90LnYxLlNldFVzZXJQYXNzd29yZFJlcXVlc3QaIy5jb3BpbG90LnYxLlNldFVzZXJQYXNzd29yZFJlc3BvbnNlQheqAhRDb3BpbG90LkNvbnRyYWN0cy5WMWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("ChVjb3BpbG90L3YxL2F1dGgucHJvdG8SCmNvcGlsb3QudjEiLwoMTG9naW5SZXF1ZXN0Eg0KBWVtYWlsGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIlAKDUxvZ2luUmVzcG9uc2USDwoHdXNlcl9pZBgBIAEoCRIuCgpleHBpcmVzX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCIPCg1Mb2dvdXRSZXF1ZXN0IhAKDkxvZ291dFJlc3BvbnNlIkcKFUNoYW5nZVBhc3N3b3JkUmVxdWVzdBIYChBjdXJyZW50X3Bhc3N3b3JkGAEgASgJEhQKDG5ld19wYXNzd29yZBgCIAEoCSI7ChZDaGFuZ2VQYXNzd29yZFJlc3BvbnNlEiEKGW90aGVyX3Nlc3Npb25zX3NpZ25lZF9vdXQYASABKAUiOQoWU2V0VXNlclBhc3N3b3JkUmVxdWVzdBINCgVlbWFpbBgBIAEoCRIQCghwYXNzd29yZBgCIAEoCSIqChdTZXRVc2VyUGFzc3dvcmRSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJIkAKD1JlZ2lzdGVyUmVxdWVzdBINCgVlbWFpbBgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCHBhc3N3b3JkGAMgASgJImkKEFJlZ2lzdGVyUmVzcG9uc2USDwoHdXNlcl9pZBgBIAEoCRIUCgx3b3Jrc3BhY2VfaWQYAiABKAkSLgoKZXhwaXJlc19hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiFgoUR2V0QXV0aENvbmZpZ1JlcXVlc3QiLwoVR2V0QXV0aENvbmZpZ1Jlc3BvbnNlEhYKDnNpZ251cF9lbmFibGVkGAEgASgIMt4DCgtBdXRoU2VydmljZRI8CgVMb2dpbhIYLmNvcGlsb3QudjEuTG9naW5SZXF1ZXN0GhkuY29waWxvdC52MS5Mb2dpblJlc3BvbnNlEkUKCFJlZ2lzdGVyEhsuY29waWxvdC52MS5SZWdpc3RlclJlcXVlc3QaHC5jb3BpbG90LnYxLlJlZ2lzdGVyUmVzcG9uc2USVAoNR2V0QXV0aENvbmZpZxIgLmNvcGlsb3QudjEuR2V0QXV0aENvbmZpZ1JlcXVlc3QaIS5jb3BpbG90LnYxLkdldEF1dGhDb25maWdSZXNwb25zZRI/CgZMb2dvdXQSGS5jb3BpbG90LnYxLkxvZ291dFJlcXVlc3QaGi5jb3BpbG90LnYxLkxvZ291dFJlc3BvbnNlElcKDkNoYW5nZVBhc3N3b3JkEiEuY29waWxvdC52MS5DaGFuZ2VQYXNzd29yZFJlcXVlc3QaIi5jb3BpbG90LnYxLkNoYW5nZVBhc3N3b3JkUmVzcG9uc2USWgoPU2V0VXNlclBhc3N3b3JkEiIuY29waWxvdC52MS5TZXRVc2VyUGFzc3dvcmRSZXF1ZXN0GiMuY29waWxvdC52MS5TZXRVc2VyUGFzc3dvcmRSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message copilot.v1.LoginRequest
@@ -163,6 +163,90 @@ export const SetUserPasswordResponseSchema: GenMessage<SetUserPasswordResponse> 
   messageDesc(file_copilot_v1_auth, 7);
 
 /**
+ * @generated from message copilot.v1.RegisterRequest
+ */
+export type RegisterRequest = Message<"copilot.v1.RegisterRequest"> & {
+  /**
+   * @generated from field: string email = 1;
+   */
+  email: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string password = 3;
+   */
+  password: string;
+};
+
+/**
+ * Describes the message copilot.v1.RegisterRequest.
+ * Use `create(RegisterRequestSchema)` to create a new message.
+ */
+export const RegisterRequestSchema: GenMessage<RegisterRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_auth, 8);
+
+/**
+ * @generated from message copilot.v1.RegisterResponse
+ */
+export type RegisterResponse = Message<"copilot.v1.RegisterResponse"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: string workspace_id = 2;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp expires_at = 3;
+   */
+  expiresAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.RegisterResponse.
+ * Use `create(RegisterResponseSchema)` to create a new message.
+ */
+export const RegisterResponseSchema: GenMessage<RegisterResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_auth, 9);
+
+/**
+ * @generated from message copilot.v1.GetAuthConfigRequest
+ */
+export type GetAuthConfigRequest = Message<"copilot.v1.GetAuthConfigRequest"> & {
+};
+
+/**
+ * Describes the message copilot.v1.GetAuthConfigRequest.
+ * Use `create(GetAuthConfigRequestSchema)` to create a new message.
+ */
+export const GetAuthConfigRequestSchema: GenMessage<GetAuthConfigRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_auth, 10);
+
+/**
+ * @generated from message copilot.v1.GetAuthConfigResponse
+ */
+export type GetAuthConfigResponse = Message<"copilot.v1.GetAuthConfigResponse"> & {
+  /**
+   * @generated from field: bool signup_enabled = 1;
+   */
+  signupEnabled: boolean;
+};
+
+/**
+ * Describes the message copilot.v1.GetAuthConfigResponse.
+ * Use `create(GetAuthConfigResponseSchema)` to create a new message.
+ */
+export const GetAuthConfigResponseSchema: GenMessage<GetAuthConfigResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_auth, 11);
+
+/**
  * Browser sign-in for Chatbox and DevTools (1.2b). The session token travels only in an HttpOnly cookie, never in a
  * message; programs use API keys (IdentityService.CreateApiKey) instead.
  *
@@ -176,6 +260,24 @@ export const AuthService: GenService<{
     methodKind: "unary";
     input: typeof LoginRequestSchema;
     output: typeof LoginResponseSchema;
+  },
+  /**
+   * Self sign-up (Identity:AllowSignup): user + personal workspace, then signed in (cookie) like Login.
+   *
+   * @generated from rpc copilot.v1.AuthService.Register
+   */
+  register: {
+    methodKind: "unary";
+    input: typeof RegisterRequestSchema;
+    output: typeof RegisterResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.AuthService.GetAuthConfig
+   */
+  getAuthConfig: {
+    methodKind: "unary";
+    input: typeof GetAuthConfigRequestSchema;
+    output: typeof GetAuthConfigResponseSchema;
   },
   /**
    * @generated from rpc copilot.v1.AuthService.Logout

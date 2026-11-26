@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@copilot/client";
 import { Badge, Card, Empty, ErrorBox, Field, PageHeader, RelTime, Sheet, Skeleton, Tabs } from "@copilot/ui";
-import { useWorkspaceId } from "../session";
+import { useWorkspaceId } from "@copilot/ui";
 
 /** S-08: agents (draft → publish) and prompt templates. */
 export function Agents() {

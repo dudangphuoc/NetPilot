@@ -1,0 +1,88 @@
+using System.Diagnostics;
+using System.Text.Json;
+using Copilot.Cqrs;
+using Copilot.Data;
+using Copilot.Harness;
+using Copilot.Modules.Identity.Access;
+using Copilot.Modules.Providers.Runtime;
+using Copilot.Security;
+using Google.Protobuf.WellKnownTypes;
+using Grpc.Core;
+using Microsoft.Extensions.Configuration;
+using Npgsql;
+using V1 = Copilot.Contracts.V1;
+
+namespace Copilot.Channels.Connect;
+
+/// <summary>OpsService: live checks of what this node depends on — Postgres, the default model endpoint (Ollama on the
+/// infra host) and the WireGuard handshake written by the container entrypoint to /tmp/wg-status.</summary>
+public sealed class OpsGrpcService(ICurrentUser user, DataSources data, ProviderHttp http, IConfiguration configuration, IClock clock,
+    IEnumerable<ModuleDescriptor> modules) : V1.OpsService.OpsServiceBase
+{
+    private static readonly long Boot = Stopwatch.GetTimestamp();
+
+    public override async Task<V1.GetInfraStatusResponse> GetInfraStatus(V1.GetInfraStatusRequest request, ServerCallContext context)
+    {
+        if (!user.IsInstanceAdmin && !user.IsSystem) throw new ForbiddenException("IAM_PERMISSION_DENIED", "Instance admins only");
+        var ct = context.CancellationToken;
+        var response = new V1.GetInfraStatusResponse
+        {
+            Node = Environment.MachineName, StartedAt = Timestamp.FromDateTimeOffset(clock.UtcNow - Stopwatch.GetElapsedTime(Boot)),
+            ModelEndpoint = configuration["Providers:Default:Endpoint"] ?? "",
+            OverlayAddress = Environment.GetEnvironmentVariable("WG_ADDR") ?? "", HubEndpoint = Environment.GetEnvironmentVariable("WG_HUB_ENDPOINT") ?? "",
+            HandshakeAgeSeconds = HandshakeAge(),
+        };
+        response.Modules.AddRange(modules.Select(m => $"{m.Layer} {m.Key}"));
+        (response.Database, response.MigrationsApplied) = await DatabaseAsync(ct);
+        (response.Model, var models) = await ModelAsync(response.ModelEndpoint, ct);
+        response.Models.AddRange(models);
+        return response;
+    }
+
+    private async Task<(V1.CheckResult, int)> DatabaseAsync(CancellationToken ct)
+    {
+        var started = Stopwatch.GetTimestamp();
+        try
+        {
+            await using var conn = await data.Write.OpenConnectionAsync(ct);
+            await using var cmd = new NpgsqlCommand("SELECT count(*) FROM platform.migrations", conn);
+            var applied = Convert.ToInt32(await cmd.ExecuteScalarAsync(ct), System.Globalization.CultureInfo.InvariantCulture);
+            return (new V1.CheckResult { Ok = true, LatencyMs = Ms(started), Detail = conn.Host + ":" + conn.Port }, applied);
+        }
+        catch (Exception e) when (e is NpgsqlException or InvalidOperationException or TimeoutException)
+        {
+            return (new V1.CheckResult { Ok = false, LatencyMs = Ms(started), Detail = e.Message }, 0);
+        }
+    }
+
+    private async Task<(V1.CheckResult, List<string>)> ModelAsync(string endpoint, CancellationToken ct)
+    {
+        if (endpoint.Length == 0) return (new V1.CheckResult { Ok = false, Detail = "Providers:Default:Endpoint is empty — only BYOK connections" }, []);
+        var started = Stopwatch.GetTimestamp();
+        try
+        {
+            using var client = http.Create(TimeSpan.FromSeconds(5));
+            using var doc = JsonDocument.Parse(await client.GetStringAsync(endpoint.TrimEnd('/') + "/models", ct));
+            List<string> ids = [.. doc.RootElement.GetProperty("data").EnumerateArray().Select(m => m.GetProperty("id").GetString() ?? "")];
+            return (new V1.CheckResult { Ok = true, LatencyMs = Ms(started), Detail = $"{ids.Count} model(s)" }, ids);
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or KeyNotFoundException)
+        {
+            return (new V1.CheckResult { Ok = false, LatencyMs = Ms(started), Detail = e.Message }, []);
+        }
+    }
+
+    /// <summary>/tmp/wg-status holds `wg show wg0 latest-handshakes` (peer, unix seconds) from the entrypoint.</summary>
+    private long HandshakeAge()
+    {
+        try
+        {
+            var line = File.ReadAllText("/tmp/wg-status").Split('\n', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+            var seconds = line is null ? 0 : long.Parse(line.Split('\t')[^1], System.Globalization.CultureInfo.InvariantCulture);
+            return seconds == 0 ? -1 : clock.UtcNow.ToUnixTimeSeconds() - seconds;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or FormatException) { return -1; }
+    }
+
+    private static long Ms(long started) => (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+}

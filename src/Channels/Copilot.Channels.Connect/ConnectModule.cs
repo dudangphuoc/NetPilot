@@ -27,5 +27,6 @@ public sealed class ConnectModule : IHarnessModule
         app.MapGrpcService<RunsGrpcService>();
         app.MapGrpcService<GovernanceGrpcService>();
         app.MapGrpcService<ThreadsGrpcService>();
+        app.MapGrpcService<OpsGrpcService>();
     }
 }

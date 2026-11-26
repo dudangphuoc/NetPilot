@@ -1,0 +1,48 @@
+using System.Security.Cryptography;
+using System.Text;
+using Copilot.Cqrs;
+using Copilot.Data;
+using Copilot.Modules.Identity.Access;
+using Copilot.Modules.Identity.Persistence;
+using Copilot.Security;
+
+namespace Copilot.Modules.Identity.Sessions;
+
+/// <summary>Self sign-up (Identity:AllowSignup): a user with a password and a personal workspace they own,
+/// where they plug their own provider keys. The caller then signs in with the same password.</summary>
+[Access(AccessKind.Anonymous)]
+public sealed record RegisterCommand(string Email, string Name, string Password) : ICommand<RegisterResult>;
+
+/// <summary>Handles <see cref="RegisterCommand"/>.</summary>
+public sealed class RegisterCommandHandler(IWriteSession db, IClock clock, SignupPolicy policy) : ICommandHandler<RegisterCommand, RegisterResult>
+{
+    public async ValueTask<RegisterResult> Handle(RegisterCommand c, CancellationToken ct)
+    {
+        if (!policy.Enabled) throw new ForbiddenException("IAM_SIGNUP_DISABLED", "Self sign-up is turned off on this instance");
+        IdentityRules.Require(("email", IdentityRules.IsEmail(c.Email), "Invalid email"), ("name", IdentityRules.IsName(c.Name), "1–80 characters"),
+            ("password", SessionPolicy.IsStrong(c.Password), $"At least {SessionPolicy.MinPasswordLength} characters"));
+        if (await db.FindUserByEmailAsync(c.Email, ct) is not null) throw new ConflictException("IAM_EMAIL_TAKEN", "A user with this email exists");
+        var now = clock.UtcNow;
+        var userId = Ids.New();
+        await db.InsertUserAsync(userId, c.Email.Trim(), c.Name.Trim(), false, now, ct);
+        await db.SetPasswordAsync(userId, PasswordHasher.Hash(c.Password), ct);
+        var workspaceId = Ids.New();
+        await db.InsertWorkspaceAsync(workspaceId, await FreeSlugAsync(c.Email, ct), $"{c.Name.Trim()} (cá nhân)", now, ct);
+        await db.UpsertMemberAsync(workspaceId, userId, Roles.Owner, now, ct);
+        return new RegisterResult(userId, workspaceId);
+    }
+
+    private async Task<string> FreeSlugAsync(string email, CancellationToken ct)
+    {
+        var local = new StringBuilder();
+        foreach (var ch in email.Split('@')[0].ToLowerInvariant()) local.Append(char.IsAsciiLetterOrDigit(ch) ? ch : '-');
+        var stem = local.ToString().Trim('-');
+        if (stem.Length is 0 or > 40) stem = "user";
+        for (var i = 0; i < 5; i++)
+        {
+            var slug = $"{stem}-{Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(2))}";
+            if (!await db.WorkspaceSlugTakenAsync(slug, ct)) return slug;
+        }
+        throw new ConflictException("IAM_SLUG_TAKEN", "Could not pick a workspace slug, try again");
+    }
+}

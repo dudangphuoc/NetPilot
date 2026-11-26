@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage, ConnectionOwner, ProviderProtocol, ProviderType, type Connection, type TestConnectionResponse } from "@copilot/client";
 import { Badge, Card, Empty, ErrorBox, Field, PageHeader, Sheet, Skeleton } from "@copilot/ui";
-import { useSession, useWorkspaceId } from "../session";
+import { useSession, useWorkspaceId } from "@copilot/ui";
 
 const ownerLabel: Record<number, string> = { [ConnectionOwner.INSTANCE]: "instance", [ConnectionOwner.WORKSPACE]: "workspace", [ConnectionOwner.USER]: "cá nhân" };
 const typeLabel: Record<number, string> = { [ProviderType.OPENAI_COMPATIBLE]: "OpenAI-compatible", [ProviderType.ANTHROPIC]: "Anthropic", [ProviderType.TYPESAFE]: "TypeSafe" };
@@ -66,7 +66,7 @@ function AddConnection({ onClose }: { onClose: () => void }) {
   const ws = useWorkspaceId();
   const { me } = useSession();
   const queries = useQueryClient();
-  const [form, setForm] = useState({ owner: ConnectionOwner.WORKSPACE, type: ProviderType.OPENAI_COMPATIBLE, name: "", endpoint: "https://api.openai.com/v1", apiKey: "", model: "gpt-4.1-mini" });
+  const [form, setForm] = useState({ owner: ConnectionOwner.WORKSPACE, type: ProviderType.OPENAI_COMPATIBLE, name: "", endpoint: "http://172.31.90.20:11434/v1", apiKey: "", model: "qwen3:8b" });
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm({ ...form, [k]: k === "owner" || k === "type" ? Number(e.target.value) : e.target.value });
   const create = useMutation({
@@ -77,7 +77,7 @@ function AddConnection({ onClose }: { onClose: () => void }) {
     onSuccess: () => { queries.invalidateQueries({ queryKey: ["connections"] }); onClose(); },
   });
   const presets: Record<number, [string, string]> = {
-    [ProviderType.OPENAI_COMPATIBLE]: ["https://api.openai.com/v1", "gpt-4.1-mini"],
+    [ProviderType.OPENAI_COMPATIBLE]: ["http://172.31.90.20:11434/v1", "qwen3:8b"],
     [ProviderType.ANTHROPIC]: ["https://api.anthropic.com", "claude-sonnet-4-5"],
     [ProviderType.TYPESAFE]: ["https://api.typesafe.ai", "jev-latest"],
   };

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@copilot/client";
 import { Card, ErrorBox, Field, PageHeader, RelTime, StatusBadge } from "@copilot/ui";
-import { useSession, useWorkspaceId } from "../session";
+import { useSession, useWorkspaceId } from "@copilot/ui";
 
 /** S-05: workspace / instance kill switch and its history (from the audit log). */
 export function KillSwitch() {

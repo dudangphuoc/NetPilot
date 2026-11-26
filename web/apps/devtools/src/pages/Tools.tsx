@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage, errorReason, type ToolInfo } from "@copilot/client";
 import { Badge, Card, ErrorBox, Field, Json, PageHeader, Sheet, Skeleton } from "@copilot/ui";
-import { useWorkspaceId } from "../session";
+import { useWorkspaceId } from "@copilot/ui";
 
 /** S-09: tool catalog, MCP servers, try a tool. */
 export function Tools() {
