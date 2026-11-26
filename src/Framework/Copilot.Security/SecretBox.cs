@@ -46,7 +46,11 @@ public sealed class SecretBox
         if (!_keys.TryGetValue(version, out var key)) throw new CryptographicException($"Unknown secret key version {version}");
         var plain = new byte[sealedValue.Length - NonceSize - TagSize];
         using var aes = new AesGcm(key, TagSize);
-        aes.Decrypt(sealedValue.AsSpan(0, NonceSize), sealedValue.AsSpan(NonceSize + TagSize), sealedValue.AsSpan(NonceSize, TagSize), plain, owner.ToByteArray());
-        return System.Text.Encoding.UTF8.GetString(plain);
+        try
+        {
+            aes.Decrypt(sealedValue.AsSpan(0, NonceSize), sealedValue.AsSpan(NonceSize + TagSize), sealedValue.AsSpan(NonceSize, TagSize), plain, owner.ToByteArray());
+            return System.Text.Encoding.UTF8.GetString(plain);
+        }
+        finally { CryptographicOperations.ZeroMemory(plain); }
     }
 }

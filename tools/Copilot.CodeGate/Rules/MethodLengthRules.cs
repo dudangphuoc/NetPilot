@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Copilot.CodeGate.Rules;
 
-/// <summary>CPCODE004: methods longer than 40 lines (soft limit, reported).</summary>
+/// <summary>CPCODE004: methods longer than 40 lines — enforced (fails the gate); split the method.</summary>
 public static class MethodLengthRules
 {
     private const int MaxLines = 40;
