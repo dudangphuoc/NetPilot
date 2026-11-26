@@ -15,7 +15,9 @@ public sealed class FilesModule : IHarnessModule
 {
     public static void Register(IServiceCollection services, IConfiguration configuration)
     {
+        services.AddSingleton(sp => BlobStore(sp, configuration));
         services.AddSingleton<FileStore>();
+        if (configuration["Files:S3:CreateBucket"] == "true") services.AddHostedService<S3BucketInit>();
         services.AddSingleton(sp => new SandboxClient(new HttpClient { Timeout = TimeSpan.FromMinutes(2) },
             new Uri(configuration["Sandbox:Url"] ?? "http://172.31.91.30:8090/"), sp.GetRequiredService<FileStore>()));
         services.AddSingleton(_ => new VisionClient(new HttpClient { Timeout = TimeSpan.FromMinutes(3) }, configuration["Vision:Endpoint"] ?? "http://172.31.90.20:11434/v1",
@@ -29,4 +31,12 @@ public sealed class FilesModule : IHarnessModule
         }
         services.AddGeneratedHandlers();
     }
+
+    /// <summary>Files:Store = db (default, bytes in the row) or s3 (Files:S3:*, FIX-12).</summary>
+    private static IFileBlobStore BlobStore(IServiceProvider sp, IConfiguration configuration) => configuration["Files:Store"] switch
+    {
+        null or "" or "db" => new RowBlobStore(),
+        "s3" => new S3BlobStore(new HttpClient { Timeout = TimeSpan.FromMinutes(2) }, S3Options.From(configuration.GetSection("Files:S3")), sp.GetRequiredService<Copilot.Security.IClock>()),
+        var other => throw new InvalidOperationException($"Files:Store '{other}' is not db or s3"),
+    };
 }

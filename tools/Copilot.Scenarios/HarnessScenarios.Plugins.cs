@@ -7,7 +7,7 @@ public static partial class HarnessScenarios
 {
     private static Task<string?> PluginToolsMatchCatalog()
     {
-        var store = new FileStore(null!, new Copilot.Security.SystemClock(TimeProvider.System));
+        var store = new FileStore(null!, new Copilot.Security.SystemClock(TimeProvider.System), new RowBlobStore());
         var tools = new PluginTools(store, new SandboxClient(new HttpClient(), new Uri("http://127.0.0.1:1/"), store),
             new VisionClient(new HttpClient(), "http://127.0.0.1:1/v1", "m", "k")).All;
         var plugins = new[] { PluginCatalog.Files, PluginCatalog.Reports, PluginCatalog.Vision };

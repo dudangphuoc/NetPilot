@@ -23,6 +23,7 @@ public static partial class ChatScenarios
         yield return new("chat_cancel_running_turn", () => CancelRunning(f));
         yield return new("threads_private_and_managed", () => Manage(f, s));
         yield return new("chat_requires_sign_in", () => Anonymous(f));
+        yield return new("files_object_store_driver", () => ObjectStore(f));
         yield return new("chat_attachments_are_private", () => Attachments(f));
         yield return new("chat_feedback_votes", () => Feedback(f));
         yield return new("events_deltas_merged_after_run", () => EventsMerged(f));
