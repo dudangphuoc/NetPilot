@@ -17,11 +17,11 @@ Người mới chỉ cần đọc mục **1** và **2**. Chi tiết: [cookbook 6
 
 | Thư mục | Chạy ở đâu | Dùng khi nào | Nội dung |
 |---|---|---|---|
-| [`infra/`](infra) | máy infra | Một lần, hoặc khi đổi Postgres/Ollama/sandbox | `up.sh` (dựng/cập nhật qua SSH), `compose.yaml`, `add-peer.sh`, ảnh `postgres/`, `sandbox/`, `wg-hub/` |
+| [`infra/`](infra) | máy infra | Một lần, hoặc khi đổi Postgres/Ollama/sandbox | `up.sh` (dựng/cập nhật qua SSH), `compose.yaml`, `add-peer.sh`, ảnh `postgres/`, `sandbox/`, `wg-hub/`; runner CI `runner/` + `runner.sh` |
 | [`node/`](node) | PC dev của bạn | Hằng ngày | `init.sh` (một lần), `build.sh` (build ảnh), `compose.yaml`, `node.Dockerfile` + `node-entry.sh`, `runner.Dockerfile` |
 | [`reset.sh`](reset.sh) | PC dev | Khi muốn xoá sạch DB + key và dựng lại | **Xoá dữ liệu** — hỏi trước khi chạy |
-| [`ci/`](ci) | runner CI (hoặc máy dev) | GitHub Actions gọi; chạy tay để thử | `gates.sh`, `scenarios.sh`, `images.sh`, `release.sh` |
-| [`k3s/`](k3s) | **prod** trên cụm k3s `cenos` | Thiết lập một lần; triển khai thì chỉ merge vào `main` | `bootstrap.sh` (secret + peer), `runner.sh` (ARC), `move-db.sh`, `tunnel.sh` — [cookbook 60/02](../cookbook/60-van-hanh/02-k3s-cenos.md) |
+| [`ci/`](ci) | runner CI `netpilot-infra` | GitHub Actions gọi | `pipeline.sh` (≤ 5 phút), `Dockerfile` (toolbox), `release.sh` (ghi tag vào gitops-org) |
+| [`k3s/`](k3s) | **prod** trên cụm k3s `cenos` | Thiết lập một lần; triển khai thì chỉ merge vào `main` | `bootstrap.sh` (secret + peer), `move-db.sh`, `tunnel.sh` — [cookbook 60/02](../cookbook/60-van-hanh/02-k3s-cenos.md) |
 
 `compose.yaml` ở gốc repo chỉ `include` `deploy/node/compose.yaml` + `deploy/node/.env`.
 

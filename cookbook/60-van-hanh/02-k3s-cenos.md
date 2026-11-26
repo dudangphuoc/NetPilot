@@ -4,22 +4,22 @@ Dev hằng ngày vẫn chạy **infra + node** ([60/01](01-infra-va-node.md)). P
 `copilot`, được triển khai **chỉ qua CI/CD**: không build hay `kubectl apply` bằng tay.
 
 ```
- git push main ─► GitHub Actions (runner ARC netpilot-cenos, trên cenos)
-                   gate → kịch bản → ảnh ghcr.io/dudangphuoc/netpilot/{node,maf-runner,sandbox,postgres}:<sha>
+ git push main ─► GitHub Actions (runner netpilot-infra: i7 ở máy infra, ≤ 5 phút)
+                   web + AOT ‖ build + CodeGate + kịch bản → ảnh ghcr.io/dudangphuoc/netpilot/{node,maf-runner,sandbox,postgres}:<sha>
                    → sửa tag trong gitops-org/apps/copilot/values.yaml ─► ArgoCD (app copilot) đồng bộ
 
  Internet ─TLS─► Traefik ─► svc copilot ─► pod copilot ┬ server (AOT, migrations) ──► svc db ─► StatefulSet db (pgvector + AGE)
  copilot.hexbox.vn · admin. · api.                      ├ maf-runner (127.0.0.1:8091)    └─► svc sandbox (không ra ngoài)
-                                                         └ wg0 10.90.0.100 ─► hub 192.168.1.85:51830 ─► Ollama 172.31.90.20 (GPU ở nhà)
+                                                         └ wg0 10.90.0.100 ─► frp 45.119.212.162:51830 ─► hub ─► Ollama 172.31.90.20 (GPU ở nhà)
 ```
 
 ## 1. Ở đâu
 
 | Thứ | Nơi |
 |---|---|
-| Workflow | `.github/workflows/ci.yml` → script `deploy/ci/{gates,scenarios,images,release}.sh` (chạy được cả ở máy dev) |
+| Workflow | `.github/workflows/ci.yml` → `deploy/ci/pipeline.sh` (toolbox `deploy/ci/Dockerfile`) + `release.sh` |
 | Manifest prod | repo `dudangphuoc/gitops-org`, `apps/copilot` (Helm chart) + `copilot.yaml` (Application ArgoCD) |
-| Runner | ARC scale set `netpilot-cenos` (`deploy/k3s/runner-values.yaml`, cài bằng `deploy/k3s/runner.sh`) |
+| Runner | `infra-i7` (label `netpilot-infra`) trên máy infra: `deploy/infra/runner/` (runner + dind riêng, volume cache), cài bằng `deploy/infra/runner.sh` |
 | Secret | Trên cenos: `copilot/copilot-env` (db-password, token-pepper, secret-keys, plugin-token, admin-password), `copilot/copilot-wg` (key WireGuard), `arc-systems/netpilot-runner-secret`. Repo NetPilot: secret Actions `CI_TOKEN`. Không secret nào nằm trong git. |
 | Sao lưu DB | `/root/backups/copilot-*.dump` trên cenos (bản chuyển DB) |
 
@@ -29,18 +29,14 @@ Dev hằng ngày vẫn chạy **infra + node** ([60/01](01-infra-va-node.md)). P
    `INFRA_SSH=admin@45.119.212.162 INFRA_SSH_OPTS="-p 2224 -o HostKeyAlias=192.168.1.85"`). Sinh secret ngay trên cenos,
    không in ra; đăng ký peer `10.90.0.100` với hub.
 2. **Token GitHub** (người dùng tự tạo, fine-grained PAT, chủ `dudangphuoc`):
-   - Repo NetPilot: *Administration: read & write* (ARC đăng ký runner).
    - Repo agentic-assistant: *Contents: read* (prompt cho kịch bản).
    - Repo gitops-org: *Contents: read & write* (CD ghi tag).
 
-   Một token cho cả ba được. Đặt vào hai chỗ (tự gõ, không dán vào chat):
-   ```bash
-   ssh cenos 'read -rs T && kubectl -n arc-systems create secret generic netpilot-runner-secret --from-literal=github_token="$T"'
-   ```
+   Đặt làm secret Actions (tự gõ, không dán vào chat):
    ```bash
    gh secret set CI_TOKEN -R dudangphuoc/NetPilot
    ```
-3. **Runner:** `deploy/k3s/runner.sh`.
+3. **Runner:** `deploy/infra/runner.sh` (lấy token đăng ký 1 giờ bằng `gh` của máy dev; ngoài LAN thêm `INFRA_SSH`/`INFRA_SSH_OPTS` như bước 1).
 4. **ArgoCD:** đẩy `apps/copilot` + `copilot.yaml` lên gitops-org (root app `gitops-root-app` tự tạo Application `copilot`).
 
 ## 3. Chuyển DB từ bản k3s cũ (một lần)
@@ -68,4 +64,4 @@ Dev hằng ngày vẫn chạy **infra + node** ([60/01](01-infra-va-node.md)). P
 - `sandbox` bị NetworkPolicy chặn mọi kết nối ra; chỉ pod server vào được cổng 8090.
 - Cookie phiên `SameSite=Strict`, server bỏ cookie khi `Origin` khác `Host`; `api.<d>` dành cho API key.
   `Proxy__TrustForwardedHeaders=true` vì chỉ Traefik nói chuyện với server. Đăng ký tự do tắt (`Identity__AllowSignup=false`).
-- Runner chỉ phục vụ repo private NetPilot; build trong dind giới hạn 2 CPU vì cùng máy với prod.
+- Runner chỉ phục vụ repo private NetPilot; job chạy trong dind riêng (12 CPU, 24 GB), không thấy container khác của máy infra.
