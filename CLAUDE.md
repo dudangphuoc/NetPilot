@@ -43,7 +43,8 @@ deploy/node/init.sh 10.90.0.10        # một lần mỗi PC: deploy/node/.env +
 deploy/node/build.sh                  # build copilot/node trên PC này (2 CPU, nice)
 docker compose up -d                  # compose.yaml ở gốc → http://127.0.0.1:8088 (chat/, devtools/)
 docker compose logs -f                # theo dõi; docker compose down để dừng
+deploy/reset.sh --yes [--keep-models]  # XOÁ DB + key, dựng lại từ đầu (hỏi người dùng trước khi chạy)
 ```
-Postgres/Ollama chỉ vào được qua overlay (từ trong container node). Docker trên máy dev **chỉ** dùng cho node và build node;
+Admin seed từ `deploy/node/.env` (`COPILOT_ADMIN_EMAIL` / `_PASSWORD`). Postgres/Ollama chỉ vào được qua overlay (từ trong container node). Docker trên máy dev **chỉ** dùng cho node và build node;
 kiểm xong thì dọn container/image mình tạo. Chi tiết: `cookbook/60-van-hanh/02-infra-va-node.md`.
 `deploy/server` (k3s cenos, C-26), `deploy/dev`, `deploy/compose` (C-24) chỉ còn để tham khảo.

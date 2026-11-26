@@ -2,7 +2,8 @@
 # copilot node entrypoint (C-27): optional WireGuard link to the infra hub, optional migrations, then copilot-server as
 # the unprivileged `app` user. The private key lives in /state (volume) and never leaves the container.
 #   keygen            → print this node's public key (register it: deploy/infra/add-peer.sh <key> <WG_ADDR ip>)
-#   (default)         → WG_HUB_PUB + WG_HUB_ENDPOINT + WG_ADDR set: bring up wg0; COPILOT_MIGRATE=1: db apply; run server
+#   (default)         → WG_HUB_PUB + WG_HUB_ENDPOINT + WG_ADDR set: bring up wg0; COPILOT_MIGRATE=1: db apply;
+#                       COPILOT_ADMIN_EMAIL + COPILOT_ADMIN_PASSWORD: seed the instance admin once; run server
 set -eu
 mkdir -p /state && chmod 700 /state
 [ -s /state/wg.key ] || (umask 077 && wg genkey > /state/wg.key)
@@ -25,5 +26,12 @@ if [ "${COPILOT_MIGRATE:-0}" = "1" ]; then
   until setpriv --reuid=app --regid=app --init-groups /app/copilot db apply --db /app/db; do
     n=$((n + 1)); [ "$n" -ge 12 ] && { echo "migrations failed"; exit 1; }; echo "database not reachable yet, retrying in 5 s"; sleep 5
   done
+fi
+if [ -n "${COPILOT_ADMIN_EMAIL:-}" ] && [ -n "${COPILOT_ADMIN_PASSWORD:-}" ]; then
+  out=$(setpriv --reuid=app --regid=app --init-groups /app/copilot admin bootstrap --email "$COPILOT_ADMIN_EMAIL" \
+    --name "${COPILOT_ADMIN_NAME:-Admin}" --workspace "${COPILOT_ADMIN_WORKSPACE:-main}" 2>&1) && rc=0 || rc=$?
+  if [ "$rc" = 0 ]; then echo "copilot node: admin $COPILOT_ADMIN_EMAIL created (workspace ${COPILOT_ADMIN_WORKSPACE:-main})"
+  elif echo "$out" | grep -qE "IAM_ALREADY_BOOTSTRAPPED|already has users"; then echo "copilot node: instance already has users, admin seed skipped"
+  else echo "$out" | grep -v "api key"; echo "admin bootstrap failed"; exit 1; fi
 fi
 exec setpriv --reuid=app --regid=app --init-groups --inh-caps=-all --bounding-set=-all /app/copilot-server "$@"

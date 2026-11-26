@@ -19,6 +19,10 @@ services:
       Security__TokenPepper: ${COPILOT_TOKEN_PEPPER:?}
       COPILOT_TOKEN_PEPPER: ${COPILOT_TOKEN_PEPPER}
       Security__SecretKeys: ${COPILOT_SECRET_KEYS:?}
+      COPILOT_ADMIN_EMAIL: ${COPILOT_ADMIN_EMAIL:-}
+      COPILOT_ADMIN_NAME: ${COPILOT_ADMIN_NAME:-Admin}
+      COPILOT_ADMIN_WORKSPACE: ${COPILOT_ADMIN_WORKSPACE:-main}
+      COPILOT_ADMIN_PASSWORD: ${COPILOT_ADMIN_PASSWORD:-}
       Identity__AllowSignup: ${COPILOT_ALLOW_SIGNUP:-true}
       Providers__Default__Endpoint: http://172.31.90.20:11434/v1
       Providers__Default__Model: ${COPILOT_DEFAULT_MODEL:-qwen3:8b}

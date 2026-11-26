@@ -11,7 +11,13 @@ if [ ! -f "$ENV" ]; then
   { grep '^COPILOT_DB_PASSWORD=' "$ROOT/deploy/infra/.env"
     echo "COPILOT_TOKEN_PEPPER=$(openssl rand -hex 32)"
     echo "COPILOT_SECRET_KEYS=1:$(openssl rand -base64 32)"
-    echo "COPILOT_WG_ADDR=$IP/16"; echo "COPILOT_WG_HUB_PUB=$HUB"; } > "$ENV"
+    echo "COPILOT_WG_ADDR=$IP/16"; echo "COPILOT_WG_HUB_PUB=$HUB"
+    echo "COPILOT_WG_HUB_ENDPOINT=${COPILOT_WG_HUB_ENDPOINT:-192.168.1.85:51830}"
+    echo "COPILOT_ADMIN_EMAIL=${COPILOT_ADMIN_EMAIL:-admin@copilot.local}"; echo "COPILOT_ADMIN_NAME=Admin"
+    echo "COPILOT_ADMIN_WORKSPACE=main"; echo "COPILOT_ADMIN_PASSWORD=$(openssl rand -base64 18 | tr -d '/+=')"; } > "$ENV"
+  echo "wrote $ENV (admin password: COPILOT_ADMIN_PASSWORD in that file)"
+else
+  sed -i.bak "s|^COPILOT_WG_HUB_PUB=.*|COPILOT_WG_HUB_PUB=$HUB|" "$ENV" && rm -f "$ENV.bak"
 fi
 PUB=$(docker compose -f "$ROOT/deploy/node/compose.yaml" --env-file "$ENV" run --rm --no-deps -T --entrypoint copilot-node copilot keygen | tail -1)
 "$ROOT/deploy/infra/add-peer.sh" "$PUB" "$IP" >/dev/null

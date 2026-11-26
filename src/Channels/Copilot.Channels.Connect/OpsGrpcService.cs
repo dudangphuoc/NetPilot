@@ -19,7 +19,6 @@ namespace Copilot.Channels.Connect;
 public sealed class OpsGrpcService(ICurrentUser user, DataSources data, ProviderHttp http, IConfiguration configuration, IClock clock,
     IEnumerable<ModuleDescriptor> modules) : V1.OpsService.OpsServiceBase
 {
-    private static readonly long Boot = Stopwatch.GetTimestamp();
 
     public override async Task<V1.GetInfraStatusResponse> GetInfraStatus(V1.GetInfraStatusRequest request, ServerCallContext context)
     {
@@ -27,7 +26,7 @@ public sealed class OpsGrpcService(ICurrentUser user, DataSources data, Provider
         var ct = context.CancellationToken;
         var response = new V1.GetInfraStatusResponse
         {
-            Node = Environment.MachineName, StartedAt = Timestamp.FromDateTimeOffset(clock.UtcNow - Stopwatch.GetElapsedTime(Boot)),
+            Node = Environment.MachineName, StartedAt = Timestamp.FromDateTime(Process.GetCurrentProcess().StartTime.ToUniversalTime()),
             ModelEndpoint = configuration["Providers:Default:Endpoint"] ?? "",
             OverlayAddress = Environment.GetEnvironmentVariable("WG_ADDR") ?? "", HubEndpoint = Environment.GetEnvironmentVariable("WG_HUB_ENDPOINT") ?? "",
             HandshakeAgeSeconds = HandshakeAge(),
