@@ -40,7 +40,7 @@ public sealed partial class AgentLoop
     private async IAsyncEnumerable<RunEvent> CallModelAsync(RunCheckpoint run, AgentDefinition agent, ModelTurn turn, [EnumeratorCancellation] CancellationToken ct)
     {
         var scope = ScopeOf(run) with { Tier = agent.Tier };
-        var options = scope.ApplyTo(new ChatOptions { Tools = [.. ToolsFor(agent, run, await tools.ResolveAsync(agent.Tools, scope, ct))] });
+        var options = scope.ApplyTo(new ChatOptions { Tools = [.. ToolsFor(agent, run, await tools.ResolveAsync(PatternsOf(agent, run), scope, ct))] });
         var messageId = Guid.CreateVersion7().ToString();
         await using var updates = chat.GetStreamingResponseAsync(run.Messages, options, ct).GetAsyncEnumerator(ct);
         while (true)
@@ -66,6 +66,7 @@ public sealed partial class AgentLoop
     private static IEnumerable<AITool> ToolsFor(AgentDefinition agent, RunCheckpoint run, IReadOnlyList<AIFunction> resolved)
     {
         foreach (var tool in resolved) yield return tool;
+        if (agent.Dynamic) foreach (var meta in ExpertTools.Declarations()) yield return meta;
         if (!agent.AllowClientTools) yield break;
         foreach (var c in run.ClientTools)
             yield return AIFunctionFactory.CreateDeclaration(c.Name, c.Description, ToolJson.ParseObject(c.JsonSchema));

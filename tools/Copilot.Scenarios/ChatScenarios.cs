@@ -9,7 +9,7 @@ namespace Copilot.Scenarios;
 
 /// <summary>P1 1.6 chat channel: background turns, thread trees (edit / regenerate branches), reconnect with after_seq,
 /// client tools, cancel, private threads.</summary>
-public static class ChatScenarios
+public static partial class ChatScenarios
 {
     public static IEnumerable<Scenario> All(RunsFixture f)
     {
@@ -23,6 +23,7 @@ public static class ChatScenarios
         yield return new("chat_cancel_running_turn", () => CancelRunning(f));
         yield return new("threads_private_and_managed", () => Manage(f, s));
         yield return new("chat_requires_sign_in", () => Anonymous(f));
+        yield return new("chat_attachments_are_private", () => Attachments(f));
     }
 
     private sealed class ChatState

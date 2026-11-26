@@ -57,6 +57,24 @@
 
 **Chưa làm / lệch:** đăng nhập bằng mật khẩu/cookie và OIDC để đợt DevTools (1.8); `OpenSession` đổi embed key → token phiên để 1.6; `ChatService` vẫn mở ẩn danh (siết ở 1.6); bảng `platform.outbox`/`jobs` đã có nhưng dispatcher chưa chạy (cần khi có sự kiện đầu tiên); audit (`gov.audit`) để 1.5.
 
+## Chuyên gia động, plugin, file, sandbox, vision, DeepSeek — 2026-11-26 (C-28)
+
+**Bối cảnh:** người dùng: chọn agent cố định là hướng sai; cần đính kèm file, xử lý file/ảnh, tạo report, provider DeepSeek.
+
+**Làm:**
+- **DeepSeek:** `ProviderType.DeepSeek` + `DeepSeekChatClient` viết tay (SSE): `reasoning_content` ↔ `TextReasoningContent`, gửi lại ở mọi lượt assistant (DeepSeek trả 400 nếu thiếu khi có tools), tool call gom theo index, usage có cache hit; migration mở ràng buộc `provider_type`; preset trong Chatbox/DevTools.
+- **Chuyên gia động:** agent mặc định `auto` (`Dynamic`); preload plugin theo từ khoá tin nhắn; meta tool `tool_search`/`tool_load`; `RunCheckpoint.LoadedTools`; prompt liệt kê plugin, dặn sửa tham số và gọi lại khi tool lỗi, chèn link file. Chatbox bỏ ô chọn agent.
+- **Module `files`:** bảng `files.files` (bytea ≤ 25 MB), `FilesService.Upload`, `StreamRequest.file_ids` → dòng `📎 … file:<id>` trong tin nhắn, `GET /files/{id}` (chỉ ảnh raster inline, `nosniff`, CSP `sandbox`).
+- **Sandbox** `copilot-sandbox` (Python) trên mạng Docker internal 172.31.91.0/24, chỉ thao tác cố định; plugin `files` (đọc, xem bảng, giải nén, chuyển đổi) và `reports` (docx/pdf/xlsx/html/md, biểu đồ png).
+- **Vision:** `qwen2.5vl:7b` trên GPU infra; plugin `vision` (mô tả, OCR, detect bbox).
+- Chatbox: nút đính kèm, kéo thả, dán ảnh, chip file trong ô soạn và trong tin nhắn (link tải).
+
+**Kiểm chứng:** kịch bản đầy đủ **100/100** trên Postgres thật (qua mạng của node), gồm `chat_attachments_are_private` (thêm `deepseek_reasoning_round_trip`, `expert_loads_tools_in_loop`, `expert_preloads_from_message`, `plugin_tools_match_catalog`). Trên UI thật (localhost, qwen3:8b): đính kèm CSV → `file_table` (sandbox) → `chart_create` → `report_create` docx 53 KB có biểu đồ, link tải hoạt động; đính kèm PNG → `vision_describe` đọc đúng biểu đồ. Sandbox không ra Internet (đã thử).
+
+**Lỗi tìm thấy khi chạy thật (đã sửa, có kịch bản chặn):** tham số `JsonElement` sinh schema `true` → Ollama trả 400 (kịch bản kiểm mọi property là object); `JsonElement?` thiếu trong JSON source-gen → tool sẽ hỏng trong AOT; tham số tuỳ chọn bị coi là bắt buộc (dùng giá trị mặc định trong lambda); model truyền JSON trong chuỗi bằng nháy đơn → đổi sang tham số JSON thật.
+
+**Chưa làm:** nghiên cứu web (hoãn); vision cloud qua BYOK; xoá file và hạn mức dung lượng; qwen3:8b chậm (~35 s/bước).
+
 ## Infra Docker + node WireGuard, tự đăng ký, BYOK cá nhân — 2026-11-26 (C-27)
 
 **Bối cảnh:** cenos (k3s) mất kết nối → chuyển sang infra Docker trên 192.168.1.85 (Windows 11, RTX 3060) và node chạy ở PC bất kỳ.

@@ -49,7 +49,7 @@ public sealed partial class AgentLoop
             yield return AddResult(run, pending.CallId, ToolJson.Error("GOV_REJECTED", $"Rejected by {d.DecidedBy}"), true);
             yield break;
         }
-        var tool = (await tools.ResolveAsync(agent.Tools, ScopeOf(run), ct)).FirstOrDefault(t => t.Name == pending.Tool);
+        var tool = (await tools.ResolveAsync(PatternsOf(agent, run), ScopeOf(run), ct)).FirstOrDefault(t => t.Name == pending.Tool);
         var (json, isError) = tool is null
             ? (ToolJson.Error("TOOL_NOT_FOUND", pending.Tool), true)
             : await InvokeAsync(tool, ToolJson.ParseArguments(d.ArgsJsonOverride ?? pending.ArgsJson), ScopeOf(run), agent.Limits, ct);

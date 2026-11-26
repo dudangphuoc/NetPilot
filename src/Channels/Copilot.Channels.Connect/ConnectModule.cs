@@ -12,7 +12,11 @@ namespace Copilot.Channels.Connect;
 public sealed class ConnectModule : IHarnessModule
 {
     public static void Register(IServiceCollection services, IConfiguration configuration) =>
-        services.AddGrpc(o => o.Interceptors.Add<ErrorInterceptor>());
+        services.AddGrpc(o =>
+        {
+            o.Interceptors.Add<ErrorInterceptor>();
+            o.MaxReceiveMessageSize = 27 * 1024 * 1024;
+        });
 
     public static void Map(WebApplication app)
     {
@@ -28,5 +32,6 @@ public sealed class ConnectModule : IHarnessModule
         app.MapGrpcService<GovernanceGrpcService>();
         app.MapGrpcService<ThreadsGrpcService>();
         app.MapGrpcService<OpsGrpcService>();
+        app.MapGrpcService<FilesGrpcService>();
     }
 }

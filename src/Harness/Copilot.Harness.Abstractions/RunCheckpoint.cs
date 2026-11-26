@@ -35,6 +35,9 @@ public sealed class RunCheckpoint
 
     public List<ClientToolSpec> ClientTools { get; init; } = [];
 
+    /// <summary>Tool names or patterns a dynamic expert loaded during the run (preload + tool_load), C-28.</summary>
+    public List<string> LoadedTools { get; init; } = [];
+
     public List<PendingCall> Pending { get; init; } = [];
 
     public List<FunctionResultContent> CompletedResults { get; init; } = [];

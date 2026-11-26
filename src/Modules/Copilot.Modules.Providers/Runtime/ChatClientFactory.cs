@@ -21,6 +21,7 @@ public sealed class ChatClientFactory(ProviderHttp http)
     {
         ProviderType.Anthropic => new AnthropicChatClient(_client, c.Endpoint, c.ApiKey, c.Model),
         ProviderType.OpenAiCompatible => OpenAi(c.Endpoint, c.ApiKey, c.Model),
+        ProviderType.DeepSeek => new DeepSeek.DeepSeekChatClient(_client, c.Endpoint, c.ApiKey, c.Model),
         _ => throw new InvalidOperationException($"{c.Type} is not a chat provider"),
     };
 

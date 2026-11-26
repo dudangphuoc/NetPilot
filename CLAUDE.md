@@ -1,6 +1,7 @@
 # Copilot — Agent Harness (.NET Native AOT)
 
 Đọc trước: `cookbook/README.md` → `cookbook/00-tong-quan/01-toan-canh.md` → `cookbook/00-tong-quan/03-quyet-dinh.md`.
+Chat chạy chuyên gia động `auto` + plugin (C-28): `cookbook/20-kien-truc/08-chuyen-gia-va-plugin.md`.
 Trạng thái hiện tại: `cookbook/50-lo-trinh/02-p0-nen-tang.md`.
 
 ## Luật
@@ -35,7 +36,7 @@ Phải đạt toàn bộ trước khi sang bước kế. Tiến độ P1: `cookb
 
 ## Hạ tầng (C-27): infra Docker trên 192.168.1.85, node chạy ở PC bất kỳ qua WireGuard
 Infra (`deploy/infra`, project `copilot-infra`): `wg-hub` 10.90.0.1 (UDP 51830), Postgres pgvector 172.31.90.10,
-Ollama GPU 172.31.90.20 (`qwen3:8b`, `bge-m3`). SSH: `admin@192.168.1.85`, key `~/Server/id_ed25519_45.119.212.162_2224`
+Ollama GPU 172.31.90.20 (`qwen3:8b`, `bge-m3`, `qwen2.5vl:7b`), sandbox file 172.31.91.30 (mạng internal, C-28). SSH: `admin@192.168.1.85`, key `~/Server/id_ed25519_45.119.212.162_2224`
 (cổng 2224 của 45.119.212.162 chuyển vào máy này). Không động vào container dự án khác trên máy đó. Ngoài LAN: frp UDP 51830.
 ```bash
 deploy/infra/up.sh                    # dựng/cập nhật infra, pull model

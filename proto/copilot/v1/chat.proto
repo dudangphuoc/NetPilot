@@ -25,6 +25,7 @@ message ClientTool {
 }
 
 message StreamRequest {
+  // Empty = "auto", the dynamic expert that loads plugins/tools as needed (C-28); a key pins a configured agent.
   string agent = 1;
   string thread_id = 2;
   repeated ChatMessage messages = 3;
@@ -36,6 +37,8 @@ message StreamRequest {
   // Thread branch to answer under (editing a question: the edited message's parent; all-zero UUID: thread root).
   // Empty: after the latest message.
   string parent_message_id = 8;
+  // Files from FilesService.Upload attached to this message (at most 20); listed in the message for the expert's tools.
+  repeated string file_ids = 9;
 }
 
 // First item of a Stream/Regenerate: ids the client needs to resume, cancel and place the answer in the thread.

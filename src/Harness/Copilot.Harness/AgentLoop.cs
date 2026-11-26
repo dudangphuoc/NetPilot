@@ -27,6 +27,7 @@ public sealed partial class AgentLoop(IChatClient chat, IAgentCatalog agents, To
             yield return await FailAsync(run, gate.Code, gate.Message, cancellationToken);
             yield break;
         }
+        Preload(agent!, run, request.Input);
         run.Messages.Add(new ChatMessage(ChatRole.System, RenderInstructions(agent!, run)));
         run.Messages.AddRange(request.Input);
         await store.SaveAsync(run, cancellationToken);
@@ -46,6 +47,8 @@ public sealed partial class AgentLoop(IChatClient chat, IAgentCatalog agents, To
         data["now"] = clock.UtcNow.ToString("O");
         data["agent"] = agent.Name;
         data["user"] = run.UserId;
+        data["plugins"] = PluginList();
+        data["loaded"] = string.Join(", ", run.LoadedTools);
         return agent.Partials is { Count: > 0 } partials ? renderer.Render(agent.InstructionsTemplate, data, partials) : renderer.Render(agent.InstructionsTemplate, data);
     }
 

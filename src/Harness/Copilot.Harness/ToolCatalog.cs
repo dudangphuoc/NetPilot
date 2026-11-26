@@ -2,18 +2,21 @@ using Microsoft.Extensions.AI;
 
 namespace Copilot.Harness;
 
-/// <summary>Static tools plus per-scope sources (MCP…), matched by name or "prefix_*"; a failing source only
-/// drops its own tools.</summary>
-public sealed class ToolCatalog(IEnumerable<AITool> tools, IEnumerable<IToolSource> sources)
+/// <summary>Static tools plus per-scope sources (MCP…), matched by name or "prefix_*", and the plugins that group them;
+/// a failing source only drops its own tools.</summary>
+public sealed class ToolCatalog(IEnumerable<AITool> tools, IEnumerable<IToolSource> sources, IEnumerable<ToolPlugin>? plugins = null)
 {
     private readonly AIFunction[] _tools = [.. tools.OfType<AIFunction>()];
     private readonly IToolSource[] _sources = [.. sources];
+    private readonly ToolPlugin[] _plugins = [.. plugins ?? []];
 
     public ToolCatalog(IEnumerable<AITool> tools) : this(tools, [])
     {
     }
 
     public IReadOnlyList<AIFunction> All => _tools;
+
+    public IReadOnlyList<ToolPlugin> Plugins => _plugins;
 
     public async ValueTask<IReadOnlyList<AIFunction>> AvailableAsync(ProviderScope scope, CancellationToken ct)
     {

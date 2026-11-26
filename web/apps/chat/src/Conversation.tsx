@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowDown, Check, ChevronLeft, ChevronRight, Copy, Menu, Pencil, RefreshCw, Send, Square, Wrench } from "lucide-react";
+import { ArrowDown, Check, ChevronLeft, ChevronRight, Copy, Menu, Paperclip, Pencil, RefreshCw, Send, Square, Wrench } from "lucide-react";
+import { FileChip, parseMessage, UserText, useUploads } from "./Attachments";
 import { api, errorMessage, type ThreadMessage } from "@copilot/client";
 import { cx, useWorkspaceId } from "@copilot/ui";
 import { Markdown } from "./Markdown";
@@ -23,8 +24,6 @@ export function Conversation({ threadId, onMenu }: { threadId?: string; onMenu: 
   const queries = useQueryClient();
   const navigate = useNavigate();
   const thread = useQuery({ queryKey: ["thread", threadId], queryFn: () => api.threads.getThread({ threadId: threadId! }), enabled: !!threadId });
-  const agents = useQuery({ queryKey: ["agents", ws], queryFn: () => api.agents.listAgents({ workspaceId: ws }), enabled: !!ws, retry: false });
-  const [agent, setAgent] = useState(() => stored("copilot.agent", "hello"));
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [pending, setPending] = useState<{ anchor: string; text?: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +34,6 @@ export function Conversation({ threadId, onMenu }: { threadId?: string; onMenu: 
   const { live, start, follow, stop, decide, clear } = useLiveRun(settled);
 
   useEffect(() => { setPicked({}); setPending(null); clear(); setError(null); }, [threadId, clear]);
-  useEffect(() => { if (thread.data?.thread?.agent) setAgent(thread.data.thread.agent); }, [thread.data?.thread?.agent]);
 
   // A reopened conversation whose run is still going (or waits for approval) is followed from the start of that run.
   const resumed = useRef<string>("");
@@ -51,14 +49,17 @@ export function Conversation({ threadId, onMenu }: { threadId?: string; onMenu: 
   const messages = thread.data?.messages ?? [];
   const nodes = useMemo(() => branch(messages, picked), [messages, picked]);
   const busy = live?.status === "streaming";
-  const agentOptions = useMemo(() => [...new Set(["hello", "maf-hello", ...(agents.data?.agents ?? []).filter((a) => a.publishedVersion).map((a) => a.key), agent])], [agents.data, agent]);
+  const agent = thread.data?.thread?.agent && thread.data.thread.agent !== "auto" ? thread.data.thread.agent : "";
 
-  const send = async (text: string, parentId?: string) => {
+  const send = async (raw: string, parentId?: string, extraFiles: string[] = []) => {
     setError(null);
+    const parsed = parseMessage(raw);
+    const fileIds = [...parsed.files.map((f) => f.id), ...extraFiles];
+    const text = parsed.body.trim() || (fileIds.length ? "Xem tệp đính kèm." : "");
     const parent = parentId ?? nodes.at(-1)?.message.id ?? "";
     setPending({ anchor: parent === ROOT ? "" : parent, text });
     if (parent) setPicked((p) => { const next = { ...p }; delete next[parent === ROOT ? "" : parent]; return next; });
-    await start((signal) => api.chat.stream({ agent, workspaceId: ws, threadId: threadId ?? "", parentMessageId: parent, messages: [{ role: "user", text }] }, { signal }),
+    await start((signal) => api.chat.stream({ agent, workspaceId: ws, threadId: threadId ?? "", parentMessageId: parent, messages: [{ role: "user", text }], fileIds }, { signal }),
       (turn) => { if (!threadId) void navigate({ to: "/t/$threadId", params: { threadId: turn.threadId }, replace: true }); });
   };
 
@@ -78,9 +79,6 @@ export function Conversation({ threadId, onMenu }: { threadId?: string; onMenu: 
     <div className="flex h-full flex-col">
       <header className="flex items-center gap-2 border-b border-line px-4 py-2">
         <button className="btn-ghost px-2 md:hidden" onClick={onMenu} aria-label="Hội thoại"><Menu size={16} /></button>
-        <select className="input w-auto" value={agent} disabled={!!threadId && messages.length > 0} onChange={(e) => { setAgent(e.target.value); store("copilot.agent", e.target.value); }} aria-label="Agent">
-          {agentOptions.map((a) => <option key={a}>{a}</option>)}
-        </select>
         <div className="flex-1 truncate text-sm text-fg-muted">{thread.data?.thread?.title}</div>
       </header>
       <Messages
@@ -91,7 +89,7 @@ export function Conversation({ threadId, onMenu }: { threadId?: string; onMenu: 
         onDecide={(a, ok, args) => decide(a, ok, args).catch((e) => setError(errorMessage(e)))}
       />
       {(error || thread.error) && <div className="mx-auto w-full max-w-3xl px-4 pb-2 text-sm text-danger">{error ?? errorMessage(thread.error)}</div>}
-      <Composer key={threadId ?? "new"} threadId={threadId} busy={busy} onSend={(t) => void send(t)} onStop={() => void stop()} />
+      <Composer key={threadId ?? "new"} threadId={threadId} busy={busy} workspaceId={ws} onSend={(t, files) => void send(t, undefined, files)} onStop={() => void stop()} />
     </div>
   );
 }
@@ -122,7 +120,7 @@ function Messages({ nodes, live, busy, onPick, onEdit, onRegenerate, onDecide }:
           ? <UserMessage key={n.message.id} node={n} disabled={busy} onPick={onPick} onEdit={onEdit} />
           : <AssistantMessage key={n.message.id} node={n} question={nodes[i - 1]?.message} disabled={busy} onPick={onPick} onRegenerate={onRegenerate} />)}
         {live && <>
-          {live.question && <div className="ml-auto max-w-[85%] whitespace-pre-wrap rounded-2xl bg-surface-2 px-4 py-2">{live.question}</div>}
+          {live.question && <UserText text={live.question} />}
           <LiveAnswer live={live} onDecide={onDecide} />
         </>}
       </div>
@@ -157,7 +155,7 @@ function UserMessage({ node, disabled, onPick, onEdit }: { node: ReturnType<type
   );
   return (
     <div className="group flex flex-col items-end gap-1">
-      <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-surface-2 px-4 py-2">{node.message.text}</div>
+      <UserText text={node.message.text} />
       <div className="flex items-center gap-2 opacity-0 transition group-hover:opacity-100 touch-show">
         <SiblingNav node={node} onPick={onPick} />
         <CopyButton text={node.message.text} />
@@ -226,19 +224,31 @@ function CopyButton({ text }: { text: string }) {
   return <button className="text-fg-subtle hover:text-fg" onClick={() => void navigator.clipboard.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1200); })} aria-label="Sao chép">{done ? <Check size={14} /> : <Copy size={14} />}</button>;
 }
 
-function Composer({ threadId, busy, onSend, onStop }: { threadId?: string; busy: boolean; onSend: (t: string) => void; onStop: () => void }) {
+function Composer({ threadId, workspaceId, busy, onSend, onStop }: { threadId?: string; workspaceId: string; busy: boolean; onSend: (t: string, files: string[]) => void; onStop: () => void }) {
   const key = `copilot.draft.${threadId ?? "new"}`;
   const [text, setText] = useState(() => stored(key));
+  const files = useUploads(workspaceId);
+  const picker = useRef<HTMLInputElement>(null);
   useEffect(() => store(key, text), [key, text]);
-  const submit = () => { if (!text.trim() || busy) return; onSend(text.trim()); setText(""); };
+  const canSend = (text.trim() || files.ready.length > 0) && !files.pending && !busy;
+  const submit = () => { if (!canSend) return; onSend(text.trim(), files.ready); setText(""); files.clear(); };
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-4">
-      <div className="flex items-end gap-2 rounded-2xl border border-line bg-surface p-2">
+      {files.uploads.length > 0 && (
+        <div className="mb-2 flex flex-wrap gap-1.5">
+          {files.uploads.map((u) => <FileChip key={u.key} file={u.file ?? { name: u.name }} busy={!u.file && !u.error} error={u.error} onRemove={() => files.remove(u.key)} />)}
+        </div>
+      )}
+      <div className="flex items-end gap-2 rounded-2xl border border-line bg-surface p-2"
+        onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); files.add(e.dataTransfer.files); }}>
+        <input ref={picker} type="file" multiple hidden onChange={(e) => { if (e.target.files) files.add(e.target.files); e.target.value = ""; }} />
+        <button className="btn-ghost rounded-full px-2" onClick={() => picker.current?.click()} aria-label="Đính kèm tệp" title="Đính kèm tệp (hoặc kéo thả, dán ảnh)"><Paperclip size={16} /></button>
         <textarea className="max-h-48 min-h-10 flex-1 resize-none bg-transparent px-2 py-1.5 outline-none" rows={1} placeholder="Nhập tin nhắn…" value={text}
           onChange={(e) => setText(e.target.value)} aria-label="Tin nhắn"
+          onPaste={(e) => { if (e.clipboardData.files.length) { e.preventDefault(); files.add(e.clipboardData.files); } }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } if (e.key === "Escape" && busy) onStop(); }} />
         {busy ? <button className="btn-ghost rounded-full px-2" onClick={onStop} aria-label="Dừng"><Square size={16} /></button>
-          : <button className="btn-primary rounded-full px-2" onClick={submit} disabled={!text.trim()} aria-label="Gửi"><Send size={16} /></button>}
+          : <button className="btn-primary rounded-full px-2" onClick={submit} disabled={!canSend} aria-label="Gửi"><Send size={16} /></button>}
       </div>
       <div className="mt-1 text-center text-[11px] text-fg-subtle">Enter gửi · Shift+Enter xuống dòng · Esc dừng</div>
     </div>

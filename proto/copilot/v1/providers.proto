@@ -38,6 +38,8 @@ enum ProviderType {
   PROVIDER_TYPE_OPENAI_COMPATIBLE = 1;
   PROVIDER_TYPE_ANTHROPIC = 2;
   PROVIDER_TYPE_TYPESAFE = 3;
+  // DeepSeek chat completions (deepseek-flash, deepseek-v4-pro); reasoning_content round-trips with tools.
+  PROVIDER_TYPE_DEEPSEEK = 4;
 }
 
 message Connection {

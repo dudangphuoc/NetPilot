@@ -5,7 +5,7 @@ import { Badge, Card, Empty, ErrorBox, Field, PageHeader, Sheet, Skeleton } from
 import { useSession, useWorkspaceId } from "@copilot/ui";
 
 const ownerLabel: Record<number, string> = { [ConnectionOwner.INSTANCE]: "instance", [ConnectionOwner.WORKSPACE]: "workspace", [ConnectionOwner.USER]: "cá nhân" };
-const typeLabel: Record<number, string> = { [ProviderType.OPENAI_COMPATIBLE]: "OpenAI-compatible", [ProviderType.ANTHROPIC]: "Anthropic", [ProviderType.TYPESAFE]: "TypeSafe" };
+const typeLabel: Record<number, string> = { [ProviderType.OPENAI_COMPATIBLE]: "OpenAI-compatible", [ProviderType.ANTHROPIC]: "Anthropic", [ProviderType.DEEPSEEK]: "DeepSeek", [ProviderType.TYPESAFE]: "TypeSafe" };
 
 /** S-07: connections (key hint only), test, rotate, models, BYOK policy, usage. */
 export function Providers() {
@@ -79,6 +79,7 @@ function AddConnection({ onClose }: { onClose: () => void }) {
   const presets: Record<number, [string, string]> = {
     [ProviderType.OPENAI_COMPATIBLE]: ["http://172.31.90.20:11434/v1", "qwen3:8b"],
     [ProviderType.ANTHROPIC]: ["https://api.anthropic.com", "claude-sonnet-4-5"],
+    [ProviderType.DEEPSEEK]: ["https://api.deepseek.com", "deepseek-flash"],
     [ProviderType.TYPESAFE]: ["https://api.typesafe.ai", "jev-latest"],
   };
   return (

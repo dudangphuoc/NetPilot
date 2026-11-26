@@ -1,0 +1,17 @@
+using Copilot.Data;
+
+namespace Copilot.Modules.Files.Persistence;
+
+/// <summary>Typed SQL for files (Sql/Files).</summary>
+public static partial class FilesSql
+{
+    [SqlQuery("Files/InsertFile.sql")]
+    public static partial Task InsertFileAsync(this IWriteSession db, Guid id, Guid? workspaceId, Guid userId, string name, string mediaType, int sizeBytes,
+        string sha256, string source, byte[] content, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Files/GetFile.sql")]
+    public static partial Task<FileContentRow?> GetFileAsync(this IReadSession db, Guid id, Guid userId, CancellationToken ct);
+
+    [SqlQuery("Files/FileInfos.sql")]
+    public static partial Task<List<FileRow>> FileInfosAsync(this IReadSession db, Guid[] ids, Guid userId, CancellationToken ct);
+}

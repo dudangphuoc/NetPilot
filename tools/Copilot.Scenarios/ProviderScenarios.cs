@@ -20,6 +20,7 @@ public static partial class ProviderScenarios
         var s = new ProviderState();
         yield return new("providers_seed_users_and_workspaces", async () => { await f.SeedAsync(); return null; });
         yield return new("think_tags_become_reasoning", ThinkTags);
+        yield return new("deepseek_reasoning_round_trip", DeepSeekRoundTrip);
         yield return new("secretbox_tamper_and_owner_binding", () => Task.FromResult(SecretBoxChecks()));
         yield return new("connection_permissions", () => Permissions(f, s));
         yield return new("key_sealed_at_rest_hint_only", () => SealedAtRest(f, db, s));

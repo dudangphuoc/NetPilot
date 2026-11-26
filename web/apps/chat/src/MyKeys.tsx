@@ -6,6 +6,7 @@ import { Badge, ErrorBox, Field, Sheet, useSession, useWorkspaceId } from "@copi
 const presets = [
   { type: ProviderType.OPENAI_COMPATIBLE, label: "OpenAI", endpoint: "https://api.openai.com/v1", model: "gpt-4.1-mini" },
   { type: ProviderType.OPENAI_COMPATIBLE, label: "OpenAI-compatible khác (OpenRouter, Groq, vLLM…)", endpoint: "https://openrouter.ai/api/v1", model: "" },
+  { type: ProviderType.DEEPSEEK, label: "DeepSeek", endpoint: "https://api.deepseek.com", model: "deepseek-flash" },
   { type: ProviderType.ANTHROPIC, label: "Anthropic", endpoint: "https://api.anthropic.com", model: "claude-sonnet-4-5" },
   { type: ProviderType.TYPESAFE, label: "TypeSafe (decision)", endpoint: "https://api.typesafe.ai", model: "jev-latest" },
 ];

@@ -25,6 +25,7 @@
     <Project Path="src/Modules/Copilot.Modules.Providers/Copilot.Modules.Providers.csproj" />
     <Project Path="src/Modules/Copilot.Modules.Runs/Copilot.Modules.Runs.csproj" />
     <Project Path="src/Modules/Copilot.Modules.Tools/Copilot.Modules.Tools.csproj" />
+    <Project Path="src/Modules/Copilot.Modules.Files/Copilot.Modules.Files.csproj" />
   </Folder>
   <Folder Name="/src/Channels/">
     <Project Path="src/Channels/Copilot.Channels.Connect/Copilot.Channels.Connect.csproj" />

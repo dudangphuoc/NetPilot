@@ -8,6 +8,7 @@
     <ProjectReference Include="../../Framework/Copilot.Contracts/Copilot.Contracts.csproj" />
     <ProjectReference Include="../../Harness/Copilot.Harness.Abstractions/Copilot.Harness.Abstractions.csproj" />
     <ProjectReference Include="../../Modules/Copilot.Modules.Identity/Copilot.Modules.Identity.csproj" />
+    <ProjectReference Include="../../Modules/Copilot.Modules.Files/Copilot.Modules.Files.csproj" />
     <ProjectReference Include="../../Modules/Copilot.Modules.Providers/Copilot.Modules.Providers.csproj" />
     <ProjectReference Include="../../Modules/Copilot.Modules.Agents/Copilot.Modules.Agents.csproj" />
     <ProjectReference Include="../../Modules/Copilot.Modules.Governance/Copilot.Modules.Governance.csproj" />

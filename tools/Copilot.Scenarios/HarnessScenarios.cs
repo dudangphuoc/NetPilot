@@ -10,6 +10,9 @@ public static partial class HarnessScenarios
     public static IEnumerable<Scenario> All(string? promptsRoot)
     {
         yield return new("text_only_run", TextOnly);
+        yield return new("expert_loads_tools_in_loop", ExpertLoadsToolsInLoop);
+        yield return new("expert_preloads_from_message", ExpertPreloadsFromMessage);
+        yield return new("plugin_tools_match_catalog", PluginToolsMatchCatalog);
         yield return new("read_only_tool_runs_without_approval", ReadOnlyTool);
         yield return new("side_effect_waits_then_approved", ApprovalApproved);
         yield return new("side_effect_rejected_tool_not_called", ApprovalRejected);

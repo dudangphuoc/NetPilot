@@ -15,8 +15,10 @@ ENV="$ROOT/deploy/infra/.env"
 DOCKER="set DOCKER_CONFIG=$DIR/.docker&& docker"
 scp -q -o BatchMode=yes -o IdentitiesOnly=yes -i "$KEY" "$ROOT/deploy/infra/compose.yaml" "$ENV" "$SSH_TARGET:$DIR/"
 scp -q -o BatchMode=yes -o IdentitiesOnly=yes -i "$KEY" "$ROOT/deploy/docker/net/Dockerfile" "$ROOT/deploy/docker/net/copilot-net.sh" "$SSH_TARGET:$DIR/net/"
+"${SSH[@]}" "powershell -NoProfile -Command \"New-Item -ItemType Directory -Force -Path '$DIR/sandbox' | Out-Null\""
+scp -q -o BatchMode=yes -o IdentitiesOnly=yes -i "$KEY" "$ROOT/deploy/infra/sandbox/Dockerfile" "$ROOT/deploy/infra/sandbox/requirements.txt" "$ROOT/deploy/infra/sandbox/app.py" "$SSH_TARGET:$DIR/sandbox/"
 # BuildKit / compose pulls still call the helper → pre-pull with docker pull and build with the classic builder.
-"${SSH[@]}" "$DOCKER pull -q pgvector/pgvector:pg17 && $DOCKER pull -q ollama/ollama:${OLLAMA_VERSION:-0.9.6} && $DOCKER pull -q alpine:3.22"
-"${SSH[@]}" "cd /d $DIR && set DOCKER_BUILDKIT=0&& $DOCKER build -q -t copilot/net:infra net && $DOCKER compose up -d --no-build"
-for m in ${COPILOT_MODELS:-qwen3:8b bge-m3}; do "${SSH[@]}" "docker exec copilot-ollama ollama pull $m" | tail -1; done
+"${SSH[@]}" "$DOCKER pull -q pgvector/pgvector:pg17 && $DOCKER pull -q ollama/ollama:${OLLAMA_VERSION:-0.9.6} && $DOCKER pull -q alpine:3.22 && $DOCKER pull -q python:3.12-slim"
+"${SSH[@]}" "cd /d $DIR && set DOCKER_BUILDKIT=0&& $DOCKER build -q -t copilot/net:infra net && $DOCKER build -q -t copilot/sandbox:infra sandbox && $DOCKER compose up -d --no-build"
+for m in ${COPILOT_MODELS:-qwen3:8b bge-m3 qwen2.5vl:7b}; do "${SSH[@]}" "docker exec copilot-ollama ollama pull $m" | tail -1; done
 echo "hub public key: $("${SSH[@]}" "docker exec copilot-wg-hub cat /net/hub.pub" | tr -d '\r')"

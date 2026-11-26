@@ -14,10 +14,10 @@ if [ -n "${WG_HUB_PUB:-}" ]; then
   ip link del wg0 2>/dev/null || true
   ip link add wg0 type wireguard
   wg set wg0 private-key /state/wg.key peer "$WG_HUB_PUB" endpoint "$WG_HUB_ENDPOINT" \
-    allowed-ips "${WG_ALLOWED:-10.90.0.0/16,172.31.90.0/24}" persistent-keepalive 25
+    allowed-ips "${WG_ALLOWED:-10.90.0.0/16,172.31.90.0/24,172.31.91.0/24}" persistent-keepalive 25
   ip addr replace "$WG_ADDR" dev wg0
   ip link set wg0 mtu "${WG_MTU:-1380}" up
-  for net in $(echo "${WG_ALLOWED:-10.90.0.0/16,172.31.90.0/24}" | tr ',' ' '); do ip route replace "$net" dev wg0; done
+  for net in $(echo "${WG_ALLOWED:-10.90.0.0/16,172.31.90.0/24,172.31.91.0/24}" | tr ',' ' '); do ip route replace "$net" dev wg0; done
   echo "copilot node: wg0 $WG_ADDR → $WG_HUB_ENDPOINT (pub $PUB)"
   (while true; do wg show wg0 latest-handshakes > /tmp/wg-status.new 2>/dev/null && chmod 644 /tmp/wg-status.new && mv /tmp/wg-status.new /tmp/wg-status; sleep 10; done) &
 fi

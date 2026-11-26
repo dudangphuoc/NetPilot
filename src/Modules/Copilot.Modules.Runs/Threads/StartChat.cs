@@ -1,6 +1,7 @@
 using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Harness;
+using Copilot.Modules.Files.Storage;
 using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Runs.Persistence;
 using Copilot.Modules.Runs.Recording;
@@ -8,15 +9,15 @@ using Copilot.Security;
 
 namespace Copilot.Modules.Runs.Threads;
 
-/// <summary>One chat turn: new or existing thread, user message under ParentMessageId (edit: old parent; Guid.Empty:
-/// root; default: latest), run started in the background after commit with the branch as history.</summary>
+/// <summary>One chat turn: new or existing thread, user message (attached files listed) under ParentMessageId
+/// (edit: old parent; Guid.Empty: root; default: latest); run starts after commit with the branch as history.</summary>
 [Access(AccessKind.Authenticated)]
-public sealed record StartChatCommand(Guid? WorkspaceId, string Agent, Guid? ThreadId, Guid? ParentMessageId, string Text, IReadOnlyList<ClientToolSpec> ClientTools)
-    : ICommand<ChatStarted>;
+public sealed record StartChatCommand(Guid? WorkspaceId, string Agent, Guid? ThreadId, Guid? ParentMessageId, string Text, IReadOnlyList<ClientToolSpec> ClientTools,
+    IReadOnlyList<Guid>? FileIds = null) : ICommand<ChatStarted>;
 
 /// <summary>Handles <see cref="StartChatCommand"/>.</summary>
 public sealed class StartChatCommandHandler(IWriteSession db, IClock clock, ICurrentUser user, WorkspaceAuthorizer auth, ThreadAccess threads, IAfterCommit afterCommit,
-    RunExecutor executor) : ICommandHandler<StartChatCommand, ChatStarted>
+    RunExecutor executor, FileStore files) : ICommandHandler<StartChatCommand, ChatStarted>
 {
     public async ValueTask<ChatStarted> Handle(StartChatCommand c, CancellationToken ct)
     {
@@ -36,12 +37,13 @@ public sealed class StartChatCommandHandler(IWriteSession db, IClock clock, ICur
         var parent = c.ParentMessageId == Guid.Empty ? null : c.ParentMessageId ?? messages.LastOrDefault()?.Id;
         if (parent is { } p && messages.All(m => m.Id != p)) throw new NotFoundException("THREAD_MESSAGE_NOT_FOUND", "parent_message_id is not in this thread");
         var history = ThreadTree.AsHistory(ThreadTree.Branch(messages, parent)).ToList();
+        var text = await WithAttachmentsAsync(c, userId, ct);
         var userMessage = Ids.New();
         var runId = Guid.CreateVersion7().ToString();
-        await db.InsertMessageAsync(userMessage, threadId, parent, "user", c.Text, null, clock.UtcNow, ct);
+        await db.InsertMessageAsync(userMessage, threadId, parent, "user", text, null, clock.UtcNow, ct);
         await db.InsertThreadRunAsync(runId, threadId, userMessage, clock.UtcNow, ct);
         await db.TouchThreadAsync(threadId, clock.UtcNow, ct);
-        history.Add(new Microsoft.Extensions.AI.ChatMessage(Microsoft.Extensions.AI.ChatRole.User, c.Text));
+        history.Add(new Microsoft.Extensions.AI.ChatMessage(Microsoft.Extensions.AI.ChatRole.User, text));
         var request = new RunRequest(c.Agent, threadId.ToString(), history, c.ClientTools, userId.ToString(), c.WorkspaceId?.ToString(), runId);
         afterCommit.Enqueue("chat:" + runId, _ =>
         {
@@ -49,5 +51,15 @@ public sealed class StartChatCommandHandler(IWriteSession db, IClock clock, ICur
             return Task.CompletedTask;
         });
         return new ChatStarted(runId, threadId, userMessage);
+    }
+
+    private async Task<string> WithAttachmentsAsync(StartChatCommand c, Guid userId, CancellationToken ct)
+    {
+        if (c.FileIds is not { Count: > 0 } ids) return c.Text;
+        if (ids.Count > 20) throw new InvalidArgumentException("FILE_TOO_MANY", "At most 20 attachments per message");
+        var found = await files.InfosAsync(userId, [.. ids.Distinct()], ct);
+        if (found.Count != ids.Distinct().Count()) throw new NotFoundException("FILE_NOT_FOUND", "An attached file does not exist");
+        var lines = found.Select(f => f.Manifest);
+        return c.Text.TrimEnd() + "\n\n" + string.Join("\n", lines);
     }
 }

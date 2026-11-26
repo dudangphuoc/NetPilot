@@ -16,8 +16,9 @@ public sealed class ChatGrpcService(IMediator mediator, RunFollower follower) : 
     {
         var text = request.Messages.LastOrDefault(m => m.Role == "user")?.Text ?? "";
         var tools = request.ClientTools.Select(t => new ClientToolSpec(t.Name, t.Description, t.JsonSchema)).ToList();
-        var turn = await mediator.Send(new StartChatCommand(ProtoIds.ParseOptional(request.WorkspaceId, "workspace_id"), request.Agent,
-            ProtoIds.ParseOptional(request.ThreadId, "thread_id"), ProtoIds.ParseOptional(request.ParentMessageId, "parent_message_id"), text, tools), context.CancellationToken);
+        var turn = await mediator.Send(new StartChatCommand(ProtoIds.ParseOptional(request.WorkspaceId, "workspace_id"), request.Agent is { Length: > 0 } agent ? agent : "auto",
+            ProtoIds.ParseOptional(request.ThreadId, "thread_id"), ProtoIds.ParseOptional(request.ParentMessageId, "parent_message_id"), text, tools,
+            [.. request.FileIds.Select(id => ProtoIds.Parse(id, "file_ids"))]), context.CancellationToken);
         await responseStream.WriteAsync(new V1.StreamResponse { Turn = ToProto(turn) }, context.CancellationToken);
         await foreach (var e in follower.FollowAsync(turn.RunId, 0, context.CancellationToken))
             await responseStream.WriteAsync(new V1.StreamResponse { Event = ToProto(turn.RunId, e) }, context.CancellationToken);

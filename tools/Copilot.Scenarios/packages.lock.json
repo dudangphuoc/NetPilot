@@ -339,6 +339,18 @@
           "Copilot.Security": "[1.0.0, )"
         }
       },
+      "copilot.modules.files": {
+        "type": "Project",
+        "dependencies": {
+          "Copilot.Cqrs": "[1.0.0, )",
+          "Copilot.Data": "[1.0.0, )",
+          "Copilot.Harness": "[1.0.0, )",
+          "Copilot.Harness.Abstractions": "[1.0.0, )",
+          "Copilot.Modules.Identity": "[1.0.0, )",
+          "Copilot.Security": "[1.0.0, )",
+          "Microsoft.Extensions.AI": "[10.11.0, )"
+        }
+      },
       "copilot.modules.governance": {
         "type": "Project",
         "dependencies": {
@@ -389,6 +401,7 @@
           "Copilot.Data": "[1.0.0, )",
           "Copilot.Harness": "[1.0.0, )",
           "Copilot.Harness.Abstractions": "[1.0.0, )",
+          "Copilot.Modules.Files": "[1.0.0, )",
           "Copilot.Modules.Governance": "[1.0.0, )",
           "Copilot.Modules.Identity": "[1.0.0, )",
           "Copilot.Security": "[1.0.0, )"

@@ -24,7 +24,7 @@ public sealed class ToolsModule : IHarnessModule
         services.AddSingleton(new McpUrlGuard(configuration["Tools:Mcp:AllowPrivateNetworks"] == "true"));
         services.AddSingleton<McpConnections>();
         services.AddSingleton<IToolSource, McpToolSource>();
-        services.TryAddSingleton<ToolCatalog>(sp => new ToolCatalog(sp.GetServices<AITool>(), sp.GetServices<IToolSource>()));
+        services.TryAddSingleton<ToolCatalog>(sp => new ToolCatalog(sp.GetServices<AITool>(), sp.GetServices<IToolSource>(), sp.GetServices<ToolPlugin>()));
         services.AddGeneratedHandlers();
     }
 }

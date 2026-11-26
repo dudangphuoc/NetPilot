@@ -18,13 +18,13 @@ public sealed partial class AgentLoop
                 yield return new ClientToolRequested(run.RunId, ++run.Seq, clock.UtcNow, call.CallId, call.Name, args);
                 continue;
             }
-            yield return await DecideAndRunAsync(run, agent, call, args, ct);
+            yield return agent.Dynamic && ExpertTools.IsMeta(call.Name) ? await RunMetaAsync(run, call, ct) : await DecideAndRunAsync(run, agent, call, args, ct);
         }
     }
 
     private async ValueTask<RunEvent> DecideAndRunAsync(RunCheckpoint run, AgentDefinition agent, FunctionCallContent call, string args, CancellationToken ct)
     {
-        var tool = (await tools.ResolveAsync(agent.Tools, ScopeOf(run), ct)).FirstOrDefault(t => t.Name == call.Name);
+        var tool = (await tools.ResolveAsync(PatternsOf(agent, run), ScopeOf(run), ct)).FirstOrDefault(t => t.Name == call.Name);
         if (tool is null) return AddResult(run, call.CallId, ToolJson.Error("TOOL_NOT_FOUND", $"Tool '{call.Name}' is not available to this agent"), true);
         var context = new ToolCallContext(run.RunId, run.Agent, run.UserId, call.CallId, call.Name,
             call.Arguments?.AsReadOnly() ?? new Dictionary<string, object?>().AsReadOnly(), ToolMetadata.IsSideEffect(tool), run.WorkspaceId);

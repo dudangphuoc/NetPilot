@@ -1,6 +1,7 @@
 # Copilot infra (C-27): runs on the infra host (192.168.1.85, Docker Desktop + RTX 3060). Every Copilot node, on any PC,
 # joins the WireGuard overlay 10.90.0.0/16 through wg-hub and reaches these services at fixed IPs on 172.31.90.0/24:
-#   postgres 172.31.90.10:5432 (pgvector, own instance) · ollama 172.31.90.20:11434 (GPU: qwen3:8b chat, bge-m3 embeddings)
+#   postgres 172.31.90.10:5432 (pgvector, own instance) · ollama 172.31.90.20:11434 (GPU: qwen3:8b chat, bge-m3 embeddings,
+#   qwen2.5vl:7b vision) · sandbox 172.31.91.30:8090 (fixed file operations, C-28) on an internal network without internet
 # Nothing but the WireGuard UDP port is published; remote PCs come in through frp on 45.119.212.162 (same port).
 #   deploy/infra/up.sh   (from the dev machine: copies this folder, builds wg-hub, starts, pulls models)
 name: copilot-infra
@@ -8,6 +9,10 @@ networks:
   infra:
     name: copilot-infra
     ipam: { config: [{ subnet: 172.31.90.0/24 }] }
+  sandbox:
+    name: copilot-sandbox
+    internal: true
+    ipam: { config: [{ subnet: 172.31.91.0/24 }] }
 
 services:
   wg-hub:
@@ -27,7 +32,7 @@ services:
     sysctls: { net.ipv4.ip_forward: 1 }
     volumes: [wg-state:/state, wg-net:/net]
     ports: ["51830:51830/udp"]
-    networks: { infra: { ipv4_address: 172.31.90.2 } }
+    networks: { infra: { ipv4_address: 172.31.90.2 }, sandbox: { ipv4_address: 172.31.91.2 } }
     cpus: 0.5
 
   postgres:
@@ -58,5 +63,19 @@ services:
         reservations:
           devices: [{ driver: nvidia, count: all, capabilities: [gpu] }]
     cpus: 4
+
+  sandbox:
+    build: { context: ./sandbox }
+    image: copilot/sandbox:infra
+    container_name: copilot-sandbox
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp:size=256m"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    pids_limit: 128
+    mem_limit: 1g
+    networks: { sandbox: { ipv4_address: 172.31.91.30 } }
+    cpus: 1
 
 volumes: { wg-state: {}, wg-net: {}, pg: {}, ollama: {} }
