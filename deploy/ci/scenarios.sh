@@ -7,7 +7,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; CPUS="${COPILOT_BUILD_CPUS:-2}"
 PROMPTS="${1:-$ROOT/../agentic-assistant/src/be/AgenticAssistant.SelfHosted/Prompts}"
 IMG="${COPILOT_PG_IMAGE:-ghcr.io/dudangphuoc/netpilot/postgres:age-1.6.0-rc0}"
 NET="copilot-ci-$$"; PG="copilot-ci-pg-$$"; OL="copilot-ci-ollama-$$"; PW=$(openssl rand -hex 16)
-C="${COPILOT_CACHE:-$HOME/.cache/copilot-ci}"; mkdir -p "$C/ollama"
+C="${COPILOT_CACHE:-$HOME/.cache/copilot-ci}"  # $C/ollama is created by dockerd (bind mount)
 cleanup() { docker rm -f "$PG" "$OL" >/dev/null 2>&1 || true; docker network rm "$NET" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 docker image inspect "$IMG" >/dev/null 2>&1 || docker pull -q "$IMG" >/dev/null 2>&1 \

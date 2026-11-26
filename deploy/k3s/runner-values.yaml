@@ -18,7 +18,7 @@ template:
         volumeMounts: [{ name: dind-externals, mountPath: /home/runner/tmpDir }]
       - name: init-cache
         image: alpine:3.20
-        command: ["sh", "-c", "mkdir -p /cache/docker /cache/nuget /cache/npm && chown 1001:123 /cache/nuget /cache/npm"]
+        command: ["sh", "-c", "mkdir -p /cache/docker /cache/nuget /cache/npm /cache/ollama && chown 1001:123 /cache/nuget /cache/npm"]
         volumeMounts: [{ name: cache, mountPath: /cache }]
     containers:
       - name: runner
