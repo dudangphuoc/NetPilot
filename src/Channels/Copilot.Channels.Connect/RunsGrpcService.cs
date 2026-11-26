@@ -11,7 +11,7 @@ namespace Copilot.Channels.Connect;
 
 /// <summary>RunService: stored runs, approvals, cancel/resume; WatchRun polls the event log (works across
 /// processes).</summary>
-public sealed class RunsGrpcService(IMediator mediator) : V1.RunService.RunServiceBase
+public sealed class RunsGrpcService(IMediator mediator, Copilot.Modules.Runs.Live.RunEventHub hub) : V1.RunService.RunServiceBase
 {
     public static readonly TimeSpan WatchPoll = TimeSpan.FromMilliseconds(300);
 
@@ -48,7 +48,8 @@ public sealed class RunsGrpcService(IMediator mediator) : V1.RunService.RunServi
                 await stream.WriteAsync(new V1.WatchRunsResponse { Run = ToProto(row) }, context.CancellationToken);
                 seen[row.Id] = row.UpdatedAt;
             }
-            await Task.Delay(TimeSpan.FromSeconds(2), context.CancellationToken);
+            await Task.WhenAny(hub.NextChangeAsync(), Task.Delay(TimeSpan.FromSeconds(10), context.CancellationToken));
+            await Task.Delay(TimeSpan.FromMilliseconds(500), context.CancellationToken);
         }
     }
 

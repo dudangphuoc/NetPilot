@@ -6,11 +6,11 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Copilot.Modules.Runs.Live;
 
-/// <summary>Events after a seq: subscribe, replay the stored log, then live events (or poll if another process runs
-/// it). Ends after RunFinished / RunFailed / RunSuspended; null items are idle ticks (heartbeat).</summary>
+/// <summary>Events after a seq: subscribe, replay the stored log, then live events; for a run another node executes,
+/// NOTIFY nudges (FIX-13) trigger the catch-up and Poll is only the fallback. Null items are idle ticks.</summary>
 public sealed class RunFollower(IServiceScopeFactory scopes, RunEventHub hub, Copilot.Security.IClock clock)
 {
-    public static readonly TimeSpan Poll = TimeSpan.FromMilliseconds(300);
+    public static readonly TimeSpan Poll = TimeSpan.FromSeconds(2);
     public static readonly TimeSpan Idle = TimeSpan.FromSeconds(20);
 
     public async IAsyncEnumerable<RunEvent?> FollowAsync(string runId, long afterSeq, [EnumeratorCancellation] CancellationToken ct)

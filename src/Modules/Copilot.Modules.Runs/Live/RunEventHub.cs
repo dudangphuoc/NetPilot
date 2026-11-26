@@ -32,6 +32,19 @@ public sealed class RunEventHub
             foreach (var channel in set.Keys) channel.Writer.TryComplete();
     }
 
+    private TaskCompletionSource _changed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    /// <summary>Completes on the next run change seen through NOTIFY (any node); WatchRuns waits on it.</summary>
+    public Task NextChangeAsync() => Volatile.Read(ref _changed).Task;
+
+    /// <summary>NOTIFY copilot_run_event: wake followers of a run another node executes, and run-list watchers.</summary>
+    public void Nudge(string runId)
+    {
+        Interlocked.Exchange(ref _changed, new(TaskCreationOptions.RunContinuationsAsynchronously)).TrySetResult();
+        if (IsProducing(runId) || !_subscribers.TryGetValue(runId, out var set)) return;
+        foreach (var channel in set.Keys) channel.Writer.TryWrite(new RemoteNews(runId));
+    }
+
     public void Publish(RunEvent e)
     {
         if (!_subscribers.TryGetValue(e.RunId, out var set)) return;
