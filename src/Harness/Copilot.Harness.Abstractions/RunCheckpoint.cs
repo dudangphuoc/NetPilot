@@ -37,6 +37,9 @@ public sealed class RunCheckpoint
 
     public long OutputTokens { get; set; }
 
+    /// <summary>Cost so far in micro-USD (C-34).</summary>
+    public long CostMicros { get; set; }
+
     public List<ChatMessage> Messages { get; init; } = [];
 
     public List<ClientToolSpec> ClientTools { get; init; } = [];

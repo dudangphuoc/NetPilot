@@ -17,8 +17,8 @@ export function SessionFlow({ events }: { events: RunEventRecord[] }) {
   const hops = hopsOf(events);
   const height = 60 + hops.length * 34;
   return (
-    <div className="overflow-x-auto">
-      <svg viewBox={`0 0 ${x("approval") + 80} ${height}`} className="min-w-[640px]" style={{ height }} role="img" aria-label="session flow">
+    <div>
+      <svg viewBox={`0 0 ${x("approval") + 80} ${height}`} className="h-auto w-full" preserveAspectRatio="xMidYMin meet" role="img" aria-label="session flow">
         <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor" /></marker></defs>
         {lanes.map((l) => (
           <g key={l.key}>

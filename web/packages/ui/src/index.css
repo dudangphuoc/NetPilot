@@ -126,3 +126,13 @@ body { overflow-wrap: break-word; }
 
 html, body, #root { height: 100%; }
 body { font-size: 14px; }
+
+/* Assistant answers rendered from Markdown in DevTools (session view). */
+.prose-run p { margin: 0.35rem 0; }
+.prose-run ul { list-style: disc; padding-left: 1.3rem; margin: 0.35rem 0; }
+.prose-run ol { list-style: decimal; padding-left: 1.3rem; margin: 0.35rem 0; }
+.prose-run h1, .prose-run h2, .prose-run h3 { font-weight: 600; margin: 0.7rem 0 0.25rem; }
+.prose-run pre { overflow-x: auto; border-radius: 0.5rem; background: var(--t-surface-2); padding: 0.6rem; font-size: 0.75rem; }
+.prose-run :not(pre) > code { background: var(--t-surface-2); border-radius: 4px; padding: 0.05rem 0.3rem; font-size: 0.85em; }
+.prose-run table { font-size: 0.8rem; } .prose-run th, .prose-run td { border: 1px solid var(--t-line); padding: 0.25rem 0.5rem; }
+.prose-run a { color: var(--t-primary); text-decoration: underline; }

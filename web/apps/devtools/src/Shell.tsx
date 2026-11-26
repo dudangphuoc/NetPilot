@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { Link, Outlet } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, Bot, CheckCheck, FileText, FlaskConical, Gauge, ListChecks, BarChart3, BookOpen, Workflow, Network, KeyRound, Layers, LogOut, Plug, Power, Scale, ScrollText, Shield, Sparkles, Users, Wrench } from "lucide-react";
+import { Activity, Bot, CheckCheck, FileText, FlaskConical, Gauge, ListChecks, BarChart3, BookOpen, Workflow, Network, KeyRound, Layers, LogOut, Search, Plug, Power, Scale, ScrollText, Shield, Sparkles, Users, Wrench } from "lucide-react";
 import { api } from "@copilot/client";
 import { useSession, useWorkspaceId, t, LanguageSwitch } from "@copilot/ui";
+import { CommandPalette } from "./CommandPalette";
 
 type Item = { to: string; label: string; icon: ReactNode };
-const groups: { title: string; items: Item[] }[] = [
+export const groups: { title: string; items: Item[] }[] = [
   { title: "Vận hành", items: [
     { to: "/", label: "Tổng quan", icon: <Gauge size={16} /> },
     { to: "/infra", label: "Hạ tầng", icon: <Network size={16} /> },
@@ -49,6 +50,10 @@ export function Shell() {
       <aside className="flex w-60 shrink-0 flex-col border-r border-line bg-surface">
         <div className="flex items-center gap-2 px-4 py-3 font-semibold"><FlaskConical size={18} className="text-primary" /> Copilot DevTools</div>
         <div className="px-3 pb-3">
+          <button className="mb-2 flex w-full items-center gap-2 rounded-md border border-line px-2 py-1.5 text-left text-xs text-fg-muted hover:text-fg"
+            onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true }))}>
+            <Search size={13} /><span className="flex-1">{t("Tìm nhanh")}</span><kbd className="rounded border border-line px-1 text-[10px]">⌘K</kbd>
+          </button>
           <select className="input" value={workspace?.workspaceId ?? ""} onChange={(e) => setWorkspace(e.target.value)} aria-label="Workspace">
             {me.workspaces.map((w) => <option key={w.workspaceId} value={w.workspaceId}>{w.name} · {w.role}</option>)}
           </select>
@@ -74,6 +79,7 @@ export function Shell() {
           <button className="btn-ghost px-2 py-1" onClick={logout} title={t("Đăng xuất")}><LogOut size={14} /></button>
         </div>
       </aside>
+      {ws && <CommandPalette />}
       <main className="flex min-w-0 flex-1 flex-col overflow-y-auto p-6">
         {ws ? <Outlet /> : <div className="text-fg-muted"><FileText size={16} className="inline" /> {t("Tài khoản chưa thuộc workspace nào.")}</div>}
       </main>

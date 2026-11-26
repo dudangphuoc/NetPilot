@@ -55,7 +55,8 @@ public sealed class ProvidersGrpcService(IMediator mediator) : V1.ProviderServic
     public override async Task<V1.UpsertModelResponse> UpsertModel(V1.UpsertModelRequest r, ServerCallContext context)
     {
         await mediator.Send(new UpsertModelCommand(ProtoIds.Parse(r.ConnectionId, "connection_id"), r.Model, r.Tier,
-            r.MaxStateTokens > 0 ? r.MaxStateTokens : null, r.RpmLimit > 0 ? r.RpmLimit : null, r.Available), context.CancellationToken);
+            r.MaxStateTokens > 0 ? r.MaxStateTokens : null, r.RpmLimit > 0 ? r.RpmLimit : null, r.Available,
+            r.HasInputPrice ? (decimal)r.InputPrice : null, r.HasOutputPrice ? (decimal)r.OutputPrice : null), context.CancellationToken);
         return new();
     }
 

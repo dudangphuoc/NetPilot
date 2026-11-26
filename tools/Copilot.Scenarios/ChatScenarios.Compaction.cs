@@ -73,7 +73,7 @@ public static partial class ChatScenarios
     private static async Task<string?> Insights(RunsFixture f)
     {
         var (turn, _) = await f.ChatAsync(f.Erin, Turn(f, "Thời tiết Huế?"),
-            ScriptedTurn.Call("weather_get", "w1", new Dictionary<string, object?> { ["city"] = "Huế" }), ScriptedTurn.Say("Nắng, 31 độ.") with { InputTokens = 30_000 });
+            ScriptedTurn.Call("weather_get", "w1", new Dictionary<string, object?> { ["city"] = "Huế" }), ScriptedTurn.Say("Nắng, 31 độ.") with { InputTokens = 30_000, CostMicros = 1_200 });
         var insights = await f.As(f.Erin, m => m.Query(new GetThreadInsightsQuery(turn.ThreadId)).AsTask());
         var run = insights.Runs.Single();
         var tool = run.Tools.SingleOrDefault();
@@ -81,7 +81,7 @@ public static partial class ChatScenarios
         var stranger = await Throws<NotFoundException>(() => f.As(f.Frank, m => m.Query(new GetThreadInsightsQuery(turn.ThreadId)).AsTask()));
         var windows = new ContextWindows(new ConfigurationBuilder().AddInMemoryCollection([
             new("Chat:ContextWindows:qwen3", "16384"), new("Chat:ContextWindows:qwen3:8b-big", "40960"), new("Chat:AutoCompactPercent", "75")]).Build());
-        return Expect(run.Stats is { Calls: 2, ToolCalls: 1, LastInputTokens: 30_000, InputTokens: 30_010, OutputTokens: 10 }, $"usage {run.Stats}")
+        return Expect(run.Stats is { Calls: 2, ToolCalls: 1, LastInputTokens: 30_000, InputTokens: 30_010, OutputTokens: 10, CostMicros: 1_200 }, $"usage {run.Stats}")
             ?? Expect(run.Stats.ToolChars > 0 && run.Stats.MessageChars > 0 && run.ContextWindow == insights.DefaultContextWindow, $"split/window {run.Stats.ToolChars} {run.ContextWindow}")
             ?? Expect(tool is { Tool: "weather_get", Done: true, IsError: false } && tool.Args.Contains("Huế", StringComparison.Ordinal) && tool.Result.Contains("31", StringComparison.Ordinal),
                 $"tool kept: {tool}")

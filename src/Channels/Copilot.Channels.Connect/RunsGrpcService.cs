@@ -62,7 +62,7 @@ public sealed class RunsGrpcService(IMediator mediator) : V1.RunService.RunServi
         response.Rows.AddRange(rows.Select(u => new V1.UsageRow
         {
             Day = Timestamp.FromDateTimeOffset(u.Day), Agent = u.Agent, UserId = u.UserId?.ToString() ?? "", Runs = u.Runs, Failed = u.Failed,
-            InputTokens = u.InputTokens, OutputTokens = u.OutputTokens,
+            InputTokens = u.InputTokens, OutputTokens = u.OutputTokens, CostMicros = u.CostMicros,
         }));
         return response;
     }
@@ -131,7 +131,7 @@ public sealed class RunsGrpcService(IMediator mediator) : V1.RunService.RunServi
         Id = r.Id, WorkspaceId = r.WorkspaceId?.ToString() ?? "", UserId = r.UserId?.ToString() ?? "", ThreadId = r.ThreadId, Agent = r.Agent, AgentVersion = r.AgentVersion,
         Status = SqlMapping.EnumToDb(r.Status), InputTokens = r.InputTokens, OutputTokens = r.OutputTokens,
         CreatedAt = Timestamp.FromDateTimeOffset(r.CreatedAt), UpdatedAt = Timestamp.FromDateTimeOffset(r.UpdatedAt),
-        Environment = r.Environment, Title = r.Title, Question = r.Question, Model = r.Model, Error = r.Error,
+        Environment = r.Environment, Title = r.Title, Question = r.Question, Model = r.Model, Error = r.Error, CostMicros = r.CostMicros,
     };
 
     private static V1.RunEventRecord ToProto(RunEventRow e) => new() { Seq = e.Seq, At = Timestamp.FromDateTimeOffset(e.At), Type = e.Type, PayloadJson = e.Payload };

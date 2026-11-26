@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { api } from "@copilot/client";
 import { Card, PageHeader, Stat, t, locale } from "@copilot/ui";
-import { RunItem, usePeople } from "./runView";
+import { RunRow, RunTableHead, usePeople } from "./runView";
 import { useWorkspaceId } from "@copilot/ui";
 
 /** S-01: what needs attention now. */
@@ -27,9 +27,8 @@ export function Overview() {
         <Stat label="Kill-switch" value={gov.data?.workspaceKilled || gov.data?.instanceKilled ? t("BẬT") : t("tắt")} tone={gov.data?.workspaceKilled || gov.data?.instanceKilled ? "danger" : "success"} />
       </div>
       <Card fill title={t("Run gần đây")} actions={<Link to="/sessions" className="text-sm text-primary">{t("Tất cả →")}</Link>}>
-        <ul className="divide-y divide-line">
-          {list.slice(0, 12).map((r) => <RunItem key={r.id} run={r} person={people.get(r.userId)} compact />)}
-        </ul>
+        <RunTableHead />
+        {list.slice(0, 12).map((r) => <RunRow key={r.id} run={r} person={people.get(r.userId)} />)}
       </Card>
     </>
   );

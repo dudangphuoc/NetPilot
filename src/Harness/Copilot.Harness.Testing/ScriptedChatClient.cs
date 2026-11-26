@@ -32,7 +32,9 @@ public sealed class ScriptedChatClient(params ScriptedTurn[] turns) : IChatClien
         await Task.Yield();
         foreach (var chunk in turn.Text) yield return new ChatResponseUpdate(ChatRole.Assistant, chunk);
         foreach (var call in turn.Calls) yield return new ChatResponseUpdate(ChatRole.Assistant, [call]);
-        yield return new ChatResponseUpdate(ChatRole.Assistant, [new UsageContent(new UsageDetails { InputTokenCount = turn.InputTokens, OutputTokenCount = turn.OutputTokens })]);
+        var usage = new UsageDetails { InputTokenCount = turn.InputTokens, OutputTokenCount = turn.OutputTokens };
+        if (turn.CostMicros > 0) usage.AdditionalCounts = new() { [UsageCounts.CostMicros] = turn.CostMicros };
+        yield return new ChatResponseUpdate(ChatRole.Assistant, [new UsageContent(usage)]);
     }
 
     public object? GetService(Type serviceType, object? serviceKey = null) => null;

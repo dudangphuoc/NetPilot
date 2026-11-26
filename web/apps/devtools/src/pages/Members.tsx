@@ -31,7 +31,7 @@ export function Members() {
     <>
       <PageHeader title={t("Thành viên & key")} />
       <ErrorBox error={err ? errorMessage(err) : null} />
-      <div className="grid min-h-0 flex-1 gap-4 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-2">
+      <div className="grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-2">
         <Card fill title={t("Thành viên")}>
           <table className="w-full text-sm"><tbody>
             {members.data?.members.map((m) => (

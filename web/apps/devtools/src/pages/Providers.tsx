@@ -107,12 +107,17 @@ function AddConnection({ onClose }: { onClose: () => void }) {
 function ConnectionSheet({ connection: c, onClose }: { connection: Connection; onClose: () => void }) {
   const queries = useQueryClient();
   const [key, setKey] = useState("");
-  const [model, setModel] = useState({ model: "", tier: "standard", maxStateTokens: 0, rpmLimit: 0 });
+  const [model, setModel] = useState({ model: "", tier: "standard", maxStateTokens: 0, rpmLimit: 0, inputPrice: "", outputPrice: "" });
   const [test, setTest] = useState<TestConnectionResponse | null>(null);
   const run = useMutation({ mutationFn: () => api.providers.testConnection({ connectionId: c.id }), onSuccess: setTest });
   const rotate = useMutation({ mutationFn: () => api.providers.rotateConnectionKey({ connectionId: c.id, apiKey: key }), onSuccess: () => { setKey(""); queries.invalidateQueries({ queryKey: ["connections"] }); } });
   const remove = useMutation({ mutationFn: () => api.providers.deleteConnection({ connectionId: c.id }), onSuccess: () => { queries.invalidateQueries({ queryKey: ["connections"] }); onClose(); } });
-  const upsert = useMutation({ mutationFn: () => api.providers.upsertModel({ connectionId: c.id, ...model, available: true }) });
+  const upsert = useMutation({
+    mutationFn: () => api.providers.upsertModel({
+      connectionId: c.id, model: model.model, tier: model.tier, maxStateTokens: model.maxStateTokens, rpmLimit: model.rpmLimit, available: true,
+      inputPrice: model.inputPrice === "" ? undefined : Number(model.inputPrice), outputPrice: model.outputPrice === "" ? undefined : Number(model.outputPrice),
+    }),
+  });
   const usage = useQuery({ queryKey: ["usage", c.id], queryFn: () => api.providers.listUsage({ connectionId: c.id }) });
   const err = [run, rotate, remove, upsert].map((m) => m.error).find(Boolean);
   const total = (usage.data?.minutes ?? []).reduce((s, m) => ({ req: s.req + m.requests, err: s.err + m.errors, tok: s.tok + Number(m.inputTokens + m.outputTokens) }), { req: 0, err: 0, tok: 0 });
@@ -132,7 +137,10 @@ function ConnectionSheet({ connection: c, onClose }: { connection: Connection; o
             <Field label="Tier"><select className="input" value={model.tier} onChange={(e) => setModel({ ...model, tier: e.target.value })}>{["cheap", "standard", "reasoning", "decision"].map((t) => <option key={t}>{t}</option>)}</select></Field>
             <Field label={t("RPM (0 = không giới hạn)")}><input className="input" type="number" value={model.rpmLimit} onChange={(e) => setModel({ ...model, rpmLimit: Number(e.target.value) })} /></Field>
             <Field label="Max state tokens (decision)"><input className="input" type="number" value={model.maxStateTokens} onChange={(e) => setModel({ ...model, maxStateTokens: Number(e.target.value) })} /></Field>
+            <Field label={t("Giá vào (USD / 1M token)")}><input className="input" type="number" min={0} step="0.01" placeholder={t("chưa đặt")} value={model.inputPrice} onChange={(e) => setModel({ ...model, inputPrice: e.target.value })} /></Field>
+            <Field label={t("Giá ra (USD / 1M token)")}><input className="input" type="number" min={0} step="0.01" placeholder={t("chưa đặt")} value={model.outputPrice} onChange={(e) => setModel({ ...model, outputPrice: e.target.value })} /></Field>
           </div>
+          <p className="mt-1 text-xs text-fg-muted">{t("Có giá thì mỗi lần gọi model được tính chi phí; chưa đặt giá thì chi phí hiện —.")}</p>
           <button className="btn-ghost mt-2" disabled={!model.model} onClick={() => upsert.mutate()}>{upsert.isSuccess ? t("Đã lưu") : t("Lưu model")}</button>
         </Card>
         <Card title={t("Usage (mọi thời điểm)")}><div>{t("{req} request · {err} lỗi · {tok} token", { req: total.req, err: total.err, tok: total.tok.toLocaleString(locale()) })}</div></Card>

@@ -59,9 +59,12 @@ public sealed partial class AgentLoop
         yield return new StepFinished(run.RunId, ++run.Seq, clock.UtcNow, run.Step, "model", response.Usage?.InputTokenCount ?? 0,
             response.Usage?.OutputTokenCount ?? 0, (long)System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds, response.ModelId ?? "")
         {
-            SystemChars = size.System, SummaryChars = size.Summary, ToolChars = size.Tools, MessageChars = size.Messages,
+            SystemChars = size.System, SummaryChars = size.Summary, ToolChars = size.Tools, MessageChars = size.Messages, CostMicros = CostOf(response),
         };
     }
+
+    private static long CostOf(ChatResponse response) =>
+        response.Usage?.AdditionalCounts?.TryGetValue(UsageCounts.CostMicros, out var cost) == true ? cost : 0;
 
     private static string Reasoning(ChatResponseUpdate update) => string.Concat(update.Contents.OfType<TextReasoningContent>().Select(r => r.Text));
 
@@ -71,6 +74,7 @@ public sealed partial class AgentLoop
         run.Messages.AddRange(response.Messages);
         run.InputTokens += response.Usage?.InputTokenCount ?? 0;
         run.OutputTokens += response.Usage?.OutputTokenCount ?? 0;
+        run.CostMicros += CostOf(response);
         turn.Calls.AddRange(response.Messages.SelectMany(m => m.Contents).OfType<FunctionCallContent>());
         return response;
     }

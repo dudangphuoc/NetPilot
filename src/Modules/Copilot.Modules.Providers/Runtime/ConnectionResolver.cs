@@ -35,5 +35,5 @@ public sealed class ConnectionResolver(IServiceScopeFactory scopes, SecretBox bo
     };
 
     private ResolvedConnection Open(CandidateRow r) =>
-        new(r.Id, r.OwnerKind, r.ProviderType, r.Endpoint, box.Open(r.Secret, r.KeyVersion, r.Id), r.Model, r.RotatedAt, r.MaxStateTokens, r.RpmLimit);
+        new(r.Id, r.OwnerKind, r.ProviderType, r.Endpoint, box.Open(r.Secret, r.KeyVersion, r.Id), r.Model, r.RotatedAt, r.MaxStateTokens, r.RpmLimit, r.InputPrice, r.OutputPrice);
 }

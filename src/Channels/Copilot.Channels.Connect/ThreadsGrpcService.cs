@@ -75,7 +75,7 @@ public sealed class ThreadsGrpcService(IMediator mediator) : V1.ThreadService.Th
             RunId = s.RunId, Status = s.Status, Model = s.Model, InputTokens = s.InputTokens, OutputTokens = s.OutputTokens, Calls = s.Calls, DurationMs = s.DurationMs,
             ToolCalls = s.ToolCalls, LastInputTokens = s.LastInputTokens, LastOutputTokens = s.LastOutputTokens, SystemChars = s.SystemChars, SummaryChars = s.SummaryChars,
             ToolChars = s.ToolChars, MessageChars = s.MessageChars, ContextWindow = i.ContextWindow, Reasoning = i.Reasoning,
-            CreatedAt = Timestamp.FromDateTimeOffset(s.CreatedAt), UpdatedAt = Timestamp.FromDateTimeOffset(s.UpdatedAt),
+            CreatedAt = Timestamp.FromDateTimeOffset(s.CreatedAt), UpdatedAt = Timestamp.FromDateTimeOffset(s.UpdatedAt), CostMicros = s.CostMicros,
         };
         run.Tools.AddRange(i.Tools.Select(t => new V1.ToolActivity
         {

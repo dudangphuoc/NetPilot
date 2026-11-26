@@ -46,6 +46,8 @@ message RunSummary {
   string model = 15;
   // Message of the failure, when the run failed.
   string error = 16;
+  // Cost in micro-USD from the models' prices (0 when no price is set, C-34).
+  int64 cost_micros = 17;
 }
 
 message RunEventRecord {
@@ -153,6 +155,8 @@ message UsageRow {
   int32 failed = 5;
   int64 input_tokens = 6;
   int64 output_tokens = 7;
+  // Cost in micro-USD (C-34).
+  int64 cost_micros = 8;
 }
 message GetUsageResponse {
   repeated UsageRow rows = 1;

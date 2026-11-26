@@ -108,7 +108,7 @@ function Templates({ defaults }: { defaults: Record<string, string> }) {
   const [body, setBody] = useState("");
   const save = useMutation({ mutationFn: () => api.agents.saveTemplate({ workspaceId: ws, key, body }), onSuccess: () => queries.invalidateQueries({ queryKey: ["templates"] }) });
   return (
-    <div className="grid min-h-0 flex-1 gap-4 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-2">
+    <div className="grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-2">
       <Card fill title="Templates">
         {Object.entries(defaults).filter(([k]) => !q.data?.templates.some((x) => x.key === k)).map(([k, v]) => (
           <button key={k} className="block w-full rounded px-2 py-1.5 text-left text-sm hover:bg-surface-2" onClick={() => { setKey(k); setBody(v); }}>

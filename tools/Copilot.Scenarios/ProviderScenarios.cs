@@ -31,6 +31,7 @@ public static partial class ProviderScenarios
         yield return new("outage_falls_back_and_opens_circuit", () => Outage(f));
         yield return new("rpm_limit_moves_to_next_key", () => RpmLimit(f, s));
         yield return new("usage_recorded_to_key_owner", () => Usage(f, s));
+        yield return new("model_price_costs_each_call", () => Price(f, s));
         yield return new("test_connection_reports_codes", () => TestConnection(f, s));
         foreach (var scenario in ProtocolScenarios(f, s)) yield return scenario;
     }
@@ -161,6 +162,20 @@ public static partial class ProviderScenarios
         return Expect(requests >= 5, $"alice key requests {requests}") ?? Expect(alice.Sum(u => u.Errors) >= 1, "revoked call not counted as error")
             ?? Expect(alice.Sum(u => u.InputTokens) >= 40 && alice.Sum(u => u.OutputTokens) >= 12, "tokens not recorded")
             ?? Expect(bobDenied is not null, "bob read alice's usage");
+    }
+
+    /// <summary>C-34: a priced model turns the call's usage (10 in, 3 out) into micro-USD; no price, no cost.</summary>
+    private static async Task<string?> Price(ProvidersFixture f, ProviderState s)
+    {
+        var negative = await Throws<ValidationException>(() => f.As(f.Alice, m => m.Send(new UpsertModelCommand(s.AliceKey, "m", "standard", null, null, true, -1m, 1m)).AsTask()));
+        await f.As(f.Alice, m => m.Send(new UpsertModelCommand(s.AliceKey, "m", "standard", null, null, true, 2.5m, 10m)).AsTask());
+        var priced = await f.AskFullAsync(f.Workspace, f.Alice);
+        await f.As(f.Alice, m => m.Send(new UpsertModelCommand(s.AliceKey, "m", "standard", null, null, true)).AsTask());
+        var free = await f.AskFullAsync(f.Workspace, f.Alice);
+        var cost = priced.Usage?.AdditionalCounts?.GetValueOrDefault(UsageCounts.CostMicros);
+        return Expect(negative is not null, "a negative price was accepted")
+            ?? Expect(cost == 55, $"10 × 2.5 + 3 × 10 = 55 micro-USD, got {cost}")
+            ?? Expect(free.Usage?.AdditionalCounts?.ContainsKey(UsageCounts.CostMicros) != true, "a model without a price must not report a cost");
     }
 
     private static async Task<string?> TestConnection(ProvidersFixture f, ProviderState s)

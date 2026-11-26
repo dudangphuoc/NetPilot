@@ -8,7 +8,7 @@ public static partial class RunsSql
 {
     [SqlQuery("Runs/UpsertRun.sql")]
     public static partial Task UpsertRunAsync(this IWriteSession db, string id, Guid? workspaceId, Guid? userId, string threadId, string agent, int agentVersion,
-        RunStatus status, string checkpoint, long inputTokens, long outputTokens, string environment, DateTimeOffset now, CancellationToken ct);
+        RunStatus status, string checkpoint, long inputTokens, long outputTokens, long costMicros, string environment, DateTimeOffset now, CancellationToken ct);
 
     [SqlQuery("Runs/TokensSince.sql")]
     public static partial Task<long> TokensSinceAsync(this IReadSession db, Guid workspaceId, string environment, DateTimeOffset since, CancellationToken ct);

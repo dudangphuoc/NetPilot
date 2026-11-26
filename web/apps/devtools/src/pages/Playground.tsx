@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { api, errorMessage, type AgentEvent } from "@copilot/client";
-import { Card, ErrorBox, Field, PageHeader, t } from "@copilot/ui";
+import { Card, ErrorBox, Field, PageHeader, SplitPane, t } from "@copilot/ui";
 import { useWorkspaceId } from "@copilot/ui";
 
 type Line = { role: "user" | "assistant" | "event"; text: string };
@@ -46,7 +46,7 @@ export function Playground() {
       <PageHeader title="Playground" actions={<button className="btn-ghost" onClick={() => { setLines([]); setEvents([]); setThread(""); setRunId(""); }}>{t("Hội thoại mới")}</button>}>
         {t("Chạy qua kênh chat thật (BYOK, governance, lưu run).")} {runId && <Link to="/sessions/$runId" params={{ runId }} className="text-primary">{t("Mở run →")}</Link>}
       </PageHeader>
-      <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[minmax(0,1fr)]">
+      <SplitPane id="playground" initial={0.7} left={
         <Card fill>
           <div className="mb-3 flex shrink-0 flex-wrap items-end gap-3">
             <Field label="Agent"><select className="input w-64" value={agent} onChange={(e) => setAgent(e.target.value)}>{[...new Set(options)].map((o) => <option key={o}>{o}</option>)}</select></Field>
@@ -63,15 +63,14 @@ export function Playground() {
               {busy ? <button className="btn-ghost" onClick={() => abort.current?.abort()}>{t("Dừng xem")}</button> : <button className="btn-primary" onClick={send}>{t("Gửi")}</button>}
             </div>
           </div>
-        </Card>
+        </Card>} right={
         <Card fill title={t("Sự kiện ({n})", { n: events.length })}>
           {events.length === 0 ? <div className="flex h-full items-center justify-center text-sm text-fg-subtle">{t("Chưa có sự kiện.")}</div> : (
             <ol className="space-y-0.5 text-xs mono">
               {events.filter((e) => e.kind.case !== "textDelta" && e.kind.case !== "reasoningDelta").map((e) => <li key={String(e.seq)}><span className="text-fg-subtle">#{String(e.seq)}</span> {e.kind.case}</li>)}
             </ol>
           )}
-        </Card>
-      </div>
+        </Card>} />
     </>
   );
 }

@@ -36,7 +36,8 @@ public static partial class LlmSql
     public static partial Task UpsertPolicyAsync(this IWriteSession db, Guid workspaceId, bool allowUserKeys, bool allowInstanceFallback, DateTimeOffset now, CancellationToken ct);
 
     [SqlQuery("Llm/UpsertModel.sql")]
-    public static partial Task UpsertModelAsync(this IWriteSession db, Guid connectionId, string model, string tier, int? maxStateTokens, int? rpmLimit, bool available, CancellationToken ct);
+    public static partial Task UpsertModelAsync(this IWriteSession db, Guid connectionId, string model, string tier, int? maxStateTokens, int? rpmLimit, bool available,
+        decimal? inputPrice, decimal? outputPrice, CancellationToken ct);
 
     [SqlQuery("Llm/ListModels.sql")]
     public static partial Task<List<ModelRow>> ListModelsAsync(this IReadSession db, Guid connectionId, CancellationToken ct);

@@ -73,6 +73,8 @@ public sealed class ByokChatClient(ConnectionResolver resolver, ChatClientFactor
                 if (update is null) yield break;
                 foreach (var usage in update.Contents.OfType<UsageContent>())
                 {
+                    if (connection.CostMicros(usage.Details.InputTokenCount ?? 0, usage.Details.OutputTokenCount ?? 0) is { } cost)
+                        (usage.Details.AdditionalCounts ??= [])[UsageCounts.CostMicros] = cost;
                     Input += usage.Details.InputTokenCount ?? 0;
                     Output += usage.Details.OutputTokenCount ?? 0;
                 }

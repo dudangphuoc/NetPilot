@@ -78,12 +78,10 @@ public sealed class ProvidersFixture : IAsyncDisposable
         return await body(scope.ServiceProvider.GetRequiredService<IMediator>());
     }
 
-    public async Task<string> AskAsync(Guid? workspace, Guid? user)
-    {
-        var options = new ProviderScope(workspace, user).ApplyTo(new ChatOptions());
-        var response = await Chat.GetResponseAsync([new ChatMessage(ChatRole.User, "xin chào")], options);
-        return response.Text;
-    }
+    public async Task<string> AskAsync(Guid? workspace, Guid? user) => (await AskFullAsync(workspace, user)).Text;
+
+    public Task<ChatResponse> AskFullAsync(Guid? workspace, Guid? user) =>
+        Chat.GetResponseAsync([new ChatMessage(ChatRole.User, "xin chào")], new ProviderScope(workspace, user).ApplyTo(new ChatOptions()));
 
     public ValueTask DisposeAsync() => _services.DisposeAsync();
 }

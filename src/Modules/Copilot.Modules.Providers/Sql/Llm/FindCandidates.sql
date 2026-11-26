@@ -3,10 +3,10 @@
 -- tier comes from llm.models, else the connection's default model. With @model (the user picked one) only connections
 -- offering that model are returned, whatever its tier. The BYOK policy is applied by the resolver.
 SELECT c.id, c.owner_kind, c.provider_type, c.endpoint, c.secret, c.key_version,
-       coalesce(m.model, c.default_model) AS model, c.rotated_at, m.max_state_tokens, m.rpm_limit
+       coalesce(m.model, c.default_model) AS model, c.rotated_at, m.max_state_tokens, m.rpm_limit, m.input_price, m.output_price
 FROM llm.connections c
 LEFT JOIN LATERAL (
-    SELECT model, max_state_tokens, rpm_limit FROM llm.models
+    SELECT model, max_state_tokens, rpm_limit, input_price, output_price FROM llm.models
     WHERE connection_id = c.id AND available
       AND (CASE WHEN @model::text IS NULL THEN tier = @tier ELSE model = @model END)
     ORDER BY model LIMIT 1) m ON true

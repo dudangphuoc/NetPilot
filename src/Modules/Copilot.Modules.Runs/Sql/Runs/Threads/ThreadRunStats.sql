@@ -11,7 +11,7 @@ SELECT r.id AS run_id, r.status, r.input_tokens, r.output_tokens, coalesce(s.cal
        coalesce((l.payload->>'summary_chars')::bigint, 0) AS summary_chars,
        coalesce((l.payload->>'tool_chars')::bigint, 0) AS tool_chars,
        coalesce((l.payload->>'message_chars')::bigint, 0) AS message_chars,
-       r.created_at, r.updated_at
+       r.created_at, r.updated_at, r.cost_micros
 FROM runs.thread_runs tr
 JOIN runs.runs r ON r.id = tr.run_id
 LEFT JOIN LATERAL (SELECT count(*) AS calls, sum((e.payload->>'duration_ms')::bigint) AS duration_ms

@@ -21,7 +21,7 @@ export function Decision() {
   return (
     <>
       <PageHeader title="Decision playground">{t("Câu hỏi có kiểu: choice (chọn một), score (mức theo thứ tự), noul (xác suất đúng của câu yes/no).")}</PageHeader>
-      <div className="grid min-h-0 flex-1 gap-4 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-2">
+      <div className="grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-2">
         <Card fill>
           <div className="space-y-3">
             <Field label="State"><textarea className="input h-28" value={state} onChange={(e) => setState(e.target.value)} /></Field>

@@ -4,7 +4,7 @@
 SELECT r.id, r.workspace_id, r.user_id, r.thread_id, r.agent, r.agent_version, r.status, r.input_tokens, r.output_tokens, r.created_at, r.updated_at,
        r.environment, coalesce(t.title, '') AS title,
        left(coalesce(m.text, jsonb_path_query_first(r.checkpoint, '$.messages[*] ? (@.role == "user").contents[0].text') #>> '{}', ''), 300) AS question,
-       coalesce(s.model, r.checkpoint->>'model', '') AS model, coalesce(f.message, '') AS error
+       coalesce(s.model, r.checkpoint->>'model', '') AS model, coalesce(f.message, '') AS error, r.cost_micros
 FROM runs.runs r
 LEFT JOIN runs.thread_runs tr ON tr.run_id = r.id
 LEFT JOIN runs.threads t ON t.id = tr.thread_id

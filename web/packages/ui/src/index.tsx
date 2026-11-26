@@ -59,6 +59,13 @@ export function Card({ title, actions, children, className, fill }: { title?: Re
   );
 }
 
+/** Micro-USD → "$0.0012" / "$1.23"; 0 = unknown (no price set) → "—" (C-34). */
+export function money(micros: number | bigint): string {
+  const usd = Number(micros) / 1_000_000;
+  if (usd <= 0) return "—";
+  return usd < 0.01 ? `$${usd.toFixed(4)}` : usd < 100 ? `$${usd.toFixed(2)}` : `$${Math.round(usd).toLocaleString("en-US")}`;
+}
+
 export function ErrorBox({ error }: { error?: string | null }) {
   if (!error) return null;
   return <div className="mb-3 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</div>;
@@ -162,4 +169,5 @@ export function OnceSecret({ value, onDone }: { value: string; onDone: () => voi
 export { SessionProvider, useSession, useWorkspaceId, LanguageSwitch } from "./session";
 export { Login } from "./Login";
 export { Avatar } from "./Avatar";
+export { SplitPane } from "./SplitPane";
 export { t, setLanguage, getLanguage, languages, locale, I18nRoot, useLanguage, type Lang } from "./i18n";

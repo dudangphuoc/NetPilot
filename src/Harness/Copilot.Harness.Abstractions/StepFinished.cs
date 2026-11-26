@@ -9,4 +9,7 @@ public sealed record StepFinished(string RunId, long Seq, DateTimeOffset At, int
     public long SummaryChars { get; init; }
     public long ToolChars { get; init; }
     public long MessageChars { get; init; }
+
+    /// <summary>Cost of this call in micro-USD (0 when the model has no price, C-34).</summary>
+    public long CostMicros { get; init; }
 }

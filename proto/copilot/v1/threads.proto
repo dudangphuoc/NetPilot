@@ -116,6 +116,8 @@ message RunInsight {
   repeated ToolActivity tools = 17;
   google.protobuf.Timestamp created_at = 18;
   google.protobuf.Timestamp updated_at = 19;
+  // Cost of the turn in micro-USD (C-34).
+  int64 cost_micros = 20;
 }
 
 message Compaction {

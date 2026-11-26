@@ -57,6 +57,36 @@
 
 **Chưa làm / lệch:** đăng nhập bằng mật khẩu/cookie và OIDC để đợt DevTools (1.8); `OpenSession` đổi embed key → token phiên để 1.6; `ChatService` vẫn mở ẩn danh (siết ở 1.6); bảng `platform.outbox`/`jobs` đã có nhưng dispatcher chưa chạy (cần khi có sự kiện đầu tiên); audit (`gov.audit`) để 1.5.
 
+## DevTools: Sessions và trang run làm lại; chi phí tiền (C-34); ⌘K — 2026-11-26
+
+**Bối cảnh:** người dùng thấy Sessions và trang chi tiết run vẫn rối và xấu; làm tiếp các việc còn lại của P1.
+
+**Làm:**
+- **Sessions:**
+  - bảng gọn với cột thẳng hàng: hội thoại (tiêu đề; dưới là câu hỏi, hoặc lỗi màu đỏ), người dùng, model và agent, token và chi phí, thời lượng, cập nhật;
+  - bộ lọc trạng thái dạng tab gạch chân (ẩn trạng thái không có run);
+  - nút Dừng / Chạy tiếp chỉ hiện khi rê chuột.
+- **Trang run:**
+  - đầu trang gọn: đường về Sessions, tiêu đề, trạng thái, một dòng người hỏi · agent · model · môi trường · lúc nào;
+  - 5 ô số liệu: token vào, token ra, chi phí, thời lượng, số lần gọi model · tool;
+  - bên trái là hội thoại kiểu chat: câu hỏi, suy luận gập lại, tool kèm tham số và kết quả, câu trả lời dạng Markdown;
+  - bên phải là các tab "Các bước" (mặc định, có replay), "Sơ đồ", "Sự kiện".
+- **Sửa lỗi:** ở màn hình hẹp hơn `lg`, các khung "fill" chồng lên nhau, vì lưới bị ép `flex-1`. Nay chỉ ép từ `lg` trở lên.
+- **Chi phí (C-34):**
+  - giá model trong Providers;
+  - `ByokChatClient` tính micro-USD cho từng lần gọi; `StepFinished.CostMicros`, `runs.runs.cost_micros`;
+  - hiện ở Usage (số tổng và cột), Sessions, trang run, footer Chatbox.
+- **⌘K trong DevTools:** nhảy tới mọi trang, hoặc tìm run theo câu hỏi / tiêu đề / model / lỗi; có nút "Tìm nhanh" ở thanh bên.
+- **`SplitPane`** (`@copilot/ui`):
+  - hai cột có thanh kéo ở giữa; dùng được phím ← → (Home hoặc nhấp đúp để về mặc định); nhớ tỉ lệ theo từng trang; màn hình hẹp thì xếp dọc;
+  - trang run chia 50/50, Playground 70/30, Policies 65/35;
+  - sơ đồ tuần tự co giãn theo khung, không còn thanh cuộn ngang.
+- **Bảng Sessions co theo độ rộng:** cột token hiện từ `md`, người dùng từ `lg`, model và thời lượng từ `xl`; khi hẹp thì người dùng và model hiện dưới tiêu đề.
+
+**Kiểm chứng:** 120/120.
+- Kịch bản mới `model_price_costs_each_call`: giá âm bị từ chối; 10 token vào × 2,5 + 3 token ra × 10 = 55 micro-USD; model không có giá thì không có chi phí.
+- `chat_insights_usage_and_tools` kiểm chi phí cộng dồn vào run (1 200 micro-USD).
+
 ## DevTools: Sessions dễ đọc, bố cục đầy chiều cao — 2026-11-26
 
 **Bối cảnh:** người dùng phản ánh hai điều:

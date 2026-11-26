@@ -131,6 +131,9 @@ message UpsertModelRequest {
   int32 max_state_tokens = 4;
   int32 rpm_limit = 5;
   bool available = 6;
+  // USD per 1 million input / output tokens (C-34); unset = no price (cost unknown).
+  optional double input_price = 7;
+  optional double output_price = 8;
 }
 
 message UpsertModelResponse {}

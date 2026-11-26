@@ -5,7 +5,7 @@ import { Archive, ArrowDown, Check, ChevronDown, ChevronLeft, ChevronRight, Copy
 import { FileChip, parseMessage, UserText, useUploads } from "./Attachments";
 import { Feedback } from "./Feedback";
 import { api, errorMessage, type Compaction, type RunInsight, type ThreadMessage } from "@copilot/client";
-import { cx, locale, useWorkspaceId, t as tr } from "@copilot/ui";
+import { cx, locale, money, useWorkspaceId, t as tr } from "@copilot/ui";
 import { Activity } from "./Activity";
 import { GeneratedFiles } from "./GeneratedFiles";
 import { ModelChip, ModelMenu, useModels } from "./ModelMenu";
@@ -264,13 +264,14 @@ function AssistantShell({ model, when, children, footer }: { model: string; when
   );
 }
 
-function UsageLine({ usage, tools }: { usage: LiveUsage; tools: number }) {
+function UsageLine({ usage, tools, cost = 0n }: { usage: LiveUsage; tools: number; cost?: bigint }) {
   if (usage.calls === 0) return null;
   const parts = [
     tr("{i} vào · {o} ra", { i: compact(usage.input), o: compact(usage.output) }),
     usage.calls > 1 ? tr("{n} lần gọi model", { n: usage.calls }) : "",
     tools > 0 ? tr("{n} tool", { n: tools }) : "",
     seconds(usage.durationMs),
+    cost > 0n ? money(cost) : "",
   ].filter(Boolean);
   return <span className="tabular-nums" title={tr("Token vào / ra của lượt này")}>{parts.join(" · ")}</span>;
 }
@@ -289,7 +290,7 @@ function AssistantMessage({ node, insight, question, disabled, onPick, onRegener
     <AssistantShell model={insight?.model ?? ""} when={time(node.message)}
       footer={
         <div className="group mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-fg-subtle">
-          <UsageLine usage={usageOf(insight)} tools={insight?.toolCalls ?? 0} />
+          <UsageLine usage={usageOf(insight)} tools={insight?.toolCalls ?? 0} cost={insight?.costMicros ?? 0n} />
           <span className="flex items-center gap-2">
             <SiblingNav node={node} onPick={onPick} />
             <CopyButton text={node.message.text} />

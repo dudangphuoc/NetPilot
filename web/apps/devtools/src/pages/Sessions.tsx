@@ -2,12 +2,11 @@ import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { api, errorMessage, type RunSummary } from "@copilot/client";
-import { Card, cx, Empty, ErrorBox, PageHeader, Skeleton, t, locale } from "@copilot/ui";
-import { FILTERS, RunItem, STATUS, usePeople } from "./runView";
-import { useWorkspaceId } from "@copilot/ui";
+import { Card, cx, Empty, ErrorBox, PageHeader, Skeleton, t, locale, useWorkspaceId } from "@copilot/ui";
+import { FILTERS, RunRow, RunTableHead, STATUS, usePeople } from "./runView";
 
-/** S-02: what happened in the workspace, readable without ids — who asked what, which agent and model answered, how it
- * went (status, error), cost and time; live through WatchRuns; grouped by day; stop / resume in place. */
+/** S-02: what happened in the workspace as a calm table — conversation (title, question or error), who, model, tokens,
+ * duration, time — grouped by day, live through WatchRuns; stop / resume on hover. */
 export function Sessions() {
   const ws = useWorkspaceId();
   const [status, setStatus] = useState("");
@@ -21,45 +20,48 @@ export function Sessions() {
     onSettled: () => queries.invalidateQueries({ queryKey: ["runs", ws] }),
   });
   const all = runs.data.runs.filter((r) => !env || r.environment === env);
-  const counts = new Map<string, number>(FILTERS.map((f) => [f, f ? all.filter((r) => r.status === f).length : all.length]));
+  const count = (f: string) => (f ? all.filter((r) => r.status === f).length : all.length);
   const q = search.trim().toLowerCase();
   const list = all.filter((r) => (!status || r.status === status) && (!q || [r.title, r.question, r.agent, r.model, r.error, people.get(r.userId)?.name, people.get(r.userId)?.email, r.id]
     .some((v) => v?.toLowerCase().includes(q))));
-  const days = groupByDay(list);
   return (
     <>
-      <PageHeader title="Sessions">{t("Ai đã hỏi gì, agent và model nào trả lời, kết quả, token và thời gian — cập nhật trực tiếp.")}</PageHeader>
-      <div className="mb-3 flex shrink-0 flex-wrap items-center gap-2">
-        <div className="flex flex-wrap gap-1 rounded-lg border border-line bg-surface p-1">
-          {FILTERS.map((f) => (
-            <button key={f} onClick={() => setStatus(f)} className={cx("flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs", status === f ? "bg-surface-2 text-fg" : "text-fg-muted hover:text-fg")}>
-              {f && <span className={cx("h-2 w-2 rounded-full", STATUS[f].dot)} />}{f ? t(STATUS[f].label) : t("Tất cả")}
-              <span className="tabular-nums text-fg-subtle">{counts.get(f) ?? 0}</span>
+      <PageHeader title="Sessions">{t("Các lượt chạy của workspace, cập nhật trực tiếp.")}</PageHeader>
+      <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-line">
+        <nav className="-mb-px flex flex-wrap gap-4 text-sm" aria-label={t("Trạng thái")}>
+          {FILTERS.filter((f) => !f || count(f) > 0 || f === status).map((f) => (
+            <button key={f} onClick={() => setStatus(f)} className={cx("border-b-2 pb-2", status === f ? "border-primary text-fg" : "border-transparent text-fg-muted hover:text-fg")}>
+              {f ? t(STATUS[f].label) : t("Tất cả")} <span className="text-xs tabular-nums text-fg-subtle">{count(f)}</span>
             </button>
           ))}
-        </div>
-        <select className="input w-36" value={env} onChange={(e) => setEnv(e.target.value)} aria-label={t("Môi trường")}>
-          <option value="">{t("Mọi môi trường")}</option><option value="prod">prod</option><option value="dev">dev</option>
-        </select>
-        <div className="relative min-w-56 flex-1">
-          <Search size={14} className="absolute left-2.5 top-2.5 text-fg-subtle" />
-          <input className="input pl-8" placeholder={t("Tìm theo câu hỏi, tiêu đề, người dùng, agent, model, lỗi")} value={search} onChange={(e) => setSearch(e.target.value)} />
+        </nav>
+        <div className="mb-2 flex items-center gap-2">
+          <select className="input h-8 w-36 py-0 text-sm" value={env} onChange={(e) => setEnv(e.target.value)} aria-label={t("Môi trường")}>
+            <option value="">{t("Mọi môi trường")}</option><option value="prod">prod</option><option value="dev">dev</option>
+          </select>
+          <div className="relative w-64">
+            <Search size={14} className="absolute left-2.5 top-2 text-fg-subtle" />
+            <input className="input h-8 py-0 pl-8 text-sm" placeholder={t("Tìm câu hỏi, người dùng, model…")} value={search} onChange={(e) => setSearch(e.target.value)} />
+          </div>
         </div>
       </div>
       <ErrorBox error={runs.error ? errorMessage(runs.error) : act.error ? errorMessage(act.error) : null} />
-      <Card fill>
-        {runs.isLoading ? <Skeleton rows={6} /> : list.length === 0 ? <Empty>{search || status || env ? t("Không có run khớp bộ lọc.") : t("Chưa có run.")}</Empty> : (
-          <div>
-            {days.map(([day, items]) => (
-              <section key={day} className="mb-3">
-                <h3 className="sticky top-0 z-10 bg-surface px-1 py-1 text-[11px] font-semibold uppercase tracking-wide text-fg-subtle">{day}</h3>
-                <ul className="divide-y divide-line">
-                  {items.map((r) => <RunItem key={r.id} run={r} person={people.get(r.userId)} onAct={(kind) => act.mutate({ id: r.id, kind })} />)}
-                </ul>
+      <Card fill className="!p-0">
+        <div className="shrink-0 pt-3"><RunTableHead /></div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-2">
+          {runs.isLoading ? <div className="p-3"><Skeleton rows={6} /></div> : list.length === 0 ? <Empty>{search || status || env ? t("Không có run khớp bộ lọc.") : t("Chưa có run.")}</Empty>
+            : groupByDay(list).map(([day, items]) => (
+              <section key={day}>
+                <h3 className="sticky top-0 z-20 bg-surface px-3 pb-1 pt-3 text-xs font-medium text-fg-subtle">{day}</h3>
+                {items.map((r) => (
+                  <RunRow key={r.id} run={r} person={people.get(r.userId)} actions={(r.status === "running" || r.status === "suspended" || r.status === "interrupted") ? <>
+                    <button className="rounded px-1.5 text-xs text-rose-600 hover:bg-rose-500/10" onClick={() => act.mutate({ id: r.id, kind: "cancel" })}>{t("Dừng")}</button>
+                    {r.status === "interrupted" && <button className="rounded px-1.5 text-xs text-primary hover:bg-primary/10" onClick={() => act.mutate({ id: r.id, kind: "resume" })}>{t("Chạy tiếp")}</button>}
+                  </> : undefined} />
+                ))}
               </section>
             ))}
-          </div>
-        )}
+        </div>
       </Card>
     </>
   );
