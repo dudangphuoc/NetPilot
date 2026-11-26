@@ -1,6 +1,7 @@
 # Copilot — Agent Harness (.NET Native AOT)
 
 Đọc trước: `cookbook/README.md` → `cookbook/00-tong-quan/01-toan-canh.md` → `cookbook/00-tong-quan/03-quyet-dinh.md`.
+Thêm tính năng: `cookbook/00-tong-quan/04-them-tinh-nang.md` (proto → SQL → handler → gRPC → React, lỗi gate hay gặp).
 Chat chạy chuyên gia động `auto` + plugin (C-28): `cookbook/20-kien-truc/08-chuyen-gia-va-plugin.md`.
 Trạng thái hiện tại: `cookbook/50-lo-trinh/02-p0-nen-tang.md`.
 

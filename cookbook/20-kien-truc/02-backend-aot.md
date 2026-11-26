@@ -66,6 +66,14 @@ Quy tắc phụ thuộc:
 ## 3. CQRS, dữ liệu, hàng đợi
 Giữ nguyên t-platform:
 - Command/Query + handler `ValueTask`, generator sinh `AddGeneratedHandlers()` và dispatcher `switch`.
+- **Đọc code sinh ra** (bản Debug ghi ra đĩa, `EmitCompilerGeneratedFiles` trong `Directory.Build.props`): sau `dotnet build`,
+  mở `src/<project>/obj/Debug/net11.0/generated/`:
+  | Generator | File | Nội dung |
+  |---|---|---|
+  | `CqrsGenerator` | `Copilot.Cqrs.Generators/…/Cqrs.g.cs` | `AddGeneratedHandlers()` + `GeneratedDispatcher` (một `switch` gọi `Pipeline.Run`) |
+  | `SqlGenerator` | `Copilot.Data.Generators/…/<Type>.Sql.g.cs` | thân hàm `[SqlQuery]`: `NpgsqlCommand`, gán `@param`, đọc từng cột vào record |
+  | `ModuleGenerator` | `Copilot.Harness.Generators/…/CopilotModules.g.cs` (project host) | `AddCopilotModules()` gọi `Register` của từng module theo tầng |
+  Trong IDE: F12 vào `AddGeneratedHandlers` / một hàm `[SqlQuery]` cũng mở đúng file này. Bản Release không ghi ra đĩa.
 - Pipeline: `Activity` → `Authorization` → `Validation` → `UnitOfWork` → `Audit` → handler → `Outbox`.
 - `IReadSession` / `IWriteSession` (Npgsql slim), SQL trong `Sql/<Module>/*.sql` với header `-- copilot:query Name :one|:many|:exec|:scalar|:copy`.
 - Optimistic concurrency `xmin`; page token `(created_at, id)`.

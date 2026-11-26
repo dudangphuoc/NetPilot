@@ -43,6 +43,8 @@ public sealed partial class AgentLoop
         var options = scope.ApplyTo(new ChatOptions { Tools = [.. ToolsFor(agent, run, await tools.ResolveAsync(PatternsOf(agent, run), scope, ct))] });
         var messageId = Guid.CreateVersion7().ToString();
         var size = ContextSize.Of(run.Messages, options.Tools);
+        using var activity = HarnessTelemetry.Start("agent.model_call", run.RunId, System.Diagnostics.ActivityKind.Client);
+        activity?.SetTag("copilot.step", run.Step);
         var started = System.Diagnostics.Stopwatch.GetTimestamp();
         await using var updates = chat.GetStreamingResponseAsync(run.Messages, options, ct).GetAsyncEnumerator(ct);
         while (true)
@@ -54,13 +56,26 @@ public sealed partial class AgentLoop
             if (Reasoning(updates.Current) is { Length: > 0 } thought) yield return new ReasoningDelta(run.RunId, ++run.Seq, clock.UtcNow, messageId, thought);
             if (updates.Current.Text is { Length: > 0 } text) yield return new TextDelta(run.RunId, ++run.Seq, clock.UtcNow, messageId, text);
         }
-        if (turn.Error is not null) yield break;
+        if (turn.Error is not null)
+        {
+            HarnessTelemetry.Fail(activity, turn.ErrorCode ?? ProviderCodes.Unavailable, turn.Error);
+            yield break;
+        }
         var response = Complete(run, turn);
+        Tag(activity, response);
         yield return new StepFinished(run.RunId, ++run.Seq, clock.UtcNow, run.Step, "model", response.Usage?.InputTokenCount ?? 0,
             response.Usage?.OutputTokenCount ?? 0, (long)System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds, response.ModelId ?? "")
         {
             SystemChars = size.System, SummaryChars = size.Summary, ToolChars = size.Tools, MessageChars = size.Messages, CostMicros = CostOf(response),
         };
+    }
+
+    private static void Tag(System.Diagnostics.Activity? activity, ChatResponse response)
+    {
+        activity?.SetTag("gen_ai.response.model", response.ModelId);
+        activity?.SetTag("gen_ai.usage.input_tokens", response.Usage?.InputTokenCount ?? 0);
+        activity?.SetTag("gen_ai.usage.output_tokens", response.Usage?.OutputTokenCount ?? 0);
+        activity?.SetTag("copilot.cost_micros", CostOf(response));
     }
 
     private static long CostOf(ChatResponse response) =>

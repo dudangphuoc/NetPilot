@@ -21,6 +21,7 @@ public sealed class RunExecutor(IAgentRunner runner, Live.RunEventHub hub, ILogg
         var gate = new TaskCompletionSource();
         var task = gate.Task.ContinueWith(async opened =>
         {
+            using var activity = HarnessTelemetry.Start("agent.run", runId);
             try { await foreach (var item in events(cts.Token)) { } }
             catch (OperationCanceledException) when (cts.IsCancellationRequested) { }
             catch (Exception e) when (e is not OutOfMemoryException) { log.LogError(e, "background run {Run} failed", runId); }

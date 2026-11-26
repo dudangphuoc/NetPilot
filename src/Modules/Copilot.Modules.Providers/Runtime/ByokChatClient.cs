@@ -58,6 +58,10 @@ public sealed class ByokChatClient(ConnectionResolver resolver, ChatClientFactor
         {
             var o = options?.Clone() ?? new ChatOptions();
             o.ModelId ??= connection.Model;
+            using var activity = HarnessTelemetry.Start("provider.attempt", ProviderScope.From(options).RunId ?? "", System.Diagnostics.ActivityKind.Client);
+            activity?.SetTag("gen_ai.system", connection.Type.ToString());
+            activity?.SetTag("gen_ai.request.model", o.ModelId);
+            activity?.SetTag("copilot.connection_id", connection.Id);
             await using var e = client.GetStreamingResponseAsync(messages, o, ct).GetAsyncEnumerator(ct);
             while (true)
             {
@@ -70,7 +74,11 @@ public sealed class ByokChatClient(ConnectionResolver resolver, ChatClientFactor
                 {
                     Error = mapped;
                 }
-                if (update is null) yield break;
+                if (update is null)
+                {
+                    if (Error is not null) HarnessTelemetry.Fail(activity, Error.Code, Error.Message);
+                    yield break;
+                }
                 foreach (var usage in update.Contents.OfType<UsageContent>())
                 {
                     if (connection.CostMicros(usage.Details.InputTokenCount ?? 0, usage.Details.OutputTokenCount ?? 0) is { } cost)

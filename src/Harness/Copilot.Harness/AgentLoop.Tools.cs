@@ -78,18 +78,35 @@ public sealed partial class AgentLoop
 
     private async ValueTask<ToolDecision> DecideAsync(ToolCallContext call, CancellationToken ct)
     {
+        using var activity = HarnessTelemetry.Start("governance.decide", call.RunId);
+        activity?.SetTag("gen_ai.tool.name", call.Tool);
         foreach (var middleware in _toolMiddleware)
-            if (await middleware.DecideAsync(call, ct) is { Kind: not ToolDecisionKind.Allow } decision) return decision;
+            if (await middleware.DecideAsync(call, ct) is { Kind: not ToolDecisionKind.Allow } decision)
+            {
+                activity?.SetTag("copilot.decision", decision.Kind.ToString());
+                return decision;
+            }
+        activity?.SetTag("copilot.decision", nameof(ToolDecisionKind.Allow));
         return ToolDecision.Allow;
     }
 
     private static async ValueTask<(string Json, bool IsError)> InvokeAsync(AIFunction tool, IDictionary<string, object?>? args, ProviderScope scope, AgentLimits limits, CancellationToken ct)
     {
+        using var activity = HarnessTelemetry.Start("agent.tool_call", scope.RunId ?? "");
+        activity?.SetTag("gen_ai.tool.name", tool.Name);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(limits.ToolTimeoutSeconds));
         try { return (ToolJson.Value(await tool.InvokeAsync(new AIFunctionArguments(args) { Context = new Dictionary<object, object?> { [ProviderScope.Key] = scope } }, timeout.Token)), false); }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return (ToolJson.Error("TOOL_TIMEOUT", $"{tool.Name} exceeded {limits.ToolTimeoutSeconds}s"), true); }
-        catch (Exception e) when (e is not OperationCanceledException) { return (ToolJson.Error("TOOL_FAILED", e.Message), true); }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            HarnessTelemetry.Fail(activity, "TOOL_TIMEOUT");
+            return (ToolJson.Error("TOOL_TIMEOUT", $"{tool.Name} exceeded {limits.ToolTimeoutSeconds}s"), true);
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            HarnessTelemetry.Fail(activity, "TOOL_FAILED", e.Message);
+            return (ToolJson.Error("TOOL_FAILED", e.Message), true);
+        }
     }
 
     private RunEvent AddResult(RunCheckpoint run, string callId, string json, bool isError)
