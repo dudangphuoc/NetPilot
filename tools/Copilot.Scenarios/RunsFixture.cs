@@ -25,10 +25,12 @@ public sealed class RunsFixture : IAsyncDisposable
     private readonly ServiceProvider _services;
     private readonly ScratchDatabase _db;
 
+    /// <summary>Environment variables override config (CI sets Knowledge__EmbeddingEndpoint to its own bge-m3).</summary>
     public RunsFixture(ScratchDatabase db)
     {
         _db = db;
-        var config = new ConfigurationBuilder().AddInMemoryCollection([new("Security:TokenPepper", "scenario-pepper-0123456789-0123456789")]).Build();
+        var config = new ConfigurationBuilder().AddInMemoryCollection([new("Security:TokenPepper", "scenario-pepper-0123456789-0123456789")])
+            .AddEnvironmentVariables().Build();
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton(TimeProvider.System);
