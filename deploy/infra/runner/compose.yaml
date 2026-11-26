@@ -1,0 +1,34 @@
+# Self-hosted GitHub Actions runner for dudangphuoc/NetPilot on the infra machine (C-35): label netpilot-infra.
+# Jobs get their own Docker daemon (dind) — they never see the other containers of this machine. Work tree, caches
+# (NuGet, npm, incremental builds, Ollama model) and the dind image store are volumes, so builds stay warm.
+# Install / update from a dev machine: deploy/infra/runner.sh
+name: copilot-ci
+services:
+  dind:
+    image: docker:27-dind
+    container_name: copilot-ci-dind
+    privileged: true
+    restart: unless-stopped
+    command: ["dockerd", "--host=unix:///var/run/dind/docker.sock"]
+    environment: { DOCKER_TLS_CERTDIR: "" }
+    volumes: [sock:/var/run/dind, work:/home/runner/_work, cache:/cache, docker:/var/lib/docker]
+    cpus: 12
+    mem_limit: 24g
+  runner:
+    image: ghcr.io/actions/actions-runner:latest
+    container_name: copilot-ci-runner
+    restart: unless-stopped
+    user: root
+    entrypoint: ["/bin/bash", "/entry/entry.sh"]
+    depends_on: [dind]
+    environment:
+      RUNNER_URL: https://github.com/dudangphuoc/NetPilot
+      RUNNER_TOKEN: ${RUNNER_TOKEN:-}
+      RUNNER_NAME: infra-i7
+      RUNNER_LABELS: netpilot-infra
+      RUNNER_ALLOW_RUNASROOT: "1"
+      DOCKER_HOST: unix:///var/run/dind/docker.sock
+      COPILOT_CACHE: /cache
+    volumes: [sock:/var/run/dind, work:/home/runner/_work, cache:/cache, state:/state, ./entry.sh:/entry/entry.sh:ro]
+    cpus: 2
+volumes: { sock: {}, work: {}, cache: {}, state: {}, docker: {} }

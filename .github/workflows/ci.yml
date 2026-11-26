@@ -1,6 +1,6 @@
-# CI/CD (C-35): one job on the ARC runner on cenos (netpilot-cenos: 1 runner, Docker-in-Docker, 2 CPUs, caches kept).
-#   every push / PR: gates (web, buf, build + CodeGate) → scenarios (scratch Postgres with AGE)
-#   push to main:    images → GHCR (ghcr.io/dudangphuoc/netpilot/*:<sha>) → gitops-org apps/copilot tag → ArgoCD on cenos
+# CI/CD (C-35), target ≤ 5 min: one job on the self-hosted runner `netpilot-infra` (i7-11700 at home, Docker-in-Docker,
+# persistent cache). deploy/ci/pipeline.sh: web + AOT publish in parallel with build + CodeGate + buf + scenarios;
+# push to main → images ghcr.io/dudangphuoc/netpilot/*:<sha> → gitops-org apps/copilot tag → ArgoCD on cenos.
 # Secret CI_TOKEN: fine-grained PAT — agentic-assistant contents:read (scenario prompts), gitops-org contents:write (CD).
 name: ci
 on:
@@ -10,10 +10,10 @@ on:
 concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   ci:
-    runs-on: netpilot-cenos
-    timeout-minutes: 90
+    runs-on: [self-hosted, netpilot-infra]
+    timeout-minutes: 15
     permissions: { contents: read, packages: write }
-    env: { COPILOT_CACHE: /cache, COPILOT_BUILD_CPUS: "2" }
+    env: { COPILOT_CACHE: /cache }
     steps:
       - uses: actions/checkout@v4
         with: { path: copilot }
@@ -27,13 +27,8 @@ jobs:
             src/be/AgenticAssistant.SelfHosted/policies
       - uses: docker/login-action@v3
         with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
-      - name: Gates
-        run: copilot/deploy/ci/gates.sh
-      - name: Scenarios
-        run: copilot/deploy/ci/scenarios.sh
-      - name: Images
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: copilot/deploy/ci/images.sh "$GITHUB_SHA"
+      - name: Pipeline
+        run: copilot/deploy/ci/pipeline.sh "$GITHUB_SHA" ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && '--push' || '' }}
       - name: Deploy (gitops)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
