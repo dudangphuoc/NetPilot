@@ -29,7 +29,7 @@ export function Tools() {
         </div>
       </Card>
       <McpServers />
-      <Card title="Catalog">
+      <Card fill title="Catalog">
         {tools.isLoading ? <Skeleton /> : (
           <table className="w-full text-sm">
             <tbody>{tools.data?.tools.map((t) => (

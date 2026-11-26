@@ -20,7 +20,7 @@ public sealed class ReplayRunCommandHandler(RunAccess access, IRunStore store, Q
         var cut = StepStart(run, c.FromStep) ?? throw new InvalidArgumentException("RUN_STEP_NOT_FOUND", $"Run has no model step {c.FromStep}");
         var replay = new RunCheckpoint
         {
-            RunId = Guid.CreateVersion7().ToString(), ThreadId = "replay:" + run.RunId, Agent = run.Agent, UserId = run.UserId, WorkspaceId = run.WorkspaceId, Model = run.Model,
+            RunId = Guid.CreateVersion7().ToString(), ThreadId = "replay:" + run.RunId, Agent = run.Agent, UserId = run.UserId, WorkspaceId = run.WorkspaceId, Model = run.Model, Environment = run.Environment,
             AgentVersion = run.AgentVersion, Status = RunStatus.Interrupted, Step = c.FromStep - 1, Messages = [.. run.Messages.Take(cut)],
             ClientTools = [.. run.ClientTools], LoadedTools = [.. run.LoadedTools],
         };

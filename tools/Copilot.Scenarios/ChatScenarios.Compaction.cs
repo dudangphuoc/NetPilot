@@ -56,10 +56,18 @@ public static partial class ChatScenarios
         var list = await f.As(f.Erin, m => m.Query(new ListThreadsQuery(f.Workspace, null, 50)).AsTask());
         await f.ChatAsync(f.Erin, Turn(f, "trả lời bằng model khác", turn.ThreadId) with { Model = "deepseek-pro" }, ScriptedTurn.Say("ok"));
         var picked = Copilot.Harness.ProviderScope.From(((ScriptedChatClient)f.Model.Current).Requests[0].Options).Model;
+        var runs = await f.As(f.Erin, m => m.Query(new Copilot.Modules.Runs.Commands.ListRunsQuery(f.Workspace, null, 200)).AsTask());
+        var listed = runs.Single(x => x.Id == turn.RunId);
+        var outside = await f.RunAsync(f.Workspace, f.Erin, ScriptedTurn.Say("x"));
+        var plain = runs.Count > 0 ? (await f.As(f.Erin, m => m.Query(new Copilot.Modules.Runs.Commands.ListRunsQuery(f.Workspace, null, 200)).AsTask()))
+            .Single(x => x.Id == outside.OfType<Copilot.Harness.RunStarted>().Single().RunId) : null;
         return Expect(titled == "Báo giá máy chủ", $"title '{titled}'")
             ?? Expect(kept == "Báo giá máy chủ", $"a second title must not replace the first: '{kept}'")
             ?? Expect(list.Single(t => t.Id == waiting.ThreadId).Waiting && !list.Single(t => t.Id == turn.ThreadId).Waiting, "waiting dot")
-            ?? Expect(picked == "deepseek-pro", $"picked model must reach the provider scope, got '{picked}'");
+            ?? Expect(picked == "deepseek-pro", $"picked model must reach the provider scope, got '{picked}'")
+            ?? Expect(listed is { Title: "Báo giá máy chủ", Environment: "prod" } && listed.Question.StartsWith("cho mình hỏi", StringComparison.Ordinal),
+                $"run list: '{listed.Title}' / '{listed.Question}' / {listed.Environment}")
+            ?? Expect(plain is { Title: "", Question: "xử lý giúp" }, $"run outside a thread: question from the checkpoint, got '{plain?.Question}'");
     }
 
     private static async Task<string?> Insights(RunsFixture f)

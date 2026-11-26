@@ -37,7 +37,8 @@ public sealed class EvalRunner(IAgentEngine engine, IServiceScopeFactory scopes,
         var text = new System.Text.StringBuilder();
         var tools = new List<string>();
         string? error = null;
-        var request = new RunRequest(c.Agent, "eval-" + c.Id, [new ChatMessage(ChatRole.User, c.Input)], [], userId.ToString(), workspaceId.ToString());
+        var request = new RunRequest(c.Agent, "eval-" + c.Id, [new ChatMessage(ChatRole.User, c.Input)], [], userId.ToString(), workspaceId.ToString(),
+            Environment: RunEnvironment.Dev);
         try
         {
             await foreach (var e in engine.RunAsync(request, timeout.Token))

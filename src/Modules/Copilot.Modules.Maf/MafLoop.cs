@@ -20,6 +20,7 @@ public sealed partial class MafLoop(MafRegistry registry, IChatClient chat, Tool
         {
             RunId = request.RunId ?? Guid.CreateVersion7().ToString(), ThreadId = request.ThreadId, Agent = request.Agent, UserId = request.UserId,
             WorkspaceId = request.WorkspaceId, AgentVersion = reg?.Version ?? 0,
+            Environment = request.Environment is { } name && RunEnvironment.IsKnown(name) ? name : RunEnvironment.Prod,
         };
         yield return new RunStarted(run.RunId, ++run.Seq, clock.UtcNow, run.ThreadId, run.Agent);
         if (reg is null || await GateAsync(run, ct) is { Continue: false })

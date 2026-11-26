@@ -27,13 +27,13 @@ export function Policies() {
   return (
     <>
       <PageHeader title="Policies">{t("Không khớp luật nào: tool side effect cần duyệt (trừ khi default là deny). Bằng priority: luật chặt hơn thắng.")}</PageHeader>
-      <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
-        <Card title={`Policy pack${gov.data?.policyVersion ? ` · v${gov.data.policyVersion}` : t(" · chưa có (mặc định)")}`}>
+      <div className="grid min-h-0 flex-1 gap-4 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_360px]">
+        <Card fill title={`Policy pack${gov.data?.policyVersion ? ` · v${gov.data.policyVersion}` : t(" · chưa có (mặc định)")}`}>
           <ErrorBox error={save.error ? errorMessage(save.error) : null} />
-          <textarea className="input mono h-[60vh] text-xs" value={yaml} onChange={(e) => setYaml(e.target.value)} spellCheck={false} />
-          <button className="btn-primary mt-2" disabled={save.isPending} onClick={() => save.mutate()}>{t("Lưu version mới")}</button>
+          <textarea className="input mono min-h-64 flex-1 text-xs" value={yaml} onChange={(e) => setYaml(e.target.value)} spellCheck={false} />
+          <button className="btn-primary mt-2 self-start" disabled={save.isPending} onClick={() => save.mutate()}>{t("Lưu version mới")}</button>
         </Card>
-        <Card title={t("Thử luật (theo bản đã lưu)")}>
+        <Card fill title={t("Thử luật (theo bản đã lưu)")}>
           <div className="space-y-2">
             <Field label="Tool"><input className="input mono" value={probe.tool} onChange={(e) => setProbe({ ...probe, tool: e.target.value })} /></Field>
             <Field label="Agent"><input className="input mono" value={probe.agent} onChange={(e) => setProbe({ ...probe, agent: e.target.value })} /></Field>

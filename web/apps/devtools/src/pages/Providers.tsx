@@ -20,7 +20,7 @@ export function Providers() {
       </PageHeader>
       <ErrorBox error={q.error ? errorMessage(q.error) : null} />
       <ByokPolicy />
-      <Card>
+      <Card fill>
         {q.isLoading ? <Skeleton /> : (q.data?.connections.length ?? 0) === 0 ? <Empty>{t("Chưa có connection — chat sẽ báo PROVIDER_NO_ELIGIBLE_MODEL.")}</Empty> : (
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-fg-muted"><tr><th className="pb-2">{t("Tên")}</th><th>{t("Chủ")}</th><th>{t("Giao thức")}</th><th>{t("Loại")}</th><th>{t("Model mặc định")}</th><th>Key</th></tr></thead>

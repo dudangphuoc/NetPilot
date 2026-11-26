@@ -14,7 +14,7 @@ public sealed class GovernanceToolMiddleware(GovernanceReader reader, AuditLog a
     public async ValueTask<ToolDecision> DecideAsync(ToolCallContext call, CancellationToken cancellationToken)
     {
         var workspace = Guid.TryParse(call.WorkspaceId, out var ws) ? ws : (Guid?)null;
-        var (policy, kill) = await reader.ReadAsync(workspace, cancellationToken);
+        var (policy, kill) = await reader.ReadAsync(workspace, cancellationToken, call.Environment);
         if (kill.Instance || kill.Workspace)
         {
             await Audit(call, workspace, "gov.ToolDenied", "kill-switch");

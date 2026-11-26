@@ -36,6 +36,16 @@ message RunSummary {
   int64 output_tokens = 9;
   google.protobuf.Timestamp created_at = 10;
   google.protobuf.Timestamp updated_at = 11;
+  // dev | prod (C-33)
+  string environment = 12;
+  // Title of the Chatbox thread (empty for runs outside a thread).
+  string title = 13;
+  // The user's message this run answers (first 300 characters).
+  string question = 14;
+  // Model of the last model call.
+  string model = 15;
+  // Message of the failure, when the run failed.
+  string error = 16;
 }
 
 message RunEventRecord {

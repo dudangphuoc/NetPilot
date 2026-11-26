@@ -21,6 +21,7 @@ public static partial class AgentScenarios
         yield return new("publish_checks_partials", () => Partials(f));
         yield return new("run_uses_db_agent_and_templates", () => RunWithTemplates(f));
         yield return new("builtin_agent_fallback_and_shadow", () => Builtins(f));
+        yield return new("environments_pin_promote", () => Environments(f));
         foreach (var s in ToolScenarios(f)) yield return s;
     }
 

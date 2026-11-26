@@ -14,7 +14,8 @@ public sealed class GovernanceModule : IHarnessModule
 {
     public static void Register(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddSingleton<GovernanceReader>();
+        services.AddSingleton(sp => new GovernanceReader(sp.GetRequiredService<IServiceScopeFactory>(), sp.GetService<IRunEnvironments>()));
+        services.AddSingleton<IPolicyVersions>(sp => sp.GetRequiredService<GovernanceReader>());
         services.AddSingleton<AuditLog>();
         services.AddSingleton<IToolMiddleware, GovernanceToolMiddleware>();
         services.AddSingleton<IRunMiddleware, KillSwitchRunMiddleware>();

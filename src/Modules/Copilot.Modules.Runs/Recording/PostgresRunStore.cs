@@ -14,7 +14,7 @@ public sealed class PostgresRunStore(IServiceScopeFactory scopes, IClock clock) 
     {
         await using var scope = scopes.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<IWriteSession>().UpsertRunAsync(c.RunId, Parse(c.WorkspaceId), Parse(c.UserId), c.ThreadId, c.Agent,
-            c.AgentVersion, c.Status, CheckpointJson.Serialize(c), c.InputTokens, c.OutputTokens, clock.UtcNow, cancellationToken);
+            c.AgentVersion, c.Status, CheckpointJson.Serialize(c), c.InputTokens, c.OutputTokens, c.Environment, clock.UtcNow, cancellationToken);
     }
 
     public async ValueTask<RunCheckpoint?> LoadAsync(string runId, CancellationToken cancellationToken)

@@ -27,7 +27,7 @@ public sealed partial class AgentLoop
         var tool = (await tools.ResolveAsync(PatternsOf(agent, run), ScopeOf(run), ct)).FirstOrDefault(t => t.Name == call.Name);
         if (tool is null) return AddResult(run, call.CallId, ToolJson.Error("TOOL_NOT_FOUND", $"Tool '{call.Name}' is not available to this agent"), true);
         var context = new ToolCallContext(run.RunId, run.Agent, run.UserId, call.CallId, call.Name,
-            call.Arguments?.AsReadOnly() ?? new Dictionary<string, object?>().AsReadOnly(), ToolMetadata.IsSideEffect(tool), run.WorkspaceId);
+            call.Arguments?.AsReadOnly() ?? new Dictionary<string, object?>().AsReadOnly(), ToolMetadata.IsSideEffect(tool), run.WorkspaceId, run.Environment);
         var decision = await DecideAsync(context, ct);
         switch (decision.Kind)
         {

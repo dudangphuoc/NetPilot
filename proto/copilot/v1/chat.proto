@@ -41,6 +41,8 @@ message StreamRequest {
   repeated string file_ids = 9;
   // Model picked for this turn (from ProvidersService.ListMyModels); empty: the tier's model.
   string model = 10;
+  // dev (DevTools Playground) | prod (default: Chatbox, API); picks pins, limits and budget (C-33).
+  string environment = 11;
 }
 
 // First item of a Stream/Regenerate: ids the client needs to resume, cancel and place the answer in the thread.

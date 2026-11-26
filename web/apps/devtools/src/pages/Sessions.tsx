@@ -1,62 +1,80 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Search } from "lucide-react";
 import { api, errorMessage, type RunSummary } from "@copilot/client";
-import { Card, Empty, ErrorBox, PageHeader, RelTime, ShortId, Skeleton, StatusBadge, t, locale } from "@copilot/ui";
+import { Card, cx, Empty, ErrorBox, PageHeader, Skeleton, t, locale } from "@copilot/ui";
+import { FILTERS, RunItem, STATUS, usePeople } from "./runView";
 import { useWorkspaceId } from "@copilot/ui";
 
-const statuses = ["", "running", "suspended", "interrupted", "completed", "failed", "cancelled"];
-
-/** S-02: runs of the workspace, live through WatchRuns (the server pushes every change); stop / resume. */
+/** S-02: what happened in the workspace, readable without ids — who asked what, which agent and model answered, how it
+ * went (status, error), cost and time; live through WatchRuns; grouped by day; stop / resume in place. */
 export function Sessions() {
   const ws = useWorkspaceId();
   const [status, setStatus] = useState("");
+  const [env, setEnv] = useState("");
   const [search, setSearch] = useState("");
   const queries = useQueryClient();
-  const runs = useLiveRuns(ws, status);
+  const runs = useLiveRuns(ws, "");
+  const people = usePeople(ws);
   const act = useMutation({
     mutationFn: async ({ id, kind }: { id: string; kind: "cancel" | "resume" }) => { if (kind === "cancel") await api.runs.cancelRun({ runId: id }); else await api.runs.resumeRun({ runId: id }); },
     onSettled: () => queries.invalidateQueries({ queryKey: ["runs", ws] }),
   });
-  const list = (runs.data?.runs ?? []).filter((r) => !search || r.id.includes(search) || r.userId.includes(search) || r.agent.includes(search));
+  const all = runs.data.runs.filter((r) => !env || r.environment === env);
+  const counts = new Map<string, number>(FILTERS.map((f) => [f, f ? all.filter((r) => r.status === f).length : all.length]));
+  const q = search.trim().toLowerCase();
+  const list = all.filter((r) => (!status || r.status === status) && (!q || [r.title, r.question, r.agent, r.model, r.error, people.get(r.userId)?.name, people.get(r.userId)?.email, r.id]
+    .some((v) => v?.toLowerCase().includes(q))));
+  const days = groupByDay(list);
   return (
     <>
-      <PageHeader title="Sessions">{t("Run trong workspace, cập nhật trực tiếp (WatchRuns).")}</PageHeader>
-      <div className="mb-3 flex gap-2">
-        <select className="input max-w-48" value={status} onChange={(e) => setStatus(e.target.value)}>
-          {statuses.map((s) => <option key={s} value={s}>{s || t("mọi trạng thái")}</option>)}
+      <PageHeader title="Sessions">{t("Ai đã hỏi gì, agent và model nào trả lời, kết quả, token và thời gian — cập nhật trực tiếp.")}</PageHeader>
+      <div className="mb-3 flex shrink-0 flex-wrap items-center gap-2">
+        <div className="flex flex-wrap gap-1 rounded-lg border border-line bg-surface p-1">
+          {FILTERS.map((f) => (
+            <button key={f} onClick={() => setStatus(f)} className={cx("flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs", status === f ? "bg-surface-2 text-fg" : "text-fg-muted hover:text-fg")}>
+              {f && <span className={cx("h-2 w-2 rounded-full", STATUS[f].dot)} />}{f ? t(STATUS[f].label) : t("Tất cả")}
+              <span className="tabular-nums text-fg-subtle">{counts.get(f) ?? 0}</span>
+            </button>
+          ))}
+        </div>
+        <select className="input w-36" value={env} onChange={(e) => setEnv(e.target.value)} aria-label={t("Môi trường")}>
+          <option value="">{t("Mọi môi trường")}</option><option value="prod">prod</option><option value="dev">dev</option>
         </select>
-        <input className="input max-w-72" placeholder={t("Tìm theo run id, user id, agent")} value={search} onChange={(e) => setSearch(e.target.value)} />
+        <div className="relative min-w-56 flex-1">
+          <Search size={14} className="absolute left-2.5 top-2.5 text-fg-subtle" />
+          <input className="input pl-8" placeholder={t("Tìm theo câu hỏi, tiêu đề, người dùng, agent, model, lỗi")} value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
       </div>
       <ErrorBox error={runs.error ? errorMessage(runs.error) : act.error ? errorMessage(act.error) : null} />
-      <Card>
-        {runs.isLoading ? <Skeleton rows={6} /> : list.length === 0 ? <Empty>{t("Chưa có run.")}</Empty> : (
-          <table className="w-full text-sm">
-            <thead className="text-left text-xs text-fg-muted">
-              <tr><th className="pb-2">Run</th><th>Agent</th><th>{t("Trạng thái")}</th><th>{t("Người dùng")}</th><th className="text-right">Token</th><th className="text-right">{t("Cập nhật")}</th><th /></tr>
-            </thead>
-            <tbody>
-              {list.map((r) => (
-                <tr key={r.id} className="border-t border-line">
-                  <td className="py-1.5"><Link to="/sessions/$runId" params={{ runId: r.id }}><ShortId id={r.id} /></Link></td>
-                  <td>{r.agent}@{r.agentVersion}</td>
-                  <td><StatusBadge status={r.status} /></td>
-                  <td><ShortId id={r.userId} /></td>
-                  <td className="text-right tabular-nums">{Number(r.inputTokens + r.outputTokens).toLocaleString(locale())}</td>
-                  <td className="text-right text-fg-muted"><RelTime at={r.updatedAt} /></td>
-                  <td className="text-right">
-                    {(r.status === "running" || r.status === "suspended" || r.status === "interrupted") &&
-                      <button className="btn-ghost px-2 py-0.5 text-xs" onClick={() => act.mutate({ id: r.id, kind: "cancel" })}>{t("Dừng")}</button>}
-                    {r.status === "interrupted" && <button className="btn-primary ml-1 px-2 py-0.5 text-xs" onClick={() => act.mutate({ id: r.id, kind: "resume" })}>{t("Chạy tiếp")}</button>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <Card fill>
+        {runs.isLoading ? <Skeleton rows={6} /> : list.length === 0 ? <Empty>{search || status || env ? t("Không có run khớp bộ lọc.") : t("Chưa có run.")}</Empty> : (
+          <div>
+            {days.map(([day, items]) => (
+              <section key={day} className="mb-3">
+                <h3 className="sticky top-0 z-10 bg-surface px-1 py-1 text-[11px] font-semibold uppercase tracking-wide text-fg-subtle">{day}</h3>
+                <ul className="divide-y divide-line">
+                  {items.map((r) => <RunItem key={r.id} run={r} person={people.get(r.userId)} onAct={(kind) => act.mutate({ id: r.id, kind })} />)}
+                </ul>
+              </section>
+            ))}
+          </div>
         )}
       </Card>
     </>
   );
+}
+
+function groupByDay(runs: RunSummary[]): [string, RunSummary[]][] {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const label = (r: RunSummary) => {
+    const d = new Date(Number(r.createdAt?.seconds ?? 0n) * 1000); d.setHours(0, 0, 0, 0);
+    const diff = Math.round((today.getTime() - d.getTime()) / 86_400_000);
+    return diff === 0 ? t("Hôm nay") : diff === 1 ? t("Hôm qua") : d.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" });
+  };
+  const groups = new Map<string, RunSummary[]>();
+  for (const r of runs) { const k = label(r); groups.set(k, [...(groups.get(k) ?? []), r]); }
+  return [...groups.entries()];
 }
 
 /** The run list kept current by the WatchRuns stream (reconnects every 5 s after an error). */

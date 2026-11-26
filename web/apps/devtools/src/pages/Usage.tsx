@@ -35,7 +35,7 @@ export function Usage() {
           ))}
         </Card>
       )}
-      <Card title={t("Chi tiết")}>
+      <Card fill title={t("Chi tiết")}>
         {usage.isLoading ? <Skeleton /> : rows.length === 0 ? <Empty>{t("Chưa có run trong khoảng này.")}</Empty> : (
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-fg-muted"><tr><th>{t("Ngày")}</th><th>Agent</th><th>{t("Người dùng")}</th><th className="text-right">Run</th><th className="text-right">{t("Lỗi")}</th><th className="text-right">{t("Token vào / ra")}</th></tr></thead>

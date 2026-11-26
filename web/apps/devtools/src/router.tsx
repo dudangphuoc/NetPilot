@@ -11,6 +11,7 @@ const Providers = lazyRouteComponent(() => import("./pages/Providers"), "Provide
 const Agents = lazyRouteComponent(() => import("./pages/Agents"), "Agents");
 const Tools = lazyRouteComponent(() => import("./pages/Tools"), "Tools");
 const Policies = lazyRouteComponent(() => import("./pages/Policies"), "Policies");
+const Environments = lazyRouteComponent(() => import("./pages/Environments"), "Environments");
 const Members = lazyRouteComponent(() => import("./pages/Members"), "Members");
 const Playground = lazyRouteComponent(() => import("./pages/Playground"), "Playground");
 const Decision = lazyRouteComponent(() => import("./pages/Decision"), "Decision");
@@ -27,7 +28,7 @@ const sessionView = createRoute({ getParentRoute: () => root, path: "/sessions/$
 
 const tree = root.addChildren([
   page("/", Overview), page("/sessions", Sessions), sessionView, page("/approvals", Approvals), page("/kill-switch", KillSwitch),
-  page("/providers", Providers), page("/agents", Agents), page("/tools", Tools), page("/policies", Policies), page("/members", Members),
+  page("/providers", Providers), page("/agents", Agents), page("/tools", Tools), page("/policies", Policies), page("/environments", Environments), page("/members", Members),
   page("/playground", Playground), page("/decision", Decision), page("/audit", Audit), page("/infra", Infra), page("/evals", Evals), page("/usage", Usage), page("/knowledge", Knowledge), page("/flow", DataFlow),
 ]);
 

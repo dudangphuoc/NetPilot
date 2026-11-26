@@ -12,7 +12,7 @@ export function Approvals() {
     <>
       <PageHeader title={t("Duyệt")}>{t("Tool call đang chờ người duyệt trong workspace.")}</PageHeader>
       <ErrorBox error={q.error ? errorMessage(q.error) : null} />
-      <Card>
+      <Card fill>
         {q.isLoading ? <Skeleton /> : (q.data?.approvals.length ?? 0) === 0 ? <Empty>{t("Không có gì chờ duyệt.")}</Empty> : (
           <div className="space-y-3">{q.data!.approvals.map((a) => <ApprovalCard key={a.id} approval={a} />)}</div>
         )}

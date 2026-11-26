@@ -17,6 +17,8 @@ public sealed class AgentsModule : IHarnessModule
     {
         services.TryAddSingleton<ITemplateRenderer, TemplateRenderer>();
         services.AddSingleton<IAgentCatalog, DbAgentCatalog>();
+        services.AddSingleton<Environments.DbRunEnvironments>();
+        services.AddSingleton<IRunEnvironments>(sp => sp.GetRequiredService<Environments.DbRunEnvironments>());
         services.AddGeneratedHandlers();
     }
 }

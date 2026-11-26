@@ -16,6 +16,9 @@ public sealed class RunsModule : IHarnessModule
     public static void Register(IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton<IRunStore, PostgresRunStore>();
+        services.AddSingleton<IRunMiddleware>(sp => sp.GetService<IRunEnvironments>() is { } envs
+            ? new BudgetRunMiddleware(sp.GetRequiredService<IServiceScopeFactory>(), envs, sp.GetRequiredService<Copilot.Security.IClock>())
+            : new NoBudget());
         services.AddSingleton<Live.RunEventHub>();
         services.AddSingleton<Live.RunFollower>();
         services.AddSingleton(new Threads.ContextWindows(configuration));

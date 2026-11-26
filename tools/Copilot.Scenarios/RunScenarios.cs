@@ -53,6 +53,7 @@ public static partial class RunScenarios
         yield return new("cancel_suspended_run", () => Cancel(f));
         yield return new("interrupted_sweep_and_resume", () => Interrupted(f));
         yield return new("personal_runs_private", () => Personal(f));
+        yield return new("environment_daily_budget", () => Budget(f));
         foreach (var scenario in ChatScenarios.All(f)) yield return scenario;
         foreach (var scenario in MafScenarios.All(f)) yield return scenario;
         foreach (var scenario in KnowledgeScenarios.All(f)) yield return scenario;

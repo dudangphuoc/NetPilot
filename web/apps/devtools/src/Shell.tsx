@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, Outlet } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, Bot, CheckCheck, FileText, FlaskConical, Gauge, ListChecks, BarChart3, BookOpen, Workflow, Network, KeyRound, LogOut, Plug, Power, Scale, ScrollText, Shield, Sparkles, Users, Wrench } from "lucide-react";
+import { Activity, Bot, CheckCheck, FileText, FlaskConical, Gauge, ListChecks, BarChart3, BookOpen, Workflow, Network, KeyRound, Layers, LogOut, Plug, Power, Scale, ScrollText, Shield, Sparkles, Users, Wrench } from "lucide-react";
 import { api } from "@copilot/client";
 import { useSession, useWorkspaceId, t, LanguageSwitch } from "@copilot/ui";
 
@@ -16,6 +16,7 @@ const groups: { title: string; items: Item[] }[] = [
     { to: "/kill-switch", label: "Sự cố & kill-switch", icon: <Power size={16} /> },
   ] },
   { title: "Cấu hình", items: [
+    { to: "/environments", label: "Môi trường", icon: <Layers size={16} /> },
     { to: "/providers", label: "Providers & key", icon: <Plug size={16} /> },
     { to: "/agents", label: "Agents", icon: <Bot size={16} /> },
     { to: "/knowledge", label: "Tri thức", icon: <BookOpen size={16} /> },
@@ -73,7 +74,7 @@ export function Shell() {
           <button className="btn-ghost px-2 py-1" onClick={logout} title={t("Đăng xuất")}><LogOut size={14} /></button>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 overflow-y-auto p-6">
+      <main className="flex min-w-0 flex-1 flex-col overflow-y-auto p-6">
         {ws ? <Outlet /> : <div className="text-fg-muted"><FileText size={16} className="inline" /> {t("Tài khoản chưa thuộc workspace nào.")}</div>}
       </main>
     </div>

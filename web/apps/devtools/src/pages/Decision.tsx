@@ -21,8 +21,8 @@ export function Decision() {
   return (
     <>
       <PageHeader title="Decision playground">{t("Câu hỏi có kiểu: choice (chọn một), score (mức theo thứ tự), noul (xác suất đúng của câu yes/no).")}</PageHeader>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
+      <div className="grid min-h-0 flex-1 gap-4 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-2">
+        <Card fill>
           <div className="space-y-3">
             <Field label="State"><textarea className="input h-28" value={state} onChange={(e) => setState(e.target.value)} /></Field>
             <Field label={t("Loại")}><select className="input" value={kind} onChange={(e) => setKind(Number(e.target.value))}>
@@ -33,7 +33,7 @@ export function Decision() {
             <button className="btn-primary" disabled={decide.isPending} onClick={() => decide.mutate()}>{t("Hỏi")}</button>
           </div>
         </Card>
-        <Card title={t("Đáp án")}>
+        <Card fill title={t("Đáp án")}>
           <ErrorBox error={decide.error ? errorMessage(decide.error) : null} />
           {a && <div className="space-y-1 text-sm">
             <div>{t("Trả lời bởi")} <span className="mono">{decide.data!.decidedBy}</span> · {String(decide.data!.inputTokens)} token</div>

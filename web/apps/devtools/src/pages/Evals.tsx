@@ -32,7 +32,7 @@ function Runs() {
   const start = useMutation({ mutationFn: () => api.evals.runSuite({ workspaceId: ws }), onSettled: () => queries.invalidateQueries({ queryKey: ["eval-runs"] }) });
   const [open, setOpen] = useState<string | null>(null);
   return (
-    <Card title={t("Lần chạy")} actions={<button className="btn-primary" disabled={start.isPending} onClick={() => start.mutate()}>{t("Chạy bộ case")}</button>}>
+    <Card fill title={t("Lần chạy")} actions={<button className="btn-primary" disabled={start.isPending} onClick={() => start.mutate()}>{t("Chạy bộ case")}</button>}>
       <ErrorBox error={start.error ? errorMessage(start.error) : runs.error ? errorMessage(runs.error) : null} />
       {runs.isLoading ? <Skeleton /> : runs.data?.runs.length === 0 ? <Empty>{t("Chưa chạy lần nào.")}</Empty> : (
         <div className="space-y-2">
@@ -73,7 +73,7 @@ function Cases({ onEdit }: { onEdit: (d: Draft) => void }) {
   const edit = (c: EvalCase) => onEdit({ id: c.id, name: c.name, agent: c.agent, input: c.input, contains: c.criteria?.contains.join("\n") ?? "",
     notContains: c.criteria?.notContains.join("\n") ?? "", tools: c.criteria?.tools.join("\n") ?? "", sourceMessageId: c.sourceMessageId });
   return (
-    <Card title={t("Bộ case ({n})", { n: cases.data?.cases.length ?? 0 })} actions={<div className="flex gap-2">
+    <Card fill title={t("Bộ case ({n})", { n: cases.data?.cases.length ?? 0 })} actions={<div className="flex gap-2">
       <button className="btn-ghost" disabled={seed.isPending} onClick={() => seed.mutate()}>{t("Nạp bộ mẫu (10)")}</button>
       <button className="btn-primary" onClick={() => onEdit(blank)}>{t("Thêm case")}</button></div>}>
       <ErrorBox error={cases.error ? errorMessage(cases.error) : seed.error ? errorMessage(seed.error) : remove.error ? errorMessage(remove.error) : null} />
@@ -102,7 +102,7 @@ function FeedbackList({ onCase }: { onCase: (f: Feedback) => void }) {
   const [rating, setRating] = useState(-1);
   const list = useQuery({ queryKey: ["feedback", ws, rating], queryFn: () => api.evals.listFeedback({ workspaceId: ws, rating }) });
   return (
-    <Card title={t("Phản hồi từ Chatbox")} actions={<select className="input w-auto" value={rating} onChange={(e) => setRating(Number(e.target.value))}>
+    <Card fill title={t("Phản hồi từ Chatbox")} actions={<select className="input w-auto" value={rating} onChange={(e) => setRating(Number(e.target.value))}>
       <option value={-1}>👎</option><option value={1}>👍</option><option value={0}>{t("Tất cả")}</option></select>}>
       <ErrorBox error={list.error ? errorMessage(list.error) : null} />
       {list.isLoading ? <Skeleton /> : list.data?.items.length === 0 ? <Empty>{t("Chưa có phản hồi trong workspace này.")}</Empty> : (

@@ -55,7 +55,7 @@ function Sources() {
         <Stat label={t("Thực thể")} value={rows.reduce((n, s) => n + s.entities, 0)} />
         <Stat label={t("Quan hệ")} value={rows.reduce((n, s) => n + s.relations, 0)} />
       </div>
-      <Card title={t("Nguồn tri thức")} actions={<div className="flex items-center gap-3">
+      <Card fill title={t("Nguồn tri thức")} actions={<div className="flex items-center gap-3">
         <label className="flex items-center gap-1.5 text-xs text-fg-muted"><input type="checkbox" checked={threads} onChange={(e) => setThreads(e.target.checked)} />{t("Gồm file đính kèm trong chat")}</label>
         <input ref={picker} type="file" multiple hidden onChange={(e) => { if (e.target.files) void upload(e.target.files); e.target.value = ""; }} />
         <button className="btn-primary" onClick={() => picker.current?.click()}>{t("Nạp tài liệu")}</button></div>}>
@@ -112,7 +112,7 @@ function SearchTry() {
   const [query, setQuery] = useState("");
   const search = useMutation({ mutationFn: () => api.knowledge.search({ workspaceId: ws, query, limit: 8 }) });
   return (
-    <Card title={t("Tìm như chuyên gia (knowledge_search)")}>
+    <Card fill title={t("Tìm như chuyên gia (knowledge_search)")}>
       <form className="mb-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (query.trim()) search.mutate(); }}>
         <input className="input flex-1" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Câu hỏi, ví dụ: được nghỉ phép bao nhiêu ngày?")} />
         <button className="btn-primary" disabled={!query.trim() || search.isPending}>{t("Tìm")}</button>
@@ -140,7 +140,7 @@ function GraphTab() {
   const ws = useWorkspaceId();
   const q = useQuery({ queryKey: ["kb-graph", ws], queryFn: () => api.knowledge.getGraph({ workspaceId: ws, limit: 300 }) });
   return (
-    <Card title={t("Đồ thị tri thức ({e} thực thể, {r} quan hệ)", { e: q.data?.entities ?? 0, r: q.data?.relations ?? 0 })}>
+    <Card fill title={t("Đồ thị tri thức ({e} thực thể, {r} quan hệ)", { e: q.data?.entities ?? 0, r: q.data?.relations ?? 0 })}>
       <ErrorBox error={q.error ? errorMessage(q.error) : null} />
       {q.isLoading ? <Skeleton rows={6} /> : (q.data?.nodes.length ?? 0) === 0 ? <Empty>{t("Chưa có thực thể — nạp tài liệu để mô hình rút thực thể và quan hệ.")}</Empty>
         : <ForceGraph nodes={q.data!.nodes} edges={q.data!.edges} />}

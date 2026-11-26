@@ -13,7 +13,7 @@ namespace Copilot.Modules.Runs.Threads;
 /// (edit: old parent; Guid.Empty: root; default: latest); run starts after commit with the branch as history.</summary>
 [Access(AccessKind.Authenticated)]
 public sealed record StartChatCommand(Guid? WorkspaceId, string Agent, Guid? ThreadId, Guid? ParentMessageId, string Text, IReadOnlyList<ClientToolSpec> ClientTools,
-    IReadOnlyList<Guid>? FileIds = null, string? Model = null) : ICommand<ChatStarted>;
+    IReadOnlyList<Guid>? FileIds = null, string? Model = null, string? Environment = null) : ICommand<ChatStarted>;
 
 /// <summary>Handles <see cref="StartChatCommand"/>.</summary>
 public sealed class StartChatCommandHandler(IWriteSession db, IClock clock, ICurrentUser user, WorkspaceAuthorizer auth, ThreadAccess threads,
@@ -45,7 +45,8 @@ public sealed class StartChatCommandHandler(IWriteSession db, IClock clock, ICur
         await db.InsertThreadRunAsync(runId, threadId, userMessage, clock.UtcNow, ct);
         await db.TouchThreadAsync(threadId, clock.UtcNow, ct);
         history.Add(new Microsoft.Extensions.AI.ChatMessage(Microsoft.Extensions.AI.ChatRole.User, text));
-        var request = new RunRequest(c.Agent, threadId.ToString(), history, c.ClientTools, userId.ToString(), c.WorkspaceId?.ToString(), runId, Model(c.Model));
+        var request = new RunRequest(c.Agent, threadId.ToString(), history, c.ClientTools, userId.ToString(), c.WorkspaceId?.ToString(), runId, Model(c.Model),
+            c.Environment is { Length: > 0 } env ? (RunEnvironment.IsKnown(env) ? env : throw new InvalidArgumentException("ENV_UNKNOWN", "environment is dev or prod")) : null);
         await queue.EnqueueAsync(request, ct);
         return new ChatStarted(runId, threadId, userMessage);
     }

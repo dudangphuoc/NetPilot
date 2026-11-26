@@ -12,7 +12,7 @@ public sealed class GovernanceGate(IEnumerable<IToolMiddleware> middleware, RunC
     {
         var tool = tools.FirstOrDefault(t => t.Name == call.Name);
         var context = new ToolCallContext(run.RunId, run.Agent, run.UserId, call.CallId, call.Name,
-            call.Arguments?.AsReadOnly() ?? new Dictionary<string, object?>().AsReadOnly(), tool is not null && ToolMetadata.IsSideEffect(tool), run.WorkspaceId);
+            call.Arguments?.AsReadOnly() ?? new Dictionary<string, object?>().AsReadOnly(), tool is not null && ToolMetadata.IsSideEffect(tool), run.WorkspaceId, run.Environment);
         foreach (var m in _chain)
             if (await m.DecideAsync(context, ct) is { Kind: not ToolDecisionKind.Allow } decision) return decision;
         return ToolDecision.Allow;

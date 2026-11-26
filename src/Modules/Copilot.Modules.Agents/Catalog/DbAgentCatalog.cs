@@ -12,16 +12,24 @@ public sealed class DbAgentCatalog(IServiceScopeFactory scopes, IEnumerable<Agen
 {
     private readonly InMemoryAgentCatalog _builtins = new(builtins);
 
-    public async ValueTask<AgentDefinition?> GetAsync(string agentRef, Guid? workspaceId, CancellationToken cancellationToken)
+    public ValueTask<AgentDefinition?> GetAsync(string agentRef, Guid? workspaceId, CancellationToken cancellationToken) =>
+        GetAsync(agentRef, workspaceId, new Dictionary<string, int>(), cancellationToken);
+
+    /// <summary>templatePins (an environment's, C-33) choose template versions; other templates use their latest.</summary>
+    public async ValueTask<AgentDefinition?> GetAsync(string agentRef, Guid? workspaceId, IReadOnlyDictionary<string, int> templatePins,
+        CancellationToken cancellationToken)
     {
         var builtin = await _builtins.GetAsync(agentRef, null, cancellationToken);
         if (workspaceId is not { } ws) return builtin;
         await using var scope = scopes.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<IReadSession>();
-        var templates = await db.LatestTemplatesAsync(ws, cancellationToken);
+        var templates = templatePins.Count == 0 ? await db.LatestTemplatesAsync(ws, cancellationToken) : Pinned(await db.TemplateVersionsAsync(ws, cancellationToken), templatePins);
         if (await AgentRef.LoadAsync(db, ws, agentRef, cancellationToken) is { } row) return ToDefinition(row, templates);
         return builtin is null ? null : WithWorkspaceTemplates(builtin, templates);
     }
+
+    private static List<TemplateRow> Pinned(List<TemplateRow> all, IReadOnlyDictionary<string, int> pins) =>
+        [.. all.GroupBy(t => t.Key).Select(g => pins.TryGetValue(g.Key, out var v) && g.FirstOrDefault(t => t.Version == v) is { } p ? p : g.MaxBy(t => t.Version)!)];
 
     /// <summary>A built-in agent's default partials (version 0) overridden by the workspace's latest templates.</summary>
     private static AgentDefinition WithWorkspaceTemplates(AgentDefinition builtin, List<TemplateRow> templates)

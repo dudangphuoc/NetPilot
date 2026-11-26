@@ -16,7 +16,7 @@ export function Audit() {
       <PageHeader title="Audit" />
       <input className="input mb-3 max-w-72" placeholder={t("Lọc theo hành động / đối tượng")} value={filter} onChange={(e) => setFilter(e.target.value)} />
       <ErrorBox error={q.error ? errorMessage(q.error) : null} />
-      <Card>
+      <Card fill>
         {q.isLoading ? <Skeleton rows={6} /> : (
           <table className="w-full text-sm"><tbody>
             {rows.map((a) => (

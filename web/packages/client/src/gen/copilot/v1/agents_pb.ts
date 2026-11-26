@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/agents.proto.
  */
 export const file_copilot_v1_agents: GenFile = /*@__PURE__*/
-  fileDesc("Chdjb3BpbG90L3YxL2FnZW50cy5wcm90bxIKY29waWxvdC52MSKjAQoJQWdlbnRTcGVjEhQKDGluc3RydWN0aW9ucxgBIAEoCRIWCg52YXJpYWJsZXNfanNvbhgCIAEoCRINCgV0b29scxgDIAMoCRIaChJhbGxvd19jbGllbnRfdG9vbHMYBCABKAgSEQoJbWF4X3N0ZXBzGAUgASgFEhwKFHRvb2xfdGltZW91dF9zZWNvbmRzGAYgASgFEgwKBHRpZXIYByABKAkifQoQU2F2ZURyYWZ0UmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSCwoDa2V5GAIgASgJEgwKBG5hbWUYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSIwoEc3BlYxgFIAEoCzIVLmNvcGlsb3QudjEuQWdlbnRTcGVjIiQKEVNhdmVEcmFmdFJlc3BvbnNlEg8KB3ZlcnNpb24YASABKAUiMwoOUHVibGlzaFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgsKA2tleRgCIAEoCSIiCg9QdWJsaXNoUmVzcG9uc2USDwoHdmVyc2lvbhgBIAEoBSKLAQoMQWdlbnRTdW1tYXJ5EgsKA2tleRgBIAEoCRIMCgRuYW1lGAIgASgJEhkKEXB1Ymxpc2hlZF92ZXJzaW9uGAMgASgFEhUKDWRyYWZ0X3ZlcnNpb24YBCABKAUSLgoKdXBkYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiKQoRTGlzdEFnZW50c1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJImkKEkxpc3RBZ2VudHNSZXNwb25zZRIoCgZhZ2VudHMYASADKAsyGC5jb3BpbG90LnYxLkFnZW50U3VtbWFyeRIpCgdydW50aW1lGAIgAygLMhguY29waWxvdC52MS5SdW50aW1lQWdlbnQi7AEKDFJ1bnRpbWVBZ2VudBILCgNrZXkYASABKAkSDAoEbmFtZRgCIAEoCRIPCgd2ZXJzaW9uGAMgASgFEgwKBGtpbmQYBCABKAkSDQoFdG9vbHMYBSADKAkSDwoHZHluYW1pYxgGIAEoCBJJChFkZWZhdWx0X3RlbXBsYXRlcxgHIAMoCzIuLmNvcGlsb3QudjEuUnVudGltZUFnZW50LkRlZmF1bHRUZW1wbGF0ZXNFbnRyeRo3ChVEZWZhdWx0VGVtcGxhdGVzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASI0Cg9HZXRBZ2VudFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgsKA3JlZhgCIAEoCSK5AQoQR2V0QWdlbnRSZXNwb25zZRILCgNrZXkYASABKAkSDwoHdmVyc2lvbhgCIAEoBRINCgVzdGF0ZRgDIAEoCRIMCgRuYW1lGAQgASgJEhMKC2Rlc2NyaXB0aW9uGAUgASgJEiMKBHNwZWMYBiABKAsyFS5jb3BpbG90LnYxLkFnZW50U3BlYxIwCgxwdWJsaXNoZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkYKE1NhdmVUZW1wbGF0ZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgsKA2tleRgCIAEoCRIMCgRib2R5GAMgASgJIicKFFNhdmVUZW1wbGF0ZVJlc3BvbnNlEg8KB3ZlcnNpb24YASABKAUiPAoOUHJvbXB0VGVtcGxhdGUSCwoDa2V5GAEgASgJEg8KB3ZlcnNpb24YAiABKAUSDAoEYm9keRgDIAEoCSIsChRMaXN0VGVtcGxhdGVzUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkiRgoVTGlzdFRlbXBsYXRlc1Jlc3BvbnNlEi0KCXRlbXBsYXRlcxgBIAMoCzIaLmNvcGlsb3QudjEuUHJvbXB0VGVtcGxhdGUy2QMKDEFnZW50U2VydmljZRJICglTYXZlRHJhZnQSHC5jb3BpbG90LnYxLlNhdmVEcmFmdFJlcXVlc3QaHS5jb3BpbG90LnYxLlNhdmVEcmFmdFJlc3BvbnNlEkIKB1B1Ymxpc2gSGi5jb3BpbG90LnYxLlB1Ymxpc2hSZXF1ZXN0GhsuY29waWxvdC52MS5QdWJsaXNoUmVzcG9uc2USSwoKTGlzdEFnZW50cxIdLmNvcGlsb3QudjEuTGlzdEFnZW50c1JlcXVlc3QaHi5jb3BpbG90LnYxLkxpc3RBZ2VudHNSZXNwb25zZRJFCghHZXRBZ2VudBIbLmNvcGlsb3QudjEuR2V0QWdlbnRSZXF1ZXN0GhwuY29waWxvdC52MS5HZXRBZ2VudFJlc3BvbnNlElEKDFNhdmVUZW1wbGF0ZRIfLmNvcGlsb3QudjEuU2F2ZVRlbXBsYXRlUmVxdWVzdBogLmNvcGlsb3QudjEuU2F2ZVRlbXBsYXRlUmVzcG9uc2USVAoNTGlzdFRlbXBsYXRlcxIgLmNvcGlsb3QudjEuTGlzdFRlbXBsYXRlc1JlcXVlc3QaIS5jb3BpbG90LnYxLkxpc3RUZW1wbGF0ZXNSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("Chdjb3BpbG90L3YxL2FnZW50cy5wcm90bxIKY29waWxvdC52MSKjAQoJQWdlbnRTcGVjEhQKDGluc3RydWN0aW9ucxgBIAEoCRIWCg52YXJpYWJsZXNfanNvbhgCIAEoCRINCgV0b29scxgDIAMoCRIaChJhbGxvd19jbGllbnRfdG9vbHMYBCABKAgSEQoJbWF4X3N0ZXBzGAUgASgFEhwKFHRvb2xfdGltZW91dF9zZWNvbmRzGAYgASgFEgwKBHRpZXIYByABKAkifQoQU2F2ZURyYWZ0UmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSCwoDa2V5GAIgASgJEgwKBG5hbWUYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSIwoEc3BlYxgFIAEoCzIVLmNvcGlsb3QudjEuQWdlbnRTcGVjIiQKEVNhdmVEcmFmdFJlc3BvbnNlEg8KB3ZlcnNpb24YASABKAUiMwoOUHVibGlzaFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgsKA2tleRgCIAEoCSIiCg9QdWJsaXNoUmVzcG9uc2USDwoHdmVyc2lvbhgBIAEoBSKLAQoMQWdlbnRTdW1tYXJ5EgsKA2tleRgBIAEoCRIMCgRuYW1lGAIgASgJEhkKEXB1Ymxpc2hlZF92ZXJzaW9uGAMgASgFEhUKDWRyYWZ0X3ZlcnNpb24YBCABKAUSLgoKdXBkYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiKQoRTGlzdEFnZW50c1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJImkKEkxpc3RBZ2VudHNSZXNwb25zZRIoCgZhZ2VudHMYASADKAsyGC5jb3BpbG90LnYxLkFnZW50U3VtbWFyeRIpCgdydW50aW1lGAIgAygLMhguY29waWxvdC52MS5SdW50aW1lQWdlbnQi7AEKDFJ1bnRpbWVBZ2VudBILCgNrZXkYASABKAkSDAoEbmFtZRgCIAEoCRIPCgd2ZXJzaW9uGAMgASgFEgwKBGtpbmQYBCABKAkSDQoFdG9vbHMYBSADKAkSDwoHZHluYW1pYxgGIAEoCBJJChFkZWZhdWx0X3RlbXBsYXRlcxgHIAMoCzIuLmNvcGlsb3QudjEuUnVudGltZUFnZW50LkRlZmF1bHRUZW1wbGF0ZXNFbnRyeRo3ChVEZWZhdWx0VGVtcGxhdGVzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASI0Cg9HZXRBZ2VudFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgsKA3JlZhgCIAEoCSK5AQoQR2V0QWdlbnRSZXNwb25zZRILCgNrZXkYASABKAkSDwoHdmVyc2lvbhgCIAEoBRINCgVzdGF0ZRgDIAEoCRIMCgRuYW1lGAQgASgJEhMKC2Rlc2NyaXB0aW9uGAUgASgJEiMKBHNwZWMYBiABKAsyFS5jb3BpbG90LnYxLkFnZW50U3BlYxIwCgxwdWJsaXNoZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkYKE1NhdmVUZW1wbGF0ZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgsKA2tleRgCIAEoCRIMCgRib2R5GAMgASgJIicKFFNhdmVUZW1wbGF0ZVJlc3BvbnNlEg8KB3ZlcnNpb24YASABKAUiPAoOUHJvbXB0VGVtcGxhdGUSCwoDa2V5GAEgASgJEg8KB3ZlcnNpb24YAiABKAUSDAoEYm9keRgDIAEoCSIsChRMaXN0VGVtcGxhdGVzUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkiRgoVTGlzdFRlbXBsYXRlc1Jlc3BvbnNlEi0KCXRlbXBsYXRlcxgBIAMoCzIaLmNvcGlsb3QudjEuUHJvbXB0VGVtcGxhdGUiogUKE0Vudmlyb25tZW50U2V0dGluZ3MSOwoGYWdlbnRzGAEgAygLMisuY29waWxvdC52MS5FbnZpcm9ubWVudFNldHRpbmdzLkFnZW50c0VudHJ5EkEKCXRlbXBsYXRlcxgCIAMoCzIuLmNvcGlsb3QudjEuRW52aXJvbm1lbnRTZXR0aW5ncy5UZW1wbGF0ZXNFbnRyeRIbCg5wb2xpY3lfdmVyc2lvbhgDIAEoBUgAiAEBEhYKCW1heF9zdGVwcxgEIAEoBUgBiAEBEiEKFHRvb2xfdGltZW91dF9zZWNvbmRzGAUgASgFSAKIAQESHwoSZGFpbHlfdG9rZW5fYnVkZ2V0GAYgASgDSAOIAQESRAoLdGllcl9tb2RlbHMYByADKAsyLy5jb3BpbG90LnYxLkVudmlyb25tZW50U2V0dGluZ3MuVGllck1vZGVsc0VudHJ5EjkKBWZsYWdzGAggAygLMiouY29waWxvdC52MS5FbnZpcm9ubWVudFNldHRpbmdzLkZsYWdzRW50cnkaLQoLQWdlbnRzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgFOgI4ARowCg5UZW1wbGF0ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAU6AjgBGjEKD1RpZXJNb2RlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBGiwKCkZsYWdzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIRCg9fcG9saWN5X3ZlcnNpb25CDAoKX21heF9zdGVwc0IXChVfdG9vbF90aW1lb3V0X3NlY29uZHNCFQoTX2RhaWx5X3Rva2VuX2J1ZGdldCL8AQoQRW52aXJvbm1lbnRTdGF0ZRIMCgRuYW1lGAEgASgJEjEKCHNldHRpbmdzGAIgASgLMh8uY29waWxvdC52MS5FbnZpcm9ubWVudFNldHRpbmdzEjIKCWVmZmVjdGl2ZRgDIAEoCzIfLmNvcGlsb3QudjEuRW52aXJvbm1lbnRTZXR0aW5ncxISCgp1cGRhdGVkX2J5GAQgASgJEi4KCnVwZGF0ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC3Byb21vdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJFCg1QaW5uYWJsZUFnZW50EgsKA2tleRgBIAEoCRIMCgRuYW1lGAIgASgJEhkKEXB1Ymxpc2hlZF92ZXJzaW9uGAMgASgFIjEKEFBpbm5hYmxlVGVtcGxhdGUSCwoDa2V5GAEgASgJEhAKCHZlcnNpb25zGAIgAygFIi4KFkdldEVudmlyb25tZW50c1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIucBChdHZXRFbnZpcm9ubWVudHNSZXNwb25zZRIyCgxlbnZpcm9ubWVudHMYASADKAsyHC5jb3BpbG90LnYxLkVudmlyb25tZW50U3RhdGUSKQoGYWdlbnRzGAIgAygLMhkuY29waWxvdC52MS5QaW5uYWJsZUFnZW50Ei8KCXRlbXBsYXRlcxgDIAMoCzIcLmNvcGlsb3QudjEuUGlubmFibGVUZW1wbGF0ZRIiChVsYXRlc3RfcG9saWN5X3ZlcnNpb24YBCABKAVIAIgBAUIYChZfbGF0ZXN0X3BvbGljeV92ZXJzaW9uIm8KFlNhdmVFbnZpcm9ubWVudFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgwKBG5hbWUYAiABKAkSMQoIc2V0dGluZ3MYAyABKAsyHy5jb3BpbG90LnYxLkVudmlyb25tZW50U2V0dGluZ3MiGQoXU2F2ZUVudmlyb25tZW50UmVzcG9uc2UiMQoZUHJvbW90ZUVudmlyb25tZW50UmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkiSwoaUHJvbW90ZUVudmlyb25tZW50UmVzcG9uc2USLQoEcHJvZBgBIAEoCzIfLmNvcGlsb3QudjEuRW52aXJvbm1lbnRTZXR0aW5nczL2BQoMQWdlbnRTZXJ2aWNlEkgKCVNhdmVEcmFmdBIcLmNvcGlsb3QudjEuU2F2ZURyYWZ0UmVxdWVzdBodLmNvcGlsb3QudjEuU2F2ZURyYWZ0UmVzcG9uc2USQgoHUHVibGlzaBIaLmNvcGlsb3QudjEuUHVibGlzaFJlcXVlc3QaGy5jb3BpbG90LnYxLlB1Ymxpc2hSZXNwb25zZRJLCgpMaXN0QWdlbnRzEh0uY29waWxvdC52MS5MaXN0QWdlbnRzUmVxdWVzdBoeLmNvcGlsb3QudjEuTGlzdEFnZW50c1Jlc3BvbnNlEkUKCEdldEFnZW50EhsuY29waWxvdC52MS5HZXRBZ2VudFJlcXVlc3QaHC5jb3BpbG90LnYxLkdldEFnZW50UmVzcG9uc2USUQoMU2F2ZVRlbXBsYXRlEh8uY29waWxvdC52MS5TYXZlVGVtcGxhdGVSZXF1ZXN0GiAuY29waWxvdC52MS5TYXZlVGVtcGxhdGVSZXNwb25zZRJUCg1MaXN0VGVtcGxhdGVzEiAuY29waWxvdC52MS5MaXN0VGVtcGxhdGVzUmVxdWVzdBohLmNvcGlsb3QudjEuTGlzdFRlbXBsYXRlc1Jlc3BvbnNlEloKD0dldEVudmlyb25tZW50cxIiLmNvcGlsb3QudjEuR2V0RW52aXJvbm1lbnRzUmVxdWVzdBojLmNvcGlsb3QudjEuR2V0RW52aXJvbm1lbnRzUmVzcG9uc2USWgoPU2F2ZUVudmlyb25tZW50EiIuY29waWxvdC52MS5TYXZlRW52aXJvbm1lbnRSZXF1ZXN0GiMuY29waWxvdC52MS5TYXZlRW52aXJvbm1lbnRSZXNwb25zZRJjChJQcm9tb3RlRW52aXJvbm1lbnQSJS5jb3BpbG90LnYxLlByb21vdGVFbnZpcm9ubWVudFJlcXVlc3QaJi5jb3BpbG90LnYxLlByb21vdGVFbnZpcm9ubWVudFJlc3BvbnNlQheqAhRDb3BpbG90LkNvbnRyYWN0cy5WMWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message copilot.v1.AgentSpec
@@ -463,6 +463,279 @@ export const ListTemplatesResponseSchema: GenMessage<ListTemplatesResponse> = /*
   messageDesc(file_copilot_v1_agents, 15);
 
 /**
+ * What an environment pins; an absent entry follows the latest (agent: latest published, template: latest saved,
+ * policy: latest version).
+ *
+ * @generated from message copilot.v1.EnvironmentSettings
+ */
+export type EnvironmentSettings = Message<"copilot.v1.EnvironmentSettings"> & {
+  /**
+   * @generated from field: map<string, int32> agents = 1;
+   */
+  agents: { [key: string]: number };
+
+  /**
+   * @generated from field: map<string, int32> templates = 2;
+   */
+  templates: { [key: string]: number };
+
+  /**
+   * @generated from field: optional int32 policy_version = 3;
+   */
+  policyVersion?: number | undefined;
+
+  /**
+   * @generated from field: optional int32 max_steps = 4;
+   */
+  maxSteps?: number | undefined;
+
+  /**
+   * @generated from field: optional int32 tool_timeout_seconds = 5;
+   */
+  toolTimeoutSeconds?: number | undefined;
+
+  /**
+   * @generated from field: optional int64 daily_token_budget = 6;
+   */
+  dailyTokenBudget?: bigint | undefined;
+
+  /**
+   * cheap | standard | reasoning → model used when the user does not pick one.
+   *
+   * @generated from field: map<string, string> tier_models = 7;
+   */
+  tierModels: { [key: string]: string };
+
+  /**
+   * @generated from field: map<string, string> flags = 8;
+   */
+  flags: { [key: string]: string };
+};
+
+/**
+ * Describes the message copilot.v1.EnvironmentSettings.
+ * Use `create(EnvironmentSettingsSchema)` to create a new message.
+ */
+export const EnvironmentSettingsSchema: GenMessage<EnvironmentSettings> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_agents, 16);
+
+/**
+ * @generated from message copilot.v1.EnvironmentState
+ */
+export type EnvironmentState = Message<"copilot.v1.EnvironmentState"> & {
+  /**
+   * dev | prod
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: copilot.v1.EnvironmentSettings settings = 2;
+   */
+  settings?: EnvironmentSettings | undefined;
+
+  /**
+   * @generated from field: copilot.v1.EnvironmentSettings effective = 3;
+   */
+  effective?: EnvironmentSettings | undefined;
+
+  /**
+   * @generated from field: string updated_by = 4;
+   */
+  updatedBy: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp updated_at = 5;
+   */
+  updatedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp promoted_at = 6;
+   */
+  promotedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.EnvironmentState.
+ * Use `create(EnvironmentStateSchema)` to create a new message.
+ */
+export const EnvironmentStateSchema: GenMessage<EnvironmentState> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_agents, 17);
+
+/**
+ * @generated from message copilot.v1.PinnableAgent
+ */
+export type PinnableAgent = Message<"copilot.v1.PinnableAgent"> & {
+  /**
+   * @generated from field: string key = 1;
+   */
+  key: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: int32 published_version = 3;
+   */
+  publishedVersion: number;
+};
+
+/**
+ * Describes the message copilot.v1.PinnableAgent.
+ * Use `create(PinnableAgentSchema)` to create a new message.
+ */
+export const PinnableAgentSchema: GenMessage<PinnableAgent> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_agents, 18);
+
+/**
+ * @generated from message copilot.v1.PinnableTemplate
+ */
+export type PinnableTemplate = Message<"copilot.v1.PinnableTemplate"> & {
+  /**
+   * @generated from field: string key = 1;
+   */
+  key: string;
+
+  /**
+   * @generated from field: repeated int32 versions = 2;
+   */
+  versions: number[];
+};
+
+/**
+ * Describes the message copilot.v1.PinnableTemplate.
+ * Use `create(PinnableTemplateSchema)` to create a new message.
+ */
+export const PinnableTemplateSchema: GenMessage<PinnableTemplate> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_agents, 19);
+
+/**
+ * @generated from message copilot.v1.GetEnvironmentsRequest
+ */
+export type GetEnvironmentsRequest = Message<"copilot.v1.GetEnvironmentsRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+};
+
+/**
+ * Describes the message copilot.v1.GetEnvironmentsRequest.
+ * Use `create(GetEnvironmentsRequestSchema)` to create a new message.
+ */
+export const GetEnvironmentsRequestSchema: GenMessage<GetEnvironmentsRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_agents, 20);
+
+/**
+ * @generated from message copilot.v1.GetEnvironmentsResponse
+ */
+export type GetEnvironmentsResponse = Message<"copilot.v1.GetEnvironmentsResponse"> & {
+  /**
+   * @generated from field: repeated copilot.v1.EnvironmentState environments = 1;
+   */
+  environments: EnvironmentState[];
+
+  /**
+   * @generated from field: repeated copilot.v1.PinnableAgent agents = 2;
+   */
+  agents: PinnableAgent[];
+
+  /**
+   * @generated from field: repeated copilot.v1.PinnableTemplate templates = 3;
+   */
+  templates: PinnableTemplate[];
+
+  /**
+   * @generated from field: optional int32 latest_policy_version = 4;
+   */
+  latestPolicyVersion?: number | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.GetEnvironmentsResponse.
+ * Use `create(GetEnvironmentsResponseSchema)` to create a new message.
+ */
+export const GetEnvironmentsResponseSchema: GenMessage<GetEnvironmentsResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_agents, 21);
+
+/**
+ * @generated from message copilot.v1.SaveEnvironmentRequest
+ */
+export type SaveEnvironmentRequest = Message<"copilot.v1.SaveEnvironmentRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: copilot.v1.EnvironmentSettings settings = 3;
+   */
+  settings?: EnvironmentSettings | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.SaveEnvironmentRequest.
+ * Use `create(SaveEnvironmentRequestSchema)` to create a new message.
+ */
+export const SaveEnvironmentRequestSchema: GenMessage<SaveEnvironmentRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_agents, 22);
+
+/**
+ * @generated from message copilot.v1.SaveEnvironmentResponse
+ */
+export type SaveEnvironmentResponse = Message<"copilot.v1.SaveEnvironmentResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.SaveEnvironmentResponse.
+ * Use `create(SaveEnvironmentResponseSchema)` to create a new message.
+ */
+export const SaveEnvironmentResponseSchema: GenMessage<SaveEnvironmentResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_agents, 23);
+
+/**
+ * @generated from message copilot.v1.PromoteEnvironmentRequest
+ */
+export type PromoteEnvironmentRequest = Message<"copilot.v1.PromoteEnvironmentRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+};
+
+/**
+ * Describes the message copilot.v1.PromoteEnvironmentRequest.
+ * Use `create(PromoteEnvironmentRequestSchema)` to create a new message.
+ */
+export const PromoteEnvironmentRequestSchema: GenMessage<PromoteEnvironmentRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_agents, 24);
+
+/**
+ * @generated from message copilot.v1.PromoteEnvironmentResponse
+ */
+export type PromoteEnvironmentResponse = Message<"copilot.v1.PromoteEnvironmentResponse"> & {
+  /**
+   * @generated from field: copilot.v1.EnvironmentSettings prod = 1;
+   */
+  prod?: EnvironmentSettings | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.PromoteEnvironmentResponse.
+ * Use `create(PromoteEnvironmentResponseSchema)` to create a new message.
+ */
+export const PromoteEnvironmentResponseSchema: GenMessage<PromoteEnvironmentResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_agents, 25);
+
+/**
  * Agent manifests per workspace (H06): the draft is the next version; published versions never change.
  * Templates are prompt partials ({{> key}}), versioned, latest used.
  *
@@ -516,6 +789,36 @@ export const AgentService: GenService<{
     methodKind: "unary";
     input: typeof ListTemplatesRequestSchema;
     output: typeof ListTemplatesResponseSchema;
+  },
+  /**
+   * Environments dev / prod (S-06, C-33): pins, effective values, the versions that can be pinned.
+   *
+   * @generated from rpc copilot.v1.AgentService.GetEnvironments
+   */
+  getEnvironments: {
+    methodKind: "unary";
+    input: typeof GetEnvironmentsRequestSchema;
+    output: typeof GetEnvironmentsResponseSchema;
+  },
+  /**
+   * Replace an environment's pins (dev: agent.write; prod: workspace.manage).
+   *
+   * @generated from rpc copilot.v1.AgentService.SaveEnvironment
+   */
+  saveEnvironment: {
+    methodKind: "unary";
+    input: typeof SaveEnvironmentRequestSchema;
+    output: typeof SaveEnvironmentResponseSchema;
+  },
+  /**
+   * prod pins exactly what dev runs now (workspace.manage).
+   *
+   * @generated from rpc copilot.v1.AgentService.PromoteEnvironment
+   */
+  promoteEnvironment: {
+    methodKind: "unary";
+    input: typeof PromoteEnvironmentRequestSchema;
+    output: typeof PromoteEnvironmentResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_copilot_v1_agents, 0);

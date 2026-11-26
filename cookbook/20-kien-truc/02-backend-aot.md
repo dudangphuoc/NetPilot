@@ -37,10 +37,14 @@ src/
     Copilot.Channels.Mcp/ · .A2A/                # P2
   Hosts/
     Copilot.Server/                              # host AOT duy nhất: ráp module + channel, background
-    Copilot.MafRunner/                           # (nếu spike S3 không đạt AOT) tiến trình JIT chạy agent MAF, nói copilot.plugin.v1
+    Copilot.MafRunner/                           # tiến trình JIT riêng (C-30): nạp plugins/*.dll có [CopilotAgent], nói copilot.plugin.v1
     Copilot.Cli/                                 # copilot db …, copilot agent push/pull, copilot eval run
+  Sdk/
+    Copilot.Maf.Sdk/                             # để viết agent MAF cho runner: [CopilotAgent], MafAgentContext, HostChatClient
+samples/
+  Copilot.MafAgents.Samples/                     # plugin mẫu cho runner (agent `briefing`); không phải module, không vào Server
 sdk/
-  dotnet/Copilot.Sdk/                            # client Connect cho app .NET; Copilot.Maf.Sdk để đóng gói agent MAF cho runner
+  dotnet/Copilot.Sdk/                            # (P2) client Connect cho app .NET
   js/                                            # @copilot/client (Connect-ES, proto), @copilot/react
 plugins/                                         # MCP server ngoài (không buộc AOT): browser, github, wiki, slack…
 web/

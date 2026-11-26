@@ -28,14 +28,16 @@
     <Project Path="src/Modules/Copilot.Modules.Files/Copilot.Modules.Files.csproj" />
     <Project Path="src/Modules/Copilot.Modules.Evals/Copilot.Modules.Evals.csproj" />
     <Project Path="src/Modules/Copilot.Modules.Knowledge/Copilot.Modules.Knowledge.csproj" />
-    <Project Path="src/Hosts/Copilot.MafRunner/Copilot.MafRunner.csproj" />
-    <Project Path="samples/Copilot.MafAgents.Samples/Copilot.MafAgents.Samples.csproj" />
   </Folder>
   <Folder Name="/src/Channels/">
     <Project Path="src/Channels/Copilot.Channels.Connect/Copilot.Channels.Connect.csproj" />
   </Folder>
   <Folder Name="/src/Hosts/">
+    <Project Path="src/Hosts/Copilot.MafRunner/Copilot.MafRunner.csproj" />
     <Project Path="src/Hosts/Copilot.Server/Copilot.Server.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Copilot.MafAgents.Samples/Copilot.MafAgents.Samples.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Copilot.Cli/Copilot.Cli.csproj" />

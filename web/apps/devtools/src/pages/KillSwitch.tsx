@@ -38,7 +38,7 @@ export function KillSwitch() {
           {me.isInstanceAdmin && <Switch instance on={!!gov.data?.instanceKilled} />}
         </div>
       </Card>
-      <Card title={t("Lịch sử")}>
+      <Card fill title={t("Lịch sử")}>
         <table className="w-full text-sm"><tbody>
           {history.map((a) => <tr key={a.id} className="border-t border-line"><td className="py-1.5">{a.action.endsWith("On") ? t("Bật") : t("Tắt")}</td><td>{a.target}</td><td className="text-fg-muted">{JSON.parse(a.detailJson).reason}</td><td className="text-right"><RelTime at={a.at} /></td></tr>)}
         </tbody></table>

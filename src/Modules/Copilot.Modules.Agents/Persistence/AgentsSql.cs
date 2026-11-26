@@ -35,4 +35,17 @@ public static partial class AgentsSql
 
     [SqlQuery("Agents/LatestTemplates.sql")]
     public static partial Task<List<TemplateRow>> LatestTemplatesAsync(this IReadSession db, Guid workspaceId, CancellationToken ct);
+
+    [SqlQuery("Agents/GetEnvironment.sql")]
+    public static partial Task<EnvironmentRow?> GetEnvironmentAsync(this IReadSession db, Guid workspaceId, string name, CancellationToken ct);
+
+    [SqlQuery("Agents/ListEnvironments.sql")]
+    public static partial Task<List<EnvironmentRow>> ListEnvironmentsAsync(this IReadSession db, Guid workspaceId, CancellationToken ct);
+
+    [SqlQuery("Agents/UpsertEnvironment.sql")]
+    public static partial Task UpsertEnvironmentAsync(this IWriteSession db, Guid workspaceId, string name, string settings, Guid? updatedBy, bool promoted,
+        DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Agents/TemplateVersions.sql")]
+    public static partial Task<List<TemplateRow>> TemplateVersionsAsync(this IReadSession db, Guid workspaceId, CancellationToken ct);
 }

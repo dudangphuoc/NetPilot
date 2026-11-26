@@ -63,7 +63,7 @@ DevTools  [workspace: demo ▾]  [môi trường: dev ▾]                      
 | Lưu thread/run/step/span; trạng thái `interrupted` khi server khởi động lại | Runs (H07), Observability (H02) | 1.5 |
 | `RunService.WatchRuns` (danh sách trực tiếp), `WatchRun`, `CancelRun`, `ResumeRun`, `ReplayRun`, `GetTrace` | Channel Connect | 1.5–1.6 |
 | `GovernanceService`: approvals, kill-switch, policy, audit | Governance (H05) | 1.5 |
-| Môi trường: bảng `agents.environments` (ghim version, policy, connection theo tier, giới hạn), `PromoteEnvironment` | Agents (H06) | 1.4 |
+| Môi trường: bảng `agents.environments` (ghim version agent / template / policy, model theo tier, giới hạn, ngân sách/ngày, cờ), `GetEnvironments` / `SaveEnvironment` / `PromoteEnvironment` — **đã có (C-33)** | Agents (H06) | 1.8 |
 | `ProviderService`, `AgentService`, `ToolService`, `EvalService` | các module tương ứng | 1.3, 1.4, 1.10 |
 | Đăng nhập phiên (cookie) cho cả DevTools và Chatbox | Identity (H01) | 1.2b |
 

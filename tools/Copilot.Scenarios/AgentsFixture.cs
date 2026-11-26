@@ -35,6 +35,7 @@ public sealed class AgentsFixture : IAsyncDisposable
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton(new McpHttp(Stub));
         services.AddSingleton(new AgentDefinition("hello", 1, "built-in", "Bạn là {{agent}}.", new JsonObject(), ["get_*"], false, new AgentLimits()));
+        services.AddSingleton<IPolicyVersions>(new PolicyVersionsStub(3));
         services.AddCopilotData(db.Connection);
         IdentityModule.Register(services, config);
         ToolsModule.Register(services, config);
@@ -45,6 +46,7 @@ public sealed class AgentsFixture : IAsyncDisposable
     public StubProviders Stub { get; } = new();
     public Guid Carol { get; } = Guid.CreateVersion7();
     public Guid Dave { get; } = Guid.CreateVersion7();
+    public Guid Ada { get; } = Guid.CreateVersion7();
     public Guid Workspace { get; } = Guid.CreateVersion7();
     public Guid Other { get; } = Guid.CreateVersion7();
     public InMemoryRunStore Store { get; } = new();
@@ -54,7 +56,7 @@ public sealed class AgentsFixture : IAsyncDisposable
     public IAgentCatalog Catalog => _services.GetRequiredService<IAgentCatalog>();
 
     public AgentLoop Loop(ScriptedChatClient model) => new(model, Catalog, _services.GetRequiredService<ToolCatalog>(), [new SideEffectApproval()], [], Store,
-        _services.GetRequiredService<ITemplateRenderer>(), _services.GetRequiredService<IClock>());
+        _services.GetRequiredService<ITemplateRenderer>(), _services.GetRequiredService<IClock>(), _services.GetRequiredService<IRunEnvironments>());
 
     public async Task SeedAsync()
     {
@@ -62,11 +64,12 @@ public sealed class AgentsFixture : IAsyncDisposable
         await conn.OpenAsync();
         await using var cmd = new NpgsqlCommand("""
             INSERT INTO iam.users (id, email, name, is_instance_admin, created_at) VALUES
-              (@carol, 'carol@copilot.local', 'Carol', false, now()), (@dave, 'dave@copilot.local', 'Dave', false, now());
+              (@carol, 'carol@copilot.local', 'Carol', false, now()), (@dave, 'dave@copilot.local', 'Dave', false, now()),
+              (@ada, 'ada@copilot.local', 'Ada', false, now());
             INSERT INTO iam.workspaces (id, slug, name, created_at) VALUES (@ws, 'agents-ws', 'Agents', now()), (@other, 'agents-other', 'Other', now());
-            INSERT INTO iam.members (workspace_id, user_id, role, created_at) VALUES (@ws, @carol, 'builder', now()), (@ws, @dave, 'viewer', now()), (@other, @dave, 'admin', now());
+            INSERT INTO iam.members (workspace_id, user_id, role, created_at) VALUES (@ws, @carol, 'builder', now()), (@ws, @dave, 'viewer', now()), (@ws, @ada, 'admin', now()), (@other, @dave, 'admin', now());
             """, conn);
-        foreach (var (name, id) in new[] { ("carol", Carol), ("dave", Dave), ("ws", Workspace), ("other", Other) }) cmd.Parameters.AddWithValue(name, id);
+        foreach (var (name, id) in new[] { ("carol", Carol), ("dave", Dave), ("ada", Ada), ("ws", Workspace), ("other", Other) }) cmd.Parameters.AddWithValue(name, id);
         await cmd.ExecuteNonQueryAsync();
     }
 

@@ -31,8 +31,8 @@ export function Members() {
     <>
       <PageHeader title={t("Thành viên & key")} />
       <ErrorBox error={err ? errorMessage(err) : null} />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card title={t("Thành viên")}>
+      <div className="grid min-h-0 flex-1 gap-4 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-2">
+        <Card fill title={t("Thành viên")}>
           <table className="w-full text-sm"><tbody>
             {members.data?.members.map((m) => (
               <tr key={m.userId} className="border-t border-line">
@@ -51,7 +51,7 @@ export function Members() {
           </div>
           <button className="btn-primary mt-2" disabled={!invite.email} onClick={() => add.mutate()}>{t("Thêm vào workspace")}</button>
         </Card>
-        <Card title={t("API key của tôi")}>
+        <Card fill title={t("API key của tôi")}>
           {newKey && <div className="mb-3"><OnceSecret value={newKey} onDone={() => setNewKey("")} /></div>}
           <table className="w-full text-sm"><tbody>
             {keys.data?.keys.map((k) => (

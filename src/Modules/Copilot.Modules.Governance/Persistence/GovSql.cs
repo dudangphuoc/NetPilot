@@ -11,6 +11,9 @@ public static partial class GovSql
     [SqlQuery("Gov/InsertPolicy.sql")]
     public static partial Task InsertPolicyAsync(this IWriteSession db, Guid id, Guid workspaceId, int version, string yaml, Guid? createdBy, DateTimeOffset now, CancellationToken ct);
 
+    [SqlQuery("Gov/PolicyAt.sql")]
+    public static partial Task<PolicyRow?> PolicyAtAsync(this IReadSession db, Guid workspaceId, int version, CancellationToken ct);
+
     [SqlQuery("Gov/LatestPolicy.sql")]
     public static partial Task<PolicyRow?> LatestPolicyAsync(this IReadSession db, Guid workspaceId, CancellationToken ct);
 

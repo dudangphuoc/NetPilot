@@ -43,16 +43,18 @@ export function PageHeader({ title, actions, children }: { title: string; action
   );
 }
 
-export function Card({ title, actions, children, className }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
+/** A panel. fill: takes the rest of the page's height (inside a flex column such as the DevTools main area) and
+ * scrolls its body inside, so side-by-side cards line up and lists never push the page past the window. */
+export function Card({ title, actions, children, className, fill }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; fill?: boolean }) {
   return (
-    <section className={cx("card", className)}>
+    <section className={cx("card", fill && "flex min-h-[420px] flex-1 flex-col", className)}>
       {(title || actions) && (
-        <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
           <h2 className="text-sm font-semibold">{title}</h2>
           {actions}
         </div>
       )}
-      {children}
+      {fill ? <div className="flex min-h-0 flex-1 flex-col overflow-auto">{children}</div> : children}
     </section>
   );
 }

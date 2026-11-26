@@ -14,7 +14,9 @@ public sealed partial class AgentLoop
             yield break;
         }
         var agentKey = run.Agent.Split('@')[0];
+        var env = await EnvironmentOf(run, cancellationToken);
         var agent = await agents.GetAsync(run.AgentVersion > 0 ? $"{agentKey}@{run.AgentVersion}" : run.Agent, WorkspaceOf(run), cancellationToken);
+        if (agent is not null) agent = env.Apply(agent);
         if (agent is null)
         {
             yield return await FailAsync(run, "AGENT_NOT_FOUND", $"No agent '{run.Agent}'", cancellationToken);

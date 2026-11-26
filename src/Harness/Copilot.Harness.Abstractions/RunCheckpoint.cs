@@ -15,8 +15,11 @@ public sealed class RunCheckpoint
 
     public string? WorkspaceId { get; init; }
 
-    /// <summary>Model the user picked for this turn; resume keeps it.</summary>
-    public string? Model { get; init; }
+    /// <summary>Model of this turn (user's pick, else the environment's tier model); resume keeps it.</summary>
+    public string? Model { get; set; }
+
+    /// <summary>Environment the run belongs to (dev | prod, C-33): pins, limits and budget.</summary>
+    public string Environment { get; init; } = RunEnvironment.Prod;
 
     /// <summary>Version the run started with; resume uses it so a later publish does not change a running agent.</summary>
     public int AgentVersion { get; set; }

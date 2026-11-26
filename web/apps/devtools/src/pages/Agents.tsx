@@ -29,7 +29,7 @@ export function Agents() {
             ))}</tbody>
           </table>
         </Card>
-        <Card title={t("Agent của workspace")}>
+        <Card fill title={t("Agent của workspace")}>
           <ErrorBox error={agents.error ? errorMessage(agents.error) : null} />
           {agents.isLoading ? <Skeleton /> : (agents.data?.agents.length ?? 0) === 0 ? <Empty>{t("Chưa có agent trong workspace (agent built-in như hello, maf-hello vẫn chạy được).")}</Empty> : (
             <table className="w-full text-sm">
@@ -108,8 +108,8 @@ function Templates({ defaults }: { defaults: Record<string, string> }) {
   const [body, setBody] = useState("");
   const save = useMutation({ mutationFn: () => api.agents.saveTemplate({ workspaceId: ws, key, body }), onSuccess: () => queries.invalidateQueries({ queryKey: ["templates"] }) });
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Card title="Templates">
+    <div className="grid min-h-0 flex-1 gap-4 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-2">
+      <Card fill title="Templates">
         {Object.entries(defaults).filter(([k]) => !q.data?.templates.some((x) => x.key === k)).map(([k, v]) => (
           <button key={k} className="block w-full rounded px-2 py-1.5 text-left text-sm hover:bg-surface-2" onClick={() => { setKey(k); setBody(v); }}>
             <span className="mono">{`{{> ${k}}}`}</span> <Badge tone="slate">{t("mặc định trong mã")}</Badge>
@@ -122,7 +122,7 @@ function Templates({ defaults }: { defaults: Record<string, string> }) {
         ))}
         <p className="mt-2 text-xs text-fg-muted">{t("Run đang chạy giữ bản đã render lúc bắt đầu (snapshot); bản mới áp dụng cho lượt sau.")}</p>
       </Card>
-      <Card title={t("Sửa / tạo (mỗi lần lưu là version mới)")}>
+      <Card fill title={t("Sửa / tạo (mỗi lần lưu là version mới)")}>
         <ErrorBox error={save.error ? errorMessage(save.error) : null} />
         <Field label="Key"><input className="input mono mb-2" value={key} onChange={(e) => setKey(e.target.value)} /></Field>
         <Field label={t("Nội dung")}><textarea className="input mono h-40 text-xs" value={body} onChange={(e) => setBody(e.target.value)} /></Field>

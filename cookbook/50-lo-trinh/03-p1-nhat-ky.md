@@ -14,7 +14,7 @@
 | 1.5 Governance & run | **Xong** (2026-11-26) — hàng đợi `runs.queue` (`SKIP LOCKED`), replay từ bước, trace từ sự kiện |
 | 1.6 Kênh chat proto | **Xong** (2026-11-25) — trừ `OpenSession` (widget, P3) |
 | 1.7 MAF adapter | **Xong** (2026-11-26) — trong tiến trình + MAF runner (C-30) |
-| 1.8 DevTools | **Gần xong** (2026-11-26) — 16/17 màn hình + Hạ tầng; chưa S-06 môi trường dev/prod |
+| 1.8 DevTools | **Xong** (2026-11-26) — 17/17 màn hình + Hạ tầng; S-06 môi trường dev/prod (C-33) |
 | 1.9 Chatbox UI | **Gần xong** (2026-11-26) — chat, đính kèm, Key của tôi, 👍/👎, suy luận/tool lưu lại, token từng lượt, bảng Context + compact (C-32), i18n EN, chọn model theo lượt / tạo lại, tiêu đề do model, chấm chờ duyệt, ⌘K, trích nguồn |
 | 1.10 Eval tối thiểu | **Xong** (2026-11-26) — module evals, 👎 → case, bộ mẫu 10 case đạt 10/10 trên qwen3:8b |
 
@@ -56,6 +56,64 @@
 **Lỗi bắt được:** (1) dùng `DateTimeOffset.UtcNow` trong mã kịch bản — analyzer cấm, đổi sang `IClock`. (2) Trailer gRPC chỉ nhận ASCII; thông báo lỗi có "–" làm server ném lỗi, client nhận `Unknown` → percent-encode giá trị `x-error-field-*`.
 
 **Chưa làm / lệch:** đăng nhập bằng mật khẩu/cookie và OIDC để đợt DevTools (1.8); `OpenSession` đổi embed key → token phiên để 1.6; `ChatService` vẫn mở ẩn danh (siết ở 1.6); bảng `platform.outbox`/`jobs` đã có nhưng dispatcher chưa chạy (cần khi có sự kiện đầu tiên); audit (`gov.audit`) để 1.5.
+
+## DevTools: Sessions dễ đọc, bố cục đầy chiều cao — 2026-11-26
+
+**Bối cảnh:** người dùng phản ánh hai điều:
+- Sessions toàn ID;
+- các trang không lấp đầy chiều cao, các khung lệch nhau (ví dụ Playground).
+
+**Làm:**
+- **`RunSummary` có thêm** `environment`, `title` (tiêu đề hội thoại), `question` (câu hỏi của lượt, hoặc câu hỏi đầu trong checkpoint khi run không thuộc hội thoại nào), `model` (lần gọi cuối), `error` (`RunFailed`).
+  - Lấy bằng join trong schema `runs`.
+  - Tên người dùng tra ở UI qua `ListMembers`, vì luật CPSQL020 không cho SQL của runs đọc `iam`.
+- **Sessions:** danh sách gom theo ngày; mỗi run hiện:
+  - avatar và tên người hỏi, chấm trạng thái;
+  - tiêu đề và câu hỏi, lỗi màu đỏ;
+  - agent ("Chuyên gia" thay cho `auto`), model, môi trường, token, thời gian chạy.
+  - Bộ lọc trạng thái dạng nút có đếm số, lọc theo môi trường, tìm theo nội dung.
+- **SessionView:** tiêu đề là tiêu đề hoặc câu hỏi; dòng mô tả dễ đọc; ID chỉ còn là chú thích nhỏ.
+- **Overview:** "Run gần đây" dùng chung `RunItem` với Sessions (`runView.tsx`).
+- **Bố cục:**
+  - `main` của DevTools là cột flex;
+  - `Card fill` giãn hết chiều cao còn lại (tối thiểu 420px), nội dung cuộn bên trong;
+  - trang hai cột dùng lưới `lg:grid-rows-[minmax(0,1fr)]` nên hai cột cao bằng nhau.
+  - Áp cho Playground (khung hội thoại giãn đầy, ô nhập luôn ở đáy, tự cuộn xuống), SessionView, Policies (ô soạn YAML giãn đầy), Decision, Members, Agents (templates), Sessions, Approvals, Audit, Overview, Kill-switch, Usage, Providers, Tools, Evals, Knowledge.
+
+**Kiểm chứng:** 119/119. `chat_model_title_and_waiting_dot` kiểm thêm: run trong hội thoại có `title` / `question` / `environment`; run ngoài hội thoại lấy câu hỏi từ checkpoint (jsonpath). Đã xem trên trình duyệt từng trang.
+
+## 1.8 (tiếp): S-06 Môi trường dev / prod — 2026-11-26 (C-33)
+
+**Làm:**
+- **Harness:** `RunEnvironment`, `IRunEnvironments`, `IPolicyVersions`. `RunRequest` / `RunCheckpoint` / `ToolCallContext` mang `Environment`. `AgentLoop`:
+  - ghim version agent, ghim template (overload mới của `IAgentCatalog.GetAsync`);
+  - áp giới hạn, lấy model theo tier;
+  - cho prompt đọc `{{env.name}}` và `{{env.flags.*}}`.
+- **Agents:**
+  - migration `agents/202611262200_environments`; `DbRunEnvironments` (cache 5 s);
+  - `GetEnvironments` (ghim + giá trị đang hiệu lực + các version ghim được);
+  - `SaveEnvironment` (kiểm version agent đã publish, template tồn tại, policy ≤ bản mới nhất, giới hạn hợp lệ, tối đa 50 cờ);
+  - `PromoteEnvironment`.
+- **Governance:** policy theo version môi trường ghim (`PolicyAt`); `GovernanceReader` cài `IPolicyVersions`.
+- **Runs:**
+  - cột `runs.runs.environment` (migration `runs/202611262210_run_environment`);
+  - `BudgetRunMiddleware` (`ENV_BUDGET_EXCEEDED`).
+  - Chatbox chạy prod, Evals chạy dev; `StreamRequest.environment` cho Playground.
+- **DevTools:**
+  - trang **Môi trường**: hai cột dev / prod, chấm vàng ở những mục hai bên khác nhau;
+  - nút "Thăng cấp dev → prod" mở bảng liệt kê từng thay đổi và hỏi xác nhận;
+  - Playground chọn được dev / prod.
+
+**Kiểm chứng:** 119/119. Hai kịch bản mới:
+- `environments_pin_promote`:
+  - builder sửa được dev, không sửa được prod và không thăng cấp được; viewer không sửa được gì;
+  - ghim version chưa publish và tên môi trường lạ bị từ chối;
+  - run dev dùng v1 và cờ `beta=on`, run prod dùng v2;
+  - admin thăng cấp → prod ghim v1, max steps 3, policy v3, và run prod chuyển sang v1;
+  - giá trị hiệu lực = các mục đã ghim + bản mới nhất cho phần còn lại.
+- `environment_daily_budget`: prod vượt ngân sách bị chặn; dev có ngân sách riêng; không đặt ngân sách thì không giới hạn.
+
+**Chưa làm:** staging; lịch sử thăng cấp và quay lại bản trước; chi phí bằng tiền (chưa có bảng giá model).
 
 ## 1.9 (tiếp): chọn model theo lượt, tiêu đề do model đặt, chấm chờ duyệt, ⌘K, trích nguồn — 2026-11-26
 

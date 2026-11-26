@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Copilot.Cqrs;
 using Copilot.Modules.Agents.Definitions;
+using Copilot.Modules.Agents.Environments;
 using Copilot.Modules.Agents.Templates;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
@@ -55,6 +56,19 @@ public sealed class AgentsGrpcService(IMediator mediator, IEnumerable<Copilot.Ha
 
     public override async Task<V1.SaveTemplateResponse> SaveTemplate(V1.SaveTemplateRequest r, ServerCallContext context) =>
         new() { Version = await mediator.Send(new SaveTemplateCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), r.Key, r.Body), context.CancellationToken) };
+
+    public override async Task<V1.GetEnvironmentsResponse> GetEnvironments(V1.GetEnvironmentsRequest r, ServerCallContext context) =>
+        EnvironmentMapper.ToProto(await mediator.Query(new GetEnvironmentsQuery(ProtoIds.Parse(r.WorkspaceId, "workspace_id")), context.CancellationToken));
+
+    public override async Task<V1.SaveEnvironmentResponse> SaveEnvironment(V1.SaveEnvironmentRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new SaveEnvironmentCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), r.Name, EnvironmentMapper.FromProto(r.Settings)),
+            context.CancellationToken);
+        return new();
+    }
+
+    public override async Task<V1.PromoteEnvironmentResponse> PromoteEnvironment(V1.PromoteEnvironmentRequest r, ServerCallContext context) =>
+        new() { Prod = EnvironmentMapper.ToProto(await mediator.Send(new PromoteEnvironmentCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id")), context.CancellationToken)) };
 
     public override async Task<V1.ListTemplatesResponse> ListTemplates(V1.ListTemplatesRequest r, ServerCallContext context)
     {
