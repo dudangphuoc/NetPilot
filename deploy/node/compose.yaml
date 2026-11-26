@@ -30,6 +30,9 @@ services:
       Providers__Default__ReasoningEffort: ${COPILOT_REASONING_EFFORT:-none}
       Maf__Runner__Url: http://127.0.0.1:8091/
       Maf__Runner__Token: ${COPILOT_PLUGIN_TOKEN:?run deploy/node/init.sh}
+      Connectors__GitHub__ClientId: ${COPILOT_GITHUB_CLIENT_ID:-}
+      Connectors__GitHub__ClientSecret: ${COPILOT_GITHUB_CLIENT_SECRET:-}
+      Connectors__Copilot__Url: ${COPILOT_CONNECTOR_URL:-}
     volumes: [state:/state]
     ports: ["${COPILOT_BIND:-127.0.0.1}:${COPILOT_PORT:-8088}:8080"]
     cpus: 2
@@ -44,6 +47,19 @@ services:
       Runner__Token: ${COPILOT_PLUGIN_TOKEN:?run deploy/node/init.sh}
       Runner__HostUrl: http://127.0.0.1:8080/
     read_only: true
+    tmpfs: ["/tmp"]
+    cpus: 1
+
+  # Connector (C-36, optional): `--profile connector` + COPILOT_CONNECTOR_URL=http://127.0.0.1:8092/ and a GitHub App
+  # client id (COPILOT_GITHUB_CLIENT_ID) — the user's GitHub Copilot plan as a model. Image: COPILOT_BUILD_CONNECTOR=1 build.sh.
+  connector:
+    profiles: [connector]
+    image: ${COPILOT_CONNECTOR_IMAGE:-copilot/connector:latest}
+    restart: unless-stopped
+    network_mode: "service:copilot"
+    depends_on: [copilot]
+    environment:
+      Connector__Token: ${COPILOT_PLUGIN_TOKEN:?}
     tmpfs: ["/tmp"]
     cpus: 1
 

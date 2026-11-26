@@ -18,7 +18,7 @@ Người mới chỉ cần đọc mục **1** và **2**. Chi tiết: [cookbook 6
 | Thư mục | Chạy ở đâu | Dùng khi nào | Nội dung |
 |---|---|---|---|
 | [`infra/`](infra) | máy infra | Một lần, hoặc khi đổi Postgres/Ollama/sandbox | `up.sh` (dựng/cập nhật qua SSH), `compose.yaml`, `add-peer.sh`, ảnh `postgres/`, `sandbox/`, `wg-hub/`; runner CI `runner/` + `runner.sh` |
-| [`node/`](node) | PC dev của bạn | Hằng ngày | `init.sh` (một lần), `build.sh` (build ảnh), `compose.yaml`, `node.Dockerfile` + `node-entry.sh`, `runner.Dockerfile` |
+| [`node/`](node) | PC dev của bạn | Hằng ngày | `init.sh` (một lần), `build.sh` (build ảnh), `compose.yaml`, `node.Dockerfile` + `node-entry.sh`, `runner.Dockerfile`, `connector.Dockerfile` (C-36, tuỳ chọn: `COPILOT_BUILD_CONNECTOR=1 build.sh`, `--profile connector`) |
 | [`local/`](local) | laptop, **không cần máy infra** | Người mới, làm offline | `compose.local.yaml` ở gốc + `local/init.sh`; Postgres AGE + node trên máy; Ollama CPU (`--profile llm`), sandbox (`--profile files`) tuỳ chọn |
 | [`reset.sh`](reset.sh) | PC dev | Khi muốn xoá sạch DB + key và dựng lại | **Xoá dữ liệu** — hỏi trước khi chạy |
 | [`ci/`](ci) | runner CI `netpilot-infra` | GitHub Actions gọi | `pipeline.sh` (≤ 5 phút), `Dockerfile` (toolbox), `release.sh` (ghi tag vào gitops-org) |

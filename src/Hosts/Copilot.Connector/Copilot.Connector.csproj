@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Connector sidecar (C-36): hosts the GitHub Copilot SDK runtime (native, ~360 MB) beside the server so the server
+       image stays small and a runtime crash cannot take the server down. Native AOT like the server (S16 proved it). -->
+  <PropertyGroup>
+    <AssemblyName>copilot-connector</AssemblyName>
+    <PublishAot>true</PublishAot>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Grpc.AspNetCore" />
+    <PackageReference Include="Grpc.AspNetCore.Web" />
+    <PackageReference Include="Microsoft.Copilot.SDK" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Framework/Copilot.Contracts/Copilot.Contracts.csproj" />
+  </ItemGroup>
+</Project>

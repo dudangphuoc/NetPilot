@@ -1,6 +1,7 @@
-# 20/10 — Connector tài khoản (dùng gói đăng ký thay API key) — đề xuất
+# 20/10 — Connector tài khoản (dùng gói đăng ký thay API key)
 
-Trạng thái: **đề xuất**, chờ spike S16 và quyết định C-36. Danh sách sửa đi kèm: [50/05](../50-lo-trinh/05-can-sua.md).
+Trạng thái: **đã làm cách B** theo [C-36](../00-tong-quan/03-quyet-dinh.md) (§2b). Chưa thử với GitHub thật: cần instance
+đăng ký GitHub App rồi bật ([60/02 §6](../60-van-hanh/02-k3s-cenos.md)). Cách A (tool qua SDK) để sau.
 
 
 **Yêu cầu:** người dùng có tài khoản Antigravity, Claude, Codex (ChatGPT), GitHub Copilot… muốn kết nối vào Copilot và dùng như model LLM, không phải tạo API key.
@@ -20,7 +21,7 @@ Copilot là **server tự host nhiều người dùng** — với các hãng, đ
 
 Nguồn: [GitHub Docs — Copilot SDK auth](https://docs.github.com/en/copilot/how-tos/copilot-sdk/auth/authenticate) · [GitHub Docs — GitHub OAuth cho SDK](https://docs.github.com/en/copilot/how-tos/copilot-sdk/set-up-copilot-sdk/github-oauth) · [Changelog: Copilot SDK GA](https://github.blog/changelog/2026-06-02-copilot-sdk-is-now-generally-available/) · [README copilot-sdk](https://raw.githubusercontent.com/github/copilot-sdk/HEAD/README.md) · [The Register — Anthropic cấm token gói cho công cụ bên thứ ba](https://www.theregister.com/software/2026/02/20/anthropic-clarifies-ban-on-third-party-tool-access-to-claude/5014546) · [OpenAI — Codex App Server](https://developers.openai.com/codex/app-server) · [Gemini CLI — Antigravity bans](https://github.com/google-gemini/gemini-cli/discussions/20632). Phần Anthropic và Google chủ yếu từ nguồn thứ cấp: đọc lại trang điều khoản chính thức trước khi chốt (C-36).
 
-## 2. Thiết kế đề xuất — "Connector" là một loại kết nối thuộc **người dùng**
+## 2. Thiết kế — "Connector" là một loại kết nối thuộc **người dùng**
 
 **Mô hình dữ liệu** (mở rộng `llm.connections`, C-18):
 - `type = 'github_copilot'`; **chỉ** `owner_kind = 'user'` (CHECK ở DB). Gói cá nhân không bao giờ được dùng cho workspace/instance → không ai tiêu hạn mức của người khác.
@@ -61,13 +62,37 @@ Nguồn: [GitHub Docs — Copilot SDK auth](https://docs.github.com/en/copilot/h
 **Đề xuất cho C-36:** chạy connector trong **ảnh/tiến trình riêng** (như MAF runner, gRPC loopback) thay vì nhét vào
 `copilot-server`: giữ ảnh server nhỏ, runtime Copilot lỗi không kéo sập server, và chỉ node nào bật connector mới tải 358 MB.
 
+## 2b. Đã làm (2026-11-27)
+
+```
+Chatbox → Key của tôi → "Kết nối GitHub Copilot"
+  StartGitHubLogin ─► github.com/login/device/code ─► mã cho người dùng (llm.connector_logins, device code niêm phong)
+  PollGitHubLogin  ─► github.com/login/oauth/access_token ─► llm.connections (github_copilot, owner user, token niêm phong)
+                                                            + llm.models theo Connectors:GitHub:Models
+Lượt chat chọn model đó ─► ByokChatClient ─► CopilotConnectorChatClient (làm mới token trước hạn 2 phút, ghi lại DB)
+  ─gRPC-Web 127.0.0.1:8092─► copilot-connector (Copilot SDK in-process, Mode Empty, không tool) ─► GitHub Copilot
+```
+
+| Phần | File |
+|---|---|
+| Migration | `db/llm/202611271200_connectors.sql` (type `github_copilot`, CHECK chỉ user, bảng `llm.connector_logins`) |
+| Đăng nhập | `Copilot.Modules.Providers/Connectors/` — `GitHubDeviceFlow`, `StartGitHubLogin`, `PollGitHubLogin`, `ListConnectors`, `GitHubTokenSource` |
+| Chat | `CopilotConnectorChatClient` (lỗi sidecar → mã provider: 401/403 → `PROVIDER_KEY_INVALID`, 429 → `RATE_LIMITED`…) |
+| Sidecar | `src/Hosts/Copilot.Connector` (AOT) + `deploy/node/connector.Dockerfile`; proto `copilot/connector/v1/connector.proto` |
+| UI | `web/apps/chat/src/Connectors.tsx` (thẻ GitHub + thẻ Claude/Antigravity/Codex dẫn sang thêm API key) |
+| Kiểm | kịch bản `connector_github_device_flow_and_chat` (GitHub giả + sidecar giả: pending → connected, token niêm phong, làm mới token, CHECK chỉ user, không tạo từ key dán) |
+
+Cấu hình server: `Connectors:GitHub:ClientId` / `ClientSecret` / `Models` (`model:tier,…`, mặc định
+`gpt-5-mini:standard,gpt-4.1:cheap,claude-sonnet-4.5:reasoning`), `Connectors:Copilot:Url` (sidecar). Thiếu ClientId
+hoặc Url → thẻ hiện "máy chủ chưa bật connector".
+
 ## 3. Công việc
 
 | Mã | Việc | Xong khi |
 |---|---|---|
 | **CON-01** ✅ (§2a) | Spike S16: Copilot SDK .NET trong AOT; tắt tool chính chủ; stream text; đếm token | Biết chạy in-process hay sidecar; ghi `tools/prototypes/spike-16`. |
-| **CON-02** | Quyết định **C-36** vào sổ quyết định (chỉ GitHub Copilot qua SDK chính thức; hãng khác dùng BYOK) + đọc lại điều khoản chính thức | Có dòng C-36, link điều khoản. |
-| **CON-03** | Migration + proto (`ConnectGitHub`, `PollDeviceCode`, `DisconnectConnector`), lưu token mã hoá, refresh | Scenario: kết nối giả (mock device flow), token mã hoá, chỉ owner `user`. |
-| **CON-04** | Provider `github_copilot` (cách B) + model trong `ListMyModels` | Chat được qua chip model; lỗi hết hạn mức hiện rõ. |
-| **CON-05** | UI Chatbox "Kết nối" (thẻ từng hãng, device code), i18n | i18n-check đạt; thẻ Claude/Antigravity/Codex dẫn tới thêm API key. |
+| **CON-02** ✅ | Quyết định **C-36** vào sổ quyết định (chỉ GitHub Copilot qua SDK chính thức; hãng khác dùng BYOK) + đọc lại điều khoản chính thức | Có dòng C-36, link điều khoản. |
+| **CON-03** ✅ | Migration + proto (`ConnectGitHub`, `PollDeviceCode`, `DisconnectConnector`), lưu token mã hoá, refresh | Scenario: kết nối giả (mock device flow), token mã hoá, chỉ owner `user`. |
+| **CON-04** ✅ | Provider `github_copilot` (cách B) + model trong `ListMyModels` | Chat được qua chip model; lỗi hết hạn mức hiện rõ. |
+| **CON-05** ✅ | UI Chatbox "Kết nối" (thẻ từng hãng, device code), i18n | i18n-check đạt; thẻ Claude/Antigravity/Codex dẫn tới thêm API key. |
 | **CON-06** | (sau) Cách A: tool qua custom tool + permission handler → Governance | Scenario tool allow/deny qua Copilot SDK. |

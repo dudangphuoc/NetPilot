@@ -527,3 +527,18 @@ Thử phá: hai job chồng nhau trên runner làm hai ILC cùng ghi `obj/` → 
 - ARC trên cenos (2 lõi N100) mất ~21 phút mỗi lần → bỏ, runner chuyển về máy infra.
 - `IFileBlobStore` (S3) của FIX-12 chưa làm; `CircuitBreaker`/`RateGate` vẫn theo từng node.
 - Cổng LAN 51830 của máy Windows đóng → prod đi frp `45.119.212.162:51830`.
+
+## 2026-11-27 — connector GitHub Copilot (C-36), file sang S3 (FIX-12)
+
+- **C-36:** người dùng nối gói GitHub Copilot bằng device flow; token niêm phong trong `llm.connections`
+  (`github_copilot`, chỉ owner user); lượt chat đi qua sidecar `copilot-connector` (AOT, Copilot SDK in-process, không
+  tool). Thẻ Claude / Antigravity / Codex dẫn sang thêm API key. Bật trên prod: [60/02 §6](../60-van-hanh/02-k3s-cenos.md).
+- **FIX-12 xong:** `Files:Store=s3` → byte file vào S3/MinIO (`S3BlobStore`, SigV4 tự viết để giữ AOT), hàng
+  `files.files` chỉ giữ `blob_key`; file cũ vẫn đọc được từ cột `content`.
+- CI: thêm gateway S3 `versitygw` (ảnh MinIO trên Docker Hub đã ngừng) để kịch bản file chạy với driver s3; build và
+  đẩy ảnh `connector` (lớp native tách riêng).
+
+**Kiểm chứng:** kịch bản `files_object_store_driver`, `connector_github_device_flow_and_chat` (GitHub + sidecar giả);
+SigV4 thử tay với versitygw trên máy dev (tạo bucket hai lần, PUT/GET).
+
+**Chưa làm:** gọi GitHub Copilot thật (chờ GitHub App); cách A — tool của ta qua Copilot SDK (CON-06).

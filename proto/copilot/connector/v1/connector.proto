@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package copilot.connector.v1;
+
+option csharp_namespace = "Copilot.Contracts.Connector.V1";
+
+// Server -> connector sidecar (C-36). The sidecar hosts the GitHub Copilot SDK runtime (native, ~360 MB) next to the
+// server, on loopback, and answers chat turns with the user's own GitHub token: one SDK session per turn, built-in tools
+// off, text only (20/10 way B). Every call carries the shared x-copilot-plugin-token header.
+service ConnectorService {
+  rpc Chat(ChatRequest) returns (stream ChatResponse);
+}
+
+message ChatRequest {
+  // User-to-server token of the GitHub App (ghu_…), already refreshed by the server.
+  string github_token = 1;
+  string model = 2;
+  string system = 3;
+  repeated Turn turns = 4;
+}
+
+message Turn {
+  // user | assistant
+  string role = 1;
+  string text = 2;
+}
+
+message ChatResponse {
+  oneof kind {
+    string delta = 1;
+    Usage usage = 2;
+  }
+}
+
+message Usage {
+  int64 input_tokens = 1;
+  int64 output_tokens = 2;
+  string model = 3;
+}

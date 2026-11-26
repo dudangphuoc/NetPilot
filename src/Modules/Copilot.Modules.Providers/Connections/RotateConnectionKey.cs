@@ -15,7 +15,8 @@ public sealed class RotateConnectionKeyCommandHandler(IWriteSession db, IClock c
     public async ValueTask<bool> Handle(RotateConnectionKeyCommand c, CancellationToken ct)
     {
         ProviderRules.RequireKey(c.ApiKey);
-        await access.RequireManageAsync(c.ConnectionId, ct);
+        if ((await access.RequireManageAsync(c.ConnectionId, ct)).ProviderType == ProviderType.GithubCopilot)
+            throw new ConflictException("CONNECTOR_RECONNECT", "Connect GitHub Copilot again instead of setting a key");
         return await db.RotateConnectionKeyAsync(c.ConnectionId, box.Seal(c.ApiKey, c.ConnectionId), box.CurrentVersion, ProviderRules.Hint(c.ApiKey), clock.UtcNow, ct) == 1;
     }
 }
