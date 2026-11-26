@@ -70,4 +70,4 @@ Server ↔ plugin trên một kết nối hai chiều (plugin là server gRPC tr
 Như t-platform `McpServer`: agent `published` có cờ `exposeAsMcp` → tool MCP `ask_<agent_key>`; tool nội bộ có cờ `public` cũng có thể lộ ra. Auth bằng API key người dùng.
 
 ## 6. Phiên bản
-Proto `copilot.v1` / `copilot.plugin.v1`; đổi phá vỡ → `v2` song song. Gate `buf breaking` so với baseline (như `gates/proto-baseline.binpb` của t-platform).
+Proto `copilot.v1` / `copilot.plugin.v1`; đổi phá vỡ → `v2` song song. Gate `buf breaking` so với baseline `proto/baseline.binpb` (cách làm của t-platform).

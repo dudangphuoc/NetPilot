@@ -1,4 +1,6 @@
-# Infra Windows + node WireGuard (C-27)
+# 60/01 — Infra + node WireGuard (C-27, đường chạy chính)
+
+Bản đồ thư mục `deploy/`: [deploy/README.md](../../deploy/README.md).
 
 ```
 PC bất kỳ ──(WireGuard UDP 51830, qua frp 45.119.212.162 nếu ở ngoài LAN)──▶ wg-hub 10.90.0.1

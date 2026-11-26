@@ -4,16 +4,20 @@
 #   keygen            → print this node's public key (register it: deploy/infra/add-peer.sh <key> <WG_ADDR ip>)
 #   (default)         → WG_HUB_PUB + WG_HUB_ENDPOINT + WG_ADDR set: bring up wg0; COPILOT_MIGRATE=1: db apply;
 #                       COPILOT_ADMIN_EMAIL + COPILOT_ADMIN_PASSWORD: seed the instance admin once; run server
+#   WG_KEY_FILE       → use this key (k8s: a mounted Secret) instead of generating /state/wg.key
 set -eu
-mkdir -p /state && chmod 700 /state
-[ -s /state/wg.key ] || (umask 077 && wg genkey > /state/wg.key)
-PUB=$(wg pubkey < /state/wg.key)
+KEY=${WG_KEY_FILE:-/state/wg.key}
+if [ "$KEY" = /state/wg.key ]; then
+  mkdir -p /state && chmod 700 /state
+  [ -s "$KEY" ] || (umask 077 && wg genkey > "$KEY")
+fi
+PUB=$(wg pubkey < "$KEY")
 if [ "${1:-}" = "keygen" ]; then echo "$PUB"; exit 0; fi
 if [ -n "${WG_HUB_PUB:-}" ]; then
   : "${WG_ADDR:?set WG_ADDR, e.g. 10.90.0.10/16} ${WG_HUB_ENDPOINT:?set WG_HUB_ENDPOINT host:51830}"
   ip link del wg0 2>/dev/null || true
   ip link add wg0 type wireguard
-  wg set wg0 private-key /state/wg.key peer "$WG_HUB_PUB" endpoint "$WG_HUB_ENDPOINT" \
+  wg set wg0 private-key "$KEY" peer "$WG_HUB_PUB" endpoint "$WG_HUB_ENDPOINT" \
     allowed-ips "${WG_ALLOWED:-10.90.0.0/16,172.31.90.0/24,172.31.91.0/24}" persistent-keepalive 25
   ip addr replace "$WG_ADDR" dev wg0
   ip link set wg0 mtu "${WG_MTU:-1380}" up

@@ -50,5 +50,6 @@ deploy/reset.sh --yes [--keep-models]  # XOÁ DB + key, dựng lại từ đầu
 ```
 Node gồm 2 container: `copilot-node` (AOT) + `copilot-maf-runner` (JIT, agent MAF từ `samples/`/plugin `[CopilotAgent]`, C-30; chung mạng với node).
 Admin seed từ `deploy/node/.env` (`COPILOT_ADMIN_EMAIL` / `_PASSWORD`). Postgres/Ollama chỉ vào được qua overlay (từ trong container node). Docker trên máy dev **chỉ** dùng cho node và build node;
-kiểm xong thì dọn container/image mình tạo. Chi tiết: `cookbook/60-van-hanh/02-infra-va-node.md`.
-`deploy/server` (k3s cenos, C-26), `deploy/dev`, `deploy/compose` (C-24) chỉ còn để tham khảo.
+kiểm xong thì dọn container/image mình tạo. Bản đồ: `deploy/README.md`; chi tiết: `cookbook/60-van-hanh/01-infra-va-node.md`.
+Prod (C-35): k3s `cenos`, chỉ triển khai qua CI (`.github/workflows/ci.yml` → GHCR → gitops-org → ArgoCD); runbook `cookbook/60-van-hanh/02-k3s-cenos.md`. Việc cần sửa: `cookbook/50-lo-trinh/05-can-sua.md`.
+Gốc repo chỉ giữ cấu hình build; báo cáo/ghi chú đặt trong `cookbook/`, file tạm đặt ngoài repo.

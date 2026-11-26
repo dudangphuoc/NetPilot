@@ -1,0 +1,51 @@
+# ARC runner scale set for dudangphuoc/NetPilot on cenos (chart gha-runner-scale-set 0.13.1, same as lottery).
+# One runner at a time, Docker-in-Docker; docker images, NuGet and npm caches survive between jobs in /home/arc-cache.
+# Install / update: deploy/k3s/runner.sh. Jobs use `runs-on: netpilot-cenos`.
+githubConfigUrl: https://github.com/dudangphuoc/NetPilot
+githubConfigSecret: netpilot-runner-secret
+runnerScaleSetName: netpilot-cenos
+minRunners: 0
+maxRunners: 1
+controllerServiceAccount: { namespace: arc-systems, name: arc-gha-rs-controller }
+template:
+  spec:
+    nodeSelector: { kubernetes.io/hostname: cenos.hexbox.vn }
+    restartPolicy: Never
+    initContainers:
+      - name: init-dind-externals
+        image: ghcr.io/actions/actions-runner:latest
+        command: ["cp", "-r", "/home/runner/externals/.", "/home/runner/tmpDir/"]
+        volumeMounts: [{ name: dind-externals, mountPath: /home/runner/tmpDir }]
+      - name: init-cache
+        image: alpine:3.20
+        command: ["sh", "-c", "mkdir -p /cache/docker /cache/nuget /cache/npm && chown 1001:123 /cache/nuget /cache/npm"]
+        volumeMounts: [{ name: cache, mountPath: /cache }]
+    containers:
+      - name: runner
+        image: ghcr.io/actions/actions-runner:latest
+        command: ["/home/runner/run.sh"]
+        env:
+          - { name: DOCKER_HOST, value: unix:///var/run/docker.sock }
+          - { name: COPILOT_CACHE, value: /cache }
+        resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { cpu: 500m, memory: 1Gi } }
+        volumeMounts:
+          - { name: work, mountPath: /home/runner/_work }
+          - { name: dind-sock, mountPath: /var/run }
+          - { name: cache, mountPath: /cache }
+      - name: dind
+        image: docker:27-dind
+        args: ["dockerd", "--host=unix:///var/run/docker.sock", "--group=123", "--mtu=1400", "--data-root=/cache/docker"]
+        env: [{ name: DOCKER_GROUP_GID, value: "123" }]
+        securityContext: { privileged: true }
+        # Builds stay at 2 cores (the box also runs prod); the build scripts add nice + --cpus on top.
+        resources: { requests: { cpu: 500m, memory: 1Gi }, limits: { cpu: "2", memory: 8Gi } }
+        volumeMounts:
+          - { name: work, mountPath: /home/runner/_work }
+          - { name: dind-sock, mountPath: /var/run }
+          - { name: dind-externals, mountPath: /home/runner/externals }
+          - { name: cache, mountPath: /cache }
+    volumes:
+      - { name: work, emptyDir: {} }
+      - { name: dind-sock, emptyDir: {} }
+      - { name: dind-externals, emptyDir: {} }
+      - { name: cache, hostPath: { path: /home/arc-cache/netpilot, type: DirectoryOrCreate } }

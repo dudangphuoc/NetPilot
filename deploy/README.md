@@ -1,0 +1,53 @@
+# deploy/ — chạy Copilot ở đâu, bằng gì
+
+Người mới chỉ cần đọc mục **1** và **2**. Chi tiết: [cookbook 60/01](../cookbook/60-van-hanh/01-infra-va-node.md).
+
+```
+                         ┌──────────── máy infra (192.168.1.85) ─────────────┐
+ PC của bạn              │  deploy/infra                                      │
+ deploy/node             │   wg-hub   10.90.0.1  (WireGuard, UDP 51830)       │
+ ┌──────────────────┐    │   postgres 172.31.90.10 (pgvector + Apache AGE)   │
+ │ copilot-node     │◀──▶│   ollama   172.31.90.20 (qwen3:8b, bge-m3, vl)    │
+ │ copilot-maf-runner│ WG │   sandbox  172.31.91.30 (file, không ra Internet) │
+ └──────────────────┘    └────────────────────────────────────────────────────┘
+  http://127.0.0.1:8088/chat/ · /devtools/
+```
+
+## 1. Thư mục
+
+| Thư mục | Chạy ở đâu | Dùng khi nào | Nội dung |
+|---|---|---|---|
+| [`infra/`](infra) | máy infra | Một lần, hoặc khi đổi Postgres/Ollama/sandbox | `up.sh` (dựng/cập nhật qua SSH), `compose.yaml`, `add-peer.sh`, ảnh `postgres/`, `sandbox/`, `wg-hub/` |
+| [`node/`](node) | PC dev của bạn | Hằng ngày | `init.sh` (một lần), `build.sh` (build ảnh), `compose.yaml`, `node.Dockerfile` + `node-entry.sh`, `runner.Dockerfile` |
+| [`reset.sh`](reset.sh) | PC dev | Khi muốn xoá sạch DB + key và dựng lại | **Xoá dữ liệu** — hỏi trước khi chạy |
+| [`ci/`](ci) | runner CI (hoặc máy dev) | GitHub Actions gọi; chạy tay để thử | `gates.sh`, `scenarios.sh`, `images.sh`, `release.sh` |
+| [`k3s/`](k3s) | **prod** trên cụm k3s `cenos` | Thiết lập một lần; triển khai thì chỉ merge vào `main` | `bootstrap.sh` (secret + peer), `runner.sh` (ARC), `move-db.sh`, `tunnel.sh` — [cookbook 60/02](../cookbook/60-van-hanh/02-k3s-cenos.md) |
+
+`compose.yaml` ở gốc repo chỉ `include` `deploy/node/compose.yaml` + `deploy/node/.env`.
+
+## 2. Lần đầu trên một PC
+
+```bash
+deploy/node/init.sh 10.90.0.10   # tạo deploy/node/.env, key WireGuard, đăng ký peer với hub (mỗi PC một IP)
+deploy/node/build.sh             # build copilot/node + copilot/maf-runner (2 CPU, nice) — vài phút
+docker compose up -d             # http://127.0.0.1:8088/chat/ · /devtools/
+```
+
+Đăng nhập: `COPILOT_ADMIN_EMAIL` / `COPILOT_ADMIN_PASSWORD` trong `deploy/node/.env`.
+Ngoài LAN: đặt `COPILOT_WG_HUB_ENDPOINT=45.119.212.162:51830` (frp) trong `deploy/node/.env`.
+
+Hằng ngày: sửa mã → `deploy/node/build.sh` → `docker compose up -d`. Xem log: `docker compose logs -f`. Dừng: `docker compose down`.
+
+## 3. Bí mật
+
+| File | Ai tạo | Chứa |
+|---|---|---|
+| `infra/.env` | `infra/up.sh` | mật khẩu Postgres |
+| `node/.env` | `node/init.sh` | mật khẩu DB, pepper, khoá SecretBox, token runner, admin |
+
+Cả hai đều gitignored, chmod 600. Mẫu biến: `node/.env.example`. Không commit, không dán vào chat/issue.
+
+## 4. Chưa có
+
+Chạy độc lập trên laptop không cần máy infra (Local Standalone Dev, FIX-10) — xem
+[cookbook 50/05](../cookbook/50-lo-trinh/05-can-sua.md#3-fix-10--local-standalone-dev-chi-tiết).

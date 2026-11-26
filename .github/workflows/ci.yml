@@ -1,0 +1,42 @@
+# CI/CD (C-35): one job on the ARC runner on cenos (netpilot-cenos: 1 runner, Docker-in-Docker, 2 CPUs, caches kept).
+#   every push / PR: gates (web, buf, build + CodeGate) → scenarios (scratch Postgres with AGE)
+#   push to main:    images → GHCR (ghcr.io/dudangphuoc/netpilot/*:<sha>) → gitops-org apps/copilot tag → ArgoCD on cenos
+# Secret CI_TOKEN: fine-grained PAT — agentic-assistant contents:read (scenario prompts), gitops-org contents:write (CD).
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  ci:
+    runs-on: netpilot-cenos
+    timeout-minutes: 90
+    permissions: { contents: read, packages: write }
+    env: { COPILOT_CACHE: /cache, COPILOT_BUILD_CPUS: "2" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: copilot }
+      - uses: actions/checkout@v4
+        with:
+          repository: dudangphuoc/agentic-assistant
+          token: ${{ secrets.CI_TOKEN }}
+          path: agentic-assistant
+          sparse-checkout: |
+            src/be/AgenticAssistant.SelfHosted/Prompts
+            src/be/AgenticAssistant.SelfHosted/policies
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - name: Gates
+        run: copilot/deploy/ci/gates.sh
+      - name: Scenarios
+        run: copilot/deploy/ci/scenarios.sh
+      - name: Images
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: copilot/deploy/ci/images.sh "$GITHUB_SHA"
+      - name: Deploy (gitops)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GITOPS_TOKEN: ${{ secrets.CI_TOKEN }}
+          SUBJECT: ${{ github.event.head_commit.message }}
+        run: copilot/deploy/ci/release.sh "$GITHUB_SHA" "$(printf '%s' "$SUBJECT" | head -1)"

@@ -1,0 +1,80 @@
+# 50/05 — Danh sách cần sửa (sau thẩm định kiến trúc)
+
+- **Ngày:** 2026-11-26 · đối chiếu trực tiếp với mã tại commit `3545400`.
+- **Phạm vi:** `src/`, `web/`, `db/`, `proto/`, `deploy/`, `tools/Copilot.CodeGate`, `cookbook/`.
+- **Trạng thái gate lúc đối chiếu:** CodeGate `0 enforced violations` · i18n `488 keys, ok` · nghiệm thu `120/120`.
+
+## 0. Giữ nguyên (không nằm trong danh sách sửa)
+
+| Hạng mục | Lý do giữ |
+|---|---|
+| **Protobuf + gRPC-Web / Connect (C-10)** | Một hợp đồng kiểu chặt cho backend, hai app web và client sinh tự động. Khó đọc payload khi debug được xử lý bằng công cụ (DevTools Events, `buf curl`), **không** đổi sang REST/JSON. |
+| Native AOT 100%, `TreatWarningsAsErrors`, BannedSymbols, 3 source generator | Là lõi "ít magic"; chỉ làm rõ hơn cho người mới (FIX-08, FIX-09), không nới. |
+| 1 PostgreSQL cho OLTP + hàng đợi + vector + graph | Giữ triết lý một DB; xử lý phình bảng bằng FIX-12. |
+
+## 1. Đính chính so với bản thẩm định trước
+
+| Bản trước viết | Thực tế trong mã | Ảnh hưởng |
+|---|---|---|
+| "Gói OpenTelemetry đã tham chiếu" | Gói chỉ khai phiên bản ở `Directory.Packages.props:24-28`; **không project nào `PackageReference`**, không exporter/listener. `ActivitySource` ở `Copilot.Cqrs/Pipeline.cs:7` phát span không ai nhận. | FIX-04 lớn hơn: phải nối OTel vào host trước. |
+| "`CPCODE004` hiện chỉ cảnh báo" | `CPCODE004` nằm trong `Enforced` (`tools/Copilot.CodeGate/RuleSet.cs:6`) → hàm 41 dòng làm gate `FAIL`, exit 1. Comment `MethodLengthRules.cs:6` lại ghi "soft limit, reported". | FIX-07 đổi đề bài: chọn một trong hai. |
+| ADJ-05 dùng ảnh `pgvector/pg17` | `db/knowledge/202611261500_knowledge.sql:4` chạy `CREATE EXTENSION age` → migration lỗi trên ảnh không có AGE. Bản local còn cần một LLM. | FIX-10 viết lại điều kiện hoàn thành. |
+| "SDK Anthropic … Microsoft.AgentGovernance → C-13, C-21" | Governance là **C-13**, Anthropic là **C-21**. | Sửa tham chiếu. |
+| "12.447 dòng mã", "15 prototype" | 12.447 là tổng dòng (≈ 9.990 dòng mã); có 17 thư mục spike (gồm 2b, 15b, 15c). | Số liệu. |
+
+## 2. Danh sách cần sửa
+
+Thứ tự ưu tiên: **P0** sửa ngay (rẻ, lệch spec/bảo mật) · **P1** trước khi mời người mới · **P2** trước khi chạy nhiều node / production.
+
+### P0 — Vá nhanh
+
+| Mã | Vấn đề | Bằng chứng | Cách sửa | Xong khi |
+|---|---|---|---|---|
+| **FIX-01** | `SecretBox.Open` để plaintext key trong mảng byte | `src/Framework/Copilot.Security/SecretBox.cs:44-51` (Seal có `ZeroMemory`, Open không) | `try { … } finally { CryptographicOperations.ZeroMemory(plain); }`. Ghi chú: `string` trả về không xoá được — giới hạn đã biết. | Có `finally`; scenario providers đạt. |
+| **FIX-02** | Bảng `platform.outbox` không ai dùng | `db/platform/202611251000_platform.sql:2`; không code nào trong `src/` | Ghi rõ trong `cookbook/20-kien-truc/02-backend-aot.md` rằng P1 dùng hàng đợi theo miền (`runs.queue`, `knowledge.sources`, `runs.compactions`); migration mới drop bảng (hoặc giữ, đánh dấu "dành cho P2"). | Tài liệu khớp mã; không còn bảng "ma". |
+| **FIX-03** | Tool trong một bước chạy tuần tự, spec ghi song song tối đa 4 | `src/Harness/Copilot.Harness/AgentLoop.Tools.cs:10` (`foreach`) · spec `cookbook/20-kien-truc/04-agent-runtime.md:25` | Chỉ tool server, không cần duyệt, không phải client tool: chạy qua `SemaphoreSlim(4)`; gom event của từng call rồi phát theo thứ tự call để `seq` ổn định. Không phải "quick win": cần scenario thứ tự + huỷ giữa chừng. | Scenario 2 tool đọc cùng bước nhanh hơn tuần tự; thứ tự `ToolCallStarted/Completed` không đổi. |
+| **FIX-07** | Lệch giữa comment và gate cho `CPCODE004` | `RuleSet.cs:6` vs `MethodLengthRules.cs:6` | Chọn: (a) bỏ `CPCODE004` khỏi `Enforced` (chỉ `report`), hoặc (b) giữ ép và sửa comment + `cookbook/20-kien-truc/07-quy-uoc.md`. Output gate đã tách `FAIL` / `report … (not enforced yet)`, không cần làm lại. | Comment, tài liệu và `RuleSet` nói cùng một điều. |
+
+### P1 — Quan sát được và dễ vào cho người mới
+
+| Mã | Vấn đề | Bằng chứng | Cách sửa | Xong khi |
+|---|---|---|---|---|
+| **FIX-04** | OTel chưa nối; runtime không có span | Mục 1, dòng 1 | (1) `PackageReference` OTel vào `Copilot.Server`, bật khi có `OTEL_EXPORTER_OTLP_ENDPOINT`, kiểm sạch AOT. (2) `ActivitySource` cho `Run`, `ModelCall`, `ToolCall`, `Decision` trong `AgentLoop` / `ByokChatClient`. | Có collector → thấy cây span một run; không collector → không tốn gì. Build AOT sạch. |
+| **FIX-08** | Không thấy code sinh ở `obj/` | Không có `EmitCompilerGeneratedFiles` trong `Directory.Build.props` | Bật cho Debug; thêm mục "đọc code sinh" vào `02-backend-aot.md` (vị trí `Cqrs.g.cs`, `*.Sql.g.cs`, `CopilotModules.g.cs`). | Build Debug ra file `.g.cs` trong `obj/`; có hướng dẫn. |
+| **FIX-09** | Thiếu bài "thêm tính năng đầu tiên" | — | `cookbook/00-tong-quan/04-them-tinh-nang.md`: `.proto` → `buf` → `npm run gen` → GrpcService → Command/Handler → `.sql` → `JsonSerializerContext` → React + `t()` → lệnh kiểm (build, gate, i18n, scenarios). | Một người mới làm theo được mà không vấp lỗi AOT/gate. |
+| **FIX-10** | **Local Standalone Dev** — chưa có cách chạy 1 lệnh trên laptop | Node bắt buộc WireGuard (`cap_add: [NET_ADMIN]`, `WG_HUB_PUB:?`), Postgres/Ollama chỉ qua overlay (`deploy/node/compose.yaml`) | Xem mục 3. | Xem mục 3. |
+| **FIX-11** | ~~Chưa có CI~~ → đã có `.github/workflows/ci.yml` (C-35, runner ARC trên cenos); chưa chạy nhóm kịch bản gRPC (cần server đang chạy + API key) | Không có `.github/` | `.github/workflows/ci.yml`: build, CodeGate, `buf lint`, i18n-check, scenarios với service Postgres **ảnh `copilot/postgres:age`** (dựng từ `deploy/infra/postgres/Dockerfile`, cache), publish AOT. Dùng lại compose của FIX-10. | PR chạy đủ các bước, 120/120 đạt. |
+
+### P2 — Nhiều node và vận hành lâu dài
+
+| Mã | Vấn đề | Bằng chứng | Cách sửa | Xong khi |
+|---|---|---|---|---|
+| **FIX-12** | `runs.events` phình (mỗi `TextDelta` một dòng), file `bytea` ≤ 25 MB trong DB | Không có job dọn/gộp event; `FileStore.MaxBytes = 25 MB` | Job nền gộp `TextDelta`/`ReasoningDelta` liên tiếp sau khi run kết thúc; giữ driver file Postgres mặc định, thêm `IFileBlobStore` với driver S3/MinIO tuỳ chọn. | Run xong còn ít dòng event, replay vẫn đúng; đổi driver file bằng cấu hình. |
+| **FIX-13** | Trạng thái trong RAM cản chạy ≥ 2 node | `CancelRun.cs:23` chỉ huỷ `executor` cục bộ; `RunFollower.Poll` 300 ms; `RunsGrpcService.cs:51` poll 2 s; `CircuitBreaker`, `RateGate` theo node | Postgres `LISTEN/NOTIFY` cho event mới và lệnh huỷ (không thêm Redis). | Huỷ ở node B dừng run ở node A; `WatchRuns` nhận đẩy ngay. |
+| **FIX-14** | Phụ thuộc nội bộ MAF + AGE bản RC | `Copilot.Modules.Maf/MafSessionState.cs:34` (`_pendingApprovalRequests`) · `deploy/infra/postgres/Dockerfile:4` (`PG17/v1.6.0-rc0`) | Theo dõi bản MAF có `ChatHistoryProvider` sạch AOT; nâng AGE lên bản GA khi có. Giữ scenario `maf_*` làm lưới an toàn. | Có mục theo dõi phiên bản trong nhật ký P2. |
+
+## 3. FIX-10 — Local Standalone Dev (chi tiết)
+
+**Mục tiêu:** `git clone` → một lệnh → Chatbox + DevTools chạy trên laptop, không cần máy infra, WireGuard hay `NET_ADMIN`.
+
+**Thành phần** (`deploy/local/compose.yaml` + `compose.local.yaml` ở gốc):
+
+| Dịch vụ | Ảnh | Ghi chú |
+|---|---|---|
+| `postgres` | `copilot/postgres:age` dựng từ `deploy/infra/postgres/Dockerfile` | Bắt buộc vì migration knowledge cần `age`. Dựng AGE tốn CPU một lần → build với `nice`, giới hạn 2 CPU; sau đó cache. |
+| `copilot` | `copilot/node:latest` | `node-entry.sh` bỏ qua WireGuard khi không có `WG_HUB_PUB`; không `cap_add`. Trỏ `ConnectionStrings__Copilot` vào `postgres` trong mạng compose. |
+| `maf-runner` | `copilot/maf-runner:latest` | Giữ như node (chung network namespace). |
+| `ollama` *(profile `llm`, tuỳ chọn)* | `ollama/ollama` | Mặc định **không** bật: laptop thường không có GPU. Không bật thì người dùng thêm key BYOK hoặc connector (mục 4) sau khi đăng nhập. |
+| `sandbox` *(profile `files`, tuỳ chọn)* | như infra | Mạng `internal`, không ra Internet. |
+
+**Phải sửa trong mã/script:**
+1. `deploy/node/node-entry.sh`: WireGuard thành tuỳ chọn.
+2. `deploy/local/init.sh`: sinh `.env` local (pepper, `SecretKeys`, admin, mật khẩu DB) — không đụng `deploy/node/.env`.
+3. Kiểm và bảo đảm server khởi động được khi không có `Providers:Default` (UI báo "chưa có model" thay vì lỗi).
+4. `CLAUDE.md` + `cookbook/60-van-hanh/`: mục "Chạy local".
+
+**Xong khi:** `docker compose -f compose.local.yaml up -d` (sau lần build đầu) mở được `http://127.0.0.1:8088/chat/` và `/devtools/`, đăng nhập admin seed, chat được với một model (Ollama profile hoặc BYOK); scenario chạy được với Postgres local.
+
+## 4. Tính năng mới đi kèm
+
+Connector tài khoản (dùng gói GitHub Copilot thay API key): [20/10](../20-kien-truc/10-connector-tai-khoan.md).
