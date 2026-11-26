@@ -21,6 +21,7 @@ public sealed class RunsModule : IHarnessModule
             : new NoBudget());
         services.AddSingleton<Live.RunEventHub>();
         services.AddSingleton<Live.RunFollower>();
+        services.AddHostedService<Live.RunNotifications>();
         services.AddSingleton(new Threads.ContextWindows(configuration));
         if (string.Equals(configuration["Chat:ModelTitles"], "true", StringComparison.OrdinalIgnoreCase))
             services.AddSingleton(sp => ActivatorUtilities.CreateInstance<Threads.ThreadTitler>(sp, configuration["Chat:CompactionSuffix"] ?? "/no_think"));
@@ -35,6 +36,8 @@ public sealed class RunsModule : IHarnessModule
         services.AddSingleton(sp => ActivatorUtilities.CreateInstance<Queue.RunQueueWorker>(sp, maxConcurrent));
         services.AddScoped<Queue.RunQueue>();
         services.AddHostedService<Queue.RunQueuePoller>();
+        services.AddSingleton<Recording.EventCompactionWorker>();
+        services.AddHostedService(sp => sp.GetRequiredService<Recording.EventCompactionWorker>());
         services.AddSingleton<RunsMaintenance>();
         services.AddScoped<RunAccess>();
         services.AddScoped<Threads.ThreadAccess>();

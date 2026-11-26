@@ -15,6 +15,11 @@
     <Features>$(Features);runtime-async=on</Features>
   </PropertyGroup>
 
+  <!-- Debug: generator output on disk at obj/Debug/net11.0/generated/<generator>/ (gitignored) — read it, no magic. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+  </PropertyGroup>
+
   <!-- Thư viện runtime (không phải generator netstandard2.0) khai AOT-compatible -->
   <PropertyGroup Condition="'$(IsRoslynComponent)' != 'true'">
     <IsAotCompatible>true</IsAotCompatible>

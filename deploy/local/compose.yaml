@@ -1,0 +1,82 @@
+# Copilot on one laptop (FIX-10): no infra machine, no WireGuard, no NET_ADMIN. Postgres (pgvector + AGE) and the node
+# run locally; models are either an Ollama container (profile llm, CPU) or BYOK keys added in DevTools → Providers.
+#   deploy/local/init.sh                              one time: deploy/local/.env (random secrets + admin)
+#   deploy/node/build.sh                              build copilot/node + copilot/maf-runner (if not built yet)
+#   docker compose -f compose.local.yaml up -d        → http://127.0.0.1:8090/chat/ · /devtools/
+#   … --profile llm up -d / --profile files up -d     optional Ollama on CPU / file sandbox
+name: copilot-local
+services:
+  postgres:
+    build: { context: ../infra/postgres }
+    image: copilot/postgres:age
+    command: ["postgres", "-c", "session_preload_libraries=age"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: copilot
+      POSTGRES_DB: copilot
+      POSTGRES_PASSWORD: ${COPILOT_DB_PASSWORD:?run deploy/local/init.sh}
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U copilot -d copilot"], interval: 3s, retries: 40 }
+    cpus: 1
+
+  copilot:
+    image: ${COPILOT_IMAGE:-copilot/node:latest}
+    restart: unless-stopped
+    depends_on: { postgres: { condition: service_healthy } }
+    environment:
+      COPILOT_MIGRATE: "1"
+      COPILOT_DB: Host=postgres;Port=5432;Username=copilot;Password=${COPILOT_DB_PASSWORD};Database=copilot
+      ConnectionStrings__Copilot: Host=postgres;Port=5432;Username=copilot;Password=${COPILOT_DB_PASSWORD};Database=copilot
+      Security__TokenPepper: ${COPILOT_TOKEN_PEPPER:?}
+      COPILOT_TOKEN_PEPPER: ${COPILOT_TOKEN_PEPPER}
+      Security__SecretKeys: ${COPILOT_SECRET_KEYS:?}
+      COPILOT_ADMIN_EMAIL: ${COPILOT_ADMIN_EMAIL:-admin@copilot.local}
+      COPILOT_ADMIN_NAME: Admin
+      COPILOT_ADMIN_WORKSPACE: main
+      COPILOT_ADMIN_PASSWORD: ${COPILOT_ADMIN_PASSWORD:-}
+      Providers__Default__Endpoint: http://ollama:11434/v1
+      Providers__Default__Model: ${COPILOT_DEFAULT_MODEL:-qwen3:1.7b}
+      Providers__Default__ApiKey: ollama
+      Providers__Default__ReasoningEffort: none
+      Knowledge__EmbeddingEndpoint: http://ollama:11434/v1
+      Vision__Endpoint: http://ollama:11434/v1
+      Sandbox__Url: http://sandbox:8090/
+      Maf__Runner__Url: http://127.0.0.1:8091/
+      Maf__Runner__Token: ${COPILOT_PLUGIN_TOKEN:?}
+    volumes: [state:/state]
+    ports: ["127.0.0.1:${COPILOT_PORT:-8090}:8080"]
+    cpus: 2
+
+  maf-runner:
+    image: ${COPILOT_RUNNER_IMAGE:-copilot/maf-runner:latest}
+    restart: unless-stopped
+    network_mode: "service:copilot"
+    depends_on: [copilot]
+    environment:
+      Runner__Token: ${COPILOT_PLUGIN_TOKEN}
+      Runner__HostUrl: http://127.0.0.1:8080/
+    read_only: true
+    tmpfs: ["/tmp"]
+    cpus: 1
+
+  ollama:
+    profiles: [llm]
+    image: ollama/ollama:${OLLAMA_VERSION:-0.9.6}
+    restart: unless-stopped
+    environment: { OLLAMA_KEEP_ALIVE: 30m, OLLAMA_CONTEXT_LENGTH: "16384" }
+    volumes: [ollama:/root/.ollama]
+    cpus: 2
+
+  sandbox:
+    profiles: [files]
+    build: { context: ../infra/sandbox }
+    image: copilot/sandbox:local
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp:size=256m"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 1g
+    cpus: 1
+
+volumes: { pg: {}, state: {}, ollama: {} }

@@ -5,6 +5,10 @@
     <NoWarn>$(NoWarn);OPENAI001</NoWarn>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" />
     <ProjectReference Include="../../Harness/Copilot.Harness/Copilot.Harness.csproj" />
     <ProjectReference Include="../../Modules/Copilot.Modules.Agents/Copilot.Modules.Agents.csproj" />
     <ProjectReference Include="../../Modules/Copilot.Modules.Governance/Copilot.Modules.Governance.csproj" />

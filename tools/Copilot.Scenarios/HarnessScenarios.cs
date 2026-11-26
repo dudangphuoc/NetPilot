@@ -22,6 +22,7 @@ public static partial class HarnessScenarios
         yield return new("denied_tool_returns_error_to_model", DeniedTool);
         yield return new("client_tool_round_trip", ClientTool);
         yield return new("parallel_calls_one_tool_message", ParallelCalls);
+        yield return new("read_only_tools_run_together_in_order", ReadOnlyTogether);
         yield return new("resume_after_restart_from_checkpoint", ResumeAfterRestart);
         yield return new("max_steps_stops_loop", MaxSteps);
         yield return new("tool_timeout_is_reported", ToolTimeout);

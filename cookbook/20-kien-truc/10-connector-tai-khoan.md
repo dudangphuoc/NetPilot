@@ -46,11 +46,26 @@ Nguồn: [GitHub Docs — Copilot SDK auth](https://docs.github.com/en/copilot/h
 
 **Với Claude / Antigravity / Codex:** trang "Kết nối" vẫn hiện thẻ của hãng, nhưng nút là **"Thêm API key"** kèm link tạo key và một dòng giải thích vì sao không đăng nhập gói được — tránh người dùng tự tìm proxy rồi bị khoá tài khoản.
 
+## 2a. Kết quả spike S16 (2026-11-27, `tools/prototypes/spike-16`)
+
+| Câu hỏi | Kết quả |
+|---|---|
+| `Microsoft.Copilot.SDK` 2.0.3 trong Native AOT? | **Đạt**: publish AOT không một cảnh báo IL |
+| Runtime chạy trong tiến trình? | **Đạt**: `RuntimeConnection.ForInProcess()` (thư viện Rust qua C ABI), khởi động 3,8 s, RSS 105 MB |
+| Chat thuần (cách B)? | `Mode = Empty` + `Tools.AvailableTools = []` + `Events.Streaming`; `Empty` bắt buộc `Runtime.BaseDirectory` (nơi lưu phiên) |
+| Token theo từng người? | `CreateSessionOptions.GitHub.Token` (ổn định). `TokenProvider` (làm mới token) còn là API thử nghiệm `MCPSDK001` |
+| Tool của ta? | `Tools.Definitions` nhận `AIFunction` của MEAI → cách A dùng lại được tool hiện có |
+| Kích thước | thư viện native **358 MB** (macOS) — gấp ~3 lần ảnh `node` hiện tại |
+| Gọi model thật | **chưa thử**: cần token người dùng của một OAuth GitHub App (CON-03) |
+
+**Đề xuất cho C-36:** chạy connector trong **ảnh/tiến trình riêng** (như MAF runner, gRPC loopback) thay vì nhét vào
+`copilot-server`: giữ ảnh server nhỏ, runtime Copilot lỗi không kéo sập server, và chỉ node nào bật connector mới tải 358 MB.
+
 ## 3. Công việc
 
 | Mã | Việc | Xong khi |
 |---|---|---|
-| **CON-01** | Spike S16: Copilot SDK .NET trong AOT; tắt tool chính chủ; stream text; đếm token | Biết chạy in-process hay sidecar; ghi `tools/prototypes/spike-16`. |
+| **CON-01** ✅ (§2a) | Spike S16: Copilot SDK .NET trong AOT; tắt tool chính chủ; stream text; đếm token | Biết chạy in-process hay sidecar; ghi `tools/prototypes/spike-16`. |
 | **CON-02** | Quyết định **C-36** vào sổ quyết định (chỉ GitHub Copilot qua SDK chính thức; hãng khác dùng BYOK) + đọc lại điều khoản chính thức | Có dòng C-36, link điều khoản. |
 | **CON-03** | Migration + proto (`ConnectGitHub`, `PollDeviceCode`, `DisconnectConnector`), lưu token mã hoá, refresh | Scenario: kết nối giả (mock device flow), token mã hoá, chỉ owner `user`. |
 | **CON-04** | Provider `github_copilot` (cách B) + model trong `ListMyModels` | Chat được qua chip model; lỗi hết hạn mức hiện rõ. |

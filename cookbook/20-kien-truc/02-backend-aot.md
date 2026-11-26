@@ -20,7 +20,7 @@ src/
   Framework/                                     # copy từ t-platform, đổi namespace
     Copilot.Contracts/                           # mã sinh từ proto
     Copilot.Cqrs/ + .Generators/
-    Copilot.Data/ + .Generators/                 # session, outbox, [SqlQuery]
+    Copilot.Data/ + .Generators/                 # session, [SqlQuery]
     Copilot.Security/                            # SecretBox, hash token, HMAC
     Copilot.Hosting/                             # gRPC/Connect wiring, auth, health, OTel, stream broker
   Harness/                                       # LÕI — không phụ thuộc DB/ASP.NET/module; kiểu dữ liệu lấy từ MEAI/MAF (C-05, C-06)
@@ -59,17 +59,25 @@ cookbook/
 
 Quy tắc phụ thuộc:
 - `Harness.*` chỉ phụ thuộc `Harness.Abstractions` + BCL (+ MEAI nếu C-06 đạt).
-- `Modules.*` phụ thuộc `Framework` + `Harness.Abstractions`; gọi module khác **chỉ qua API khai trong `modules.json`** hoặc sự kiện outbox.
+- `Modules.*` phụ thuộc `Framework` + `Harness.Abstractions`; gọi module khác **chỉ qua API khai trong `modules.json`** hoặc hàng đợi của module đó.
 - `Channels.*` phụ thuộc `Harness` + module cần thiết; không chứa nghiệp vụ.
 - `Hosts` chỉ ráp.
 
-## 3. CQRS, dữ liệu, outbox
+## 3. CQRS, dữ liệu, hàng đợi
 Giữ nguyên t-platform:
 - Command/Query + handler `ValueTask`, generator sinh `AddGeneratedHandlers()` và dispatcher `switch`.
+- **Đọc code sinh ra** (bản Debug ghi ra đĩa, `EmitCompilerGeneratedFiles` trong `Directory.Build.props`): sau `dotnet build`,
+  mở `src/<project>/obj/Debug/net11.0/generated/`:
+  | Generator | File | Nội dung |
+  |---|---|---|
+  | `CqrsGenerator` | `Copilot.Cqrs.Generators/…/Cqrs.g.cs` | `AddGeneratedHandlers()` + `GeneratedDispatcher` (một `switch` gọi `Pipeline.Run`) |
+  | `SqlGenerator` | `Copilot.Data.Generators/…/<Type>.Sql.g.cs` | thân hàm `[SqlQuery]`: `NpgsqlCommand`, gán `@param`, đọc từng cột vào record |
+  | `ModuleGenerator` | `Copilot.Harness.Generators/…/CopilotModules.g.cs` (project host) | `AddCopilotModules()` gọi `Register` của từng module theo tầng |
+  Trong IDE: F12 vào `AddGeneratedHandlers` / một hàm `[SqlQuery]` cũng mở đúng file này. Bản Release không ghi ra đĩa.
 - Pipeline: `Activity` → `Authorization` → `Validation` → `UnitOfWork` → `Audit` → handler → `Outbox`.
 - `IReadSession` / `IWriteSession` (Npgsql slim), SQL trong `Sql/<Module>/*.sql` với header `-- copilot:query Name :one|:many|:exec|:scalar|:copy`.
 - Optimistic concurrency `xmin`; page token `(created_at, id)`.
-- Outbox `platform.outbox` + `LISTEN copilot_outbox`; handler idempotent theo `event_id`.
+- Không có outbox chung: mỗi việc nền có bảng hàng đợi của module mình (`runs.queue`, `knowledge.sources`, `runs.compactions`), claim bằng `FOR UPDATE SKIP LOCKED`, đánh thức qua `IAfterCommit`. Bảng `platform.outbox` / `platform.jobs` của bản phác P0 vẫn còn trong DB nhưng **không code nào dùng** (migration không được DROP, CPMIG001) — dành cho khi có nơi tiêu thụ thật (50/05 FIX-02).
 - Migration `db/<schema>/yyyyMMddHHmm_<slug>.sql` + `down/`, chạy bằng `copilot db apply` (bước triển khai, không chạy lúc khởi động server).
 
 ## 4. JSON

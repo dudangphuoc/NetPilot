@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- S16 (20/10 CON-01): Microsoft.Copilot.SDK under Native AOT, chat only (no built-in tools), per-session token. -->
+  <PropertyGroup>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <WarningsAsErrors></WarningsAsErrors>
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+    <NoWarn>$(NoWarn);RS0030</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="../shared/*.cs" />
+    <PackageReference Include="Microsoft.Copilot.SDK" VersionOverride="2.0.3" />
+  </ItemGroup>
+</Project>

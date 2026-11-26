@@ -19,6 +19,7 @@ Người mới chỉ cần đọc mục **1** và **2**. Chi tiết: [cookbook 6
 |---|---|---|---|
 | [`infra/`](infra) | máy infra | Một lần, hoặc khi đổi Postgres/Ollama/sandbox | `up.sh` (dựng/cập nhật qua SSH), `compose.yaml`, `add-peer.sh`, ảnh `postgres/`, `sandbox/`, `wg-hub/`; runner CI `runner/` + `runner.sh` |
 | [`node/`](node) | PC dev của bạn | Hằng ngày | `init.sh` (một lần), `build.sh` (build ảnh), `compose.yaml`, `node.Dockerfile` + `node-entry.sh`, `runner.Dockerfile` |
+| [`local/`](local) | laptop, **không cần máy infra** | Người mới, làm offline | `compose.local.yaml` ở gốc + `local/init.sh`; Postgres AGE + node trên máy; Ollama CPU (`--profile llm`), sandbox (`--profile files`) tuỳ chọn |
 | [`reset.sh`](reset.sh) | PC dev | Khi muốn xoá sạch DB + key và dựng lại | **Xoá dữ liệu** — hỏi trước khi chạy |
 | [`ci/`](ci) | runner CI `netpilot-infra` | GitHub Actions gọi | `pipeline.sh` (≤ 5 phút), `Dockerfile` (toolbox), `release.sh` (ghi tag vào gitops-org) |
 | [`k3s/`](k3s) | **prod** trên cụm k3s `cenos` | Thiết lập một lần; triển khai thì chỉ merge vào `main` | `bootstrap.sh` (secret + peer), `move-db.sh`, `tunnel.sh` — [cookbook 60/02](../cookbook/60-van-hanh/02-k3s-cenos.md) |
@@ -47,7 +48,13 @@ Hằng ngày: sửa mã → `deploy/node/build.sh` → `docker compose up -d`. X
 
 Cả hai đều gitignored, chmod 600. Mẫu biến: `node/.env.example`. Không commit, không dán vào chat/issue.
 
-## 4. Chưa có
+## 4. Chạy một mình trên laptop (không máy infra)
 
-Chạy độc lập trên laptop không cần máy infra (Local Standalone Dev, FIX-10) — xem
-[cookbook 50/05](../cookbook/50-lo-trinh/05-can-sua.md#3-fix-10--local-standalone-dev-chi-tiết).
+```bash
+deploy/local/init.sh                          # một lần: deploy/local/.env (secret ngẫu nhiên + admin)
+deploy/node/build.sh                          # nếu chưa có ảnh copilot/node + copilot/maf-runner
+docker compose -f compose.local.yaml up -d    # lần đầu build Postgres + AGE vài phút → http://127.0.0.1:8090/chat/
+```
+Model: thêm key BYOK trong DevTools → Providers, hoặc chạy Ollama CPU
+(`docker compose -f compose.local.yaml --profile llm up -d` rồi `docker compose -f compose.local.yaml exec ollama ollama pull qwen3:1.7b`).
+Đọc file: `--profile files`. Dừng: `docker compose -f compose.local.yaml down` (thêm `-v` để xoá dữ liệu).

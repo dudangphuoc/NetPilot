@@ -8,8 +8,8 @@ using Copilot.Security;
 
 namespace Copilot.Modules.Runs.Commands;
 
-/// <summary>Cancel a run: stops a background execution, or closes a suspended / interrupted run (status cancelled,
-/// event RunFailed RUN_CANCELLED). A run streaming to a chat client is cancelled by that client (1.6).</summary>
+/// <summary>Cancel a run: stops its execution here or, through NOTIFY, on the node that runs it (FIX-13), or closes a
+/// suspended / interrupted run. Status cancelled, event RunFailed RUN_CANCELLED.</summary>
 [Access(AccessKind.Authenticated)]
 public sealed record CancelRunCommand(string RunId) : ICommand<bool>;
 
@@ -22,6 +22,7 @@ public sealed class CancelRunCommandHandler(IWriteSession db, IClock clock, RunA
         await access.RequireAsync(c.RunId, "gov.approve", ct);
         if (executor.Cancel(c.RunId)) await executor.WaitAsync(c.RunId);
         var run = await store.LoadAsync(c.RunId, ct) ?? throw new NotFoundException("RUN_NOT_FOUND", "No such run");
+        if (run.Status is RunStatus.Running) await db.NotifyCancelAsync(c.RunId, ct);
         if (run.Status is not (RunStatus.Suspended or RunStatus.Interrupted or RunStatus.Running))
             throw new PreconditionException("RUN_ALREADY_ENDED", $"Run is {run.Status.ToString().ToLowerInvariant()}");
         run.Status = RunStatus.Cancelled;

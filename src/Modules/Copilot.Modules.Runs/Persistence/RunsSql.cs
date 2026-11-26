@@ -50,6 +50,18 @@ public static partial class RunsSql
     [SqlQuery("Runs/MaxEventSeq.sql")]
     public static partial Task<long> MaxEventSeqAsync(this IReadSession db, string runId, CancellationToken ct);
 
+    [SqlQuery("Runs/NotifyCancel.sql")]
+    public static partial Task NotifyCancelAsync(this IWriteSession db, string runId, CancellationToken ct);
+
+    [SqlQuery("Runs/UncompactedRuns.sql")]
+    public static partial Task<List<StaleRunRow>> UncompactedRunsAsync(this IReadSession db, DateTimeOffset before, int limit, CancellationToken ct);
+
+    [SqlQuery("Runs/CompactEvents.sql")]
+    public static partial Task<long> CompactEventsAsync(this IWriteSession db, string runId, CancellationToken ct);
+
+    [SqlQuery("Runs/MarkEventsCompacted.sql")]
+    public static partial Task MarkEventsCompactedAsync(this IWriteSession db, string runId, DateTimeOffset at, CancellationToken ct);
+
     [SqlQuery("Runs/StaleRunning.sql")]
     public static partial Task<List<StaleRunRow>> StaleRunningAsync(this IReadSession db, DateTimeOffset before, CancellationToken ct);
 

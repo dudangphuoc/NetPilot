@@ -8,7 +8,7 @@
 
 | Thư mục | Tài liệu | Tính chất |
 |---|---|---|
-| **00-tong-quan** | [01 Toàn cảnh](00-tong-quan/01-toan-canh.md) · [02 Thuật ngữ](00-tong-quan/02-thuat-ngu.md) · [03 Sổ quyết định](00-tong-quan/03-quyet-dinh.md) | Chuẩn |
+| **00-tong-quan** | [01 Toàn cảnh](00-tong-quan/01-toan-canh.md) · [02 Thuật ngữ](00-tong-quan/02-thuat-ngu.md) · [03 Sổ quyết định](00-tong-quan/03-quyet-dinh.md) · [04 Thêm một tính năng](00-tong-quan/04-them-tinh-nang.md) | Chuẩn |
 | **10-khao-sat** | [01 t-platform (kiến trúc nền)](10-khao-sat/01-t-platform.md) · [02 Bộ MAF: agentic-assistant / tetheron](10-khao-sat/02-bo-maf.md) · [03 aegis-kernel (module đóng gói)](10-khao-sat/03-aegis-kernel.md) · [04 Rủi ro AOT](10-khao-sat/04-rui-ro-aot.md) · [05 Rà soát MAF](10-khao-sat/05-ra-soat-maf.md) | Tham khảo, không phải spec |
 | **20-kien-truc** | [01 Hệ thống](20-kien-truc/01-he-thong.md) · [02 Backend AOT](20-kien-truc/02-backend-aot.md) · [03 Mô hình module](20-kien-truc/03-mo-hinh-module.md) · [04 Agent runtime](20-kien-truc/04-agent-runtime.md) · [05 Giao thức](20-kien-truc/05-giao-thuc.md) · [06 Dữ liệu & bảo mật](20-kien-truc/06-du-lieu-bao-mat.md) · [07 Quy ước](20-kien-truc/07-quy-uoc.md) · [08 Chuyên gia & plugin](20-kien-truc/08-chuyen-gia-va-plugin.md) · [09 Tri thức](20-kien-truc/09-tri-thuc.md) · [10 Connector tài khoản (đề xuất)](20-kien-truc/10-connector-tai-khoan.md) | Đề xuất → chuẩn |
 | **30-ui** | [01 DevTools](30-ui/01-devtools.md) · [02 Chatbox UI](30-ui/02-chatbox.md) | Đề xuất |

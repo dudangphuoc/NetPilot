@@ -1,6 +1,7 @@
 # Copilot — Agent Harness (.NET Native AOT)
 
 Đọc trước: `cookbook/README.md` → `cookbook/00-tong-quan/01-toan-canh.md` → `cookbook/00-tong-quan/03-quyet-dinh.md`.
+Thêm tính năng: `cookbook/00-tong-quan/04-them-tinh-nang.md` (proto → SQL → handler → gRPC → React, lỗi gate hay gặp).
 Chat chạy chuyên gia động `auto` + plugin (C-28): `cookbook/20-kien-truc/08-chuyen-gia-va-plugin.md`.
 Trạng thái hiện tại: `cookbook/50-lo-trinh/02-p0-nen-tang.md`.
 
@@ -34,6 +35,11 @@ Không bao giờ publish host với `-p:TreatWarningsAsErrors=false` (chỉ dùn
 nice -n 19 dotnet tools/Copilot.Scenarios/bin/Debug/net11.0/copilot-scenarios.dll ../agentic-assistant/src/be/AgenticAssistant.SelfHosted/Prompts
 ```
 Phải đạt toàn bộ trước khi sang bước kế. Tiến độ P1: `cookbook/50-lo-trinh/03-p1-nhat-ky.md`.
+
+## Chạy một mình trên laptop (FIX-10)
+```bash
+deploy/local/init.sh && docker compose -f compose.local.yaml up -d   # Postgres AGE + node, http://127.0.0.1:8090
+```
 
 ## Hạ tầng (C-27): infra Docker trên 192.168.1.85, node chạy ở PC bất kỳ qua WireGuard
 Infra (`deploy/infra`, project `copilot-infra`): `wg-hub` 10.90.0.1 (UDP 51830), Postgres pgvector 172.31.90.10,

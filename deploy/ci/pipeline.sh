@@ -10,9 +10,14 @@ AA="${COPILOT_PROMPTS:-$SRC/../agentic-assistant/src/be/AgenticAssistant.SelfHos
 T0=$(date +%s); step() { echo "== $1 (+$(( $(date +%s) - T0 ))s)"; }
 IMG="copilot/ci:$(sha256sum "$SRC/deploy/ci/Dockerfile" | cut -c1-12)"
 NET="copilot-ci-$$"; PG="copilot-ci-pg-$$"; OL="copilot-ci-ollama-$$"; PW=$(openssl rand -hex 16)
-cleanup() { docker rm -f "$PG" "$OL" >/dev/null 2>&1 || true; docker network rm "$NET" >/dev/null 2>&1 || true; }
+# Every container of a job carries this label: a cancelled job leaves nothing running that could write the same obj/.
+LABEL=copilot-ci
+stop_all() { docker ps -aq --filter "label=$LABEL" | xargs -r docker rm -f >/dev/null 2>&1 || true; }
+cleanup() { stop_all; docker network rm "$NET" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
-run() { docker run --rm -v "$C:$C" -v "$SRC:/src:ro" -e NUGET_PACKAGES="$C/nuget" -e npm_config_cache="$C/npm" "$@"; }
+trap 'exit 130' INT TERM
+stop_all
+run() { docker run --rm --label "$LABEL" -v "$C:$C" -v "$SRC:/src:ro" -e NUGET_PACKAGES="$C/nuget" -e npm_config_cache="$C/npm" "$@"; }
 
 step "toolbox $IMG"
 docker image inspect "$IMG" >/dev/null 2>&1 || docker build -q -t "$IMG" "$SRC/deploy/ci" >/dev/null
@@ -22,9 +27,9 @@ run "$IMG" sh -c "for w in aot dbg; do mkdir -p $C/ws/\$w && rsync -a --delete -
 
 verify() {
   docker network create "$NET" >/dev/null
-  docker run -d --name "$PG" --network "$NET" -e POSTGRES_USER=copilot -e POSTGRES_DB=copilot -e POSTGRES_PASSWORD="$PW" \
+  docker run -d --label "$LABEL" --name "$PG" --network "$NET" -e POSTGRES_USER=copilot -e POSTGRES_DB=copilot -e POSTGRES_PASSWORD="$PW" \
     "$REG/postgres:$PGTAG" postgres -c session_preload_libraries=age >/dev/null
-  docker run -d --name "$OL" --network "$NET" -v "$C/ollama:/root/.ollama" ollama/ollama:0.9.6 >/dev/null
+  docker run -d --label "$LABEL" --name "$OL" --network "$NET" -v "$C/ollama:/root/.ollama" ollama/ollama:0.9.6 >/dev/null
   run --cpus=4 -w "$C/ws/dbg" "$IMG" sh -c 'dotnet build Copilot.slnx -v q -nologo -clp:ErrorsOnly \
     && dotnet tools/Copilot.CodeGate/bin/Debug/net11.0/copilot-codegate.dll . && (cd proto && buf lint)'
   echo "-- build + CodeGate + buf ok (+$(( $(date +%s) - T0 ))s)"

@@ -22,7 +22,7 @@ UTC; nguồn duy nhất `IClock` (cấm `DateTime.UtcNow`); proto `google.protob
 
 ## 5. Mã và tài liệu
 - Mã tiếng Anh; tài liệu `cookbook/` tiếng Việt; mỗi thư mục mã có `index.md` (DocGen sinh phần build).
-- Một type một file; method ngắn (gate độ dài như t-platform).
+- Một type một file (CPCODE002); method ≤ 40 dòng (CPCODE004) và comment ≤ 2 dòng × 120 ký tự, không comment trong thân hàm (CPCODE003, CPCODE001) — các luật này **chặn gate**; quá dài thì tách hàm.
 - Không unit test kiểu mock tràn lan; nghiệm thu bằng build + gate + kịch bản tích hợp + **eval có model kịch bản** (`ScriptedChatClient`) chạy trong CI.
 - Dùng kiểu của MEAI/MAF khi đã có (`ChatMessage`, `AIFunction`, `AIAgent`…); không định nghĩa kiểu song song cùng nghĩa (C-05).
 

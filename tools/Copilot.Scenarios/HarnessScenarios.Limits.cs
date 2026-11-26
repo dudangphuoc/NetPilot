@@ -19,6 +19,21 @@ public static partial class HarnessScenarios
             ?? Expect(toolMessages.Count == 1 && toolMessages[0].Contents.OfType<FunctionResultContent>().Count() == 2, $"tool messages {toolMessages.Count}");
     }
 
+    private static async Task<string?> ReadOnlyTogether()
+    {
+        var calls = ScriptedTurn.CallMany(new FunctionCallContent("a", "weather_slow", Args("city", "Huế")),
+            new FunctionCallContent("b", "weather_get", Args("city", "Vinh")), new FunctionCallContent("c", "weather_slow", Args("city", "Hội An")));
+        var f = new Fixture(new ScriptedChatClient(calls, ScriptedTurn.Say("xong")));
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var events = await Fixture.Collect(f.Loop.RunAsync(Fixture.Ask("ba nơi"), default));
+        var elapsed = watch.ElapsedMilliseconds;
+        var done = string.Join(",", events.OfType<ToolCallCompleted>().Select(e => e.CallId));
+        var sent = f.Model.Requests[1].Messages.Single(m => m.Role == ChatRole.Tool).Contents.OfType<FunctionResultContent>();
+        return Expect(elapsed < 750, $"three read-only calls took {elapsed} ms (two of 400 ms should overlap)")
+            ?? Expect(done == "a,b,c", $"completion order {done}")
+            ?? Expect(string.Join(",", sent.Select(r => r.CallId)) == "a,b,c" && sent.All(r => r.Result is not null), "tool message order / results");
+    }
+
     private static async Task<string?> ResumeAfterRestart()
     {
         var before = new Fixture(CloseScript());
