@@ -599,3 +599,13 @@ thẳng Chat; Login lần 31 trong 10 phút → `RESOURCE_EXHAUSTED`; khổ 375 
 **Kiểm chứng:** stack local + dev server: đăng ký, đăng nhập, hội thoại thật với `qwen3:1.7b` (2 lời gọi tool, câu trả
 lời đúng), sáng/tối, 375 px.
 **Lưu ý:** `deploy/node/build.sh` chạy `npm ci` Linux trên `web/node_modules` của máy → chạy lại `npm ci` trên Mac sau đó.
+
+## 2026-11-27 — Sessions theo phiên, MCP-03…07, FIX-15
+
+- DevTools Sessions một dòng một hội thoại; trang run hiện cả hội thoại (`GetSession`) — FIX-16/17, MCP-05.
+- MCP: chờ duyệt thật với thẻ duyệt nổi trong Chat (MCP-03); `ask_agent` (MCP-04); hook Claude Code / Codex notify lưu
+  nội dung chat (MCP-06); OAuth 2.1 không trạng thái, Claude Desktop thêm connector bằng URL (MCP-07). Chi tiết 20/10 §5b.
+- FIX-15: tách suy luận cho model mở `<think>` ngầm; còn đo eval trên GPU.
+- Landing/Chat: bo góc vừa phải (nút 10px, thẻ 12px), lưới tính năng 6 thẻ đều.
+
+**Kiểm chứng:** build + CodeGate sạch; kịch bản mới chạy trên CI. **Chưa:** thử bằng Claude Desktop/Code/Codex thật trên prod.

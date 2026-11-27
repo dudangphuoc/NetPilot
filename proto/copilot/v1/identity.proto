@@ -16,6 +16,9 @@ service IdentityService {
   rpc CreateApiKey(CreateApiKeyRequest) returns (CreateApiKeyResponse);
   rpc ListApiKeys(ListApiKeysRequest) returns (ListApiKeysResponse);
   rpc RevokeApiKey(RevokeApiKeyRequest) returns (RevokeApiKeyResponse);
+  // MCP OAuth consent page (MCP-07): the registered client's name, then the user's decision → redirect URL.
+  rpc GetMcpClient(GetMcpClientRequest) returns (GetMcpClientResponse);
+  rpc AuthorizeMcpClient(AuthorizeMcpClientRequest) returns (AuthorizeMcpClientResponse);
   rpc CreateEmbedKey(CreateEmbedKeyRequest) returns (CreateEmbedKeyResponse);
   rpc ListEmbedKeys(ListEmbedKeysRequest) returns (ListEmbedKeysResponse);
   rpc RevokeEmbedKey(RevokeEmbedKeyRequest) returns (RevokeEmbedKeyResponse);
@@ -194,3 +197,25 @@ message RevokeMySessionRequest {
 }
 message RevokeMySessionResponse {}
 
+
+message GetMcpClientRequest {
+  string client_id = 1;
+}
+message GetMcpClientResponse {
+  string name = 1;
+  repeated string redirect_uris = 2;
+}
+message AuthorizeMcpClientRequest {
+  string client_id = 1;
+  string redirect_uri = 2;
+  // PKCE S256 challenge from the authorize request.
+  string code_challenge = 3;
+  string state = 4;
+  // Workspace the client may use; empty = personal.
+  string workspace_id = 5;
+  bool allow = 6;
+}
+message AuthorizeMcpClientResponse {
+  // Where the browser goes next: the client's redirect URI with code (or error) and state.
+  string redirect_url = 1;
+}

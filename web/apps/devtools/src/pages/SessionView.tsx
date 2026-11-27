@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Brain, Check, ChevronLeft, ChevronRight, Loader2, Sparkles, Wrench, X } from "lucide-react";
-import { api, errorMessage, type RunEventRecord } from "@copilot/client";
+import { api, errorMessage, type GetSessionResponse, type RunEventRecord, type RunSummary } from "@copilot/client";
 import { Avatar, Card, cx, ErrorBox, Json, locale, money, RelTime, SplitPane, Tabs, t, useWorkspaceId } from "@copilot/ui";
 import { ApprovalCard } from "./ApprovalCard";
 import { Trace, traceOf } from "./Trace";
@@ -15,6 +15,7 @@ import { agentName, duration, STATUS, usePeople, whoOf } from "./runView";
 type Part =
   | { kind: "reasoning"; id: string; text: string }
   | { kind: "text"; id: string; text: string }
+  | { kind: "user"; id: string; text: string }
   | { kind: "tool"; id: string; tool: string; args: string; result?: string; isError?: boolean; approval?: string };
 
 /** S-03: one run as a person reads it — a calm header (who, agent, model, environment, when), key numbers, the
@@ -39,6 +40,9 @@ export function SessionView({ runId }: { runId: string }) {
     })();
     return () => abort.abort();
   }, [runId]);
+  const session = useQuery({ queryKey: ["session", runId], queryFn: () => api.runs.getSession({ runId }), refetchInterval: 5000 });
+  const turns = session.data?.runs ?? [];
+  const at = turns.findIndex((x) => x.id === runId);
   const cancel = useMutation({ mutationFn: () => api.runs.cancelRun({ runId }), onSettled: () => queries.invalidateQueries({ queryKey: ["run", runId] }) });
   const parts = useMemo(() => partsOf(events), [events]);
   const steps = useMemo(() => traceOf(events), [events]);
@@ -80,8 +84,10 @@ export function SessionView({ runId }: { runId: string }) {
         </dl>
       )}
       <SplitPane id="session" left={
-        <Card fill title={t("Hội thoại")}>
+        <Card fill title={turns.length > 1 ? t("Hội thoại · {n} lượt", { n: turns.length }) : t("Hội thoại")}>
           <div className="space-y-4">
+            {turns.slice(0, Math.max(at, 0)).map((x, i) => <OtherTurn key={x.id} run={x} n={i + 1} session={session.data!} who={who} />)}
+            {turns.length > 1 && <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wide text-primary"><span className="h-px flex-1 bg-primary/30" />{t("Lượt {n} (đang xem)", { n: at + 1 })}<span className="h-px flex-1 bg-primary/30" /></div>}
             {r?.question && (
               <div className="flex justify-end gap-2">
                 <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-surface-2 px-4 py-2 text-sm">{r.question}</div>
@@ -97,6 +103,7 @@ export function SessionView({ runId }: { runId: string }) {
                 </div>
               </div>
             )}
+            {turns.slice(at + 1).map((x, i) => <OtherTurn key={x.id} run={x} n={at + i + 2} session={session.data!} who={who} />)}
             {pending.length > 0 && (
               <div className="space-y-2 border-t border-line pt-3">
                 <div className="text-sm font-medium">{t("Chờ duyệt (duyệt thay được ghi audit)")}</div>
@@ -116,11 +123,31 @@ export function SessionView({ runId }: { runId: string }) {
   );
 }
 
+/** Another turn of the same session (FIX-17): the question and the stored answer, linked to its own trace. */
+function OtherTurn({ run: x, n, session, who }: { run: RunSummary; n: number; session: GetSessionResponse; who: string }) {
+  const answer = session.messages.find((m) => m.role === "assistant" && m.runId === x.id);
+  const question = (answer && session.messages.find((m) => m.id === answer.parentId)?.text) || x.question;
+  const st = STATUS[x.status];
+  return (
+    <div className="space-y-2 rounded-lg border border-line/60 p-3 opacity-90">
+      <div className="flex items-center gap-2 text-xs text-fg-subtle">
+        <span className={cx("h-2 w-2 rounded-full", st?.dot ?? "bg-slate-400")} />{t("Lượt {n}", { n })}<span>·</span><RelTime at={x.createdAt} />
+        {x.model && <><span>·</span><span className="mono">{x.model}</span></>}
+        <Link to="/sessions/$runId" params={{ runId: x.id }} className="ml-auto text-primary hover:underline">{t("Xem trace")}</Link>
+      </div>
+      {question && <div className="flex justify-end gap-2"><div className="max-w-[85%] whitespace-pre-wrap rounded-xl bg-surface-2 px-3 py-1.5 text-sm" title={who}>{question}</div></div>}
+      {answer ? <div className="prose-run max-h-60 overflow-y-auto text-sm leading-relaxed"><ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml>{answer.text}</ReactMarkdown></div>
+        : x.error ? <div className="text-sm text-rose-600">{x.error}</div> : <div className="text-xs text-fg-subtle">{t(st?.label ?? x.status)}</div>}
+    </div>
+  );
+}
+
 function Num({ label, value }: { label: string; value: string }) {
   return <div className="rounded-lg border border-line bg-surface px-3 py-2"><dt className="text-xs text-fg-muted">{label}</dt><dd className="text-base font-semibold tabular-nums">{value}</dd></div>;
 }
 
 function PartView({ part: p }: { part: Part }) {
+  if (p.kind === "user") return <div className="flex justify-end"><div className="max-w-[85%] whitespace-pre-wrap rounded-xl bg-surface-2 px-3 py-1.5 text-sm">{p.text}</div></div>;
   if (p.kind === "text") return <div className="prose-run text-sm leading-relaxed"><ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml>{p.text}</ReactMarkdown></div>;
   if (p.kind === "reasoning") return (
     <details className="group rounded-lg border border-line text-sm">
@@ -173,6 +200,7 @@ function partsOf(events: RunEventRecord[]): Part[] {
     } else if (e.type === "ToolCallStarted") parts.push({ kind: "tool", id: p.call_id, tool: p.tool, args: "" });
     else if (e.type === "ToolCallArguments") { const x = tool(p.call_id); if (x) x.args = p.args_json ?? ""; }
     else if (e.type === "ToolCallCompleted") { const x = tool(p.call_id); if (x) { x.result = p.result_json ?? ""; x.isError = p.is_error; } }
+    else if (e.type === "ExternalMessage") parts.push({ kind: p.role === "user" ? "user" : "text", id: String(e.seq), text: p.text ?? "" });
     else if (e.type === "ApprovalRequested") { const x = tool(p.call_id); if (x) x.approval = t("chờ duyệt"); }
   }
   return parts.filter((p) => p.kind !== "text" || p.text.trim());

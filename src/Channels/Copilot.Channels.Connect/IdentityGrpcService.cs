@@ -108,4 +108,18 @@ public sealed class IdentityGrpcService(IMediator mediator) : IdentityService.Id
         await mediator.Send(new RevokeEmbedKeyCommand(ProtoIds.Parse(request.WorkspaceId, "workspace_id"), ProtoIds.Parse(request.KeyId, "key_id")), context.CancellationToken);
         return new RevokeEmbedKeyResponse();
     }
+
+    public override async Task<GetMcpClientResponse> GetMcpClient(GetMcpClientRequest r, ServerCallContext context)
+    {
+        var client = await mediator.Query(new Copilot.Modules.Identity.OAuth.GetMcpClientQuery(r.ClientId), context.CancellationToken);
+        var response = new GetMcpClientResponse { Name = client.Name };
+        response.RedirectUris.AddRange(client.RedirectUris);
+        return response;
+    }
+
+    public override async Task<AuthorizeMcpClientResponse> AuthorizeMcpClient(AuthorizeMcpClientRequest r, ServerCallContext context) => new()
+    {
+        RedirectUrl = await mediator.Send(new Copilot.Modules.Identity.OAuth.AuthorizeMcpClientCommand(r.ClientId, r.RedirectUri, r.CodeChallenge, r.State,
+            ProtoIds.ParseOptional(r.WorkspaceId, "workspace_id"), r.Allow), context.CancellationToken),
+    };
 }

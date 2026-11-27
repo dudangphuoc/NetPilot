@@ -34,5 +34,5 @@ public sealed class ChatClientFactory(ProviderHttp http, IServiceProvider servic
     public IChatClient OpenAi(string endpoint, string apiKey, string model) => new ThinkTagChatClient(
         new OpenAIClient(new ApiKeyCredential(apiKey), new OpenAIClientOptions { Endpoint = new Uri(endpoint), Transport = new HttpClientPipelineTransport(_client), RetryPolicy = new ClientRetryPolicy(0) })
             .GetChatClient(model)
-            .AsIChatClient());
+            .AsIChatClient(), ThinkTagChatClient.OpensImplicitly(model));
 }

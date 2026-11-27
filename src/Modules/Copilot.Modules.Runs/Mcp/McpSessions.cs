@@ -16,7 +16,7 @@ namespace Copilot.Modules.Runs.Mcp;
 /// <summary>MCP client sessions (C-37): a session is a run (agent "mcp:&lt;client&gt;"); each tools/call passes the
 /// tool middleware and is stored as ToolCall* events. No memory state: any node serves any call.</summary>
 public sealed partial class McpSessions(ToolCatalog catalog, IEnumerable<IToolMiddleware> middleware, ICurrentUser user, WorkspaceAuthorizer auth,
-    IRunStore store, IServiceScopeFactory scopes, IClock clock, Live.RunEventHub hub, McpOptions options)
+    IRunStore store, IServiceScopeFactory scopes, IServiceProvider services, IClock clock, Live.RunEventHub hub, McpOptions options)
 {
     private readonly IToolMiddleware[] _middleware = [.. middleware.OrderBy(m => m.Order)];
 
@@ -37,8 +37,12 @@ public sealed partial class McpSessions(ToolCatalog catalog, IEnumerable<IToolMi
     public static string NewSession(string client) => Guid.CreateVersion7() + "." + ClientName(client);
 
     public async Task<IReadOnlyList<AIFunction>> ToolsAsync(Guid? workspace, CancellationToken ct) =>
-        [.. (await catalog.AvailableAsync(new ProviderScope(workspace, user.RequireUser()), ct))
+        [.. (await catalog.AvailableAsync(new ProviderScope(workspace, user.RequireUser()), ct)).Append(AskAgent())
             .Where(t => !ExpertTools.IsMeta(t.Name) && options.Tools.Any(p => ToolCatalog.Matches(p, t.Name)))];
+
+    private AskAgentTool AskAgent() => _askAgent ??= new AskAgentTool(services.GetRequiredService<IAgentEngine>());
+
+    private AskAgentTool? _askAgent;
 
     /// <summary>One tools/call: governance first (deny / approval needed come back as errors the model can read), then the
     /// tool with the session's scope; all of it stored as events of the session run.</summary>
@@ -51,6 +55,26 @@ public sealed partial class McpSessions(ToolCatalog catalog, IEnumerable<IToolMi
         var result = await DecideAndRunAsync(run, workspace, callId, name, argsJson, ct);
         await AppendAsync(run.RunId, seq => new ToolCallCompleted(run.RunId, seq, clock.UtcNow, callId, result.Json, result.IsError), ct);
         return result;
+    }
+
+    /// <summary>MCP-06: one message of the app's own conversation (hook / notify), stored in a session keyed by the
+    /// app's session id; the first question becomes the session's title in DevTools.</summary>
+    public async Task RecordMessageAsync(string client, string clientSession, string role, string text, Guid? workspace, CancellationToken ct)
+    {
+        if (text.Length == 0 || clientSession.Length == 0) return;
+        var userId = user.RequireUser();
+        var name = ClientName(client);
+        var key = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"{userId}|{name}|{clientSession}"));
+        var runId = new Guid(key.AsSpan(0, 16)).ToString();
+        var run = await store.LoadAsync(runId, ct) ?? await CreateAsync(runId, name, workspace, ct, "hook:" + clientSession);
+        if (run.UserId != userId.ToString() || run.WorkspaceId != workspace?.ToString()) throw Missing();
+        if (role == "user" && run.Messages.Count == 0)
+        {
+            run.Messages.Add(new ChatMessage(ChatRole.User, text.Length > 2000 ? text[..2000] : text));
+            await store.SaveAsync(run, ct);
+        }
+        var body = text.Length > 32_000 ? text[..32_000] : text;
+        await AppendAsync(runId, seq => new ExternalMessage(runId, seq, clock.UtcNow, role, body, clientSession), ct);
     }
 
     /// <summary>Closes the session (DELETE /mcp); later calls with its id get 404. A session that never called a tool
@@ -73,11 +97,60 @@ public sealed partial class McpSessions(ToolCatalog catalog, IEnumerable<IToolMi
         var context = new ToolCallContext(run.RunId, run.Agent, run.UserId, callId, name, args.AsReadOnly(), ToolMetadata.IsSideEffect(tool), run.WorkspaceId, run.Environment);
         foreach (var m in _middleware)
             if (await m.DecideAsync(context, ct) is { Kind: not ToolDecisionKind.Allow } decision)
-                return decision.Kind == ToolDecisionKind.Deny
-                    ? new(ToolJson.Error("GOV_DENIED", decision.Reason), true)
-                    : new(ToolJson.Error("GOV_APPROVAL_REQUIRED", $"'{name}' needs approval ({decision.Rule}); approvals from MCP clients are not supported yet"), true);
+            {
+                if (decision.Kind == ToolDecisionKind.Deny) return new(ToolJson.Error("GOV_DENIED", decision.Reason), true);
+                var (approved, edited) = await WaitForApprovalAsync(run, callId, name, argsJson, decision.Rule, ct);
+                if (approved is not true)
+                    return approved is null
+                        ? new(ToolJson.Error("GOV_APPROVAL_TIMEOUT", $"Nobody approved '{name}' within {options.ApprovalWaitSeconds} s; ask the user to approve it in Copilot Chat and try again"), true)
+                        : new(ToolJson.Error("GOV_REJECTED", $"The user rejected '{name}'"), true);
+                if (edited is not null) args = ToolJson.ParseArguments(edited);
+                break;
+            }
         var (json, isError) = await ToolInvoker.InvokeAsync(tool, args, scope, options.ToolTimeoutSeconds, ct);
         return new(json, isError);
+    }
+
+    /// <summary>MCP-03: stores a pending approval (Chatbox, DevTools show it), marks the session waiting, polls until a
+    /// person decides or the wait ends (then rejected). Null = timed out; edited arguments when given.</summary>
+    private async Task<(bool? Approved, string? Args)> WaitForApprovalAsync(RunCheckpoint run, string callId, string name, string argsJson, string rule, CancellationToken ct)
+    {
+        var approvalId = "apr_" + Guid.CreateVersion7().ToString("N");
+        await using (var scope = scopes.CreateAsyncScope())
+            await scope.ServiceProvider.GetRequiredService<IWriteSession>()
+                .InsertApprovalAsync(approvalId, run.RunId, run.WorkspaceId is { } w ? Guid.Parse(w) : null, callId, name, argsJson, rule, clock.UtcNow, ct);
+        await AppendAsync(run.RunId, seq => new ApprovalRequested(run.RunId, seq, clock.UtcNow, approvalId, callId, name, argsJson, rule), ct);
+        await SetStatusAsync(run.RunId, RunStatus.Suspended, ct);
+        try
+        {
+            var until = clock.UtcNow.AddSeconds(options.ApprovalWaitSeconds);
+            while (clock.UtcNow < until)
+            {
+                await using (var scope = scopes.CreateAsyncScope())
+                {
+                    var row = await scope.ServiceProvider.GetRequiredService<IReadSession>().GetApprovalDecisionAsync(approvalId, ct);
+                    if (row is { Status: not ApprovalStatus.Pending } decided)
+                    {
+                        var ok = decided.Status == ApprovalStatus.Approved;
+                        await AppendAsync(run.RunId, seq => new ApprovalResolved(run.RunId, seq, clock.UtcNow, approvalId, ok, "user"), ct);
+                        return (ok, ok ? decided.ArgsOverride : null);
+                    }
+                }
+                await Task.Delay(TimeSpan.FromSeconds(1), ct);
+            }
+            await using (var scope = scopes.CreateAsyncScope())
+                await scope.ServiceProvider.GetRequiredService<IWriteSession>().ExpireApprovalAsync(approvalId, clock.UtcNow, ct);
+            await AppendAsync(run.RunId, seq => new ApprovalResolved(run.RunId, seq, clock.UtcNow, approvalId, false, "timeout"), ct);
+            return (null, null);
+        }
+        finally { await SetStatusAsync(run.RunId, RunStatus.Completed, CancellationToken.None); }
+    }
+
+    private async Task SetStatusAsync(string runId, RunStatus status, CancellationToken ct)
+    {
+        if (await store.LoadAsync(runId, ct) is not { } run || run.Status == status) return;
+        run.Status = status;
+        await store.SaveAsync(run, ct);
     }
 
     /// <summary>The caller's open session in the request's workspace; another user's, another workspace's or a closed
@@ -92,16 +165,16 @@ public sealed partial class McpSessions(ToolCatalog catalog, IEnumerable<IToolMi
             && run.UserId == user.RequireUser().ToString() && run.WorkspaceId == workspace?.ToString() ? run : throw Missing();
     }
 
-    private async Task<RunCheckpoint> CreateAsync(string runId, string client, Guid? workspace, CancellationToken ct)
+    private async Task<RunCheckpoint> CreateAsync(string runId, string client, Guid? workspace, CancellationToken ct, string? thread = null)
     {
         var agent = "mcp:" + ClientName(client);
         var run = new RunCheckpoint
         {
-            RunId = runId, ThreadId = "mcp:" + runId, Agent = agent, UserId = user.RequireUser().ToString(), WorkspaceId = workspace?.ToString(),
+            RunId = runId, ThreadId = thread ?? "mcp:" + runId, Agent = agent, UserId = user.RequireUser().ToString(), WorkspaceId = workspace?.ToString(),
             Status = RunStatus.Completed, Seq = 1,
         };
         await store.SaveAsync(run, ct);
-        await AppendAsync(runId, seq => new RunStarted(runId, seq, clock.UtcNow, "mcp:" + runId, agent), ct);
+        await AppendAsync(runId, seq => new RunStarted(runId, seq, clock.UtcNow, run.ThreadId, agent), ct);
         return run;
     }
 

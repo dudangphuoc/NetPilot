@@ -59,6 +59,12 @@ Bạn đã quen Claude Code hay Codex? Cho chúng dùng **công cụ và tri th�
    `claude mcp add --transport http copilot https://api.<tên miền>/mcp --header "Authorization: Bearer cpk_…"`
 3. Model chạy trong app của bạn, bằng gói của bạn; Copilot cung cấp công cụ, áp quy tắc và ghi lại mọi lời gọi.
 
+- **Claude Desktop** không cần key: Settings → Connectors → Add custom connector, dán `https://api.<tên miền>/mcp`, đăng
+  nhập Copilot và chọn workspace khi được hỏi.
+- Hành động cần duyệt: một **thẻ duyệt** hiện ở góc phải Chat; duyệt trong ~2 phút thì app chạy tiếp, không thì nó nhận lỗi.
+- Hỏi tài liệu nội bộ: app gọi tool `ask_agent` (chuyên gia của workspace trả lời, có trích nguồn).
+- Muốn lưu cả câu hỏi / trả lời: chép thêm cấu hình hook (Claude Code, Codex) hiện cùng key.
+
 ## 7. Câu hỏi thường gặp
 
 | Hỏi | Đáp |

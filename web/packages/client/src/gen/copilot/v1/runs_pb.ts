@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/runs.proto.
  */
 export const file_copilot_v1_runs: GenFile = /*@__PURE__*/
-  fileDesc("ChVjb3BpbG90L3YxL3J1bnMucHJvdG8SCmNvcGlsb3QudjEi/gIKClJ1blN1bW1hcnkSCgoCaWQYASABKAkSFAoMd29ya3NwYWNlX2lkGAIgASgJEg8KB3VzZXJfaWQYAyABKAkSEQoJdGhyZWFkX2lkGAQgASgJEg0KBWFnZW50GAUgASgJEhUKDWFnZW50X3ZlcnNpb24YBiABKAUSDgoGc3RhdHVzGAcgASgJEhQKDGlucHV0X3Rva2VucxgIIAEoAxIVCg1vdXRwdXRfdG9rZW5zGAkgASgDEi4KCmNyZWF0ZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhMKC2Vudmlyb25tZW50GAwgASgJEg0KBXRpdGxlGA0gASgJEhAKCHF1ZXN0aW9uGA4gASgJEg0KBW1vZGVsGA8gASgJEg0KBWVycm9yGBAgASgJEhMKC2Nvc3RfbWljcm9zGBEgASgDImkKDlJ1bkV2ZW50UmVjb3JkEgsKA3NlcRgBIAEoAxImCgJhdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDAoEdHlwZRgDIAEoCRIUCgxwYXlsb2FkX2pzb24YBCABKAkiigEKCEFwcHJvdmFsEgoKAmlkGAEgASgJEg4KBnJ1bl9pZBgCIAEoCRIPCgdjYWxsX2lkGAMgASgJEgwKBHRvb2wYBCABKAkSEQoJYXJnc19qc29uGAUgASgJEgwKBHJ1bGUYBiABKAkSDgoGc3RhdHVzGAcgASgJEhIKCmRlY2lkZWRfYnkYCCABKAkiRgoPTGlzdFJ1bnNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSDQoFbGltaXQYAyABKAUiOAoQTGlzdFJ1bnNSZXNwb25zZRIkCgRydW5zGAEgAygLMhYuY29waWxvdC52MS5SdW5TdW1tYXJ5IjIKDUdldFJ1blJlcXVlc3QSDgoGcnVuX2lkGAEgASgJEhEKCWFmdGVyX3NlcRgCIAEoAyKKAQoOR2V0UnVuUmVzcG9uc2USIwoDcnVuGAEgASgLMhYuY29waWxvdC52MS5SdW5TdW1tYXJ5EioKBmV2ZW50cxgCIAMoCzIaLmNvcGlsb3QudjEuUnVuRXZlbnRSZWNvcmQSJwoJYXBwcm92YWxzGAMgAygLMhQuY29waWxvdC52MS5BcHByb3ZhbCI0Cg9XYXRjaFJ1blJlcXVlc3QSDgoGcnVuX2lkGAEgASgJEhEKCWFmdGVyX3NlcRgCIAEoAyJuChBXYXRjaFJ1blJlc3BvbnNlEisKBWV2ZW50GAEgASgLMhouY29waWxvdC52MS5SdW5FdmVudFJlY29yZEgAEiUKA3J1bhgCIAEoCzIWLmNvcGlsb3QudjEuUnVuU3VtbWFyeUgAQgYKBGl0ZW0iWQoVRGVjaWRlQXBwcm92YWxSZXF1ZXN0EhMKC2FwcHJvdmFsX2lkGAEgASgJEg8KB2FwcHJvdmUYAiABKAgSGgoSYXJnc19qc29uX292ZXJyaWRlGAMgASgJIhgKFkRlY2lkZUFwcHJvdmFsUmVzcG9uc2UiIgoQQ2FuY2VsUnVuUmVxdWVzdBIOCgZydW5faWQYASABKAkiEwoRQ2FuY2VsUnVuUmVzcG9uc2UiIgoQUmVzdW1lUnVuUmVxdWVzdBIOCgZydW5faWQYASABKAkiEwoRUmVzdW1lUnVuUmVzcG9uc2UiSwoUTGlzdEFwcHJvdmFsc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg4KBnN0YXR1cxgCIAEoCRINCgVsaW1pdBgDIAEoBSJAChVMaXN0QXBwcm92YWxzUmVzcG9uc2USJwoJYXBwcm92YWxzGAEgAygLMhQuY29waWxvdC52MS5BcHByb3ZhbCJHChBXYXRjaFJ1bnNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSDQoFbGltaXQYAyABKAUiOAoRV2F0Y2hSdW5zUmVzcG9uc2USIwoDcnVuGAEgASgLMhYuY29waWxvdC52MS5SdW5TdW1tYXJ5IjUKD0dldFVzYWdlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDAoEZGF5cxgCIAEoBSKzAQoIVXNhZ2VSb3cSJwoDZGF5GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBINCgVhZ2VudBgCIAEoCRIPCgd1c2VyX2lkGAMgASgJEgwKBHJ1bnMYBCABKAUSDgoGZmFpbGVkGAUgASgFEhQKDGlucHV0X3Rva2VucxgGIAEoAxIVCg1vdXRwdXRfdG9rZW5zGAcgASgDEhMKC2Nvc3RfbWljcm9zGAggASgDIjYKEEdldFVzYWdlUmVzcG9uc2USIgoEcm93cxgBIAMoCzIULmNvcGlsb3QudjEuVXNhZ2VSb3ciSwoQUmVwbGF5UnVuUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDgoGcnVuX2lkGAIgASgJEhEKCWZyb21fc3RlcBgDIAEoBSIjChFSZXBsYXlSdW5SZXNwb25zZRIOCgZydW5faWQYASABKAky/QUKClJ1blNlcnZpY2USRQoITGlzdFJ1bnMSGy5jb3BpbG90LnYxLkxpc3RSdW5zUmVxdWVzdBocLmNvcGlsb3QudjEuTGlzdFJ1bnNSZXNwb25zZRI/CgZHZXRSdW4SGS5jb3BpbG90LnYxLkdldFJ1blJlcXVlc3QaGi5jb3BpbG90LnYxLkdldFJ1blJlc3BvbnNlEkcKCFdhdGNoUnVuEhsuY29waWxvdC52MS5XYXRjaFJ1blJlcXVlc3QaHC5jb3BpbG90LnYxLldhdGNoUnVuUmVzcG9uc2UwARJKCglXYXRjaFJ1bnMSHC5jb3BpbG90LnYxLldhdGNoUnVuc1JlcXVlc3QaHS5jb3BpbG90LnYxLldhdGNoUnVuc1Jlc3BvbnNlMAESSAoJUmVwbGF5UnVuEhwuY29waWxvdC52MS5SZXBsYXlSdW5SZXF1ZXN0Gh0uY29waWxvdC52MS5SZXBsYXlSdW5SZXNwb25zZRJFCghHZXRVc2FnZRIbLmNvcGlsb3QudjEuR2V0VXNhZ2VSZXF1ZXN0GhwuY29waWxvdC52MS5HZXRVc2FnZVJlc3BvbnNlElcKDkRlY2lkZUFwcHJvdmFsEiEuY29waWxvdC52MS5EZWNpZGVBcHByb3ZhbFJlcXVlc3QaIi5jb3BpbG90LnYxLkRlY2lkZUFwcHJvdmFsUmVzcG9uc2USSAoJQ2FuY2VsUnVuEhwuY29waWxvdC52MS5DYW5jZWxSdW5SZXF1ZXN0Gh0uY29waWxvdC52MS5DYW5jZWxSdW5SZXNwb25zZRJICglSZXN1bWVSdW4SHC5jb3BpbG90LnYxLlJlc3VtZVJ1blJlcXVlc3QaHS5jb3BpbG90LnYxLlJlc3VtZVJ1blJlc3BvbnNlElQKDUxpc3RBcHByb3ZhbHMSIC5jb3BpbG90LnYxLkxpc3RBcHByb3ZhbHNSZXF1ZXN0GiEuY29waWxvdC52MS5MaXN0QXBwcm92YWxzUmVzcG9uc2VCF6oCFENvcGlsb3QuQ29udHJhY3RzLlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("ChVjb3BpbG90L3YxL3J1bnMucHJvdG8SCmNvcGlsb3QudjEi/gIKClJ1blN1bW1hcnkSCgoCaWQYASABKAkSFAoMd29ya3NwYWNlX2lkGAIgASgJEg8KB3VzZXJfaWQYAyABKAkSEQoJdGhyZWFkX2lkGAQgASgJEg0KBWFnZW50GAUgASgJEhUKDWFnZW50X3ZlcnNpb24YBiABKAUSDgoGc3RhdHVzGAcgASgJEhQKDGlucHV0X3Rva2VucxgIIAEoAxIVCg1vdXRwdXRfdG9rZW5zGAkgASgDEi4KCmNyZWF0ZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhMKC2Vudmlyb25tZW50GAwgASgJEg0KBXRpdGxlGA0gASgJEhAKCHF1ZXN0aW9uGA4gASgJEg0KBW1vZGVsGA8gASgJEg0KBWVycm9yGBAgASgJEhMKC2Nvc3RfbWljcm9zGBEgASgDImkKDlJ1bkV2ZW50UmVjb3JkEgsKA3NlcRgBIAEoAxImCgJhdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDAoEdHlwZRgDIAEoCRIUCgxwYXlsb2FkX2pzb24YBCABKAkiyQEKCEFwcHJvdmFsEgoKAmlkGAEgASgJEg4KBnJ1bl9pZBgCIAEoCRIPCgdjYWxsX2lkGAMgASgJEgwKBHRvb2wYBCABKAkSEQoJYXJnc19qc29uGAUgASgJEgwKBHJ1bGUYBiABKAkSDgoGc3RhdHVzGAcgASgJEhIKCmRlY2lkZWRfYnkYCCABKAkSDQoFYWdlbnQYCSABKAkSLgoKY3JlYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiRgoPTGlzdFJ1bnNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSDQoFbGltaXQYAyABKAUiOAoQTGlzdFJ1bnNSZXNwb25zZRIkCgRydW5zGAEgAygLMhYuY29waWxvdC52MS5SdW5TdW1tYXJ5IjIKDUdldFJ1blJlcXVlc3QSDgoGcnVuX2lkGAEgASgJEhEKCWFmdGVyX3NlcRgCIAEoAyIjChFHZXRTZXNzaW9uUmVxdWVzdBIOCgZydW5faWQYASABKAkiewoSR2V0U2Vzc2lvblJlc3BvbnNlEhEKCXRocmVhZF9pZBgBIAEoCRIkCgRydW5zGAIgAygLMhYuY29waWxvdC52MS5SdW5TdW1tYXJ5EiwKCG1lc3NhZ2VzGAMgAygLMhouY29waWxvdC52MS5TZXNzaW9uTWVzc2FnZSKLAQoOU2Vzc2lvbk1lc3NhZ2USCgoCaWQYASABKAkSEQoJcGFyZW50X2lkGAIgASgJEgwKBHJvbGUYAyABKAkSDAoEdGV4dBgEIAEoCRIOCgZydW5faWQYBSABKAkSLgoKY3JlYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiigEKDkdldFJ1blJlc3BvbnNlEiMKA3J1bhgBIAEoCzIWLmNvcGlsb3QudjEuUnVuU3VtbWFyeRIqCgZldmVudHMYAiADKAsyGi5jb3BpbG90LnYxLlJ1bkV2ZW50UmVjb3JkEicKCWFwcHJvdmFscxgDIAMoCzIULmNvcGlsb3QudjEuQXBwcm92YWwiNAoPV2F0Y2hSdW5SZXF1ZXN0Eg4KBnJ1bl9pZBgBIAEoCRIRCglhZnRlcl9zZXEYAiABKAMibgoQV2F0Y2hSdW5SZXNwb25zZRIrCgVldmVudBgBIAEoCzIaLmNvcGlsb3QudjEuUnVuRXZlbnRSZWNvcmRIABIlCgNydW4YAiABKAsyFi5jb3BpbG90LnYxLlJ1blN1bW1hcnlIAEIGCgRpdGVtIlkKFURlY2lkZUFwcHJvdmFsUmVxdWVzdBITCgthcHByb3ZhbF9pZBgBIAEoCRIPCgdhcHByb3ZlGAIgASgIEhoKEmFyZ3NfanNvbl9vdmVycmlkZRgDIAEoCSIYChZEZWNpZGVBcHByb3ZhbFJlc3BvbnNlIiIKEENhbmNlbFJ1blJlcXVlc3QSDgoGcnVuX2lkGAEgASgJIhMKEUNhbmNlbFJ1blJlc3BvbnNlIiIKEFJlc3VtZVJ1blJlcXVlc3QSDgoGcnVuX2lkGAEgASgJIhMKEVJlc3VtZVJ1blJlc3BvbnNlIksKFExpc3RBcHByb3ZhbHNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSDQoFbGltaXQYAyABKAUiQAoVTGlzdEFwcHJvdmFsc1Jlc3BvbnNlEicKCWFwcHJvdmFscxgBIAMoCzIULmNvcGlsb3QudjEuQXBwcm92YWwiRwoQV2F0Y2hSdW5zUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDgoGc3RhdHVzGAIgASgJEg0KBWxpbWl0GAMgASgFIjgKEVdhdGNoUnVuc1Jlc3BvbnNlEiMKA3J1bhgBIAEoCzIWLmNvcGlsb3QudjEuUnVuU3VtbWFyeSI1Cg9HZXRVc2FnZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgwKBGRheXMYAiABKAUiswEKCFVzYWdlUm93EicKA2RheRgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDQoFYWdlbnQYAiABKAkSDwoHdXNlcl9pZBgDIAEoCRIMCgRydW5zGAQgASgFEg4KBmZhaWxlZBgFIAEoBRIUCgxpbnB1dF90b2tlbnMYBiABKAMSFQoNb3V0cHV0X3Rva2VucxgHIAEoAxITCgtjb3N0X21pY3JvcxgIIAEoAyI2ChBHZXRVc2FnZVJlc3BvbnNlEiIKBHJvd3MYASADKAsyFC5jb3BpbG90LnYxLlVzYWdlUm93IksKEFJlcGxheVJ1blJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg4KBnJ1bl9pZBgCIAEoCRIRCglmcm9tX3N0ZXAYAyABKAUiIwoRUmVwbGF5UnVuUmVzcG9uc2USDgoGcnVuX2lkGAEgASgJMsoGCgpSdW5TZXJ2aWNlEkUKCExpc3RSdW5zEhsuY29waWxvdC52MS5MaXN0UnVuc1JlcXVlc3QaHC5jb3BpbG90LnYxLkxpc3RSdW5zUmVzcG9uc2USPwoGR2V0UnVuEhkuY29waWxvdC52MS5HZXRSdW5SZXF1ZXN0GhouY29waWxvdC52MS5HZXRSdW5SZXNwb25zZRJLCgpHZXRTZXNzaW9uEh0uY29waWxvdC52MS5HZXRTZXNzaW9uUmVxdWVzdBoeLmNvcGlsb3QudjEuR2V0U2Vzc2lvblJlc3BvbnNlEkcKCFdhdGNoUnVuEhsuY29waWxvdC52MS5XYXRjaFJ1blJlcXVlc3QaHC5jb3BpbG90LnYxLldhdGNoUnVuUmVzcG9uc2UwARJKCglXYXRjaFJ1bnMSHC5jb3BpbG90LnYxLldhdGNoUnVuc1JlcXVlc3QaHS5jb3BpbG90LnYxLldhdGNoUnVuc1Jlc3BvbnNlMAESSAoJUmVwbGF5UnVuEhwuY29waWxvdC52MS5SZXBsYXlSdW5SZXF1ZXN0Gh0uY29waWxvdC52MS5SZXBsYXlSdW5SZXNwb25zZRJFCghHZXRVc2FnZRIbLmNvcGlsb3QudjEuR2V0VXNhZ2VSZXF1ZXN0GhwuY29waWxvdC52MS5HZXRVc2FnZVJlc3BvbnNlElcKDkRlY2lkZUFwcHJvdmFsEiEuY29waWxvdC52MS5EZWNpZGVBcHByb3ZhbFJlcXVlc3QaIi5jb3BpbG90LnYxLkRlY2lkZUFwcHJvdmFsUmVzcG9uc2USSAoJQ2FuY2VsUnVuEhwuY29waWxvdC52MS5DYW5jZWxSdW5SZXF1ZXN0Gh0uY29waWxvdC52MS5DYW5jZWxSdW5SZXNwb25zZRJICglSZXN1bWVSdW4SHC5jb3BpbG90LnYxLlJlc3VtZVJ1blJlcXVlc3QaHS5jb3BpbG90LnYxLlJlc3VtZVJ1blJlc3BvbnNlElQKDUxpc3RBcHByb3ZhbHMSIC5jb3BpbG90LnYxLkxpc3RBcHByb3ZhbHNSZXF1ZXN0GiEuY29waWxvdC52MS5MaXN0QXBwcm92YWxzUmVzcG9uc2VCF6oCFENvcGlsb3QuQ29udHJhY3RzLlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message copilot.v1.RunSummary
@@ -202,6 +202,18 @@ export type Approval = Message<"copilot.v1.Approval"> & {
    * @generated from field: string decided_by = 8;
    */
   decidedBy: string;
+
+  /**
+   * Agent of the run ("mcp:claude-code" for an MCP session); set on the caller's MCP approvals.
+   *
+   * @generated from field: string agent = 9;
+   */
+  agent: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 10;
+   */
+  createdAt?: Timestamp | undefined;
 };
 
 /**
@@ -280,6 +292,102 @@ export const GetRunRequestSchema: GenMessage<GetRunRequest> = /*@__PURE__*/
   messageDesc(file_copilot_v1_runs, 5);
 
 /**
+ * @generated from message copilot.v1.GetSessionRequest
+ */
+export type GetSessionRequest = Message<"copilot.v1.GetSessionRequest"> & {
+  /**
+   * @generated from field: string run_id = 1;
+   */
+  runId: string;
+};
+
+/**
+ * Describes the message copilot.v1.GetSessionRequest.
+ * Use `create(GetSessionRequestSchema)` to create a new message.
+ */
+export const GetSessionRequestSchema: GenMessage<GetSessionRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_runs, 6);
+
+/**
+ * @generated from message copilot.v1.GetSessionResponse
+ */
+export type GetSessionResponse = Message<"copilot.v1.GetSessionResponse"> & {
+  /**
+   * Empty for a run outside a chat thread (API, Playground, eval, MCP).
+   *
+   * @generated from field: string thread_id = 1;
+   */
+  threadId: string;
+
+  /**
+   * Oldest first.
+   *
+   * @generated from field: repeated copilot.v1.RunSummary runs = 2;
+   */
+  runs: RunSummary[];
+
+  /**
+   * @generated from field: repeated copilot.v1.SessionMessage messages = 3;
+   */
+  messages: SessionMessage[];
+};
+
+/**
+ * Describes the message copilot.v1.GetSessionResponse.
+ * Use `create(GetSessionResponseSchema)` to create a new message.
+ */
+export const GetSessionResponseSchema: GenMessage<GetSessionResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_runs, 7);
+
+/**
+ * A node of the thread's message tree (edited questions open branches through parent_id).
+ *
+ * @generated from message copilot.v1.SessionMessage
+ */
+export type SessionMessage = Message<"copilot.v1.SessionMessage"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string parent_id = 2;
+   */
+  parentId: string;
+
+  /**
+   * user | assistant
+   *
+   * @generated from field: string role = 3;
+   */
+  role: string;
+
+  /**
+   * @generated from field: string text = 4;
+   */
+  text: string;
+
+  /**
+   * Set on answers.
+   *
+   * @generated from field: string run_id = 5;
+   */
+  runId: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 6;
+   */
+  createdAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.SessionMessage.
+ * Use `create(SessionMessageSchema)` to create a new message.
+ */
+export const SessionMessageSchema: GenMessage<SessionMessage> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_runs, 8);
+
+/**
  * @generated from message copilot.v1.GetRunResponse
  */
 export type GetRunResponse = Message<"copilot.v1.GetRunResponse"> & {
@@ -304,7 +412,7 @@ export type GetRunResponse = Message<"copilot.v1.GetRunResponse"> & {
  * Use `create(GetRunResponseSchema)` to create a new message.
  */
 export const GetRunResponseSchema: GenMessage<GetRunResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_runs, 6);
+  messageDesc(file_copilot_v1_runs, 9);
 
 /**
  * @generated from message copilot.v1.WatchRunRequest
@@ -326,7 +434,7 @@ export type WatchRunRequest = Message<"copilot.v1.WatchRunRequest"> & {
  * Use `create(WatchRunRequestSchema)` to create a new message.
  */
 export const WatchRunRequestSchema: GenMessage<WatchRunRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_runs, 7);
+  messageDesc(file_copilot_v1_runs, 10);
 
 /**
  * @generated from message copilot.v1.WatchRunResponse
@@ -355,7 +463,7 @@ export type WatchRunResponse = Message<"copilot.v1.WatchRunResponse"> & {
  * Use `create(WatchRunResponseSchema)` to create a new message.
  */
 export const WatchRunResponseSchema: GenMessage<WatchRunResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_runs, 8);
+  messageDesc(file_copilot_v1_runs, 11);
 
 /**
  * @generated from message copilot.v1.DecideApprovalRequest
@@ -382,7 +490,7 @@ export type DecideApprovalRequest = Message<"copilot.v1.DecideApprovalRequest"> 
  * Use `create(DecideApprovalRequestSchema)` to create a new message.
  */
 export const DecideApprovalRequestSchema: GenMessage<DecideApprovalRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_runs, 9);
+  messageDesc(file_copilot_v1_runs, 12);
 
 /**
  * @generated from message copilot.v1.DecideApprovalResponse
@@ -395,7 +503,7 @@ export type DecideApprovalResponse = Message<"copilot.v1.DecideApprovalResponse"
  * Use `create(DecideApprovalResponseSchema)` to create a new message.
  */
 export const DecideApprovalResponseSchema: GenMessage<DecideApprovalResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_runs, 10);
+  messageDesc(file_copilot_v1_runs, 13);
 
 /**
  * @generated from message copilot.v1.CancelRunRequest
@@ -412,7 +520,7 @@ export type CancelRunRequest = Message<"copilot.v1.CancelRunRequest"> & {
  * Use `create(CancelRunRequestSchema)` to create a new message.
  */
 export const CancelRunRequestSchema: GenMessage<CancelRunRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_runs, 11);
+  messageDesc(file_copilot_v1_runs, 14);
 
 /**
  * @generated from message copilot.v1.CancelRunResponse
@@ -425,7 +533,7 @@ export type CancelRunResponse = Message<"copilot.v1.CancelRunResponse"> & {
  * Use `create(CancelRunResponseSchema)` to create a new message.
  */
 export const CancelRunResponseSchema: GenMessage<CancelRunResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_runs, 12);
+  messageDesc(file_copilot_v1_runs, 15);
 
 /**
  * @generated from message copilot.v1.ResumeRunRequest
@@ -442,7 +550,7 @@ export type ResumeRunRequest = Message<"copilot.v1.ResumeRunRequest"> & {
  * Use `create(ResumeRunRequestSchema)` to create a new message.
  */
 export const ResumeRunRequestSchema: GenMessage<ResumeRunRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_runs, 13);
+  messageDesc(file_copilot_v1_runs, 16);
 
 /**
  * @generated from message copilot.v1.ResumeRunResponse
@@ -455,13 +563,15 @@ export type ResumeRunResponse = Message<"copilot.v1.ResumeRunResponse"> & {
  * Use `create(ResumeRunResponseSchema)` to create a new message.
  */
 export const ResumeRunResponseSchema: GenMessage<ResumeRunResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_runs, 14);
+  messageDesc(file_copilot_v1_runs, 17);
 
 /**
  * @generated from message copilot.v1.ListApprovalsRequest
  */
 export type ListApprovalsRequest = Message<"copilot.v1.ListApprovalsRequest"> & {
   /**
+   * Empty: the caller's own pending approvals from MCP sessions (Chatbox, MCP-03); status and limit are ignored.
+   *
    * @generated from field: string workspace_id = 1;
    */
   workspaceId: string;
@@ -484,7 +594,7 @@ export type ListApprovalsRequest = Message<"copilot.v1.ListApprovalsRequest"> & 
  * Use `create(ListApprovalsRequestSchema)` to create a new message.
  */
 export const ListApprovalsRequestSchema: GenMessage<ListApprovalsRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_runs, 15);
+  messageDesc(file_copilot_v1_runs, 18);
 
 /**
  * @generated from message copilot.v1.ListApprovalsResponse
@@ -501,7 +611,7 @@ export type ListApprovalsResponse = Message<"copilot.v1.ListApprovalsResponse"> 
  * Use `create(ListApprovalsResponseSchema)` to create a new message.
  */
 export const ListApprovalsResponseSchema: GenMessage<ListApprovalsResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_runs, 16);
+  messageDesc(file_copilot_v1_runs, 19);
 
 /**
  * @generated from message copilot.v1.WatchRunsRequest
@@ -528,7 +638,7 @@ export type WatchRunsRequest = Message<"copilot.v1.WatchRunsRequest"> & {
  * Use `create(WatchRunsRequestSchema)` to create a new message.
  */
 export const WatchRunsRequestSchema: GenMessage<WatchRunsRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_runs, 17);
+  messageDesc(file_copilot_v1_runs, 20);
 
 /**
  * @generated from message copilot.v1.WatchRunsResponse
@@ -545,7 +655,7 @@ export type WatchRunsResponse = Message<"copilot.v1.WatchRunsResponse"> & {
  * Use `create(WatchRunsResponseSchema)` to create a new message.
  */
 export const WatchRunsResponseSchema: GenMessage<WatchRunsResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_runs, 18);
+  messageDesc(file_copilot_v1_runs, 21);
 
 /**
  * @generated from message copilot.v1.GetUsageRequest
@@ -567,7 +677,7 @@ export type GetUsageRequest = Message<"copilot.v1.GetUsageRequest"> & {
  * Use `create(GetUsageRequestSchema)` to create a new message.
  */
 export const GetUsageRequestSchema: GenMessage<GetUsageRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_runs, 19);
+  messageDesc(file_copilot_v1_runs, 22);
 
 /**
  * @generated from message copilot.v1.UsageRow
@@ -621,7 +731,7 @@ export type UsageRow = Message<"copilot.v1.UsageRow"> & {
  * Use `create(UsageRowSchema)` to create a new message.
  */
 export const UsageRowSchema: GenMessage<UsageRow> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_runs, 20);
+  messageDesc(file_copilot_v1_runs, 23);
 
 /**
  * @generated from message copilot.v1.GetUsageResponse
@@ -638,7 +748,7 @@ export type GetUsageResponse = Message<"copilot.v1.GetUsageResponse"> & {
  * Use `create(GetUsageResponseSchema)` to create a new message.
  */
 export const GetUsageResponseSchema: GenMessage<GetUsageResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_runs, 21);
+  messageDesc(file_copilot_v1_runs, 24);
 
 /**
  * @generated from message copilot.v1.ReplayRunRequest
@@ -665,7 +775,7 @@ export type ReplayRunRequest = Message<"copilot.v1.ReplayRunRequest"> & {
  * Use `create(ReplayRunRequestSchema)` to create a new message.
  */
 export const ReplayRunRequestSchema: GenMessage<ReplayRunRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_runs, 22);
+  messageDesc(file_copilot_v1_runs, 25);
 
 /**
  * @generated from message copilot.v1.ReplayRunResponse
@@ -682,7 +792,7 @@ export type ReplayRunResponse = Message<"copilot.v1.ReplayRunResponse"> & {
  * Use `create(ReplayRunResponseSchema)` to create a new message.
  */
 export const ReplayRunResponseSchema: GenMessage<ReplayRunResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_runs, 23);
+  messageDesc(file_copilot_v1_runs, 26);
 
 /**
  * Runs (H07): stored runs, their event log (replay with after_seq), approvals, cancel and resume.
@@ -705,6 +815,16 @@ export const RunService: GenService<{
     methodKind: "unary";
     input: typeof GetRunRequestSchema;
     output: typeof GetRunResponseSchema;
+  },
+  /**
+   * The session of a run (DevTools S-03): all turns and messages of its chat thread, or the run alone.
+   *
+   * @generated from rpc copilot.v1.RunService.GetSession
+   */
+  getSession: {
+    methodKind: "unary";
+    input: typeof GetSessionRequestSchema;
+    output: typeof GetSessionResponseSchema;
   },
   /**
    * @generated from rpc copilot.v1.RunService.WatchRun

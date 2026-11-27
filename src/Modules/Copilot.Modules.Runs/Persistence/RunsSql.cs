@@ -31,9 +31,21 @@ public static partial class RunsSql
     [SqlQuery("Runs/ListRuns.sql")]
     public static partial Task<List<RunRow>> ListRunsAsync(this IReadSession db, Guid? workspaceId, Guid? userId, RunStatus? status, int limit, CancellationToken ct);
 
+    [SqlQuery("Runs/ListThreadRuns.sql")]
+    public static partial Task<List<RunRow>> ListThreadRunsAsync(this IReadSession db, Guid threadId, CancellationToken ct);
+
     [SqlQuery("Runs/InsertApproval.sql")]
     public static partial Task InsertApprovalAsync(this IWriteSession db, string id, string runId, Guid? workspaceId, string callId, string tool, string args, string rule,
         DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Runs/GetApprovalDecision.sql")]
+    public static partial Task<ApprovalDecisionRow?> GetApprovalDecisionAsync(this IReadSession db, string id, CancellationToken ct);
+
+    [SqlQuery("Runs/ExpireApproval.sql")]
+    public static partial Task ExpireApprovalAsync(this IWriteSession db, string id, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Runs/ListMyMcpApprovals.sql")]
+    public static partial Task<List<McpApprovalRow>> ListMyMcpApprovalsAsync(this IReadSession db, Guid userId, CancellationToken ct);
 
     [SqlQuery("Runs/GetApproval.sql")]
     public static partial Task<ApprovalRow?> GetApprovalAsync(this IReadSession db, string id, CancellationToken ct);

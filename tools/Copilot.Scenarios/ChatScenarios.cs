@@ -61,7 +61,10 @@ public static partial class ChatScenarios
         var sent = ((ScriptedChatClient)f.Model.Current).Requests[0].Messages.Select(m => $"{m.Role}:{m.Text}").ToList();
         var detail = await f.As(f.Erin, m => m.Query(new GetThreadQuery(s.Thread)).AsTask());
         var question = detail.Messages.Single(m => m.Id == turn.UserMessageId);
-        return Expect(sent.Count == 4 && sent[1].StartsWith("user:Hoá đơn", StringComparison.Ordinal) && sent[2] == "assistant:Tôi sẽ kiểm tra." && sent[3] == "user:Số hoá đơn là HD-11",
+        var session = await f.As(f.Gina, m => m.Query(new GetSessionQuery(turn.RunId)).AsTask());
+        return Expect(session.ThreadId == s.Thread && session.Runs.Select(r => r.Id).SequenceEqual([s.FirstRun, turn.RunId]) && session.Messages.Count == 4,
+                $"session of the second run: {session.Runs.Count} runs, {session.Messages.Count} messages")
+            ?? Expect(sent.Count == 4 && sent[1].StartsWith("user:Hoá đơn", StringComparison.Ordinal) && sent[2] == "assistant:Tôi sẽ kiểm tra." && sent[3] == "user:Số hoá đơn là HD-11",
                 "history sent to the model: " + string.Join(" | ", sent))
             ?? Expect(question.ParentId == detail.Messages.Single(m => m.RunId == s.FirstRun).Id, "second question must follow the first answer");
     }
