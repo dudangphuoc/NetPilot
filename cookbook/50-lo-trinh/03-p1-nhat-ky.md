@@ -542,3 +542,13 @@ Thử phá: hai job chồng nhau trên runner làm hai ILC cùng ghi `obj/` → 
 SigV4 thử tay với versitygw trên máy dev (tạo bucket hai lần, PUT/GET).
 
 **Chưa làm:** gọi GitHub Copilot thật (chờ GitHub App); cách A — tool của ta qua Copilot SDK (CON-06).
+
+## 2026-11-27 — CON-06: tool của ta qua connector GitHub Copilot
+
+- Sidecar khai tool của agent làm custom tool (`ProxyTool`) trong phiên Copilot SDK; lời gọi tool dừng phiên và trả
+  `FunctionCallContent` về `AgentLoop` → governance, duyệt, sự kiện như mọi model; lượt sau tiếp phiên bằng
+  `continuation_id` (nằm trong `call_id`, server không giữ trạng thái). Phiên mất → phiên mới với bản ghi hội thoại.
+- Quyền SDK: chỉ duyệt đúng tool đã khai. `PermissionDecision` còn là API thử nghiệm (`MCPSDK001`) → theo dõi ở 50/05 §5.
+
+**Kiểm chứng:** `connector_tool_runs_under_agent_loop`, `connector_tool_approval_after_session_expired` (sidecar giả).
+**Chưa:** thử với tài khoản GitHub Copilot thật.

@@ -4,6 +4,9 @@
   <PropertyGroup>
     <AssemblyName>copilot-connector</AssemblyName>
     <PublishAot>true</PublishAot>
+    <!-- MCPSDK001: the SDK's permission callback types (PermissionDecision) are still marked evaluation-only; the only
+         way to approve our own tools and refuse everything else (C-36). Re-check on each SDK upgrade (50/05 §5). -->
+    <NoWarn>$(NoWarn);MCPSDK001</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Grpc.AspNetCore" />

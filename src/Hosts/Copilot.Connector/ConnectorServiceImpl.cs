@@ -1,69 +1,99 @@
 using System.Security.Cryptography;
 using System.Text;
-using System.Threading.Channels;
 using Copilot.Contracts.Connector.V1;
 using Grpc.Core;
 using Microsoft.Copilot;
+using Microsoft.Copilot.Rpc;
+using AIFunction = Microsoft.Extensions.AI.AIFunction;
 
 namespace Copilot.Connector;
 
-/// <summary>ConnectorService: one SDK session per chat turn with the user's token, built-in tools off, streamed text
-/// deltas then usage; the session is deleted afterwards so nothing of the conversation stays on disk.</summary>
-public sealed class ConnectorServiceImpl(CopilotRuntime runtime, ConnectorSettings settings, ILogger<ConnectorServiceImpl> log) : ConnectorService.ConnectorServiceBase
+/// <summary>ConnectorService: one SDK session per chat turn with the user's token and our tools as proxies; tool
+/// calls pause it until the server continues it; at the end the session is deleted from disk.</summary>
+public sealed class ConnectorServiceImpl(CopilotRuntime runtime, LiveTurns turns, ConnectorSettings settings, TimeProvider time)
+    : ConnectorService.ConnectorServiceBase
 {
     public override async Task Chat(ChatRequest request, IServerStreamWriter<ChatResponse> responseStream, ServerCallContext context)
     {
         Authorize(context);
-        if (request.GithubToken.Length == 0 || request.Turns.Count == 0) throw new RpcException(new Status(StatusCode.InvalidArgument, "github_token and turns are required"));
-        var ct = context.CancellationToken;
-        var output = Channel.CreateUnbounded<ChatResponse>();
-        await using var session = await runtime.Client.CreateSessionAsync(Options(request), ct);
-        var usage = new Usage { Model = request.Model };
-        using var subscription = session.On<SessionEvent>(e => OnEvent(e, output.Writer, usage));
-        try
+        var turn = request.ContinuationId.Length > 0 ? Continue(request) : await StartAsync(request, context.CancellationToken);
+        await foreach (var item in turn.Output.ReadAllAsync(context.CancellationToken))
         {
-            await session.SendAsync(new MessageOptions { Prompt = Prompt(request) }, ct);
-            await foreach (var item in output.Reader.ReadAllAsync(ct)) await responseStream.WriteAsync(item, ct);
-            await responseStream.WriteAsync(new ChatResponse { Usage = usage }, ct);
+            await responseStream.WriteAsync(item, context.CancellationToken);
+            if (item.KindCase == ChatResponse.KindOneofCase.Pause) { turn.MarkIdle(time.GetUtcNow()); return; }
         }
-        finally { await ForgetAsync(session.SessionId); }
+        await responseStream.WriteAsync(new ChatResponse { Usage = turn.Usage }, context.CancellationToken);
+        await turns.RemoveAsync(turn);
     }
 
-    private static CreateSessionOptions Options(ChatRequest r) => new()
+    private async Task<LiveTurn> StartAsync(ChatRequest r, CancellationToken ct)
+    {
+        if (r.GithubToken.Length == 0 || r.Turns.Count == 0) throw new RpcException(new Status(StatusCode.InvalidArgument, "github_token and turns are required"));
+        var turn = new LiveTurn("cx" + Guid.NewGuid().ToString("N")[..20], [.. r.Tools.Select(t => t.Name)]);
+        turn.Usage.Model = r.Model;
+        turns.Add(turn);
+        turn.Session = await runtime.Client.CreateSessionAsync(Options(r, turn), ct);
+        turn.Session.On<SessionEvent>(e => OnEvent(e, turn));
+        await turn.Session.SendAsync(new MessageOptions { Prompt = Prompt(r) }, ct);
+        return turn;
+    }
+
+    private LiveTurn Continue(ChatRequest r)
+    {
+        if (turns.Find(r.ContinuationId) is not { } turn || !turn.Waits(r.ToolResults))
+            throw new RpcException(new Status(StatusCode.FailedPrecondition, "CONTINUATION_EXPIRED"));
+        turn.Resume(r.ToolResults);
+        return turn;
+    }
+
+    private static CreateSessionOptions Options(ChatRequest r, LiveTurn turn) => new()
     {
         Model = r.Model.Length > 0 ? r.Model : null,
         SystemMessage = r.System.Length > 0 ? new SystemMessageConfig { Content = r.System } : null,
-        Tools = new SessionToolOptions { AvailableTools = [] },
+        Tools = new SessionToolOptions
+        {
+            AvailableTools = [.. r.Tools.Select(t => t.Name)],
+            Definitions = [.. r.Tools.Select(t => (AIFunction)new ProxyTool(t, turn))],
+        },
+        Permissions = new SessionPermissionOptions { OnRequest = (request, _) => Task.FromResult(Decide(request, turn)) },
         Events = new SessionEventOptions { Streaming = true },
         GitHub = new SessionGitHubOptions { Token = r.GithubToken },
     };
+
+    /// <summary>Only our declared tools run (the server's governance already decides each call); nothing else.</summary>
+    private static PermissionDecision Decide(PermissionRequest request, LiveTurn turn) =>
+        request is PermissionRequestCustomTool tool && turn.Declares(tool.ToolName) ? PermissionDecision.ApproveOnce() : PermissionDecision.Reject("not allowed in Copilot connector");
 
     /// <summary>The SDK keeps history itself, so earlier turns of a stateless request travel as a transcript.</summary>
     private static string Prompt(ChatRequest r)
     {
         if (r.Turns.Count == 1) return r.Turns[0].Text;
         var sb = new StringBuilder("Conversation so far:\n");
-        foreach (var t in r.Turns.Take(r.Turns.Count - 1)) sb.Append(t.Role == "assistant" ? "Assistant: " : "User: ").Append(t.Text).Append("\n\n");
-        return sb.Append("Answer the user's latest message:\n").Append(r.Turns[^1].Text).ToString();
+        foreach (var t in r.Turns.Take(r.Turns.Count - 1))
+            sb.Append(t.Role switch { "assistant" => "Assistant: ", "tool" => "Tool result: ", _ => "User: " }).Append(t.Text).Append("\n\n");
+        return sb.Append("Continue from the latest message:\n").Append(r.Turns[^1].Text).ToString();
     }
 
-    private static void OnEvent(SessionEvent e, ChannelWriter<ChatResponse> output, Usage usage)
+    private static void OnEvent(SessionEvent e, LiveTurn turn)
     {
         switch (e)
         {
             case AssistantMessageDeltaEvent d when d.Data.DeltaContent is { Length: > 0 } text:
-                output.TryWrite(new ChatResponse { Delta = text });
+                turn.Write(new ChatResponse { Delta = text });
+                break;
+            case AssistantMessageEvent m when m.Data.ToolRequests is { Length: > 0 } requests:
+                turn.Expect(requests.Count(q => turn.Declares(q.Name)));
                 break;
             case AssistantUsageEvent u:
-                usage.InputTokens += (long)(u.Data.InputTokens ?? 0);
-                usage.OutputTokens += (long)(u.Data.OutputTokens ?? 0);
-                if (u.Data.Model is { Length: > 0 } m) usage.Model = m;
+                turn.Usage.InputTokens += (long)(u.Data.InputTokens ?? 0);
+                turn.Usage.OutputTokens += (long)(u.Data.OutputTokens ?? 0);
+                if (u.Data.Model is { Length: > 0 } model) turn.Usage.Model = model;
                 break;
             case SessionErrorEvent err:
-                output.TryComplete(new RpcException(new Status(Code(err.Data.StatusCode), err.Data.Message ?? err.Data.ErrorType ?? "Copilot session error")));
+                turn.Complete(new RpcException(new Status(Code(err.Data.StatusCode), err.Data.Message ?? err.Data.ErrorType ?? "Copilot session error")));
                 break;
             case SessionIdleEvent:
-                output.TryComplete();
+                turn.Complete();
                 break;
         }
     }
@@ -77,12 +107,6 @@ public sealed class ConnectorServiceImpl(CopilotRuntime runtime, ConnectorSettin
         400 or 422 => StatusCode.InvalidArgument,
         _ => StatusCode.Unavailable,
     };
-
-    private async Task ForgetAsync(string sessionId)
-    {
-        try { await runtime.Client.DeleteSessionAsync(sessionId, CancellationToken.None); }
-        catch (Exception e) { log.LogWarning("Could not delete Copilot session: {Message}", e.Message); }
-    }
 
     private void Authorize(ServerCallContext context)
     {

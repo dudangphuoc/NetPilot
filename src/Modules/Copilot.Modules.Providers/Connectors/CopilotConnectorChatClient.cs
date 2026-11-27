@@ -6,8 +6,8 @@ using V1 = Copilot.Contracts.Connector.V1;
 
 namespace Copilot.Modules.Providers.Connectors;
 
-/// <summary>The user's GitHub Copilot plan as an IChatClient (20/10 way B): text turns go to the sidecar,
-/// one Copilot SDK session without tools; agent tools are not passed on.</summary>
+/// <summary>The user's GitHub Copilot plan as an IChatClient: turns go to the sidecar's SDK session with the agent's
+/// tools; tool calls come back as FunctionCallContent for AgentLoop and governance (20/10 way A).</summary>
 public sealed class CopilotConnectorChatClient(IConnectorClient sidecar, GitHubTokenSource tokens, Guid connectionId, string secretJson, string model) : IChatClient
 {
     private GitHubTokens _tokens = GitHubTokens.Parse(secretJson);
@@ -15,56 +15,70 @@ public sealed class CopilotConnectorChatClient(IConnectorClient sidecar, GitHubT
     public async Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default) =>
         await GetStreamingResponseAsync(messages, options, cancellationToken).ToChatResponseAsync(cancellationToken);
 
+    /// <summary>Continues the paused session when the history ends with its tool results; if the sidecar no longer has
+    /// it (expired, restarted) the whole conversation starts a new session.</summary>
     public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         _tokens = await tokens.FreshAsync(connectionId, _tokens, cancellationToken);
-        var request = Request(messages, options);
-        await using var stream = Call(request, cancellationToken).GetAsyncEnumerator(cancellationToken);
-        while (await NextAsync(stream, cancellationToken))
+        var history = messages as IList<ChatMessage> ?? [.. messages];
+        var request = ConnectorRequests.Continuation(history, options, _tokens.AccessToken, model) ?? ConnectorRequests.Fresh(history, options, _tokens.AccessToken, model);
+        await using var stream = sidecar.ChatAsync(request, cancellationToken).GetAsyncEnumerator(cancellationToken);
+        var first = await FirstAsync(stream, request, cancellationToken);
+        if (first is null)
         {
-            var item = stream.Current;
-            if (item.KindCase == V1.ChatResponse.KindOneofCase.Delta)
-                yield return new ChatResponseUpdate(ChatRole.Assistant, item.Delta) { ModelId = request.Model };
-            else if (item.Usage is { } u)
-                yield return new ChatResponseUpdate(ChatRole.Assistant, [new UsageContent(new UsageDetails { InputTokenCount = u.InputTokens, OutputTokenCount = u.OutputTokens })])
-                    { ModelId = u.Model.Length > 0 ? u.Model : request.Model, FinishReason = ChatFinishReason.Stop };
+            request = ConnectorRequests.Fresh(history, options, _tokens.AccessToken, model);
+            await using var again = sidecar.ChatAsync(request, cancellationToken).GetAsyncEnumerator(cancellationToken);
+            await foreach (var u in ReadAsync(again, await NextAsync(again, cancellationToken), request.Model, cancellationToken)) yield return u;
+            yield break;
         }
+        await foreach (var u in ReadAsync(stream, first.Value, request.Model, cancellationToken)) yield return u;
     }
 
-    private V1.ChatRequest Request(IEnumerable<ChatMessage> messages, ChatOptions? options)
-    {
-        var request = new V1.ChatRequest { GithubToken = _tokens.AccessToken, Model = options?.ModelId is { Length: > 0 } picked ? picked : model };
-        var system = new List<string>();
-        if (options?.Instructions is { Length: > 0 } instructions) system.Add(instructions);
-        foreach (var m in messages)
-        {
-            if (m.Role == ChatRole.System) { system.Add(m.Text); continue; }
-            if ((m.Role == ChatRole.User || m.Role == ChatRole.Assistant) && m.Text.Length > 0)
-                request.Turns.Add(new V1.Turn { Role = m.Role == ChatRole.User ? "user" : "assistant", Text = m.Text });
-        }
-        request.System = string.Join("\n\n", system);
-        return request;
-    }
-
-    private IAsyncEnumerable<V1.ChatResponse> Call(V1.ChatRequest request, CancellationToken ct) => sidecar.ChatAsync(request, ct);
-
-    /// <summary>Sidecar failures become provider codes: fallback, circuit and UI treat them like any key.</summary>
-    private static async ValueTask<bool> NextAsync(IAsyncEnumerator<V1.ChatResponse> stream, CancellationToken ct)
+    /// <summary>First move of the stream; null when a continuation was refused (start over).</summary>
+    private static async Task<bool?> FirstAsync(IAsyncEnumerator<V1.ChatResponse> stream, V1.ChatRequest request, CancellationToken ct)
     {
         try { return await stream.MoveNextAsync(); }
-        catch (RpcException e) when (!ct.IsCancellationRequested)
+        catch (RpcException e) when (e.StatusCode == StatusCode.FailedPrecondition && request.ContinuationId.Length > 0) { return null; }
+        catch (RpcException e) when (!ct.IsCancellationRequested) { throw Map(e); }
+    }
+
+    private static async IAsyncEnumerable<ChatResponseUpdate> ReadAsync(IAsyncEnumerator<V1.ChatResponse> stream, bool has, string model,
+        [EnumeratorCancellation] CancellationToken ct)
+    {
+        while (has)
         {
-            throw e.StatusCode switch
-            {
-                StatusCode.Unauthenticated or StatusCode.PermissionDenied => new ProviderException(ProviderCodes.KeyInvalid, "GitHub Copilot refused the sign-in: " + e.Status.Detail),
-                StatusCode.ResourceExhausted => new ProviderException(ProviderCodes.RateLimited, "GitHub Copilot plan limit reached: " + e.Status.Detail),
-                StatusCode.NotFound => new ProviderException(ProviderCodes.ModelNotFound, "GitHub Copilot model not available: " + e.Status.Detail),
-                StatusCode.InvalidArgument => new ProviderException(Runtime.ProviderErrors.BadRequest, e.Status.Detail),
-                _ => new ProviderException(ProviderCodes.Unavailable, "GitHub Copilot connector unavailable: " + e.Status.Detail),
-            };
+            if (Update(stream.Current, model) is { } update) yield return update;
+            has = await NextAsync(stream, ct);
         }
     }
+
+    private static ChatResponseUpdate? Update(V1.ChatResponse item, string model) => item.KindCase switch
+    {
+        V1.ChatResponse.KindOneofCase.Delta => new ChatResponseUpdate(ChatRole.Assistant, item.Delta) { ModelId = model },
+        V1.ChatResponse.KindOneofCase.ToolCall => new ChatResponseUpdate(ChatRole.Assistant, [ConnectorRequests.Call(item.ToolCall)])
+            { ModelId = model, FinishReason = ChatFinishReason.ToolCalls },
+        V1.ChatResponse.KindOneofCase.Usage => new ChatResponseUpdate(ChatRole.Assistant,
+            [new UsageContent(new UsageDetails { InputTokenCount = item.Usage.InputTokens, OutputTokenCount = item.Usage.OutputTokens })])
+            { ModelId = item.Usage.Model.Length > 0 ? item.Usage.Model : model, FinishReason = ChatFinishReason.Stop },
+        _ => null,
+    };
+
+    private static async Task<bool> NextAsync(IAsyncEnumerator<V1.ChatResponse> stream, CancellationToken ct)
+    {
+        try { return await stream.MoveNextAsync(); }
+        catch (RpcException e) when (!ct.IsCancellationRequested) { throw Map(e); }
+    }
+
+    /// <summary>Sidecar failures become provider codes: fallback, circuit and UI treat them like any key.</summary>
+    private static ProviderException Map(RpcException e) => e.StatusCode switch
+    {
+        StatusCode.Unauthenticated or StatusCode.PermissionDenied => new(ProviderCodes.KeyInvalid, "GitHub Copilot refused the sign-in: " + e.Status.Detail),
+        StatusCode.ResourceExhausted => new(ProviderCodes.RateLimited, "GitHub Copilot plan limit reached: " + e.Status.Detail),
+        StatusCode.NotFound => new(ProviderCodes.ModelNotFound, "GitHub Copilot model not available: " + e.Status.Detail),
+        StatusCode.InvalidArgument => new(Runtime.ProviderErrors.BadRequest, e.Status.Detail),
+        _ => new(ProviderCodes.Unavailable, "GitHub Copilot connector unavailable: " + e.Status.Detail),
+    };
 
     public object? GetService(Type serviceType, object? serviceKey = null) => serviceType.IsInstanceOfType(this) ? this : null;
 

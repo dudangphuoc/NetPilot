@@ -54,6 +54,8 @@ public static partial class RunScenarios
         yield return new("interrupted_sweep_and_resume", () => Interrupted(f));
         yield return new("personal_runs_private", () => Personal(f));
         yield return new("environment_daily_budget", () => Budget(f));
+        yield return new("connector_tool_runs_under_agent_loop", () => ConnectorTool(f));
+        yield return new("connector_tool_approval_after_session_expired", () => ConnectorApproval(f));
         foreach (var scenario in ChatScenarios.All(f)) yield return scenario;
         foreach (var scenario in MafScenarios.All(f)) yield return scenario;
         foreach (var scenario in KnowledgeScenarios.All(f)) yield return scenario;
