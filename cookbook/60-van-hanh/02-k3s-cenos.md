@@ -20,7 +20,7 @@ Dev hằng ngày vẫn chạy **infra + node** ([60/01](01-infra-va-node.md)). P
 | Workflow | `.github/workflows/ci.yml` → `deploy/ci/pipeline.sh` (toolbox `deploy/ci/Dockerfile`) + `release.sh` |
 | Manifest prod | repo `dudangphuoc/gitops-org`, `apps/copilot` (Helm chart) + `copilot.yaml` (Application ArgoCD) |
 | Runner | `infra-i7` (label `netpilot-infra`) trên máy infra: `deploy/infra/runner/` (runner + dind riêng, volume cache), cài bằng `deploy/infra/runner.sh` |
-| Secret | Trên cenos: `copilot/copilot-env` (db-password, token-pepper, secret-keys, plugin-token, admin-password; khi bật connector thêm github-client-id, github-client-secret), `copilot/copilot-wg` (key WireGuard). Repo NetPilot: secret Actions `CI_TOKEN`. Không secret nào nằm trong git. |
+| Secret | Trên cenos: `copilot/copilot-env` (db-password, token-pepper, secret-keys, plugin-token, admin-password, mail-smtp-password — mật khẩu `no-reply@hexbox.vn`, C-46; khi bật connector thêm github-client-id, github-client-secret), `copilot/copilot-wg` (key WireGuard). Repo NetPilot: secret Actions `CI_TOKEN`. Không secret nào nằm trong git. |
 | Sao lưu DB | `/root/backups/copilot-*.dump` trên cenos (bản chuyển DB) |
 
 ## 2. Thiết lập một lần

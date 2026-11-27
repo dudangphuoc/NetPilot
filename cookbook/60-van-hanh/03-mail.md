@@ -62,5 +62,5 @@ certbot (webroot `/var/www/letsencrypt`, khoá ECDSA, đăng ký không email) c
 
 ## Còn phải làm
 1. **PTR** `45.119.212.162 → mail.hexbox.vn` (ticket Long Vân) — thiếu PTR thì Gmail/Outlook dễ xếp spam hoặc từ chối.
-2. Copilot gửi mail qua `no-reply@` (cấu hình SMTP + secret), đăng nhập Google.
+2. ~~Copilot gửi mail~~ → C-46 (quên mật khẩu, xác minh, lời mời qua `no-reply@`); còn đăng nhập Google.
 3. Sao lưu `/var/vmail`, `/var/lib/postfixadmin`, `/var/lib/roundcube`, `/var/lib/rspamd/dkim` định kỳ sang cenos.

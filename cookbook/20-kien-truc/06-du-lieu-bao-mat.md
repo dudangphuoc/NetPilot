@@ -38,6 +38,17 @@ Quyết định nền: C-02, C-11, C-13.
 | Widget nhúng (P3) | `cpe_…` (công khai, gắn **origin** + **agent** + rate limit) đổi lấy token phiên ngắn hạn; app chủ có thể ký **user token** (HMAC/JWT) để gắn danh tính người dùng cuối |
 | Plugin gọi ngược | `cpp_…` theo plugin |
 
+### Mail tài khoản (C-46)
+- Cấu hình: `Mail:Smtp:Host` / `Port` (587, STARTTLS) / `User` / `Password`, `Mail:From`, `Mail:PublicUrl` (gốc của link,
+  mặc định `https://<Workspaces:BaseDomain>`), `Identity:RequireEmailVerification`. Không có host → không gửi mail.
+- **Quên mật khẩu**: `RequestPasswordReset(email)` → link `<PublicUrl>/chat/?reset=cpr_…` (1 giờ, một lần);
+  `ResetPassword` đặt mật khẩu mới, gỡ khoá đăng nhập, đăng xuất mọi phiên, coi email là đã xác minh.
+- **Xác minh khi đăng ký**: `Register` gửi `…/chat/?verify=cpv_…` (24 giờ); khi bắt buộc, đăng ký không tự đăng nhập và
+  `Login` trả `IAM_EMAIL_UNVERIFIED` (chỉ sau khi đúng mật khẩu); `ResendVerification` gửi lại (cách nhau ≥ 2 phút).
+- **Lời mời**: `CreateInvite` có `email` → gửi link `…/chat/?invite=CODE`.
+- Chỉ lưu hash (HMAC + pepper) của token trong `iam.email_tokens`; mail chờ trong `iam.mail_outbox`, gửi xong xoá nội dung.
+  Các lệnh gửi mail trả lời như nhau dù email có tài khoản hay không và giới hạn 5 lần/giờ/IP.
+
 ### Vai trò & quyền (C-42)
 Một người thuộc nhiều workspace, mỗi nơi một vai trò; Chat chọn workspace ở chip thanh bên (hoặc theo địa chỉ, C-40).
 Ma trận vai trò → quyền nằm trong `iam.roles` / `iam.role_permissions` (cache `RoleMatrix` 30 s); quản trị hệ thống sửa ở
