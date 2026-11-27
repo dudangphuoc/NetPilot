@@ -8,7 +8,7 @@
 
 | Hạng mục | Lý do giữ |
 |---|---|
-| **Protobuf + gRPC-Web / Connect (C-10)** | Một hợp đồng kiểu chặt cho backend, hai app web và client sinh tự động. Khó đọc payload khi debug được xử lý bằng công cụ (DevTools Events, `buf curl`), **không** đổi sang REST/JSON. |
+| **Protobuf + gRPC-Web / Connect (C-10)** | Một hợp đồng kiểu chặt cho backend, hai app web và client sinh tự động. Khó đọc payload khi debug được xử lý bằng công cụ (Admin Dashboard Events, `buf curl`), **không** đổi sang REST/JSON. |
 | Native AOT 100%, `TreatWarningsAsErrors`, BannedSymbols, 3 source generator | Là lõi "ít magic"; chỉ làm rõ hơn cho người mới (FIX-08, FIX-09), không nới. |
 | 1 PostgreSQL cho OLTP + hàng đợi + vector + graph | Giữ triết lý một DB; xử lý phình bảng bằng FIX-12. |
 
@@ -55,7 +55,7 @@ Thứ tự ưu tiên: **P0** sửa ngay (rẻ, lệch spec/bảo mật) · **P1*
 
 ## 3. FIX-10 — Local Standalone Dev (chi tiết)
 
-**Mục tiêu:** `git clone` → một lệnh → Chatbox + DevTools chạy trên laptop, không cần máy infra, WireGuard hay `NET_ADMIN`.
+**Mục tiêu:** `git clone` → một lệnh → Chatbox + Admin Dashboard chạy trên laptop, không cần máy infra, WireGuard hay `NET_ADMIN`.
 
 **Thành phần** (`deploy/local/compose.yaml` + `compose.local.yaml` ở gốc):
 
@@ -73,7 +73,7 @@ Thứ tự ưu tiên: **P0** sửa ngay (rẻ, lệch spec/bảo mật) · **P1*
 3. Kiểm và bảo đảm server khởi động được khi không có `Providers:Default` (UI báo "chưa có model" thay vì lỗi).
 4. `CLAUDE.md` + `cookbook/60-van-hanh/`: mục "Chạy local".
 
-**Xong khi:** `docker compose -f compose.local.yaml up -d` (sau lần build đầu) mở được `http://127.0.0.1:8088/chat/` và `/devtools/`, đăng nhập admin seed, chat được với một model (Ollama profile hoặc BYOK); scenario chạy được với Postgres local.
+**Xong khi:** `docker compose -f compose.local.yaml up -d` (sau lần build đầu) mở được `http://127.0.0.1:8088/chat/` và `/admin-dashboard/`, đăng nhập admin seed, chat được với một model (Ollama profile hoặc BYOK); scenario chạy được với Postgres local.
 
 ## 5. Phụ thuộc cần theo dõi (FIX-14)
 
@@ -95,7 +95,7 @@ Connector tài khoản (dùng gói GitHub Copilot thay API key): [20/10](../20-k
 | Mã | Vấn đề | Hiện trạng (đã kiểm) | Hướng sửa | Xong khi |
 |---|---|---|---|---|
 | **FIX-15** 🟡 | Model nhỏ (local) không gọi tool | Lịch sử DB dev: 10 run `auto` chạy model local (qwen3, 2026-11-26 05:08) **có** gọi `get_utc_now`, nhưng phần suy nghĩ (`Okay, the user is asking…`) lọt vào câu trả lời và log sự kiện của các run đó trống; các run deepseek-flash gọi tool bình thường. Prod chưa có run nào dùng tool. Nghi vấn chính: chuyên gia động (C-28) bắt model gọi meta-tool nạp plugin trước, model nhỏ hay bỏ qua bước này hoặc trả lời luôn. | Bộ eval "tool use" chạy trên `qwen3:1.7b/4b/8b` + deepseek (đo: có gọi tool không, đúng tool không, đúng tham số). Thử: nạp sẵn plugin theo câu hỏi (router ngữ nghĩa, không cần meta-tool), `tool_choice` bắt buộc ở bước đầu khi có tool khớp, prompt hệ thống ngắn cho model nhỏ, lọc suy nghĩ khỏi câu trả lời. | Model 8b gọi đúng tool ≥ 90% trên bộ eval; 4b ghi rõ mức đạt; không còn suy nghĩ lọt vào câu trả lời. |
-| **FIX-16** ✅ | DevTools `/sessions` một dòng mỗi run → quá nhiều dòng rời rạc | `pages/Sessions.tsx` liệt kê `runs` | Nhóm theo phiên chat (thread): mỗi dòng một thread — tiêu đề, người dùng, agent/model, số lượt, run lỗi/chờ duyệt, lần cuối; run không thuộc thread (API, Playground, eval) gom thành nhóm riêng. Lọc theo user/agent/trạng thái. | Một hội thoại 20 lượt hiện 1 dòng; vẫn mở được từng run. |
+| **FIX-16** ✅ | Admin Dashboard `/sessions` một dòng mỗi run → quá nhiều dòng rời rạc | `pages/Sessions.tsx` liệt kê `runs` | Nhóm theo phiên chat (thread): mỗi dòng một thread — tiêu đề, người dùng, agent/model, số lượt, run lỗi/chờ duyệt, lần cuối; run không thuộc thread (API, Playground, eval) gom thành nhóm riêng. Lọc theo user/agent/trạng thái. | Một hội thoại 20 lượt hiện 1 dòng; vẫn mở được từng run. |
 | **FIX-17** ✅ | `/sessions/{id}` chỉ xem một run | `SessionView` nhận `runId` | Trang theo **phiên**: toàn bộ lịch sử chat của thread (mọi lượt, nhánh sửa câu hỏi), người dùng là ai, mỗi lượt mở được trace/tool/duyệt/chi phí của run tương ứng; link cũ `/sessions/{runId}` chuyển về phiên chứa run đó. Cần query mới (thread + runs + user) có kiểm quyền đọc của admin. | Từ một run bất kỳ mở ra thấy cả cuộc hội thoại và người hỏi. |
 
 **Tiến độ 2026-11-27:** FIX-16/17 xong (xem 20/10 §5b). FIX-15: thử thật `qwen3:1.7b` trên stack local **có** gọi

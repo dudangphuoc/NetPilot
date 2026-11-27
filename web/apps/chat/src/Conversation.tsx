@@ -383,7 +383,7 @@ function ApprovalCard({ approval, onDecide }: { approval: LiveApproval; onDecide
 }
 
 function ErrorCard({ code, message }: { code: string; message: string }) {
-  const hint = code === "PROVIDER_KEY_INVALID" ? tr("Key bị từ chối — kiểm tra lại key trong DevTools.") : code === "PROVIDER_NO_ELIGIBLE_MODEL" ? tr("Chưa có key model nào dùng được — thêm connection trong DevTools.") : code === "RATE_LIMITED" ? tr("Hết hạn mức — thử lại sau ít phút.") : "";
+  const hint = code === "PROVIDER_KEY_INVALID" ? tr("Key bị từ chối — kiểm tra lại key trong Admin Dashboard.") : code === "PROVIDER_NO_ELIGIBLE_MODEL" ? tr("Chưa có key model nào dùng được — thêm connection trong Admin Dashboard.") : code === "RATE_LIMITED" ? tr("Hết hạn mức — thử lại sau ít phút.") : "";
   return <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700"><div className="font-medium">{code || tr("Lỗi")}</div><div>{message}</div>{hint && <div className="mt-1">{hint}</div>}</div>;
 }
 

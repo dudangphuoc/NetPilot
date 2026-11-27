@@ -6,7 +6,7 @@ import "google/protobuf/timestamp.proto";
 
 option csharp_namespace = "Copilot.Contracts.V1";
 
-// Evals (1.10, H09, DevTools S-13): cases with deterministic criteria run against the live model; 👍/👎 from the
+// Evals (1.10, H09, Admin Dashboard S-13): cases with deterministic criteria run against the live model; 👍/👎 from the
 // Chatbox, a 👎 becomes a case.
 service EvalsService {
   rpc ListCases(ListCasesRequest) returns (ListCasesResponse);

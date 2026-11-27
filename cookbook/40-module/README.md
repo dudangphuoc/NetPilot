@@ -17,10 +17,10 @@ Mỗi module một file theo [template](_template.md); spec chi tiết viết kh
 | H10 | Workflows | Products | P2 | Pipeline Planner→…→Test Runner (chưa port ở agentic-assistant) | — |
 | H11 | Knowledge (RAG ingest) | Products | P2 | `Ingestion`, `reindex-jira` | — |
 | H12 | Connectors (Slack, Jira, GitHub…) | Products | P3 | `SlackNet`, Jira ingestion, `SourceControlTool`, triage → Incident | — (dạng plugin MCP) |
-| H13 | Channel Connect (proto) | Channels | P1 | t-platform gRPC; thay `MapAGUI` | `ChatService` (stream `AgentEvent`, tool client, nối lại) + mọi service quản trị cho widget/DevTools/CLI/SDK |
+| H13 | Channel Connect (proto) | Channels | P1 | t-platform gRPC; thay `MapAGUI` | `ChatService` (stream `AgentEvent`, tool client, nối lại) + mọi service quản trị cho widget/Admin Dashboard/CLI/SDK |
 | H14 | Maf adapter | Products | P1 | Agent MAF của agentic-assistant (`DynamicPipelineAgent`, factories) | Đăng ký `AIAgent` vào catalog, chạy qua pipeline Copilot; trong tiến trình hoặc MAF runner (plugin gRPC) |
 | H15 | Channel MCP server | Channels | P2 | t-platform `McpServer` | — |
 | H16 | Channel A2A | Channels | P2 | `MapA2A`, agent card | — |
 | H17 | Adapter AG-UI / OpenAI-compatible | Channels | P3 (nếu cần) | `MapAGUI` | — |
 
-Sản phẩm (không phải module backend): **DevTools** ([30/01](../30-ui/01-devtools.md)), **Chatbox UI** ([30/02](../30-ui/02-chatbox.md)), **CLI** (`copilot db|agent|eval|plugin`), **SDK** .NET/JS.
+Sản phẩm (không phải module backend): **Admin Dashboard** ([30/01](../30-ui/01-admin-dashboard.md)), **Chatbox UI** ([30/02](../30-ui/02-chatbox.md)), **CLI** (`copilot db|agent|eval|plugin`), **SDK** .NET/JS.

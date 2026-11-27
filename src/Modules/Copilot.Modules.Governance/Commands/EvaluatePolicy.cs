@@ -5,7 +5,7 @@ using Copilot.Modules.Governance.Runtime;
 
 namespace Copilot.Modules.Governance.Commands;
 
-/// <summary>Dry run: what the current policy would decide for a tool call (DevTools policy editor).</summary>
+/// <summary>Dry run: what the current policy would decide for a tool call (Admin Dashboard policy editor).</summary>
 [RequiresPermission("workspace.read")]
 public sealed record EvaluatePolicyQuery(Guid WorkspaceId, string Tool, bool SideEffect, string Agent, string ArgumentsJson) : IQuery<PolicyVerdict>;
 

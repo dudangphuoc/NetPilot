@@ -523,7 +523,7 @@ export const ListFeedbackResponseSchema: GenMessage<ListFeedbackResponse> = /*@_
   messageDesc(file_copilot_v1_evals, 18);
 
 /**
- * Evals (1.10, H09, DevTools S-13): cases with deterministic criteria run against the live model; 👍/👎 from the
+ * Evals (1.10, H09, Admin Dashboard S-13): cases with deterministic criteria run against the live model; 👍/👎 from the
  * Chatbox, a 👎 becomes a case.
  *
  * @generated from service copilot.v1.EvalsService

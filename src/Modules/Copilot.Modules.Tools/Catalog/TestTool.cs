@@ -6,8 +6,8 @@ using Microsoft.Extensions.AI;
 
 namespace Copilot.Modules.Tools.Catalog;
 
-/// <summary>Run one tool with given arguments, without a model (DevTools "thử tool"). A side-effect tool runs only
-/// with ConfirmSideEffect.</summary>
+/// <summary>Run one tool with given arguments, without a model (Admin Dashboard "thử tool"). A side-effect tool runs
+/// only with ConfirmSideEffect.</summary>
 [RequiresPermission("tool.write")]
 public sealed record TestToolCommand(Guid WorkspaceId, string Name, string ArgumentsJson, bool ConfirmSideEffect) : ICommand<ToolTestResult>;
 

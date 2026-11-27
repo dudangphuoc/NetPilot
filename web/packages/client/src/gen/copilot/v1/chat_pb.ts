@@ -109,7 +109,7 @@ export type StreamRequest = Message<"copilot.v1.StreamRequest"> & {
   model: string;
 
   /**
-   * dev (DevTools Playground) | prod (default: Chatbox, API); picks pins, limits and budget (C-33).
+   * dev (Admin Dashboard Playground) | prod (default: Chatbox, API); picks pins, limits and budget (C-33).
    *
    * @generated from field: string environment = 11;
    */

@@ -7,7 +7,7 @@ import "google/protobuf/timestamp.proto";
 
 option csharp_namespace = "Copilot.Contracts.V1";
 
-// One event of a run; the only wire format for chat, DevTools and CLI (C-10).
+// One event of a run; the only wire format for chat, Admin Dashboard and CLI (C-10).
 message AgentEvent {
   string run_id = 1;
   int64 seq = 2;

@@ -325,7 +325,7 @@ export const OpsService: GenService<{
     output: typeof GetInfraStatusResponseSchema;
   },
   /**
-   * How data moves through the system right now (DevTools "Dòng dữ liệu"): queue, runs, model and tool calls per service
+   * How data moves through the system right now (Admin Dashboard "Dòng dữ liệu"): queue, runs, model and tool calls per service
    * over the last window, knowledge and file stores.
    *
    * @generated from rpc copilot.v1.OpsService.GetFlowStats

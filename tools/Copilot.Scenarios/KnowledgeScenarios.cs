@@ -29,14 +29,15 @@ public static class KnowledgeScenarios
     {
         yield return new("knowledge_ingest_search_graph_delete", () => IngestSearch(f));
         yield return new("knowledge_thread_attachments_stay_in_thread", () => ThreadScope(f));
+        yield return new("knowledge_private_sources_stay_with_owner", () => PrivateScope(f));
     }
 
-    private static async Task<Guid> IngestAsync(RunsFixture f, Guid? thread, string name, string text)
+    private static async Task<Guid> IngestAsync(RunsFixture f, Guid? thread, string name, string text, bool isPrivate = false)
     {
         var file = await f.As(f.Gina, m => m.Send(new UploadFileCommand(f.Workspace, name, "text/plain", System.Text.Encoding.UTF8.GetBytes(text))).AsTask());
         var id = thread is { } t
             ? await f.Get<KnowledgeStore>().EnqueueAsync(f.Workspace, t, file, f.Gina, CancellationToken.None)
-            : await f.As(f.Gina, m => m.Send(new AddSourceCommand(f.Workspace, file.Id)).AsTask());
+            : await f.As(f.Gina, m => m.Send(new AddSourceCommand(f.Workspace, file.Id, isPrivate)).AsTask());
         ClaimedSource? claimed;
         do
         {
@@ -73,12 +74,37 @@ public static class KnowledgeScenarios
         var threadA = Guid.NewGuid();
         var id = await IngestAsync(f, threadA, "hop-dong.txt", "Hợp đồng số HD-2026-77 có giá trị 500 triệu đồng, ký với công ty Bình Minh.");
         var search = f.Get<KnowledgeSearch>();
-        var inA = await search.SearchAsync(f.Workspace, threadA, "giá trị hợp đồng HD-2026-77", 5, CancellationToken.None);
-        var inB = await search.SearchAsync(f.Workspace, Guid.NewGuid(), "giá trị hợp đồng HD-2026-77", 5, CancellationToken.None);
-        var list = await f.As(f.Gina, m => m.Query(new ListSourcesQuery(f.Workspace, false)).AsTask());
+        var inA = await search.SearchAsync(f.Workspace, f.Gina, threadA, "giá trị hợp đồng HD-2026-77", 5, CancellationToken.None);
+        var inB = await search.SearchAsync(f.Workspace, f.Gina, Guid.NewGuid(), "giá trị hợp đồng HD-2026-77", 5, CancellationToken.None);
+        var list = (await f.As(f.Gina, m => m.Query(new ListSourcesQuery(f.Workspace, "workspace")).AsTask())).Sources;
         return Expect(inA.Hits.Any(h => h.SourceId == id), "attachment not found in its own thread")
             ?? Expect(inB.Hits.All(h => h.SourceId != id), "attachment leaked into another thread")
             ?? Expect(list.All(s => s.Id != id), "thread attachment listed in the workspace knowledge base");
+    }
+
+    /// <summary>C-41: a private source is found only by its owner, listed under private (not workspace), counted, and
+    /// another member can neither see nor delete it.</summary>
+    private static async Task<string?> PrivateScope(RunsFixture f)
+    {
+        var id = await IngestAsync(f, null, "ghi-chu-rieng.txt", "Mã kho riêng của Gina là KHO-9911, chỉ Gina dùng.", isPrivate: true);
+        var search = f.Get<KnowledgeSearch>();
+        var owner = await search.SearchAsync(f.Workspace, f.Gina, null, "mã kho riêng KHO-9911", 5, CancellationToken.None);
+        var other = await search.SearchAsync(f.Workspace, f.Erin, null, "mã kho riêng KHO-9911", 5, CancellationToken.None);
+        var shared = await f.As(f.Gina, m => m.Query(new ListSourcesQuery(f.Workspace, "workspace")).AsTask());
+        var priv = await f.As(f.Gina, m => m.Query(new ListSourcesQuery(f.Workspace, "private")).AsTask());
+        var mine = await f.As(f.Erin, m => m.Query(new ListSourcesQuery(f.Workspace, "private", Mine: true)).AsTask());
+        var steal = await Throws<Copilot.Cqrs.ForbiddenException>(() => f.As(f.Frank, m => m.Send(new DeleteSourceCommand(f.Workspace, id)).AsTask()));
+        return Expect(owner.Hits.Any(h => h.SourceId == id), "owner cannot find their private document")
+            ?? Expect(other.Hits.All(h => h.SourceId != id), "private document leaked to another member")
+            ?? Expect(shared.Sources.All(s => s.Id != id) && priv.Sources.Any(s => s.Id == id && s.OwnerUserId == f.Gina) && priv.Counts.Private >= 1, "listing by scope")
+            ?? Expect(mine.Sources.All(s => s.Id != id), "another member lists it as theirs")
+            ?? Expect(steal is not null, "a viewer deleted someone's private document");
+    }
+
+    private static async Task<T?> Throws<T>(Func<Task> body) where T : Exception
+    {
+        try { await body(); return null; }
+        catch (T e) { return e; }
     }
 
     private static string? Expect(bool condition, string message) => condition ? null : message;

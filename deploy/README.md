@@ -10,7 +10,7 @@ Người mới chỉ cần đọc mục **1** và **2**. Chi tiết: [cookbook 6
  │ copilot-node     │◀──▶│   ollama   172.31.90.20 (qwen3:8b, bge-m3, vl)    │
  │ copilot-maf-runner│ WG │   sandbox  172.31.91.30 (file, không ra Internet) │
  └──────────────────┘    └────────────────────────────────────────────────────┘
-  http://127.0.0.1:8088/chat/ · /devtools/
+  http://127.0.0.1:8088/chat/ · /admin-dashboard/
 ```
 
 ## 1. Thư mục
@@ -31,7 +31,7 @@ Người mới chỉ cần đọc mục **1** và **2**. Chi tiết: [cookbook 6
 ```bash
 deploy/node/init.sh 10.90.0.10   # tạo deploy/node/.env, key WireGuard, đăng ký peer với hub (mỗi PC một IP)
 deploy/node/build.sh             # build copilot/node + copilot/maf-runner (2 CPU, nice) — vài phút
-docker compose up -d             # http://127.0.0.1:8088/chat/ · /devtools/
+docker compose up -d             # http://127.0.0.1:8088/chat/ · /admin-dashboard/
 ```
 
 Đăng nhập: `COPILOT_ADMIN_EMAIL` / `COPILOT_ADMIN_PASSWORD` trong `deploy/node/.env`.
@@ -55,6 +55,6 @@ deploy/local/init.sh                          # một lần: deploy/local/.env (
 deploy/node/build.sh                          # nếu chưa có ảnh copilot/node + copilot/maf-runner
 docker compose -f compose.local.yaml up -d    # lần đầu build Postgres + AGE vài phút → http://127.0.0.1:8090/chat/
 ```
-Model: thêm key BYOK trong DevTools → Providers, hoặc chạy Ollama CPU
+Model: thêm key BYOK trong Admin Dashboard → Providers, hoặc chạy Ollama CPU
 (`docker compose -f compose.local.yaml --profile llm up -d` rồi `docker compose -f compose.local.yaml exec ollama ollama pull qwen3:1.7b`).
 Đọc file: `--profile files`. Dừng: `docker compose -f compose.local.yaml down` (thêm `-v` để xoá dữ liệu).

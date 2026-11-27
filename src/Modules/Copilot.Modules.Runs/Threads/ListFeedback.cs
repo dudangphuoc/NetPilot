@@ -4,7 +4,7 @@ using Copilot.Modules.Runs.Persistence;
 
 namespace Copilot.Modules.Runs.Threads;
 
-/// <summary>A workspace's 👍/👎 votes (DevTools S-13); Rating 0 = both.</summary>
+/// <summary>A workspace's 👍/👎 votes (Admin Dashboard S-13); Rating 0 = both.</summary>
 [RequiresPermission("run.read")]
 public sealed record ListFeedbackQuery(Guid WorkspaceId, int Rating, int Limit = 100) : IQuery<List<FeedbackRow>>;
 

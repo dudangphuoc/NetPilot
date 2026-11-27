@@ -4,7 +4,7 @@ using Copilot.Modules.Identity.Persistence;
 
 namespace Copilot.Modules.Identity.Users;
 
-/// <summary>Every user of the instance, newest first (DevTools → Users, instance admins).</summary>
+/// <summary>Every user of the instance, newest first (Admin Dashboard → Users, instance admins).</summary>
 [Access(AccessKind.InstanceAdmin)]
 public sealed record ListUsersQuery : IQuery<List<UserAdminRow>>;
 

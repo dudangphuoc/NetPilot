@@ -28,8 +28,8 @@
 | **MCP** | Model Context Protocol — Copilot vừa là **client** (dùng tool ngoài) vừa là **server** (cho Claude/Cursor dùng) | t-platform `McpServer` |
 | **Embed key** | Khoá công khai cho widget nhúng (P3), gắn origin + agent + hạn mức | — |
 | **Chatbox UI** | App chat cho người dùng cuối, kiểu ChatGPT/Gemini (C-23) | — |
-| **Session** | Một hội thoại (thread) cùng các run của nó; DevTools xem, dừng, duyệt, chạy tiếp | `AgentSession` |
+| **Session** | Một hội thoại (thread) cùng các run của nó; Admin Dashboard xem, dừng, duyệt, chạy tiếp | `AgentSession` |
 | **Môi trường** | `dev` / `staging` / `prod` của workspace: ghim version agent, policy, connection, giới hạn | — |
 | **Module** | Đơn vị năng lực có `module.json`, schema DB riêng, đăng ký bằng generator | t-platform `modules.json` |
 | **Plugin (tiến trình ngoài)** | Tiến trình riêng nói MCP/gRPC để thêm tool/connector mà không build lại host | aegis-kernel go-plugin |
-| **Trace** | Cây span OTel của một run, lưu để DevTools xem lại | `ActivityLog`, `AgentActivitySource` |
+| **Trace** | Cây span OTel của một run, lưu để Admin Dashboard xem lại | `ActivityLog`, `AgentActivitySource` |

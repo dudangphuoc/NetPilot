@@ -6,7 +6,7 @@ public static class ExpertAgent
 {
     public const string Key = "auto";
 
-    /// <summary>Workspace template key that overrides the default below (DevTools → Agents → Templates).</summary>
+    /// <summary>Workspace template key that overrides the default below (Admin Dashboard → Agents → Templates).</summary>
     public const string TemplateKey = "expert";
 
     public const string Instructions = """

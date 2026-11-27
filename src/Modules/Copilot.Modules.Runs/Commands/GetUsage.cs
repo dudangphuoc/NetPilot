@@ -5,7 +5,7 @@ using Copilot.Security;
 
 namespace Copilot.Modules.Runs.Commands;
 
-/// <summary>Runs and tokens per day, agent and user over the last Days days (DevTools S-16).</summary>
+/// <summary>Runs and tokens per day, agent and user over the last Days days (Admin Dashboard S-16).</summary>
 [RequiresPermission("run.read")]
 public sealed record GetUsageQuery(Guid WorkspaceId, int Days = 30) : IQuery<List<UsageRow>>;
 

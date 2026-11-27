@@ -26,7 +26,7 @@ RunAsync(agentRef, input, thread)
 - **Huỷ:** `CancellationToken` xuyên suốt; Chatbox đóng tab không huỷ run (chỉ ngừng stream), `CancelRun` mới huỷ.
 
 ## 2. Sự kiện (một nguồn cho mọi kênh)
-Union C# 15 trong `Harness.Abstractions`, ánh xạ 1-1 sang `copilot.v1.AgentEvent` (proto `oneof`) — **một định dạng** cho widget, DevTools, CLI (C-10). Mỗi sự kiện có `seq` tăng dần trong run để client nối lại bằng `after_seq`. `AgentResponseUpdate` của agent MAF được đổi sang cùng bộ sự kiện này:
+Union C# 15 trong `Harness.Abstractions`, ánh xạ 1-1 sang `copilot.v1.AgentEvent` (proto `oneof`) — **một định dạng** cho widget, Admin Dashboard, CLI (C-10). Mỗi sự kiện có `seq` tăng dần trong run để client nối lại bằng `after_seq`. `AgentResponseUpdate` của agent MAF được đổi sang cùng bộ sự kiện này:
 
 | Sự kiện | Nội dung |
 |---|---|
@@ -92,7 +92,7 @@ public static partial class TicketTools
 - Đếm token: lấy từ `UsageDetails` của provider; ước lượng heuristic khi stream bị cắt.
 
 ## 6. Prompt template
-Cú pháp con của Handlebars (C-12): `{{var}}`, `{{#if}}`, `{{#each}}`, `{{> partial}}`, `{{{raw}}}`; dữ liệu là `JsonNode`. Template là file trong `Prompts/` (đóng kèm) **hoặc** bản ghi DB có version (sửa từ DevTools). Biến hệ thống: `{{now}}`, `{{user.name}}`, `{{context.memory}}`, `{{tools}}`.
+Cú pháp con của Handlebars (C-12): `{{var}}`, `{{#if}}`, `{{#each}}`, `{{> partial}}`, `{{{raw}}}`; dữ liệu là `JsonNode`. Template là file trong `Prompts/` (đóng kèm) **hoặc** bản ghi DB có version (sửa từ Admin Dashboard). Biến hệ thống: `{{now}}`, `{{user.name}}`, `{{context.memory}}`, `{{tools}}`.
 
 ## 7. Governance & HITL
 - Policy pack: danh sách luật `{ name, condition, action, priority, approvers? }`; điều kiện trên `tool_name`, `agent_key`, `args.*`, `user.role`, `env`; action `allow | deny | require_approval | warn | log`.
@@ -121,7 +121,7 @@ Cú pháp con của Handlebars (C-12): `{{var}}`, `{{#if}}`, `{{#each}}`, `{{> p
 Đồ thị có trạng thái: node = agent | tool | điều kiện | người duyệt | song song/gộp; cạnh có điều kiện; trạng thái chung JSON. Mỗi node chạy như một run con (trace lồng nhau). Ưu tiên dùng **MAF Workflows** (qua adapter) thay vì tự viết engine, nếu chạy được trong tiến trình hoặc MAF runner. Mẫu đầu tiên: pipeline phần mềm Planner → Breakdown → Test Writer → Coder → Test Runner từ agentic-assistant.
 
 ## 10. MAF adapter (C-19)
-Mục tiêu: **agent viết sẵn bằng MAF chạy được trong Copilot mà không sửa code**, đồng thời được hưởng lưu trữ, trace, governance, kênh proto, DevTools của Copilot.
+Mục tiêu: **agent viết sẵn bằng MAF chạy được trong Copilot mà không sửa code**, đồng thời được hưởng lưu trữ, trace, governance, kênh proto, Admin Dashboard của Copilot.
 
 | Hướng | Cách |
 |---|---|

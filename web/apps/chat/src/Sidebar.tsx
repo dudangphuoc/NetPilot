@@ -1,7 +1,9 @@
+import { WorkspaceChip } from "./WorkspaceChip";
+import { MyDocuments } from "./MyDocuments";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { BookOpen, Bot, Moon, MoreHorizontal, Pin, Plus, Search, Sun } from "lucide-react";
+import { BookOpen, Bot, Library, Moon, MoreHorizontal, Pin, Plus, Search, Sun } from "lucide-react";
 import { Profile } from "./Profile";
 import { api, type Thread } from "@copilot/client";
 import { Avatar, cx, t as tr, useSession, useWorkspaceId } from "@copilot/ui";
@@ -20,6 +22,7 @@ export function Sidebar({ activeId, onNavigate }: { activeId?: string; onNavigat
   const [search, setSearch] = useState("");
   const [menu, setMenu] = useState<string | null>(null);
   const [profile, setProfile] = useState(false);
+  const [docs, setDocs] = useState(false);
   const queries = useQueryClient();
   const navigate = useNavigate();
   const threads = useQuery({ queryKey: ["threads", ws, search], queryFn: () => api.threads.listThreads({ workspaceId: ws, search, limit: 200 }) });
@@ -46,6 +49,7 @@ export function Sidebar({ activeId, onNavigate }: { activeId?: string; onNavigat
         <a href="/" className="flex items-center gap-2 px-1 pt-1 font-semibold" title={tr("Trang giới thiệu")}>
           <span className="brand-mark grid size-8 place-items-center rounded-lg"><Bot size={17} /></span>Copilot
         </a>
+        <WorkspaceChip />
         <Link to="/" onClick={onNavigate} className="btn-new"><Plus size={16} /> {tr("Cuộc trò chuyện mới")}
           <kbd className="ml-auto rounded-md bg-white/15 px-1.5 text-[10px] text-white/80">⌘K</kbd></Link>
         <div className="relative">
@@ -77,7 +81,9 @@ export function Sidebar({ activeId, onNavigate }: { activeId?: string; onNavigat
         ))}
         {threads.data && threads.data.threads.length === 0 && <div className="px-3 py-2 text-sm text-fg-subtle">{search ? tr("Không thấy hội thoại.") : tr("Chưa có hội thoại — bắt đầu bằng một câu hỏi.")}</div>}
       </nav>
+      <button onClick={() => setDocs(true)} className="mx-3 flex items-center gap-2 rounded-xl px-3 py-2 text-left text-xs text-fg-muted hover:bg-surface-2 hover:text-fg"><Library size={14} /> {tr("Tài liệu của tôi")}</button>
       <a href="/guide" className="mx-3 mb-2 flex items-center gap-2 rounded-xl px-3 py-2 text-xs text-fg-muted hover:bg-surface-2 hover:text-fg"><BookOpen size={14} /> {tr("Hướng dẫn dùng Chat")}</a>
+      {docs && <MyDocuments onClose={() => setDocs(false)} />}
       <div className="flex items-center gap-2 border-t border-line px-3 py-3 text-sm">
         <button className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1 py-1 text-left hover:bg-surface-2" onClick={() => setProfile(true)} aria-label={tr("Tài khoản")}>
           <Avatar name={me.name} id={me.userId} url={me.avatarUrl || undefined} size={28} />

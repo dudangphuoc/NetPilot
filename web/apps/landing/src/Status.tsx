@@ -20,7 +20,7 @@ export function usePublicStatus() {
 /** Below this many runs a day the counters say little; the panel then shows health only (no inflated numbers). */
 const BUSY = 50;
 
-/** A very small slice of DevTools monitoring for visitors: is the system up, and how busy it was in 24 h. */
+/** A very small slice of Admin Dashboard monitoring for visitors: is the system up, and how busy it was in 24 h. */
 export function Status() {
   const q = usePublicStatus();
   const s = q.data?.status;

@@ -45,12 +45,12 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 
 var app = builder.Build();
 if (trustProxy) app.UseForwardedHeaders();
-app.UseDevToolsHost();
+app.UseSpaHosting();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 ConnectModule.Map(app);
 app.MapHealth();
 app.MapFiles();
-app.MapDevTools();
+app.MapSpas();
 await app.Services.GetRequiredService<Copilot.Modules.Runs.Recording.RunsMaintenance>().MarkInterruptedAsync(CancellationToken.None);
 app.Run();

@@ -20,7 +20,7 @@ public static class KnowledgeTools
         {
             var scope = args.Context?.TryGetValue(ProviderScope.Key, out var v) == true && v is ProviderScope s ? s : ProviderScope.Instance;
             if (scope.WorkspaceId is not { } ws) return Json(new JsonObject { ["error"] = "knowledge needs a workspace" });
-            var (hits, related) = await search.SearchAsync(ws, scope.ThreadId, query, limit, ct);
+            var (hits, related) = await search.SearchAsync(ws, scope.UserId, scope.ThreadId, query, limit, ct);
             var results = new JsonArray([.. hits.Select((h, i) => (JsonNode?)new JsonObject
             {
                 ["n"] = i + 1, ["source"] = h.SourceName, ["chunk"] = h.Ordinal, ["score"] = Math.Round(h.Score, 3), ["text"] = h.Text,

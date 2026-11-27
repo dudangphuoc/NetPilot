@@ -6,7 +6,7 @@ Quyết định nền: C-10 (proto là hợp đồng duy nhất, kể cả chat)
 
 | Kênh | Định dạng | Ai dùng | Phase |
 |---|---|---|---|
-| **Connect / gRPC-Web** (`proto/copilot/v1`) | Protobuf | Chatbox, DevTools, CLI, SDK .NET | P1 |
+| **Connect / gRPC-Web** (`proto/copilot/v1`) | Protobuf | Chatbox, Admin Dashboard, CLI, SDK .NET | P1 |
 | **Plugin gRPC** (`proto/copilot/plugin/v1`) | Protobuf | MAF runner, plugin lớn | P1 (MAF runner nếu cần) |
 | **MCP client** (HTTP / stdio) | JSON-RPC (chuẩn MCP) | Tools module gọi plugin MCP | P1 (HTTP) · P2 (stdio) |
 | **MCP server** `POST /mcp` | JSON-RPC (chuẩn MCP) | Claude, Cursor, agent ngoài | P2 |

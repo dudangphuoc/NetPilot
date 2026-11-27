@@ -24,7 +24,7 @@ step "toolbox $IMG"
 docker image inspect "$IMG" >/dev/null 2>&1 || docker build -q -t "$IMG" "$SRC/deploy/ci" >/dev/null
 step sync
 run "$IMG" sh -c "for w in aot dbg; do mkdir -p $C/ws/\$w && rsync -a --delete --exclude .git --exclude bin/ --exclude obj/ \
-  --exclude node_modules/ --exclude /src/Hosts/Copilot.Server/wwwroot/chat/ --exclude /src/Hosts/Copilot.Server/wwwroot/devtools/ --exclude /src/Hosts/Copilot.Server/wwwroot/landing/ /src/ $C/ws/\$w/; done"
+  --exclude node_modules/ --exclude /src/Hosts/Copilot.Server/wwwroot/chat/ --exclude /src/Hosts/Copilot.Server/wwwroot/admin-dashboard/ --exclude /src/Hosts/Copilot.Server/wwwroot/landing/ /src/ $C/ws/\$w/; done"
 
 verify() {
   docker network create "$NET" >/dev/null
@@ -53,8 +53,8 @@ verify > "$C/verify-$$.log" 2>&1 & VERIFY=$!
 
 run --cpus=4 -w "$C/ws/aot/web" "$IMG" sh -c 'h=$(sha256sum package-lock.json | cut -c1-16)
   [ "$(cat node_modules/.lockhash 2>/dev/null)" = "$h" ] || { npm ci --no-audit --no-fund --loglevel=error && echo "$h" > node_modules/.lockhash; }
-  node scripts/i18n-check.mjs && npx tsc --noEmit -p apps/devtools && npx tsc --noEmit -p apps/chat && npx tsc --noEmit -p apps/landing \
-  && npx vite build --config apps/devtools/vite.config.ts --logLevel error && npx vite build --config apps/chat/vite.config.ts --logLevel error && npx vite build --config apps/landing/vite.config.ts --logLevel error'
+  node scripts/i18n-check.mjs && npx tsc --noEmit -p apps/admin-dashboard && npx tsc --noEmit -p apps/chat && npx tsc --noEmit -p apps/landing \
+  && npx vite build --config apps/admin-dashboard/vite.config.ts --logLevel error && npx vite build --config apps/chat/vite.config.ts --logLevel error && npx vite build --config apps/landing/vite.config.ts --logLevel error'
 step "AOT publish"
 run --cpus=8 -w "$C/ws/aot" "$IMG" sh -c "rm -rf $C/out && \
   dotnet publish src/Hosts/Copilot.Server -c Release -r linux-x64 -o $C/out/server -v q -nologo -clp:ErrorsOnly && \

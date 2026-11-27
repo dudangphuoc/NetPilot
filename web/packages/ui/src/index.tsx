@@ -1,5 +1,5 @@
-// @copilot/ui — shared components for DevTools and the Chatbox (design tokens from t-platform, C-14).
-import { useEffect, type ReactNode } from "react";
+// @copilot/ui — shared components for Admin Dashboard and the Chatbox (design tokens from t-platform, C-14).
+import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { locale, t } from "./i18n";
@@ -44,7 +44,7 @@ export function PageHeader({ title, actions, children }: { title: string; action
   );
 }
 
-/** A panel. fill: takes the rest of the page's height (inside a flex column such as the DevTools main area) and
+/** A panel. fill: takes the rest of the page's height (inside a flex column such as the Admin Dashboard main area) and
  * scrolls its body inside, so side-by-side cards line up and lists never push the page past the window. */
 export function Card({ title, actions, children, className, fill }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; fill?: boolean }) {
   return (
@@ -114,7 +114,7 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { key:
 
 /** Right-side sheet (t-platform pattern) closed by Esc or the overlay; portalled to <body> so a transformed or
  * scrolling parent (the Chatbox sidebar) cannot trap it. */
-export function Sheet({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+export function Sheet({ title, onClose, children, wide, footer, subtitle }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean; footer?: ReactNode; subtitle?: ReactNode }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -125,10 +125,40 @@ export function Sheet({ title, onClose, children, wide }: { title: string; onClo
       <div data-state="open" className="sheet-overlay absolute inset-0 bg-black/40" onClick={onClose} />
       <div data-state="open" className={cx("sheet-panel absolute right-0 top-0 flex h-full w-full flex-col border-l border-line bg-surface", wide ? "max-w-3xl" : "max-w-lg")}>
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
-          <h2 className="font-semibold">{title}</h2>
+          <div className="min-w-0"><h2 className="truncate font-semibold">{title}</h2>{subtitle && <div className="truncate text-xs text-fg-muted">{subtitle}</div>}</div>
           <button className="btn-ghost px-2" onClick={onClose} aria-label={t("Đóng")}><X size={16} /></button>
         </div>
         <div className="flex-1 overflow-y-auto p-4">{children}</div>
+        {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-4 py-3">{footer}</div>}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/** Dangerous action (t-platform ConfirmDialog): states the consequence and, when `confirmText` is given, asks the
+ * person to type it before the button unlocks. */
+export function ConfirmDialog({ title, children, confirmText, action, busy, onConfirm, onClose }: {
+  title: string; children: ReactNode; confirmText?: string; action: string; busy?: boolean; onConfirm: () => void; onClose: () => void;
+}) {
+  const [typed, setTyped] = useState("");
+  const ok = !confirmText || typed.trim() === confirmText;
+  return createPortal(
+    <div className="fixed inset-0 z-[60] grid place-items-center p-4">
+      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
+      <div role="alertdialog" aria-label={title} className="relative w-full max-w-md space-y-3 rounded-2xl border border-line bg-overlay p-5 shadow-2xl">
+        <h2 className="font-semibold">{title}</h2>
+        <div className="text-sm text-fg-muted">{children}</div>
+        {confirmText && (
+          <label className="block space-y-1 text-sm">
+            <span className="text-fg-muted">{t("Gõ {text} để xác nhận", { text: confirmText })}</span>
+            <input className="input mono" value={typed} onChange={(e) => setTyped(e.target.value)} autoFocus />
+          </label>
+        )}
+        <div className="flex justify-end gap-2 pt-1">
+          <button className="btn-ghost" onClick={onClose}>{t("Huỷ")}</button>
+          <button className="btn-danger" disabled={!ok || busy} onClick={onConfirm}>{action}</button>
+        </div>
       </div>
     </div>,
     document.body,

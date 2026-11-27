@@ -30,7 +30,7 @@ Mỗi node một địa chỉ overlay khác nhau. Mẫu biến: `deploy/node/.en
 ## Tài khoản admin
 `init.sh` ghi vào `deploy/node/.env` (chmod 600) `COPILOT_ADMIN_EMAIL` (mặc định `admin@copilot.local`) và
 `COPILOT_ADMIN_PASSWORD` ngẫu nhiên. Node tạo admin **một lần** khi khởi động (đã có admin thì bỏ qua); API key in ra lúc
-tạo bị lọc khỏi log — tạo key mới trong DevTools → Thành viên & key. Đổi mật khẩu sau lần đăng nhập đầu.
+tạo bị lọc khỏi log — tạo key mới trong Admin Dashboard → Thành viên & key. Đổi mật khẩu sau lần đăng nhập đầu.
 
 ## Dọn sạch và chạy lại từ đầu
 ```bash
@@ -38,4 +38,4 @@ deploy/reset.sh --yes                  # xoá DB, peer của hub, key node, .env
 deploy/reset.sh --yes --keep-models    # giữ volume Ollama (khỏi tải lại ~6,5 GB)
 deploy/reset.sh --yes --no-start       # chỉ dọn
 ```
-Chỉ xoá container/volume `copilot-*`; node ở PC khác phải chạy lại `init.sh`. Trạng thái: DevTools → **Hạ tầng**.
+Chỉ xoá container/volume `copilot-*`; node ở PC khác phải chạy lại `init.sh`. Trạng thái: Admin Dashboard → **Hạ tầng**.

@@ -13,14 +13,20 @@ public sealed class KnowledgeGrpcService(IMediator mediator) : V1.KnowledgeServi
 {
     public override async Task<V1.AddSourceResponse> AddSource(V1.AddSourceRequest r, ServerCallContext context) => new()
     {
-        SourceId = (await mediator.Send(new AddSourceCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), ProtoIds.Parse(r.FileId, "file_id")), context.CancellationToken)).ToString(),
+        SourceId = (await mediator.Send(new AddSourceCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), ProtoIds.Parse(r.FileId, "file_id"), r.Private), context.CancellationToken)).ToString(),
     };
 
     public override async Task<V1.ListSourcesResponse> ListSources(V1.ListSourcesRequest r, ServerCallContext context)
     {
-        var rows = await mediator.Query(new ListSourcesQuery(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), r.IncludeThreads), context.CancellationToken);
-        var response = new V1.ListSourcesResponse();
-        response.Sources.AddRange(rows.Select(ToProto));
+        var scope = r.Scope.Length > 0 ? r.Scope : r.IncludeThreads ? "all" : "workspace";
+        var page = await mediator.Query(new ListSourcesQuery(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), scope, r.Query, r.BeforeAt?.ToDateTimeOffset(),
+            ProtoIds.ParseOptional(r.BeforeId, "before_id"), r.Limit > 0 ? r.Limit : 50, r.Mine), context.CancellationToken);
+        var response = new V1.ListSourcesResponse
+        {
+            More = page.More,
+            Counts = new V1.SourceCounts { Workspace = page.Counts.Workspace, Private = page.Counts.Private, Threads = page.Counts.Threads, Chunks = page.Counts.Chunks },
+        };
+        response.Sources.AddRange(page.Sources.Select(ToProto));
         return response;
     }
 
@@ -81,6 +87,6 @@ public sealed class KnowledgeGrpcService(IMediator mediator) : V1.KnowledgeServi
     {
         Id = s.Id.ToString(), ThreadId = s.ThreadId?.ToString() ?? "", FileId = s.FileId.ToString(), Name = s.Name, MediaType = s.MediaType, Status = s.Status,
         Stage = s.Stage, Error = s.Error, Chunks = s.Chunks, Entities = s.Entities, Relations = s.Relations,
-        CreatedAt = Timestamp.FromDateTimeOffset(s.CreatedAt), UpdatedAt = Timestamp.FromDateTimeOffset(s.UpdatedAt),
+        CreatedAt = Timestamp.FromDateTimeOffset(s.CreatedAt), UpdatedAt = Timestamp.FromDateTimeOffset(s.UpdatedAt), OwnerUserId = s.OwnerUserId?.ToString() ?? "",
     };
 }
