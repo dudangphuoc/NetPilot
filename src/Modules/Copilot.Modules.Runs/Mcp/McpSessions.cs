@@ -30,18 +30,11 @@ public sealed partial class McpSessions(ToolCatalog catalog, IEnumerable<IToolMi
         return requested;
     }
 
-    public async Task<string> StartAsync(string client, Guid? workspace, CancellationToken ct)
-    {
-        var runId = Guid.CreateVersion7().ToString();
-        var agent = "mcp:" + ClientName(client);
-        await store.SaveAsync(new RunCheckpoint
-        {
-            RunId = runId, ThreadId = "mcp:" + runId, Agent = agent, UserId = user.RequireUser().ToString(), WorkspaceId = workspace?.ToString(),
-            Status = RunStatus.Completed, Seq = 1,
-        }, ct);
-        await AppendAsync(runId, seq => new RunStarted(runId, seq, clock.UtcNow, "mcp:" + runId, agent), ct);
-        return runId;
-    }
+    public const string Closed = "mcp:closed";
+
+    /// <summary>A new session id "&lt;run id&gt;.&lt;client&gt;"; the run is written on the first tool call, so clients
+    /// that only initialize (every start, every reconnect) leave nothing behind.</summary>
+    public static string NewSession(string client) => Guid.CreateVersion7() + "." + ClientName(client);
 
     public async Task<IReadOnlyList<AIFunction>> ToolsAsync(Guid? workspace, CancellationToken ct) =>
         [.. (await catalog.AvailableAsync(new ProviderScope(workspace, user.RequireUser()), ct))
@@ -49,10 +42,9 @@ public sealed partial class McpSessions(ToolCatalog catalog, IEnumerable<IToolMi
 
     /// <summary>One tools/call: governance first (deny / approval needed come back as errors the model can read), then the
     /// tool with the session's scope; all of it stored as events of the session run.</summary>
-    public async Task<McpToolResult> CallAsync(string sessionId, string name, string argsJson, CancellationToken ct)
+    public async Task<McpToolResult> CallAsync(string sessionId, Guid? workspace, string name, string argsJson, CancellationToken ct)
     {
-        var run = await SessionAsync(sessionId, ct);
-        var workspace = Guid.TryParse(run.WorkspaceId, out var ws) ? ws : (Guid?)null;
+        var run = await SessionAsync(sessionId, workspace, create: true, ct);
         var callId = "mcp_" + Guid.CreateVersion7().ToString("N")[..16];
         await AppendAsync(run.RunId, seq => new ToolCallStarted(run.RunId, seq, clock.UtcNow, callId, name), ct);
         await AppendAsync(run.RunId, seq => new ToolCallArguments(run.RunId, seq, clock.UtcNow, callId, argsJson), ct);
@@ -61,9 +53,14 @@ public sealed partial class McpSessions(ToolCatalog catalog, IEnumerable<IToolMi
         return result;
     }
 
-    public async Task EndAsync(string sessionId, CancellationToken ct)
+    /// <summary>Closes the session (DELETE /mcp); later calls with its id get 404. A session that never called a tool
+    /// has no run, so there is nothing to close.</summary>
+    public async Task EndAsync(string sessionId, Guid? workspace, CancellationToken ct)
     {
-        var run = await SessionAsync(sessionId, ct);
+        if (!Guid.TryParse(sessionId.Split('.', 2)[0], out var id) || await store.LoadAsync(id.ToString(), ct) is null) return;
+        var run = await SessionAsync(sessionId, workspace, create: false, ct);
+        run.ExternalState = Closed;
+        await store.SaveAsync(run, ct);
         await AppendAsync(run.RunId, seq => new RunFinished(run.RunId, seq, clock.UtcNow, "mcp_session_closed", 0, 0), ct);
     }
 
@@ -83,13 +80,32 @@ public sealed partial class McpSessions(ToolCatalog catalog, IEnumerable<IToolMi
         return new(json, isError);
     }
 
-    /// <summary>The caller's own session; another user's id reads as not found.</summary>
-    private async Task<RunCheckpoint> SessionAsync(string sessionId, CancellationToken ct)
+    /// <summary>The caller's open session in the request's workspace; another user's, another workspace's or a closed
+    /// one reads as not found (a key limited to one workspace cannot reach a session of another).</summary>
+    private async Task<RunCheckpoint> SessionAsync(string sessionId, Guid? workspace, bool create, CancellationToken ct)
     {
-        var run = await store.LoadAsync(sessionId, ct);
-        return run is not null && run.Agent.StartsWith("mcp:", StringComparison.Ordinal) && run.UserId == user.RequireUser().ToString()
-            ? run : throw new NotFoundException("MCP_SESSION_NOT_FOUND", "No such MCP session");
+        var parts = sessionId.Split('.', 2);
+        if (!Guid.TryParse(parts[0], out var id)) throw Missing();
+        var run = await store.LoadAsync(id.ToString(), ct);
+        if (run is null && create) run = await CreateAsync(id.ToString(), parts.Length > 1 ? parts[1] : "client", workspace, ct);
+        return run is not null && run.Agent.StartsWith("mcp:", StringComparison.Ordinal) && run.ExternalState != Closed
+            && run.UserId == user.RequireUser().ToString() && run.WorkspaceId == workspace?.ToString() ? run : throw Missing();
     }
+
+    private async Task<RunCheckpoint> CreateAsync(string runId, string client, Guid? workspace, CancellationToken ct)
+    {
+        var agent = "mcp:" + ClientName(client);
+        var run = new RunCheckpoint
+        {
+            RunId = runId, ThreadId = "mcp:" + runId, Agent = agent, UserId = user.RequireUser().ToString(), WorkspaceId = workspace?.ToString(),
+            Status = RunStatus.Completed, Seq = 1,
+        };
+        await store.SaveAsync(run, ct);
+        await AppendAsync(runId, seq => new RunStarted(runId, seq, clock.UtcNow, "mcp:" + runId, agent), ct);
+        return run;
+    }
+
+    private static NotFoundException Missing() => new("MCP_SESSION_NOT_FOUND", "No such MCP session (closed, expired or another workspace): initialize again");
 
     /// <summary>Appends at the next seq; calls racing for one seq retry with the next.</summary>
     private async Task AppendAsync(string runId, Func<long, RunEvent> make, CancellationToken ct)

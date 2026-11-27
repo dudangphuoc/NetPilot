@@ -17,6 +17,8 @@ public sealed class ReplayRunCommandHandler(RunAccess access, IRunStore store, Q
         await access.RequireAsync(c.RunId, "agent.write", ct);
         var run = await store.LoadAsync(c.RunId, ct) ?? throw new NotFoundException("RUN_NOT_FOUND", "No such run");
         if (run.WorkspaceId != c.WorkspaceId.ToString()) throw new NotFoundException("RUN_NOT_FOUND", "No such run in this workspace");
+        if (run.Agent.StartsWith("mcp:", StringComparison.Ordinal))
+            throw new PreconditionException("RUN_MCP_SESSION", "An MCP session has no model steps of ours to replay (the model ran in the client app)");
         var cut = StepStart(run, c.FromStep) ?? throw new InvalidArgumentException("RUN_STEP_NOT_FOUND", $"Run has no model step {c.FromStep}");
         var replay = new RunCheckpoint
         {

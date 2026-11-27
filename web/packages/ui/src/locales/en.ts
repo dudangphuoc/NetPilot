@@ -512,4 +512,5 @@ export const en: Record<string, string> = {
   "đã dùng": "used",
   "chưa dùng": "unused",
   "Thu hồi {name}?": "Revoke {name}?",
+  "Chọn một workspace để tạo key MCP: tool và quy tắc lấy theo workspace đó.": "Pick a workspace to create an MCP key: tools and rules come from that workspace.",
 };
