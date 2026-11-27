@@ -56,6 +56,7 @@ public static partial class RunScenarios
         yield return new("environment_daily_budget", () => Budget(f));
         yield return new("mcp_session_tools_governed_and_recorded", () => McpSession(f));
         yield return new("mcp_sessions_bad_input_workspace_and_close", () => McpEdges(f));
+        yield return new("public_status_anonymous_aggregates", () => PublicStatus(f));
         yield return new("connector_tool_runs_under_agent_loop", () => ConnectorTool(f));
         yield return new("connector_tool_approval_after_session_expired", () => ConnectorApproval(f));
         foreach (var scenario in ChatScenarios.All(f)) yield return scenario;

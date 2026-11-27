@@ -12,6 +12,26 @@ service OpsService {
   // How data moves through the system right now (DevTools "Dòng dữ liệu"): queue, runs, model and tool calls per service
   // over the last window, knowledge and file stores.
   rpc GetFlowStats(GetFlowStatsRequest) returns (GetFlowStatsResponse);
+  // Public status for the landing page: anyone, no sign-in; instance-wide aggregates only (no names, no content),
+  // cached for a minute.
+  rpc GetPublicStatus(GetPublicStatusRequest) returns (GetPublicStatusResponse);
+}
+
+message GetPublicStatusRequest {}
+
+message GetPublicStatusResponse {
+  bool operational = 1;
+  int64 uptime_seconds = 2;
+  int64 runs_24h = 3;
+  int64 tool_calls_24h = 4;
+  int64 active_users_24h = 5;
+  // Sessions of MCP clients (Claude Code, Codex…) in the last 24 h.
+  int64 mcp_sessions_24h = 6;
+  // Median run duration of finished runs in the last 24 h, milliseconds.
+  int64 median_run_ms_24h = 7;
+  // Runs started per hour, oldest first, 24 values (the last one is the current hour).
+  repeated int32 runs_by_hour = 8;
+  google.protobuf.Timestamp checked_at = 9;
 }
 
 message GetInfraStatusRequest {}

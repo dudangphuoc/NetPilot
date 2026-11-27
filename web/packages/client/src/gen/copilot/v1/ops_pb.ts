@@ -12,7 +12,83 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/ops.proto.
  */
 export const file_copilot_v1_ops: GenFile = /*@__PURE__*/
-  fileDesc("ChRjb3BpbG90L3YxL29wcy5wcm90bxIKY29waWxvdC52MSIXChVHZXRJbmZyYVN0YXR1c1JlcXVlc3QiPQoLQ2hlY2tSZXN1bHQSCgoCb2sYASABKAgSEgoKbGF0ZW5jeV9tcxgCIAEoAxIOCgZkZXRhaWwYAyABKAki+AIKFkdldEluZnJhU3RhdHVzUmVzcG9uc2USDAoEbm9kZRgBIAEoCRIuCgpzdGFydGVkX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIPCgdtb2R1bGVzGAMgAygJEikKCGRhdGFiYXNlGAQgASgLMhcuY29waWxvdC52MS5DaGVja1Jlc3VsdBIaChJtaWdyYXRpb25zX2FwcGxpZWQYBSABKAUSFgoObW9kZWxfZW5kcG9pbnQYBiABKAkSJgoFbW9kZWwYByABKAsyFy5jb3BpbG90LnYxLkNoZWNrUmVzdWx0Eg4KBm1vZGVscxgIIAMoCRIXCg9vdmVybGF5X2FkZHJlc3MYCSABKAkSFAoMaHViX2VuZHBvaW50GAogASgJEh0KFWhhbmRzaGFrZV9hZ2Vfc2Vjb25kcxgLIAEoAxIqCghzZXJ2aWNlcxgMIAMoCzIYLmNvcGlsb3QudjEuU2VydmljZUNoZWNrImUKDFNlcnZpY2VDaGVjaxIMCgRuYW1lGAEgASgJEgwKBGtpbmQYAiABKAkSEAoIZW5kcG9pbnQYAyABKAkSJwoGcmVzdWx0GAQgASgLMhcuY29waWxvdC52MS5DaGVja1Jlc3VsdCImChNHZXRGbG93U3RhdHNSZXF1ZXN0Eg8KB21pbnV0ZXMYASABKAUiOQoLRmxvd0NvdW50ZXISCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgDEg4KBmRldGFpbBgDIAEoCSJSChRHZXRGbG93U3RhdHNSZXNwb25zZRIPCgdtaW51dGVzGAEgASgFEikKCGNvdW50ZXJzGAIgAygLMhcuY29waWxvdC52MS5GbG93Q291bnRlcjK4AQoKT3BzU2VydmljZRJXCg5HZXRJbmZyYVN0YXR1cxIhLmNvcGlsb3QudjEuR2V0SW5mcmFTdGF0dXNSZXF1ZXN0GiIuY29waWxvdC52MS5HZXRJbmZyYVN0YXR1c1Jlc3BvbnNlElEKDEdldEZsb3dTdGF0cxIfLmNvcGlsb3QudjEuR2V0Rmxvd1N0YXRzUmVxdWVzdBogLmNvcGlsb3QudjEuR2V0Rmxvd1N0YXRzUmVzcG9uc2VCF6oCFENvcGlsb3QuQ29udHJhY3RzLlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("ChRjb3BpbG90L3YxL29wcy5wcm90bxIKY29waWxvdC52MSIYChZHZXRQdWJsaWNTdGF0dXNSZXF1ZXN0IoUCChdHZXRQdWJsaWNTdGF0dXNSZXNwb25zZRITCgtvcGVyYXRpb25hbBgBIAEoCBIWCg51cHRpbWVfc2Vjb25kcxgCIAEoAxIQCghydW5zXzI0aBgDIAEoAxIWCg50b29sX2NhbGxzXzI0aBgEIAEoAxIYChBhY3RpdmVfdXNlcnNfMjRoGAUgASgDEhgKEG1jcF9zZXNzaW9uc18yNGgYBiABKAMSGQoRbWVkaWFuX3J1bl9tc18yNGgYByABKAMSFAoMcnVuc19ieV9ob3VyGAggAygFEi4KCmNoZWNrZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIhcKFUdldEluZnJhU3RhdHVzUmVxdWVzdCI9CgtDaGVja1Jlc3VsdBIKCgJvaxgBIAEoCBISCgpsYXRlbmN5X21zGAIgASgDEg4KBmRldGFpbBgDIAEoCSL4AgoWR2V0SW5mcmFTdGF0dXNSZXNwb25zZRIMCgRub2RlGAEgASgJEi4KCnN0YXJ0ZWRfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg8KB21vZHVsZXMYAyADKAkSKQoIZGF0YWJhc2UYBCABKAsyFy5jb3BpbG90LnYxLkNoZWNrUmVzdWx0EhoKEm1pZ3JhdGlvbnNfYXBwbGllZBgFIAEoBRIWCg5tb2RlbF9lbmRwb2ludBgGIAEoCRImCgVtb2RlbBgHIAEoCzIXLmNvcGlsb3QudjEuQ2hlY2tSZXN1bHQSDgoGbW9kZWxzGAggAygJEhcKD292ZXJsYXlfYWRkcmVzcxgJIAEoCRIUCgxodWJfZW5kcG9pbnQYCiABKAkSHQoVaGFuZHNoYWtlX2FnZV9zZWNvbmRzGAsgASgDEioKCHNlcnZpY2VzGAwgAygLMhguY29waWxvdC52MS5TZXJ2aWNlQ2hlY2siZQoMU2VydmljZUNoZWNrEgwKBG5hbWUYASABKAkSDAoEa2luZBgCIAEoCRIQCghlbmRwb2ludBgDIAEoCRInCgZyZXN1bHQYBCABKAsyFy5jb3BpbG90LnYxLkNoZWNrUmVzdWx0IiYKE0dldEZsb3dTdGF0c1JlcXVlc3QSDwoHbWludXRlcxgBIAEoBSI5CgtGbG93Q291bnRlchILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAMSDgoGZGV0YWlsGAMgASgJIlIKFEdldEZsb3dTdGF0c1Jlc3BvbnNlEg8KB21pbnV0ZXMYASABKAUSKQoIY291bnRlcnMYAiADKAsyFy5jb3BpbG90LnYxLkZsb3dDb3VudGVyMpQCCgpPcHNTZXJ2aWNlElcKDkdldEluZnJhU3RhdHVzEiEuY29waWxvdC52MS5HZXRJbmZyYVN0YXR1c1JlcXVlc3QaIi5jb3BpbG90LnYxLkdldEluZnJhU3RhdHVzUmVzcG9uc2USUQoMR2V0Rmxvd1N0YXRzEh8uY29waWxvdC52MS5HZXRGbG93U3RhdHNSZXF1ZXN0GiAuY29waWxvdC52MS5HZXRGbG93U3RhdHNSZXNwb25zZRJaCg9HZXRQdWJsaWNTdGF0dXMSIi5jb3BpbG90LnYxLkdldFB1YmxpY1N0YXR1c1JlcXVlc3QaIy5jb3BpbG90LnYxLkdldFB1YmxpY1N0YXR1c1Jlc3BvbnNlQheqAhRDb3BpbG90LkNvbnRyYWN0cy5WMWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+
+/**
+ * @generated from message copilot.v1.GetPublicStatusRequest
+ */
+export type GetPublicStatusRequest = Message<"copilot.v1.GetPublicStatusRequest"> & {
+};
+
+/**
+ * Describes the message copilot.v1.GetPublicStatusRequest.
+ * Use `create(GetPublicStatusRequestSchema)` to create a new message.
+ */
+export const GetPublicStatusRequestSchema: GenMessage<GetPublicStatusRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_ops, 0);
+
+/**
+ * @generated from message copilot.v1.GetPublicStatusResponse
+ */
+export type GetPublicStatusResponse = Message<"copilot.v1.GetPublicStatusResponse"> & {
+  /**
+   * @generated from field: bool operational = 1;
+   */
+  operational: boolean;
+
+  /**
+   * @generated from field: int64 uptime_seconds = 2;
+   */
+  uptimeSeconds: bigint;
+
+  /**
+   * @generated from field: int64 runs_24h = 3;
+   */
+  runs24h: bigint;
+
+  /**
+   * @generated from field: int64 tool_calls_24h = 4;
+   */
+  toolCalls24h: bigint;
+
+  /**
+   * @generated from field: int64 active_users_24h = 5;
+   */
+  activeUsers24h: bigint;
+
+  /**
+   * Sessions of MCP clients (Claude Code, Codex…) in the last 24 h.
+   *
+   * @generated from field: int64 mcp_sessions_24h = 6;
+   */
+  mcpSessions24h: bigint;
+
+  /**
+   * Median run duration of finished runs in the last 24 h, milliseconds.
+   *
+   * @generated from field: int64 median_run_ms_24h = 7;
+   */
+  medianRunMs24h: bigint;
+
+  /**
+   * Runs started per hour, oldest first, 24 values (the last one is the current hour).
+   *
+   * @generated from field: repeated int32 runs_by_hour = 8;
+   */
+  runsByHour: number[];
+
+  /**
+   * @generated from field: google.protobuf.Timestamp checked_at = 9;
+   */
+  checkedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.GetPublicStatusResponse.
+ * Use `create(GetPublicStatusResponseSchema)` to create a new message.
+ */
+export const GetPublicStatusResponseSchema: GenMessage<GetPublicStatusResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_ops, 1);
 
 /**
  * @generated from message copilot.v1.GetInfraStatusRequest
@@ -25,7 +101,7 @@ export type GetInfraStatusRequest = Message<"copilot.v1.GetInfraStatusRequest"> 
  * Use `create(GetInfraStatusRequestSchema)` to create a new message.
  */
 export const GetInfraStatusRequestSchema: GenMessage<GetInfraStatusRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_ops, 0);
+  messageDesc(file_copilot_v1_ops, 2);
 
 /**
  * @generated from message copilot.v1.CheckResult
@@ -52,7 +128,7 @@ export type CheckResult = Message<"copilot.v1.CheckResult"> & {
  * Use `create(CheckResultSchema)` to create a new message.
  */
 export const CheckResultSchema: GenMessage<CheckResult> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_ops, 1);
+  messageDesc(file_copilot_v1_ops, 3);
 
 /**
  * @generated from message copilot.v1.GetInfraStatusResponse
@@ -128,7 +204,7 @@ export type GetInfraStatusResponse = Message<"copilot.v1.GetInfraStatusResponse"
  * Use `create(GetInfraStatusResponseSchema)` to create a new message.
  */
 export const GetInfraStatusResponseSchema: GenMessage<GetInfraStatusResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_ops, 2);
+  messageDesc(file_copilot_v1_ops, 4);
 
 /**
  * @generated from message copilot.v1.ServiceCheck
@@ -162,7 +238,7 @@ export type ServiceCheck = Message<"copilot.v1.ServiceCheck"> & {
  * Use `create(ServiceCheckSchema)` to create a new message.
  */
 export const ServiceCheckSchema: GenMessage<ServiceCheck> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_ops, 3);
+  messageDesc(file_copilot_v1_ops, 5);
 
 /**
  * @generated from message copilot.v1.GetFlowStatsRequest
@@ -181,7 +257,7 @@ export type GetFlowStatsRequest = Message<"copilot.v1.GetFlowStatsRequest"> & {
  * Use `create(GetFlowStatsRequestSchema)` to create a new message.
  */
 export const GetFlowStatsRequestSchema: GenMessage<GetFlowStatsRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_ops, 4);
+  messageDesc(file_copilot_v1_ops, 6);
 
 /**
  * @generated from message copilot.v1.FlowCounter
@@ -210,7 +286,7 @@ export type FlowCounter = Message<"copilot.v1.FlowCounter"> & {
  * Use `create(FlowCounterSchema)` to create a new message.
  */
 export const FlowCounterSchema: GenMessage<FlowCounter> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_ops, 5);
+  messageDesc(file_copilot_v1_ops, 7);
 
 /**
  * @generated from message copilot.v1.GetFlowStatsResponse
@@ -232,7 +308,7 @@ export type GetFlowStatsResponse = Message<"copilot.v1.GetFlowStatsResponse"> & 
  * Use `create(GetFlowStatsResponseSchema)` to create a new message.
  */
 export const GetFlowStatsResponseSchema: GenMessage<GetFlowStatsResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_ops, 6);
+  messageDesc(file_copilot_v1_ops, 8);
 
 /**
  * Operations view of this node (instance admins): database, default model on the infra host, WireGuard link (C-27).
@@ -258,6 +334,17 @@ export const OpsService: GenService<{
     methodKind: "unary";
     input: typeof GetFlowStatsRequestSchema;
     output: typeof GetFlowStatsResponseSchema;
+  },
+  /**
+   * Public status for the landing page: anyone, no sign-in; instance-wide aggregates only (no names, no content),
+   * cached for a minute.
+   *
+   * @generated from rpc copilot.v1.OpsService.GetPublicStatus
+   */
+  getPublicStatus: {
+    methodKind: "unary";
+    input: typeof GetPublicStatusRequestSchema;
+    output: typeof GetPublicStatusResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_copilot_v1_ops, 0);

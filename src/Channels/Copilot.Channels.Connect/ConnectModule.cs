@@ -24,6 +24,7 @@ public sealed class ConnectModule : IHarnessModule
 
     public static void Map(WebApplication app)
     {
+        app.UseMiddleware<AuthRateLimit>();
         app.UseMiddleware<BearerAuthenticationMiddleware>();
         app.UseGrpcWeb(new GrpcWebOptions { DefaultEnabled = true });
         app.MapGrpcService<ChatGrpcService>();

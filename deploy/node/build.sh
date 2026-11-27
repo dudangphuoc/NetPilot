@@ -11,7 +11,7 @@ RID=linux-$( [ "$(uname -m)" = "arm64" ] || [ "$(uname -m)" = "aarch64" ] && ech
 W="${COPILOT_BUILD_DIR:-$HOME/.cache/copilot-build}"; NUGET="${COPILOT_NUGET_CACHE:-$W/nuget}"; NPM="${COPILOT_NPM_CACHE:-$W/npm}"
 mkdir -p "$W/out" "$NUGET" "$NPM"; rm -rf "$W/out"/*
 nice -n 19 docker run --rm --cpus="$CPUS" -v "$ROOT:/src" -v "$NPM:/root/.npm" -w /src/web node:22-bookworm-slim \
-  sh -c 'npm ci --no-audit --no-fund --loglevel=error && node scripts/i18n-check.mjs && npx tsc --noEmit -p apps/devtools && npx vite build --config apps/devtools/vite.config.ts --logLevel warn && npx tsc --noEmit -p apps/chat && npx vite build --config apps/chat/vite.config.ts --logLevel warn' >&2
+  sh -c 'npm ci --no-audit --no-fund --loglevel=error && node scripts/i18n-check.mjs && npx tsc --noEmit -p apps/devtools && npx vite build --config apps/devtools/vite.config.ts --logLevel warn && npx tsc --noEmit -p apps/chat && npx vite build --config apps/chat/vite.config.ts --logLevel warn && npx tsc --noEmit -p apps/landing && npx vite build --config apps/landing/vite.config.ts --logLevel warn' >&2
 nice -n 19 docker run --rm --cpus="$CPUS" -v "$ROOT:/src:ro" -v "$W/out:/out" -v "$NUGET:/root/.nuget/packages" -w /tmp \
   -e CONNECTOR="${COPILOT_BUILD_CONNECTOR:-0}" -e MSBUILDDISABLENODEREUSE=1 -e DOTNET_CLI_USE_MSBUILD_SERVER=0 -e UseSharedCompilation=false -e DOTNET_CLI_TELEMETRY_OPTOUT=1 -e RID="$RID" \
   mcr.microsoft.com/dotnet/sdk:11.0 bash -c '
