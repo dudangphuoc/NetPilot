@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { Activity, ArrowRight, BookOpen, Bot, Check, ChevronDown, FileText, GitBranch, KeyRound, Library, MessageSquare, Plug, ShieldCheck, Sparkles, Terminal, Workflow } from "lucide-react";
 import { t } from "@copilot/ui";
 import { Footer, Nav } from "./Chrome";
-import { animate, pointerGlow } from "./motion";
+import { animate, countUp, pointerGlow } from "./motion";
 import { Status } from "./Status";
 import { Words } from "./Words";
 
@@ -23,10 +23,11 @@ export function Landing() {
       <Hero />
       <WorksWith />
       <Values />
+      <Numbers />
       <Statements />
       <Features />
       <section id="status" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-24">
-        <Head tag={t("Trực tiếp")} title={t("Nhìn vào hệ thống ngay lúc này")} text={t("Một lát cắt nhỏ của DevTools: số liệu tổng hợp 24 giờ qua, cập nhật mỗi phút. Không có tên, không có nội dung hội thoại.")} />
+        <Head tag={t("Trực tiếp")} title={t("Nhìn vào hệ thống ngay lúc này")} text={t("Một lát cắt nhỏ của DevTools: sức khoẻ hệ thống đo trực tiếp mỗi phút. Không có tên, không có nội dung hội thoại.")} />
         <Status />
       </section>
       <Steps />
@@ -169,6 +170,34 @@ function Values() {
       </div>
     </section>
   );
+}
+
+/** Big numbers that are facts about the product (counted in the code base / CI), not usage figures. */
+function Numbers() {
+  const items = [
+    { n: 13, suffix: "", label: t("công cụ có sẵn cho trợ lý") },
+    { n: 7, suffix: "+", label: t("nhà cung cấp model, và mọi API tương thích OpenAI") },
+    { n: 4, suffix: "", label: t("app dùng Copilot qua MCP") },
+    { n: 130, suffix: "", label: t("kịch bản kiểm thử tự động mỗi bản phát hành") },
+  ];
+  return (
+    <section className="mx-auto max-w-6xl px-4 py-16">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4" data-stagger>
+        {items.map((x) => (
+          <div key={x.label} className="text-center">
+            <div className="gradient-text text-5xl font-medium tabular-nums tracking-tight sm:text-7xl"><Count value={x.n} />{x.suffix}</div>
+            <p className="mx-auto mt-3 max-w-[14rem] text-sm text-fg-muted">{x.label}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Count({ value }: { value: number }) {
+  const el = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => (el.current ? countUp(el.current, value, (n) => String(Math.round(n))) : undefined), [value]);
+  return <span ref={el}>{value}</span>;
 }
 
 /** Pinned while scrolling: three promises appear one after another (no invented numbers). */

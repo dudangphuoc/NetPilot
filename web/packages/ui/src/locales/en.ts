@@ -608,4 +608,13 @@ export const en: Record<string, string> = {
   "{n} giờ": "{n} h",
   "{n} phút": "{n} min",
   "Đọc hợp đồng thuê": "Review the lease",
+  "Ổn định": "Stable",
+  "Gián đoạn": "Disrupted",
+  "Độ trễ API": "API latency",
+  "công cụ có sẵn cho trợ lý": "tools ready for the assistant",
+  "nhà cung cấp model, và mọi API tương thích OpenAI": "model providers, plus any OpenAI-compatible API",
+  "app dùng Copilot qua MCP": "apps that use Copilot over MCP",
+  "kịch bản kiểm thử tự động mỗi bản phát hành": "automated test scenarios on every release",
+  "Kiểm lần cuối": "Last check",
+  "Một lát cắt nhỏ của DevTools: sức khoẻ hệ thống đo trực tiếp mỗi phút. Không có tên, không có nội dung hội thoại.": "A small slice of DevTools: system health measured live every minute. No names, no conversation content.",
 };
