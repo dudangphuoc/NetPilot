@@ -8,7 +8,8 @@ import { ErrorBox, Field } from "./index";
 /** Sign in, or create an account (own workspace) when the server allows self sign-up. */
 export function Login({ title, allowSignup = false }: { title: string; allowSignup?: boolean }) {
   const config = useQuery({ queryKey: ["auth-config"], queryFn: () => api.auth.getAuthConfig({}), enabled: allowSignup });
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const wantsSignup = allowSignup && new URLSearchParams(location.search).has("signup");
+  const [mode, setMode] = useState<"login" | "register">(wantsSignup ? "register" : "login");
   const [form, setForm] = useState({ email: "", name: "", password: "" });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -29,11 +30,13 @@ export function Login({ title, allowSignup = false }: { title: string; allowSign
     }
   };
   const canRegister = allowSignup && config.data?.signupEnabled;
+  if (mode === "register" && config.data && !config.data.signupEnabled) setMode("login");
   return (
     <div className="flex h-full items-center justify-center p-4">
       <form onSubmit={submit} className="card w-full max-w-sm space-y-3">
         <div className="flex items-center justify-between"><h1 className="text-lg font-semibold">{title}</h1><LanguageSwitch /></div>
         <ErrorBox error={error} />
+        {wantsSignup && config.data && !config.data.signupEnabled && <p className="text-sm text-fg-muted">{t("Máy chủ này chưa mở đăng ký. Hãy nhờ quản trị viên tạo tài khoản cho bạn.")}</p>}
         {mode === "register" && <Field label={t("Tên hiển thị")}><input className="input" autoComplete="name" value={form.name} onChange={set("name")} required /></Field>}
         <Field label="Email"><input className="input" type="email" autoComplete="username" value={form.email} onChange={set("email")} required /></Field>
         <Field label={mode === "register" ? t("Mật khẩu (≥ 10 ký tự)") : t("Mật khẩu")}>

@@ -1,17 +1,21 @@
 namespace Copilot.Server.Http;
 
-/// <summary>The two SPAs: Chatbox (wwwroot/chat) and DevTools (wwwroot/devtools). "/" redirects to /chat/, or to
-/// /devtools/ on admin.&lt;domain&gt;; routes without a file fall back to the app's index.html.</summary>
+/// <summary>SPAs: landing at "/" and "/guide", Chatbox at /chat, DevTools at /devtools (admin.&lt;domain&gt;/ goes
+/// there); routes without a file fall back to the app's index.html.</summary>
 public static class DevToolsHosting
 {
+    private static readonly string[] LandingRoutes = ["/", "/guide", "/guide/"];
+
     public static void UseDevToolsHost(this WebApplication app) => app.Use(async (context, next) =>
     {
-        if (context.Request.Path == "/")
-        {
-            context.Response.Redirect(context.Request.Host.Host.StartsWith("admin.", StringComparison.OrdinalIgnoreCase) ? "/devtools/" : "/chat/");
-            return;
-        }
-        await next();
+        var path = context.Request.Path.Value ?? "/";
+        if (!LandingRoutes.Contains(path)) { await next(); return; }
+        if (context.Request.Host.Host.StartsWith("admin.", StringComparison.OrdinalIgnoreCase)) { context.Response.Redirect("/devtools/"); return; }
+        var landing = app.Environment.WebRootFileProvider.GetFileInfo("landing/index.html");
+        if (!landing.Exists) { context.Response.Redirect("/chat/"); return; }
+        context.Response.ContentType = "text/html; charset=utf-8";
+        context.Response.Headers.CacheControl = "no-cache";
+        await context.Response.SendFileAsync(landing);
     });
 
     public static void MapDevTools(this WebApplication app)

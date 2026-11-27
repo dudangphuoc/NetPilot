@@ -82,4 +82,10 @@ public static partial class RunsSql
 
     [SqlQuery("Runs/Queue/QueuedFor.sql")]
     public static partial Task<int> QueuedForAsync(this IReadSession db, string runId, CancellationToken ct);
+
+    [SqlQuery("Runs/PublicStats.sql")]
+    public static partial Task<PublicStatsRow?> PublicStatsAsync(this IReadSession db, DateTimeOffset since, CancellationToken ct);
+
+    [SqlQuery("Runs/RunsByHour.sql")]
+    public static partial Task<List<HourCountRow>> RunsByHourAsync(this IReadSession db, DateTimeOffset since, CancellationToken ct);
 }

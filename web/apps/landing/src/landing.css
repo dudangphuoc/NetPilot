@@ -1,0 +1,31 @@
+/* Landing only: glow backdrop, grid lines, marquee. Colours come from the shared tokens (packages/ui/src/index.css). */
+.glow {
+  background:
+    radial-gradient(60rem 30rem at 50% -10%, color-mix(in oklab, var(--t-primary) 35%, transparent), transparent 70%),
+    radial-gradient(40rem 25rem at 90% 20%, color-mix(in oklab, var(--t-accent) 25%, transparent), transparent 70%);
+}
+.grid-lines {
+  background-image: linear-gradient(to right, color-mix(in oklab, var(--t-line) 60%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--t-line) 60%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%);
+}
+.gradient-text {
+  background: linear-gradient(90deg, var(--t-fg), color-mix(in oklab, var(--t-primary) 70%, var(--t-accent)));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.marquee { mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); }
+.marquee > div { animation: marquee 40s linear infinite; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .marquee > div { animation: none; } }
+.pulse-dot { box-shadow: 0 0 0 0 currentColor; animation: pulse 2s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 60%, transparent); } 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.guide h1 { font-size: 1.875rem; font-weight: 700; margin: 0 0 1rem; }
+.guide h2 { font-size: 1.25rem; font-weight: 600; margin: 2rem 0 .75rem; }
+.guide p, .guide li { color: var(--t-fg-muted); line-height: 1.7; }
+.guide ul, .guide ol { padding-left: 1.25rem; margin: .5rem 0; } .guide ul { list-style: disc; } .guide ol { list-style: decimal; }
+.guide strong { color: var(--t-fg); }
+.guide code { font-family: var(--font-mono); font-size: .85em; background: var(--t-surface-2); padding: .1rem .35rem; border-radius: 4px; }
+.guide table { width: 100%; border-collapse: collapse; margin: .75rem 0; font-size: .9rem; }
+.guide th, .guide td { border: 1px solid var(--t-line); padding: .5rem .75rem; text-align: left; vertical-align: top; }
+.guide th { background: var(--t-surface-2); }

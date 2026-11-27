@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/connector/v1/connector.proto.
  */
 export const file_copilot_connector_v1_connector: GenFile = /*@__PURE__*/
-  fileDesc("CiRjb3BpbG90L2Nvbm5lY3Rvci92MS9jb25uZWN0b3IucHJvdG8SFGNvcGlsb3QuY29ubmVjdG9yLnYxIm0KC0NoYXRSZXF1ZXN0EhQKDGdpdGh1Yl90b2tlbhgBIAEoCRINCgVtb2RlbBgCIAEoCRIOCgZzeXN0ZW0YAyABKAkSKQoFdHVybnMYBCADKAsyGi5jb3BpbG90LmNvbm5lY3Rvci52MS5UdXJuIiIKBFR1cm4SDAoEcm9sZRgBIAEoCRIMCgR0ZXh0GAIgASgJIlUKDENoYXRSZXNwb25zZRIPCgVkZWx0YRgBIAEoCUgAEiwKBXVzYWdlGAIgASgLMhsuY29waWxvdC5jb25uZWN0b3IudjEuVXNhZ2VIAEIGCgRraW5kIkMKBVVzYWdlEhQKDGlucHV0X3Rva2VucxgBIAEoAxIVCg1vdXRwdXRfdG9rZW5zGAIgASgDEg0KBW1vZGVsGAMgASgJMmMKEENvbm5lY3RvclNlcnZpY2USTwoEQ2hhdBIhLmNvcGlsb3QuY29ubmVjdG9yLnYxLkNoYXRSZXF1ZXN0GiIuY29waWxvdC5jb25uZWN0b3IudjEuQ2hhdFJlc3BvbnNlMAFCIaoCHkNvcGlsb3QuQ29udHJhY3RzLkNvbm5lY3Rvci5WMWIGcHJvdG8z");
+  fileDesc("CiRjb3BpbG90L2Nvbm5lY3Rvci92MS9jb25uZWN0b3IucHJvdG8SFGNvcGlsb3QuY29ubmVjdG9yLnYxIvQBCgtDaGF0UmVxdWVzdBIUCgxnaXRodWJfdG9rZW4YASABKAkSDQoFbW9kZWwYAiABKAkSDgoGc3lzdGVtGAMgASgJEikKBXR1cm5zGAQgAygLMhouY29waWxvdC5jb25uZWN0b3IudjEuVHVybhI0CgV0b29scxgFIAMoCzIlLmNvcGlsb3QuY29ubmVjdG9yLnYxLlRvb2xEZWNsYXJhdGlvbhIXCg9jb250aW51YXRpb25faWQYBiABKAkSNgoMdG9vbF9yZXN1bHRzGAcgAygLMiAuY29waWxvdC5jb25uZWN0b3IudjEuVG9vbFJlc3VsdCJNCg9Ub29sRGVjbGFyYXRpb24SDAoEbmFtZRgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCRIXCg9wYXJhbWV0ZXJzX2pzb24YAyABKAkiMgoKVG9vbFJlc3VsdBIPCgdjYWxsX2lkGAEgASgJEhMKC3Jlc3VsdF9qc29uGAIgASgJIkEKCFRvb2xDYWxsEg8KB2NhbGxfaWQYASABKAkSDAoEbmFtZRgCIAEoCRIWCg5hcmd1bWVudHNfanNvbhgDIAEoCSIgCgVQYXVzZRIXCg9jb250aW51YXRpb25faWQYASABKAkiIgoEVHVybhIMCgRyb2xlGAEgASgJEgwKBHRleHQYAiABKAkiuAEKDENoYXRSZXNwb25zZRIPCgVkZWx0YRgBIAEoCUgAEiwKBXVzYWdlGAIgASgLMhsuY29waWxvdC5jb25uZWN0b3IudjEuVXNhZ2VIABIzCgl0b29sX2NhbGwYAyABKAsyHi5jb3BpbG90LmNvbm5lY3Rvci52MS5Ub29sQ2FsbEgAEiwKBXBhdXNlGAQgASgLMhsuY29waWxvdC5jb25uZWN0b3IudjEuUGF1c2VIAEIGCgRraW5kIkMKBVVzYWdlEhQKDGlucHV0X3Rva2VucxgBIAEoAxIVCg1vdXRwdXRfdG9rZW5zGAIgASgDEg0KBW1vZGVsGAMgASgJMmMKEENvbm5lY3RvclNlcnZpY2USTwoEQ2hhdBIhLmNvcGlsb3QuY29ubmVjdG9yLnYxLkNoYXRSZXF1ZXN0GiIuY29waWxvdC5jb25uZWN0b3IudjEuQ2hhdFJlc3BvbnNlMAFCIaoCHkNvcGlsb3QuQ29udHJhY3RzLkNvbm5lY3Rvci5WMWIGcHJvdG8z");
 
 /**
  * @generated from message copilot.connector.v1.ChatRequest
@@ -37,6 +37,25 @@ export type ChatRequest = Message<"copilot.connector.v1.ChatRequest"> & {
    * @generated from field: repeated copilot.connector.v1.Turn turns = 4;
    */
   turns: Turn[];
+
+  /**
+   * Tools the model may call (the agent's tools after the server's own filtering).
+   *
+   * @generated from field: repeated copilot.connector.v1.ToolDeclaration tools = 5;
+   */
+  tools: ToolDeclaration[];
+
+  /**
+   * Continue a paused session (from Pause.continuation_id) with the results of its tool calls; turns are then ignored.
+   *
+   * @generated from field: string continuation_id = 6;
+   */
+  continuationId: string;
+
+  /**
+   * @generated from field: repeated copilot.connector.v1.ToolResult tool_results = 7;
+   */
+  toolResults: ToolResult[];
 };
 
 /**
@@ -45,6 +64,105 @@ export type ChatRequest = Message<"copilot.connector.v1.ChatRequest"> & {
  */
 export const ChatRequestSchema: GenMessage<ChatRequest> = /*@__PURE__*/
   messageDesc(file_copilot_connector_v1_connector, 0);
+
+/**
+ * @generated from message copilot.connector.v1.ToolDeclaration
+ */
+export type ToolDeclaration = Message<"copilot.connector.v1.ToolDeclaration"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string description = 2;
+   */
+  description: string;
+
+  /**
+   * JSON schema of the arguments object.
+   *
+   * @generated from field: string parameters_json = 3;
+   */
+  parametersJson: string;
+};
+
+/**
+ * Describes the message copilot.connector.v1.ToolDeclaration.
+ * Use `create(ToolDeclarationSchema)` to create a new message.
+ */
+export const ToolDeclarationSchema: GenMessage<ToolDeclaration> = /*@__PURE__*/
+  messageDesc(file_copilot_connector_v1_connector, 1);
+
+/**
+ * @generated from message copilot.connector.v1.ToolResult
+ */
+export type ToolResult = Message<"copilot.connector.v1.ToolResult"> & {
+  /**
+   * @generated from field: string call_id = 1;
+   */
+  callId: string;
+
+  /**
+   * @generated from field: string result_json = 2;
+   */
+  resultJson: string;
+};
+
+/**
+ * Describes the message copilot.connector.v1.ToolResult.
+ * Use `create(ToolResultSchema)` to create a new message.
+ */
+export const ToolResultSchema: GenMessage<ToolResult> = /*@__PURE__*/
+  messageDesc(file_copilot_connector_v1_connector, 2);
+
+/**
+ * @generated from message copilot.connector.v1.ToolCall
+ */
+export type ToolCall = Message<"copilot.connector.v1.ToolCall"> & {
+  /**
+   * "<continuation_id>/<n>": the server finds the paused session from the id alone.
+   *
+   * @generated from field: string call_id = 1;
+   */
+  callId: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string arguments_json = 3;
+   */
+  argumentsJson: string;
+};
+
+/**
+ * Describes the message copilot.connector.v1.ToolCall.
+ * Use `create(ToolCallSchema)` to create a new message.
+ */
+export const ToolCallSchema: GenMessage<ToolCall> = /*@__PURE__*/
+  messageDesc(file_copilot_connector_v1_connector, 3);
+
+/**
+ * The session waits for the results of the tool calls sent before it (kept for a few minutes).
+ *
+ * @generated from message copilot.connector.v1.Pause
+ */
+export type Pause = Message<"copilot.connector.v1.Pause"> & {
+  /**
+   * @generated from field: string continuation_id = 1;
+   */
+  continuationId: string;
+};
+
+/**
+ * Describes the message copilot.connector.v1.Pause.
+ * Use `create(PauseSchema)` to create a new message.
+ */
+export const PauseSchema: GenMessage<Pause> = /*@__PURE__*/
+  messageDesc(file_copilot_connector_v1_connector, 4);
 
 /**
  * @generated from message copilot.connector.v1.Turn
@@ -68,7 +186,7 @@ export type Turn = Message<"copilot.connector.v1.Turn"> & {
  * Use `create(TurnSchema)` to create a new message.
  */
 export const TurnSchema: GenMessage<Turn> = /*@__PURE__*/
-  messageDesc(file_copilot_connector_v1_connector, 1);
+  messageDesc(file_copilot_connector_v1_connector, 5);
 
 /**
  * @generated from message copilot.connector.v1.ChatResponse
@@ -89,6 +207,18 @@ export type ChatResponse = Message<"copilot.connector.v1.ChatResponse"> & {
      */
     value: Usage;
     case: "usage";
+  } | {
+    /**
+     * @generated from field: copilot.connector.v1.ToolCall tool_call = 3;
+     */
+    value: ToolCall;
+    case: "toolCall";
+  } | {
+    /**
+     * @generated from field: copilot.connector.v1.Pause pause = 4;
+     */
+    value: Pause;
+    case: "pause";
   } | { case: undefined; value?: undefined };
 };
 
@@ -97,7 +227,7 @@ export type ChatResponse = Message<"copilot.connector.v1.ChatResponse"> & {
  * Use `create(ChatResponseSchema)` to create a new message.
  */
 export const ChatResponseSchema: GenMessage<ChatResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_connector_v1_connector, 2);
+  messageDesc(file_copilot_connector_v1_connector, 6);
 
 /**
  * @generated from message copilot.connector.v1.Usage
@@ -124,12 +254,14 @@ export type Usage = Message<"copilot.connector.v1.Usage"> & {
  * Use `create(UsageSchema)` to create a new message.
  */
 export const UsageSchema: GenMessage<Usage> = /*@__PURE__*/
-  messageDesc(file_copilot_connector_v1_connector, 3);
+  messageDesc(file_copilot_connector_v1_connector, 7);
 
 /**
  * Server -> connector sidecar (C-36). The sidecar hosts the GitHub Copilot SDK runtime (native, ~360 MB) next to the
- * server, on loopback, and answers chat turns with the user's own GitHub token: one SDK session per turn, built-in tools
- * off, text only (20/10 way B). Every call carries the shared x-copilot-plugin-token header.
+ * server, on loopback, and answers chat turns with the user's own GitHub token; Copilot's built-in tools are off.
+ * Our tools (20/10 way A): the request declares them, the SDK session calls them, the sidecar pauses the session and
+ * returns tool_call items then a pause; the server runs them under governance and continues the session with
+ * tool_results. Every call carries the shared x-copilot-plugin-token header.
  *
  * @generated from service copilot.connector.v1.ConnectorService
  */

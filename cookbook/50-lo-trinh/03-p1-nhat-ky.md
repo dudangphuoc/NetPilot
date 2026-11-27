@@ -563,3 +563,15 @@ SigV4 thử tay với versitygw trên máy dev (tạo bucket hai lần, PUT/GET)
 **Lỗi tìm thấy khi thử thật:** `…` trong header `WWW-Authenticate` làm Kestrel trả 500 (header chỉ ASCII) → sửa;
 JSON trả về bị escape `\u0022` → dùng encoder thường cho body.
 **Chưa:** MCP-03 (chờ duyệt), thử bằng Claude Code thật.
+
+## 2026-11-27 — Trang giới thiệu, trạng thái công khai, đăng ký (C-38)
+
+- `web/apps/landing`: trang `/` (giới thiệu, tính năng, trạng thái hệ thống, MCP, hỏi đáp, nút vào Chat / tạo tài khoản)
+  và `/guide` (cookbook 30/03). `admin.<domain>/` vẫn sang DevTools.
+- `OpsService.GetPublicStatus`: chỉ số 24 giờ, ẩn danh, cache 1 phút.
+- Đăng ký: `?signup=1` mở form đăng ký; báo rõ khi máy chủ chưa mở; giới hạn Register/Login theo IP. Compose local bật
+  đăng ký mặc định như compose dev.
+
+**Kiểm chứng:** stack local: `/`, `/guide` 200, `admin.` → `/devtools/`; trạng thái đọc từ DB; đăng ký qua giao diện vào
+thẳng Chat; Login lần 31 trong 10 phút → `RESOURCE_EXHAUSTED`; khổ 375 px không tràn ngang.
+**Chưa:** captcha / xác minh email trước khi mở đăng ký trên prod.

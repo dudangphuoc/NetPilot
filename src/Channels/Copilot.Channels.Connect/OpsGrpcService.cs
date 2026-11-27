@@ -16,7 +16,7 @@ namespace Copilot.Channels.Connect;
 
 /// <summary>OpsService: live checks of what this node depends on — Postgres, the default model endpoint (Ollama on the
 /// infra host) and the WireGuard handshake written by the container entrypoint to /tmp/wg-status.</summary>
-public sealed class OpsGrpcService(ICurrentUser user, DataSources data, ProviderHttp http, IConfiguration configuration, IClock clock,
+public sealed class OpsGrpcService(IMediator mediator, ICurrentUser user, DataSources data, ProviderHttp http, IConfiguration configuration, IClock clock,
     IEnumerable<ModuleDescriptor> modules, ServiceChecks checks,
     FlowStats flow) : V1.OpsService.OpsServiceBase
 {
@@ -44,6 +44,18 @@ public sealed class OpsGrpcService(ICurrentUser user, DataSources data, Provider
     {
         if (!user.IsInstanceAdmin && !user.IsSystem) throw new ForbiddenException("IAM_PERMISSION_DENIED", "Instance admins only");
         return await flow.ReadAsync(request.Minutes, context.CancellationToken);
+    }
+
+    public override async Task<V1.GetPublicStatusResponse> GetPublicStatus(V1.GetPublicStatusRequest request, ServerCallContext context)
+    {
+        var s = await mediator.Query(new Modules.Runs.Status.GetPublicStatusQuery(), context.CancellationToken);
+        var response = new V1.GetPublicStatusResponse
+        {
+            Operational = s.Operational, UptimeSeconds = s.UptimeSeconds, Runs24H = s.Runs, ToolCalls24H = s.ToolCalls, ActiveUsers24H = s.ActiveUsers,
+            McpSessions24H = s.McpSessions, MedianRunMs24H = s.MedianRunMs, CheckedAt = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(s.CheckedAt),
+        };
+        response.RunsByHour.AddRange(s.RunsByHour);
+        return response;
     }
 
     private async Task<(V1.CheckResult, int)> DatabaseAsync(CancellationToken ct)

@@ -17,6 +17,7 @@ public sealed class RunsModule : IHarnessModule
     {
         services.AddSingleton<IRunStore, PostgresRunStore>();
         services.AddSingleton(Mcp.McpOptions.From(configuration));
+        services.AddSingleton<Status.PublicStatusCache>();
         services.AddScoped<Mcp.McpSessions>();
         services.AddSingleton<IRunMiddleware>(sp => sp.GetService<IRunEnvironments>() is { } envs
             ? new BudgetRunMiddleware(sp.GetRequiredService<IServiceScopeFactory>(), envs, sp.GetRequiredService<Copilot.Security.IClock>())

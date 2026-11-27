@@ -34,6 +34,7 @@ services:
       COPILOT_ADMIN_NAME: Admin
       COPILOT_ADMIN_WORKSPACE: main
       COPILOT_ADMIN_PASSWORD: ${COPILOT_ADMIN_PASSWORD:-}
+      Identity__AllowSignup: ${COPILOT_ALLOW_SIGNUP:-true}
       Providers__Default__Endpoint: http://ollama:11434/v1
       Providers__Default__Model: ${COPILOT_DEFAULT_MODEL:-qwen3:1.7b}
       Providers__Default__ApiKey: ollama
