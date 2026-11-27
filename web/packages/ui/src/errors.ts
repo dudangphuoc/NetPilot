@@ -20,6 +20,9 @@ const texts: Record<string, () => string> = {
   IAM_INVITE_INVALID: () => t("Mã mời không đúng, đã hết hạn hoặc đã dùng hết."),
   IAM_ROLE_IN_USE: () => t("Chỉ xoá được vai trò không ai đang giữ và không có mã mời còn hiệu lực."),
   IAM_SELF_CHANGE: () => t("Bạn không thể khoá, xoá hay bỏ quyền quản trị của chính mình."),
+  IAM_EMAIL_UNVERIFIED: () => t("Email chưa được xác minh — mở link trong thư chúng tôi đã gửi."),
+  IAM_TOKEN_INVALID: () => t("Link không đúng, đã hết hạn hoặc đã dùng rồi — hãy yêu cầu link mới."),
+  IAM_MAIL_DISABLED: () => t("Máy chủ này chưa cấu hình gửi email."),
 };
 
 setReasonTranslator((reason) => texts[reason]?.());

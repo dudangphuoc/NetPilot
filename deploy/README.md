@@ -23,7 +23,7 @@ Người mới chỉ cần đọc mục **1** và **2**. Chi tiết: [cookbook 6
 | [`reset.sh`](reset.sh) | PC dev | Khi muốn xoá sạch DB + key và dựng lại | **Xoá dữ liệu** — hỏi trước khi chạy |
 | [`ci/`](ci) | runner CI `netpilot-infra` | GitHub Actions gọi | `pipeline.sh` (≤ 5 phút), `Dockerfile` (toolbox), `release.sh` (ghi tag vào gitops-org) |
 | [`k3s/`](k3s) | **prod** trên cụm k3s `cenos` | Thiết lập một lần; triển khai thì chỉ merge vào `main` | `bootstrap.sh` (secret + peer), `move-db.sh`, `tunnel.sh` — [cookbook 60/02](../cookbook/60-van-hanh/02-k3s-cenos.md) |
-| [`mail/`](mail) | **mail** `mail.hexbox.vn` trên VPS `rvs`, ngoài k3s (C-43) | Chạy lại `install.sh` để nâng cấp | `install.sh`, `dns-hexbox.vn.txt` — [cookbook 60/03](../cookbook/60-van-hanh/03-mail.md) |
+| [`mail/`](mail) | **mail** `mail.hexbox.vn` (Postfix, Dovecot, Rspamd, Roundcube, PostfixAdmin) trên VPS `rvs`, ngoài k3s (C-45) | Chạy lại `install.sh` để cập nhật / nâng cấp | `install.sh` — [cookbook 60/03](../cookbook/60-van-hanh/03-mail.md) |
 
 `compose.yaml` ở gốc repo chỉ `include` `deploy/node/compose.yaml` + `deploy/node/.env`.
 

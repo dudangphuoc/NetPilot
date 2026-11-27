@@ -10,10 +10,11 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Copilot.Scenarios;
 
-/// <summary>Identity module over a scratch database; each call runs in its own scope as a given principal.</summary>
-public sealed class IdentityFixture(ScratchDatabase db) : IAsyncDisposable
+/// <summary>Identity module over a scratch database; each call runs in its own scope as a given principal. With mail
+/// on (C-46) mails stay in iam.mail_outbox (the worker is not started) and sign-in needs a verified address.</summary>
+public sealed class IdentityFixture(ScratchDatabase db, bool mail = false) : IAsyncDisposable
 {
-    private readonly ServiceProvider _services = Build(db.Connection);
+    private readonly ServiceProvider _services = Build(db.Connection, mail);
 
     public async Task<T> AsSystem<T>(Func<IMediator, Task<T>> body) => await Run(u => u.AsSystem(), body);
 
@@ -61,10 +62,13 @@ public sealed class IdentityFixture(ScratchDatabase db) : IAsyncDisposable
         return await body(scope.ServiceProvider.GetRequiredService<IMediator>());
     }
 
-    private static ServiceProvider Build(string connection)
+    private static ServiceProvider Build(string connection, bool mail)
     {
-        var config = new ConfigurationBuilder().AddInMemoryCollection([new("Security:TokenPepper", "scenario-pepper-0123456789-0123456789"), new("Identity:AllowSignup", "true")]).Build();
+        List<KeyValuePair<string, string?>> settings = [new("Security:TokenPepper", "scenario-pepper-0123456789-0123456789"), new("Identity:AllowSignup", "true")];
+        if (mail) settings.AddRange([new("Mail:Smtp:Host", "smtp.scenario.invalid"), new("Mail:PublicUrl", "https://copilot.scenario.test"), new("Identity:RequireEmailVerification", "true")]);
+        var config = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
         var services = new ServiceCollection();
+        services.AddLogging();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IClock, SystemClock>();
         services.AddCopilotData(connection);

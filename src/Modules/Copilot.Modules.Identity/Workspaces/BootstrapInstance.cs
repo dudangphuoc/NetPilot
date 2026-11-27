@@ -21,7 +21,7 @@ public sealed class BootstrapInstanceCommandHandler(IWriteSession db, IClock clo
         if (await db.CountUsersAsync(ct) > 0) throw new ConflictException("IAM_ALREADY_BOOTSTRAPPED", "The instance already has users");
         var now = clock.UtcNow;
         var (userId, workspaceId, keyId) = (Ids.New(), Ids.New(), Ids.New());
-        await db.InsertUserAsync(userId, c.Email.Trim(), c.Name.Trim(), true, now, ct);
+        await db.InsertUserAsync(userId, c.Email.Trim(), c.Name.Trim(), true, now, now, ct);
         if (c.Password is not null) await db.SetPasswordAsync(userId, PasswordHasher.Hash(c.Password), ct);
         await db.InsertWorkspaceAsync(workspaceId, c.WorkspaceSlug, c.WorkspaceName.Trim(), now, ct);
         await db.UpsertMemberAsync(workspaceId, userId, Roles.Owner, now, ct);

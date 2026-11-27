@@ -1,5 +1,6 @@
 using Copilot.Cqrs;
 using Copilot.Data;
+using Copilot.Modules.Identity.Mail;
 using Copilot.Modules.Identity.Persistence;
 using Copilot.Security;
 
@@ -9,9 +10,9 @@ namespace Copilot.Modules.Identity.Sessions;
 [Access(AccessKind.Anonymous)]
 public sealed record LoginCommand(string Email, string Password, string UserAgent) : ICommand<LoginOutcome>;
 
-/// <summary>Handles <see cref="LoginCommand"/>: lockout after 5 failures for 15 minutes, constant work for unknown
-/// emails.</summary>
-public sealed class LoginCommandHandler(IWriteSession db, IClock clock, TokenService tokens) : ICommandHandler<LoginCommand, LoginOutcome>
+/// <summary>Handles <see cref="LoginCommand"/>: 5 failures lock 15 minutes, constant work for unknown emails; when
+/// verification is required an unverified address is refused after the right password (C-46).</summary>
+public sealed class LoginCommandHandler(IWriteSession db, IClock clock, TokenService tokens, MailOptions mail) : ICommandHandler<LoginCommand, LoginOutcome>
 {
     public async ValueTask<LoginOutcome> Handle(LoginCommand c, CancellationToken ct)
     {
@@ -28,6 +29,7 @@ public sealed class LoginCommandHandler(IWriteSession db, IClock clock, TokenSer
             await db.RecordLoginFailureAsync(user.Id, SessionPolicy.MaxFailures, now + SessionPolicy.Lockout, ct);
             return LoginOutcome.Failed("IAM_INVALID_CREDENTIALS");
         }
+        if (mail.VerificationRequired && !user.EmailVerified) return LoginOutcome.Failed("IAM_EMAIL_UNVERIFIED");
         await db.ResetLoginFailuresAsync(user.Id, ct);
         var token = TokenService.New("cps_");
         var expires = now + SessionPolicy.Absolute;

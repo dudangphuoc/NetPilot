@@ -220,7 +220,7 @@ public sealed class IdentityGrpcService(IMediator mediator) : IdentityService.Id
     public override async Task<CreateInviteResponse> CreateInvite(CreateInviteRequest r, ServerCallContext context) => new()
     {
         Code = await mediator.Send(new Copilot.Modules.Identity.Invites.CreateInviteCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), r.Role,
-            r.Days, r.MaxUses > 0 ? r.MaxUses : null), context.CancellationToken),
+            r.Days, r.MaxUses > 0 ? r.MaxUses : null, r.Email.Length > 0 ? r.Email : null), context.CancellationToken),
     };
 
     public override async Task<ListInvitesResponse> ListInvites(ListInvitesRequest r, ServerCallContext context)

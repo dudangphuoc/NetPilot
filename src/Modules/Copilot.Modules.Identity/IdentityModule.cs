@@ -25,7 +25,12 @@ public sealed class IdentityModule : IHarnessModule
         services.AddScoped<WorkspaceAuthorizer>();
         services.AddSingleton<RoleMatrix>();
         services.AddSingleton<OAuth.McpOAuth>();
-        services.AddSingleton(Workspaces.WorkspaceHosts.From(configuration));
+        var hosts = Workspaces.WorkspaceHosts.From(configuration);
+        services.AddSingleton(hosts);
+        var mail = Mail.MailOptions.Read(configuration, hosts);
+        services.AddSingleton(mail);
+        services.AddSingleton<Mail.IMailSender, Mail.SmtpMailSender>();
+        if (mail.Enabled) services.AddHostedService<Mail.MailWorker>();
         services.AddSingleton<IRunMiddleware, Profile.ProfileRunMiddleware>();
         services.AddScoped<AfterCommitQueue>();
         services.AddScoped<IAfterCommit>(sp => sp.GetRequiredService<AfterCommitQueue>());

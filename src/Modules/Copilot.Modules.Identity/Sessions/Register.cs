@@ -3,18 +3,21 @@ using System.Text;
 using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Identity.Access;
+using Copilot.Modules.Identity.Email;
+using Copilot.Modules.Identity.Mail;
 using Copilot.Modules.Identity.Persistence;
 using Copilot.Security;
 
 namespace Copilot.Modules.Identity.Sessions;
 
-/// <summary>Self sign-up (Identity:AllowSignup): an invite code joins that workspace with its role (C-42), otherwise a
-/// new personal workspace they own. Chat only until an instance admin opens Admin Dashboard.</summary>
+/// <summary>Self sign-up (Identity:AllowSignup): an invite joins that workspace (C-42), else a personal workspace;
+/// Chat only until an admin opens Admin Dashboard. With mail on, a verification link is mailed (C-46).</summary>
 [Access(AccessKind.Anonymous)]
 public sealed record RegisterCommand(string Email, string Name, string Password, string? InviteCode = null) : ICommand<RegisterResult>;
 
 /// <summary>Handles <see cref="RegisterCommand"/>.</summary>
-public sealed class RegisterCommandHandler(IWriteSession db, IClock clock, SignupPolicy policy) : ICommandHandler<RegisterCommand, RegisterResult>
+public sealed class RegisterCommandHandler(IWriteSession db, IClock clock, SignupPolicy policy, MailOptions mail, TokenService tokens)
+    : ICommandHandler<RegisterCommand, RegisterResult>
 {
     public async ValueTask<RegisterResult> Handle(RegisterCommand c, CancellationToken ct)
     {
@@ -24,20 +27,21 @@ public sealed class RegisterCommandHandler(IWriteSession db, IClock clock, Signu
         if (await db.FindUserByEmailAsync(c.Email, ct) is not null) throw new ConflictException("IAM_EMAIL_TAKEN", "A user with this email exists");
         var now = clock.UtcNow;
         var userId = Ids.New();
-        await db.InsertUserAsync(userId, c.Email.Trim(), c.Name.Trim(), false, now, ct);
+        await db.InsertUserAsync(userId, c.Email.Trim(), c.Name.Trim(), false, now, mail.Enabled ? null : now, ct);
         await db.SetPasswordAsync(userId, PasswordHasher.Hash(c.Password), ct);
         await db.SetUserAdminDashboardAsync(userId, false, ct);
+        if (mail.Enabled) await VerificationMail.QueueAsync(db, tokens, clock, mail, userId, c.Email.Trim(), c.Name.Trim(), ct);
         if (c.InviteCode is { Length: > 0 } code)
         {
             var invite = await Invites.Invite.RequireAsync(db, code, clock, ct);
             await db.UpsertMemberAsync(invite.WorkspaceId, userId, invite.Role, now, ct);
             await db.UseInviteAsync(invite.Code, ct);
-            return new RegisterResult(userId, invite.WorkspaceId);
+            return new RegisterResult(userId, invite.WorkspaceId, mail.VerificationRequired);
         }
         var workspaceId = Ids.New();
         await db.InsertWorkspaceAsync(workspaceId, await FreeSlugAsync(c.Email, ct), $"{c.Name.Trim()} (cá nhân)", now, ct);
         await db.UpsertMemberAsync(workspaceId, userId, Roles.Owner, now, ct);
-        return new RegisterResult(userId, workspaceId);
+        return new RegisterResult(userId, workspaceId, mail.VerificationRequired);
     }
 
     private async Task<string> FreeSlugAsync(string email, CancellationToken ct)
