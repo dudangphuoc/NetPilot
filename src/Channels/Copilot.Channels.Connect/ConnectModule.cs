@@ -39,6 +39,7 @@ public sealed class ConnectModule : IHarnessModule
         app.MapGrpcService<FilesGrpcService>();
         app.MapGrpcService<EvalsGrpcService>();
         app.MapGrpcService<KnowledgeGrpcService>();
+        Mcp.McpEndpoint.MapMcp(app);
         if (app.Configuration["Maf:Runner:Token"] is { Length: >= 16 }) app.MapGrpcService<PluginHostGrpcService>();
     }
 }

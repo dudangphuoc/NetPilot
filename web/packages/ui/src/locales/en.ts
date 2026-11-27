@@ -505,4 +505,11 @@ export const en: Record<string, string> = {
   "Ngắt kết nối": "Disconnect",
   "Thêm API key": "Add API key",
   "Dùng API key để không bị khoá tài khoản.": "Use an API key so your account is not banned.",
+  "Dùng Copilot từ Claude Code, Codex, Antigravity": "Use Copilot from Claude Code, Codex, Antigravity",
+  "App đó dùng gói của chính bạn để chạy model; Copilot cung cấp tool của workspace, áp quy tắc và ghi lại mọi lời gọi tool.": "That app runs the model on your own plan; Copilot provides the workspace tools, applies the rules and records every tool call.",
+  "Tạo key cho {app}": "Create a key for {app}",
+  "Key chỉ hiện một lần. Chép cấu hình dưới đây vào {app}.": "The key is shown once. Copy the configuration below into {app}.",
+  "đã dùng": "used",
+  "chưa dùng": "unused",
+  "Thu hồi {name}?": "Revoke {name}?",
 };

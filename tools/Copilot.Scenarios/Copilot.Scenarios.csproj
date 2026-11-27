@@ -22,5 +22,6 @@
     <ProjectReference Include="../../src/Modules/Copilot.Modules.Runs/Copilot.Modules.Runs.csproj" />
     <ProjectReference Include="../../src/Modules/Copilot.Modules.Maf/Copilot.Modules.Maf.csproj" />
     <ProjectReference Include="../../src/Framework/Copilot.Contracts/Copilot.Contracts.csproj" />
+    <ProjectReference Include="../../src/Channels/Copilot.Channels.Connect/Copilot.Channels.Connect.csproj" />
   </ItemGroup>
 </Project>
