@@ -32,6 +32,8 @@ if [ ! -e "$env" ]; then
   cat > "$env" <<ENV
 # Stalwart service environment (C-43). Bootstrap admin until the setup wizard has written config.json.
 STALWART_HOSTNAME=mail.hexbox.vn
+# Web is published through Traefik on cenos (gitops apps/copilot mailWeb): links in OAuth / JMAP discovery use this.
+STALWART_PUBLIC_URL=https://mail.hexbox.vn
 STALWART_RECOVERY_ADMIN=admin:${pw}
 # 8080 is taken by crowdsec on rvs; the setup / recovery UI listens here (reach it through an SSH tunnel).
 STALWART_RECOVERY_MODE_PORT=18080

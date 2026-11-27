@@ -30,6 +30,17 @@ Không mở 80/443 (thuộc Traefik qua svclb), 143/110/995/4190. Tường lửa
 Vào trang quản trị: `ssh -f -N -L 127.0.0.1:18081:127.0.0.1:18080 45.119.212.162-vps` rồi mở `http://127.0.0.1:18081/admin`.
 Khôi phục: thêm `STALWART_RECOVERY_MODE=true` vào env, `systemctl restart stalwart`, sửa xong thì xoá dòng và restart.
 
+## Web: https://mail.hexbox.vn
+- Cổng 80/443 của `45.119.212.162` thuộc Traefik (k3s trên cenos), nên web của Stalwart đi:
+  Traefik → Service `mail-web` → pod nginx `mail-web-proxy` (namespace `copilot`) → WireGuard `10.8.0.1:18080` → Stalwart.
+  Cấu hình trong gitops `apps/copilot` (`mailWeb` trong values, `templates/mail-web.yaml`); chứng chỉ Let's Encrypt
+  `mail-web-tls` do cert-manager (DNS-01 Cloudflare) cấp và tự gia hạn.
+- Dùng pod nginx thay vì Service không selector + EndpointSlice vì ArgoCD loại trừ Endpoints/EndpointSlice (argocd-cm).
+- Công khai: `/account` (cổng tài khoản: đổi mật khẩu, thiết bị…), JMAP (`/.well-known/jmap`), OAuth discovery. **Không**
+  định tuyến `/admin` (404) — quản trị chỉ qua SSH tunnel. HTTP tự chuyển HTTPS. `STALWART_PUBLIC_URL=https://mail.hexbox.vn`.
+- Stalwart v1.1.0 không kèm webmail (`/webmail/` 404 ngay trên Stalwart); đọc thư bằng ứng dụng mail (IMAP 993 / SMTP 465).
+- Web phụ thuộc cenos (Traefik); gửi/nhận thư thì không.
+
 ## Đã kiểm (2026-11-27)
 - RAM ~110 MB; banner `220 mail.hexbox.vn Stalwart ESMTP`; 465/993 TLS (đang là chứng chỉ tự ký).
 - Cổng 25 từ Internet: check-host.net 4/5 điểm vào được. Mạng Viettel nhà (cenos, máy dev) không tới được cổng 25 của VPS —
@@ -37,8 +48,8 @@ Khôi phục: thêm `STALWART_RECOVERY_MODE=true` vào env, `systemctl restart s
 
 ## Còn phải làm
 1. **PTR** `45.119.212.162 → mail.hexbox.vn` (ticket Long Vân) và xác nhận không chặn 25 ra.
-2. **DNS** trong Cloudflare theo `deploy/mail/dns-hexbox.vn.txt` (MX, SPF sửa include hỏng, DKIM ed25519 + RSA, DMARC p=none).
-3. **TLS**: ACME DNS-01 với Cloudflare API token (WebUI → TLS → ACME Providers + DNS provider) — HTTP-01/TLS-ALPN-01 không
-   dùng được vì 80/443 trên rvs thuộc Traefik.
+2. ~~DNS~~ ✅ đã thêm 2026-11-27 theo `deploy/mail/dns-hexbox.vn.txt` (A mail DNS only, MX, SPF, 2 DKIM, DMARC p=none).
+3. **TLS cho SMTP/IMAP** (465/587/993 vẫn chứng chỉ tự ký; web đã có Let's Encrypt qua cert-manager): ACME DNS-01 trong
+   Stalwart với Cloudflare API token (WebUI → TLS → ACME Providers + DNS provider) — HTTP-01/TLS-ALPN-01 không dùng được.
 4. Copilot gửi mail (SMTP 587 + tài khoản riêng, ví dụ `no-reply@hexbox.vn`), đăng nhập Google — việc kế tiếp.
 5. Sao lưu `/var/lib/stalwart` + `/etc/stalwart` định kỳ sang cenos.
