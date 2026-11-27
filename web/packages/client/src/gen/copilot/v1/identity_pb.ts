@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/identity.proto.
  */
 export const file_copilot_v1_identity: GenFile = /*@__PURE__*/
-  fileDesc("Chljb3BpbG90L3YxL2lkZW50aXR5LnByb3RvEgpjb3BpbG90LnYxIkwKCk1lbWJlcnNoaXASFAoMd29ya3NwYWNlX2lkGAEgASgJEgwKBHNsdWcYAiABKAkSDAoEbmFtZRgDIAEoCRIMCgRyb2xlGAQgASgJIg4KDEdldE1lUmVxdWVzdCLBAgoNR2V0TWVSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJEg0KBWVtYWlsGAIgASgJEgwKBG5hbWUYAyABKAkSGQoRaXNfaW5zdGFuY2VfYWRtaW4YBCABKAgSGAoQa2V5X3dvcmtzcGFjZV9pZBgFIAEoCRIqCgp3b3Jrc3BhY2VzGAYgAygLMhYuY29waWxvdC52MS5NZW1iZXJzaGlwEhAKCGxhbmd1YWdlGAcgASgJEhAKCHRpbWV6b25lGAggASgJEhEKCWpvYl90aXRsZRgJIAEoCRIUCgxpbnN0cnVjdGlvbnMYCiABKAkSEgoKYXZhdGFyX3VybBgLIAEoCRIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIQCghkZXZ0b29scxgNIAEoCCJKChFDcmVhdGVVc2VyUmVxdWVzdBINCgVlbWFpbBgBIAEoCRIMCgRuYW1lGAIgASgJEhgKEGluaXRpYWxfcGFzc3dvcmQYAyABKAkiJQoSQ3JlYXRlVXNlclJlc3BvbnNlEg8KB3VzZXJfaWQYASABKAkiNAoWQ3JlYXRlV29ya3NwYWNlUmVxdWVzdBIMCgRzbHVnGAEgASgJEgwKBG5hbWUYAiABKAkiLwoXQ3JlYXRlV29ya3NwYWNlUmVzcG9uc2USFAoMd29ya3NwYWNlX2lkGAEgASgJIkkKFFNldE1lbWJlclJvbGVSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRINCgVlbWFpbBgCIAEoCRIMCgRyb2xlGAMgASgJIigKFVNldE1lbWJlclJvbGVSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJIj0KE0NyZWF0ZUFwaUtleVJlcXVlc3QSDAoEbmFtZRgBIAEoCRIYChBrZXlfd29ya3NwYWNlX2lkGAIgASgJIjUKFENyZWF0ZUFwaUtleVJlc3BvbnNlEg4KBmtleV9pZBgBIAEoCRINCgV0b2tlbhgCIAEoCSLgAQoGQXBpS2V5Eg4KBmtleV9pZBgBIAEoCRIMCgRuYW1lGAIgASgJEgwKBGhpbnQYAyABKAkSGAoQa2V5X3dvcmtzcGFjZV9pZBgEIAEoCRIuCgpjcmVhdGVkX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxsYXN0X3VzZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnJldm9rZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIhQKEkxpc3RBcGlLZXlzUmVxdWVzdCI3ChNMaXN0QXBpS2V5c1Jlc3BvbnNlEiAKBGtleXMYASADKAsyEi5jb3BpbG90LnYxLkFwaUtleSIlChNSZXZva2VBcGlLZXlSZXF1ZXN0Eg4KBmtleV9pZBgBIAEoCSIWChRSZXZva2VBcGlLZXlSZXNwb25zZSJ8ChVDcmVhdGVFbWJlZEtleVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg0KBWFnZW50GAIgASgJEgwKBG5hbWUYAyABKAkSFwoPYWxsb3dlZF9vcmlnaW5zGAQgAygJEhcKD3JhdGVfcGVyX21pbnV0ZRgFIAEoBSI3ChZDcmVhdGVFbWJlZEtleVJlc3BvbnNlEg4KBmtleV9pZBgBIAEoCRINCgV0b2tlbhgCIAEoCSLXAQoIRW1iZWRLZXkSDgoGa2V5X2lkGAEgASgJEg0KBWFnZW50GAIgASgJEgwKBG5hbWUYAyABKAkSDAoEaGludBgEIAEoCRIXCg9hbGxvd2VkX29yaWdpbnMYBSADKAkSFwoPcmF0ZV9wZXJfbWludXRlGAYgASgFEi4KCmNyZWF0ZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnJldm9rZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIiwKFExpc3RFbWJlZEtleXNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSI7ChVMaXN0RW1iZWRLZXlzUmVzcG9uc2USIgoEa2V5cxgBIAMoCzIULmNvcGlsb3QudjEuRW1iZWRLZXkiPQoVUmV2b2tlRW1iZWRLZXlSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIOCgZrZXlfaWQYAiABKAkiGAoWUmV2b2tlRW1iZWRLZXlSZXNwb25zZSJECgZNZW1iZXISDwoHdXNlcl9pZBgBIAEoCRINCgVlbWFpbBgCIAEoCRIMCgRuYW1lGAMgASgJEgwKBHJvbGUYBCABKAkiKgoSTGlzdE1lbWJlcnNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSI6ChNMaXN0TWVtYmVyc1Jlc3BvbnNlEiMKB21lbWJlcnMYASADKAsyEi5jb3BpbG90LnYxLk1lbWJlciKJAQoUVXBkYXRlUHJvZmlsZVJlcXVlc3QSDAoEbmFtZRgBIAEoCRIQCghsYW5ndWFnZRgCIAEoCRIQCgh0aW1lem9uZRgDIAEoCRIRCglqb2JfdGl0bGUYBCABKAkSFAoMaW5zdHJ1Y3Rpb25zGAUgASgJEhYKDmF2YXRhcl9maWxlX2lkGAYgASgJIhcKFVVwZGF0ZVByb2ZpbGVSZXNwb25zZSLQAQoLVXNlclNlc3Npb24SCgoCaWQYASABKAkSEgoKdXNlcl9hZ2VudBgCIAEoCRIuCgpjcmVhdGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxsYXN0X3NlZW5fYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmV4cGlyZXNfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg8KB2N1cnJlbnQYBiABKAgiFwoVTGlzdE15U2Vzc2lvbnNSZXF1ZXN0IkMKFkxpc3RNeVNlc3Npb25zUmVzcG9uc2USKQoIc2Vzc2lvbnMYASADKAsyFy5jb3BpbG90LnYxLlVzZXJTZXNzaW9uIiQKFlJldm9rZU15U2Vzc2lvblJlcXVlc3QSCgoCaWQYASABKAkiGQoXUmV2b2tlTXlTZXNzaW9uUmVzcG9uc2UiKAoTR2V0TWNwQ2xpZW50UmVxdWVzdBIRCgljbGllbnRfaWQYASABKAkiOwoUR2V0TWNwQ2xpZW50UmVzcG9uc2USDAoEbmFtZRgBIAEoCRIVCg1yZWRpcmVjdF91cmlzGAIgAygJIpABChlBdXRob3JpemVNY3BDbGllbnRSZXF1ZXN0EhEKCWNsaWVudF9pZBgBIAEoCRIUCgxyZWRpcmVjdF91cmkYAiABKAkSFgoOY29kZV9jaGFsbGVuZ2UYAyABKAkSDQoFc3RhdGUYBCABKAkSFAoMd29ya3NwYWNlX2lkGAUgASgJEg0KBWFsbG93GAYgASgIIjIKGkF1dGhvcml6ZU1jcENsaWVudFJlc3BvbnNlEhQKDHJlZGlyZWN0X3VybBgBIAEoCSISChBMaXN0VXNlcnNSZXF1ZXN0IjsKEUxpc3RVc2Vyc1Jlc3BvbnNlEiYKBXVzZXJzGAEgAygLMhcuY29waWxvdC52MS5Vc2VyU3VtbWFyeSKPAgoLVXNlclN1bW1hcnkSDwoHdXNlcl9pZBgBIAEoCRINCgVlbWFpbBgCIAEoCRIMCgRuYW1lGAMgASgJEhkKEWlzX2luc3RhbmNlX2FkbWluGAQgASgIEhAKCGRldnRvb2xzGAUgASgIEi4KCmNyZWF0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC2Rpc2FibGVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxsYXN0X3NlZW5fYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCndvcmtzcGFjZXMYCSABKAUiOwoWU2V0VXNlckRldnRvb2xzUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJEhAKCGRldnRvb2xzGAIgASgIIhkKF1NldFVzZXJEZXZ0b29sc1Jlc3BvbnNlMoUMCg9JZGVudGl0eVNlcnZpY2USPAoFR2V0TWUSGC5jb3BpbG90LnYxLkdldE1lUmVxdWVzdBoZLmNvcGlsb3QudjEuR2V0TWVSZXNwb25zZRJLCgpDcmVhdGVVc2VyEh0uY29waWxvdC52MS5DcmVhdGVVc2VyUmVxdWVzdBoeLmNvcGlsb3QudjEuQ3JlYXRlVXNlclJlc3BvbnNlEloKD0NyZWF0ZVdvcmtzcGFjZRIiLmNvcGlsb3QudjEuQ3JlYXRlV29ya3NwYWNlUmVxdWVzdBojLmNvcGlsb3QudjEuQ3JlYXRlV29ya3NwYWNlUmVzcG9uc2USVAoNU2V0TWVtYmVyUm9sZRIgLmNvcGlsb3QudjEuU2V0TWVtYmVyUm9sZVJlcXVlc3QaIS5jb3BpbG90LnYxLlNldE1lbWJlclJvbGVSZXNwb25zZRJOCgtMaXN0TWVtYmVycxIeLmNvcGlsb3QudjEuTGlzdE1lbWJlcnNSZXF1ZXN0Gh8uY29waWxvdC52MS5MaXN0TWVtYmVyc1Jlc3BvbnNlElEKDENyZWF0ZUFwaUtleRIfLmNvcGlsb3QudjEuQ3JlYXRlQXBpS2V5UmVxdWVzdBogLmNvcGlsb3QudjEuQ3JlYXRlQXBpS2V5UmVzcG9uc2USTgoLTGlzdEFwaUtleXMSHi5jb3BpbG90LnYxLkxpc3RBcGlLZXlzUmVxdWVzdBofLmNvcGlsb3QudjEuTGlzdEFwaUtleXNSZXNwb25zZRJRCgxSZXZva2VBcGlLZXkSHy5jb3BpbG90LnYxLlJldm9rZUFwaUtleVJlcXVlc3QaIC5jb3BpbG90LnYxLlJldm9rZUFwaUtleVJlc3BvbnNlEkgKCUxpc3RVc2VycxIcLmNvcGlsb3QudjEuTGlzdFVzZXJzUmVxdWVzdBodLmNvcGlsb3QudjEuTGlzdFVzZXJzUmVzcG9uc2USWgoPU2V0VXNlckRldnRvb2xzEiIuY29waWxvdC52MS5TZXRVc2VyRGV2dG9vbHNSZXF1ZXN0GiMuY29waWxvdC52MS5TZXRVc2VyRGV2dG9vbHNSZXNwb25zZRJRCgxHZXRNY3BDbGllbnQSHy5jb3BpbG90LnYxLkdldE1jcENsaWVudFJlcXVlc3QaIC5jb3BpbG90LnYxLkdldE1jcENsaWVudFJlc3BvbnNlEmMKEkF1dGhvcml6ZU1jcENsaWVudBIlLmNvcGlsb3QudjEuQXV0aG9yaXplTWNwQ2xpZW50UmVxdWVzdBomLmNvcGlsb3QudjEuQXV0aG9yaXplTWNwQ2xpZW50UmVzcG9uc2USVwoOQ3JlYXRlRW1iZWRLZXkSIS5jb3BpbG90LnYxLkNyZWF0ZUVtYmVkS2V5UmVxdWVzdBoiLmNvcGlsb3QudjEuQ3JlYXRlRW1iZWRLZXlSZXNwb25zZRJUCg1MaXN0RW1iZWRLZXlzEiAuY29waWxvdC52MS5MaXN0RW1iZWRLZXlzUmVxdWVzdBohLmNvcGlsb3QudjEuTGlzdEVtYmVkS2V5c1Jlc3BvbnNlElcKDlJldm9rZUVtYmVkS2V5EiEuY29waWxvdC52MS5SZXZva2VFbWJlZEtleVJlcXVlc3QaIi5jb3BpbG90LnYxLlJldm9rZUVtYmVkS2V5UmVzcG9uc2USVAoNVXBkYXRlUHJvZmlsZRIgLmNvcGlsb3QudjEuVXBkYXRlUHJvZmlsZVJlcXVlc3QaIS5jb3BpbG90LnYxLlVwZGF0ZVByb2ZpbGVSZXNwb25zZRJXCg5MaXN0TXlTZXNzaW9ucxIhLmNvcGlsb3QudjEuTGlzdE15U2Vzc2lvbnNSZXF1ZXN0GiIuY29waWxvdC52MS5MaXN0TXlTZXNzaW9uc1Jlc3BvbnNlEloKD1Jldm9rZU15U2Vzc2lvbhIiLmNvcGlsb3QudjEuUmV2b2tlTXlTZXNzaW9uUmVxdWVzdBojLmNvcGlsb3QudjEuUmV2b2tlTXlTZXNzaW9uUmVzcG9uc2VCF6oCFENvcGlsb3QuQ29udHJhY3RzLlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("Chljb3BpbG90L3YxL2lkZW50aXR5LnByb3RvEgpjb3BpbG90LnYxIkwKCk1lbWJlcnNoaXASFAoMd29ya3NwYWNlX2lkGAEgASgJEgwKBHNsdWcYAiABKAkSDAoEbmFtZRgDIAEoCRIMCgRyb2xlGAQgASgJIg4KDEdldE1lUmVxdWVzdCL1AgoNR2V0TWVSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJEg0KBWVtYWlsGAIgASgJEgwKBG5hbWUYAyABKAkSGQoRaXNfaW5zdGFuY2VfYWRtaW4YBCABKAgSGAoQa2V5X3dvcmtzcGFjZV9pZBgFIAEoCRIqCgp3b3Jrc3BhY2VzGAYgAygLMhYuY29waWxvdC52MS5NZW1iZXJzaGlwEhAKCGxhbmd1YWdlGAcgASgJEhAKCHRpbWV6b25lGAggASgJEhEKCWpvYl90aXRsZRgJIAEoCRIUCgxpbnN0cnVjdGlvbnMYCiABKAkSEgoKYXZhdGFyX3VybBgLIAEoCRIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIXCg9hZG1pbl9kYXNoYm9hcmQYDSABKAgSFgoOaG9zdF93b3Jrc3BhY2UYDiABKAkSEwoLYmFzZV9kb21haW4YDyABKAkifgoRQ3JlYXRlVXNlclJlcXVlc3QSDQoFZW1haWwYASABKAkSDAoEbmFtZRgCIAEoCRIYChBpbml0aWFsX3Bhc3N3b3JkGAMgASgJEhkKEWlzX2luc3RhbmNlX2FkbWluGAQgASgIEhcKD2FkbWluX2Rhc2hib2FyZBgFIAEoCCIlChJDcmVhdGVVc2VyUmVzcG9uc2USDwoHdXNlcl9pZBgBIAEoCSI0ChZDcmVhdGVXb3Jrc3BhY2VSZXF1ZXN0EgwKBHNsdWcYASABKAkSDAoEbmFtZRgCIAEoCSIvChdDcmVhdGVXb3Jrc3BhY2VSZXNwb25zZRIUCgx3b3Jrc3BhY2VfaWQYASABKAkiSQoUU2V0TWVtYmVyUm9sZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg0KBWVtYWlsGAIgASgJEgwKBHJvbGUYAyABKAkiKAoVU2V0TWVtYmVyUm9sZVJlc3BvbnNlEg8KB3VzZXJfaWQYASABKAkiPQoTQ3JlYXRlQXBpS2V5UmVxdWVzdBIMCgRuYW1lGAEgASgJEhgKEGtleV93b3Jrc3BhY2VfaWQYAiABKAkiNQoUQ3JlYXRlQXBpS2V5UmVzcG9uc2USDgoGa2V5X2lkGAEgASgJEg0KBXRva2VuGAIgASgJIuABCgZBcGlLZXkSDgoGa2V5X2lkGAEgASgJEgwKBG5hbWUYAiABKAkSDAoEaGludBgDIAEoCRIYChBrZXlfd29ya3NwYWNlX2lkGAQgASgJEi4KCmNyZWF0ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKDGxhc3RfdXNlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKcmV2b2tlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiFAoSTGlzdEFwaUtleXNSZXF1ZXN0IjcKE0xpc3RBcGlLZXlzUmVzcG9uc2USIAoEa2V5cxgBIAMoCzISLmNvcGlsb3QudjEuQXBpS2V5IiUKE1Jldm9rZUFwaUtleVJlcXVlc3QSDgoGa2V5X2lkGAEgASgJIhYKFFJldm9rZUFwaUtleVJlc3BvbnNlInwKFUNyZWF0ZUVtYmVkS2V5UmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDQoFYWdlbnQYAiABKAkSDAoEbmFtZRgDIAEoCRIXCg9hbGxvd2VkX29yaWdpbnMYBCADKAkSFwoPcmF0ZV9wZXJfbWludXRlGAUgASgFIjcKFkNyZWF0ZUVtYmVkS2V5UmVzcG9uc2USDgoGa2V5X2lkGAEgASgJEg0KBXRva2VuGAIgASgJItcBCghFbWJlZEtleRIOCgZrZXlfaWQYASABKAkSDQoFYWdlbnQYAiABKAkSDAoEbmFtZRgDIAEoCRIMCgRoaW50GAQgASgJEhcKD2FsbG93ZWRfb3JpZ2lucxgFIAMoCRIXCg9yYXRlX3Blcl9taW51dGUYBiABKAUSLgoKY3JlYXRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKcmV2b2tlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiLAoUTGlzdEVtYmVkS2V5c1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIjsKFUxpc3RFbWJlZEtleXNSZXNwb25zZRIiCgRrZXlzGAEgAygLMhQuY29waWxvdC52MS5FbWJlZEtleSI9ChVSZXZva2VFbWJlZEtleVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg4KBmtleV9pZBgCIAEoCSIYChZSZXZva2VFbWJlZEtleVJlc3BvbnNlIkQKBk1lbWJlchIPCgd1c2VyX2lkGAEgASgJEg0KBWVtYWlsGAIgASgJEgwKBG5hbWUYAyABKAkSDAoEcm9sZRgEIAEoCSIqChJMaXN0TWVtYmVyc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIjoKE0xpc3RNZW1iZXJzUmVzcG9uc2USIwoHbWVtYmVycxgBIAMoCzISLmNvcGlsb3QudjEuTWVtYmVyIokBChRVcGRhdGVQcm9maWxlUmVxdWVzdBIMCgRuYW1lGAEgASgJEhAKCGxhbmd1YWdlGAIgASgJEhAKCHRpbWV6b25lGAMgASgJEhEKCWpvYl90aXRsZRgEIAEoCRIUCgxpbnN0cnVjdGlvbnMYBSABKAkSFgoOYXZhdGFyX2ZpbGVfaWQYBiABKAkiFwoVVXBkYXRlUHJvZmlsZVJlc3BvbnNlItABCgtVc2VyU2Vzc2lvbhIKCgJpZBgBIAEoCRISCgp1c2VyX2FnZW50GAIgASgJEi4KCmNyZWF0ZWRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKDGxhc3Rfc2Vlbl9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKZXhwaXJlc19hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDwoHY3VycmVudBgGIAEoCCIXChVMaXN0TXlTZXNzaW9uc1JlcXVlc3QiQwoWTGlzdE15U2Vzc2lvbnNSZXNwb25zZRIpCghzZXNzaW9ucxgBIAMoCzIXLmNvcGlsb3QudjEuVXNlclNlc3Npb24iJAoWUmV2b2tlTXlTZXNzaW9uUmVxdWVzdBIKCgJpZBgBIAEoCSIZChdSZXZva2VNeVNlc3Npb25SZXNwb25zZSIoChNHZXRNY3BDbGllbnRSZXF1ZXN0EhEKCWNsaWVudF9pZBgBIAEoCSI7ChRHZXRNY3BDbGllbnRSZXNwb25zZRIMCgRuYW1lGAEgASgJEhUKDXJlZGlyZWN0X3VyaXMYAiADKAkikAEKGUF1dGhvcml6ZU1jcENsaWVudFJlcXVlc3QSEQoJY2xpZW50X2lkGAEgASgJEhQKDHJlZGlyZWN0X3VyaRgCIAEoCRIWCg5jb2RlX2NoYWxsZW5nZRgDIAEoCRINCgVzdGF0ZRgEIAEoCRIUCgx3b3Jrc3BhY2VfaWQYBSABKAkSDQoFYWxsb3cYBiABKAgiMgoaQXV0aG9yaXplTWNwQ2xpZW50UmVzcG9uc2USFAoMcmVkaXJlY3RfdXJsGAEgASgJIhIKEExpc3RVc2Vyc1JlcXVlc3QiOwoRTGlzdFVzZXJzUmVzcG9uc2USJgoFdXNlcnMYASADKAsyFy5jb3BpbG90LnYxLlVzZXJTdW1tYXJ5IpYCCgtVc2VyU3VtbWFyeRIPCgd1c2VyX2lkGAEgASgJEg0KBWVtYWlsGAIgASgJEgwKBG5hbWUYAyABKAkSGQoRaXNfaW5zdGFuY2VfYWRtaW4YBCABKAgSFwoPYWRtaW5fZGFzaGJvYXJkGAUgASgIEi4KCmNyZWF0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC2Rpc2FibGVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxsYXN0X3NlZW5fYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCndvcmtzcGFjZXMYCSABKAUiSAocU2V0VXNlckFkbWluRGFzaGJvYXJkUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJEhcKD2FkbWluX2Rhc2hib2FyZBgCIAEoCCIfCh1TZXRVc2VyQWRtaW5EYXNoYm9hcmRSZXNwb25zZSIhCg5HZXRVc2VyUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJImQKD0dldFVzZXJSZXNwb25zZRIlCgR1c2VyGAEgASgLMhcuY29waWxvdC52MS5Vc2VyU3VtbWFyeRIqCgp3b3Jrc3BhY2VzGAIgAygLMhYuY29waWxvdC52MS5NZW1iZXJzaGlwInUKEVVwZGF0ZVVzZXJSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkSDAoEbmFtZRgCIAEoCRINCgVlbWFpbBgDIAEoCRIZChFpc19pbnN0YW5jZV9hZG1pbhgEIAEoCBIXCg9hZG1pbl9kYXNoYm9hcmQYBSABKAgiFAoSVXBkYXRlVXNlclJlc3BvbnNlIjsKFlNldFVzZXJEaXNhYmxlZFJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRIQCghkaXNhYmxlZBgCIAEoCCIZChdTZXRVc2VyRGlzYWJsZWRSZXNwb25zZSI9ChhSZXNldFVzZXJQYXNzd29yZFJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRIQCghwYXNzd29yZBgCIAEoCSIbChlSZXNldFVzZXJQYXNzd29yZFJlc3BvbnNlIiQKEURlbGV0ZVVzZXJSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiFAoSRGVsZXRlVXNlclJlc3BvbnNlIhcKFUxpc3RXb3Jrc3BhY2VzUmVxdWVzdCJfChZMaXN0V29ya3NwYWNlc1Jlc3BvbnNlEjAKCndvcmtzcGFjZXMYASADKAsyHC5jb3BpbG90LnYxLldvcmtzcGFjZVN1bW1hcnkSEwoLYmFzZV9kb21haW4YAiABKAkiogEKEFdvcmtzcGFjZVN1bW1hcnkSFAoMd29ya3NwYWNlX2lkGAEgASgJEgwKBHNsdWcYAiABKAkSDAoEbmFtZRgDIAEoCRIuCgpjcmVhdGVkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIPCgdtZW1iZXJzGAUgASgFEg4KBm93bmVycxgGIAEoCRILCgN1cmwYByABKAkiSgoWVXBkYXRlV29ya3NwYWNlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDAoEc2x1ZxgCIAEoCRIMCgRuYW1lGAMgASgJIhkKF1VwZGF0ZVdvcmtzcGFjZVJlc3BvbnNlIi4KFkRlbGV0ZVdvcmtzcGFjZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIhkKF0RlbGV0ZVdvcmtzcGFjZVJlc3BvbnNlMsQRCg9JZGVudGl0eVNlcnZpY2USPAoFR2V0TWUSGC5jb3BpbG90LnYxLkdldE1lUmVxdWVzdBoZLmNvcGlsb3QudjEuR2V0TWVSZXNwb25zZRJLCgpDcmVhdGVVc2VyEh0uY29waWxvdC52MS5DcmVhdGVVc2VyUmVxdWVzdBoeLmNvcGlsb3QudjEuQ3JlYXRlVXNlclJlc3BvbnNlEloKD0NyZWF0ZVdvcmtzcGFjZRIiLmNvcGlsb3QudjEuQ3JlYXRlV29ya3NwYWNlUmVxdWVzdBojLmNvcGlsb3QudjEuQ3JlYXRlV29ya3NwYWNlUmVzcG9uc2USVAoNU2V0TWVtYmVyUm9sZRIgLmNvcGlsb3QudjEuU2V0TWVtYmVyUm9sZVJlcXVlc3QaIS5jb3BpbG90LnYxLlNldE1lbWJlclJvbGVSZXNwb25zZRJOCgtMaXN0TWVtYmVycxIeLmNvcGlsb3QudjEuTGlzdE1lbWJlcnNSZXF1ZXN0Gh8uY29waWxvdC52MS5MaXN0TWVtYmVyc1Jlc3BvbnNlElEKDENyZWF0ZUFwaUtleRIfLmNvcGlsb3QudjEuQ3JlYXRlQXBpS2V5UmVxdWVzdBogLmNvcGlsb3QudjEuQ3JlYXRlQXBpS2V5UmVzcG9uc2USTgoLTGlzdEFwaUtleXMSHi5jb3BpbG90LnYxLkxpc3RBcGlLZXlzUmVxdWVzdBofLmNvcGlsb3QudjEuTGlzdEFwaUtleXNSZXNwb25zZRJRCgxSZXZva2VBcGlLZXkSHy5jb3BpbG90LnYxLlJldm9rZUFwaUtleVJlcXVlc3QaIC5jb3BpbG90LnYxLlJldm9rZUFwaUtleVJlc3BvbnNlEkgKCUxpc3RVc2VycxIcLmNvcGlsb3QudjEuTGlzdFVzZXJzUmVxdWVzdBodLmNvcGlsb3QudjEuTGlzdFVzZXJzUmVzcG9uc2USbAoVU2V0VXNlckFkbWluRGFzaGJvYXJkEiguY29waWxvdC52MS5TZXRVc2VyQWRtaW5EYXNoYm9hcmRSZXF1ZXN0GikuY29waWxvdC52MS5TZXRVc2VyQWRtaW5EYXNoYm9hcmRSZXNwb25zZRJCCgdHZXRVc2VyEhouY29waWxvdC52MS5HZXRVc2VyUmVxdWVzdBobLmNvcGlsb3QudjEuR2V0VXNlclJlc3BvbnNlElcKDkxpc3RXb3Jrc3BhY2VzEiEuY29waWxvdC52MS5MaXN0V29ya3NwYWNlc1JlcXVlc3QaIi5jb3BpbG90LnYxLkxpc3RXb3Jrc3BhY2VzUmVzcG9uc2USWgoPVXBkYXRlV29ya3NwYWNlEiIuY29waWxvdC52MS5VcGRhdGVXb3Jrc3BhY2VSZXF1ZXN0GiMuY29waWxvdC52MS5VcGRhdGVXb3Jrc3BhY2VSZXNwb25zZRJaCg9EZWxldGVXb3Jrc3BhY2USIi5jb3BpbG90LnYxLkRlbGV0ZVdvcmtzcGFjZVJlcXVlc3QaIy5jb3BpbG90LnYxLkRlbGV0ZVdvcmtzcGFjZVJlc3BvbnNlEksKClVwZGF0ZVVzZXISHS5jb3BpbG90LnYxLlVwZGF0ZVVzZXJSZXF1ZXN0Gh4uY29waWxvdC52MS5VcGRhdGVVc2VyUmVzcG9uc2USWgoPU2V0VXNlckRpc2FibGVkEiIuY29waWxvdC52MS5TZXRVc2VyRGlzYWJsZWRSZXF1ZXN0GiMuY29waWxvdC52MS5TZXRVc2VyRGlzYWJsZWRSZXNwb25zZRJgChFSZXNldFVzZXJQYXNzd29yZBIkLmNvcGlsb3QudjEuUmVzZXRVc2VyUGFzc3dvcmRSZXF1ZXN0GiUuY29waWxvdC52MS5SZXNldFVzZXJQYXNzd29yZFJlc3BvbnNlEksKCkRlbGV0ZVVzZXISHS5jb3BpbG90LnYxLkRlbGV0ZVVzZXJSZXF1ZXN0Gh4uY29waWxvdC52MS5EZWxldGVVc2VyUmVzcG9uc2USUQoMR2V0TWNwQ2xpZW50Eh8uY29waWxvdC52MS5HZXRNY3BDbGllbnRSZXF1ZXN0GiAuY29waWxvdC52MS5HZXRNY3BDbGllbnRSZXNwb25zZRJjChJBdXRob3JpemVNY3BDbGllbnQSJS5jb3BpbG90LnYxLkF1dGhvcml6ZU1jcENsaWVudFJlcXVlc3QaJi5jb3BpbG90LnYxLkF1dGhvcml6ZU1jcENsaWVudFJlc3BvbnNlElcKDkNyZWF0ZUVtYmVkS2V5EiEuY29waWxvdC52MS5DcmVhdGVFbWJlZEtleVJlcXVlc3QaIi5jb3BpbG90LnYxLkNyZWF0ZUVtYmVkS2V5UmVzcG9uc2USVAoNTGlzdEVtYmVkS2V5cxIgLmNvcGlsb3QudjEuTGlzdEVtYmVkS2V5c1JlcXVlc3QaIS5jb3BpbG90LnYxLkxpc3RFbWJlZEtleXNSZXNwb25zZRJXCg5SZXZva2VFbWJlZEtleRIhLmNvcGlsb3QudjEuUmV2b2tlRW1iZWRLZXlSZXF1ZXN0GiIuY29waWxvdC52MS5SZXZva2VFbWJlZEtleVJlc3BvbnNlElQKDVVwZGF0ZVByb2ZpbGUSIC5jb3BpbG90LnYxLlVwZGF0ZVByb2ZpbGVSZXF1ZXN0GiEuY29waWxvdC52MS5VcGRhdGVQcm9maWxlUmVzcG9uc2USVwoOTGlzdE15U2Vzc2lvbnMSIS5jb3BpbG90LnYxLkxpc3RNeVNlc3Npb25zUmVxdWVzdBoiLmNvcGlsb3QudjEuTGlzdE15U2Vzc2lvbnNSZXNwb25zZRJaCg9SZXZva2VNeVNlc3Npb24SIi5jb3BpbG90LnYxLlJldm9rZU15U2Vzc2lvblJlcXVlc3QaIy5jb3BpbG90LnYxLlJldm9rZU15U2Vzc2lvblJlc3BvbnNlQheqAhRDb3BpbG90LkNvbnRyYWN0cy5WMWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message copilot.v1.Membership
@@ -126,11 +126,26 @@ export type GetMeResponse = Message<"copilot.v1.GetMeResponse"> & {
   createdAt?: Timestamp | undefined;
 
   /**
-   * May open DevTools (instance admin, or allowed by one; self sign-up users start with Chat only).
+   * May open Admin Dashboard (instance admin, or allowed by one; self sign-up users start with Chat only).
    *
-   * @generated from field: bool devtools = 13;
+   * @generated from field: bool admin_dashboard = 13;
    */
-  devtools: boolean;
+  adminDashboard: boolean;
+
+  /**
+   * Workspace the request host names (C-40): <slug>.<base_domain>; "main" for the bare domain. Chat opens it when the
+   * user is a member.
+   *
+   * @generated from field: string host_workspace = 14;
+   */
+  hostWorkspace: string;
+
+  /**
+   * Empty when sub-domains are off (local, dev).
+   *
+   * @generated from field: string base_domain = 15;
+   */
+  baseDomain: string;
 };
 
 /**
@@ -158,6 +173,18 @@ export type CreateUserRequest = Message<"copilot.v1.CreateUserRequest"> & {
    * @generated from field: string initial_password = 3;
    */
   initialPassword: string;
+
+  /**
+   * @generated from field: bool is_instance_admin = 4;
+   */
+  isInstanceAdmin: boolean;
+
+  /**
+   * Admin Dashboard access (C-39/C-40); users created by an admin usually have it.
+   *
+   * @generated from field: bool admin_dashboard = 5;
+   */
+  adminDashboard: boolean;
 };
 
 /**
@@ -982,9 +1009,9 @@ export type UserSummary = Message<"copilot.v1.UserSummary"> & {
   isInstanceAdmin: boolean;
 
   /**
-   * @generated from field: bool devtools = 5;
+   * @generated from field: bool admin_dashboard = 5;
    */
-  devtools: boolean;
+  adminDashboard: boolean;
 
   /**
    * @generated from field: google.protobuf.Timestamp created_at = 6;
@@ -1019,39 +1046,384 @@ export const UserSummarySchema: GenMessage<UserSummary> = /*@__PURE__*/
   messageDesc(file_copilot_v1_identity, 39);
 
 /**
- * @generated from message copilot.v1.SetUserDevtoolsRequest
+ * @generated from message copilot.v1.SetUserAdminDashboardRequest
  */
-export type SetUserDevtoolsRequest = Message<"copilot.v1.SetUserDevtoolsRequest"> & {
+export type SetUserAdminDashboardRequest = Message<"copilot.v1.SetUserAdminDashboardRequest"> & {
   /**
    * @generated from field: string user_id = 1;
    */
   userId: string;
 
   /**
-   * @generated from field: bool devtools = 2;
+   * @generated from field: bool admin_dashboard = 2;
    */
-  devtools: boolean;
+  adminDashboard: boolean;
 };
 
 /**
- * Describes the message copilot.v1.SetUserDevtoolsRequest.
- * Use `create(SetUserDevtoolsRequestSchema)` to create a new message.
+ * Describes the message copilot.v1.SetUserAdminDashboardRequest.
+ * Use `create(SetUserAdminDashboardRequestSchema)` to create a new message.
  */
-export const SetUserDevtoolsRequestSchema: GenMessage<SetUserDevtoolsRequest> = /*@__PURE__*/
+export const SetUserAdminDashboardRequestSchema: GenMessage<SetUserAdminDashboardRequest> = /*@__PURE__*/
   messageDesc(file_copilot_v1_identity, 40);
 
 /**
- * @generated from message copilot.v1.SetUserDevtoolsResponse
+ * @generated from message copilot.v1.SetUserAdminDashboardResponse
  */
-export type SetUserDevtoolsResponse = Message<"copilot.v1.SetUserDevtoolsResponse"> & {
+export type SetUserAdminDashboardResponse = Message<"copilot.v1.SetUserAdminDashboardResponse"> & {
 };
 
 /**
- * Describes the message copilot.v1.SetUserDevtoolsResponse.
- * Use `create(SetUserDevtoolsResponseSchema)` to create a new message.
+ * Describes the message copilot.v1.SetUserAdminDashboardResponse.
+ * Use `create(SetUserAdminDashboardResponseSchema)` to create a new message.
  */
-export const SetUserDevtoolsResponseSchema: GenMessage<SetUserDevtoolsResponse> = /*@__PURE__*/
+export const SetUserAdminDashboardResponseSchema: GenMessage<SetUserAdminDashboardResponse> = /*@__PURE__*/
   messageDesc(file_copilot_v1_identity, 41);
+
+/**
+ * @generated from message copilot.v1.GetUserRequest
+ */
+export type GetUserRequest = Message<"copilot.v1.GetUserRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+};
+
+/**
+ * Describes the message copilot.v1.GetUserRequest.
+ * Use `create(GetUserRequestSchema)` to create a new message.
+ */
+export const GetUserRequestSchema: GenMessage<GetUserRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 42);
+
+/**
+ * @generated from message copilot.v1.GetUserResponse
+ */
+export type GetUserResponse = Message<"copilot.v1.GetUserResponse"> & {
+  /**
+   * @generated from field: copilot.v1.UserSummary user = 1;
+   */
+  user?: UserSummary | undefined;
+
+  /**
+   * @generated from field: repeated copilot.v1.Membership workspaces = 2;
+   */
+  workspaces: Membership[];
+};
+
+/**
+ * Describes the message copilot.v1.GetUserResponse.
+ * Use `create(GetUserResponseSchema)` to create a new message.
+ */
+export const GetUserResponseSchema: GenMessage<GetUserResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 43);
+
+/**
+ * @generated from message copilot.v1.UpdateUserRequest
+ */
+export type UpdateUserRequest = Message<"copilot.v1.UpdateUserRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string email = 3;
+   */
+  email: string;
+
+  /**
+   * @generated from field: bool is_instance_admin = 4;
+   */
+  isInstanceAdmin: boolean;
+
+  /**
+   * @generated from field: bool admin_dashboard = 5;
+   */
+  adminDashboard: boolean;
+};
+
+/**
+ * Describes the message copilot.v1.UpdateUserRequest.
+ * Use `create(UpdateUserRequestSchema)` to create a new message.
+ */
+export const UpdateUserRequestSchema: GenMessage<UpdateUserRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 44);
+
+/**
+ * @generated from message copilot.v1.UpdateUserResponse
+ */
+export type UpdateUserResponse = Message<"copilot.v1.UpdateUserResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.UpdateUserResponse.
+ * Use `create(UpdateUserResponseSchema)` to create a new message.
+ */
+export const UpdateUserResponseSchema: GenMessage<UpdateUserResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 45);
+
+/**
+ * @generated from message copilot.v1.SetUserDisabledRequest
+ */
+export type SetUserDisabledRequest = Message<"copilot.v1.SetUserDisabledRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: bool disabled = 2;
+   */
+  disabled: boolean;
+};
+
+/**
+ * Describes the message copilot.v1.SetUserDisabledRequest.
+ * Use `create(SetUserDisabledRequestSchema)` to create a new message.
+ */
+export const SetUserDisabledRequestSchema: GenMessage<SetUserDisabledRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 46);
+
+/**
+ * @generated from message copilot.v1.SetUserDisabledResponse
+ */
+export type SetUserDisabledResponse = Message<"copilot.v1.SetUserDisabledResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.SetUserDisabledResponse.
+ * Use `create(SetUserDisabledResponseSchema)` to create a new message.
+ */
+export const SetUserDisabledResponseSchema: GenMessage<SetUserDisabledResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 47);
+
+/**
+ * @generated from message copilot.v1.ResetUserPasswordRequest
+ */
+export type ResetUserPasswordRequest = Message<"copilot.v1.ResetUserPasswordRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: string password = 2;
+   */
+  password: string;
+};
+
+/**
+ * Describes the message copilot.v1.ResetUserPasswordRequest.
+ * Use `create(ResetUserPasswordRequestSchema)` to create a new message.
+ */
+export const ResetUserPasswordRequestSchema: GenMessage<ResetUserPasswordRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 48);
+
+/**
+ * @generated from message copilot.v1.ResetUserPasswordResponse
+ */
+export type ResetUserPasswordResponse = Message<"copilot.v1.ResetUserPasswordResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.ResetUserPasswordResponse.
+ * Use `create(ResetUserPasswordResponseSchema)` to create a new message.
+ */
+export const ResetUserPasswordResponseSchema: GenMessage<ResetUserPasswordResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 49);
+
+/**
+ * @generated from message copilot.v1.DeleteUserRequest
+ */
+export type DeleteUserRequest = Message<"copilot.v1.DeleteUserRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+};
+
+/**
+ * Describes the message copilot.v1.DeleteUserRequest.
+ * Use `create(DeleteUserRequestSchema)` to create a new message.
+ */
+export const DeleteUserRequestSchema: GenMessage<DeleteUserRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 50);
+
+/**
+ * @generated from message copilot.v1.DeleteUserResponse
+ */
+export type DeleteUserResponse = Message<"copilot.v1.DeleteUserResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.DeleteUserResponse.
+ * Use `create(DeleteUserResponseSchema)` to create a new message.
+ */
+export const DeleteUserResponseSchema: GenMessage<DeleteUserResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 51);
+
+/**
+ * @generated from message copilot.v1.ListWorkspacesRequest
+ */
+export type ListWorkspacesRequest = Message<"copilot.v1.ListWorkspacesRequest"> & {
+};
+
+/**
+ * Describes the message copilot.v1.ListWorkspacesRequest.
+ * Use `create(ListWorkspacesRequestSchema)` to create a new message.
+ */
+export const ListWorkspacesRequestSchema: GenMessage<ListWorkspacesRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 52);
+
+/**
+ * @generated from message copilot.v1.ListWorkspacesResponse
+ */
+export type ListWorkspacesResponse = Message<"copilot.v1.ListWorkspacesResponse"> & {
+  /**
+   * @generated from field: repeated copilot.v1.WorkspaceSummary workspaces = 1;
+   */
+  workspaces: WorkspaceSummary[];
+
+  /**
+   * @generated from field: string base_domain = 2;
+   */
+  baseDomain: string;
+};
+
+/**
+ * Describes the message copilot.v1.ListWorkspacesResponse.
+ * Use `create(ListWorkspacesResponseSchema)` to create a new message.
+ */
+export const ListWorkspacesResponseSchema: GenMessage<ListWorkspacesResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 53);
+
+/**
+ * @generated from message copilot.v1.WorkspaceSummary
+ */
+export type WorkspaceSummary = Message<"copilot.v1.WorkspaceSummary"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string slug = 2;
+   */
+  slug: string;
+
+  /**
+   * @generated from field: string name = 3;
+   */
+  name: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 4;
+   */
+  createdAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: int32 members = 5;
+   */
+  members: number;
+
+  /**
+   * Owner emails, comma separated.
+   *
+   * @generated from field: string owners = 6;
+   */
+  owners: string;
+
+  /**
+   * https://<slug>.<base_domain> ("main": the bare domain); empty without a base domain.
+   *
+   * @generated from field: string url = 7;
+   */
+  url: string;
+};
+
+/**
+ * Describes the message copilot.v1.WorkspaceSummary.
+ * Use `create(WorkspaceSummarySchema)` to create a new message.
+ */
+export const WorkspaceSummarySchema: GenMessage<WorkspaceSummary> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 54);
+
+/**
+ * @generated from message copilot.v1.UpdateWorkspaceRequest
+ */
+export type UpdateWorkspaceRequest = Message<"copilot.v1.UpdateWorkspaceRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string slug = 2;
+   */
+  slug: string;
+
+  /**
+   * @generated from field: string name = 3;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message copilot.v1.UpdateWorkspaceRequest.
+ * Use `create(UpdateWorkspaceRequestSchema)` to create a new message.
+ */
+export const UpdateWorkspaceRequestSchema: GenMessage<UpdateWorkspaceRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 55);
+
+/**
+ * @generated from message copilot.v1.UpdateWorkspaceResponse
+ */
+export type UpdateWorkspaceResponse = Message<"copilot.v1.UpdateWorkspaceResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.UpdateWorkspaceResponse.
+ * Use `create(UpdateWorkspaceResponseSchema)` to create a new message.
+ */
+export const UpdateWorkspaceResponseSchema: GenMessage<UpdateWorkspaceResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 56);
+
+/**
+ * @generated from message copilot.v1.DeleteWorkspaceRequest
+ */
+export type DeleteWorkspaceRequest = Message<"copilot.v1.DeleteWorkspaceRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+};
+
+/**
+ * Describes the message copilot.v1.DeleteWorkspaceRequest.
+ * Use `create(DeleteWorkspaceRequestSchema)` to create a new message.
+ */
+export const DeleteWorkspaceRequestSchema: GenMessage<DeleteWorkspaceRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 57);
+
+/**
+ * @generated from message copilot.v1.DeleteWorkspaceResponse
+ */
+export type DeleteWorkspaceResponse = Message<"copilot.v1.DeleteWorkspaceResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.DeleteWorkspaceResponse.
+ * Use `create(DeleteWorkspaceResponseSchema)` to create a new message.
+ */
+export const DeleteWorkspaceResponseSchema: GenMessage<DeleteWorkspaceResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_identity, 58);
 
 /**
  * Identity (H01): the caller, workspaces, members, API keys and embed keys. Tokens are returned only at creation.
@@ -1125,7 +1497,7 @@ export const IdentityService: GenService<{
   },
   /**
    * MCP OAuth consent page (MCP-07): the registered client's name, then the user's decision → redirect URL.
-   * Users of the instance (instance admins): DevTools → Users.
+   * Users of the instance (instance admins): Admin Dashboard → Users.
    *
    * @generated from rpc copilot.v1.IdentityService.ListUsers
    */
@@ -1135,12 +1507,82 @@ export const IdentityService: GenService<{
     output: typeof ListUsersResponseSchema;
   },
   /**
-   * @generated from rpc copilot.v1.IdentityService.SetUserDevtools
+   * @generated from rpc copilot.v1.IdentityService.SetUserAdminDashboard
    */
-  setUserDevtools: {
+  setUserAdminDashboard: {
     methodKind: "unary";
-    input: typeof SetUserDevtoolsRequestSchema;
-    output: typeof SetUserDevtoolsResponseSchema;
+    input: typeof SetUserAdminDashboardRequestSchema;
+    output: typeof SetUserAdminDashboardResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.IdentityService.GetUser
+   */
+  getUser: {
+    methodKind: "unary";
+    input: typeof GetUserRequestSchema;
+    output: typeof GetUserResponseSchema;
+  },
+  /**
+   * Workspaces of the instance (instance admins) with their address; rename / change slug (workspace.manage); soft delete.
+   *
+   * @generated from rpc copilot.v1.IdentityService.ListWorkspaces
+   */
+  listWorkspaces: {
+    methodKind: "unary";
+    input: typeof ListWorkspacesRequestSchema;
+    output: typeof ListWorkspacesResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.IdentityService.UpdateWorkspace
+   */
+  updateWorkspace: {
+    methodKind: "unary";
+    input: typeof UpdateWorkspaceRequestSchema;
+    output: typeof UpdateWorkspaceResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.IdentityService.DeleteWorkspace
+   */
+  deleteWorkspace: {
+    methodKind: "unary";
+    input: typeof DeleteWorkspaceRequestSchema;
+    output: typeof DeleteWorkspaceResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.IdentityService.UpdateUser
+   */
+  updateUser: {
+    methodKind: "unary";
+    input: typeof UpdateUserRequestSchema;
+    output: typeof UpdateUserResponseSchema;
+  },
+  /**
+   * Disable signs the user out everywhere and revokes their API keys; their data stays.
+   *
+   * @generated from rpc copilot.v1.IdentityService.SetUserDisabled
+   */
+  setUserDisabled: {
+    methodKind: "unary";
+    input: typeof SetUserDisabledRequestSchema;
+    output: typeof SetUserDisabledResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.IdentityService.ResetUserPassword
+   */
+  resetUserPassword: {
+    methodKind: "unary";
+    input: typeof ResetUserPasswordRequestSchema;
+    output: typeof ResetUserPasswordResponseSchema;
+  },
+  /**
+   * Only for users without conversations, runs or files (IAM_USER_HAS_DATA otherwise: disable them).
+   *
+   * @generated from rpc copilot.v1.IdentityService.DeleteUser
+   */
+  deleteUser: {
+    methodKind: "unary";
+    input: typeof DeleteUserRequestSchema;
+    output: typeof DeleteUserResponseSchema;
   },
   /**
    * @generated from rpc copilot.v1.IdentityService.GetMcpClient

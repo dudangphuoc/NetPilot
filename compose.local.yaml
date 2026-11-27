@@ -1,5 +1,5 @@
 # Standalone laptop stack (FIX-10, no infra machine): deploy/local/init.sh once, deploy/node/build.sh, then
-#   docker compose -f compose.local.yaml up -d      → http://127.0.0.1:8090/chat/ · /devtools/
+#   docker compose -f compose.local.yaml up -d      → http://127.0.0.1:8090/chat/ · /admin-dashboard/
 name: copilot-local
 include:
   - path: deploy/local/compose.yaml

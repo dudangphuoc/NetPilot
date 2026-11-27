@@ -3,7 +3,7 @@ import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { api, errorMessage } from "@copilot/client";
 import { cx, t } from "@copilot/ui";
 
-/** 👍 / 👎 on an answer; 👎 asks for a reason (it may become an eval case in DevTools). The vote can be changed. */
+/** 👍 / 👎 on an answer; 👎 asks for a reason (it may become an eval case in Admin Dashboard). The vote can be changed. */
 export function Feedback({ messageId }: { messageId: string }) {
   const [vote, setVote] = useState(0);
   const [asking, setAsking] = useState(false);

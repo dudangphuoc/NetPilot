@@ -7,7 +7,7 @@
 | Phase | Tiến độ |
 |---|---|
 | P0 Nền tảng & spike | ✅ 7/8 việc (DocGen ⬜) |
-| P1 Harness MVP + DevTools + Chatbox UI | 🟡 9/11 đợt xong, 2 đợt gần xong (1.8, 1.9) · cổng nghiệm thu 6/9 (3 mục một phần) |
+| P1 Harness MVP + Admin Dashboard + Chatbox UI | 🟡 9/11 đợt xong, 2 đợt gần xong (1.8, 1.9) · cổng nghiệm thu 6/9 (3 mục một phần) |
 | P2, P3 | ⬜ |
 
 ## P0
@@ -35,7 +35,7 @@
 | 1.5 Governance & run | ✅ | Policy YAML, kill switch, audit, run/sự kiện/approval trong Postgres, duyệt sửa args + resume nền, huỷ, `interrupted`; hàng đợi `runs.queue` (`SKIP LOCKED`, giới hạn mỗi node), `ReplayRun` từ bước, `StepFinished` (token/độ trễ/model), `WatchRuns` | Ép `approvers` theo policy; gom/xoá `TextDelta` cũ; huỷ xuyên tiến trình |
 | 1.6 Kênh chat proto | ✅ | Lượt chat chạy nền + nối lại `after_seq`, heartbeat 20 s, bắt buộc đăng nhập, `Stream/Regenerate/Resume/SubmitToolResult/Cancel`, thread cây (sửa câu hỏi, regenerate), `ThreadService`; 10 kịch bản | `OpenSession` (P3), tiêu đề bằng model, huỷ xuyên tiến trình |
 | 1.7 MAF adapter | ✅ | Trong tiến trình (`maf-hello`) + **MAF runner** (C-30: `RemoteAIAgent`, `copilot.plugin.v1`, plugin `[CopilotAgent]`, mẫu `briefing` dùng Handlebars.Net); 6 kịch bản chạy lại qua runner | Chuyển agent cụ thể của agentic-assistant; session MAF qua `ChatHistoryProvider` |
-| 1.8 DevTools | ✅ | 17/17 màn hình + Hạ tầng, S-06 Môi trường dev/prod (ghim, thăng cấp, ngân sách, C-33): Sessions trực tiếp (`WatchRuns`), Trace + Replay (S-15), Usage (S-16), Evals (S-13), Playground có agent runtime/MAF runner; vi/en | staging (P2) |
+| 1.8 Admin Dashboard | ✅ | 17/17 màn hình + Hạ tầng, S-06 Môi trường dev/prod (ghim, thăng cấp, ngân sách, C-33): Sessions trực tiếp (`WatchRuns`), Trace + Replay (S-15), Usage (S-16), Evals (S-13), Playground có agent runtime/MAF runner; vi/en | staging (P2) |
 | 1.9 Chatbox UI | 🟡 | Chat (nhánh, tạo lại, duyệt, dừng, nối lại), chọn model theo lượt / tạo lại với model khác, tiêu đề do model, chấm chờ duyệt, ⌘K, trích nguồn `[n]`, token từng lượt, bảng Context + compact (C-32), chuyên gia động, đính kèm + chip file, 👍/👎, khối Suy luận, trang Tài khoản (hồ sơ, cá nhân hoá, bảo mật, thiết bị, Key của tôi), tự đăng ký, vi/en | Ảo hoá danh sách dài, shiki, bộ thực thi tool phía client, giọng nói |
 | 1.10 Eval tối thiểu | ✅ | Module evals (tiêu chí xác định, 👎 → case, chạy nền), bộ mẫu 10 case 10/10 trên qwen3:8b; `tools/Copilot.Scenarios` 112 kịch bản | Chạy trong CI (repo chưa có remote) |
 
@@ -43,9 +43,9 @@
 
 | # | Hành trình | | Chặn bởi |
 |---|---|---|---|
-| 1 | Admin thêm connection, người dùng thêm key riêng, test, usage đúng chủ | ✅ | DevTools Providers + Chatbox "Key của tôi"; kịch bản BYOK |
+| 1 | Admin thêm connection, người dùng thêm key riêng, test, usage đúng chủ | ✅ | Admin Dashboard Providers + Chatbox "Key của tôi"; kịch bản BYOK |
 | 2 | TypeSafe trả `choice` + confidence; ngắt mạng → heuristic | ✅ | Kịch bản endpoint giả; chưa thử key thật |
-| 3 | Builder tạo agent trong DevTools, gắn tool nội bộ + MCP + client, thử, xem trace | 🟡 | Agents/Tools/Playground/Trace có; chưa đi trọn hành trình với MCP thật + tool client |
+| 3 | Builder tạo agent trong Admin Dashboard, gắn tool nội bộ + MCP + client, thử, xem trace | 🟡 | Agents/Tools/Playground/Trace có; chưa đi trọn hành trình với MCP thật + tool client |
 | 4 | 10 case eval, đạt ≥ 8, publish | ✅ | Bộ mẫu 10/10 trên qwen3:8b (2026-11-26) |
 | 5 | Người dùng chat trên **Chatbox UI** bằng key của mình; thẻ duyệt → tool chạy | ✅ | Chat thật trên node (qwen3), Sessions trực tiếp; thẻ duyệt có kịch bản + UI |
 | 6 | Agent MAF có sẵn chạy từ Chatbox và Playground, bị chặn chờ duyệt | 🟡 | Trong tiến trình + runner (`briefing`) đạt; chưa chuyển agent của agentic-assistant |

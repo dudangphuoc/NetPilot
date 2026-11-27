@@ -4,7 +4,7 @@ using Copilot.Modules.Runs.Persistence;
 
 namespace Copilot.Modules.Runs.Commands;
 
-/// <summary>Approval queue of a workspace (DevTools S-04): pending by default, newest first.</summary>
+/// <summary>Approval queue of a workspace (Admin Dashboard S-04): pending by default, newest first.</summary>
 [RequiresPermission("run.read")]
 public sealed record ListApprovalsQuery(Guid WorkspaceId, ApprovalStatus? Status = ApprovalStatus.Pending, int Limit = 100) : IQuery<List<ApprovalRow>>;
 

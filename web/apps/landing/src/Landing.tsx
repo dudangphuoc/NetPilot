@@ -27,7 +27,7 @@ export function Landing() {
       <Statements />
       <Features />
       <section id="status" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-24">
-        <Head tag={t("Trực tiếp")} title={t("Nhìn vào hệ thống ngay lúc này")} text={t("Một lát cắt nhỏ của DevTools: sức khoẻ hệ thống đo trực tiếp mỗi phút. Không có tên, không có nội dung hội thoại.")} />
+        <Head tag={t("Trực tiếp")} title={t("Nhìn vào hệ thống ngay lúc này")} text={t("Một lát cắt nhỏ của Admin Dashboard: sức khoẻ hệ thống đo trực tiếp mỗi phút. Không có tên, không có nội dung hội thoại.")} />
         <Status />
       </section>
       <Steps />
@@ -221,7 +221,7 @@ function Features() {
     { icon: <Library size={20} />, title: t("Tri thức trích nguồn"), text: t("Tìm theo nghĩa và đồ thị quan hệ trên tài liệu nội bộ; câu trả lời có chip nguồn.") },
     { icon: <ShieldCheck size={20} />, title: t("Duyệt trước khi làm"), text: t("Thẻ duyệt ngay trong Chat: duyệt, từ chối hoặc sửa tham số.") },
     { icon: <KeyRound size={20} />, title: t("Key và gói của bạn"), text: t("OpenAI, Anthropic, DeepSeek, Gemini… hoặc gói GitHub Copilot của chính bạn.") },
-    { icon: <Workflow size={20} />, title: t("DevTools cho người dựng agent"), text: t("Agent, công cụ, playground, trace từng bước, chi phí, bộ eval, môi trường dev/prod.") },
+    { icon: <Workflow size={20} />, title: t("Admin Dashboard cho người dựng agent"), text: t("Agent, công cụ, playground, trace từng bước, chi phí, bộ eval, môi trường dev/prod.") },
     { icon: <Plug size={20} />, title: t("Dùng từ app bạn quen"), text: t("Claude Code, Codex, Antigravity gọi công cụ và tri thức của workspace qua MCP, có duyệt và nhật ký.") },
   ];
   return (

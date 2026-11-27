@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 namespace Copilot.Modules.Knowledge.Ingestion;
 
 /// <summary>Processes queued sources one at a time (SKIP LOCKED, so several nodes share the queue): extract → chunk →
-/// embed → entity graph; progress is written to the source row (stage, counts) for DevTools.</summary>
+/// embed → entity graph; progress is written to the source row (stage, counts) for Admin Dashboard.</summary>
 public sealed class KnowledgeWorker(IServiceScopeFactory scopes, SourceProcessor processor, IClock clock, ILogger<KnowledgeWorker> log) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)

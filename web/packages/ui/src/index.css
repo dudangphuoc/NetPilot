@@ -55,11 +55,11 @@
   color-scheme: light;
   --t-bg: #f6f7f9; --t-surface: #ffffff; --t-surface-2: #f3f4f6; --t-overlay: #ffffff;
   --t-fg: #0f172a; --t-fg-muted: #475569; --t-fg-subtle: #94a3b8; --t-line: #e2e8f0;
-  --t-primary: #2563eb; --t-primary-fg: #ffffff; --t-accent: #7c3aed;
+  --t-primary: #7c3aed; --t-primary-fg: #ffffff; --t-accent: #c026d3;
   --t-success: #059669; --t-warning: #d97706; --t-danger: #e11d48; --t-info: #0284c7;
   --s50: #f8fafc; --s100: #f1f5f9; --s200: #e2e8f0; --s300: #cbd5e1; --s400: #94a3b8; --s500: #64748b;
   --s600: #475569; --s700: #334155; --s800: #1e293b; --s900: #0f172a; --s950: #020617;
-  --b50: #eff6ff; --b100: #dbeafe; --b600: #1d4ed8; --b700: #1e40af;
+  --b50: #f5f3ff; --b100: #ede9fe; --b600: #6d28d9; --b700: #5b21b6;
   --r50: #fff1f2; --r100: #ffe4e6; --r200: #fecdd3; --r600: #e11d48; --r700: #be123c; --r800: #9f1239;
   --a50: #fffbeb; --a100: #fef3c7; --a200: #fde68a; --a600: #d97706; --a700: #b45309; --a800: #92400e;
   --e50: #ecfdf5; --e100: #d1fae5; --e200: #a7f3d0; --e600: #059669; --e700: #047857; --e800: #065f46;
@@ -70,13 +70,13 @@
 /* Dark (default) — slate scale inverted: low numbers = dark backgrounds, high numbers = light text */
 [data-theme=dark] {
   color-scheme: dark;
-  --t-bg: #0d1015; --t-surface: #151920; --t-surface-2: #1b2029; --t-overlay: #1b2029;
-  --t-fg: #e6e9ef; --t-fg-muted: #a3acba; --t-fg-subtle: #6b7484; --t-line: #262c37;
-  --t-primary: #4f8cff; --t-primary-fg: #ffffff; --t-accent: #a78bfa;
+  --t-bg: #0c0b12; --t-surface: #14121c; --t-surface-2: #1c1927; --t-overlay: #1c1927;
+  --t-fg: #ebe9f2; --t-fg-muted: #aaa5bb; --t-fg-subtle: #736e86; --t-line: #29253a;
+  --t-primary: #8b5cf6; --t-primary-fg: #ffffff; --t-accent: #e879f9;
   --t-success: #34d399; --t-warning: #fbbf24; --t-danger: #fb7185; --t-info: #38bdf8;
   --s50: #11151b; --s100: #1b2029; --s200: #262c37; --s300: #343b48; --s400: #5b6475; --s500: #8a93a3;
   --s600: #a9b1bf; --s700: #c7cdd7; --s800: #dfe3ea; --s900: #eef1f5; --s950: #f8fafc;
-  --b50: #16233d; --b100: #1c2d4f; --b600: #7aa7ff; --b700: #a5c3ff;
+  --b50: #1e1533; --b100: #2a1d47; --b600: #a78bfa; --b700: #c4b5fd;
   --r50: #2a1419; --r100: #3a1a21; --r200: #5a2430; --r600: #fb7185; --r700: #fda4af; --r800: #fecdd3;
   --a50: #2a2010; --a100: #3a2c12; --a200: #5c4514; --a600: #fbbf24; --a700: #fcd34d; --a800: #fde68a;
   --e50: #0f2620; --e100: #12342a; --e200: #18503f; --e600: #34d399; --e700: #6ee7b7; --e800: #a7f3d0;
@@ -90,14 +90,14 @@ code, pre, .mono { font-family: var(--font-mono); }
 ::selection { background: color-mix(in oklab, var(--t-primary) 35%, transparent); }
 
 /* Tailwind v4: shared classes declared with @utility. */
-@utility card { @apply rounded-xl border border-line bg-surface p-4; }
+@utility card { @apply rounded-xl border border-line bg-surface p-4 shadow-[0_1px_0_rgb(255_255_255/0.03)_inset]; }
 @utility btn-base { @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50; }
 @utility btn-primary { @apply btn-base bg-primary text-primary-fg hover:brightness-110; }
 @utility btn-ghost { @apply btn-base border border-line bg-surface text-fg hover:bg-surface-2; }
 @utility btn-danger { @apply btn-base bg-danger text-white hover:brightness-110; }
 @utility input { @apply w-full rounded-md border border-line bg-surface-2 px-3 py-1.5 text-sm text-fg outline-none placeholder:text-fg-subtle focus:border-primary focus:ring-2 focus:ring-primary/25; }
 @utility label { @apply mb-1 block text-xs font-medium text-fg-muted; }
-@utility badge { @apply inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium; }
+@utility badge { @apply inline-flex max-w-full items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium; }
 @utility skeleton { @apply animate-pulse rounded-md bg-surface-2; }
 
 /* Right-side sheet (instead of popups): slides in from the right edge. */
@@ -127,7 +127,7 @@ body { overflow-wrap: break-word; }
 html, body, #root { height: 100%; }
 body { font-size: 14px; }
 
-/* Assistant answers rendered from Markdown in DevTools (session view). */
+/* Assistant answers rendered from Markdown in Admin Dashboard (session view). */
 .prose-run p { margin: 0.35rem 0; }
 .prose-run ul { list-style: disc; padding-left: 1.3rem; margin: 0.35rem 0; }
 .prose-run ol { list-style: decimal; padding-left: 1.3rem; margin: 0.35rem 0; }
@@ -136,3 +136,10 @@ body { font-size: 14px; }
 .prose-run :not(pre) > code { background: var(--t-surface-2); border-radius: 4px; padding: 0.05rem 0.3rem; font-size: 0.85em; }
 .prose-run table { font-size: 0.8rem; } .prose-run th, .prose-run td { border: 1px solid var(--t-line); padding: 0.25rem 0.5rem; }
 .prose-run a { color: var(--t-primary); text-decoration: underline; }
+
+/* Thin, quiet scrollbars everywhere (sidebar, tables, sheets): no track, a rounded thumb that brightens on hover. */
+* { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--t-fg) 18%, transparent) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--t-fg) 16%, transparent); border-radius: 9999px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: color-mix(in oklab, var(--t-fg) 30%, transparent); }

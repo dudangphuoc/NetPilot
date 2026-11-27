@@ -36,11 +36,15 @@ message KnowledgeSource {
   int32 relations = 11;
   google.protobuf.Timestamp created_at = 12;
   google.protobuf.Timestamp updated_at = 13;
+  // Set: private to this user (C-41).
+  string owner_user_id = 14;
 }
 
 message AddSourceRequest {
   string workspace_id = 1;
   string file_id = 2;
+  // Private to the caller (searched only in their chats, C-41); otherwise shared with the workspace (agent.write).
+  bool private = 3;
 }
 message AddSourceResponse {
   string source_id = 1;
@@ -48,10 +52,31 @@ message AddSourceResponse {
 
 message ListSourcesRequest {
   string workspace_id = 1;
+  // Deprecated: scope "all" (with chat attachments) when scope is empty.
   bool include_threads = 2;
+  // workspace (shared, default) | private (users' own documents) | threads (chat attachments) | all
+  string scope = 3;
+  // Name contains (case-insensitive).
+  string query = 4;
+  // Next page: created_at and id of the last source of the previous page.
+  google.protobuf.Timestamp before_at = 5;
+  string before_id = 6;
+  // Default 50, at most 200.
+  int32 limit = 7;
+  // Only the caller's private documents (any member; Chat → My documents).
+  bool mine = 8;
 }
 message ListSourcesResponse {
   repeated KnowledgeSource sources = 1;
+  bool more = 2;
+  SourceCounts counts = 3;
+}
+message SourceCounts {
+  int32 workspace = 1;
+  int32 private = 2;
+  int32 threads = 3;
+  // Indexed chunks of shared and private documents.
+  int32 chunks = 4;
 }
 
 message Chunk {

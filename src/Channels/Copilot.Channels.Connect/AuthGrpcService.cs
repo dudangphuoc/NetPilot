@@ -1,6 +1,8 @@
 using Copilot.Contracts.V1;
 using Copilot.Cqrs;
 using Copilot.Modules.Identity.Sessions;
+using Copilot.Modules.Identity.Workspaces;
+using Microsoft.Extensions.DependencyInjection;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Microsoft.AspNetCore.Http;
@@ -18,6 +20,7 @@ public sealed class AuthGrpcService(IMediator mediator, SignupPolicy signup) : A
         if (!outcome.Ok)
             throw new RpcException(new Status(StatusCode.Unauthenticated, outcome.FailureReason == "IAM_ACCOUNT_LOCKED" ? "Account temporarily locked" : "Incorrect email or password"),
                 new Metadata { { "x-error-reason", outcome.FailureReason ?? "IAM_INVALID_CREDENTIALS" } });
+        if (Cookie(http, null).Domain is not null) http.Response.Cookies.Delete(SessionPolicy.CookieName, HostOnly(http));
         http.Response.Cookies.Append(SessionPolicy.CookieName, outcome.Token!, Cookie(http, outcome.ExpiresAt));
         return new LoginResponse { UserId = outcome.UserId!.Value.ToString(), ExpiresAt = Timestamp.FromDateTimeOffset(outcome.ExpiresAt!.Value) };
     }
@@ -37,6 +40,7 @@ public sealed class AuthGrpcService(IMediator mediator, SignupPolicy signup) : A
         await mediator.Send(new LogoutCommand(), context.CancellationToken);
         var http = context.GetHttpContext();
         http.Response.Cookies.Delete(SessionPolicy.CookieName, Cookie(http, null));
+        http.Response.Cookies.Delete(SessionPolicy.CookieName, HostOnly(http));
         return new LogoutResponse();
     }
 
@@ -46,8 +50,15 @@ public sealed class AuthGrpcService(IMediator mediator, SignupPolicy signup) : A
     public override async Task<SetUserPasswordResponse> SetUserPassword(SetUserPasswordRequest request, ServerCallContext context) =>
         new() { UserId = (await mediator.Send(new SetUserPasswordCommand(request.Email, request.Password), context.CancellationToken)).ToString() };
 
-    private static CookieOptions Cookie(HttpContext http, DateTimeOffset? expires) => new()
+    private static CookieOptions HostOnly(HttpContext http) => new() { HttpOnly = true, Secure = http.Request.IsHttps, SameSite = SameSiteMode.Strict, Path = "/" };
+
+    /// <summary>On &lt;domain&gt; and its workspace sub-domains (C-40) the cookie is set for the base domain, so one
+    /// sign-in serves every workspace address.</summary>
+    private static CookieOptions Cookie(HttpContext http, DateTimeOffset? expires)
     {
-        HttpOnly = true, Secure = http.Request.IsHttps, SameSite = SameSiteMode.Strict, Path = "/", Expires = expires,
-    };
+        var baseDomain = http.RequestServices.GetRequiredService<WorkspaceHosts>().BaseDomain;
+        var host = http.Request.Host.Host.ToLowerInvariant();
+        var shared = baseDomain.Length > 0 && (host == baseDomain || host.EndsWith("." + baseDomain, StringComparison.Ordinal));
+        return new() { HttpOnly = true, Secure = http.Request.IsHttps, SameSite = SameSiteMode.Strict, Path = "/", Expires = expires, Domain = shared ? baseDomain : null };
+    }
 }

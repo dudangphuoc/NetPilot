@@ -7,10 +7,14 @@ public static partial class KnowledgeSql
 {
     [SqlQuery("Knowledge/InsertSource.sql")]
     public static partial Task InsertSourceAsync(this IWriteSession db, Guid id, Guid workspaceId, Guid? threadId, Guid fileId, string name, string mediaType,
-        Guid createdBy, DateTimeOffset now, CancellationToken ct);
+        Guid createdBy, DateTimeOffset now, Guid? ownerUserId, CancellationToken ct);
 
     [SqlQuery("Knowledge/ListSources.sql")]
-    public static partial Task<List<SourceRow>> ListSourcesAsync(this IReadSession db, Guid workspaceId, bool includeThreads, CancellationToken ct);
+    public static partial Task<List<SourceRow>> ListSourcesAsync(this IReadSession db, Guid workspaceId, string scope, Guid? owner, string query,
+        DateTimeOffset? beforeAt, Guid? beforeId, int limit, CancellationToken ct);
+
+    [SqlQuery("Knowledge/SourceCounts.sql")]
+    public static partial Task<SourceCountsRow?> SourceCountsAsync(this IReadSession db, Guid workspaceId, CancellationToken ct);
 
     [SqlQuery("Knowledge/GetSource.sql")]
     public static partial Task<SourceRow?> GetSourceAsync(this IReadSession db, Guid workspaceId, Guid id, CancellationToken ct);
@@ -42,5 +46,6 @@ public static partial class KnowledgeSql
     public static partial Task<List<ChunkRow>> ListChunksAsync(this IReadSession db, Guid workspaceId, Guid sourceId, int limit, CancellationToken ct);
 
     [SqlQuery("Knowledge/SearchChunks.sql")]
-    public static partial Task<List<HitRow>> SearchChunksAsync(this IReadSession db, string query, Guid workspaceId, Guid? threadId, int limit, CancellationToken ct);
+    public static partial Task<List<HitRow>> SearchChunksAsync(this IReadSession db, string query, Guid workspaceId, Guid? userId, Guid? threadId, int limit,
+        CancellationToken ct);
 }

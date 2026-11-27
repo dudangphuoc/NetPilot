@@ -617,3 +617,19 @@ lời đúng), sáng/tối, 375 px.
 - Người tự đăng ký vào DevTools thấy màn "dành cho người vận hành" + nút mở Chat.
 
 **Kiểm chứng:** kịch bản `signup_user_chat_only_until_admin_allows`; bộ kịch bản 132/134 (2 bài tri thức cần embedding).
+
+## 2026-11-27 — Admin Dashboard, workspace theo địa chỉ, người dùng CRUD, tri thức theo phạm vi (C-40, C-41)
+
+- DevTools → **Admin Dashboard** (`/admin-dashboard`, chuyển hướng từ `/devtools`); theme tím đồng bộ Chat/landing; trang danh sách
+  không còn kéo thẻ hết chiều cao (`Card fill` chỉ cho trang làm việc: Playground, Policies, phiên, Decision); thanh cuộn mảnh.
+- **Người dùng**: thêm / sửa (tên, email, quản trị hệ thống, quyền Admin Dashboard) / khoá-mở khoá / đặt lại mật khẩu / xoá
+  (chỉ khi chưa có dữ liệu) trong panel phải; hộp xác nhận gõ lại email. Các tài khoản "Cookie" trên prod là tài khoản thử do
+  kịch bản gRPC tạo ngày 25/11, xoá được ở đây.
+- **Workspace**: `demo` → `main`; `<slug>.<domain>` mở workspace trong Chat (chip workspace ở thanh bên, cảnh báo khi chưa là thành
+  viên); trang Workspace: địa chỉ, owner, thành viên + vai trò, đổi tên/slug, xoá mềm (trừ main).
+- **Tri thức**: dùng chung / riêng tư (Chat → Tài liệu của tôi) / đính kèm hội thoại; tìm vector có lọc + iterative scan; danh
+  sách nguồn phân trang.
+
+**Kiểm chứng:** build + CodeGate; kịch bản 134/137 tại chỗ (3 bài tri thức cần bge-m3, chạy trên CI); xem giao diện trên server
+tại chỗ: Người dùng (tạo, panel, xác nhận xoá), Workspace, Tri thức, Chat (chip, Tài liệu của tôi).
+**Cần ở hạ tầng:** `Workspaces__BaseDomain` cho server và chứng chỉ + host `*.copilot.hexbox.vn` ở ingress (gitops).

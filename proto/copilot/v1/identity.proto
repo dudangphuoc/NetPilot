@@ -17,9 +17,20 @@ service IdentityService {
   rpc ListApiKeys(ListApiKeysRequest) returns (ListApiKeysResponse);
   rpc RevokeApiKey(RevokeApiKeyRequest) returns (RevokeApiKeyResponse);
   // MCP OAuth consent page (MCP-07): the registered client's name, then the user's decision → redirect URL.
-  // Users of the instance (instance admins): DevTools → Users.
+  // Users of the instance (instance admins): Admin Dashboard → Users.
   rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
-  rpc SetUserDevtools(SetUserDevtoolsRequest) returns (SetUserDevtoolsResponse);
+  rpc SetUserAdminDashboard(SetUserAdminDashboardRequest) returns (SetUserAdminDashboardResponse);
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+  // Workspaces of the instance (instance admins) with their address; rename / change slug (workspace.manage); soft delete.
+  rpc ListWorkspaces(ListWorkspacesRequest) returns (ListWorkspacesResponse);
+  rpc UpdateWorkspace(UpdateWorkspaceRequest) returns (UpdateWorkspaceResponse);
+  rpc DeleteWorkspace(DeleteWorkspaceRequest) returns (DeleteWorkspaceResponse);
+  rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse);
+  // Disable signs the user out everywhere and revokes their API keys; their data stays.
+  rpc SetUserDisabled(SetUserDisabledRequest) returns (SetUserDisabledResponse);
+  rpc ResetUserPassword(ResetUserPasswordRequest) returns (ResetUserPasswordResponse);
+  // Only for users without conversations, runs or files (IAM_USER_HAS_DATA otherwise: disable them).
+  rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);
   rpc GetMcpClient(GetMcpClientRequest) returns (GetMcpClientResponse);
   rpc AuthorizeMcpClient(AuthorizeMcpClientRequest) returns (AuthorizeMcpClientResponse);
   rpc CreateEmbedKey(CreateEmbedKeyRequest) returns (CreateEmbedKeyResponse);
@@ -55,14 +66,22 @@ message GetMeResponse {
   // Empty when no avatar; otherwise /files/{id} (only the owner can load it).
   string avatar_url = 11;
   google.protobuf.Timestamp created_at = 12;
-  // May open DevTools (instance admin, or allowed by one; self sign-up users start with Chat only).
-  bool devtools = 13;
+  // May open Admin Dashboard (instance admin, or allowed by one; self sign-up users start with Chat only).
+  bool admin_dashboard = 13;
+  // Workspace the request host names (C-40): <slug>.<base_domain>; "main" for the bare domain. Chat opens it when the
+  // user is a member.
+  string host_workspace = 14;
+  // Empty when sub-domains are off (local, dev).
+  string base_domain = 15;
 }
 
 message CreateUserRequest {
   string email = 1;
   string name = 2;
   string initial_password = 3;
+  bool is_instance_admin = 4;
+  // Admin Dashboard access (C-39/C-40); users created by an admin usually have it.
+  bool admin_dashboard = 5;
 }
 
 message CreateUserResponse {
@@ -234,7 +253,7 @@ message UserSummary {
   string email = 2;
   string name = 3;
   bool is_instance_admin = 4;
-  bool devtools = 5;
+  bool admin_dashboard = 5;
   google.protobuf.Timestamp created_at = 6;
   // Unset when active.
   google.protobuf.Timestamp disabled_at = 7;
@@ -242,8 +261,65 @@ message UserSummary {
   google.protobuf.Timestamp last_seen_at = 8;
   int32 workspaces = 9;
 }
-message SetUserDevtoolsRequest {
+message SetUserAdminDashboardRequest {
   string user_id = 1;
-  bool devtools = 2;
+  bool admin_dashboard = 2;
 }
-message SetUserDevtoolsResponse {}
+message SetUserAdminDashboardResponse {}
+
+message GetUserRequest {
+  string user_id = 1;
+}
+message GetUserResponse {
+  UserSummary user = 1;
+  repeated Membership workspaces = 2;
+}
+message UpdateUserRequest {
+  string user_id = 1;
+  string name = 2;
+  string email = 3;
+  bool is_instance_admin = 4;
+  bool admin_dashboard = 5;
+}
+message UpdateUserResponse {}
+message SetUserDisabledRequest {
+  string user_id = 1;
+  bool disabled = 2;
+}
+message SetUserDisabledResponse {}
+message ResetUserPasswordRequest {
+  string user_id = 1;
+  string password = 2;
+}
+message ResetUserPasswordResponse {}
+message DeleteUserRequest {
+  string user_id = 1;
+}
+message DeleteUserResponse {}
+
+message ListWorkspacesRequest {}
+message ListWorkspacesResponse {
+  repeated WorkspaceSummary workspaces = 1;
+  string base_domain = 2;
+}
+message WorkspaceSummary {
+  string workspace_id = 1;
+  string slug = 2;
+  string name = 3;
+  google.protobuf.Timestamp created_at = 4;
+  int32 members = 5;
+  // Owner emails, comma separated.
+  string owners = 6;
+  // https://<slug>.<base_domain> ("main": the bare domain); empty without a base domain.
+  string url = 7;
+}
+message UpdateWorkspaceRequest {
+  string workspace_id = 1;
+  string slug = 2;
+  string name = 3;
+}
+message UpdateWorkspaceResponse {}
+message DeleteWorkspaceRequest {
+  string workspace_id = 1;
+}
+message DeleteWorkspaceResponse {}

@@ -6,16 +6,17 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Copilot.Modules.Knowledge.Ingestion;
 
-/// <summary>Queues documents for the knowledge pipeline: workspace sources (DevTools) or a chat thread's attachments
-/// (searchable only in that thread). Images are skipped: the vision plugin reads them.</summary>
+/// <summary>Queues documents for the knowledge pipeline: workspace sources (Admin Dashboard) or a chat thread's
+/// attachments (searchable only in that thread). Images are skipped: the vision plugin reads them.</summary>
 public sealed class KnowledgeStore(IServiceScopeFactory scopes, IClock clock)
 {
-    public async Task<Guid> EnqueueAsync(Guid workspaceId, Guid? threadId, StoredFile file, Guid userId, CancellationToken ct)
+    /// <summary>Owner set = a private source of that user (C-41); null = shared with the workspace.</summary>
+    public async Task<Guid> EnqueueAsync(Guid workspaceId, Guid? threadId, StoredFile file, Guid userId, CancellationToken ct, Guid? owner = null)
     {
         var id = Ids.New();
         await using var scope = scopes.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<IWriteSession>().InsertSourceAsync(id, workspaceId, threadId, file.Id, file.Name, file.MediaType, userId,
-            clock.UtcNow, ct);
+            clock.UtcNow, owner, ct);
         return id;
     }
 

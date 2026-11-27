@@ -3,7 +3,7 @@
 ## Vì sao bỏ "chọn agent"
 Người dùng không nên phải biết agent nào làm được việc gì. Mặc định mọi lượt chat chạy agent **`auto`**: không có persona
 hay danh sách tool cố định. Nó tự đóng vai chuyên gia phù hợp nhất với yêu cầu, file đính kèm và hội thoại. Agent cấu hình
-sẵn (DevTools → Agents) vẫn dùng được qua API (`StreamRequest.agent`), nhưng Chatbox không còn ô chọn agent.
+sẵn (Admin Dashboard → Agents) vẫn dùng được qua API (`StreamRequest.agent`), nhưng Chatbox không còn ô chọn agent.
 
 ## Vòng lặp
 ```

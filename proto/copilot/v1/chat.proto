@@ -41,7 +41,7 @@ message StreamRequest {
   repeated string file_ids = 9;
   // Model picked for this turn (from ProvidersService.ListMyModels); empty: the tier's model.
   string model = 10;
-  // dev (DevTools Playground) | prod (default: Chatbox, API); picks pins, limits and budget (C-33).
+  // dev (Admin Dashboard Playground) | prod (default: Chatbox, API); picks pins, limits and budget (C-33).
   string environment = 11;
 }
 

@@ -17,8 +17,32 @@ public static partial class IdentitySql
     [SqlQuery("Iam/ListUsers.sql")]
     public static partial Task<List<UserAdminRow>> ListUsersAsync(this IReadSession db, CancellationToken ct);
 
-    [SqlQuery("Iam/SetUserDevtools.sql")]
-    public static partial Task SetUserDevtoolsAsync(this IWriteSession db, Guid id, bool devtools, CancellationToken ct);
+    [SqlQuery("Iam/SetUserAdminDashboard.sql")]
+    public static partial Task SetUserAdminDashboardAsync(this IWriteSession db, Guid id, bool adminDashboard, CancellationToken ct);
+
+    [SqlQuery("Iam/GetUserAdmin.sql")]
+    public static partial Task<UserAdminRow?> GetUserAdminAsync(this IReadSession db, Guid id, CancellationToken ct);
+
+    [SqlQuery("Iam/UpdateUserAdmin.sql")]
+    public static partial Task UpdateUserAdminAsync(this IWriteSession db, Guid id, string name, string email, bool isInstanceAdmin, bool adminDashboard, CancellationToken ct);
+
+    [SqlQuery("Iam/SetUserDisabled.sql")]
+    public static partial Task SetUserDisabledAsync(this IWriteSession db, Guid id, DateTimeOffset? disabledAt, CancellationToken ct);
+
+    [SqlQuery("Iam/RevokeUserAccess.sql")]
+    public static partial Task RevokeUserAccessAsync(this IWriteSession db, Guid userId, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Iam/DeleteUser.sql")]
+    public static partial Task DeleteUserAsync(this IWriteSession db, Guid id, CancellationToken ct);
+
+    [SqlQuery("Iam/ListWorkspacesAdmin.sql")]
+    public static partial Task<List<WorkspaceAdminRow>> ListWorkspacesAdminAsync(this IReadSession db, CancellationToken ct);
+
+    [SqlQuery("Iam/UpdateWorkspace.sql")]
+    public static partial Task UpdateWorkspaceAsync(this IWriteSession db, Guid workspaceId, string slug, string name, CancellationToken ct);
+
+    [SqlQuery("Iam/DeleteWorkspace.sql")]
+    public static partial Task DeleteWorkspaceAsync(this IWriteSession db, Guid workspaceId, DateTimeOffset now, CancellationToken ct);
 
     [SqlQuery("Iam/GetUser.sql")]
     public static partial Task<UserRow?> GetUserAsync(this IReadSession db, Guid id, CancellationToken ct);

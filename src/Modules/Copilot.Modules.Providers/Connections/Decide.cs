@@ -4,7 +4,7 @@ using Copilot.Modules.Identity.Access;
 
 namespace Copilot.Modules.Providers.Connections;
 
-/// <summary>Ask the decision model directly (DevTools / Playground) with the caller's BYOK scope.</summary>
+/// <summary>Ask the decision model directly (Admin Dashboard / Playground) with the caller's BYOK scope.</summary>
 [Access(AccessKind.Authenticated)]
 public sealed record DecideQuery(Guid? WorkspaceId, DecisionRequest Request) : IQuery<DecisionResult>;
 

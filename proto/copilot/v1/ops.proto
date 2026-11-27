@@ -9,7 +9,7 @@ option csharp_namespace = "Copilot.Contracts.V1";
 // Operations view of this node (instance admins): database, default model on the infra host, WireGuard link (C-27).
 service OpsService {
   rpc GetInfraStatus(GetInfraStatusRequest) returns (GetInfraStatusResponse);
-  // How data moves through the system right now (DevTools "Dòng dữ liệu"): queue, runs, model and tool calls per service
+  // How data moves through the system right now (Admin Dashboard "Dòng dữ liệu"): queue, runs, model and tool calls per service
   // over the last window, knowledge and file stores.
   rpc GetFlowStats(GetFlowStatsRequest) returns (GetFlowStatsResponse);
   // Public status for the landing page: anyone, no sign-in; instance-wide aggregates only (no names, no content),

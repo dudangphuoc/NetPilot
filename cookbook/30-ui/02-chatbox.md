@@ -2,7 +2,7 @@
 
 Ứng dụng chat **đầy đủ cho người dùng cuối**, trải nghiệm tương đương các chatbox hiện đại (ChatGPT, Gemini, Claude): danh sách hội thoại, stream câu trả lời, markdown/code, đính kèm, tạo lại, sửa câu hỏi, thẻ duyệt hành động. Nói với server bằng **proto qua Connect / gRPC-Web** (C-10). Quyết định: C-23.
 
-Khác DevTools: Chatbox là nơi **dùng** agent; DevTools là nơi **cấu hình và giám sát** ([30/01](01-devtools.md)). Hai app dùng chung gói giao diện và client.
+Khác Admin Dashboard: Chatbox là nơi **dùng** agent; Admin Dashboard là nơi **cấu hình và giám sát** ([30/01](01-admin-dashboard.md)). Hai app dùng chung gói giao diện và client.
 
 ## 1. Bố cục
 
@@ -53,7 +53,7 @@ Tin nhắn người dùng: **sửa và gửi lại** tạo nhánh mới từ đi
 |---|---|
 | Mất mạng giữa chừng | Tự nối lại bằng `ChatService.Resume(after_seq)`; run trên server không dừng |
 | Đóng tab khi đang chạy | Run chạy tiếp; mở lại hội thoại thấy kết quả |
-| Run chờ duyệt | Hội thoại có chấm vàng ở thanh bên; thẻ duyệt còn đó khi mở lại; người có quyền `gov.approve` khác cũng duyệt được từ DevTools |
+| Run chờ duyệt | Hội thoại có chấm vàng ở thanh bên; thẻ duyệt còn đó khi mở lại; người có quyền `gov.approve` khác cũng duyệt được từ Admin Dashboard |
 | Nhiều tab cùng hội thoại | Tab sau ở chế độ xem, stream cùng sự kiện |
 | Bấm Dừng | `ChatService.Cancel`; câu trả lời dở được giữ, đánh dấu "đã dừng" |
 | Tiêu đề | Tự đặt sau lượt đầu (một lời gọi model rẻ, tier `cheap`); người dùng đổi được |
@@ -78,9 +78,9 @@ Tin nhắn người dùng: **sửa và gửi lại** tạo nhánh mới từ đi
 | Danh sách agent người dùng được dùng | Agents (H06) | 1.4 |
 
 ## 6. Kỹ thuật
-- `web/apps/chat` (React 19, Vite, TanStack Router/Query, Tailwind 4) + `web/packages/ui` (dùng chung với DevTools) + `web/packages/client` (Connect-ES, quản lý stream/nối lại/duyệt).
+- `web/apps/chat` (React 19, Vite, TanStack Router/Query, Tailwind 4) + `web/packages/ui` (dùng chung với Admin Dashboard) + `web/packages/client` (Connect-ES, quản lý stream/nối lại/duyệt).
 - Markdown: `react-markdown` + `rehype-sanitize`; code: `shiki` nạp lười theo ngôn ngữ.
-- Server phục vụ bản build tĩnh tại `/` (Chatbox) và `/devtools` (DevTools).
+- Server phục vụ bản build tĩnh tại `/` (Chatbox) và `/admin-dashboard` (Admin Dashboard).
 
 ## 7. Nhúng vào app khác (sau)
 Widget nhúng (`<copilot-chat>`, embed key, origin) **không làm ở P1** — dựng lại ở P3 từ chính các component của Chatbox (C-23). Bảng `iam.embed_keys` và lệnh embed key đã có sẵn từ 1.2.

@@ -50,7 +50,7 @@ Postgres là ảnh `copilot/postgres:age` (pgvector + Apache AGE, graph `kgraph`
 deploy/infra/up.sh                    # dựng/cập nhật infra, pull model
 deploy/node/init.sh 10.90.0.10        # một lần mỗi PC: deploy/node/.env + key node → hub (mỗi PC một IP overlay)
 deploy/node/build.sh                  # build copilot/node trên PC này (2 CPU, nice)
-docker compose up -d                  # compose.yaml ở gốc → http://127.0.0.1:8088 (chat/, devtools/)
+docker compose up -d                  # compose.yaml ở gốc → http://127.0.0.1:8088 (chat/, admin-dashboard/)
 docker compose logs -f                # theo dõi; docker compose down để dừng
 deploy/reset.sh --yes [--keep-models]  # XOÁ DB + key, dựng lại từ đầu (hỏi người dùng trước khi chạy)
 ```

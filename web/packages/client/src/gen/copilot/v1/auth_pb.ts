@@ -247,7 +247,7 @@ export const GetAuthConfigResponseSchema: GenMessage<GetAuthConfigResponse> = /*
   messageDesc(file_copilot_v1_auth, 11);
 
 /**
- * Browser sign-in for Chatbox and DevTools (1.2b). The session token travels only in an HttpOnly cookie, never in a
+ * Browser sign-in for Chatbox and Admin Dashboard (1.2b). The session token travels only in an HttpOnly cookie, never in a
  * message; programs use API keys (IdentityService.CreateApiKey) instead.
  *
  * @generated from service copilot.v1.AuthService

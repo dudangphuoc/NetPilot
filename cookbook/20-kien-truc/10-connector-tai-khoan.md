@@ -141,7 +141,7 @@ Chatbox ────────────────────────
   `AgentLoop`: cho / chặn / **chờ duyệt** (hỏi ngay trong app nếu client hỗ trợ MCP elicitation, không thì thẻ duyệt
   ở Chatbox; quá hạn → trả lỗi `GOV_APPROVAL_TIMEOUT` cho model).
 - Mỗi phiên MCP (`Mcp-Session-Id` + `clientInfo` như `claude-code`) là một **phiên** của harness: người dùng, app,
-  các lời gọi tool (tham số, kết quả, thời gian, chi phí), hiện trong DevTools `/sessions` cạnh hội thoại Chatbox
+  các lời gọi tool (tham số, kết quả, thời gian, chi phí), hiện trong Admin Dashboard `/sessions` cạnh hội thoại Chatbox
   (FIX-16/17). Nội dung chat từ hook (nếu có) gắn vào cùng phiên.
 
 | Mã | Việc | Xong khi |
@@ -150,7 +150,7 @@ Chatbox ────────────────────────
 | **MCP-02** ✅ | `tools/call` qua governance (cho / chặn); ghi phiên + từng lời gọi | Kịch bản: tool đọc chạy, tool bị chặn trả lỗi, phiên có đủ lời gọi |
 | **MCP-03** ✅ | Chờ duyệt: elicitation nếu client hỗ trợ, không thì thẻ duyệt Chatbox; hạn chờ | Kịch bản tool side-effect: duyệt → chạy, từ chối / quá hạn → lỗi |
 | **MCP-04** ✅ | Tri thức + `ask_agent` (agent của workspace chạy như một tool, model BYOK/Ollama của harness) | Claude Desktop hỏi tài liệu nội bộ, trích nguồn |
-| **MCP-05** ✅ | DevTools: phiên từ app hãng (biểu tượng app, người dùng, lời gọi tool) | Cùng trang với FIX-16/17 |
+| **MCP-05** ✅ | Admin Dashboard: phiên từ app hãng (biểu tượng app, người dùng, lời gọi tool) | Cùng trang với FIX-16/17 |
 | **MCP-06** ✅ | (cộng) Nội dung chat: endpoint nhận lượt chat theo phiên + gói hook cho Claude Code (Codex `notify` nếu được) | Phiên Claude Code hiện cả câu hỏi / trả lời |
 | **MCP-07** ✅ | (cộng) OAuth 2.1 cho MCP (metadata + đăng ký client động + đăng nhập trình duyệt) | Claude Desktop thêm connector bằng URL, đăng nhập không cần dán key |
 
@@ -163,7 +163,7 @@ Chatbox ────────────────────────
 - Nghiệp vụ ở `Copilot.Modules.Runs/Mcp/McpSessions`: workspace = workspace của key (hoặc header
   `X-Copilot-Workspace`), tool = `ToolCatalog` trừ meta-tool của chuyên gia động (lọc thêm bằng `Mcp:Tools`), mỗi lời
   gọi qua tool middleware (kill switch, policy): chặn → `GOV_DENIED`, cần duyệt → `GOV_APPROVAL_REQUIRED` (MCP-03 sẽ
-  chờ duyệt thật). Phiên là run `mcp:<app>` với sự kiện `ToolCall*` → hiện ngay trong DevTools Sessions.
+  chờ duyệt thật). Phiên là run `mcp:<app>` với sự kiện `ToolCall*` → hiện ngay trong Admin Dashboard Sessions.
 - Gọi tool dùng chung `ToolInvoker` với `AgentLoop` (timeout, span `agent.tool_call`).
 - Chatbox → Key của tôi → "Dùng Copilot từ Claude Code, Codex, Antigravity": tạo key `MCP · <app>` của workspace, hiện
   một lần kèm cấu hình chép sẵn, thu hồi.
@@ -182,12 +182,12 @@ initialize/list/call/notification 202/GET 405/DELETE, phiên ghi đủ sự ki�
 
 - **MCP-03 chờ duyệt:** tool cần duyệt → ghi approval + `ApprovalRequested`, phiên chuyển "Chờ duyệt", lời gọi HTTP chờ
   tối đa `Mcp:ApprovalWaitSeconds` (mặc định 110 s, dưới hạn tool của client). Duyệt ở **Chatbox** (thẻ nổi góc phải,
-  `ListApprovals` với `workspace_id` rỗng = approval MCP của chính mình) hoặc DevTools → chạy (tham số sửa được dùng);
+  `ListApprovals` với `workspace_id` rỗng = approval MCP của chính mình) hoặc Admin Dashboard → chạy (tham số sửa được dùng);
   từ chối → `GOV_REJECTED`; quá hạn → approval thành rejected, `GOV_APPROVAL_TIMEOUT`. `DecideApproval` không xếp
   hàng resume cho run `mcp:*`. Chưa làm elicitation (cần luồng SSE; endpoint hiện trả JSON).
 - **MCP-04:** `knowledge_search` đã có trong `tools/list`; thêm `ask_agent {question, agent?}` — agent của workspace
   (mặc định `auto`) chạy trên model của harness, trả `{answer, tools_used}`; cần duyệt bên trong → báo lỗi, hỏi trong Chat.
-- **MCP-05 / FIX-16/17:** DevTools Sessions gộp run theo hội thoại (một dòng một thread, nhãn "N lượt", nhãn
+- **MCP-05 / FIX-16/17:** Admin Dashboard Sessions gộp run theo hội thoại (một dòng một thread, nhãn "N lượt", nhãn
   `MCP · <app>`); `RunService.GetSession(run_id)` trả mọi run + cây tin nhắn của thread → trang run hiện cả cuộc hội
   thoại, lượt đang xem có trace đầy đủ, lượt khác mở được.
 - **MCP-06:** `POST /mcp/hooks/{app}` (API key): Claude Code hook `type: http` (`UserPromptSubmit` → câu hỏi, `Stop` →

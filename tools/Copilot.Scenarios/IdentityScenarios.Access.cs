@@ -68,7 +68,7 @@ public static partial class IdentityScenarios
     private static async Task<string?> Rollback(IdentityFixture f, ScratchDatabase db, IdentityState s)
     {
         var before = await CountAsync(db, "SELECT count(*) FROM iam.workspaces");
-        var e = await Throws<ConflictException>(() => f.AsBearer("Bearer " + s.OwnerKey, m => m.Send(new CreateWorkspaceCommand("demo", "Trùng")).AsTask()));
+        var e = await Throws<ConflictException>(() => f.AsBearer("Bearer " + s.OwnerKey, m => m.Send(new CreateWorkspaceCommand("main", "Trùng")).AsTask()));
         return Expect(e?.Reason == "IAM_SLUG_TAKEN", "no conflict") ?? Expect(await CountAsync(db, "SELECT count(*) FROM iam.workspaces") == before, "partial write");
     }
 

@@ -20,7 +20,7 @@ Portal điều phối ML tự host (dữ liệu → gán nhãn → train → reg
 | Decision server | `provider_type` `typesafe` / `systemone`: `POST /v1/systemone` (`model`, `state`, `questions`) → `answers` có `choice/score` + `confidence`; giới hạn state theo model (`jev` 32k); `AiRuntime.DecideAsync` có hạn chót 1,5 s + heuristic dự phòng; dùng trong `HermesLabelChecker` | **Mẫu cho decision model của Copilot** (C-21, C-22) — copy gần nguyên |
 | LLMOps | Module M15: prompt registry có version, guardrail (PII, prompt injection), usage token/chi phí, eval theo tiêu chí | Ý tưởng cho module Evals + Guardrail |
 | MCP server | `Api/Http/Mcp/McpServer.cs`: MCP Streamable HTTP, "một tool = một RPC" từ descriptor proto, cờ `ReadOnly` | Mẫu cho channel MCP server của Copilot |
-| Web | React 19, Vite 8, TanStack Router/Query, Tailwind 4, Connect-ES, Radix, cmdk, echarts | Stack DevTools |
+| Web | React 19, Vite 8, TanStack Router/Query, Tailwind 4, Connect-ES, Radix, cmdk, echarts | Stack Admin Dashboard |
 | Quy ước | UUIDv7, UTC + `IClock`, mã lỗi `<MODULE>_<REASON>`, sự kiện `{module}.{Entity}{PastTense}`, xoá mềm 30 ngày, `etag` | Copy |
 
 ## 3. Không lấy

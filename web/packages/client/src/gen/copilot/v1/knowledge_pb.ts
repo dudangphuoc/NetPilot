@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/knowledge.proto.
  */
 export const file_copilot_v1_knowledge: GenFile = /*@__PURE__*/
-  fileDesc("Chpjb3BpbG90L3YxL2tub3dsZWRnZS5wcm90bxIKY29waWxvdC52MSKmAgoPS25vd2xlZGdlU291cmNlEgoKAmlkGAEgASgJEhEKCXRocmVhZF9pZBgCIAEoCRIPCgdmaWxlX2lkGAMgASgJEgwKBG5hbWUYBCABKAkSEgoKbWVkaWFfdHlwZRgFIAEoCRIOCgZzdGF0dXMYBiABKAkSDQoFc3RhZ2UYByABKAkSDQoFZXJyb3IYCCABKAkSDgoGY2h1bmtzGAkgASgFEhAKCGVudGl0aWVzGAogASgFEhEKCXJlbGF0aW9ucxgLIAEoBRIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCI5ChBBZGRTb3VyY2VSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIPCgdmaWxlX2lkGAIgASgJIiYKEUFkZFNvdXJjZVJlc3BvbnNlEhEKCXNvdXJjZV9pZBgBIAEoCSJDChJMaXN0U291cmNlc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhcKD2luY2x1ZGVfdGhyZWFkcxgCIAEoCCJDChNMaXN0U291cmNlc1Jlc3BvbnNlEiwKB3NvdXJjZXMYASADKAsyGy5jb3BpbG90LnYxLktub3dsZWRnZVNvdXJjZSJlCgVDaHVuaxIKCgJpZBgBIAEoCRIPCgdvcmRpbmFsGAIgASgFEgwKBHRleHQYAyABKAkSEgoKZGltZW5zaW9ucxgEIAEoBRIPCgdwcmV2aWV3GAUgAygCEgwKBG5vcm0YBiABKAIiOwoQR2V0U291cmNlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEQoJc291cmNlX2lkGAIgASgJImMKEUdldFNvdXJjZVJlc3BvbnNlEisKBnNvdXJjZRgBIAEoCzIbLmNvcGlsb3QudjEuS25vd2xlZGdlU291cmNlEiEKBmNodW5rcxgCIAMoCzIRLmNvcGlsb3QudjEuQ2h1bmsiPgoTRGVsZXRlU291cmNlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEQoJc291cmNlX2lkGAIgASgJIhYKFERlbGV0ZVNvdXJjZVJlc3BvbnNlIkEKFlJlcHJvY2Vzc1NvdXJjZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhEKCXNvdXJjZV9pZBgCIAEoCSIZChdSZXByb2Nlc3NTb3VyY2VSZXNwb25zZSJzCglTZWFyY2hIaXQSEAoIY2h1bmtfaWQYASABKAkSEQoJc291cmNlX2lkGAIgASgJEhMKC3NvdXJjZV9uYW1lGAMgASgJEg8KB29yZGluYWwYBCABKAUSDAoEdGV4dBgFIAEoCRINCgVzY29yZRgGIAEoASI3CglHcmFwaEZhY3QSDAoEZnJvbRgBIAEoCRIQCghyZWxhdGlvbhgCIAEoCRIKCgJ0bxgDIAEoCSJDCg1TZWFyY2hSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRINCgVxdWVyeRgCIAEoCRINCgVsaW1pdBgDIAEoBSJbCg5TZWFyY2hSZXNwb25zZRIjCgRoaXRzGAEgAygLMhUuY29waWxvdC52MS5TZWFyY2hIaXQSJAoFZmFjdHMYAiADKAsyFS5jb3BpbG90LnYxLkdyYXBoRmFjdCI0CglHcmFwaE5vZGUSCwoDa2V5GAEgASgJEgwKBG5hbWUYAiABKAkSDAoEdHlwZRgDIAEoCSJGCglHcmFwaEVkZ2USDAoEZnJvbRgBIAEoCRIKCgJ0bxgCIAEoCRIMCgR0eXBlGAMgASgJEhEKCXNvdXJjZV9pZBgEIAEoCSI2Cg9HZXRHcmFwaFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg0KBWxpbWl0GAIgASgFIoMBChBHZXRHcmFwaFJlc3BvbnNlEiQKBW5vZGVzGAEgAygLMhUuY29waWxvdC52MS5HcmFwaE5vZGUSJAoFZWRnZXMYAiADKAsyFS5jb3BpbG90LnYxLkdyYXBoRWRnZRIQCghlbnRpdGllcxgDIAEoBRIRCglyZWxhdGlvbnMYBCABKAUyrQQKEEtub3dsZWRnZVNlcnZpY2USSAoJQWRkU291cmNlEhwuY29waWxvdC52MS5BZGRTb3VyY2VSZXF1ZXN0Gh0uY29waWxvdC52MS5BZGRTb3VyY2VSZXNwb25zZRJOCgtMaXN0U291cmNlcxIeLmNvcGlsb3QudjEuTGlzdFNvdXJjZXNSZXF1ZXN0Gh8uY29waWxvdC52MS5MaXN0U291cmNlc1Jlc3BvbnNlEkgKCUdldFNvdXJjZRIcLmNvcGlsb3QudjEuR2V0U291cmNlUmVxdWVzdBodLmNvcGlsb3QudjEuR2V0U291cmNlUmVzcG9uc2USUQoMRGVsZXRlU291cmNlEh8uY29waWxvdC52MS5EZWxldGVTb3VyY2VSZXF1ZXN0GiAuY29waWxvdC52MS5EZWxldGVTb3VyY2VSZXNwb25zZRJaCg9SZXByb2Nlc3NTb3VyY2USIi5jb3BpbG90LnYxLlJlcHJvY2Vzc1NvdXJjZVJlcXVlc3QaIy5jb3BpbG90LnYxLlJlcHJvY2Vzc1NvdXJjZVJlc3BvbnNlEj8KBlNlYXJjaBIZLmNvcGlsb3QudjEuU2VhcmNoUmVxdWVzdBoaLmNvcGlsb3QudjEuU2VhcmNoUmVzcG9uc2USRQoIR2V0R3JhcGgSGy5jb3BpbG90LnYxLkdldEdyYXBoUmVxdWVzdBocLmNvcGlsb3QudjEuR2V0R3JhcGhSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("Chpjb3BpbG90L3YxL2tub3dsZWRnZS5wcm90bxIKY29waWxvdC52MSK9AgoPS25vd2xlZGdlU291cmNlEgoKAmlkGAEgASgJEhEKCXRocmVhZF9pZBgCIAEoCRIPCgdmaWxlX2lkGAMgASgJEgwKBG5hbWUYBCABKAkSEgoKbWVkaWFfdHlwZRgFIAEoCRIOCgZzdGF0dXMYBiABKAkSDQoFc3RhZ2UYByABKAkSDQoFZXJyb3IYCCABKAkSDgoGY2h1bmtzGAkgASgFEhAKCGVudGl0aWVzGAogASgFEhEKCXJlbGF0aW9ucxgLIAEoBRIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIVCg1vd25lcl91c2VyX2lkGA4gASgJIkoKEEFkZFNvdXJjZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg8KB2ZpbGVfaWQYAiABKAkSDwoHcHJpdmF0ZRgDIAEoCCImChFBZGRTb3VyY2VSZXNwb25zZRIRCglzb3VyY2VfaWQYASABKAkiwAEKEkxpc3RTb3VyY2VzUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSFwoPaW5jbHVkZV90aHJlYWRzGAIgASgIEg0KBXNjb3BlGAMgASgJEg0KBXF1ZXJ5GAQgASgJEi0KCWJlZm9yZV9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoJYmVmb3JlX2lkGAYgASgJEg0KBWxpbWl0GAcgASgFEgwKBG1pbmUYCCABKAgiewoTTGlzdFNvdXJjZXNSZXNwb25zZRIsCgdzb3VyY2VzGAEgAygLMhsuY29waWxvdC52MS5Lbm93bGVkZ2VTb3VyY2USDAoEbW9yZRgCIAEoCBIoCgZjb3VudHMYAyABKAsyGC5jb3BpbG90LnYxLlNvdXJjZUNvdW50cyJTCgxTb3VyY2VDb3VudHMSEQoJd29ya3NwYWNlGAEgASgFEg8KB3ByaXZhdGUYAiABKAUSDwoHdGhyZWFkcxgDIAEoBRIOCgZjaHVua3MYBCABKAUiZQoFQ2h1bmsSCgoCaWQYASABKAkSDwoHb3JkaW5hbBgCIAEoBRIMCgR0ZXh0GAMgASgJEhIKCmRpbWVuc2lvbnMYBCABKAUSDwoHcHJldmlldxgFIAMoAhIMCgRub3JtGAYgASgCIjsKEEdldFNvdXJjZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhEKCXNvdXJjZV9pZBgCIAEoCSJjChFHZXRTb3VyY2VSZXNwb25zZRIrCgZzb3VyY2UYASABKAsyGy5jb3BpbG90LnYxLktub3dsZWRnZVNvdXJjZRIhCgZjaHVua3MYAiADKAsyES5jb3BpbG90LnYxLkNodW5rIj4KE0RlbGV0ZVNvdXJjZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhEKCXNvdXJjZV9pZBgCIAEoCSIWChREZWxldGVTb3VyY2VSZXNwb25zZSJBChZSZXByb2Nlc3NTb3VyY2VSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglzb3VyY2VfaWQYAiABKAkiGQoXUmVwcm9jZXNzU291cmNlUmVzcG9uc2UicwoJU2VhcmNoSGl0EhAKCGNodW5rX2lkGAEgASgJEhEKCXNvdXJjZV9pZBgCIAEoCRITCgtzb3VyY2VfbmFtZRgDIAEoCRIPCgdvcmRpbmFsGAQgASgFEgwKBHRleHQYBSABKAkSDQoFc2NvcmUYBiABKAEiNwoJR3JhcGhGYWN0EgwKBGZyb20YASABKAkSEAoIcmVsYXRpb24YAiABKAkSCgoCdG8YAyABKAkiQwoNU2VhcmNoUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDQoFcXVlcnkYAiABKAkSDQoFbGltaXQYAyABKAUiWwoOU2VhcmNoUmVzcG9uc2USIwoEaGl0cxgBIAMoCzIVLmNvcGlsb3QudjEuU2VhcmNoSGl0EiQKBWZhY3RzGAIgAygLMhUuY29waWxvdC52MS5HcmFwaEZhY3QiNAoJR3JhcGhOb2RlEgsKA2tleRgBIAEoCRIMCgRuYW1lGAIgASgJEgwKBHR5cGUYAyABKAkiRgoJR3JhcGhFZGdlEgwKBGZyb20YASABKAkSCgoCdG8YAiABKAkSDAoEdHlwZRgDIAEoCRIRCglzb3VyY2VfaWQYBCABKAkiNgoPR2V0R3JhcGhSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRINCgVsaW1pdBgCIAEoBSKDAQoQR2V0R3JhcGhSZXNwb25zZRIkCgVub2RlcxgBIAMoCzIVLmNvcGlsb3QudjEuR3JhcGhOb2RlEiQKBWVkZ2VzGAIgAygLMhUuY29waWxvdC52MS5HcmFwaEVkZ2USEAoIZW50aXRpZXMYAyABKAUSEQoJcmVsYXRpb25zGAQgASgFMq0EChBLbm93bGVkZ2VTZXJ2aWNlEkgKCUFkZFNvdXJjZRIcLmNvcGlsb3QudjEuQWRkU291cmNlUmVxdWVzdBodLmNvcGlsb3QudjEuQWRkU291cmNlUmVzcG9uc2USTgoLTGlzdFNvdXJjZXMSHi5jb3BpbG90LnYxLkxpc3RTb3VyY2VzUmVxdWVzdBofLmNvcGlsb3QudjEuTGlzdFNvdXJjZXNSZXNwb25zZRJICglHZXRTb3VyY2USHC5jb3BpbG90LnYxLkdldFNvdXJjZVJlcXVlc3QaHS5jb3BpbG90LnYxLkdldFNvdXJjZVJlc3BvbnNlElEKDERlbGV0ZVNvdXJjZRIfLmNvcGlsb3QudjEuRGVsZXRlU291cmNlUmVxdWVzdBogLmNvcGlsb3QudjEuRGVsZXRlU291cmNlUmVzcG9uc2USWgoPUmVwcm9jZXNzU291cmNlEiIuY29waWxvdC52MS5SZXByb2Nlc3NTb3VyY2VSZXF1ZXN0GiMuY29waWxvdC52MS5SZXByb2Nlc3NTb3VyY2VSZXNwb25zZRI/CgZTZWFyY2gSGS5jb3BpbG90LnYxLlNlYXJjaFJlcXVlc3QaGi5jb3BpbG90LnYxLlNlYXJjaFJlc3BvbnNlEkUKCEdldEdyYXBoEhsuY29waWxvdC52MS5HZXRHcmFwaFJlcXVlc3QaHC5jb3BpbG90LnYxLkdldEdyYXBoUmVzcG9uc2VCF6oCFENvcGlsb3QuQ29udHJhY3RzLlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message copilot.v1.KnowledgeSource
@@ -86,6 +86,13 @@ export type KnowledgeSource = Message<"copilot.v1.KnowledgeSource"> & {
    * @generated from field: google.protobuf.Timestamp updated_at = 13;
    */
   updatedAt?: Timestamp | undefined;
+
+  /**
+   * Set: private to this user (C-41).
+   *
+   * @generated from field: string owner_user_id = 14;
+   */
+  ownerUserId: string;
 };
 
 /**
@@ -108,6 +115,13 @@ export type AddSourceRequest = Message<"copilot.v1.AddSourceRequest"> & {
    * @generated from field: string file_id = 2;
    */
   fileId: string;
+
+  /**
+   * Private to the caller (searched only in their chats, C-41); otherwise shared with the workspace (agent.write).
+   *
+   * @generated from field: bool private = 3;
+   */
+  private: boolean;
 };
 
 /**
@@ -144,9 +158,51 @@ export type ListSourcesRequest = Message<"copilot.v1.ListSourcesRequest"> & {
   workspaceId: string;
 
   /**
+   * Deprecated: scope "all" (with chat attachments) when scope is empty.
+   *
    * @generated from field: bool include_threads = 2;
    */
   includeThreads: boolean;
+
+  /**
+   * workspace (shared, default) | private (users' own documents) | threads (chat attachments) | all
+   *
+   * @generated from field: string scope = 3;
+   */
+  scope: string;
+
+  /**
+   * Name contains (case-insensitive).
+   *
+   * @generated from field: string query = 4;
+   */
+  query: string;
+
+  /**
+   * Next page: created_at and id of the last source of the previous page.
+   *
+   * @generated from field: google.protobuf.Timestamp before_at = 5;
+   */
+  beforeAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: string before_id = 6;
+   */
+  beforeId: string;
+
+  /**
+   * Default 50, at most 200.
+   *
+   * @generated from field: int32 limit = 7;
+   */
+  limit: number;
+
+  /**
+   * Only the caller's private documents (any member; Chat → My documents).
+   *
+   * @generated from field: bool mine = 8;
+   */
+  mine: boolean;
 };
 
 /**
@@ -164,6 +220,16 @@ export type ListSourcesResponse = Message<"copilot.v1.ListSourcesResponse"> & {
    * @generated from field: repeated copilot.v1.KnowledgeSource sources = 1;
    */
   sources: KnowledgeSource[];
+
+  /**
+   * @generated from field: bool more = 2;
+   */
+  more: boolean;
+
+  /**
+   * @generated from field: copilot.v1.SourceCounts counts = 3;
+   */
+  counts?: SourceCounts | undefined;
 };
 
 /**
@@ -172,6 +238,40 @@ export type ListSourcesResponse = Message<"copilot.v1.ListSourcesResponse"> & {
  */
 export const ListSourcesResponseSchema: GenMessage<ListSourcesResponse> = /*@__PURE__*/
   messageDesc(file_copilot_v1_knowledge, 4);
+
+/**
+ * @generated from message copilot.v1.SourceCounts
+ */
+export type SourceCounts = Message<"copilot.v1.SourceCounts"> & {
+  /**
+   * @generated from field: int32 workspace = 1;
+   */
+  workspace: number;
+
+  /**
+   * @generated from field: int32 private = 2;
+   */
+  private: number;
+
+  /**
+   * @generated from field: int32 threads = 3;
+   */
+  threads: number;
+
+  /**
+   * Indexed chunks of shared and private documents.
+   *
+   * @generated from field: int32 chunks = 4;
+   */
+  chunks: number;
+};
+
+/**
+ * Describes the message copilot.v1.SourceCounts.
+ * Use `create(SourceCountsSchema)` to create a new message.
+ */
+export const SourceCountsSchema: GenMessage<SourceCounts> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 5);
 
 /**
  * @generated from message copilot.v1.Chunk
@@ -215,7 +315,7 @@ export type Chunk = Message<"copilot.v1.Chunk"> & {
  * Use `create(ChunkSchema)` to create a new message.
  */
 export const ChunkSchema: GenMessage<Chunk> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_knowledge, 5);
+  messageDesc(file_copilot_v1_knowledge, 6);
 
 /**
  * @generated from message copilot.v1.GetSourceRequest
@@ -237,7 +337,7 @@ export type GetSourceRequest = Message<"copilot.v1.GetSourceRequest"> & {
  * Use `create(GetSourceRequestSchema)` to create a new message.
  */
 export const GetSourceRequestSchema: GenMessage<GetSourceRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_knowledge, 6);
+  messageDesc(file_copilot_v1_knowledge, 7);
 
 /**
  * @generated from message copilot.v1.GetSourceResponse
@@ -259,7 +359,7 @@ export type GetSourceResponse = Message<"copilot.v1.GetSourceResponse"> & {
  * Use `create(GetSourceResponseSchema)` to create a new message.
  */
 export const GetSourceResponseSchema: GenMessage<GetSourceResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_knowledge, 7);
+  messageDesc(file_copilot_v1_knowledge, 8);
 
 /**
  * @generated from message copilot.v1.DeleteSourceRequest
@@ -281,7 +381,7 @@ export type DeleteSourceRequest = Message<"copilot.v1.DeleteSourceRequest"> & {
  * Use `create(DeleteSourceRequestSchema)` to create a new message.
  */
 export const DeleteSourceRequestSchema: GenMessage<DeleteSourceRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_knowledge, 8);
+  messageDesc(file_copilot_v1_knowledge, 9);
 
 /**
  * @generated from message copilot.v1.DeleteSourceResponse
@@ -294,7 +394,7 @@ export type DeleteSourceResponse = Message<"copilot.v1.DeleteSourceResponse"> & 
  * Use `create(DeleteSourceResponseSchema)` to create a new message.
  */
 export const DeleteSourceResponseSchema: GenMessage<DeleteSourceResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_knowledge, 9);
+  messageDesc(file_copilot_v1_knowledge, 10);
 
 /**
  * @generated from message copilot.v1.ReprocessSourceRequest
@@ -316,7 +416,7 @@ export type ReprocessSourceRequest = Message<"copilot.v1.ReprocessSourceRequest"
  * Use `create(ReprocessSourceRequestSchema)` to create a new message.
  */
 export const ReprocessSourceRequestSchema: GenMessage<ReprocessSourceRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_knowledge, 10);
+  messageDesc(file_copilot_v1_knowledge, 11);
 
 /**
  * @generated from message copilot.v1.ReprocessSourceResponse
@@ -329,7 +429,7 @@ export type ReprocessSourceResponse = Message<"copilot.v1.ReprocessSourceRespons
  * Use `create(ReprocessSourceResponseSchema)` to create a new message.
  */
 export const ReprocessSourceResponseSchema: GenMessage<ReprocessSourceResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_knowledge, 11);
+  messageDesc(file_copilot_v1_knowledge, 12);
 
 /**
  * @generated from message copilot.v1.SearchHit
@@ -371,7 +471,7 @@ export type SearchHit = Message<"copilot.v1.SearchHit"> & {
  * Use `create(SearchHitSchema)` to create a new message.
  */
 export const SearchHitSchema: GenMessage<SearchHit> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_knowledge, 12);
+  messageDesc(file_copilot_v1_knowledge, 13);
 
 /**
  * @generated from message copilot.v1.GraphFact
@@ -398,7 +498,7 @@ export type GraphFact = Message<"copilot.v1.GraphFact"> & {
  * Use `create(GraphFactSchema)` to create a new message.
  */
 export const GraphFactSchema: GenMessage<GraphFact> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_knowledge, 13);
+  messageDesc(file_copilot_v1_knowledge, 14);
 
 /**
  * @generated from message copilot.v1.SearchRequest
@@ -425,7 +525,7 @@ export type SearchRequest = Message<"copilot.v1.SearchRequest"> & {
  * Use `create(SearchRequestSchema)` to create a new message.
  */
 export const SearchRequestSchema: GenMessage<SearchRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_knowledge, 14);
+  messageDesc(file_copilot_v1_knowledge, 15);
 
 /**
  * @generated from message copilot.v1.SearchResponse
@@ -447,7 +547,7 @@ export type SearchResponse = Message<"copilot.v1.SearchResponse"> & {
  * Use `create(SearchResponseSchema)` to create a new message.
  */
 export const SearchResponseSchema: GenMessage<SearchResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_knowledge, 15);
+  messageDesc(file_copilot_v1_knowledge, 16);
 
 /**
  * @generated from message copilot.v1.GraphNode
@@ -474,7 +574,7 @@ export type GraphNode = Message<"copilot.v1.GraphNode"> & {
  * Use `create(GraphNodeSchema)` to create a new message.
  */
 export const GraphNodeSchema: GenMessage<GraphNode> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_knowledge, 16);
+  messageDesc(file_copilot_v1_knowledge, 17);
 
 /**
  * @generated from message copilot.v1.GraphEdge
@@ -506,7 +606,7 @@ export type GraphEdge = Message<"copilot.v1.GraphEdge"> & {
  * Use `create(GraphEdgeSchema)` to create a new message.
  */
 export const GraphEdgeSchema: GenMessage<GraphEdge> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_knowledge, 17);
+  messageDesc(file_copilot_v1_knowledge, 18);
 
 /**
  * @generated from message copilot.v1.GetGraphRequest
@@ -528,7 +628,7 @@ export type GetGraphRequest = Message<"copilot.v1.GetGraphRequest"> & {
  * Use `create(GetGraphRequestSchema)` to create a new message.
  */
 export const GetGraphRequestSchema: GenMessage<GetGraphRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_knowledge, 18);
+  messageDesc(file_copilot_v1_knowledge, 19);
 
 /**
  * @generated from message copilot.v1.GetGraphResponse
@@ -560,7 +660,7 @@ export type GetGraphResponse = Message<"copilot.v1.GetGraphResponse"> & {
  * Use `create(GetGraphResponseSchema)` to create a new message.
  */
 export const GetGraphResponseSchema: GenMessage<GetGraphResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_knowledge, 19);
+  messageDesc(file_copilot_v1_knowledge, 20);
 
 /**
  * Knowledge (C-31): documents of a workspace (and a chat thread's attachments) → chunks with bge-m3 embeddings in

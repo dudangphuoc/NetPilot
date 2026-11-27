@@ -14,6 +14,8 @@ const texts: Record<string, () => string> = {
   FILE_NOT_FOUND: () => t("Không tìm thấy tệp (đã xoá hoặc không thuộc về bạn)."),
   FILE_TOO_MANY: () => t("Tối đa 20 tệp cho một tin nhắn."),
   THREAD_NOT_FOUND: () => t("Không tìm thấy hội thoại."),
+  IAM_USER_HAS_DATA: () => t("Người này đã có hội thoại, run hoặc file nên không xoá được — hãy khoá tài khoản."),
+  IAM_SELF_CHANGE: () => t("Bạn không thể khoá, xoá hay bỏ quyền quản trị của chính mình."),
 };
 
 setReasonTranslator((reason) => texts[reason]?.());

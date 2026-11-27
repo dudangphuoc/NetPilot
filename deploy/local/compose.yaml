@@ -1,8 +1,8 @@
 # Copilot on one laptop (FIX-10): no infra machine, no WireGuard, no NET_ADMIN. Postgres (pgvector + AGE) and the node
-# run locally; models are either an Ollama container (profile llm, CPU) or BYOK keys added in DevTools → Providers.
+# run locally; models are either an Ollama container (profile llm, CPU) or BYOK keys added in Admin Dashboard → Providers.
 #   deploy/local/init.sh                              one time: deploy/local/.env (random secrets + admin)
 #   deploy/node/build.sh                              build copilot/node + copilot/maf-runner (if not built yet)
-#   docker compose -f compose.local.yaml up -d        → http://127.0.0.1:8090/chat/ · /devtools/
+#   docker compose -f compose.local.yaml up -d        → http://127.0.0.1:8090/chat/ · /admin-dashboard/
 #   … --profile llm up -d / --profile files up -d     optional Ollama on CPU / file sandbox
 name: copilot-local
 services:

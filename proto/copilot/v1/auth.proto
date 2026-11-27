@@ -6,7 +6,7 @@ import "google/protobuf/timestamp.proto";
 
 option csharp_namespace = "Copilot.Contracts.V1";
 
-// Browser sign-in for Chatbox and DevTools (1.2b). The session token travels only in an HttpOnly cookie, never in a
+// Browser sign-in for Chatbox and Admin Dashboard (1.2b). The session token travels only in an HttpOnly cookie, never in a
 // message; programs use API keys (IdentityService.CreateApiKey) instead.
 service AuthService {
   rpc Login(LoginRequest) returns (LoginResponse);

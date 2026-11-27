@@ -15,7 +15,7 @@ Host (`Copilot.Server`, `Copilot.Cli`): `<PublishAot>true</PublishAot>`. Ngoại
 
 ```
 Copilot.slnx · Directory.Build.props · Directory.Packages.props · BannedSymbols.txt · global.json · modules.json
-proto/copilot/v1/*.proto                         # hợp đồng API quản trị + DevTools + sự kiện (20/05)
+proto/copilot/v1/*.proto                         # hợp đồng API quản trị + Admin Dashboard + sự kiện (20/05)
 src/
   Framework/                                     # copy từ t-platform, đổi namespace
     Copilot.Contracts/                           # mã sinh từ proto
@@ -48,7 +48,7 @@ sdk/
   js/                                            # @copilot/client (Connect-ES, proto), @copilot/react
 plugins/                                         # MCP server ngoài (không buộc AOT): browser, github, wiki, slack…
 web/
-  apps/devtools/                                 # React SPA
+  apps/admin-dashboard/                                 # React SPA
   apps/chat/                                     # Chatbox UI (C-23)
   packages/client/                               # Connect-ES client: stream, nối lại, duyệt
   packages/ui/                                   # hệ thiết kế dùng chung (từ t-platform web)

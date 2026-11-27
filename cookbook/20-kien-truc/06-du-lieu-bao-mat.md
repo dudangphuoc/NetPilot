@@ -33,7 +33,7 @@ Quyết định nền: C-02, C-11, C-13.
 ## 3. Xác thực & quyền
 | Bên gọi | Cách |
 |---|---|
-| Chatbox, DevTools (người dùng) | Email + mật khẩu (PBKDF2, khoá 15 phút sau 5 lần sai) → cookie `copilot_session` (`HttpOnly`, `SameSite=Strict`, `Secure` khi HTTPS; rảnh 12 giờ / tuyệt đối 7 ngày); cookie bị bỏ qua nếu `Origin` khác host; OIDC/Zitadel tuỳ chọn ở P2 |
+| Chatbox, Admin Dashboard (người dùng) | Email + mật khẩu (PBKDF2, khoá 15 phút sau 5 lần sai) → cookie `copilot_session` (`HttpOnly`, `SameSite=Strict`, `Secure` khi HTTPS; rảnh 12 giờ / tuyệt đối 7 ngày); cookie bị bỏ qua nếu `Origin` khác host; OIDC/Zitadel tuỳ chọn ở P2 |
 | SDK / CLI / server-to-server | `Authorization: Bearer cpk_…` |
 | Widget nhúng (P3) | `cpe_…` (công khai, gắn **origin** + **agent** + rate limit) đổi lấy token phiên ngắn hạn; app chủ có thể ký **user token** (HMAC/JWT) để gắn danh tính người dùng cuối |
 | Plugin gọi ngược | `cpp_…` theo plugin |

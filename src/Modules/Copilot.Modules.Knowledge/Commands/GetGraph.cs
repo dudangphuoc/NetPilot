@@ -3,7 +3,7 @@ using Copilot.Modules.Knowledge.Graph;
 
 namespace Copilot.Modules.Knowledge.Commands;
 
-/// <summary>The workspace knowledge graph for DevTools (up to Limit edges).</summary>
+/// <summary>The workspace knowledge graph for Admin Dashboard (up to Limit edges).</summary>
 [RequiresPermission("run.read")]
 public sealed record GetGraphQuery(Guid WorkspaceId, int Limit) : IQuery<GraphView>;
 

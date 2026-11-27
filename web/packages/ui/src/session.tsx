@@ -14,8 +14,10 @@ function stored(): string {
   try { return localStorage.getItem("copilot.workspace") ?? ""; } catch { return ""; }
 }
 
-/** Who is signed in and which workspace the app works on (remembered per browser, shared by Chatbox and DevTools). */
-export function SessionProvider({ children, signedOut }: { children: ReactNode; signedOut: ReactNode }) {
+/** Who is signed in and which workspace the app works on (remembered per browser, shared by Chatbox and Admin Dashboard).
+ * preferHost (Chat): the workspace the address names (<slug>.<domain>, bare domain = "main", C-40) wins when the
+ * user is a member of it. */
+export function SessionProvider({ children, signedOut, preferHost }: { children: ReactNode; signedOut: ReactNode; preferHost?: boolean }) {
   const me = useQuery({ queryKey: ["me"], queryFn: () => api.identity.getMe({}), retry: false });
   const [chosen, setChosen] = useState(stored);
   const lang = me.data?.language;
@@ -28,7 +30,8 @@ export function SessionProvider({ children, signedOut }: { children: ReactNode; 
   if (me.isLoading) return <div className="p-6 text-fg-muted">{t("Đang tải…")}</div>;
   if (me.error) return errorReason(me.error) === "IAM_UNAUTHENTICATED" ? <>{signedOut}</> : <div className="p-6 text-danger">{String(me.error)}</div>;
   const workspaces = me.data!.workspaces;
-  const workspace = workspaces.find((w) => w.workspaceId === chosen) ?? workspaces[0];
+  const byHost = preferHost ? workspaces.find((w) => w.slug === me.data!.hostWorkspace) : undefined;
+  const workspace = byHost ?? workspaces.find((w) => w.workspaceId === chosen) ?? workspaces[0];
   const setWorkspace = (id: string) => {
     setChosen(id);
     try { localStorage.setItem("copilot.workspace", id); } catch { /* private mode */ }
@@ -47,7 +50,7 @@ export function useWorkspaceId(): string {
   return useSession().workspace?.workspaceId ?? "";
 }
 
-/** Compact VI | EN switch (login screen, DevTools). Signed in, the choice is also saved to the profile, so it survives
+/** Compact VI | EN switch (login screen, Admin Dashboard). Signed in, the choice is also saved to the profile, so it survives
  * reloads and other devices (the profile language is applied when a page loads). */
 export function LanguageSwitch() {
   const lang = useLanguage();

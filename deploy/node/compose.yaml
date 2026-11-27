@@ -1,7 +1,7 @@
 # A Copilot node on any PC (C-27): copilot-server with a built-in WireGuard link to the infra hub; Postgres and the
 # embedded models are reached over the overlay (172.31.90.0/24 via wg0). Secrets in deploy/node/.env (gitignored):
 #   deploy/node/init.sh   (one time: .env, node key → hub)   ·   IMG=$(deploy/node/build.sh) && docker compose -f deploy/node/compose.yaml up -d
-# Chatbox http://localhost:8088/chat/ · DevTools http://localhost:8088/devtools/
+# Chatbox http://localhost:8088/chat/ · Admin Dashboard http://localhost:8088/devtools/
 name: copilot-node
 services:
   copilot:

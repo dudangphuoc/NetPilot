@@ -44,8 +44,8 @@ public sealed partial class McpSessions(ToolCatalog catalog, IEnumerable<IToolMi
 
     private AskAgentTool? _askAgent;
 
-    /// <summary>One tools/call: governance first (deny / approval needed come back as errors the model can read), then the
-    /// tool with the session's scope; all of it stored as events of the session run.</summary>
+    /// <summary>One tools/call: governance first (deny / approval needed come back as errors the model can read), then
+    /// the tool with the session's scope; all of it stored as events of the session run.</summary>
     public async Task<McpToolResult> CallAsync(string sessionId, Guid? workspace, string name, string argsJson, CancellationToken ct)
     {
         var run = await SessionAsync(sessionId, workspace, create: true, ct);
@@ -58,7 +58,7 @@ public sealed partial class McpSessions(ToolCatalog catalog, IEnumerable<IToolMi
     }
 
     /// <summary>MCP-06: one message of the app's own conversation (hook / notify), stored in a session keyed by the
-    /// app's session id; the first question becomes the session's title in DevTools.</summary>
+    /// app's session id; the first question becomes the session's title in Admin Dashboard.</summary>
     public async Task RecordMessageAsync(string client, string clientSession, string role, string text, Guid? workspace, CancellationToken ct)
     {
         if (text.Length == 0 || clientSession.Length == 0) return;
@@ -111,7 +111,7 @@ public sealed partial class McpSessions(ToolCatalog catalog, IEnumerable<IToolMi
         return new(json, isError);
     }
 
-    /// <summary>MCP-03: stores a pending approval (Chatbox, DevTools show it), marks the session waiting, polls until a
+    /// <summary>MCP-03: stores a pending approval (Chat, Admin Dashboard), marks the session waiting, polls until a
     /// person decides or the wait ends (then rejected). Null = timed out; edited arguments when given.</summary>
     private async Task<(bool? Approved, string? Args)> WaitForApprovalAsync(RunCheckpoint run, string callId, string name, string argsJson, string rule, CancellationToken ct)
     {

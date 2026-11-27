@@ -9,7 +9,7 @@ using Copilot.Security;
 namespace Copilot.Modules.Identity.Sessions;
 
 /// <summary>Self sign-up (Identity:AllowSignup): a user with a password and a personal workspace they own,
-/// where they plug their own provider keys; Chat only until an admin opens DevTools for them.</summary>
+/// where they plug their own provider keys; Chat only until an admin opens Admin Dashboard for them.</summary>
 [Access(AccessKind.Anonymous)]
 public sealed record RegisterCommand(string Email, string Name, string Password) : ICommand<RegisterResult>;
 
@@ -26,7 +26,7 @@ public sealed class RegisterCommandHandler(IWriteSession db, IClock clock, Signu
         var userId = Ids.New();
         await db.InsertUserAsync(userId, c.Email.Trim(), c.Name.Trim(), false, now, ct);
         await db.SetPasswordAsync(userId, PasswordHasher.Hash(c.Password), ct);
-        await db.SetUserDevtoolsAsync(userId, false, ct);
+        await db.SetUserAdminDashboardAsync(userId, false, ct);
         var workspaceId = Ids.New();
         await db.InsertWorkspaceAsync(workspaceId, await FreeSlugAsync(c.Email, ct), $"{c.Name.Trim()} (cá nhân)", now, ct);
         await db.UpsertMemberAsync(workspaceId, userId, Roles.Owner, now, ct);

@@ -4,6 +4,7 @@ using Copilot.Modules.Identity.Keys;
 using Copilot.Modules.Identity.Profile;
 using Google.Protobuf.WellKnownTypes;
 using Copilot.Modules.Identity.Workspaces;
+using Microsoft.Extensions.DependencyInjection;
 using Grpc.Core;
 
 namespace Copilot.Channels.Connect;
@@ -19,7 +20,8 @@ public sealed class IdentityGrpcService(IMediator mediator) : IdentityService.Id
             UserId = me.User.Id.ToString(), Email = me.User.Email, Name = me.User.Name, IsInstanceAdmin = me.User.IsInstanceAdmin,
             KeyWorkspaceId = me.KeyWorkspaceId?.ToString() ?? "", Language = me.User.Language, Timezone = me.User.Timezone, JobTitle = me.User.JobTitle,
             Instructions = me.User.Instructions, AvatarUrl = me.User.AvatarFileId is { } a ? $"/files/{a}" : "", CreatedAt = Timestamp.FromDateTimeOffset(me.User.CreatedAt),
-            Devtools = me.User.Devtools || me.User.IsInstanceAdmin,
+            AdminDashboard = me.User.AdminDashboard || me.User.IsInstanceAdmin,
+            HostWorkspace = Hosts(context).SlugFor(context.GetHttpContext().Request.Host.Value ?? ""), BaseDomain = Hosts(context).BaseDomain,
         };
         response.Workspaces.AddRange(me.Workspaces.Select(w => new Membership { WorkspaceId = w.WorkspaceId.ToString(), Slug = w.Slug, Name = w.Name, Role = w.Role }));
         return response;
@@ -52,7 +54,8 @@ public sealed class IdentityGrpcService(IMediator mediator) : IdentityService.Id
 
     public override async Task<CreateUserResponse> CreateUser(CreateUserRequest request, ServerCallContext context)
     {
-        var command = new CreateUserCommand(request.Email, request.Name, request.InitialPassword.Length > 0 ? request.InitialPassword : null);
+        var command = new CreateUserCommand(request.Email, request.Name, request.InitialPassword.Length > 0 ? request.InitialPassword : null, request.IsInstanceAdmin,
+            request.AdminDashboard);
         return new CreateUserResponse { UserId = (await mediator.Send(command, context.CancellationToken)).ToString() };
     }
 
@@ -127,18 +130,79 @@ public sealed class IdentityGrpcService(IMediator mediator) : IdentityService.Id
     public override async Task<ListUsersResponse> ListUsers(ListUsersRequest r, ServerCallContext context)
     {
         var response = new ListUsersResponse();
-        response.Users.AddRange((await mediator.Query(new Copilot.Modules.Identity.Users.ListUsersQuery(), context.CancellationToken)).Select(u => new UserSummary
+        response.Users.AddRange((await mediator.Query(new Copilot.Modules.Identity.Users.ListUsersQuery(), context.CancellationToken)).Select(ToSummary));
+        return response;
+    }
+
+    public override async Task<SetUserAdminDashboardResponse> SetUserAdminDashboard(SetUserAdminDashboardRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new Copilot.Modules.Identity.Users.SetUserAdminDashboardCommand(ProtoIds.Parse(r.UserId, "user_id"), r.AdminDashboard), context.CancellationToken);
+        return new SetUserAdminDashboardResponse();
+    }
+
+    public override async Task<GetUserResponse> GetUser(GetUserRequest r, ServerCallContext context)
+    {
+        var d = await mediator.Query(new Copilot.Modules.Identity.Users.GetUserDetailQuery(ProtoIds.Parse(r.UserId, "user_id")), context.CancellationToken);
+        var response = new GetUserResponse { User = ToSummary(d.User) };
+        response.Workspaces.AddRange(d.Workspaces.Select(w => new Membership { WorkspaceId = w.WorkspaceId.ToString(), Slug = w.Slug, Name = w.Name, Role = w.Role }));
+        return response;
+    }
+
+    public override async Task<UpdateUserResponse> UpdateUser(UpdateUserRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new Copilot.Modules.Identity.Users.UpdateUserCommand(ProtoIds.Parse(r.UserId, "user_id"), r.Name, r.Email, r.IsInstanceAdmin, r.AdminDashboard),
+            context.CancellationToken);
+        return new UpdateUserResponse();
+    }
+
+    public override async Task<SetUserDisabledResponse> SetUserDisabled(SetUserDisabledRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new Copilot.Modules.Identity.Users.SetUserDisabledCommand(ProtoIds.Parse(r.UserId, "user_id"), r.Disabled), context.CancellationToken);
+        return new SetUserDisabledResponse();
+    }
+
+    public override async Task<ResetUserPasswordResponse> ResetUserPassword(ResetUserPasswordRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new Copilot.Modules.Identity.Users.ResetUserPasswordCommand(ProtoIds.Parse(r.UserId, "user_id"), r.Password), context.CancellationToken);
+        return new ResetUserPasswordResponse();
+    }
+
+    public override async Task<DeleteUserResponse> DeleteUser(DeleteUserRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new Copilot.Modules.Identity.Users.DeleteUserCommand(ProtoIds.Parse(r.UserId, "user_id")), context.CancellationToken);
+        return new DeleteUserResponse();
+    }
+
+    private static UserSummary ToSummary(Copilot.Modules.Identity.Persistence.UserAdminRow u) => new()
+    {
+        UserId = u.Id.ToString(), Email = u.Email, Name = u.Name, IsInstanceAdmin = u.IsInstanceAdmin, AdminDashboard = u.AdminDashboard || u.IsInstanceAdmin,
+        CreatedAt = Timestamp.FromDateTimeOffset(u.CreatedAt), DisabledAt = u.DisabledAt is { } d ? Timestamp.FromDateTimeOffset(d) : null,
+        LastSeenAt = u.LastSeenAt is { } l ? Timestamp.FromDateTimeOffset(l) : null, Workspaces = u.Workspaces,
+    };
+
+    public override async Task<ListWorkspacesResponse> ListWorkspaces(ListWorkspacesRequest r, ServerCallContext context)
+    {
+        var hosts = Hosts(context);
+        var response = new ListWorkspacesResponse { BaseDomain = hosts.BaseDomain };
+        response.Workspaces.AddRange((await mediator.Query(new ListWorkspacesAdminQuery(), context.CancellationToken)).Select(w => new WorkspaceSummary
         {
-            UserId = u.Id.ToString(), Email = u.Email, Name = u.Name, IsInstanceAdmin = u.IsInstanceAdmin, Devtools = u.Devtools || u.IsInstanceAdmin,
-            CreatedAt = Timestamp.FromDateTimeOffset(u.CreatedAt), DisabledAt = u.DisabledAt is { } d ? Timestamp.FromDateTimeOffset(d) : null,
-            LastSeenAt = u.LastSeenAt is { } l ? Timestamp.FromDateTimeOffset(l) : null, Workspaces = u.Workspaces,
+            WorkspaceId = w.Id.ToString(), Slug = w.Slug, Name = w.Name, CreatedAt = Timestamp.FromDateTimeOffset(w.CreatedAt), Members = w.Members, Owners = w.Owners,
+            Url = hosts.UrlFor(w.Slug),
         }));
         return response;
     }
 
-    public override async Task<SetUserDevtoolsResponse> SetUserDevtools(SetUserDevtoolsRequest r, ServerCallContext context)
+    public override async Task<UpdateWorkspaceResponse> UpdateWorkspace(UpdateWorkspaceRequest r, ServerCallContext context)
     {
-        await mediator.Send(new Copilot.Modules.Identity.Users.SetUserDevtoolsCommand(ProtoIds.Parse(r.UserId, "user_id"), r.Devtools), context.CancellationToken);
-        return new SetUserDevtoolsResponse();
+        await mediator.Send(new UpdateWorkspaceCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), r.Slug.Trim().ToLowerInvariant(), r.Name), context.CancellationToken);
+        return new UpdateWorkspaceResponse();
     }
+
+    public override async Task<DeleteWorkspaceResponse> DeleteWorkspace(DeleteWorkspaceRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new DeleteWorkspaceCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id")), context.CancellationToken);
+        return new DeleteWorkspaceResponse();
+    }
+
+    private static WorkspaceHosts Hosts(ServerCallContext context) => context.GetHttpContext().RequestServices.GetRequiredService<WorkspaceHosts>();
 }

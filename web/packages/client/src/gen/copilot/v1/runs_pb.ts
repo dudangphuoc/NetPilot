@@ -817,7 +817,7 @@ export const RunService: GenService<{
     output: typeof GetRunResponseSchema;
   },
   /**
-   * The session of a run (DevTools S-03): all turns and messages of its chat thread, or the run alone.
+   * The session of a run (Admin Dashboard S-03): all turns and messages of its chat thread, or the run alone.
    *
    * @generated from rpc copilot.v1.RunService.GetSession
    */
@@ -835,7 +835,7 @@ export const RunService: GenService<{
     output: typeof WatchRunResponseSchema;
   },
   /**
-   * Live run list (DevTools S-02): the current list first, then every run whose state changes.
+   * Live run list (Admin Dashboard S-02): the current list first, then every run whose state changes.
    *
    * @generated from rpc copilot.v1.RunService.WatchRuns
    */
@@ -845,7 +845,7 @@ export const RunService: GenService<{
     output: typeof WatchRunsResponseSchema;
   },
   /**
-   * New run from model step from_step of a finished run, on the current model/prompt/tools (DevTools S-15).
+   * New run from model step from_step of a finished run, on the current model/prompt/tools (Admin Dashboard S-15).
    *
    * @generated from rpc copilot.v1.RunService.ReplayRun
    */
@@ -855,7 +855,7 @@ export const RunService: GenService<{
     output: typeof ReplayRunResponseSchema;
   },
   /**
-   * Runs and tokens per day, agent and user (DevTools S-16).
+   * Runs and tokens per day, agent and user (Admin Dashboard S-16).
    *
    * @generated from rpc copilot.v1.RunService.GetUsage
    */

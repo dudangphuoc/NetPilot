@@ -10,7 +10,7 @@ Ba sản phẩm trên cùng một lõi:
 | Sản phẩm | Cho ai | Làm gì |
 |---|---|---|
 | **Harness server** (`Copilot.*`) | Dev backend, admin | Định nghĩa agent bằng manifest hoặc mang agent MAF có sẵn vào; tool viết bằng attribute hoặc cắm MCP; BYOK; governance; lưu trữ run/trace |
-| **DevTools** (web) | Người vận hành, dev dựng agent | **Cấu hình môi trường vận hành** (dev/staging/prod, provider & key, agent, tool, policy, thành viên), **kiểm soát session** (xem trực tiếp, dừng, duyệt, chạy tiếp, kill-switch), Playground, trace, eval |
+| **Admin Dashboard** (web) | Người vận hành, dev dựng agent | **Cấu hình môi trường vận hành** (dev/staging/prod, provider & key, agent, tool, policy, thành viên), **kiểm soát session** (xem trực tiếp, dừng, duyệt, chạy tiếp, kill-switch), Playground, trace, eval |
 | **Chatbox UI** (web) | Người dùng cuối | App chat kiểu ChatGPT/Gemini: danh sách hội thoại, stream, markdown/code, đính kèm, tạo lại, sửa câu hỏi, thẻ duyệt HITL; nói **proto qua Connect** (C-23). Widget nhúng để P3 |
 
 ## 2. "Dạng module" nghĩa là gì
@@ -22,7 +22,7 @@ Ba sản phẩm trên cùng một lõi:
 ## 3. Sơ đồ
 ```
  Chatbox UI ─────────────┐
- DevTools (React) ───────┼─ Connect / gRPC-Web (proto) ─┐
+ Admin Dashboard (React) ───────┼─ Connect / gRPC-Web (proto) ─┐
  CLI / SDK .NET ─────────┘                              │      ┌──────────── COPILOT SERVER (AOT) ─────────────┐
  Agent khác ──────────────── A2A (P2) ──────────────────┼────► │ Channels: Chat/Admin (proto) · MCP · A2A      │
  Claude/Cursor… ──────────── MCP server (P2) ───────────┘      │ Runtime: vòng lặp agent (MEAI/MAF types)      │
@@ -42,7 +42,7 @@ Ba sản phẩm trên cùng một lõi:
 | 1 | Khai key LLM và key decision model (TypeSafe) của mình hoặc của workspace (BYOK), gán model cho tier | Người dùng / Admin | Providers |
 | 2 | Viết tool trong code (`[AgentTool]`) hoặc cắm MCP server | Dev | Tools |
 | 3 | Tạo agent bằng manifest **hoặc** đăng ký agent MAF viết sẵn | Dev | Agents, Maf |
-| 4 | Thử trong Playground, xem trace, sửa, so sánh version | Dev | DevTools, Runs |
+| 4 | Thử trong Playground, xem trace, sửa, so sánh version | Dev | Admin Dashboard, Runs |
 | 5 | Viết bộ eval, chạy chấm điểm trước khi publish | Dev | Evals |
 | 6 | Publish version vào môi trường `prod` | Admin | Agents |
 | 7 | Người dùng chat; tool đổi trạng thái dừng chờ duyệt | Người dùng cuối | Channels, Governance/HITL |

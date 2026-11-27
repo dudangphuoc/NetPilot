@@ -16,7 +16,7 @@ function Layout() {
   const [open, setOpen] = useState(false);
   const params = useParams({ strict: false }) as { threadId?: string };
   return (
-    <SessionProvider signedOut={<Login title="Copilot" allowSignup />}>
+    <SessionProvider preferHost signedOut={<Login title="Copilot" allowSignup />}>
       <div className="chat-app flex h-full bg-bg text-fg">
         <aside className={cx("chat-side fixed inset-y-0 left-0 z-30 w-72 border-r border-line transition-transform md:static md:translate-x-0", open ? "translate-x-0" : "-translate-x-full")}>
           <Sidebar activeId={params.threadId} onNavigate={() => setOpen(false)} />
