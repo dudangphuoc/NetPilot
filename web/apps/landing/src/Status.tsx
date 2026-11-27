@@ -33,7 +33,7 @@ export function Status() {
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <span className="grid size-9 place-items-center rounded-xl bg-primary/15 text-primary"><Activity size={18} /></span>
         <span className="font-medium">{t("Trạng thái hệ thống")}</span>
-        <span className={cx("ml-auto inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium", up ? "bg-emerald-500/15 text-emerald-400" : "bg-rose-500/15 text-rose-400")}>
+        <span className={cx("ml-auto inline-flex items-center gap-2 rounded-md px-3 py-1 text-xs font-medium", up ? "bg-emerald-500/15 text-emerald-400" : "bg-rose-500/15 text-rose-400")}>
           <span className={cx("size-2 rounded-full bg-current", up && "pulse-dot")} />
           {q.isLoading ? t("Đang kiểm tra…") : up ? t("Hoạt động bình thường") : t("Đang gián đoạn")}
         </span>
@@ -62,7 +62,7 @@ function Tile({ label, value, text }: { label: string; value?: number; text?: st
   const el = useRef<HTMLDivElement>(null);
   useEffect(() => (el.current && value !== undefined ? countUp(el.current, value, (n) => Math.round(n).toLocaleString(locale())) : undefined), [value]);
   return (
-    <div className="rounded-2xl border border-line bg-bg/40 p-4">
+    <div className="rounded-xl border border-line bg-bg/40 p-4">
       <div ref={el} className="text-2xl font-medium tabular-nums">{text ?? "—"}</div>
       <div className="mt-1 text-xs text-fg-muted">{label}</div>
     </div>

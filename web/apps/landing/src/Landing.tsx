@@ -101,18 +101,18 @@ function AppPreview() {
           ))}
         </aside>
         <div className="space-y-4 p-5">
-          <div className="ml-auto w-fit max-w-[85%] rounded-2xl bg-gradient-to-b from-violet-500 to-violet-700 px-4 py-2 text-white">{t("Công tác Nhật 5 ngày được phụ cấp bao nhiêu? Ai duyệt?")}</div>
+          <div className="ml-auto w-fit max-w-[85%] rounded-xl bg-gradient-to-b from-violet-500 to-violet-700 px-4 py-2 text-white">{t("Công tác Nhật 5 ngày được phụ cấp bao nhiêu? Ai duyệt?")}</div>
           <div className="flex items-center gap-2 text-xs text-fg-muted"><Library size={14} /> {t("Đã dùng")} <code className="rounded bg-surface-2 px-1.5 py-0.5">knowledge_search</code> · 0,6 s</div>
-          <div className="max-w-[92%] space-y-2 rounded-2xl bg-surface-2 px-4 py-3">
+          <div className="max-w-[92%] space-y-2 rounded-xl bg-surface-2 px-4 py-3">
             <p>{t("300 USD (60 USD/ngày × 5 ngày), khách sạn tính riêng; chuyến đi cần Giám đốc duyệt.")}</p>
-            <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-xs text-fg-muted"><FileText size={12} /> [1] {t("Quy chế công tác phí")}</span>
+            <span className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 text-xs text-fg-muted"><FileText size={12} /> [1] {t("Quy chế công tác phí")}</span>
           </div>
           <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3">
             <div className="flex items-center gap-2 text-xs font-medium text-amber-400"><ShieldCheck size={14} /> {t("Cần bạn duyệt")}</div>
             <div className="mt-1 font-mono text-xs text-fg-muted">ticket_close · id="T-12"</div>
             <div className="mt-2 flex gap-2 text-xs">
-              <span className="rounded-full border border-line px-3 py-1">{t("Từ chối")}</span>
-              <span className="rounded-full bg-primary px-3 py-1 text-white">{t("Phê duyệt")}</span>
+              <span className="rounded-md border border-line px-3 py-1">{t("Từ chối")}</span>
+              <span className="rounded-md bg-primary px-3 py-1 text-white">{t("Phê duyệt")}</span>
             </div>
           </div>
         </div>
@@ -142,7 +142,7 @@ function WorksWith() {
       <div className="marquee overflow-hidden">
         <div className="flex w-max gap-3" data-marquee>
           {[...works, ...works].map((w, i) => (
-            <span key={i} className="whitespace-nowrap rounded-full border border-line bg-surface/60 px-5 py-2 text-sm text-fg-muted">{w}</span>
+            <span key={i} className="whitespace-nowrap rounded-lg border border-line bg-surface/60 px-5 py-2 text-sm text-fg-muted">{w}</span>
           ))}
         </div>
       </div>
@@ -217,19 +217,20 @@ function Statements() {
 
 function Features() {
   const items = [
-    { icon: <Bot size={20} />, title: t("Chuyên gia tự chọn"), text: t("Trợ lý tự nạp đúng nhóm công cụ theo câu hỏi: đọc file, tạo báo cáo, biểu đồ, xử lý ảnh, tra tri thức."), wide: true },
+    { icon: <Bot size={20} />, title: t("Chuyên gia tự chọn"), text: t("Trợ lý tự nạp đúng nhóm công cụ theo câu hỏi: đọc file, tạo báo cáo, biểu đồ, xử lý ảnh, tra tri thức.") },
     { icon: <Library size={20} />, title: t("Tri thức trích nguồn"), text: t("Tìm theo nghĩa và đồ thị quan hệ trên tài liệu nội bộ; câu trả lời có chip nguồn.") },
     { icon: <ShieldCheck size={20} />, title: t("Duyệt trước khi làm"), text: t("Thẻ duyệt ngay trong Chat: duyệt, từ chối hoặc sửa tham số.") },
     { icon: <KeyRound size={20} />, title: t("Key và gói của bạn"), text: t("OpenAI, Anthropic, DeepSeek, Gemini… hoặc gói GitHub Copilot của chính bạn.") },
-    { icon: <Workflow size={20} />, title: t("DevTools cho người dựng agent"), text: t("Agent, công cụ, playground, trace từng bước, chi phí, bộ eval, môi trường dev/prod."), wide: true },
+    { icon: <Workflow size={20} />, title: t("DevTools cho người dựng agent"), text: t("Agent, công cụ, playground, trace từng bước, chi phí, bộ eval, môi trường dev/prod.") },
+    { icon: <Plug size={20} />, title: t("Dùng từ app bạn quen"), text: t("Claude Code, Codex, Antigravity gọi công cụ và tri thức của workspace qua MCP, có duyệt và nhật ký.") },
   ];
   return (
     <section id="features" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-24">
       <Head tag={t("Tính năng")} title={t("Một nền tảng, từ câu hỏi tới hành động")} />
-      <div className="grid gap-4 md:grid-cols-3" data-stagger>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
         {items.map((x) => (
-          <div key={x.title} className={`lcard lcard-glow p-7 ${x.wide ? "md:col-span-2" : ""}`}>
-            <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-primary/15 text-primary">{x.icon}</span><h3 className="text-lg font-medium">{x.title}</h3></div>
+          <div key={x.title} className="lcard lcard-glow flex flex-col p-7">
+            <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-lg bg-primary/15 text-primary">{x.icon}</span><h3 className="text-lg font-medium">{x.title}</h3></div>
             <p className="mt-4 text-sm leading-relaxed text-fg-muted">{x.text}</p>
           </div>
         ))}
@@ -252,7 +253,7 @@ function Steps() {
         <div className="grid gap-8 md:grid-cols-3" data-stagger>
           {steps.map((s) => (
             <div key={s.n} className="relative">
-              <span className="relative grid size-9 place-items-center rounded-full bg-gradient-to-b from-violet-400 to-violet-700 font-mono text-xs text-white shadow-[0_0_20px_rgb(139_92_246/.6)]">{s.n}</span>
+              <span className="relative grid size-9 place-items-center rounded-lg bg-gradient-to-b from-violet-400 to-violet-700 font-mono text-xs text-white shadow-[0_0_20px_rgb(139_92_246/.6)]">{s.n}</span>
               <h3 className="mt-5 text-lg font-medium">{s.title}</h3>
               <p className="mt-2 text-sm text-fg-muted">{s.text}</p>
             </div>
@@ -273,7 +274,7 @@ function Mcp() {
           <p className="mt-4 text-fg-muted">{t("Đã quen app của hãng? Giữ nguyên. App đó chạy model bằng gói của bạn, còn Copilot cung cấp công cụ và tri thức của workspace — vẫn qua quy tắc, vẫn ghi lại từng lời gọi.")}</p>
           <a href="/guide" className="mt-6 inline-flex items-center gap-1 text-sm text-violet-300 hover:underline">{t("Cách kết nối")} <ArrowRight size={14} /></a>
         </div>
-        <pre className="overflow-x-auto rounded-2xl border border-line bg-bg/80 p-5 font-mono text-xs leading-relaxed text-fg-muted">
+        <pre className="overflow-x-auto rounded-xl border border-line bg-bg/80 p-5 font-mono text-xs leading-relaxed text-fg-muted">
           <span className="text-fg-subtle"><Terminal size={12} className="mr-1 inline" />claude code</span>{"\n"}
           <span className="text-emerald-400">$</span> claude mcp add --transport http copilot \{"\n"}
           {"    "}https://api.&lt;domain&gt;/mcp \{"\n"}

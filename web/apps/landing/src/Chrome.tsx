@@ -5,9 +5,9 @@ import { LanguageSwitch, t } from "@copilot/ui";
 export function Nav() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-4 pt-3">
-      <nav className="mx-auto flex h-14 max-w-6xl items-center gap-6 rounded-full border border-line bg-bg/70 px-4 backdrop-blur-xl">
+      <nav className="mx-auto flex h-14 max-w-6xl items-center gap-6 rounded-xl border border-line bg-bg/70 px-4 backdrop-blur-xl">
         <a href="/" className="flex items-center gap-2 font-semibold">
-          <span className="grid size-8 place-items-center rounded-full bg-gradient-to-b from-violet-400 to-violet-700 text-white shadow-[0_0_20px_rgb(139_92_246/.6)]"><Bot size={17} /></span>
+          <span className="grid size-8 place-items-center rounded-lg bg-gradient-to-b from-violet-400 to-violet-700 text-white shadow-[0_0_20px_rgb(139_92_246/.6)]"><Bot size={17} /></span>
           Copilot
         </a>
         <div className="hidden flex-1 items-center justify-center gap-7 text-sm text-fg-muted md:flex">

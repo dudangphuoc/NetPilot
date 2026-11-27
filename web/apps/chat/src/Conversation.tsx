@@ -123,7 +123,7 @@ export function Conversation({ threadId, onMenu }: { threadId?: string; onMenu: 
   return (
     <div className="flex h-full flex-col">
       <header className="flex h-14 items-center gap-2 border-b border-line/60 bg-bg/70 px-4 backdrop-blur">
-        <button className="grid size-9 place-items-center rounded-full text-fg-muted hover:bg-surface-2 md:hidden" onClick={onMenu} aria-label={tr("Hội thoại")}><Menu size={18} /></button>
+        <button className="grid size-9 place-items-center rounded-lg text-fg-muted hover:bg-surface-2 md:hidden" onClick={onMenu} aria-label={tr("Hội thoại")}><Menu size={18} /></button>
         <div className="min-w-0 flex-1 truncate text-sm font-medium">{thread.data?.thread?.title ?? (threadId ? "" : tr("Cuộc trò chuyện mới"))}</div>
         {threadId && <ContextMeter view={view} onOpen={() => setPanel(true)} />}
       </header>
@@ -158,7 +158,7 @@ function Welcome({ composer, error, onPick }: { composer: React.ReactNode; error
     <div className="hero-glow flex flex-1 flex-col items-center overflow-y-auto px-4">
       <div className="my-auto w-full max-w-3xl py-8">
         <div className="mb-8 text-center">
-          <div className="assistant-mark mx-auto mb-5 grid size-12 place-items-center rounded-2xl"><Sparkles size={22} /></div>
+          <div className="assistant-mark mx-auto mb-5 grid size-12 place-items-center rounded-xl"><Sparkles size={22} /></div>
           <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">{first ? tr("Chào {name},", { name: first }) : tr("Xin chào,")} <span className="gradient-text">{tr("hôm nay mình làm gì?")}</span></h1>
           <p className="mt-2 text-sm text-fg-muted">{tr("Hỏi bất cứ điều gì, đính kèm file, hoặc chọn một gợi ý bên dưới.")}</p>
         </div>
@@ -232,7 +232,7 @@ function CompactionMarker({ c }: { c: Compaction }) {
     <div className="my-5 opacity-100">
       <div className="flex items-center gap-3 text-xs text-fg-muted">
         <div className="h-px flex-1 bg-line" />
-        <button className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 hover:text-fg" onClick={() => setOpen(!open)} disabled={!c.summary}>
+        <button className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1 hover:text-fg" onClick={() => setOpen(!open)} disabled={!c.summary}>
           <Archive size={12} /> {label}{c.trigger === "auto" && ` · ${tr("tự động")}`}
         </button>
         <div className="h-px flex-1 bg-line" />
@@ -429,7 +429,7 @@ function Composer({ threadId, workspaceId, busy, view, autoPercent, model, onMod
           onPaste={(e) => { if (e.clipboardData.files.length) { e.preventDefault(); files.add(e.clipboardData.files); } }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } if (e.key === "Escape" && busy) onStop(); }} />
         <div className="flex items-center gap-1 px-1 pt-1">
-          <button className="grid size-9 place-items-center rounded-full text-fg-muted hover:bg-surface-2 hover:text-fg" onClick={() => picker.current?.click()} aria-label={tr("Đính kèm tệp")} title={tr("Đính kèm tệp (hoặc kéo thả, dán ảnh)")}><Paperclip size={17} /></button>
+          <button className="grid size-9 place-items-center rounded-lg text-fg-muted hover:bg-surface-2 hover:text-fg" onClick={() => picker.current?.click()} aria-label={tr("Đính kèm tệp")} title={tr("Đính kèm tệp (hoặc kéo thả, dán ảnh)")}><Paperclip size={17} /></button>
           <ModelMenu up value={model} models={models} onPick={onModel} title={tr("Model cho lượt tiếp theo")} trigger={<ModelChip value={model} />} />
           <div className="flex-1" />
           {busy ? <button className="send-btn" onClick={onStop} aria-label={tr("Dừng")}><Square size={14} fill="currentColor" /></button>
