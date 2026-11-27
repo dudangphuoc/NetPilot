@@ -52,10 +52,37 @@ export function RunTableHead() {
   );
 }
 
+/** A session (FIX-16): the runs of one chat thread folded into one row, or a run outside a thread on its own. */
+export type Session = { key: string; run: RunSummary; turns: number };
+
+const RANK: Record<string, number> = { running: 5, suspended: 4, interrupted: 3, failed: 2 };
+
+/** Folds runs (newest first) into sessions: totals summed, the most urgent status shown, the newest run opened. */
+export function sessionsOf(runs: RunSummary[]): Session[] {
+  const map = new Map<string, Session>();
+  for (const r of runs) {
+    const key = r.title ? `t:${r.threadId}` : `r:${r.id}`;
+    const s = map.get(key);
+    if (!s) { map.set(key, { key, run: r, turns: 1 }); continue; }
+    const a = s.run;
+    const status = (RANK[r.status] ?? 0) > (RANK[a.status] ?? 0) ? r.status : a.status;
+    s.run = { ...a, status, inputTokens: a.inputTokens + r.inputTokens, outputTokens: a.outputTokens + r.outputTokens, costMicros: a.costMicros + r.costMicros,
+      createdAt: r.createdAt, error: a.error || r.error } as RunSummary;
+    s.turns++;
+  }
+  return [...map.values()];
+}
+
+/** "mcp:claude-code" → "claude-code" for runs of an MCP session (C-37). */
+export function mcpApp(agent: string): string | null {
+  return agent.startsWith("mcp:") ? agent.slice(4) : null;
+}
+
 /** One run as a table row: status dot, title with the question (or the error) under it, who, model, tokens, time. */
-export function RunRow({ run: r, person, actions }: { run: RunSummary; person?: Person; actions?: React.ReactNode }) {
+export function RunRow({ run: r, person, actions, turns = 1 }: { run: RunSummary; person?: Person; actions?: React.ReactNode; turns?: number }) {
   const st = STATUS[r.status] ?? { label: r.status, dot: "bg-slate-400", text: "text-fg-muted" };
-  const title = r.title || r.question || t("Run của {agent}", { agent: agentName(r.agent) });
+  const app = mcpApp(r.agent);
+  const title = r.title || r.question || (app ? t("Phiên MCP từ {app}", { app }) : t("Run của {agent}", { agent: agentName(r.agent) }));
   const sub = r.error || (r.title && r.question && !r.question.startsWith(r.title.replace(/…$/, "")) ? r.question : "");
   const tokens = Number(r.inputTokens + r.outputTokens);
   const secs = r.createdAt && r.updatedAt ? Number(r.updatedAt.seconds - r.createdAt.seconds) : 0;
@@ -69,6 +96,8 @@ export function RunRow({ run: r, person, actions }: { run: RunSummary; person?: 
           <div className={cx("truncate text-xs", r.error ? "text-rose-600" : "text-fg-muted")} title={sub || undefined}>
             {sub || <span className={st.text}>{t(st.label)}</span>}
             <span className="xl:hidden"> · <span className="lg:hidden">{who} · </span>{r.model || agentName(r.agent)}</span>
+            {turns > 1 && <span className="ml-2 rounded bg-surface-2 px-1 text-[10px] text-fg-muted">{t("{n} lượt", { n: turns })}</span>}
+            {app && <span className="ml-2 rounded bg-violet-500/15 px-1 text-[10px] text-violet-600">MCP · {app}</span>}
             {r.environment === "dev" && <span className="ml-2 rounded bg-sky-500/15 px-1 text-[10px] text-sky-600">dev</span>}
           </div>
         </div>

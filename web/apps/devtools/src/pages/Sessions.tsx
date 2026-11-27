@@ -3,10 +3,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { api, errorMessage, type RunSummary } from "@copilot/client";
 import { Card, cx, Empty, ErrorBox, PageHeader, Skeleton, t, locale, useWorkspaceId } from "@copilot/ui";
-import { FILTERS, RunRow, RunTableHead, STATUS, usePeople } from "./runView";
+import { FILTERS, RunRow, RunTableHead, sessionsOf, STATUS, usePeople, type Session } from "./runView";
 
-/** S-02: what happened in the workspace as a calm table — conversation (title, question or error), who, model, tokens,
- * duration, time — grouped by day, live through WatchRuns; stop / resume on hover. */
+/** S-02: what happened in the workspace as a calm table, one row per session (FIX-16: a chat thread with all its turns,
+ * an MCP session, or a run outside a thread) — who, model, tokens, time — grouped by day, live through WatchRuns. */
 export function Sessions() {
   const ws = useWorkspaceId();
   const [status, setStatus] = useState("");
@@ -19,14 +19,14 @@ export function Sessions() {
     mutationFn: async ({ id, kind }: { id: string; kind: "cancel" | "resume" }) => { if (kind === "cancel") await api.runs.cancelRun({ runId: id }); else await api.runs.resumeRun({ runId: id }); },
     onSettled: () => queries.invalidateQueries({ queryKey: ["runs", ws] }),
   });
-  const all = runs.data.runs.filter((r) => !env || r.environment === env);
-  const count = (f: string) => (f ? all.filter((r) => r.status === f).length : all.length);
+  const all = sessionsOf(runs.data.runs.filter((r) => !env || r.environment === env));
+  const count = (f: string) => (f ? all.filter((s) => s.run.status === f).length : all.length);
   const q = search.trim().toLowerCase();
-  const list = all.filter((r) => (!status || r.status === status) && (!q || [r.title, r.question, r.agent, r.model, r.error, people.get(r.userId)?.name, people.get(r.userId)?.email, r.id]
+  const list = all.filter(({ run: r }) => (!status || r.status === status) && (!q || [r.title, r.question, r.agent, r.model, r.error, people.get(r.userId)?.name, people.get(r.userId)?.email, r.id]
     .some((v) => v?.toLowerCase().includes(q))));
   return (
     <>
-      <PageHeader title="Sessions">{t("Các lượt chạy của workspace, cập nhật trực tiếp.")}</PageHeader>
+      <PageHeader title="Sessions">{t("Các phiên của workspace (hội thoại, phiên MCP, run lẻ), cập nhật trực tiếp.")}</PageHeader>
       <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-line">
         <nav className="-mb-px flex flex-wrap gap-4 text-sm" aria-label={t("Trạng thái")}>
           {FILTERS.filter((f) => !f || count(f) > 0 || f === status).map((f) => (
@@ -53,8 +53,8 @@ export function Sessions() {
             : groupByDay(list).map(([day, items]) => (
               <section key={day}>
                 <h3 className="sticky top-0 z-20 bg-surface px-3 pb-1 pt-3 text-xs font-medium text-fg-subtle">{day}</h3>
-                {items.map((r) => (
-                  <RunRow key={r.id} run={r} person={people.get(r.userId)} actions={(r.status === "running" || r.status === "suspended" || r.status === "interrupted") ? <>
+                {items.map(({ key, run: r, turns }) => (
+                  <RunRow key={key} run={r} turns={turns} person={people.get(r.userId)} actions={(r.status === "running" || r.status === "suspended" || r.status === "interrupted") ? <>
                     <button className="rounded px-1.5 text-xs text-rose-600 hover:bg-rose-500/10" onClick={() => act.mutate({ id: r.id, kind: "cancel" })}>{t("Dừng")}</button>
                     {r.status === "interrupted" && <button className="rounded px-1.5 text-xs text-primary hover:bg-primary/10" onClick={() => act.mutate({ id: r.id, kind: "resume" })}>{t("Chạy tiếp")}</button>}
                   </> : undefined} />
@@ -67,15 +67,15 @@ export function Sessions() {
   );
 }
 
-function groupByDay(runs: RunSummary[]): [string, RunSummary[]][] {
+function groupByDay(sessions: Session[]): [string, Session[]][] {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const label = (r: RunSummary) => {
-    const d = new Date(Number(r.createdAt?.seconds ?? 0n) * 1000); d.setHours(0, 0, 0, 0);
+    const d = new Date(Number(r.updatedAt?.seconds ?? 0n) * 1000); d.setHours(0, 0, 0, 0);
     const diff = Math.round((today.getTime() - d.getTime()) / 86_400_000);
     return diff === 0 ? t("Hôm nay") : diff === 1 ? t("Hôm qua") : d.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" });
   };
-  const groups = new Map<string, RunSummary[]>();
-  for (const r of runs) { const k = label(r); groups.set(k, [...(groups.get(k) ?? []), r]); }
+  const groups = new Map<string, Session[]>();
+  for (const s of sessions) { const k = label(s.run); groups.set(k, [...(groups.get(k) ?? []), s]); }
   return [...groups.entries()];
 }
 

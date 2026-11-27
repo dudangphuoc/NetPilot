@@ -9,6 +9,7 @@ import { Login, SessionProvider, cx } from "@copilot/ui";
 import { Sidebar } from "./Sidebar";
 import { Conversation } from "./Conversation";
 import { CommandPalette } from "./CommandPalette";
+import { McpApprovals } from "./McpApprovals";
 
 function Layout() {
   const [open, setOpen] = useState(false);
@@ -24,6 +25,7 @@ function Layout() {
       </div>
       <MenuBridge set={setOpen} />
       <CommandPalette />
+      <McpApprovals />
     </SessionProvider>
   );
 }

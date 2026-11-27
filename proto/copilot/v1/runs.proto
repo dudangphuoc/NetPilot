@@ -10,6 +10,8 @@ option csharp_namespace = "Copilot.Contracts.V1";
 service RunService {
   rpc ListRuns(ListRunsRequest) returns (ListRunsResponse);
   rpc GetRun(GetRunRequest) returns (GetRunResponse);
+  // The session of a run (DevTools S-03): all turns and messages of its chat thread, or the run alone.
+  rpc GetSession(GetSessionRequest) returns (GetSessionResponse);
   rpc WatchRun(WatchRunRequest) returns (stream WatchRunResponse);
   // Live run list (DevTools S-02): the current list first, then every run whose state changes.
   rpc WatchRuns(WatchRunsRequest) returns (stream WatchRunsResponse);
@@ -67,6 +69,9 @@ message Approval {
   // pending | approved | rejected
   string status = 7;
   string decided_by = 8;
+  // Agent of the run ("mcp:claude-code" for an MCP session); set on the caller's MCP approvals.
+  string agent = 9;
+  google.protobuf.Timestamp created_at = 10;
 }
 
 message ListRunsRequest {
@@ -85,6 +90,27 @@ message GetRunRequest {
   int64 after_seq = 2;
 }
 
+message GetSessionRequest {
+  string run_id = 1;
+}
+message GetSessionResponse {
+  // Empty for a run outside a chat thread (API, Playground, eval, MCP).
+  string thread_id = 1;
+  // Oldest first.
+  repeated RunSummary runs = 2;
+  repeated SessionMessage messages = 3;
+}
+// A node of the thread's message tree (edited questions open branches through parent_id).
+message SessionMessage {
+  string id = 1;
+  string parent_id = 2;
+  // user | assistant
+  string role = 3;
+  string text = 4;
+  // Set on answers.
+  string run_id = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
 message GetRunResponse {
   RunSummary run = 1;
   repeated RunEventRecord events = 2;
@@ -124,6 +150,7 @@ message ResumeRunRequest {
 message ResumeRunResponse {}
 
 message ListApprovalsRequest {
+  // Empty: the caller's own pending approvals from MCP sessions (Chatbox, MCP-03); status and limit are ignored.
   string workspace_id = 1;
   // pending (default) | approved | rejected | all
   string status = 2;

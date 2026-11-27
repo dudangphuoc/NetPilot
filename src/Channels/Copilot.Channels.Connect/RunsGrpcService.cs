@@ -34,6 +34,19 @@ public sealed class RunsGrpcService(IMediator mediator, Copilot.Modules.Runs.Liv
         return response;
     }
 
+    public override async Task<V1.GetSessionResponse> GetSession(V1.GetSessionRequest r, ServerCallContext context)
+    {
+        var detail = await mediator.Query(new GetSessionQuery(r.RunId), context.CancellationToken);
+        var response = new V1.GetSessionResponse { ThreadId = detail.ThreadId?.ToString() ?? "" };
+        response.Runs.AddRange(detail.Runs.Select(ToProto));
+        response.Messages.AddRange(detail.Messages.Select(m => new V1.SessionMessage
+        {
+            Id = m.Id.ToString(), ParentId = m.ParentId?.ToString() ?? "", Role = m.Role, Text = m.Text, RunId = m.RunId ?? "",
+            CreatedAt = Timestamp.FromDateTimeOffset(m.CreatedAt),
+        }));
+        return response;
+    }
+
     public override async Task WatchRuns(V1.WatchRunsRequest r, IServerStreamWriter<V1.WatchRunsResponse> stream, ServerCallContext context)
     {
         RunStatus? status = r.Status.Length == 0 ? null
@@ -108,6 +121,16 @@ public sealed class RunsGrpcService(IMediator mediator, Copilot.Modules.Runs.Liv
 
     public override async Task<V1.ListApprovalsResponse> ListApprovals(V1.ListApprovalsRequest r, ServerCallContext context)
     {
+        if (r.WorkspaceId.Length == 0)
+        {
+            var mine = new V1.ListApprovalsResponse();
+            mine.Approvals.AddRange((await mediator.Query(new ListMyMcpApprovalsQuery(), context.CancellationToken)).Select(a => new V1.Approval
+            {
+                Id = a.Id, RunId = a.RunId, CallId = a.CallId, Tool = a.Tool, ArgsJson = a.Args, Rule = a.Rule, Status = SqlMapping.EnumToDb(a.Status),
+                Agent = a.Agent, CreatedAt = Timestamp.FromDateTimeOffset(a.CreatedAt),
+            }));
+            return mine;
+        }
         ApprovalStatus? status = r.Status switch
         {
             "" or "pending" => ApprovalStatus.Pending,

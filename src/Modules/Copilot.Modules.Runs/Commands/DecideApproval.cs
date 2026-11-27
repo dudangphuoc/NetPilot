@@ -12,7 +12,7 @@ using Copilot.Security;
 namespace Copilot.Modules.Runs.Commands;
 
 /// <summary>Approve (optionally with edited arguments) or reject a pending tool call; the first decision wins. The run
-/// resumes in the background after the decision commits.</summary>
+/// resumes in the background after the decision commits (an MCP session polls for the decision itself).</summary>
 [Access(AccessKind.Authenticated)]
 public sealed record DecideApprovalCommand(string ApprovalId, bool Approve, string? ArgsJsonOverride = null) : ICommand<bool>;
 
@@ -22,7 +22,7 @@ public sealed class DecideApprovalCommandHandler(IWriteSession db, IClock clock,
     public async ValueTask<bool> Handle(DecideApprovalCommand c, CancellationToken ct)
     {
         var approval = await db.GetApprovalAsync(c.ApprovalId, ct) ?? throw new NotFoundException("GOV_APPROVAL_NOT_FOUND", "No such approval");
-        await access.RequireAsync(approval.RunId, "gov.approve", ct);
+        var run = await access.RequireAsync(approval.RunId, "gov.approve", ct);
         if (c.ArgsJsonOverride is { } json && !IsObject(json))
             throw new ValidationException(new Dictionary<string, string> { ["args_json_override"] = "Must be a JSON object" });
         var status = c.Approve ? ApprovalStatus.Approved : ApprovalStatus.Rejected;
@@ -31,7 +31,7 @@ public sealed class DecideApprovalCommandHandler(IWriteSession db, IClock clock,
         await audit.WriteAsync(db, approval.WorkspaceId, user.UserId, c.Approve ? "gov.ApprovalGranted" : "gov.ApprovalRejected", approval.Tool,
             new JsonObject { ["run_id"] = approval.RunId, ["approval_id"] = approval.Id, ["rule"] = approval.Rule, ["args_edited"] = c.ArgsJsonOverride is not null }, ct);
         var decision = new ApprovalDecision(approval.Id, c.Approve, user.UserId?.ToString() ?? "system", c.Approve ? c.ArgsJsonOverride : null);
-        await queue.EnqueueAsync(new ResumeRequest(approval.RunId, [decision], []), ct);
+        if (!run.Agent.StartsWith("mcp:", StringComparison.Ordinal)) await queue.EnqueueAsync(new ResumeRequest(approval.RunId, [decision], []), ct);
         return true;
     }
 

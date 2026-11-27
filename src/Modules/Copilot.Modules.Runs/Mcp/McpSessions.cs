@@ -73,11 +73,60 @@ public sealed partial class McpSessions(ToolCatalog catalog, IEnumerable<IToolMi
         var context = new ToolCallContext(run.RunId, run.Agent, run.UserId, callId, name, args.AsReadOnly(), ToolMetadata.IsSideEffect(tool), run.WorkspaceId, run.Environment);
         foreach (var m in _middleware)
             if (await m.DecideAsync(context, ct) is { Kind: not ToolDecisionKind.Allow } decision)
-                return decision.Kind == ToolDecisionKind.Deny
-                    ? new(ToolJson.Error("GOV_DENIED", decision.Reason), true)
-                    : new(ToolJson.Error("GOV_APPROVAL_REQUIRED", $"'{name}' needs approval ({decision.Rule}); approvals from MCP clients are not supported yet"), true);
+            {
+                if (decision.Kind == ToolDecisionKind.Deny) return new(ToolJson.Error("GOV_DENIED", decision.Reason), true);
+                var (approved, edited) = await WaitForApprovalAsync(run, callId, name, argsJson, decision.Rule, ct);
+                if (approved is not true)
+                    return approved is null
+                        ? new(ToolJson.Error("GOV_APPROVAL_TIMEOUT", $"Nobody approved '{name}' within {options.ApprovalWaitSeconds} s; ask the user to approve it in Copilot Chat and try again"), true)
+                        : new(ToolJson.Error("GOV_REJECTED", $"The user rejected '{name}'"), true);
+                if (edited is not null) args = ToolJson.ParseArguments(edited);
+                break;
+            }
         var (json, isError) = await ToolInvoker.InvokeAsync(tool, args, scope, options.ToolTimeoutSeconds, ct);
         return new(json, isError);
+    }
+
+    /// <summary>MCP-03: stores a pending approval (Chatbox, DevTools show it), marks the session waiting, polls until a
+    /// person decides or the wait ends (then rejected). Null = timed out; edited arguments when given.</summary>
+    private async Task<(bool? Approved, string? Args)> WaitForApprovalAsync(RunCheckpoint run, string callId, string name, string argsJson, string rule, CancellationToken ct)
+    {
+        var approvalId = "apr_" + Guid.CreateVersion7().ToString("N");
+        await using (var scope = scopes.CreateAsyncScope())
+            await scope.ServiceProvider.GetRequiredService<IWriteSession>()
+                .InsertApprovalAsync(approvalId, run.RunId, run.WorkspaceId is { } w ? Guid.Parse(w) : null, callId, name, argsJson, rule, clock.UtcNow, ct);
+        await AppendAsync(run.RunId, seq => new ApprovalRequested(run.RunId, seq, clock.UtcNow, approvalId, callId, name, argsJson, rule), ct);
+        await SetStatusAsync(run.RunId, RunStatus.Suspended, ct);
+        try
+        {
+            var until = clock.UtcNow.AddSeconds(options.ApprovalWaitSeconds);
+            while (clock.UtcNow < until)
+            {
+                await using (var scope = scopes.CreateAsyncScope())
+                {
+                    var row = await scope.ServiceProvider.GetRequiredService<IReadSession>().GetApprovalDecisionAsync(approvalId, ct);
+                    if (row is { Status: not ApprovalStatus.Pending } decided)
+                    {
+                        var ok = decided.Status == ApprovalStatus.Approved;
+                        await AppendAsync(run.RunId, seq => new ApprovalResolved(run.RunId, seq, clock.UtcNow, approvalId, ok, "user"), ct);
+                        return (ok, ok ? decided.ArgsOverride : null);
+                    }
+                }
+                await Task.Delay(TimeSpan.FromSeconds(1), ct);
+            }
+            await using (var scope = scopes.CreateAsyncScope())
+                await scope.ServiceProvider.GetRequiredService<IWriteSession>().ExpireApprovalAsync(approvalId, clock.UtcNow, ct);
+            await AppendAsync(run.RunId, seq => new ApprovalResolved(run.RunId, seq, clock.UtcNow, approvalId, false, "timeout"), ct);
+            return (null, null);
+        }
+        finally { await SetStatusAsync(run.RunId, RunStatus.Completed, CancellationToken.None); }
+    }
+
+    private async Task SetStatusAsync(string runId, RunStatus status, CancellationToken ct)
+    {
+        if (await store.LoadAsync(runId, ct) is not { } run || run.Status == status) return;
+        run.Status = status;
+        await store.SaveAsync(run, ct);
     }
 
     /// <summary>The caller's open session in the request's workspace; another user's, another workspace's or a closed
