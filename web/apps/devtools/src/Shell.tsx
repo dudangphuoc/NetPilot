@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, Outlet } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, Bot, CheckCheck, FileText, FlaskConical, Gauge, ListChecks, BarChart3, BookOpen, Workflow, Network, KeyRound, Layers, LogOut, Search, Plug, Power, Scale, ScrollText, Shield, Sparkles, Users, Wrench } from "lucide-react";
+import { Activity, Bot, CheckCheck, FileText, FlaskConical, Gauge, ListChecks, BarChart3, BookOpen, Workflow, Network, KeyRound, Layers, LogOut, Search, Plug, Power, Scale, ScrollText, Shield, Sparkles, UserCog, Users, Wrench } from "lucide-react";
 import { api } from "@copilot/client";
 import { useSession, useWorkspaceId, t, LanguageSwitch } from "@copilot/ui";
 import { CommandPalette } from "./CommandPalette";
@@ -24,6 +24,7 @@ export const groups: { title: string; items: Item[] }[] = [
     { to: "/tools", label: "Tools & MCP", icon: <Wrench size={16} /> },
     { to: "/policies", label: "Policies", icon: <Shield size={16} /> },
     { to: "/members", label: "Thành viên & key", icon: <Users size={16} /> },
+    { to: "/users", label: "Người dùng", icon: <UserCog size={16} /> },
   ] },
   { title: "Dựng & thử", items: [
     { to: "/playground", label: "Playground", icon: <Sparkles size={16} /> },
@@ -37,6 +38,30 @@ export const groups: { title: string; items: Item[] }[] = [
 ];
 
 export function Shell() {
+  const { me } = useSession();
+  return me.devtools ? <Main /> : <ChatOnly />;
+}
+
+/** Self sign-up users (C-38) work in Chat; DevTools opens once an instance admin allows them. */
+function ChatOnly() {
+  const queries = useQueryClient();
+  const { me } = useSession();
+  return (
+    <div className="grid h-full place-items-center p-6">
+      <div className="max-w-md space-y-3 rounded-xl border border-line bg-surface p-6 text-center">
+        <FlaskConical size={28} className="mx-auto text-primary" />
+        <h1 className="text-lg font-semibold">{t("DevTools dành cho người vận hành")}</h1>
+        <p className="text-sm text-fg-muted">{t("Tài khoản {email} dùng Chat. Cần DevTools? Nhờ quản trị viên cấp quyền.", { email: me.email })}</p>
+        <div className="flex justify-center gap-2">
+          <a className="btn-primary" href="/chat/">{t("Mở Chat")}</a>
+          <button className="btn-ghost" onClick={async () => { await api.auth.logout({}); await queries.invalidateQueries({ queryKey: ["me"] }); }}>{t("Đăng xuất")}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Main() {
   const { me, workspace, setWorkspace } = useSession();
   const ws = useWorkspaceId();
   const queries = useQueryClient();
@@ -59,7 +84,7 @@ export function Shell() {
           </select>
         </div>
         <nav className="flex-1 overflow-y-auto px-2">
-          {groups.map((g) => (
+          {groups.map((g) => ({ ...g, items: g.items.filter((i) => i.to !== "/users" || me.isInstanceAdmin) })).map((g) => (
             <div key={t(g.title)} className="mb-3">
               <div className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-fg-subtle">{t(g.title)}</div>
               {g.items.map((i) => (

@@ -19,6 +19,7 @@ public sealed class IdentityGrpcService(IMediator mediator) : IdentityService.Id
             UserId = me.User.Id.ToString(), Email = me.User.Email, Name = me.User.Name, IsInstanceAdmin = me.User.IsInstanceAdmin,
             KeyWorkspaceId = me.KeyWorkspaceId?.ToString() ?? "", Language = me.User.Language, Timezone = me.User.Timezone, JobTitle = me.User.JobTitle,
             Instructions = me.User.Instructions, AvatarUrl = me.User.AvatarFileId is { } a ? $"/files/{a}" : "", CreatedAt = Timestamp.FromDateTimeOffset(me.User.CreatedAt),
+            Devtools = me.User.Devtools || me.User.IsInstanceAdmin,
         };
         response.Workspaces.AddRange(me.Workspaces.Select(w => new Membership { WorkspaceId = w.WorkspaceId.ToString(), Slug = w.Slug, Name = w.Name, Role = w.Role }));
         return response;
@@ -122,4 +123,22 @@ public sealed class IdentityGrpcService(IMediator mediator) : IdentityService.Id
         RedirectUrl = await mediator.Send(new Copilot.Modules.Identity.OAuth.AuthorizeMcpClientCommand(r.ClientId, r.RedirectUri, r.CodeChallenge, r.State,
             ProtoIds.ParseOptional(r.WorkspaceId, "workspace_id"), r.Allow), context.CancellationToken),
     };
+
+    public override async Task<ListUsersResponse> ListUsers(ListUsersRequest r, ServerCallContext context)
+    {
+        var response = new ListUsersResponse();
+        response.Users.AddRange((await mediator.Query(new Copilot.Modules.Identity.Users.ListUsersQuery(), context.CancellationToken)).Select(u => new UserSummary
+        {
+            UserId = u.Id.ToString(), Email = u.Email, Name = u.Name, IsInstanceAdmin = u.IsInstanceAdmin, Devtools = u.Devtools || u.IsInstanceAdmin,
+            CreatedAt = Timestamp.FromDateTimeOffset(u.CreatedAt), DisabledAt = u.DisabledAt is { } d ? Timestamp.FromDateTimeOffset(d) : null,
+            LastSeenAt = u.LastSeenAt is { } l ? Timestamp.FromDateTimeOffset(l) : null, Workspaces = u.Workspaces,
+        }));
+        return response;
+    }
+
+    public override async Task<SetUserDevtoolsResponse> SetUserDevtools(SetUserDevtoolsRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new Copilot.Modules.Identity.Users.SetUserDevtoolsCommand(ProtoIds.Parse(r.UserId, "user_id"), r.Devtools), context.CancellationToken);
+        return new SetUserDevtoolsResponse();
+    }
 }

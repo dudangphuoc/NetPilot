@@ -21,6 +21,7 @@ const Evals = lazyRouteComponent(() => import("./pages/Evals"), "Evals");
 const Usage = lazyRouteComponent(() => import("./pages/Usage"), "Usage");
 const Knowledge = lazyRouteComponent(() => import("./pages/Knowledge"), "Knowledge");
 const DataFlow = lazyRouteComponent(() => import("./pages/DataFlow"), "DataFlow");
+const Users = lazyRouteComponent(() => import("./pages/Users"), "Users");
 
 const root = createRootRoute({ component: () => <SessionProvider signedOut={<Login title="Copilot DevTools" />}><Shell /></SessionProvider> });
 const page = <P extends string>(path: P, component: Parameters<typeof createRoute>[0]["component"]) => createRoute({ getParentRoute: () => root, path, component });
@@ -29,7 +30,7 @@ const sessionView = createRoute({ getParentRoute: () => root, path: "/sessions/$
 const tree = root.addChildren([
   page("/", Overview), page("/sessions", Sessions), sessionView, page("/approvals", Approvals), page("/kill-switch", KillSwitch),
   page("/providers", Providers), page("/agents", Agents), page("/tools", Tools), page("/policies", Policies), page("/environments", Environments), page("/members", Members),
-  page("/playground", Playground), page("/decision", Decision), page("/audit", Audit), page("/infra", Infra), page("/evals", Evals), page("/usage", Usage), page("/knowledge", Knowledge), page("/flow", DataFlow),
+  page("/playground", Playground), page("/decision", Decision), page("/audit", Audit), page("/infra", Infra), page("/evals", Evals), page("/usage", Usage), page("/knowledge", Knowledge), page("/flow", DataFlow), page("/users", Users),
 ]);
 
 export const router = createRouter({ routeTree: tree, basepath: "/devtools" });

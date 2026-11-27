@@ -63,7 +63,7 @@ public sealed class IdentityFixture(ScratchDatabase db) : IAsyncDisposable
 
     private static ServiceProvider Build(string connection)
     {
-        var config = new ConfigurationBuilder().AddInMemoryCollection([new("Security:TokenPepper", "scenario-pepper-0123456789-0123456789")]).Build();
+        var config = new ConfigurationBuilder().AddInMemoryCollection([new("Security:TokenPepper", "scenario-pepper-0123456789-0123456789"), new("Identity:AllowSignup", "true")]).Build();
         var services = new ServiceCollection();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IClock, SystemClock>();

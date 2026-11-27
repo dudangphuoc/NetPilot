@@ -1,5 +1,7 @@
 using Copilot.Cqrs;
 using Copilot.Modules.Identity.Keys;
+using Copilot.Modules.Identity.Sessions;
+using Copilot.Modules.Identity.Users;
 using Copilot.Modules.Identity.Workspaces;
 using Npgsql;
 
@@ -12,11 +14,12 @@ public static partial class IdentityScenarios
     {
         var f = new IdentityFixture(db);
         var s = new IdentityState();
-        yield return new("db_migrations_applied", () => Task.FromResult(db.Applied == 26 ? null : $"applied {db.Applied}"));
+        yield return new("db_migrations_applied", () => Task.FromResult(db.Applied == 27 ? null : $"applied {db.Applied}"));
         yield return new("bootstrap_creates_admin_workspace_key", () => Bootstrap(f, s));
         yield return new("token_stored_only_as_hash", () => TokenHashed(db, s));
         yield return new("anonymous_call_is_unauthenticated", () => Anonymous(f));
         yield return new("get_me_lists_owned_workspace", () => GetMe(f, s));
+        yield return new("signup_user_chat_only_until_admin_allows", () => SignupChatOnly(f, s));
         yield return new("viewer_cannot_manage_embed_keys", () => ViewerForbidden(f, s));
         yield return new("non_member_is_forbidden", () => NonMember(f, s));
         yield return new("workspace_scoped_key_stays_in_workspace", () => ScopedKey(f, s));
@@ -60,6 +63,23 @@ public static partial class IdentityScenarios
         var me = await f.AsBearer("Bearer " + s.OwnerKey, m => m.Query(new GetMeQuery()).AsTask());
         return Expect(me.User.IsInstanceAdmin && me.User.Name == "Quản trị", "user")
             ?? Expect(me.Workspaces.Single() is { Slug: "demo", Role: "owner" }, "membership");
+    }
+
+    /// <summary>Self sign-up users start without DevTools; only instance admins list users and let them in.</summary>
+    private static async Task<string?> SignupChatOnly(IdentityFixture f, IdentityState s)
+    {
+        var joined = await f.Anonymous(m => m.Send(new RegisterCommand("signup@scenario.test", "Người mới", "mat-khau-du-dai-123")).AsTask());
+        var key = "Bearer " + await f.IssueKeyAsync("signup@scenario.test");
+        var before = await f.AsBearer(key, m => m.Query(new GetMeQuery()).AsTask());
+        var listByUser = await Throws<ForbiddenException>(() => f.AsBearer(key, m => m.Query(new ListUsersQuery()).AsTask()));
+        var selfGrant = await Throws<ForbiddenException>(() => f.AsBearer(key, m => m.Send(new SetUserDevtoolsCommand(joined.UserId, true)).AsTask()));
+        var users = await f.AsBearer("Bearer " + s.OwnerKey, m => m.Query(new ListUsersQuery()).AsTask());
+        await f.AsBearer("Bearer " + s.OwnerKey, m => m.Send(new SetUserDevtoolsCommand(joined.UserId, true)).AsTask());
+        var after = await f.AsBearer(key, m => m.Query(new GetMeQuery()).AsTask());
+        return Expect(!before.User.Devtools, "sign-up user may open DevTools")
+            ?? Expect(listByUser is not null && selfGrant is not null, "a non-admin listed users or let themselves in")
+            ?? Expect(users.Any(u => u.Id == joined.UserId && !u.Devtools) && users.Any(u => u.IsInstanceAdmin && u.Devtools), $"user list: {users.Count}")
+            ?? Expect(after.User.Devtools, "admin grant not applied");
     }
 
     private static string? Expect(bool condition, string message) => condition ? null : message;
