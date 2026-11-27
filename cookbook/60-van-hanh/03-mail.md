@@ -23,12 +23,15 @@
 | submission | `[::]:587` | STARTTLS — Copilot gửi qua đây (`10.8.0.1:587` từ cenos) |
 | submissions | `[::]:465` | ngầm định |
 | imaps | `[::]:993` | ngầm định |
-| http (quản trị) | `127.0.0.1:18080`, `10.8.0.1:18080` | không — chỉ qua SSH tunnel / WireGuard |
+| http (web + quản trị) | `127.0.0.1:18080`, `10.8.0.1:18080` | không — qua Traefik (WireGuard) hoặc SSH tunnel |
 
 Không mở 80/443 (thuộc Traefik qua svclb), 143/110/995/4190. Tường lửa rvs giữ nguyên (người dùng chốt).
 
-Vào trang quản trị: `ssh -f -N -L 127.0.0.1:18081:127.0.0.1:18080 45.119.212.162-vps` rồi mở `http://127.0.0.1:18081/admin`.
-Khôi phục: thêm `STALWART_RECOVERY_MODE=true` vào env, `systemctl restart stalwart`, sửa xong thì xoá dòng và restart.
+Vào trang quản trị: **https://mail-admin.hexbox.vn** (Cloudflare Access, xem dưới). Ở chế độ thường WebUI chỉ nhận đăng nhập từ
+`STALWART_PUBLIC_URL`; mở qua SSH tunnel `127.0.0.1` sẽ báo "Unknown client id".
+Khôi phục (khi web hỏng): thêm `STALWART_RECOVERY_MODE=true` vào env, `systemctl restart stalwart` (chỉ chạy WebUI, **mail
+ngưng**), `ssh -f -N -L 18080:127.0.0.1:18080 45.119.212.162-vps`, mở `http://127.0.0.1:18080/admin` bằng recovery admin;
+sửa xong xoá dòng, restart, đóng tunnel.
 
 ## Web: https://mail.hexbox.vn
 - Cổng 80/443 của `45.119.212.162` thuộc Traefik (k3s trên cenos), nên web của Stalwart đi:
@@ -40,8 +43,20 @@ Khôi phục: thêm `STALWART_RECOVERY_MODE=true` vào env, `systemctl restart s
   định tuyến `/admin` (404) — quản trị chỉ qua SSH tunnel. HTTP tự chuyển HTTPS. `STALWART_PUBLIC_URL=https://mail.hexbox.vn`.
 - Stalwart v1.1.0 không kèm webmail (`/webmail/` 404 ngay trên Stalwart); đọc thư bằng ứng dụng mail (IMAP 993 / SMTP 465).
 - Web phụ thuộc cenos (Traefik); gửi/nhận thư thì không.
+- Mọi khách web tới Stalwart cùng một IP `10.8.0.2` (IP thật mất ở svclb). Bot quét `*.php` từng làm Stalwart tự cấm IP này
+  (`security.scan-ban`, 2026-11-27) → web 502. Đã gỡ và thêm `10.8.0.2` vào Settings → Security → **Allowed IPs**; đổi lại web
+  không còn tự cấm theo IP (đăng nhập vẫn có giới hạn của Stalwart).
+
+## Quản trị: https://mail-admin.hexbox.vn
+- Cloudflare (proxy cam, wildcard) → Access app `mail-admin` (policy `mail-admin owners`: email tài khoản Cloudflare +
+  `admin@hexbox.vn`) → Traefik IngressRoute `mail-admin` → `mail-web` → Stalwart; `/` chuyển `/admin/`.
+- Chặn vòng qua Cloudflare bằng IP: TLSOption `cloudflare-origin-pull` bắt chứng chỉ client ký bởi CA origin-pull của
+  Cloudflare (`apps/copilot/files/cloudflare-origin-pull-ca.pem`, hết hạn 2029). Cloudflare: SSL/TLS → Origin Server →
+  Authenticated Origin Pulls **Global** bật; Configuration Rule `mail-admin: SSL Full (strict)` cho riêng host này (zone vẫn
+  Flexible). Gọi thẳng `--resolve mail-admin.hexbox.vn:443:45.119.212.162` → hỏng TLS (đã kiểm).
 
 ## Đã kiểm (2026-11-27)
+- mail-admin: Access 302 → đăng nhập Cloudflare; vào thẳng IP bị chặn; `mail.hexbox.vn/admin` 404.
 - RAM ~110 MB; banner `220 mail.hexbox.vn Stalwart ESMTP`; 465/993 TLS (đang là chứng chỉ tự ký).
 - Cổng 25 từ Internet: check-host.net 4/5 điểm vào được. Mạng Viettel nhà (cenos, máy dev) không tới được cổng 25 của VPS —
   do nhà mạng, không ảnh hưởng mail server khác gửi tới.
