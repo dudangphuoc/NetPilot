@@ -12,6 +12,8 @@ service AuthService {
   rpc Login(LoginRequest) returns (LoginResponse);
   // Self sign-up (Identity:AllowSignup): user + personal workspace, then signed in (cookie) like Login.
   rpc Register(RegisterRequest) returns (RegisterResponse);
+  // What an invite code opens, before sign-in (C-42): the sign-up form names the workspace.
+  rpc GetInvite(GetInviteRequest) returns (GetInviteResponse);
   rpc GetAuthConfig(GetAuthConfigRequest) returns (GetAuthConfigResponse);
   rpc Logout(LogoutRequest) returns (LogoutResponse);
   rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse);
@@ -54,6 +56,17 @@ message RegisterRequest {
   string email = 1;
   string name = 2;
   string password = 3;
+  // Joins the inviter's workspace with the invite's role instead of creating a personal workspace (C-42).
+  string invite_code = 4;
+}
+message GetInviteRequest {
+  string code = 1;
+}
+message GetInviteResponse {
+  string workspace_id = 1;
+  string workspace_name = 2;
+  string workspace_slug = 3;
+  string role = 4;
 }
 
 message RegisterResponse {

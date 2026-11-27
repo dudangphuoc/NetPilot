@@ -8,10 +8,10 @@ using Copilot.Security;
 
 namespace Copilot.Modules.Identity.Sessions;
 
-/// <summary>Self sign-up (Identity:AllowSignup): a user with a password and a personal workspace they own,
-/// where they plug their own provider keys; Chat only until an admin opens Admin Dashboard for them.</summary>
+/// <summary>Self sign-up (Identity:AllowSignup): an invite code joins that workspace with its role (C-42), otherwise a
+/// new personal workspace they own. Chat only until an instance admin opens Admin Dashboard.</summary>
 [Access(AccessKind.Anonymous)]
-public sealed record RegisterCommand(string Email, string Name, string Password) : ICommand<RegisterResult>;
+public sealed record RegisterCommand(string Email, string Name, string Password, string? InviteCode = null) : ICommand<RegisterResult>;
 
 /// <summary>Handles <see cref="RegisterCommand"/>.</summary>
 public sealed class RegisterCommandHandler(IWriteSession db, IClock clock, SignupPolicy policy) : ICommandHandler<RegisterCommand, RegisterResult>
@@ -27,6 +27,13 @@ public sealed class RegisterCommandHandler(IWriteSession db, IClock clock, Signu
         await db.InsertUserAsync(userId, c.Email.Trim(), c.Name.Trim(), false, now, ct);
         await db.SetPasswordAsync(userId, PasswordHasher.Hash(c.Password), ct);
         await db.SetUserAdminDashboardAsync(userId, false, ct);
+        if (c.InviteCode is { Length: > 0 } code)
+        {
+            var invite = await Invites.Invite.RequireAsync(db, code, clock, ct);
+            await db.UpsertMemberAsync(invite.WorkspaceId, userId, invite.Role, now, ct);
+            await db.UseInviteAsync(invite.Code, ct);
+            return new RegisterResult(userId, invite.WorkspaceId);
+        }
         var workspaceId = Ids.New();
         await db.InsertWorkspaceAsync(workspaceId, await FreeSlugAsync(c.Email, ct), $"{c.Name.Trim()} (cá nhân)", now, ct);
         await db.UpsertMemberAsync(workspaceId, userId, Roles.Owner, now, ct);

@@ -15,6 +15,10 @@ const texts: Record<string, () => string> = {
   FILE_TOO_MANY: () => t("Tối đa 20 tệp cho một tin nhắn."),
   THREAD_NOT_FOUND: () => t("Không tìm thấy hội thoại."),
   IAM_USER_HAS_DATA: () => t("Người này đã có hội thoại, run hoặc file nên không xoá được — hãy khoá tài khoản."),
+  IAM_OWNER_ONLY: () => t("Chỉ owner mới gán, đổi hoặc gỡ vai trò owner."),
+  IAM_LAST_OWNER: () => t("Workspace phải còn ít nhất một owner."),
+  IAM_INVITE_INVALID: () => t("Mã mời không đúng, đã hết hạn hoặc đã dùng hết."),
+  IAM_ROLE_IN_USE: () => t("Chỉ xoá được vai trò không ai đang giữ và không có mã mời còn hiệu lực."),
   IAM_SELF_CHANGE: () => t("Bạn không thể khoá, xoá hay bỏ quyền quản trị của chính mình."),
 };
 

@@ -8,7 +8,7 @@ using Copilot.Security;
 namespace Copilot.Modules.Knowledge.Commands;
 
 /// <summary>Remove a source: its chunks and its graph edges (entities left without edges go too). Shared sources need
-/// agent.write; a private source can be removed by its owner.</summary>
+/// knowledge.manage; a private source can be removed by its owner.</summary>
 [RequiresPermission("workspace.read")]
 public sealed record DeleteSourceCommand(Guid WorkspaceId, Guid SourceId) : ICommand<bool>;
 
@@ -19,7 +19,7 @@ public sealed class DeleteSourceCommandHandler(IWriteSession db, IClock clock, G
     public async ValueTask<bool> Handle(DeleteSourceCommand c, CancellationToken ct)
     {
         var source = await db.GetSourceAsync(c.WorkspaceId, c.SourceId, ct) ?? throw new NotFoundException("KNOWLEDGE_SOURCE_NOT_FOUND", "No such source");
-        if (source.OwnerUserId is null || source.OwnerUserId != user.UserId) await auth.RequireAsync(c.WorkspaceId, "agent.write", ct);
+        if (source.OwnerUserId is null || source.OwnerUserId != user.UserId) await auth.RequireAsync(c.WorkspaceId, "knowledge.manage", ct);
         if (await db.DeleteSourceAsync(c.WorkspaceId, c.SourceId, clock.UtcNow, ct) == 0) throw new NotFoundException("KNOWLEDGE_SOURCE_NOT_FOUND", "No such source");
         await db.DeleteChunksAsync(c.SourceId, ct);
         await graph.DeleteSourceAsync(c.WorkspaceId, c.SourceId, ct);

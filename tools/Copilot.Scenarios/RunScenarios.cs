@@ -44,6 +44,7 @@ public static partial class RunScenarios
         yield return new("policy_yaml_parse_and_validate", () => PolicyParsing(f, policiesRoot));
         yield return new("policy_engine_decisions", () => Decisions(f));
         yield return new("run_and_events_persisted", () => Persisted(f));
+        yield return new("runs_and_usage_scoped_by_role", () => ScopedByRole(f));
         yield return new("run_queue_claims_once", () => QueueClaimsOnce(f));
         yield return new("run_replay_from_step", () => Replay(f));
         yield return new("approval_edits_args_and_resumes", () => Approve(f));
@@ -104,9 +105,9 @@ public static partial class RunScenarios
     {
         var events = await f.RunAsync(f.Workspace, f.Erin, ScriptedTurn.Call("weather_get", "c1", Args(("city", "Vinh"))), ScriptedTurn.Say("Trời nắng."));
         var runId = events[0].RunId;
-        var detail = await f.As(f.Frank, m => m.Query(new GetRunQuery(runId)).AsTask());
-        var tail = await f.As(f.Frank, m => m.Query(new GetRunQuery(runId, 3)).AsTask());
-        var list = await f.As(f.Frank, m => m.Query(new ListRunsQuery(f.Workspace)).AsTask());
+        var detail = await f.As(f.Gina, m => m.Query(new GetRunQuery(runId)).AsTask());
+        var tail = await f.As(f.Gina, m => m.Query(new GetRunQuery(runId, 3)).AsTask());
+        var list = await f.As(f.Gina, m => m.Query(new ListRunsQuery(f.Workspace)).AsTask());
         var seqs = detail.Events.Select(e => e.Seq).ToList();
         return Expect(detail.Run.Status == RunStatus.Completed && detail.Run.InputTokens > 0, $"status {detail.Run.Status}")
             ?? Expect(seqs.SequenceEqual(Enumerable.Range(1, events.Count).Select(i => (long)i)), "event seq must be 1..n without gaps")
@@ -114,6 +115,26 @@ public static partial class RunScenarios
             ?? Expect(detail.Events.Any(e => e.Type == nameof(TextDelta) && e.Payload.Contains("Trời nắng", StringComparison.Ordinal)), "text not stored")
             ?? Expect(tail.Events.All(e => e.Seq > 3) && tail.Events.Count == events.Count - 3, "after_seq replay")
             ?? Expect(list.Any(r => r.Id == runId), "run not listed");
+    }
+
+    /// <summary>C-42: a member lists and reads only their own runs and sees only their own usage; an admin sees the
+    /// workspace's (and may ask for only their own).</summary>
+    private static async Task<string?> ScopedByRole(RunsFixture f)
+    {
+        var mine = (await f.RunAsync(f.Workspace, f.Frank, ScriptedTurn.Say("của Frank")))[0].RunId;
+        var other = (await f.RunAsync(f.Workspace, f.Erin, ScriptedTurn.Say("của Erin")))[0].RunId;
+        var memberList = await f.As(f.Frank, m => m.Query(new ListRunsQuery(f.Workspace)).AsTask());
+        var adminList = await f.As(f.Gina, m => m.Query(new ListRunsQuery(f.Workspace)).AsTask());
+        var peek = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Query(new GetRunQuery(other)).AsTask()));
+        var memberUsage = await f.As(f.Frank, m => m.Query(new GetUsageQuery(f.Workspace)).AsTask());
+        var adminUsage = await f.As(f.Gina, m => m.Query(new GetUsageQuery(f.Workspace)).AsTask());
+        var adminMine = await f.As(f.Gina, m => m.Query(new GetUsageQuery(f.Workspace, Mine: true)).AsTask());
+        return Expect(memberList.Any(r => r.Id == mine) && memberList.All(r => r.UserId == f.Frank), $"member list: {memberList.Count} runs")
+            ?? Expect(adminList.Any(r => r.Id == mine) && adminList.Any(r => r.Id == other), "admin does not see everyone's runs")
+            ?? Expect(peek is not null, "member read someone else's run")
+            ?? Expect(!memberUsage.WorkspaceWide && memberUsage.Rows.All(r => r.UserId == f.Frank), "member usage not limited to self")
+            ?? Expect(adminUsage.WorkspaceWide && adminUsage.Rows.Any(r => r.UserId == f.Erin), "admin usage not workspace-wide")
+            ?? Expect(!adminMine.WorkspaceWide && adminMine.Rows.All(r => r.UserId == f.Gina), "Mine ignored");
     }
 
     private static async Task<string?> Approve(RunsFixture f)

@@ -82,7 +82,7 @@ public sealed class RunsFixture : IAsyncDisposable
             INSERT INTO iam.users (id, email, name, is_instance_admin, created_at) VALUES
               (@gina, 'gina@copilot.local', 'Gina', false, now()), (@erin, 'erin@copilot.local', 'Erin', false, now()), (@frank, 'frank@copilot.local', 'Frank', false, now());
             INSERT INTO iam.workspaces (id, slug, name, created_at) VALUES (@ws, 'runs-ws', 'Runs', now());
-            INSERT INTO iam.members (workspace_id, user_id, role, created_at) VALUES (@ws, @gina, 'admin', now()), (@ws, @erin, 'approver', now()), (@ws, @frank, 'viewer', now());
+            INSERT INTO iam.members (workspace_id, user_id, role, created_at) VALUES (@ws, @gina, 'admin', now()), (@ws, @erin, 'admin', now()), (@ws, @frank, 'member', now());
             """, conn);
         foreach (var (name, id) in new[] { ("gina", Gina), ("erin", Erin), ("frank", Frank), ("ws", Workspace) }) cmd.Parameters.AddWithValue(name, id);
         await cmd.ExecuteNonQueryAsync();

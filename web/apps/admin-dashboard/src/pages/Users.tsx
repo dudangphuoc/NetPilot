@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { KeyRound, Lock, Plus, Search, Trash2, Unlock } from "lucide-react";
-import { api, errorMessage, type UserSummary } from "@copilot/client";
+import { KeyRound, Lock, Plus, Search, Trash2, Unlock, UserMinus } from "lucide-react";
+import { api, errorMessage, type Membership, type UserSummary } from "@copilot/client";
+import { useRoles } from "./roleLabels";
 import { Avatar, Badge, Card, ConfirmDialog, cx, Empty, ErrorBox, Field, PageHeader, RelTime, Sheet, Skeleton, t, useSession } from "@copilot/ui";
 
 type Filter = "" | "chat" | "admin" | "disabled";
@@ -154,18 +155,7 @@ function UserSheet({ userId, self, onClose }: { userId: string; self: boolean; o
             <Field label="Email"><input className="input" type="email" value={form.email} onChange={(e) => setEdit({ ...form, email: e.target.value })} /></Field>
             <Access value={form} lockAdmin={self} onChange={(v) => setEdit({ ...form, ...v })} />
           </section>
-          <section className="space-y-2">
-            <h3 className="text-sm font-semibold">{t("Workspace ({n})", { n: detail.data!.workspaces.length })}</h3>
-            {detail.data!.workspaces.length === 0 ? <div className="text-sm text-fg-subtle">{t("Chưa thuộc workspace nào.")}</div> : (
-              <ul className="divide-y divide-line rounded-xl border border-line">
-                {detail.data!.workspaces.map((w) => (
-                  <li key={w.workspaceId} className="flex items-center justify-between px-3 py-2 text-sm">
-                    <span>{w.name} <span className="mono text-xs text-fg-subtle">{w.slug}</span></span><Badge>{w.role}</Badge>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          <Memberships email={u.email} userId={u.userId} workspaces={detail.data!.workspaces} />
           <section className="space-y-2">
             <h3 className="flex items-center gap-2 text-sm font-semibold"><KeyRound size={14} /> {t("Đặt lại mật khẩu")}</h3>
             <div className="flex gap-2">
@@ -192,4 +182,43 @@ function UserSheet({ userId, self, onClose }: { userId: string; self: boolean; o
 
 function Info({ label, children }: { label: string; children: React.ReactNode }) {
   return <div className="rounded-lg bg-surface-2 px-2.5 py-1.5"><div className="text-fg-subtle">{label}</div><div className="text-sm">{children}</div></div>;
+}
+
+/** C-42: the workspaces a user belongs to, each with its role; add to another workspace, change the role, take out. */
+function Memberships({ email, userId, workspaces }: { email: string; userId: string; workspaces: Membership[] }) {
+  const queries = useQueryClient();
+  const roles = (useRoles().data?.roles ?? []).map((r) => r.name);
+  const all = useQuery({ queryKey: ["workspaces-admin"], queryFn: () => api.identity.listWorkspaces({}) });
+  const [add, setAdd] = useState({ workspaceId: "", role: "member" });
+  const done = () => { void queries.invalidateQueries({ queryKey: ["user", userId] }); void queries.invalidateQueries({ queryKey: ["users"] }); void queries.invalidateQueries({ queryKey: ["workspaces-admin"] }); };
+  const set = useMutation({ mutationFn: (x: { workspaceId: string; role: string }) => api.identity.setMemberRole({ ...x, email }), onSuccess: () => { setAdd({ workspaceId: "", role: "member" }); done(); } });
+  const drop = useMutation({ mutationFn: (workspaceId: string) => api.identity.removeMember({ workspaceId, userId }), onSuccess: done });
+  const others = (all.data?.workspaces ?? []).filter((w) => !workspaces.some((m) => m.workspaceId === w.workspaceId));
+  const err = set.error ?? drop.error;
+  return (
+    <section className="space-y-2">
+      <h3 className="text-sm font-semibold">{t("Workspace ({n})", { n: workspaces.length })}</h3>
+      <ErrorBox error={err ? errorMessage(err) : null} />
+      {workspaces.length === 0 ? <div className="text-sm text-fg-subtle">{t("Chưa thuộc workspace nào.")}</div> : (
+        <ul className="divide-y divide-line rounded-xl border border-line">
+          {workspaces.map((w) => (
+            <li key={w.workspaceId} className="flex items-center gap-2 px-3 py-2 text-sm">
+              <span className="min-w-0 flex-1 truncate">{w.name} <span className="mono text-xs text-fg-subtle">{w.slug}</span></span>
+              <select className="input w-32" value={w.role} onChange={(e) => set.mutate({ workspaceId: w.workspaceId, role: e.target.value })}>{roles.map((r) => <option key={r}>{r}</option>)}</select>
+              <button className="rounded-lg p-1.5 text-fg-muted hover:bg-surface-2 hover:text-danger" aria-label={t("Gỡ khỏi workspace")} onClick={() => drop.mutate(w.workspaceId)}><UserMinus size={15} /></button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {others.length > 0 && (
+        <div className="flex gap-2">
+          <select className="input" value={add.workspaceId} onChange={(e) => setAdd({ ...add, workspaceId: e.target.value })}>
+            <option value="">{t("Thêm vào workspace…")}</option>{others.map((w) => <option key={w.workspaceId} value={w.workspaceId}>{w.name} ({w.slug})</option>)}
+          </select>
+          <select className="input w-32" value={add.role} onChange={(e) => setAdd({ ...add, role: e.target.value })}>{roles.map((r) => <option key={r}>{r}</option>)}</select>
+          <button className="btn-ghost shrink-0" disabled={!add.workspaceId || set.isPending} onClick={() => set.mutate(add)}><Plus size={14} /> {t("Thêm")}</button>
+        </div>
+      )}
+    </section>
+  );
 }

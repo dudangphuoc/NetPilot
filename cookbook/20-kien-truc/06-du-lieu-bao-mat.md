@@ -38,7 +38,28 @@ Quyết định nền: C-02, C-11, C-13.
 | Widget nhúng (P3) | `cpe_…` (công khai, gắn **origin** + **agent** + rate limit) đổi lấy token phiên ngắn hạn; app chủ có thể ký **user token** (HMAC/JWT) để gắn danh tính người dùng cuối |
 | Plugin gọi ngược | `cpp_…` theo plugin |
 
-Quyền theo vai trò workspace: `owner`, `admin`, `builder` (sửa agent/tool/policy), `approver`, `viewer`; quyền chi tiết khai bằng attribute trên command (`RequiresPermission`, như t-platform).
+### Vai trò & quyền (C-42)
+Một người thuộc nhiều workspace, mỗi nơi một vai trò; Chat chọn workspace ở chip thanh bên (hoặc theo địa chỉ, C-40).
+Ma trận vai trò → quyền nằm trong `iam.roles` / `iam.role_permissions` (cache `RoleMatrix` 30 s); quản trị hệ thống sửa ở
+Admin Dashboard → **Vai trò & quyền** và thêm vai trò mới. Ai cũng luôn thấy dữ liệu **của chính mình**; quyền mở rộng phạm vi:
+
+| Quyền | owner | admin | developer | member |
+|---|---|---|---|---|
+| `workspace.read` (Chat, của mình) | ✓ | ✓ | ✓ | ✓ |
+| `dashboard.open` | ✓ | ✓ | ✓ | |
+| `run.read` (mọi hội thoại) · `usage.read` (usage cả ws) | ✓ | ✓ | | |
+| `run.read.dev` (run môi trường dev) | ✓ | ✓ | ✓ | |
+| `agent.write` · `tool.write` · `knowledge.manage` | ✓ | ✓ | ✓ | |
+| `provider.write` · `gov.write` · `gov.approve` · `workspace.manage` · `member.manage` · `embed.manage` | ✓ | ✓ | | |
+| `workspace.admin` (đổi tên/slug) | ✓ | | | |
+
+- Thiếu `run.read`: Sessions chỉ có run của mình (+ run dev nếu có `run.read.dev`); Usage chỉ của mình (`GetUsage.workspace_wide`).
+- Vai trò owner: chỉ owner (hoặc quản trị hệ thống) gán / đổi / gỡ; workspace luôn còn ít nhất một owner.
+- Vào Admin Dashboard = quản trị hệ thống, hoặc cờ tài khoản `admin_dashboard` **và** vai trò có `dashboard.open`; menu và trang
+  lọc theo quyền của workspace đang chọn. Quản trị hệ thống thấy mọi workspace (người dùng chốt).
+- **Mã mời** (`iam.invites`, `member.manage`): link `<domain>/chat/?invite=CODE`; đăng ký kèm mã → vào workspace đó với vai trò
+  của mã (không tạo workspace cá nhân); người đã đăng nhập mở link → tham gia thêm workspace. Không mã → workspace cá nhân.
+- Vai trò cũ đổi: builder → developer, approver/viewer → member.
 
 ## 4. An toàn agent
 - Prompt injection: guardrail đầu vào (mẫu tiếng Anh + Việt như M15 t-platform), tách rõ nội dung tool trả về khỏi chỉ dẫn hệ thống (đánh dấu nguồn).

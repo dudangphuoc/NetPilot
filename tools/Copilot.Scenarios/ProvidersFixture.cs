@@ -84,7 +84,7 @@ public sealed class ProvidersFixture : IAsyncDisposable
               (@bob, 'bob@copilot.local', 'Bob', false, now());
             INSERT INTO iam.workspaces (id, slug, name, created_at) VALUES (@ws, 'byok', 'BYOK', now()), (@strict, 'strict', 'Strict', now());
             INSERT INTO iam.members (workspace_id, user_id, role, created_at) VALUES
-              (@ws, @alice, 'builder', now()), (@ws, @bob, 'viewer', now()), (@strict, @bob, 'viewer', now()), (@ws, @admin, 'owner', now());
+              (@ws, @alice, 'developer', now()), (@ws, @bob, 'member', now()), (@strict, @bob, 'member', now()), (@ws, @admin, 'owner', now());
             """, conn);
         foreach (var (name, id) in new[] { ("admin", Admin), ("alice", Alice), ("bob", Bob), ("ws", Workspace), ("strict", Strict) }) cmd.Parameters.AddWithValue(name, id);
         await cmd.ExecuteNonQueryAsync();

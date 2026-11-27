@@ -16,7 +16,7 @@ public static partial class IdentityScenarios
 
     private static async Task<string?> ViewerForbidden(IdentityFixture f, IdentityState s)
     {
-        var viewer = await KeyFor(f, s, "viewer@copilot.local", "viewer");
+        var viewer = await KeyFor(f, s, "viewer@copilot.local", "member");
         var create = new CreateEmbedKeyCommand(s.WorkspaceId, "hello", "web", ["https://app.example.com"], 60);
         var denied = await Throws<ForbiddenException>(() => f.AsBearer("Bearer " + viewer, m => m.Send(create).AsTask()));
         var owner = await f.AsBearer("Bearer " + s.OwnerKey, m => m.Send(create).AsTask());
