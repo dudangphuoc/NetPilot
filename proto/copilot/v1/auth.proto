@@ -18,6 +18,14 @@ service AuthService {
   rpc Logout(LogoutRequest) returns (LogoutResponse);
   rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse);
   rpc SetUserPassword(SetUserPasswordRequest) returns (SetUserPasswordResponse);
+  // Email flows (C-46). "Forgot password": mails a one-time reset link; same answer whether or not the email exists.
+  rpc RequestPasswordReset(RequestPasswordResetRequest) returns (RequestPasswordResetResponse);
+  // New password from the link's token; every session of the account is signed out.
+  rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordResponse);
+  // Opens the verification link sent at sign-up.
+  rpc VerifyEmail(VerifyEmailRequest) returns (VerifyEmailResponse);
+  // Mails the verification link again (unverified accounts; same answer for any email).
+  rpc ResendVerification(ResendVerificationRequest) returns (ResendVerificationResponse);
 }
 
 message LoginRequest {
@@ -73,10 +81,37 @@ message RegisterResponse {
   string user_id = 1;
   string workspace_id = 2;
   google.protobuf.Timestamp expires_at = 3;
+  // A verification mail went out and the account is not signed in until the link is opened (C-46).
+  bool verification_required = 4;
 }
 
 message GetAuthConfigRequest {}
 
 message GetAuthConfigResponse {
   bool signup_enabled = 1;
+  // Mail is set up: "forgot password" and verification links work (C-46).
+  bool mail_enabled = 2;
 }
+
+message RequestPasswordResetRequest {
+  string email = 1;
+}
+message RequestPasswordResetResponse {}
+
+message ResetPasswordRequest {
+  string token = 1;
+  string new_password = 2;
+}
+message ResetPasswordResponse {
+  int32 sessions_signed_out = 1;
+}
+
+message VerifyEmailRequest {
+  string token = 1;
+}
+message VerifyEmailResponse {}
+
+message ResendVerificationRequest {
+  string email = 1;
+}
+message ResendVerificationResponse {}

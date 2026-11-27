@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/auth.proto.
  */
 export const file_copilot_v1_auth: GenFile = /*@__PURE__*/
-  fileDesc("ChVjb3BpbG90L3YxL2F1dGgucHJvdG8SCmNvcGlsb3QudjEiLwoMTG9naW5SZXF1ZXN0Eg0KBWVtYWlsGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIlAKDUxvZ2luUmVzcG9uc2USDwoHdXNlcl9pZBgBIAEoCRIuCgpleHBpcmVzX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCIPCg1Mb2dvdXRSZXF1ZXN0IhAKDkxvZ291dFJlc3BvbnNlIkcKFUNoYW5nZVBhc3N3b3JkUmVxdWVzdBIYChBjdXJyZW50X3Bhc3N3b3JkGAEgASgJEhQKDG5ld19wYXNzd29yZBgCIAEoCSI7ChZDaGFuZ2VQYXNzd29yZFJlc3BvbnNlEiEKGW90aGVyX3Nlc3Npb25zX3NpZ25lZF9vdXQYASABKAUiOQoWU2V0VXNlclBhc3N3b3JkUmVxdWVzdBINCgVlbWFpbBgBIAEoCRIQCghwYXNzd29yZBgCIAEoCSIqChdTZXRVc2VyUGFzc3dvcmRSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJIlUKD1JlZ2lzdGVyUmVxdWVzdBINCgVlbWFpbBgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCHBhc3N3b3JkGAMgASgJEhMKC2ludml0ZV9jb2RlGAQgASgJIiAKEEdldEludml0ZVJlcXVlc3QSDAoEY29kZRgBIAEoCSJnChFHZXRJbnZpdGVSZXNwb25zZRIUCgx3b3Jrc3BhY2VfaWQYASABKAkSFgoOd29ya3NwYWNlX25hbWUYAiABKAkSFgoOd29ya3NwYWNlX3NsdWcYAyABKAkSDAoEcm9sZRgEIAEoCSJpChBSZWdpc3RlclJlc3BvbnNlEg8KB3VzZXJfaWQYASABKAkSFAoMd29ya3NwYWNlX2lkGAIgASgJEi4KCmV4cGlyZXNfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIhYKFEdldEF1dGhDb25maWdSZXF1ZXN0Ii8KFUdldEF1dGhDb25maWdSZXNwb25zZRIWCg5zaWdudXBfZW5hYmxlZBgBIAEoCDKoBAoLQXV0aFNlcnZpY2USPAoFTG9naW4SGC5jb3BpbG90LnYxLkxvZ2luUmVxdWVzdBoZLmNvcGlsb3QudjEuTG9naW5SZXNwb25zZRJFCghSZWdpc3RlchIbLmNvcGlsb3QudjEuUmVnaXN0ZXJSZXF1ZXN0GhwuY29waWxvdC52MS5SZWdpc3RlclJlc3BvbnNlEkgKCUdldEludml0ZRIcLmNvcGlsb3QudjEuR2V0SW52aXRlUmVxdWVzdBodLmNvcGlsb3QudjEuR2V0SW52aXRlUmVzcG9uc2USVAoNR2V0QXV0aENvbmZpZxIgLmNvcGlsb3QudjEuR2V0QXV0aENvbmZpZ1JlcXVlc3QaIS5jb3BpbG90LnYxLkdldEF1dGhDb25maWdSZXNwb25zZRI/CgZMb2dvdXQSGS5jb3BpbG90LnYxLkxvZ291dFJlcXVlc3QaGi5jb3BpbG90LnYxLkxvZ291dFJlc3BvbnNlElcKDkNoYW5nZVBhc3N3b3JkEiEuY29waWxvdC52MS5DaGFuZ2VQYXNzd29yZFJlcXVlc3QaIi5jb3BpbG90LnYxLkNoYW5nZVBhc3N3b3JkUmVzcG9uc2USWgoPU2V0VXNlclBhc3N3b3JkEiIuY29waWxvdC52MS5TZXRVc2VyUGFzc3dvcmRSZXF1ZXN0GiMuY29waWxvdC52MS5TZXRVc2VyUGFzc3dvcmRSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("ChVjb3BpbG90L3YxL2F1dGgucHJvdG8SCmNvcGlsb3QudjEiLwoMTG9naW5SZXF1ZXN0Eg0KBWVtYWlsGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIlAKDUxvZ2luUmVzcG9uc2USDwoHdXNlcl9pZBgBIAEoCRIuCgpleHBpcmVzX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCIPCg1Mb2dvdXRSZXF1ZXN0IhAKDkxvZ291dFJlc3BvbnNlIkcKFUNoYW5nZVBhc3N3b3JkUmVxdWVzdBIYChBjdXJyZW50X3Bhc3N3b3JkGAEgASgJEhQKDG5ld19wYXNzd29yZBgCIAEoCSI7ChZDaGFuZ2VQYXNzd29yZFJlc3BvbnNlEiEKGW90aGVyX3Nlc3Npb25zX3NpZ25lZF9vdXQYASABKAUiOQoWU2V0VXNlclBhc3N3b3JkUmVxdWVzdBINCgVlbWFpbBgBIAEoCRIQCghwYXNzd29yZBgCIAEoCSIqChdTZXRVc2VyUGFzc3dvcmRSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJIlUKD1JlZ2lzdGVyUmVxdWVzdBINCgVlbWFpbBgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCHBhc3N3b3JkGAMgASgJEhMKC2ludml0ZV9jb2RlGAQgASgJIiAKEEdldEludml0ZVJlcXVlc3QSDAoEY29kZRgBIAEoCSJnChFHZXRJbnZpdGVSZXNwb25zZRIUCgx3b3Jrc3BhY2VfaWQYASABKAkSFgoOd29ya3NwYWNlX25hbWUYAiABKAkSFgoOd29ya3NwYWNlX3NsdWcYAyABKAkSDAoEcm9sZRgEIAEoCSKIAQoQUmVnaXN0ZXJSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJEhQKDHdvcmtzcGFjZV9pZBgCIAEoCRIuCgpleHBpcmVzX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIdChV2ZXJpZmljYXRpb25fcmVxdWlyZWQYBCABKAgiFgoUR2V0QXV0aENvbmZpZ1JlcXVlc3QiRQoVR2V0QXV0aENvbmZpZ1Jlc3BvbnNlEhYKDnNpZ251cF9lbmFibGVkGAEgASgIEhQKDG1haWxfZW5hYmxlZBgCIAEoCCIsChtSZXF1ZXN0UGFzc3dvcmRSZXNldFJlcXVlc3QSDQoFZW1haWwYASABKAkiHgocUmVxdWVzdFBhc3N3b3JkUmVzZXRSZXNwb25zZSI7ChRSZXNldFBhc3N3b3JkUmVxdWVzdBINCgV0b2tlbhgBIAEoCRIUCgxuZXdfcGFzc3dvcmQYAiABKAkiNAoVUmVzZXRQYXNzd29yZFJlc3BvbnNlEhsKE3Nlc3Npb25zX3NpZ25lZF9vdXQYASABKAUiIwoSVmVyaWZ5RW1haWxSZXF1ZXN0Eg0KBXRva2VuGAEgASgJIhUKE1ZlcmlmeUVtYWlsUmVzcG9uc2UiKgoZUmVzZW5kVmVyaWZpY2F0aW9uUmVxdWVzdBINCgVlbWFpbBgBIAEoCSIcChpSZXNlbmRWZXJpZmljYXRpb25SZXNwb25zZTKeBwoLQXV0aFNlcnZpY2USPAoFTG9naW4SGC5jb3BpbG90LnYxLkxvZ2luUmVxdWVzdBoZLmNvcGlsb3QudjEuTG9naW5SZXNwb25zZRJFCghSZWdpc3RlchIbLmNvcGlsb3QudjEuUmVnaXN0ZXJSZXF1ZXN0GhwuY29waWxvdC52MS5SZWdpc3RlclJlc3BvbnNlEkgKCUdldEludml0ZRIcLmNvcGlsb3QudjEuR2V0SW52aXRlUmVxdWVzdBodLmNvcGlsb3QudjEuR2V0SW52aXRlUmVzcG9uc2USVAoNR2V0QXV0aENvbmZpZxIgLmNvcGlsb3QudjEuR2V0QXV0aENvbmZpZ1JlcXVlc3QaIS5jb3BpbG90LnYxLkdldEF1dGhDb25maWdSZXNwb25zZRI/CgZMb2dvdXQSGS5jb3BpbG90LnYxLkxvZ291dFJlcXVlc3QaGi5jb3BpbG90LnYxLkxvZ291dFJlc3BvbnNlElcKDkNoYW5nZVBhc3N3b3JkEiEuY29waWxvdC52MS5DaGFuZ2VQYXNzd29yZFJlcXVlc3QaIi5jb3BpbG90LnYxLkNoYW5nZVBhc3N3b3JkUmVzcG9uc2USWgoPU2V0VXNlclBhc3N3b3JkEiIuY29waWxvdC52MS5TZXRVc2VyUGFzc3dvcmRSZXF1ZXN0GiMuY29waWxvdC52MS5TZXRVc2VyUGFzc3dvcmRSZXNwb25zZRJpChRSZXF1ZXN0UGFzc3dvcmRSZXNldBInLmNvcGlsb3QudjEuUmVxdWVzdFBhc3N3b3JkUmVzZXRSZXF1ZXN0GiguY29waWxvdC52MS5SZXF1ZXN0UGFzc3dvcmRSZXNldFJlc3BvbnNlElQKDVJlc2V0UGFzc3dvcmQSIC5jb3BpbG90LnYxLlJlc2V0UGFzc3dvcmRSZXF1ZXN0GiEuY29waWxvdC52MS5SZXNldFBhc3N3b3JkUmVzcG9uc2USTgoLVmVyaWZ5RW1haWwSHi5jb3BpbG90LnYxLlZlcmlmeUVtYWlsUmVxdWVzdBofLmNvcGlsb3QudjEuVmVyaWZ5RW1haWxSZXNwb25zZRJjChJSZXNlbmRWZXJpZmljYXRpb24SJS5jb3BpbG90LnYxLlJlc2VuZFZlcmlmaWNhdGlvblJlcXVlc3QaJi5jb3BpbG90LnYxLlJlc2VuZFZlcmlmaWNhdGlvblJlc3BvbnNlQheqAhRDb3BpbG90LkNvbnRyYWN0cy5WMWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message copilot.v1.LoginRequest
@@ -263,6 +263,13 @@ export type RegisterResponse = Message<"copilot.v1.RegisterResponse"> & {
    * @generated from field: google.protobuf.Timestamp expires_at = 3;
    */
   expiresAt?: Timestamp | undefined;
+
+  /**
+   * A verification mail went out and the account is not signed in until the link is opened (C-46).
+   *
+   * @generated from field: bool verification_required = 4;
+   */
+  verificationRequired: boolean;
 };
 
 /**
@@ -293,6 +300,13 @@ export type GetAuthConfigResponse = Message<"copilot.v1.GetAuthConfigResponse"> 
    * @generated from field: bool signup_enabled = 1;
    */
   signupEnabled: boolean;
+
+  /**
+   * Mail is set up: "forgot password" and verification links work (C-46).
+   *
+   * @generated from field: bool mail_enabled = 2;
+   */
+  mailEnabled: boolean;
 };
 
 /**
@@ -301,6 +315,135 @@ export type GetAuthConfigResponse = Message<"copilot.v1.GetAuthConfigResponse"> 
  */
 export const GetAuthConfigResponseSchema: GenMessage<GetAuthConfigResponse> = /*@__PURE__*/
   messageDesc(file_copilot_v1_auth, 13);
+
+/**
+ * @generated from message copilot.v1.RequestPasswordResetRequest
+ */
+export type RequestPasswordResetRequest = Message<"copilot.v1.RequestPasswordResetRequest"> & {
+  /**
+   * @generated from field: string email = 1;
+   */
+  email: string;
+};
+
+/**
+ * Describes the message copilot.v1.RequestPasswordResetRequest.
+ * Use `create(RequestPasswordResetRequestSchema)` to create a new message.
+ */
+export const RequestPasswordResetRequestSchema: GenMessage<RequestPasswordResetRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_auth, 14);
+
+/**
+ * @generated from message copilot.v1.RequestPasswordResetResponse
+ */
+export type RequestPasswordResetResponse = Message<"copilot.v1.RequestPasswordResetResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.RequestPasswordResetResponse.
+ * Use `create(RequestPasswordResetResponseSchema)` to create a new message.
+ */
+export const RequestPasswordResetResponseSchema: GenMessage<RequestPasswordResetResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_auth, 15);
+
+/**
+ * @generated from message copilot.v1.ResetPasswordRequest
+ */
+export type ResetPasswordRequest = Message<"copilot.v1.ResetPasswordRequest"> & {
+  /**
+   * @generated from field: string token = 1;
+   */
+  token: string;
+
+  /**
+   * @generated from field: string new_password = 2;
+   */
+  newPassword: string;
+};
+
+/**
+ * Describes the message copilot.v1.ResetPasswordRequest.
+ * Use `create(ResetPasswordRequestSchema)` to create a new message.
+ */
+export const ResetPasswordRequestSchema: GenMessage<ResetPasswordRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_auth, 16);
+
+/**
+ * @generated from message copilot.v1.ResetPasswordResponse
+ */
+export type ResetPasswordResponse = Message<"copilot.v1.ResetPasswordResponse"> & {
+  /**
+   * @generated from field: int32 sessions_signed_out = 1;
+   */
+  sessionsSignedOut: number;
+};
+
+/**
+ * Describes the message copilot.v1.ResetPasswordResponse.
+ * Use `create(ResetPasswordResponseSchema)` to create a new message.
+ */
+export const ResetPasswordResponseSchema: GenMessage<ResetPasswordResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_auth, 17);
+
+/**
+ * @generated from message copilot.v1.VerifyEmailRequest
+ */
+export type VerifyEmailRequest = Message<"copilot.v1.VerifyEmailRequest"> & {
+  /**
+   * @generated from field: string token = 1;
+   */
+  token: string;
+};
+
+/**
+ * Describes the message copilot.v1.VerifyEmailRequest.
+ * Use `create(VerifyEmailRequestSchema)` to create a new message.
+ */
+export const VerifyEmailRequestSchema: GenMessage<VerifyEmailRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_auth, 18);
+
+/**
+ * @generated from message copilot.v1.VerifyEmailResponse
+ */
+export type VerifyEmailResponse = Message<"copilot.v1.VerifyEmailResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.VerifyEmailResponse.
+ * Use `create(VerifyEmailResponseSchema)` to create a new message.
+ */
+export const VerifyEmailResponseSchema: GenMessage<VerifyEmailResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_auth, 19);
+
+/**
+ * @generated from message copilot.v1.ResendVerificationRequest
+ */
+export type ResendVerificationRequest = Message<"copilot.v1.ResendVerificationRequest"> & {
+  /**
+   * @generated from field: string email = 1;
+   */
+  email: string;
+};
+
+/**
+ * Describes the message copilot.v1.ResendVerificationRequest.
+ * Use `create(ResendVerificationRequestSchema)` to create a new message.
+ */
+export const ResendVerificationRequestSchema: GenMessage<ResendVerificationRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_auth, 20);
+
+/**
+ * @generated from message copilot.v1.ResendVerificationResponse
+ */
+export type ResendVerificationResponse = Message<"copilot.v1.ResendVerificationResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.ResendVerificationResponse.
+ * Use `create(ResendVerificationResponseSchema)` to create a new message.
+ */
+export const ResendVerificationResponseSchema: GenMessage<ResendVerificationResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_auth, 21);
 
 /**
  * Browser sign-in for Chatbox and Admin Dashboard (1.2b). The session token travels only in an HttpOnly cookie, never in a
@@ -368,6 +511,46 @@ export const AuthService: GenService<{
     methodKind: "unary";
     input: typeof SetUserPasswordRequestSchema;
     output: typeof SetUserPasswordResponseSchema;
+  },
+  /**
+   * Email flows (C-46). "Forgot password": mails a one-time reset link; same answer whether or not the email exists.
+   *
+   * @generated from rpc copilot.v1.AuthService.RequestPasswordReset
+   */
+  requestPasswordReset: {
+    methodKind: "unary";
+    input: typeof RequestPasswordResetRequestSchema;
+    output: typeof RequestPasswordResetResponseSchema;
+  },
+  /**
+   * New password from the link's token; every session of the account is signed out.
+   *
+   * @generated from rpc copilot.v1.AuthService.ResetPassword
+   */
+  resetPassword: {
+    methodKind: "unary";
+    input: typeof ResetPasswordRequestSchema;
+    output: typeof ResetPasswordResponseSchema;
+  },
+  /**
+   * Opens the verification link sent at sign-up.
+   *
+   * @generated from rpc copilot.v1.AuthService.VerifyEmail
+   */
+  verifyEmail: {
+    methodKind: "unary";
+    input: typeof VerifyEmailRequestSchema;
+    output: typeof VerifyEmailResponseSchema;
+  },
+  /**
+   * Mails the verification link again (unverified accounts; same answer for any email).
+   *
+   * @generated from rpc copilot.v1.AuthService.ResendVerification
+   */
+  resendVerification: {
+    methodKind: "unary";
+    input: typeof ResendVerificationRequestSchema;
+    output: typeof ResendVerificationResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_copilot_v1_auth, 0);

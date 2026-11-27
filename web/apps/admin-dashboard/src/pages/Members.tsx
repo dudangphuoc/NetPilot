@@ -98,8 +98,9 @@ export function Members() {
 
 function InviteSheet({ roles, link, onClose, onDone }: { roles: string[]; link: (code: string) => string; onClose: () => void; onDone: () => void }) {
   const ws = useWorkspaceId();
-  const [f, setF] = useState({ role: "member", days: 7, maxUses: 0 });
-  const create = useMutation({ mutationFn: () => api.identity.createInvite({ workspaceId: ws, ...f }), onSuccess: onDone });
+  const [f, setF] = useState({ role: "member", days: 7, maxUses: 0, email: "" });
+  const config = useQuery({ queryKey: ["auth-config"], queryFn: () => api.auth.getAuthConfig({}) });
+  const create = useMutation({ mutationFn: () => api.identity.createInvite({ workspaceId: ws, ...f, email: f.email.trim() }), onSuccess: onDone });
   const code = create.data?.code;
   return (
     <Sheet title={t("Tạo link mời")} onClose={onClose}
@@ -109,11 +110,13 @@ function InviteSheet({ roles, link, onClose, onDone }: { roles: string[]; link: 
         <ErrorBox error={create.error ? errorMessage(create.error) : null} />
         {code ? (
           <div className="space-y-2">
+            {f.email.trim() && <p className="rounded-lg bg-primary/10 px-3 py-2 text-sm">{t("Đã gửi lời mời qua email tới {email}.", { email: f.email.trim() })}</p>}
             <div className="text-sm">{t("Gửi link này cho người cần mời:")}</div>
             <div className="mono break-all rounded-lg bg-surface-2 p-3 text-sm">{link(code)}</div>
             <button className="btn-ghost" onClick={() => void navigator.clipboard.writeText(link(code))}><Copy size={14} /> {t("Chép link")}</button>
           </div>
         ) : <>
+          {config.data?.mailEnabled && <Field label={t("Gửi qua email (không bắt buộc)")}><input className="input" type="email" placeholder="ten@congty.vn" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>}
           <Field label={t("Vai trò khi vào")}><select className="input" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>{roles.map((r) => <option key={r}>{r}</option>)}</select></Field>
           <Field label={t("Hết hạn sau (ngày, 0 = không hết hạn)")}><input className="input" type="number" min={0} max={365} value={f.days} onChange={(e) => setF({ ...f, days: Number(e.target.value) })} /></Field>
           <Field label={t("Số lần dùng tối đa (0 = không giới hạn)")}><input className="input" type="number" min={0} value={f.maxUses} onChange={(e) => setF({ ...f, maxUses: Number(e.target.value) })} /></Field>

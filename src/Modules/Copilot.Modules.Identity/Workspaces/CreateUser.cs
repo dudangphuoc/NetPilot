@@ -19,7 +19,7 @@ public sealed class CreateUserCommandHandler(IWriteSession db, IClock clock) : I
             ("initial_password", c.InitialPassword is null || Sessions.SessionPolicy.IsStrong(c.InitialPassword), $"At least {Sessions.SessionPolicy.MinPasswordLength} characters"));
         if (await db.FindUserByEmailAsync(c.Email, ct) is not null) throw new ConflictException("IAM_EMAIL_TAKEN", "A user with this email exists");
         var id = Ids.New();
-        await db.InsertUserAsync(id, c.Email.Trim(), c.Name.Trim(), c.IsInstanceAdmin, clock.UtcNow, ct);
+        await db.InsertUserAsync(id, c.Email.Trim(), c.Name.Trim(), c.IsInstanceAdmin, clock.UtcNow, clock.UtcNow, ct);
         await db.SetUserAdminDashboardAsync(id, c.AdminDashboard || c.IsInstanceAdmin, ct);
         if (c.InitialPassword is not null) await db.SetPasswordAsync(id, PasswordHasher.Hash(c.InitialPassword), ct);
         return id;

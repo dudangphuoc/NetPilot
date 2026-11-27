@@ -349,6 +349,8 @@ message CreateInviteRequest {
   int32 days = 3;
   // 0 = unlimited.
   int32 max_uses = 4;
+  // Also mail the link to this address (C-46; needs mail on the instance). Empty = no mail.
+  string email = 5;
 }
 message CreateInviteResponse {
   string code = 1;

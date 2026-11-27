@@ -9,7 +9,8 @@ public static partial class IdentitySql
     public static partial Task<int> CountUsersAsync(this IReadSession db, CancellationToken ct);
 
     [SqlQuery("Iam/InsertUser.sql")]
-    public static partial Task InsertUserAsync(this IWriteSession db, Guid id, string email, string name, bool isInstanceAdmin, DateTimeOffset now, CancellationToken ct);
+    public static partial Task InsertUserAsync(this IWriteSession db, Guid id, string email, string name, bool isInstanceAdmin, DateTimeOffset now,
+        DateTimeOffset? emailVerifiedAt, CancellationToken ct);
 
     [SqlQuery("Iam/FindUserByEmail.sql")]
     public static partial Task<Guid?> FindUserByEmailAsync(this IReadSession db, string email, CancellationToken ct);
