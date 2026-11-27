@@ -35,7 +35,7 @@ export function CommandPalette() {
   const go = (a: Action | undefined) => { if (!a) return; setOpen(false); a.run(); };
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 px-4 pt-[12vh]" onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}>
-      <div role="dialog" aria-label={tr("Tìm nhanh")} className="w-full max-w-lg overflow-hidden rounded-2xl border border-line bg-overlay shadow-2xl">
+      <div role="dialog" aria-label={tr("Tìm nhanh")} className="w-full max-w-lg overflow-hidden rounded-xl border border-line bg-overlay shadow-2xl">
         <div className="flex items-center gap-2 border-b border-line px-3">
           <Search size={16} className="text-fg-subtle" />
           <input ref={input} className="h-12 flex-1 bg-transparent outline-none" placeholder={tr("Tìm hội thoại hoặc lệnh…")} value={query}

@@ -523,6 +523,8 @@ export const en: Record<string, string> = {
   "Bắt đầu, đính kèm file, đọc thẻ duyệt, dùng key riêng, kết nối Claude Code — đọc trong 5 phút.": "Getting started, attachments, approval cards, your own keys, connecting Claude Code — a 5-minute read.",
   "Chat với tài liệu nội bộ, để trợ lý dùng công cụ thay bạn — mọi hành động quan trọng đều chờ người duyệt, mọi bước đều xem lại được. Chạy trên hạ tầng của bạn, với model bạn chọn.": "Chat with your internal documents and let the assistant use tools for you — every important action waits for a person to approve, every step can be reviewed. Runs on your infrastructure, with the models you choose.",
   "Chuyên gia tự chọn": "Self-selecting expert",
+  "Dùng từ app bạn quen": "From the apps you know",
+  "Claude Code, Codex, Antigravity gọi công cụ và tri thức của workspace qua MCP, có duyệt và nhật ký.": "Claude Code, Codex and Antigravity call the workspace's tools and knowledge over MCP, with approvals and logs.",
   "Chạy với model và công cụ bạn đang dùng": "Works with the models and tools you already use",
   "Cách bắt đầu": "Getting started",
   "Cách kết nối": "How to connect",

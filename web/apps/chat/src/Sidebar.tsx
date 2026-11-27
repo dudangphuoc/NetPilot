@@ -44,13 +44,13 @@ export function Sidebar({ activeId, onNavigate }: { activeId?: string; onNavigat
     <div className="flex h-full flex-col">
       <div className="space-y-3 p-3">
         <a href="/" className="flex items-center gap-2 px-1 pt-1 font-semibold" title={tr("Trang giới thiệu")}>
-          <span className="brand-mark grid size-8 place-items-center rounded-full"><Bot size={17} /></span>Copilot
+          <span className="brand-mark grid size-8 place-items-center rounded-lg"><Bot size={17} /></span>Copilot
         </a>
         <Link to="/" onClick={onNavigate} className="btn-new"><Plus size={16} /> {tr("Cuộc trò chuyện mới")}
           <kbd className="ml-auto rounded-md bg-white/15 px-1.5 text-[10px] text-white/80">⌘K</kbd></Link>
         <div className="relative">
           <Search size={14} className="absolute left-3 top-2.5 text-fg-subtle" />
-          <input className="input rounded-full pl-8" placeholder={tr("Tìm theo tiêu đề")} value={search} onChange={(e) => setSearch(e.target.value)} aria-label={tr("Tìm hội thoại")} />
+          <input className="input pl-8" placeholder={tr("Tìm theo tiêu đề")} value={search} onChange={(e) => setSearch(e.target.value)} aria-label={tr("Tìm hội thoại")} />
         </div>
       </div>
       <nav className="flex-1 overflow-y-auto px-2" aria-label={tr("Hội thoại")}>
@@ -83,7 +83,7 @@ export function Sidebar({ activeId, onNavigate }: { activeId?: string; onNavigat
           <Avatar name={me.name} id={me.userId} url={me.avatarUrl || undefined} size={28} />
           <span className="min-w-0"><span className="block truncate font-medium">{me.name}</span><span className="block truncate text-xs text-fg-muted">{me.jobTitle || me.email}</span></span>
         </button>
-        <button className="grid size-8 place-items-center rounded-full text-fg-muted hover:bg-surface-2 hover:text-fg" onClick={theme} aria-label={tr("Sáng / tối")}><Sun size={14} className="hidden dark:inline" /><Moon size={14} className="dark:hidden" /></button>
+        <button className="grid size-8 place-items-center rounded-lg text-fg-muted hover:bg-surface-2 hover:text-fg" onClick={theme} aria-label={tr("Sáng / tối")}><Sun size={14} className="hidden dark:inline" /><Moon size={14} className="dark:hidden" /></button>
       </div>
       {profile && <Profile onClose={() => setProfile(false)} onLogout={logout} />}
     </div>

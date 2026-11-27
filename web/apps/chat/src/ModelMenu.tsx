@@ -59,7 +59,7 @@ function Item({ active, onClick, label, hint, mono }: { active: boolean; onClick
 /** The composer's model chip: "Auto" or the picked model. */
 export function ModelChip({ value }: { value: string }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs text-fg-muted hover:bg-surface-2 hover:text-fg">
+    <span className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-fg-muted hover:bg-surface-2 hover:text-fg">
       <span className={cx("max-w-40 truncate", value && "mono")}>{value || tr("Tự động")}</span><ChevronDown size={12} />
     </span>
   );
