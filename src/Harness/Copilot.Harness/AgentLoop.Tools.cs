@@ -90,24 +90,8 @@ public sealed partial class AgentLoop
         return ToolDecision.Allow;
     }
 
-    private static async ValueTask<(string Json, bool IsError)> InvokeAsync(AIFunction tool, IDictionary<string, object?>? args, ProviderScope scope, AgentLimits limits, CancellationToken ct)
-    {
-        using var activity = HarnessTelemetry.Start("agent.tool_call", scope.RunId ?? "");
-        activity?.SetTag("gen_ai.tool.name", tool.Name);
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(TimeSpan.FromSeconds(limits.ToolTimeoutSeconds));
-        try { return (ToolJson.Value(await tool.InvokeAsync(new AIFunctionArguments(args) { Context = new Dictionary<object, object?> { [ProviderScope.Key] = scope } }, timeout.Token)), false); }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-        {
-            HarnessTelemetry.Fail(activity, "TOOL_TIMEOUT");
-            return (ToolJson.Error("TOOL_TIMEOUT", $"{tool.Name} exceeded {limits.ToolTimeoutSeconds}s"), true);
-        }
-        catch (Exception e) when (e is not OperationCanceledException)
-        {
-            HarnessTelemetry.Fail(activity, "TOOL_FAILED", e.Message);
-            return (ToolJson.Error("TOOL_FAILED", e.Message), true);
-        }
-    }
+    private static ValueTask<(string Json, bool IsError)> InvokeAsync(AIFunction tool, IDictionary<string, object?>? args, ProviderScope scope, AgentLimits limits, CancellationToken ct) =>
+        ToolInvoker.InvokeAsync(tool, args, scope, limits.ToolTimeoutSeconds, ct);
 
     private RunEvent AddResult(RunCheckpoint run, string callId, string json, bool isError)
     {

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage, ConnectionOwner, ProviderProtocol, ProviderType, type TestConnectionResponse } from "@copilot/client";
 import { Badge, ErrorBox, Field, Sheet, useSession, useWorkspaceId, t } from "@copilot/ui";
 import { Connectors } from "./Connectors";
+import { McpClients } from "./McpClients";
 
 const presets = [
   { type: ProviderType.OPENAI_COMPATIBLE, label: "OpenAI", endpoint: "https://api.openai.com/v1", model: "gpt-4.1-mini" },
@@ -45,6 +46,7 @@ export function MyKeys({ onClose }: { onClose: () => void }) {
         <p className="text-fg-muted">{t("Key của bạn được dùng trước key của workspace và hệ thống. Key được mã hoá, chỉ hiện 4 ký tự cuối.")}</p>
         <ErrorBox error={err ? errorMessage(err) : null} />
         <Connectors onUseKey={(label) => pick(Math.max(0, presets.findIndex((p) => p.label === label)))} />
+        <McpClients />
         <div className="space-y-2 border-t border-line pt-3">
           {(list.data?.connections ?? []).map((c) => (
             <div key={c.id} className="rounded-lg border border-line p-2">

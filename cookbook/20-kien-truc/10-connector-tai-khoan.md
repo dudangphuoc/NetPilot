@@ -146,10 +146,34 @@ Chatbox ────────────────────────
 
 | Mã | Việc | Xong khi |
 |---|---|---|
-| **MCP-01** | Endpoint `/mcp` (Streamable HTTP, AOT) xác thực bằng API key cá nhân; `tools/list` theo quyền + workspace | Claude Code `claude mcp add --transport http copilot https://api.<d>/mcp --header "Authorization: Bearer …"` thấy tool |
-| **MCP-02** | `tools/call` qua governance (cho / chặn); ghi phiên + từng lời gọi | Kịch bản: tool đọc chạy, tool bị chặn trả lỗi, phiên có đủ lời gọi |
+| **MCP-01** ✅ | Endpoint `/mcp` (Streamable HTTP, AOT) xác thực bằng API key cá nhân; `tools/list` theo quyền + workspace | Claude Code `claude mcp add --transport http copilot https://api.<d>/mcp --header "Authorization: Bearer …"` thấy tool |
+| **MCP-02** ✅ | `tools/call` qua governance (cho / chặn); ghi phiên + từng lời gọi | Kịch bản: tool đọc chạy, tool bị chặn trả lỗi, phiên có đủ lời gọi |
 | **MCP-03** | Chờ duyệt: elicitation nếu client hỗ trợ, không thì thẻ duyệt Chatbox; hạn chờ | Kịch bản tool side-effect: duyệt → chạy, từ chối / quá hạn → lỗi |
 | **MCP-04** | Tri thức + `ask_agent` (agent của workspace chạy như một tool, model BYOK/Ollama của harness) | Claude Desktop hỏi tài liệu nội bộ, trích nguồn |
 | **MCP-05** | DevTools: phiên từ app hãng (biểu tượng app, người dùng, lời gọi tool) | Cùng trang với FIX-16/17 |
 | **MCP-06** | (cộng) Nội dung chat: endpoint nhận lượt chat theo phiên + gói hook cho Claude Code (Codex `notify` nếu được) | Phiên Claude Code hiện cả câu hỏi / trả lời |
 | **MCP-07** | (cộng) OAuth 2.1 cho MCP (metadata + đăng ký client động + đăng nhập trình duyệt) | Claude Desktop thêm connector bằng URL, đăng nhập không cần dán key |
+
+### 5a. Đã làm MCP-01/02 (2026-11-27)
+
+- `POST /mcp` (`src/Channels/Copilot.Channels.Connect/Mcp/`): JSON-RPC 2.0, mỗi request một response JSON;
+  `initialize` (trả `Mcp-Session-Id`), `ping`, `tools/list`, `tools/call`; notification → 202; `GET` → 405;
+  `DELETE` đóng phiên. Tự viết (không dùng `ModelContextProtocol.AspNetCore`) vì phiên của SDK nằm trong RAM từng node —
+  ở đây **mã phiên = mã run trong DB**, node nào cũng phục vụ được; AOT sạch.
+- Nghiệp vụ ở `Copilot.Modules.Runs/Mcp/McpSessions`: workspace = workspace của key (hoặc header
+  `X-Copilot-Workspace`), tool = `ToolCatalog` trừ meta-tool của chuyên gia động (lọc thêm bằng `Mcp:Tools`), mỗi lời
+  gọi qua tool middleware (kill switch, policy): chặn → `GOV_DENIED`, cần duyệt → `GOV_APPROVAL_REQUIRED` (MCP-03 sẽ
+  chờ duyệt thật). Phiên là run `mcp:<app>` với sự kiện `ToolCall*` → hiện ngay trong DevTools Sessions.
+- Gọi tool dùng chung `ToolInvoker` với `AgentLoop` (timeout, span `agent.tool_call`).
+- Chatbox → Key của tôi → "Dùng Copilot từ Claude Code, Codex, Antigravity": tạo key `MCP · <app>` của workspace, hiện
+  một lần kèm cấu hình chép sẵn, thu hồi.
+
+| App | Cấu hình (key `cpk_…` tạo ở Chatbox) |
+|---|---|
+| Claude Code | `claude mcp add --transport http copilot https://api.copilot.hexbox.vn/mcp --header "Authorization: Bearer cpk_…"` |
+| Claude Desktop | `claude_desktop_config.json` → `npx -y mcp-remote <url> --header "Authorization: Bearer cpk_…"` (Desktop chỉ nối URL trực tiếp khi có OAuth — MCP-07) |
+| Codex | `~/.codex/config.toml` → `[mcp_servers.copilot]` `url` + `http_headers` |
+| Antigravity | `mcp_config.json` → `serverUrl` + `headers` |
+
+Kiểm: kịch bản `mcp_session_tools_governed_and_recorded`; thử HTTP thật trên stack local (401 có `WWW-Authenticate`,
+initialize/list/call/notification 202/GET 405/DELETE, phiên ghi đủ sự kiện). Chưa thử bằng chính Claude Code/Codex.

@@ -552,3 +552,14 @@ SigV4 thử tay với versitygw trên máy dev (tạo bucket hai lần, PUT/GET)
 
 **Kiểm chứng:** `connector_tool_runs_under_agent_loop`, `connector_tool_approval_after_session_expired` (sidecar giả).
 **Chưa:** thử với tài khoản GitHub Copilot thật.
+
+## 2026-11-27 — MCP-01/02: harness là máy chủ MCP (C-37)
+
+- `/mcp` (Streamable HTTP, JSON-RPC tự viết, AOT): API key cá nhân, phiên = run `mcp:<app>`, `tools/list` theo
+  workspace, `tools/call` qua governance + ghi sự kiện. `ToolInvoker` tách từ `AgentLoop` để dùng chung.
+- Chatbox: tạo key MCP cho từng app kèm cấu hình chép sẵn.
+
+**Kiểm chứng:** kịch bản `mcp_session_tools_governed_and_recorded`; curl trên stack local.
+**Lỗi tìm thấy khi thử thật:** `…` trong header `WWW-Authenticate` làm Kestrel trả 500 (header chỉ ASCII) → sửa;
+JSON trả về bị escape `\u0022` → dùng encoder thường cho body.
+**Chưa:** MCP-03 (chờ duyệt), thử bằng Claude Code thật.

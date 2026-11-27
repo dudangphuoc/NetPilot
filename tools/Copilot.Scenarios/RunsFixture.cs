@@ -105,6 +105,14 @@ public sealed class RunsFixture : IAsyncDisposable
         return await Fixture.Collect(Get<IAgentRunner>().RunAsync(request, default));
     }
 
+    /// <summary>Runs code in a request scope signed in as a user (McpSessions reads ICurrentUser).</summary>
+    public async Task<T> InScope<T>(Guid user, Func<IServiceProvider, Task<T>> body)
+    {
+        await using var scope = _services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<Copilot.Modules.Identity.Access.CurrentUser>().SignIn(user, false, null);
+        return await body(scope.ServiceProvider);
+    }
+
     public async Task<T> Anonymous<T>(Func<IMediator, Task<T>> body)
     {
         await using var scope = _services.CreateAsyncScope();
