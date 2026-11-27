@@ -61,6 +61,13 @@ Already at home in Claude Code or Codex? Let them use the **workspace's tools an
    `claude mcp add --transport http copilot https://api.<domain>/mcp --header "Authorization: Bearer cpk_…"`
 3. The model runs in your app, on your plan; Copilot provides the tools, applies the rules and records every call.
 
+- **Claude Desktop** needs no key: Settings → Connectors → Add custom connector, paste `https://api.<domain>/mcp`, sign
+  in to Copilot and pick the workspace when asked.
+- Actions that need approval show an **approval card** at the bottom right of Chat; approve within ~2 minutes and the
+  app carries on, otherwise it gets an error.
+- Questions about internal documents: the app calls the `ask_agent` tool (the workspace's expert answers, with sources).
+- To also keep the questions and answers: copy the hook configuration shown with the key (Claude Code, Codex).
+
 ## 7. FAQ
 
 | Question | Answer |

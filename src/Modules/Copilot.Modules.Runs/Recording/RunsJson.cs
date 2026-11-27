@@ -18,5 +18,6 @@ namespace Copilot.Modules.Runs.Recording;
 [JsonSerializable(typeof(RunSuspended))]
 [JsonSerializable(typeof(RunFinished))]
 [JsonSerializable(typeof(RunFailed))]
+[JsonSerializable(typeof(Mcp.ExternalMessage))]
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower)]
 public sealed partial class RunsJson : JsonSerializerContext;

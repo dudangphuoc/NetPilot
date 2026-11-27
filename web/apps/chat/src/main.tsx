@@ -10,6 +10,7 @@ import { Sidebar } from "./Sidebar";
 import { Conversation } from "./Conversation";
 import { CommandPalette } from "./CommandPalette";
 import { McpApprovals } from "./McpApprovals";
+import { McpConnect } from "./McpConnect";
 
 function Layout() {
   const [open, setOpen] = useState(false);
@@ -36,7 +37,8 @@ function MenuBridge({ set }: { set: (v: boolean) => void }) { openMenu = () => s
 const root = createRootRoute({ component: Layout });
 const home = createRoute({ getParentRoute: () => root, path: "/", component: () => <Conversation onMenu={() => openMenu()} /> });
 const thread = createRoute({ getParentRoute: () => root, path: "/t/$threadId", component: () => <Conversation threadId={thread.useParams().threadId} onMenu={() => openMenu()} /> });
-const router = createRouter({ routeTree: root.addChildren([home, thread]), basepath: "/chat" });
+const connect = createRoute({ getParentRoute: () => root, path: "/connect", component: McpConnect });
+const router = createRouter({ routeTree: root.addChildren([home, thread, connect]), basepath: "/chat" });
 declare module "@tanstack/react-router" { interface Register { router: typeof router } }
 
 const queries = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });

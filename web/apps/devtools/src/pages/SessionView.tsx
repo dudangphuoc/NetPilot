@@ -15,6 +15,7 @@ import { agentName, duration, STATUS, usePeople, whoOf } from "./runView";
 type Part =
   | { kind: "reasoning"; id: string; text: string }
   | { kind: "text"; id: string; text: string }
+  | { kind: "user"; id: string; text: string }
   | { kind: "tool"; id: string; tool: string; args: string; result?: string; isError?: boolean; approval?: string };
 
 /** S-03: one run as a person reads it — a calm header (who, agent, model, environment, when), key numbers, the
@@ -146,6 +147,7 @@ function Num({ label, value }: { label: string; value: string }) {
 }
 
 function PartView({ part: p }: { part: Part }) {
+  if (p.kind === "user") return <div className="flex justify-end"><div className="max-w-[85%] whitespace-pre-wrap rounded-xl bg-surface-2 px-3 py-1.5 text-sm">{p.text}</div></div>;
   if (p.kind === "text") return <div className="prose-run text-sm leading-relaxed"><ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml>{p.text}</ReactMarkdown></div>;
   if (p.kind === "reasoning") return (
     <details className="group rounded-lg border border-line text-sm">
@@ -198,6 +200,7 @@ function partsOf(events: RunEventRecord[]): Part[] {
     } else if (e.type === "ToolCallStarted") parts.push({ kind: "tool", id: p.call_id, tool: p.tool, args: "" });
     else if (e.type === "ToolCallArguments") { const x = tool(p.call_id); if (x) x.args = p.args_json ?? ""; }
     else if (e.type === "ToolCallCompleted") { const x = tool(p.call_id); if (x) { x.result = p.result_json ?? ""; x.isError = p.is_error; } }
+    else if (e.type === "ExternalMessage") parts.push({ kind: p.role === "user" ? "user" : "text", id: String(e.seq), text: p.text ?? "" });
     else if (e.type === "ApprovalRequested") { const x = tool(p.call_id); if (x) x.approval = t("chờ duyệt"); }
   }
   return parts.filter((p) => p.kind !== "text" || p.text.trim());

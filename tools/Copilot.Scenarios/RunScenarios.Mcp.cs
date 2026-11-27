@@ -3,6 +3,8 @@ using Copilot.Channels.Connect.Mcp;
 using Copilot.Cqrs;
 using Copilot.Harness;
 using Copilot.Harness.Testing;
+using Copilot.Modules.Identity.Keys;
+using Copilot.Modules.Identity.OAuth;
 using Copilot.Modules.Runs.Commands;
 using Copilot.Modules.Runs.Mcp;
 using Microsoft.Extensions.DependencyInjection;
@@ -80,6 +82,52 @@ public static partial class RunScenarios
         return Expect(tools.Contains(AskAgentTool.ToolName), "ask_agent not listed")
             ?? Expect(!IsError(ask) && Text(ask).Contains("50 USD", StringComparison.Ordinal), $"ask_agent: {Text(ask)}")
             ?? Expect(Text(empty).Contains("VALIDATION_FAILED", StringComparison.Ordinal), $"empty question: {Text(empty)}");
+    }
+
+    /// <summary>MCP-07: registered client → consent → code + PKCE → a personal key; a code works once, a wrong verifier,
+    /// a foreign redirect or a tampered client fails, and denying returns access_denied.</summary>
+    private static async Task<string?> McpOAuthFlow(RunsFixture f)
+    {
+        const string uri = "https://claude.ai/api/mcp/auth_callback";
+        var verifier = new string('v', 50);
+        var client = await f.InScope(f.Erin, sp => Task.FromResult(sp.GetRequiredService<McpOAuth>().Register("Claude", [uri])));
+        Task<string> Allow(bool allow, string redirect = uri, string? id = null) => f.As(f.Erin, m => m.Send(
+            new AuthorizeMcpClientCommand(id ?? client, redirect, McpOAuth.Challenge(verifier), "s1", f.Workspace, allow)).AsTask());
+        static string Code(string url) => Uri.UnescapeDataString(url.Split("code=")[1].Split('&')[0]);
+        var code = Code(await Allow(true));
+        var token = await f.As(f.Erin, m => m.Send(new ExchangeMcpCodeCommand(code, verifier, client, uri)).AsTask());
+        var reused = await Throws<ValidationException>(() => f.As(f.Erin, m => m.Send(new ExchangeMcpCodeCommand(code, verifier, client, uri)).AsTask()));
+        var other = Code(await Allow(true));
+        var badVerifier = await Throws<ValidationException>(() => f.As(f.Erin, m => m.Send(new ExchangeMcpCodeCommand(other, "x" + verifier, client, uri)).AsTask()));
+        var denied = await Allow(false);
+        var foreign = await Throws<ValidationException>(() => Allow(true, "https://evil.example/cb"));
+        var tampered = await Throws<NotFoundException>(() => Allow(true, uri, client[..^2] + "00"));
+        var keys = await f.As(f.Erin, m => m.Query(new ListApiKeysQuery()).AsTask());
+        return Expect(token.StartsWith("cpk_", StringComparison.Ordinal) && keys.Any(k => k.Name.StartsWith("MCP · Claude · ", StringComparison.Ordinal) && k.WorkspaceId == f.Workspace),
+                "no workspace key for the client")
+            ?? Expect(reused is not null, "code used twice") ?? Expect(badVerifier is not null, "wrong PKCE verifier accepted")
+            ?? Expect(denied == uri + "?error=access_denied&state=s1", $"deny: {denied}")
+            ?? Expect(foreign is not null, "unregistered redirect accepted") ?? Expect(tampered?.Reason == "OAUTH_CLIENT_UNKNOWN", "tampered client accepted");
+    }
+
+    /// <summary>MCP-06: hook messages of one app session land in one session run, the first question as its title;
+    /// another app session gets its own.</summary>
+    private static async Task<string?> McpHooks(RunsFixture f)
+    {
+        Task<int> Say(string session, string role, string text) => f.InScope(f.Erin, async sp =>
+        {
+            await sp.GetRequiredService<McpSessions>().RecordMessageAsync("Claude Code", session, role, text, f.Workspace, default);
+            return 0;
+        });
+        await Say("cc-1", "user", "Sửa lỗi đăng nhập");
+        await Say("cc-1", "assistant", "Đã sửa ở Login.cs.");
+        await Say("cc-2", "user", "Phiên khác");
+        var runs = (await f.As(f.Gina, m => m.Query(new ListRunsQuery(f.Workspace)).AsTask())).Where(r => r.Agent == "mcp:claude-code" && r.ThreadId.StartsWith("hook:", StringComparison.Ordinal)).ToList();
+        var first = runs.SingleOrDefault(r => r.ThreadId == "hook:cc-1");
+        var detail = first is null ? null : await f.As(f.Erin, m => m.Query(new GetRunQuery(first.Id)).AsTask());
+        return Expect(runs.Count == 2 && first is not null, $"hook sessions: {runs.Count}")
+            ?? Expect(first!.Question == "Sửa lỗi đăng nhập", $"title question: {first.Question}")
+            ?? Expect(detail!.Events.Count(e => e.Type == nameof(ExternalMessage)) == 2, "messages not stored");
     }
 
     /// <summary>Calls a tool needing approval and decides it from Chat (the caller's MCP approvals) while the

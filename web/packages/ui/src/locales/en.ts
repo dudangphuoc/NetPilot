@@ -652,4 +652,12 @@ export const en: Record<string, string> = {
   "{app} muốn chạy": "{app} wants to run",
   "Ẩn tham số": "Hide arguments",
   "Xem tham số": "Show arguments",
+  "Không cần key: Claude Desktop → Settings → Connectors → Add custom connector, dán địa chỉ dưới đây rồi đăng nhập Copilot khi được hỏi.": "No key needed: Claude Desktop → Settings → Connectors → Add custom connector, paste the address below and sign in to Copilot when asked.",
+  "Tuỳ chọn — lưu cả câu hỏi và câu trả lời vào phiên (hook của {app}):": "Optional — also store questions and answers in the session ({app} hooks):",
+  "{app} muốn dùng Copilot thay bạn": "{app} wants to use Copilot on your behalf",
+  "Đăng nhập là {email}": "Signed in as {email}",
+  "Gọi công cụ và tri thức của workspace đã chọn, theo đúng quy tắc và duyệt của workspace.": "Call the tools and knowledge of the chosen workspace, under that workspace's rules and approvals.",
+  "Mọi lời gọi được ghi lại; thu hồi bất cứ lúc nào ở Key của tôi.": "Every call is recorded; revoke it any time in My keys.",
+  "Sau khi cho phép, trình duyệt quay về {host}.": "After you allow it, the browser goes back to {host}.",
+  "Cho phép": "Allow",
 };

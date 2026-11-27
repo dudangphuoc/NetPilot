@@ -57,6 +57,26 @@ public sealed partial class McpSessions(ToolCatalog catalog, IEnumerable<IToolMi
         return result;
     }
 
+    /// <summary>MCP-06: one message of the app's own conversation (hook / notify), stored in a session keyed by the
+    /// app's session id; the first question becomes the session's title in DevTools.</summary>
+    public async Task RecordMessageAsync(string client, string clientSession, string role, string text, Guid? workspace, CancellationToken ct)
+    {
+        if (text.Length == 0 || clientSession.Length == 0) return;
+        var userId = user.RequireUser();
+        var name = ClientName(client);
+        var key = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"{userId}|{name}|{clientSession}"));
+        var runId = new Guid(key.AsSpan(0, 16)).ToString();
+        var run = await store.LoadAsync(runId, ct) ?? await CreateAsync(runId, name, workspace, ct, "hook:" + clientSession);
+        if (run.UserId != userId.ToString() || run.WorkspaceId != workspace?.ToString()) throw Missing();
+        if (role == "user" && run.Messages.Count == 0)
+        {
+            run.Messages.Add(new ChatMessage(ChatRole.User, text.Length > 2000 ? text[..2000] : text));
+            await store.SaveAsync(run, ct);
+        }
+        var body = text.Length > 32_000 ? text[..32_000] : text;
+        await AppendAsync(runId, seq => new ExternalMessage(runId, seq, clock.UtcNow, role, body, clientSession), ct);
+    }
+
     /// <summary>Closes the session (DELETE /mcp); later calls with its id get 404. A session that never called a tool
     /// has no run, so there is nothing to close.</summary>
     public async Task EndAsync(string sessionId, Guid? workspace, CancellationToken ct)
@@ -145,16 +165,16 @@ public sealed partial class McpSessions(ToolCatalog catalog, IEnumerable<IToolMi
             && run.UserId == user.RequireUser().ToString() && run.WorkspaceId == workspace?.ToString() ? run : throw Missing();
     }
 
-    private async Task<RunCheckpoint> CreateAsync(string runId, string client, Guid? workspace, CancellationToken ct)
+    private async Task<RunCheckpoint> CreateAsync(string runId, string client, Guid? workspace, CancellationToken ct, string? thread = null)
     {
         var agent = "mcp:" + ClientName(client);
         var run = new RunCheckpoint
         {
-            RunId = runId, ThreadId = "mcp:" + runId, Agent = agent, UserId = user.RequireUser().ToString(), WorkspaceId = workspace?.ToString(),
+            RunId = runId, ThreadId = thread ?? "mcp:" + runId, Agent = agent, UserId = user.RequireUser().ToString(), WorkspaceId = workspace?.ToString(),
             Status = RunStatus.Completed, Seq = 1,
         };
         await store.SaveAsync(run, ct);
-        await AppendAsync(runId, seq => new RunStarted(runId, seq, clock.UtcNow, "mcp:" + runId, agent), ct);
+        await AppendAsync(runId, seq => new RunStarted(runId, seq, clock.UtcNow, run.ThreadId, agent), ct);
         return run;
     }
 

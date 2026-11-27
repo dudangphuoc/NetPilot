@@ -22,6 +22,7 @@ public static class McpEndpoint
         app.MapPost("/mcp", PostAsync);
         app.MapGet("/mcp", NotAllowed);
         app.MapDelete("/mcp", DeleteAsync);
+        app.MapPost("/mcp/hooks/{client}", (RequestDelegate)(http => HookAsync(http, http.Request.RouteValues["client"]?.ToString() ?? "client")));
     }
 
     private static async Task PostAsync(HttpContext http)
@@ -43,6 +44,41 @@ public static class McpEndpoint
         if (reply.SessionId is { } created) http.Response.Headers[SessionHeader] = created;
         if (reply.Body is null) { http.Response.StatusCode = StatusCodes.Status202Accepted; return; }
         await WriteAsync(http, reply.Body);
+    }
+
+    /// <summary>MCP-06: Claude Code http hooks (UserPromptSubmit → question, Stop → answer) and Codex notify
+    /// (agent-turn-complete) post the app's own conversation here; answers {} so the hook never blocks.</summary>
+    private static async Task HookAsync(HttpContext http, string client)
+    {
+        if (!Signed(http)) { Unauthorized(http); return; }
+        JsonObject? body;
+        try { body = await JsonNode.ParseAsync(http.Request.Body, cancellationToken: http.RequestAborted) as JsonObject; }
+        catch (JsonException) { body = null; }
+        if (body is null) { http.Response.StatusCode = StatusCodes.Status400BadRequest; return; }
+        var sessions = http.RequestServices.GetRequiredService<McpSessions>();
+        try
+        {
+            var workspace = await sessions.WorkspaceAsync(Workspace(http), http.RequestAborted);
+            foreach (var (role, text, session) in HookMessages(body))
+                await sessions.RecordMessageAsync(client, session, role, text, workspace, http.RequestAborted);
+        }
+        catch (NotFoundException) { http.Response.StatusCode = StatusCodes.Status404NotFound; return; }
+        catch (ForbiddenException) { http.Response.StatusCode = StatusCodes.Status403Forbidden; return; }
+        await WriteAsync(http, []);
+    }
+
+    private static IEnumerable<(string Role, string Text, string Session)> HookMessages(JsonObject b)
+    {
+        static string S(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : "";
+        var session = S(b["session_id"]) is { Length: > 0 } sid ? sid : S(b["thread-id"]);
+        switch (S(b["hook_event_name"]))
+        {
+            case "UserPromptSubmit": yield return ("user", S(b["prompt"]), session); yield break;
+            case "Stop": yield return ("assistant", S(b["last_assistant_message"]), session); yield break;
+        }
+        if (S(b["type"]) != "agent-turn-complete") yield break;
+        foreach (var m in b["input-messages"] as JsonArray ?? []) yield return ("user", S(m), session);
+        yield return ("assistant", S(b["last-assistant-message"]), session);
     }
 
     private static Task NotAllowed(HttpContext http)
@@ -67,7 +103,8 @@ public static class McpEndpoint
     private static void Unauthorized(HttpContext http)
     {
         http.Response.StatusCode = StatusCodes.Status401Unauthorized;
-        http.Response.Headers.WWWAuthenticate = "Bearer realm=\"copilot\", error=\"invalid_token\", error_description=\"Personal API key (cpk_...) required\"";
+        http.Response.Headers.WWWAuthenticate = "Bearer realm=\"copilot\", error=\"invalid_token\", error_description=\"Personal API key (cpk_...) or OAuth required\", "
+            + $"resource_metadata=\"{McpOAuthEndpoint.ResourceMetadataUrl(http)}\"";
     }
 
     private static string? Session(HttpContext http) => http.Request.Headers[SessionHeader].ToString() is { Length: > 0 } s ? s : null;

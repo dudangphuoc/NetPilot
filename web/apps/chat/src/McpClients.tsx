@@ -26,6 +26,21 @@ function snippet(app: App, url: string, key: string) {
   }
 }
 
+/** MCP-06: the optional hook config that also stores the app's own conversation (questions and answers). */
+function hooks(app: App, url: string, key: string): string | null {
+  const base = url.replace(/\/mcp$/, "");
+  if (app === "Claude Code") {
+    const hook = { type: "http", url: `${base}/mcp/hooks/claude-code`, headers: { Authorization: "Bearer $COPILOT_KEY" }, allowedEnvVars: ["COPILOT_KEY"] };
+    return `# export COPILOT_KEY=${key}
+# ~/.claude/settings.json
+` + JSON.stringify({ hooks: { UserPromptSubmit: [{ hooks: [hook] }], Stop: [{ hooks: [hook] }] } }, null, 2);
+  }
+  if (app === "Codex")
+    return `# ~/.codex/config.toml (top level)
+notify = ["curl", "-s", "-X", "POST", "-H", "Authorization: Bearer ${key}", "-H", "Content-Type: application/json", "${base}/mcp/hooks/codex", "-d"]`;
+  return null;
+}
+
 /** C-37: use Copilot's tools from Claude Code / Desktop, Codex, Antigravity over MCP with a personal API key of this
  * workspace. The model runs in that app on the user's own plan; Copilot governs and records every tool call. */
 export function McpClients() {
@@ -41,6 +56,7 @@ export function McpClients() {
   const revoke = useMutation({ mutationFn: (id: string) => api.identity.revokeApiKey({ keyId: id }), onSettled: () => queries.invalidateQueries({ queryKey: ["apikeys"] }) });
   const mine = (keys.data?.keys ?? []).filter((k) => k.name.startsWith("MCP · ") && !k.revokedAt);
   const text = token ? snippet(app, mcpUrl(), token) : "";
+  const hook = token ? hooks(app, mcpUrl(), token) : null;
   const err = create.error ?? revoke.error ?? keys.error;
   return (
     <div className="space-y-2 border-t border-line pt-3">
@@ -50,14 +66,24 @@ export function McpClients() {
       <div className="flex flex-wrap gap-1">
         {apps.map((a) => <button key={a} className={a === app ? "btn-primary px-2 py-0.5 text-xs" : "btn-ghost px-2 py-0.5 text-xs"} onClick={() => setApp(a)}>{a}</button>)}
       </div>
+      {app === "Claude Desktop" && (
+        <div className="rounded-lg bg-surface-2 p-2 text-xs text-fg-muted">
+          {t("Không cần key: Claude Desktop → Settings → Connectors → Add custom connector, dán địa chỉ dưới đây rồi đăng nhập Copilot khi được hỏi.")}
+          <div className="mono mt-1 text-fg">{mcpUrl()}</div>
+        </div>
+      )}
       {!ws && <div className="text-xs text-fg-subtle">{t("Chọn một workspace để tạo key MCP: tool và quy tắc lấy theo workspace đó.")}</div>}
       {!token && <button className="btn-primary px-2 py-0.5 text-xs" disabled={create.isPending || !ws} onClick={() => create.mutate()}>{t("Tạo key cho {app}", { app })}</button>}
       {token && (
         <div className="space-y-1">
           <div className="text-xs text-warning">{t("Key chỉ hiện một lần. Chép cấu hình dưới đây vào {app}.", { app })}</div>
           <pre className="mono max-h-48 overflow-auto whitespace-pre-wrap rounded bg-surface-2 p-2 text-xs">{text}</pre>
+          {hook && <>
+            <div className="pt-1 text-xs text-fg-muted">{t("Tuỳ chọn — lưu cả câu hỏi và câu trả lời vào phiên (hook của {app}):", { app })}</div>
+            <pre className="mono max-h-48 overflow-auto whitespace-pre-wrap rounded bg-surface-2 p-2 text-xs">{hook}</pre>
+          </>}
           <div className="flex gap-2">
-            <button className="btn-ghost px-2 py-0.5 text-xs" onClick={() => void navigator.clipboard.writeText(text)}><Copy size={12} /> {t("Chép")}</button>
+            <button className="btn-ghost px-2 py-0.5 text-xs" onClick={() => void navigator.clipboard.writeText(hook ? `${text}\n\n${hook}` : text)}><Copy size={12} /> {t("Chép")}</button>
             <button className="btn-ghost px-2 py-0.5 text-xs" onClick={() => setToken("")}>{t("Xong")}</button>
           </div>
         </div>

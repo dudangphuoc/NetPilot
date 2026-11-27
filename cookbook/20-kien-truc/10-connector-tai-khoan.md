@@ -148,11 +148,11 @@ Chatbox ────────────────────────
 |---|---|---|
 | **MCP-01** ✅ | Endpoint `/mcp` (Streamable HTTP, AOT) xác thực bằng API key cá nhân; `tools/list` theo quyền + workspace | Claude Code `claude mcp add --transport http copilot https://api.<d>/mcp --header "Authorization: Bearer …"` thấy tool |
 | **MCP-02** ✅ | `tools/call` qua governance (cho / chặn); ghi phiên + từng lời gọi | Kịch bản: tool đọc chạy, tool bị chặn trả lỗi, phiên có đủ lời gọi |
-| **MCP-03** | Chờ duyệt: elicitation nếu client hỗ trợ, không thì thẻ duyệt Chatbox; hạn chờ | Kịch bản tool side-effect: duyệt → chạy, từ chối / quá hạn → lỗi |
-| **MCP-04** | Tri thức + `ask_agent` (agent của workspace chạy như một tool, model BYOK/Ollama của harness) | Claude Desktop hỏi tài liệu nội bộ, trích nguồn |
-| **MCP-05** | DevTools: phiên từ app hãng (biểu tượng app, người dùng, lời gọi tool) | Cùng trang với FIX-16/17 |
-| **MCP-06** | (cộng) Nội dung chat: endpoint nhận lượt chat theo phiên + gói hook cho Claude Code (Codex `notify` nếu được) | Phiên Claude Code hiện cả câu hỏi / trả lời |
-| **MCP-07** | (cộng) OAuth 2.1 cho MCP (metadata + đăng ký client động + đăng nhập trình duyệt) | Claude Desktop thêm connector bằng URL, đăng nhập không cần dán key |
+| **MCP-03** ✅ | Chờ duyệt: elicitation nếu client hỗ trợ, không thì thẻ duyệt Chatbox; hạn chờ | Kịch bản tool side-effect: duyệt → chạy, từ chối / quá hạn → lỗi |
+| **MCP-04** ✅ | Tri thức + `ask_agent` (agent của workspace chạy như một tool, model BYOK/Ollama của harness) | Claude Desktop hỏi tài liệu nội bộ, trích nguồn |
+| **MCP-05** ✅ | DevTools: phiên từ app hãng (biểu tượng app, người dùng, lời gọi tool) | Cùng trang với FIX-16/17 |
+| **MCP-06** ✅ | (cộng) Nội dung chat: endpoint nhận lượt chat theo phiên + gói hook cho Claude Code (Codex `notify` nếu được) | Phiên Claude Code hiện cả câu hỏi / trả lời |
+| **MCP-07** ✅ | (cộng) OAuth 2.1 cho MCP (metadata + đăng ký client động + đăng nhập trình duyệt) | Claude Desktop thêm connector bằng URL, đăng nhập không cần dán key |
 
 ### 5a. Đã làm MCP-01/02 (2026-11-27)
 
@@ -177,3 +177,28 @@ Chatbox ────────────────────────
 
 Kiểm: kịch bản `mcp_session_tools_governed_and_recorded`; thử HTTP thật trên stack local (401 có `WWW-Authenticate`,
 initialize/list/call/notification 202/GET 405/DELETE, phiên ghi đủ sự kiện). Chưa thử bằng chính Claude Code/Codex.
+
+### 5b. Đã làm MCP-03…07 (2026-11-27)
+
+- **MCP-03 chờ duyệt:** tool cần duyệt → ghi approval + `ApprovalRequested`, phiên chuyển "Chờ duyệt", lời gọi HTTP chờ
+  tối đa `Mcp:ApprovalWaitSeconds` (mặc định 110 s, dưới hạn tool của client). Duyệt ở **Chatbox** (thẻ nổi góc phải,
+  `ListApprovals` với `workspace_id` rỗng = approval MCP của chính mình) hoặc DevTools → chạy (tham số sửa được dùng);
+  từ chối → `GOV_REJECTED`; quá hạn → approval thành rejected, `GOV_APPROVAL_TIMEOUT`. `DecideApproval` không xếp
+  hàng resume cho run `mcp:*`. Chưa làm elicitation (cần luồng SSE; endpoint hiện trả JSON).
+- **MCP-04:** `knowledge_search` đã có trong `tools/list`; thêm `ask_agent {question, agent?}` — agent của workspace
+  (mặc định `auto`) chạy trên model của harness, trả `{answer, tools_used}`; cần duyệt bên trong → báo lỗi, hỏi trong Chat.
+- **MCP-05 / FIX-16/17:** DevTools Sessions gộp run theo hội thoại (một dòng một thread, nhãn "N lượt", nhãn
+  `MCP · <app>`); `RunService.GetSession(run_id)` trả mọi run + cây tin nhắn của thread → trang run hiện cả cuộc hội
+  thoại, lượt đang xem có trace đầy đủ, lượt khác mở được.
+- **MCP-06:** `POST /mcp/hooks/{app}` (API key): Claude Code hook `type: http` (`UserPromptSubmit` → câu hỏi, `Stop` →
+  `last_assistant_message`), Codex `notify` (`agent-turn-complete`). Mỗi phiên của app (session_id / thread-id) là một
+  phiên `mcp:<app>` (thread `hook:<id>`), sự kiện `ExternalMessage`; câu hỏi đầu làm tiêu đề. Cấu hình chép sẵn ở Chatbox.
+  Phiên hook và phiên tool MCP là hai dòng riêng (MCP không gửi session_id của app).
+- **MCP-07 OAuth 2.1 không trạng thái:** `/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`,
+  `/oauth/register` (client_id = blob ký HMAC chứa tên + redirect_uris), `/oauth/authorize` → trang đồng ý
+  `<d>/chat/connect` (chọn workspace) → code ký HMAC 2 phút + PKCE S256 → `/oauth/token` cấp **API key cá nhân**
+  `MCP · <client> · <jti>` (tên làm code chỉ dùng một lần; thu hồi ở Key của tôi). 401 của `/mcp` có `resource_metadata`.
+
+Kiểm: kịch bản `mcp_session_tools_governed_and_recorded` (duyệt có sửa / từ chối / quá hạn),
+`mcp_ask_agent_answers_on_harness_model`, `mcp_oauth_code_becomes_one_key`, `mcp_hooks_store_app_conversation`,
+`chat_second_turn_sends_history` (GetSession). Chưa thử bằng chính Claude Desktop/Claude Code/Codex.
