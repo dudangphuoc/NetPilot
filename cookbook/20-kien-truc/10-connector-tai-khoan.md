@@ -1,7 +1,7 @@
 # 20/10 — Connector tài khoản (dùng gói đăng ký thay API key)
 
-Trạng thái: **đã làm cách B** theo [C-36](../00-tong-quan/03-quyet-dinh.md) (§2b). Chưa thử với GitHub thật: cần instance
-đăng ký GitHub App rồi bật ([60/02 §6](../60-van-hanh/02-k3s-cenos.md)). Cách A (tool qua SDK) để sau.
+Trạng thái: **đã làm** theo [C-36](../00-tong-quan/03-quyet-dinh.md): chat (§2b) và tool của ta qua SDK (§2c). Chưa thử
+với GitHub thật: cần instance đăng ký GitHub App rồi bật ([60/02 §6](../60-van-hanh/02-k3s-cenos.md)).
 
 
 **Yêu cầu:** người dùng có tài khoản Antigravity, Claude, Codex (ChatGPT), GitHub Copilot… muốn kết nối vào Copilot và dùng như model LLM, không phải tạo API key.
@@ -78,13 +78,32 @@ Lượt chat chọn model đó ─► ByokChatClient ─► CopilotConnectorChat
 | Migration | `db/llm/202611271200_connectors.sql` (type `github_copilot`, CHECK chỉ user, bảng `llm.connector_logins`) |
 | Đăng nhập | `Copilot.Modules.Providers/Connectors/` — `GitHubDeviceFlow`, `StartGitHubLogin`, `PollGitHubLogin`, `ListConnectors`, `GitHubTokenSource` |
 | Chat | `CopilotConnectorChatClient` (lỗi sidecar → mã provider: 401/403 → `PROVIDER_KEY_INVALID`, 429 → `RATE_LIMITED`…) |
-| Sidecar | `src/Hosts/Copilot.Connector` (AOT) + `deploy/node/connector.Dockerfile`; proto `copilot/connector/v1/connector.proto` |
+| Sidecar | `src/Hosts/Copilot.Connector` (publish JIT: ILC trên SDK mất ~6 phút, quá ngân sách CI; analyzer AOT vẫn bật) + `deploy/node/connector.Dockerfile`; proto `copilot/connector/v1/connector.proto` |
 | UI | `web/apps/chat/src/Connectors.tsx` (thẻ GitHub + thẻ Claude/Antigravity/Codex dẫn sang thêm API key) |
 | Kiểm | kịch bản `connector_github_device_flow_and_chat` (GitHub giả + sidecar giả: pending → connected, token niêm phong, làm mới token, CHECK chỉ user, không tạo từ key dán) |
 
 Cấu hình server: `Connectors:GitHub:ClientId` / `ClientSecret` / `Models` (`model:tier,…`, mặc định
 `gpt-5-mini:standard,gpt-4.1:cheap,claude-sonnet-4.5:reasoning`), `Connectors:Copilot:Url` (sidecar). Thiếu ClientId
 hoặc Url → thẻ hiện "máy chủ chưa bật connector".
+
+## 2c. Tool qua Copilot SDK (CON-06, cách A)
+
+Governance, duyệt, sự kiện và trace vẫn **ở server** (`AgentLoop`); sidecar chỉ chuyển lời gọi.
+
+```
+AgentLoop ─ChatOptions.Tools─► CopilotConnectorChatClient ─tools─► sidecar: mỗi tool là ProxyTool (AIFunction) trong phiên SDK
+  model gọi tool ─► ProxyTool chờ ─► sidecar gửi tool_call (call_id "<phiên>/<n>") rồi pause ─► FunctionCallContent về AgentLoop
+  AgentLoop: governance (cho / chặn / chờ duyệt) ─► chạy tool ─► gọi lại client với FunctionResultContent
+  client thấy kết quả của phiên đang dừng ─► continuation_id + tool_results ─► ProxyTool trả kết quả, phiên chạy tiếp
+  phiên không còn (quá 10 phút, sidecar khởi động lại) ─► FAILED_PRECONDITION ─► client mở phiên mới với bản ghi hội thoại
+```
+
+- Sidecar chỉ duyệt quyền SDK cho đúng tool đã khai (`PermissionRequestCustomTool`), từ chối mọi thứ khác; tool sẵn
+  có của Copilot vẫn tắt (`AvailableTools` = danh sách tool của ta).
+- Server không giữ trạng thái: id phiên nằm trong `call_id`, nên node nào nhận lượt sau cũng tiếp được (nếu cùng sidecar)
+  hoặc tự mở phiên mới.
+- Kịch bản: `connector_tool_runs_under_agent_loop` (tool đọc, tiếp phiên),
+  `connector_tool_approval_after_session_expired` (tool có side-effect chờ duyệt, phiên hết hạn → bản ghi).
 
 ## 3. Công việc
 
@@ -95,4 +114,4 @@ hoặc Url → thẻ hiện "máy chủ chưa bật connector".
 | **CON-03** ✅ | Migration + proto (`ConnectGitHub`, `PollDeviceCode`, `DisconnectConnector`), lưu token mã hoá, refresh | Scenario: kết nối giả (mock device flow), token mã hoá, chỉ owner `user`. |
 | **CON-04** ✅ | Provider `github_copilot` (cách B) + model trong `ListMyModels` | Chat được qua chip model; lỗi hết hạn mức hiện rõ. |
 | **CON-05** ✅ | UI Chatbox "Kết nối" (thẻ từng hãng, device code), i18n | i18n-check đạt; thẻ Claude/Antigravity/Codex dẫn tới thêm API key. |
-| **CON-06** | (sau) Cách A: tool qua custom tool + permission handler → Governance | Scenario tool allow/deny qua Copilot SDK. |
+| **CON-06** ✅ (§2c) | Cách A: tool qua custom tool + permission handler → Governance | Scenario tool allow/deny qua Copilot SDK. |

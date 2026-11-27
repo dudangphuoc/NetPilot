@@ -84,6 +84,7 @@ Thứ tự ưu tiên: **P0** sửa ngay (rẻ, lệch spec/bảo mật) · **P1*
 | `Microsoft.Extensions.AI` | 10.11.0 | `AgentLoop` tự điều khiển vòng lặp trên kiểu MEAI | đọc changelog phần `FunctionCallContent`, streaming usage |
 | `ModelContextProtocol.Core` | 2.2.0 | adapter MCP | kịch bản `mcp_*` |
 | Ollama | 0.9.6 | API `/v1` + `OLLAMA_CONTEXT_LENGTH` | khớp `Chat:ContextWindows` (C-32) |
+| `Microsoft.Copilot.SDK` | 2.0.3 | sidecar connector (C-36): `PermissionDecision` còn đánh dấu thử nghiệm (`MCPSDK001`, bỏ cảnh báo trong `Copilot.Connector.csproj`); runtime native ~360 MB | kịch bản `connector_*`; thử tay một lượt có tool với tài khoản thật; nếu API quyền ổn định thì bỏ `NoWarn` |
 
 ## 4. Tính năng mới đi kèm
 
