@@ -1,9 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <!-- Connector sidecar (C-36): hosts the GitHub Copilot SDK runtime (native, ~360 MB) beside the server so the server
-       image stays small and a runtime crash cannot take the server down. Native AOT like the server (S16 proved it). -->
+       image stays small and a runtime crash cannot take the server down. Published JIT like the MAF runner: ILC on the
+       25 MB SDK assembly takes ~6 min, over the 5 min CI budget. The AOT analyzers still run on every build (S16: clean). -->
   <PropertyGroup>
     <AssemblyName>copilot-connector</AssemblyName>
-    <PublishAot>true</PublishAot>
+    <PublishAot>false</PublishAot>
+    <SelfContained>false</SelfContained>
+    <EnableRequestDelegateGenerator>true</EnableRequestDelegateGenerator>
     <!-- MCPSDK001: the SDK's permission callback types (PermissionDecision) are still marked evaluation-only; the only
          way to approve our own tools and refuse everything else (C-36). Re-check on each SDK upgrade (50/05 §5). -->
     <NoWarn>$(NoWarn);MCPSDK001</NoWarn>

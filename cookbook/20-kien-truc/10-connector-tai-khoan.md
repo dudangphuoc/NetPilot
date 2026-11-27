@@ -78,7 +78,7 @@ Lượt chat chọn model đó ─► ByokChatClient ─► CopilotConnectorChat
 | Migration | `db/llm/202611271200_connectors.sql` (type `github_copilot`, CHECK chỉ user, bảng `llm.connector_logins`) |
 | Đăng nhập | `Copilot.Modules.Providers/Connectors/` — `GitHubDeviceFlow`, `StartGitHubLogin`, `PollGitHubLogin`, `ListConnectors`, `GitHubTokenSource` |
 | Chat | `CopilotConnectorChatClient` (lỗi sidecar → mã provider: 401/403 → `PROVIDER_KEY_INVALID`, 429 → `RATE_LIMITED`…) |
-| Sidecar | `src/Hosts/Copilot.Connector` (AOT) + `deploy/node/connector.Dockerfile`; proto `copilot/connector/v1/connector.proto` |
+| Sidecar | `src/Hosts/Copilot.Connector` (publish JIT: ILC trên SDK mất ~6 phút, quá ngân sách CI; analyzer AOT vẫn bật) + `deploy/node/connector.Dockerfile`; proto `copilot/connector/v1/connector.proto` |
 | UI | `web/apps/chat/src/Connectors.tsx` (thẻ GitHub + thẻ Claude/Antigravity/Codex dẫn sang thêm API key) |
 | Kiểm | kịch bản `connector_github_device_flow_and_chat` (GitHub giả + sidecar giả: pending → connected, token niêm phong, làm mới token, CHECK chỉ user, không tạo từ key dán) |
 

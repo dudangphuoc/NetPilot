@@ -21,7 +21,7 @@ nice -n 19 docker run --rm --cpus="$CPUS" -v "$ROOT:/src:ro" -v "$W/out:/out" -v
     cd /tmp/src
     dotnet publish src/Hosts/Copilot.Server -c Release -r $RID -m:1 -o /tmp/server -v q
     dotnet publish tools/Copilot.Cli -c Release -r $RID -m:1 -o /tmp/cli -v q
-    [ "$CONNECTOR" != 1 ] || dotnet publish src/Hosts/Copilot.Connector -c Release -r $RID -m:1 -o /out/connector -v q
+    [ "$CONNECTOR" != 1 ] || dotnet publish src/Hosts/Copilot.Connector -c Release -r $RID --self-contained false -m:1 -o /out/connector -v q
     cp /tmp/server/copilot-server /tmp/server/*.json /out/ && cp -r /tmp/server/wwwroot /out/
     cp /tmp/cli/copilot /out/copilot && cp -r db /out/db
     dotnet publish src/Hosts/Copilot.MafRunner -c Release -m:1 -o /out/runner -v q
@@ -33,7 +33,7 @@ RCTX="$W/rctx"; rm -rf "$RCTX" && mkdir -p "$RCTX" && cp -r "$W/out/runner" "$RC
 nice -n 19 docker build -q -f "$ROOT/deploy/node/runner.Dockerfile" -t "copilot/maf-runner:$TAG" -t copilot/maf-runner:latest "$RCTX" >&2
 if [ "${COPILOT_BUILD_CONNECTOR:-0}" = 1 ]; then
   KCTX="$W/kctx"; rm -rf "$KCTX" && mkdir -p "$KCTX/native" "$KCTX/app"
-  rsync -a --exclude 'copilot-connector*' "$W/out/connector/" "$KCTX/native/" && cp -p "$W/out/connector/"copilot-connector* "$KCTX/app/"
+  rsync -a --exclude 'copilot-connector*' --exclude 'Copilot.Contracts*' "$W/out/connector/" "$KCTX/native/" && cp -p "$W/out/connector/"copilot-connector* "$W/out/connector/"Copilot.Contracts* "$KCTX/app/"
   nice -n 19 docker build -q -f "$ROOT/deploy/node/connector.Dockerfile" -t "copilot/connector:$TAG" -t copilot/connector:latest "$KCTX" >&2
 fi
 echo "copilot/node:$TAG"
