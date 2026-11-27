@@ -115,3 +115,41 @@ AgentLoop ─ChatOptions.Tools─► CopilotConnectorChatClient ─tools─► s
 | **CON-04** ✅ | Provider `github_copilot` (cách B) + model trong `ListMyModels` | Chat được qua chip model; lỗi hết hạn mức hiện rõ. |
 | **CON-05** ✅ | UI Chatbox "Kết nối" (thẻ từng hãng, device code), i18n | i18n-check đạt; thẻ Claude/Antigravity/Codex dẫn tới thêm API key. |
 | **CON-06** ✅ (§2c) | Cách A: tool qua custom tool + permission handler → Governance | Scenario tool allow/deny qua Copilot SDK. |
+
+## 5. Hướng ngược — provider vào harness qua MCP (C-37)
+
+Cách cũ: `ChatUI → harness → provider` — harness cầm token gói của người dùng để gọi model; với Claude và Antigravity
+cách này **bị cấm** (§1). Đảo lại:
+
+```
+Claude Code / Claude Desktop / Antigravity / Codex ─┐
+  (app chính chủ trên máy người dùng, gói của họ)    │  MCP Streamable HTTP  https://api.<d>/mcp
+                                                     │  Authorization: Bearer <API key cá nhân>
+Chatbox ────────────────────────────────────────────┴──► harness: tool, tri thức, agent, governance, duyệt, audit, phiên
+```
+
+**Đã chốt (người dùng, 2026-11-27):**
+1. **Chỉ MCP** — app của hãng gọi vào harness; không làm bridge chạy CLI hộ người dùng.
+2. **Xác thực bằng API key cá nhân** (đã có, `api.<d>`); OAuth 2.1 của MCP (đăng nhập bằng trình duyệt) là điểm cộng, làm sau.
+3. **Lưu mọi lời gọi tool** thành phiên; lưu **cả nội dung chat** là điểm cộng — MCP không gửi nội dung chat, phải
+   dùng hook của từng app (vd. Claude Code `UserPromptSubmit` / `Stop`) đẩy về harness.
+
+**Thiết kế:**
+- Model và vòng lặp agent chạy trong app hãng (tính vào gói của người dùng); harness **không gọi** model của hãng.
+- `tools/list` = tool người dùng được dùng trong workspace của key: plugin (file, báo cáo, vision, giờ/thời tiết),
+  tìm tri thức, tool MCP của workspace, agent-as-tool (`ask_agent`). Mỗi `tools/call` đi qua governance như trong
+  `AgentLoop`: cho / chặn / **chờ duyệt** (hỏi ngay trong app nếu client hỗ trợ MCP elicitation, không thì thẻ duyệt
+  ở Chatbox; quá hạn → trả lỗi `GOV_APPROVAL_TIMEOUT` cho model).
+- Mỗi phiên MCP (`Mcp-Session-Id` + `clientInfo` như `claude-code`) là một **phiên** của harness: người dùng, app,
+  các lời gọi tool (tham số, kết quả, thời gian, chi phí), hiện trong DevTools `/sessions` cạnh hội thoại Chatbox
+  (FIX-16/17). Nội dung chat từ hook (nếu có) gắn vào cùng phiên.
+
+| Mã | Việc | Xong khi |
+|---|---|---|
+| **MCP-01** | Endpoint `/mcp` (Streamable HTTP, AOT) xác thực bằng API key cá nhân; `tools/list` theo quyền + workspace | Claude Code `claude mcp add --transport http copilot https://api.<d>/mcp --header "Authorization: Bearer …"` thấy tool |
+| **MCP-02** | `tools/call` qua governance (cho / chặn); ghi phiên + từng lời gọi | Kịch bản: tool đọc chạy, tool bị chặn trả lỗi, phiên có đủ lời gọi |
+| **MCP-03** | Chờ duyệt: elicitation nếu client hỗ trợ, không thì thẻ duyệt Chatbox; hạn chờ | Kịch bản tool side-effect: duyệt → chạy, từ chối / quá hạn → lỗi |
+| **MCP-04** | Tri thức + `ask_agent` (agent của workspace chạy như một tool, model BYOK/Ollama của harness) | Claude Desktop hỏi tài liệu nội bộ, trích nguồn |
+| **MCP-05** | DevTools: phiên từ app hãng (biểu tượng app, người dùng, lời gọi tool) | Cùng trang với FIX-16/17 |
+| **MCP-06** | (cộng) Nội dung chat: endpoint nhận lượt chat theo phiên + gói hook cho Claude Code (Codex `notify` nếu được) | Phiên Claude Code hiện cả câu hỏi / trả lời |
+| **MCP-07** | (cộng) OAuth 2.1 cho MCP (metadata + đăng ký client động + đăng nhập trình duyệt) | Claude Desktop thêm connector bằng URL, đăng nhập không cần dán key |
