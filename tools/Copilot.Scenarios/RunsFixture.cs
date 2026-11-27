@@ -29,7 +29,7 @@ public sealed class RunsFixture : IAsyncDisposable
     public RunsFixture(ScratchDatabase db)
     {
         _db = db;
-        var config = new ConfigurationBuilder().AddInMemoryCollection([new("Security:TokenPepper", "scenario-pepper-0123456789-0123456789")])
+        var config = new ConfigurationBuilder().AddInMemoryCollection([new("Security:TokenPepper", "scenario-pepper-0123456789-0123456789"), new("Mcp:ApprovalWaitSeconds", "4")])
             .AddEnvironmentVariables().Build();
         var services = new ServiceCollection();
         services.AddLogging();

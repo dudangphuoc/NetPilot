@@ -16,7 +16,7 @@ namespace Copilot.Modules.Runs.Mcp;
 /// <summary>MCP client sessions (C-37): a session is a run (agent "mcp:&lt;client&gt;"); each tools/call passes the
 /// tool middleware and is stored as ToolCall* events. No memory state: any node serves any call.</summary>
 public sealed partial class McpSessions(ToolCatalog catalog, IEnumerable<IToolMiddleware> middleware, ICurrentUser user, WorkspaceAuthorizer auth,
-    IRunStore store, IServiceScopeFactory scopes, IClock clock, Live.RunEventHub hub, McpOptions options)
+    IRunStore store, IServiceScopeFactory scopes, IServiceProvider services, IClock clock, Live.RunEventHub hub, McpOptions options)
 {
     private readonly IToolMiddleware[] _middleware = [.. middleware.OrderBy(m => m.Order)];
 
@@ -37,8 +37,12 @@ public sealed partial class McpSessions(ToolCatalog catalog, IEnumerable<IToolMi
     public static string NewSession(string client) => Guid.CreateVersion7() + "." + ClientName(client);
 
     public async Task<IReadOnlyList<AIFunction>> ToolsAsync(Guid? workspace, CancellationToken ct) =>
-        [.. (await catalog.AvailableAsync(new ProviderScope(workspace, user.RequireUser()), ct))
+        [.. (await catalog.AvailableAsync(new ProviderScope(workspace, user.RequireUser()), ct)).Append(AskAgent())
             .Where(t => !ExpertTools.IsMeta(t.Name) && options.Tools.Any(p => ToolCatalog.Matches(p, t.Name)))];
+
+    private AskAgentTool AskAgent() => _askAgent ??= new AskAgentTool(services.GetRequiredService<IAgentEngine>());
+
+    private AskAgentTool? _askAgent;
 
     /// <summary>One tools/call: governance first (deny / approval needed come back as errors the model can read), then the
     /// tool with the session's scope; all of it stored as events of the session run.</summary>
