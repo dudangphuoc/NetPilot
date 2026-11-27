@@ -19,7 +19,7 @@ public static partial class RunScenarios
         var (read, _) = await Rpc(f, f.Erin, session, """{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"weather_get","arguments":{"city":"Huế"}}}""");
         var (write, _) = await Rpc(f, f.Erin, session, """{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"ticket_close","arguments":{"id":"T-7","note":"mcp"}}}""");
         var (missing, _) = await Rpc(f, f.Erin, session, """{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"no_such_tool"}}""");
-        var (stolen, _) = await Rpc(f, f.Frank, session, """{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"weather_get","arguments":{"city":"Huế"}}}""");
+        var stolen = await Throws<NotFoundException>(() => Rpc(f, f.Frank, session, """{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"weather_get","arguments":{"city":"Huế"}}}"""));
         var (note, _) = await Rpc(f, f.Erin, session, """{"jsonrpc":"2.0","method":"notifications/initialized"}""");
         var tools = list!["result"]!["tools"]!.AsArray().Select(t => t!["name"]!.GetValue<string>()).ToList();
         var close = list["result"]!["tools"]!.AsArray().First(t => t!["name"]!.GetValue<string>() == "ticket_close")!;
@@ -30,7 +30,7 @@ public static partial class RunScenarios
             ?? Expect(Text(read).Contains("31", StringComparison.Ordinal) && !IsError(read), $"read tool: {Text(read)}")
             ?? Expect(IsError(write) && Text(write).Contains("GOV_APPROVAL_REQUIRED", StringComparison.Ordinal), $"side effect: {Text(write)}")
             ?? Expect(IsError(missing) && Text(missing).Contains("TOOL_NOT_FOUND", StringComparison.Ordinal), "unknown tool")
-            ?? Expect(stolen!["error"]?["message"]?.GetValue<string>()?.Contains("MCP_SESSION_NOT_FOUND", StringComparison.Ordinal) == true, "another user used the session")
+            ?? Expect(stolen?.Reason == "MCP_SESSION_NOT_FOUND", "another user used the session")
             ?? Expect(note is null, "a notification got a response")
             ?? Expect(detail.Run.Agent == "mcp:claude-code" && detail.Events.Count(e => e.Type == nameof(ToolCallStarted)) == 3, $"session run {detail.Run.Agent}, {detail.Events.Count} events");
     }
@@ -45,7 +45,7 @@ public static partial class RunScenarios
         var call = """{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"weather_get","arguments":{"city":"Huế"}}}""";
         var (first, _) = await Rpc(f, f.Erin, session, call);
         var personal = await Throws<NotFoundException>(() => f.InScope(f.Erin, sp => McpRpc.DispatchAsync((JsonObject)JsonNode.Parse(call)!, sp.GetRequiredService<McpSessions>(), session, null, default)));
-        var replay = await Throws<PreconditionException>(() => f.As(f.Erin, m => m.Send(new ReplayRunCommand(f.Workspace, session!.Split('.')[0], 1)).AsTask()));
+        var replay = await Throws<PreconditionException>(() => f.As(f.Gina, m => m.Send(new ReplayRunCommand(f.Workspace, session!.Split('.')[0], 1)).AsTask()));
         await f.InScope(f.Erin, async sp => { await sp.GetRequiredService<McpSessions>().EndAsync(session!, f.Workspace, default); return 0; });
         var closed = await Throws<NotFoundException>(() => Rpc(f, f.Erin, session, call));
         var unused = McpSessions.NewSession("codex");
