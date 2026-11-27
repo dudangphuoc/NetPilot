@@ -14,7 +14,8 @@ public static class ProviderRules
             ("endpoint", IsEndpoint(endpoint), "an http(s) URL"),
             ("api_key", apiKey.Length is >= 1 and <= 4096 && !apiKey.Any(char.IsWhiteSpace), "1–4096 characters, no spaces"),
             ("default_model", model.Trim().Length is >= 1 and <= 200, "1–200 characters"),
-            ("provider_type", (protocol == ProviderProtocol.Decision) == (type == ProviderType.TypeSafe), "decision ⇔ type_safe"));
+            ("provider_type", (protocol == ProviderProtocol.Decision) == (type == ProviderType.TypeSafe), "decision ⇔ type_safe"),
+            ("provider_type", type != ProviderType.GithubCopilot, "github_copilot is created by connecting GitHub (StartGitHubLogin)"));
 
     public static void RequireKey(string apiKey) =>
         IdentityRules.Require(("api_key", apiKey.Length is >= 1 and <= 4096 && !apiKey.Any(char.IsWhiteSpace), "1–4096 characters, no spaces"));

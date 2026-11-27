@@ -34,6 +34,7 @@ public static partial class ProviderScenarios
         yield return new("model_price_costs_each_call", () => Price(f, s));
         yield return new("test_connection_reports_codes", () => TestConnection(f, s));
         foreach (var scenario in ProtocolScenarios(f, s)) yield return scenario;
+        yield return new("connector_github_device_flow_and_chat", () => ConnectorDeviceFlow(f));
     }
 
     private static Task<Guid> Create(ProvidersFixture f, Guid who, OwnerKind owner, Guid? ws, string key, ProviderProtocol protocol = ProviderProtocol.Chat,

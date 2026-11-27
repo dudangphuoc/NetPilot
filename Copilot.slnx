@@ -33,6 +33,7 @@
     <Project Path="src/Channels/Copilot.Channels.Connect/Copilot.Channels.Connect.csproj" />
   </Folder>
   <Folder Name="/src/Hosts/">
+    <Project Path="src/Hosts/Copilot.Connector/Copilot.Connector.csproj" />
     <Project Path="src/Hosts/Copilot.MafRunner/Copilot.MafRunner.csproj" />
     <Project Path="src/Hosts/Copilot.Server/Copilot.Server.csproj" />
   </Folder>

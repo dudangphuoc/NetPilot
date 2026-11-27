@@ -25,6 +25,8 @@ public sealed class StubProviders : HttpMessageHandler
             "anthropic.test" => Sse(AnthropicEvents),
             "typesafe.test" => await TypeSafe(request.RequestUri.AbsolutePath, key, body, ct),
             "mcp.test" => Mcp(request.Method, body),
+            "github.test" => GitHub(request.RequestUri.AbsolutePath, body),
+            "api.github.test" => Json(HttpStatusCode.OK, """{"login":"carol-gh"}"""),
             _ => new HttpResponseMessage(HttpStatusCode.NotFound),
         };
     }
@@ -119,4 +121,20 @@ public sealed class StubProviders : HttpMessageHandler
 
     private static HttpResponseMessage Sse(IEnumerable<string> events) =>
         new(HttpStatusCode.OK) { Content = new StringContent(string.Concat(events.Select(e => "data: " + e + "\n\n")), Encoding.UTF8, "text/event-stream") };
+
+    /// <summary>GitHub device flow (C-36): the first poll is pending, the next one approves; tokens last 60 s so the
+    /// first call refreshes them (grant refresh_token answers ghu_refreshed).</summary>
+    public int GitHubPolls { get; private set; }
+
+    private HttpResponseMessage GitHub(string path, string body)
+    {
+        if (path == "/login/device/code")
+            return Json(HttpStatusCode.OK, """{"device_code":"dev-123","user_code":"ABCD-1234","verification_uri":"https://github.test/login/device","interval":0,"expires_in":900}""");
+        if (body.Contains("grant_type=refresh_token", StringComparison.Ordinal))
+            return Json(HttpStatusCode.OK, """{"access_token":"ghu_refreshed","expires_in":28800,"refresh_token":"ghr_two","refresh_token_expires_in":15897600,"token_type":"bearer"}""");
+        if (!body.Contains("device_code=dev-123", StringComparison.Ordinal)) return Json(HttpStatusCode.OK, """{"error":"incorrect_device_code"}""");
+        return ++GitHubPolls == 1
+            ? Json(HttpStatusCode.OK, """{"error":"authorization_pending"}""")
+            : Json(HttpStatusCode.OK, """{"access_token":"ghu_first","expires_in":60,"refresh_token":"ghr_one","refresh_token_expires_in":15897600,"token_type":"bearer"}""");
+    }
 }

@@ -8,6 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="../shared/*.cs" />
-    <PackageReference Include="Microsoft.Copilot.SDK" VersionOverride="2.0.3" />
+    <PackageReference Include="Microsoft.Copilot.SDK" />
   </ItemGroup>
 </Project>

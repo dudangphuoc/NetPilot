@@ -32,7 +32,19 @@ public sealed class ProvidersModule : IHarnessModule
         services.AddSingleton<IDecisionService, DecisionService>();
         services.AddSingleton<AITool>(sp => new DecideTool(sp.GetRequiredService<IDecisionService>()));
         services.AddScoped<ConnectionAccess>();
+        AddConnectors(services, configuration);
         services.AddGeneratedHandlers();
+    }
+
+    /// <summary>Account connectors (C-36): GitHub device flow always (the UI shows whether it is available), the sidecar
+    /// client only when Connectors:Copilot:Url is set; scenarios register their own IConnectorClient first.</summary>
+    private static void AddConnectors(IServiceCollection services, IConfiguration configuration)
+    {
+        var options = Connectors.GitHubOptions.From(configuration);
+        services.TryAddSingleton(options);
+        services.AddSingleton<Connectors.GitHubDeviceFlow>();
+        services.AddSingleton<Connectors.GitHubTokenSource>();
+        if (options.SidecarUrl is { } url) services.TryAddSingleton<Connectors.IConnectorClient>(_ => new Connectors.GrpcConnectorClient(url, options.SidecarToken));
     }
 
     /// <summary>Instance default from configuration (Providers:Default), used only when the database has no

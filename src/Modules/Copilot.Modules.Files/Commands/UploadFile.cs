@@ -13,7 +13,7 @@ namespace Copilot.Modules.Files.Commands;
 public sealed record UploadFileCommand(Guid? WorkspaceId, string Name, string MediaType, byte[] Content) : ICommand<StoredFile>;
 
 /// <summary>Handles <see cref="UploadFileCommand"/>.</summary>
-public sealed class UploadFileCommandHandler(IWriteSession db, IClock clock, ICurrentUser user, WorkspaceAuthorizer auth) : ICommandHandler<UploadFileCommand, StoredFile>
+public sealed class UploadFileCommandHandler(IWriteSession db, IClock clock, ICurrentUser user, WorkspaceAuthorizer auth, IFileBlobStore blobs) : ICommandHandler<UploadFileCommand, StoredFile>
 {
     public async ValueTask<StoredFile> Handle(UploadFileCommand c, CancellationToken ct)
     {
@@ -22,8 +22,9 @@ public sealed class UploadFileCommandHandler(IWriteSession db, IClock clock, ICu
         if (c.WorkspaceId is { } ws) await auth.RequireAsync(ws, "workspace.read", ct);
         var id = Ids.New();
         var mediaType = MediaTypes.Normalize(c.MediaType, c.Name);
+        var key = await blobs.PutAsync(id, c.Content, mediaType, ct);
         await db.InsertFileAsync(id, c.WorkspaceId, userId, c.Name.Trim(), mediaType, c.Content.Length, Convert.ToHexStringLower(SHA256.HashData(c.Content)),
-            "upload", c.Content, clock.UtcNow, ct);
+            "upload", key is null ? c.Content : null, key, clock.UtcNow, ct);
         return new StoredFile(id, c.Name.Trim(), mediaType, c.Content.Length);
     }
 }

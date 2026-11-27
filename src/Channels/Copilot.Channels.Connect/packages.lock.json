@@ -256,11 +256,13 @@
       "copilot.modules.providers": {
         "type": "Project",
         "dependencies": {
+          "Copilot.Contracts": "[1.0.0, )",
           "Copilot.Cqrs": "[1.0.0, )",
           "Copilot.Data": "[1.0.0, )",
           "Copilot.Harness.Abstractions": "[1.0.0, )",
           "Copilot.Modules.Identity": "[1.0.0, )",
           "Copilot.Security": "[1.0.0, )",
+          "Grpc.Net.Client.Web": "[2.85.0, )",
           "Microsoft.Extensions.AI": "[10.11.0, )",
           "Microsoft.Extensions.AI.OpenAI": "[10.11.0, )"
         }

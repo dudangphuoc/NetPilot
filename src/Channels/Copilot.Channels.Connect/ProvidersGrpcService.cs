@@ -1,5 +1,6 @@
 using Copilot.Cqrs;
 using Copilot.Modules.Providers.Connections;
+using Copilot.Modules.Providers.Connectors;
 using Grpc.Core;
 using V1 = Copilot.Contracts.V1;
 
@@ -77,4 +78,30 @@ public sealed class ProvidersGrpcService(IMediator mediator) : V1.ProviderServic
 
     public override async Task<V1.DecideResponse> Decide(V1.DecideRequest r, ServerCallContext context) =>
         ProvidersMapper.ToProto(await mediator.Query(new DecideQuery(ProtoIds.ParseOptional(r.WorkspaceId, "workspace_id"), ProvidersMapper.ToRequest(r)), context.CancellationToken));
+
+    public override async Task<V1.ListConnectorsResponse> ListConnectors(V1.ListConnectorsRequest r, ServerCallContext context)
+    {
+        var response = new V1.ListConnectorsResponse();
+        response.Connectors.AddRange((await mediator.Query(new ListConnectorsQuery(), context.CancellationToken)).Select(c => new V1.Connector
+        {
+            Kind = c.Kind, Available = c.Available, ConnectionId = c.ConnectionId?.ToString() ?? "", Account = c.Account,
+        }));
+        return response;
+    }
+
+    public override async Task<V1.StartGitHubLoginResponse> StartGitHubLogin(V1.StartGitHubLoginRequest r, ServerCallContext context)
+    {
+        var s = await mediator.Send(new StartGitHubLoginCommand(), context.CancellationToken);
+        return new()
+        {
+            LoginId = s.LoginId.ToString(), UserCode = s.UserCode, VerificationUri = s.VerificationUri, IntervalSeconds = s.IntervalSeconds,
+            ExpiresAt = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(s.ExpiresAt),
+        };
+    }
+
+    public override async Task<V1.PollGitHubLoginResponse> PollGitHubLogin(V1.PollGitHubLoginRequest r, ServerCallContext context)
+    {
+        var p = await mediator.Send(new PollGitHubLoginCommand(ProtoIds.Parse(r.LoginId, "login_id")), context.CancellationToken);
+        return new() { Status = (V1.LoginStatus)((int)p.Status + 1), ConnectionId = p.ConnectionId?.ToString() ?? "", Account = p.Account };
+    }
 }

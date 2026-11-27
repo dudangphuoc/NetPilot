@@ -20,6 +20,10 @@ service ProviderService {
   rpc SetByokPolicy(SetByokPolicyRequest) returns (SetByokPolicyResponse);
   rpc ListUsage(ListUsageRequest) returns (ListUsageResponse);
   rpc Decide(DecideRequest) returns (DecideResponse);
+  // Account connectors (C-36): the caller's GitHub Copilot plan as a model, signed in with GitHub's device flow.
+  rpc ListConnectors(ListConnectorsRequest) returns (ListConnectorsResponse);
+  rpc StartGitHubLogin(StartGitHubLoginRequest) returns (StartGitHubLoginResponse);
+  rpc PollGitHubLogin(PollGitHubLoginRequest) returns (PollGitHubLoginResponse);
 }
 
 enum ConnectionOwner {
@@ -42,6 +46,8 @@ enum ProviderType {
   PROVIDER_TYPE_TYPESAFE = 3;
   // DeepSeek chat completions (deepseek-flash, deepseek-v4-pro); reasoning_content round-trips with tools.
   PROVIDER_TYPE_DEEPSEEK = 4;
+  // The user's GitHub Copilot plan through the connector sidecar (C-36); created only by StartGitHubLogin.
+  PROVIDER_TYPE_GITHUB_COPILOT = 5;
 }
 
 message Connection {
@@ -203,4 +209,50 @@ message DecideResponse {
   repeated DecisionAnswer answers = 1;
   string decided_by = 2;
   int64 input_tokens = 3;
+}
+
+message ListConnectorsRequest {}
+
+message Connector {
+  // github_copilot
+  string kind = 1;
+  // The instance has a GitHub App and the connector sidecar.
+  bool available = 2;
+  // The caller's connection, empty when not connected.
+  string connection_id = 3;
+  // GitHub login of the connected account.
+  string account = 4;
+}
+
+message ListConnectorsResponse {
+  repeated Connector connectors = 1;
+}
+
+message StartGitHubLoginRequest {}
+
+message StartGitHubLoginResponse {
+  string login_id = 1;
+  // Code the user types at verification_uri.
+  string user_code = 2;
+  string verification_uri = 3;
+  int32 interval_seconds = 4;
+  google.protobuf.Timestamp expires_at = 5;
+}
+
+message PollGitHubLoginRequest {
+  string login_id = 1;
+}
+
+enum LoginStatus {
+  LOGIN_STATUS_UNSPECIFIED = 0;
+  LOGIN_STATUS_PENDING = 1;
+  LOGIN_STATUS_CONNECTED = 2;
+  LOGIN_STATUS_EXPIRED = 3;
+  LOGIN_STATUS_DENIED = 4;
+}
+
+message PollGitHubLoginResponse {
+  LoginStatus status = 1;
+  string connection_id = 2;
+  string account = 3;
 }

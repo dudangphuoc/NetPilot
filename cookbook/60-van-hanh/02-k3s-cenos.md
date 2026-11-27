@@ -5,7 +5,7 @@ Dev hằng ngày vẫn chạy **infra + node** ([60/01](01-infra-va-node.md)). P
 
 ```
  git push main ─► GitHub Actions (runner netpilot-infra: i7 ở máy infra, ≤ 5 phút)
-                   web + AOT ‖ build + CodeGate + kịch bản → ảnh ghcr.io/dudangphuoc/netpilot/{node,maf-runner,sandbox,postgres}:<sha>
+                   web + AOT ‖ build + CodeGate + kịch bản → ảnh ghcr.io/dudangphuoc/netpilot/{node,maf-runner,connector,sandbox,postgres}:<sha>
                    → sửa tag trong gitops-org/apps/copilot/values.yaml ─► ArgoCD (app copilot) đồng bộ
 
  Internet ─TLS─► Traefik ─► svc copilot ─► pod copilot ┬ server (AOT, migrations) ──► svc db ─► StatefulSet db (pgvector + AGE)
@@ -20,7 +20,7 @@ Dev hằng ngày vẫn chạy **infra + node** ([60/01](01-infra-va-node.md)). P
 | Workflow | `.github/workflows/ci.yml` → `deploy/ci/pipeline.sh` (toolbox `deploy/ci/Dockerfile`) + `release.sh` |
 | Manifest prod | repo `dudangphuoc/gitops-org`, `apps/copilot` (Helm chart) + `copilot.yaml` (Application ArgoCD) |
 | Runner | `infra-i7` (label `netpilot-infra`) trên máy infra: `deploy/infra/runner/` (runner + dind riêng, volume cache), cài bằng `deploy/infra/runner.sh` |
-| Secret | Trên cenos: `copilot/copilot-env` (db-password, token-pepper, secret-keys, plugin-token, admin-password), `copilot/copilot-wg` (key WireGuard), `arc-systems/netpilot-runner-secret`. Repo NetPilot: secret Actions `CI_TOKEN`. Không secret nào nằm trong git. |
+| Secret | Trên cenos: `copilot/copilot-env` (db-password, token-pepper, secret-keys, plugin-token, admin-password; khi bật connector thêm github-client-id, github-client-secret), `copilot/copilot-wg` (key WireGuard). Repo NetPilot: secret Actions `CI_TOKEN`. Không secret nào nằm trong git. |
 | Sao lưu DB | `/root/backups/copilot-*.dump` trên cenos (bản chuyển DB) |
 
 ## 2. Thiết lập một lần
@@ -65,3 +65,21 @@ Dev hằng ngày vẫn chạy **infra + node** ([60/01](01-infra-va-node.md)). P
 - Cookie phiên `SameSite=Strict`, server bỏ cookie khi `Origin` khác `Host`; `api.<d>` dành cho API key.
   `Proxy__TrustForwardedHeaders=true` vì chỉ Traefik nói chuyện với server. Đăng ký tự do tắt (`Identity__AllowSignup=false`).
 - Runner chỉ phục vụ repo private NetPilot; job chạy trong dind riêng (12 CPU, 24 GB), không thấy container khác của máy infra.
+
+## 6. Bật connector GitHub Copilot (C-36)
+
+Mặc định tắt (`connector.enabled: false`): thẻ "GitHub Copilot" trong Chatbox báo máy chủ chưa bật.
+
+1. **GitHub App** (người dùng tự tạo trên github.com → Settings → Developer settings → GitHub Apps → New):
+   bật **Device flow**; không cần callback/webhook; quyền repository/organization để trống (Copilot SDK chỉ cần
+   token người dùng). Ghi **Client ID**; tạo **client secret** (cần để làm mới token hết hạn sau 8 giờ).
+2. **Secret trên cenos** (tự gõ, không dán vào chat):
+   ```bash
+   ssh -t cenos 'read -rp "Client ID: " id; read -rsp "Client secret: " sec; echo; kubectl -n copilot patch secret copilot-env -p "{\"stringData\":{\"github-client-id\":\"$id\",\"github-client-secret\":\"$sec\"}}"'
+   ```
+3. **Bật** trong gitops-org: `apps/copilot/values.yaml` → `connector.enabled: true`, đẩy lên. ArgoCD thêm container
+   `connector` (127.0.0.1:8092) vào pod `copilot` và biến `Connectors__*` cho server.
+4. **Kiểm:** Chatbox → Tài khoản → Key của tôi → "Kết nối GitHub Copilot" → nhập mã ở github.com/login/device →
+   chọn model `gpt-5-mini` ở chip model → chat. Log: `kubectl -n copilot logs deploy/copilot -c connector`.
+
+Ảnh `connector` nặng ~400 MB (runtime Copilot) nhưng lớp native chỉ đổi khi nâng `Microsoft.Copilot.SDK`.
