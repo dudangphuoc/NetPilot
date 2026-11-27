@@ -1,48 +1,57 @@
 import type { ReactNode } from "react";
-import { Link, Outlet } from "@tanstack/react-router";
+import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, Building2, LayoutDashboard, Bot, CheckCheck, FileText, FlaskConical, Gauge, ListChecks, BarChart3, BookOpen, Workflow, Network, KeyRound, Layers, LogOut, Search, Plug, Power, Scale, ScrollText, Shield, Sparkles, UserCog, Users, Wrench } from "lucide-react";
+import { Activity, Building2, KeySquare, LayoutDashboard, Bot, CheckCheck, FileText, FlaskConical, Gauge, ListChecks, BarChart3, BookOpen, Workflow, Network, KeyRound, Layers, LogOut, Search, Plug, Power, Scale, ScrollText, Shield, Sparkles, UserCog, Users, Wrench } from "lucide-react";
 import { api } from "@copilot/client";
-import { useSession, useWorkspaceId, t, LanguageSwitch } from "@copilot/ui";
+import { Empty, useCan, useSession, useWorkspaceId, t, LanguageSwitch } from "@copilot/ui";
 import { CommandPalette } from "./CommandPalette";
 
-type Item = { to: string; label: string; icon: ReactNode };
+/** perm: what the current workspace role must grant (C-42); "instance" = instance admins only. */
+type Item = { to: string; label: string; icon: ReactNode; perm: string };
 export const groups: { title: string; items: Item[] }[] = [
   { title: "Vận hành", items: [
-    { to: "/", label: "Tổng quan", icon: <Gauge size={16} /> },
-    { to: "/infra", label: "Hạ tầng", icon: <Network size={16} /> },
-    { to: "/flow", label: "Dòng dữ liệu", icon: <Workflow size={16} /> },
-    { to: "/sessions", label: "Sessions", icon: <Activity size={16} /> },
-    { to: "/approvals", label: "Duyệt", icon: <CheckCheck size={16} /> },
-    { to: "/kill-switch", label: "Sự cố & kill-switch", icon: <Power size={16} /> },
+    { to: "/", label: "Tổng quan", icon: <Gauge size={16} />, perm: "dashboard.open" },
+    { to: "/infra", label: "Hạ tầng", icon: <Network size={16} />, perm: "workspace.manage" },
+    { to: "/flow", label: "Dòng dữ liệu", icon: <Workflow size={16} />, perm: "workspace.manage" },
+    { to: "/sessions", label: "Sessions", icon: <Activity size={16} />, perm: "dashboard.open" },
+    { to: "/approvals", label: "Duyệt", icon: <CheckCheck size={16} />, perm: "gov.approve" },
+    { to: "/kill-switch", label: "Sự cố & kill-switch", icon: <Power size={16} />, perm: "gov.write" },
   ] },
   { title: "Cấu hình", items: [
-    { to: "/environments", label: "Môi trường", icon: <Layers size={16} /> },
-    { to: "/providers", label: "Providers & key", icon: <Plug size={16} /> },
-    { to: "/agents", label: "Agents", icon: <Bot size={16} /> },
-    { to: "/knowledge", label: "Tri thức", icon: <BookOpen size={16} /> },
-    { to: "/tools", label: "Tools & MCP", icon: <Wrench size={16} /> },
-    { to: "/policies", label: "Policies", icon: <Shield size={16} /> },
-    { to: "/members", label: "Thành viên & key", icon: <Users size={16} /> },
+    { to: "/environments", label: "Môi trường", icon: <Layers size={16} />, perm: "workspace.manage" },
+    { to: "/providers", label: "Providers & key", icon: <Plug size={16} />, perm: "provider.write" },
+    { to: "/agents", label: "Agents", icon: <Bot size={16} />, perm: "agent.write" },
+    { to: "/knowledge", label: "Tri thức", icon: <BookOpen size={16} />, perm: "knowledge.manage" },
+    { to: "/tools", label: "Tools & MCP", icon: <Wrench size={16} />, perm: "tool.write" },
+    { to: "/policies", label: "Policies", icon: <Shield size={16} />, perm: "gov.write" },
+    { to: "/members", label: "Thành viên & key", icon: <Users size={16} />, perm: "member.manage" },
   ] },
   { title: "Quản trị hệ thống", items: [
-    { to: "/workspaces", label: "Workspace", icon: <Building2 size={16} /> },
-    { to: "/users", label: "Người dùng", icon: <UserCog size={16} /> },
+    { to: "/workspaces", label: "Workspace", icon: <Building2 size={16} />, perm: "instance" },
+    { to: "/users", label: "Người dùng", icon: <UserCog size={16} />, perm: "instance" },
+    { to: "/roles", label: "Vai trò & quyền", icon: <KeySquare size={16} />, perm: "instance" },
   ] },
   { title: "Dựng & thử", items: [
-    { to: "/playground", label: "Playground", icon: <Sparkles size={16} /> },
-    { to: "/evals", label: "Evals", icon: <ListChecks size={16} /> },
-    { to: "/decision", label: "Decision playground", icon: <Scale size={16} /> },
+    { to: "/playground", label: "Playground", icon: <Sparkles size={16} />, perm: "agent.write" },
+    { to: "/evals", label: "Evals", icon: <ListChecks size={16} />, perm: "agent.write" },
+    { to: "/decision", label: "Decision playground", icon: <Scale size={16} />, perm: "agent.write" },
   ] },
   { title: "Quan sát", items: [
-    { to: "/usage", label: "Usage & token", icon: <BarChart3 size={16} /> },
-    { to: "/audit", label: "Audit", icon: <ScrollText size={16} /> },
+    { to: "/usage", label: "Usage & token", icon: <BarChart3 size={16} />, perm: "dashboard.open" },
+    { to: "/audit", label: "Audit", icon: <ScrollText size={16} />, perm: "gov.write" },
   ] },
 ];
 
+/** Admin Dashboard opens for instance admins, or for users allowed in (adminDashboard) whose role grants dashboard.open
+ * in at least one workspace (C-42); everyone else works in Chat. */
 export function Shell() {
   const { me } = useSession();
-  return me.adminDashboard ? <Main /> : <ChatOnly />;
+  const anyRole = me.workspaces.some((w) => w.permissions.includes("dashboard.open") || w.permissions.includes("*"));
+  return me.isInstanceAdmin || (me.adminDashboard && anyRole) ? <Main /> : <ChatOnly />;
+}
+
+function allowed(perm: string, can: (p: string) => boolean, admin: boolean) {
+  return perm === "instance" ? admin : can(perm);
 }
 
 /** Self sign-up users (C-38) work in Chat; Admin Dashboard opens once an instance admin allows them. */
@@ -67,8 +76,11 @@ function ChatOnly() {
 function Main() {
   const { me, workspace, setWorkspace } = useSession();
   const ws = useWorkspaceId();
+  const can = useCan();
+  const path = useLocation({ select: (l) => l.pathname });
+  const page = groups.flatMap((g) => g.items).find((i) => (i.to === "/" ? path === "/" : path === i.to || path.startsWith(i.to + "/")));
   const queries = useQueryClient();
-  const pending = useQuery({ queryKey: ["approvals", ws, "pending"], queryFn: () => api.runs.listApprovals({ workspaceId: ws }), enabled: !!ws, refetchInterval: 5000 });
+  const pending = useQuery({ queryKey: ["approvals", ws, "pending"], queryFn: () => api.runs.listApprovals({ workspaceId: ws }), enabled: !!ws && can("gov.approve"), refetchInterval: 5000 });
   const logout = async () => {
     await api.auth.logout({});
     await queries.invalidateQueries({ queryKey: ["me"] });
@@ -87,7 +99,7 @@ function Main() {
           </select>
         </div>
         <nav className="flex-1 overflow-y-auto px-2">
-          {groups.filter((g) => g.title !== "Quản trị hệ thống" || me.isInstanceAdmin).map((g) => (
+          {groups.map((g) => ({ ...g, items: g.items.filter((i) => allowed(i.perm, can, me.isInstanceAdmin)) })).filter((g) => g.items.length > 0).map((g) => (
             <div key={t(g.title)} className="mb-3">
               <div className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-fg-subtle">{t(g.title)}</div>
               {g.items.map((i) => (
@@ -109,7 +121,9 @@ function Main() {
       </aside>
       {ws && <CommandPalette />}
       <main className="flex min-w-0 flex-1 flex-col overflow-y-auto p-6">
-        {ws ? <Outlet /> : <div className="text-fg-muted"><FileText size={16} className="inline" /> {t("Tài khoản chưa thuộc workspace nào.")}</div>}
+        {!ws ? <div className="text-fg-muted"><FileText size={16} className="inline" /> {t("Tài khoản chưa thuộc workspace nào.")}</div>
+          : page && !allowed(page.perm, can, me.isInstanceAdmin) ? <Empty>{t("Vai trò {role} ở workspace này không mở được trang này.", { role: workspace?.role ?? "" })}</Empty>
+          : <Outlet />}
       </main>
     </div>
   );

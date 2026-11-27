@@ -29,7 +29,8 @@ public static partial class RunsSql
     public static partial Task<List<RunEventRow>> ListEventsAsync(this IReadSession db, string runId, long afterSeq, CancellationToken ct);
 
     [SqlQuery("Runs/ListRuns.sql")]
-    public static partial Task<List<RunRow>> ListRunsAsync(this IReadSession db, Guid? workspaceId, Guid? userId, RunStatus? status, int limit, CancellationToken ct);
+    public static partial Task<List<RunRow>> ListRunsAsync(this IReadSession db, Guid? workspaceId, Guid? userId, RunStatus? status, string scope, int limit,
+        CancellationToken ct);
 
     [SqlQuery("Runs/ListThreadRuns.sql")]
     public static partial Task<List<RunRow>> ListThreadRunsAsync(this IReadSession db, Guid threadId, CancellationToken ct);
@@ -78,7 +79,7 @@ public static partial class RunsSql
     public static partial Task<List<StaleRunRow>> StaleRunningAsync(this IReadSession db, DateTimeOffset before, CancellationToken ct);
 
     [SqlQuery("Runs/RunUsage.sql")]
-    public static partial Task<List<UsageRow>> RunUsageAsync(this IReadSession db, Guid workspaceId, DateTimeOffset since, CancellationToken ct);
+    public static partial Task<List<UsageRow>> RunUsageAsync(this IReadSession db, Guid workspaceId, DateTimeOffset since, Guid? userId, CancellationToken ct);
 
     [SqlQuery("Runs/Queue/EnqueueRun.sql")]
     public static partial Task EnqueueRunAsync(this IWriteSession db, Guid id, string runId, string kind, string payload, DateTimeOffset now, CancellationToken ct);

@@ -6,7 +6,7 @@ using Copilot.Security;
 namespace Copilot.Modules.Knowledge.Commands;
 
 /// <summary>Queue a source again (after a failure or a model change); not while it is being processed.</summary>
-[RequiresPermission("agent.write")]
+[RequiresPermission("knowledge.manage")]
 public sealed record ReprocessSourceCommand(Guid WorkspaceId, Guid SourceId) : ICommand<bool>;
 
 /// <summary>Handles <see cref="ReprocessSourceCommand"/>.</summary>

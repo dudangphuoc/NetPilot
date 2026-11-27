@@ -5,7 +5,7 @@ using Copilot.Modules.Evals.Persistence;
 namespace Copilot.Modules.Evals.Cases;
 
 /// <summary>The workspace's eval suite.</summary>
-[RequiresPermission("run.read")]
+[RequiresPermission("agent.write")]
 public sealed record ListCasesQuery(Guid WorkspaceId) : IQuery<List<CaseRow>>;
 
 /// <summary>Handles <see cref="ListCasesQuery"/>.</summary>

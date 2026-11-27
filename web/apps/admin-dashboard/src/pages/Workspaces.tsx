@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ExternalLink, Globe, Plus, Trash2 } from "lucide-react";
+import { ExternalLink, Globe, Plus, Trash2, UserMinus } from "lucide-react";
 import { api, errorMessage, type WorkspaceSummary } from "@copilot/client";
+import { useRoles } from "./roleLabels";
 import { Badge, Card, ConfirmDialog, Empty, ErrorBox, Field, PageHeader, RelTime, Sheet, Skeleton, t, useSession } from "@copilot/ui";
 
-const roles = ["owner", "admin", "builder", "approver", "viewer"];
 
 /** C-40: every workspace with its address (<slug>.<domain>, "main" = the bare domain), owners and members; create,
  * rename / change slug, manage members and delete in the right-side sheet (instance admins). */
@@ -78,14 +78,16 @@ function CreateSheet({ base, onClose }: { base: string; onClose: () => void }) {
 function WorkspaceSheet({ w, onClose }: { w: WorkspaceSummary; onClose: () => void }) {
   const queries = useQueryClient();
   const [edit, setEdit] = useState({ name: w.name, slug: w.slug });
-  const [invite, setInvite] = useState({ email: "", role: "viewer" });
+  const [invite, setInvite] = useState({ email: "", role: "member" });
+  const roles = (useRoles().data?.roles ?? []).map((r) => r.name);
   const [confirm, setConfirm] = useState(false);
   const members = useQuery({ queryKey: ["members", w.workspaceId], queryFn: () => api.identity.listMembers({ workspaceId: w.workspaceId }) });
   const refresh = () => { void queries.invalidateQueries({ queryKey: ["workspaces-admin"] }); void queries.invalidateQueries({ queryKey: ["members", w.workspaceId] }); };
   const save = useMutation({ mutationFn: () => api.identity.updateWorkspace({ workspaceId: w.workspaceId, ...edit }), onSuccess: refresh });
-  const role = useMutation({ mutationFn: (x: { email: string; role: string }) => api.identity.setMemberRole({ workspaceId: w.workspaceId, ...x }), onSuccess: () => { setInvite({ email: "", role: "viewer" }); refresh(); } });
+  const role = useMutation({ mutationFn: (x: { email: string; role: string }) => api.identity.setMemberRole({ workspaceId: w.workspaceId, ...x }), onSuccess: () => { setInvite({ email: "", role: "member" }); refresh(); } });
+  const drop = useMutation({ mutationFn: (userId: string) => api.identity.removeMember({ workspaceId: w.workspaceId, userId }), onSuccess: refresh });
   const remove = useMutation({ mutationFn: () => api.identity.deleteWorkspace({ workspaceId: w.workspaceId }), onSuccess: () => { refresh(); onClose(); } });
-  const err = [save.error, role.error, remove.error, members.error].find(Boolean);
+  const err = [save.error, role.error, remove.error, drop.error, members.error].find(Boolean);
   const dirty = edit.name !== w.name || edit.slug !== w.slug;
   return (
     <Sheet title={w.name} subtitle={w.url ? w.url.replace("https://", "") : w.slug} onClose={onClose} wide
@@ -109,6 +111,7 @@ function WorkspaceSheet({ w, onClose }: { w: WorkspaceSummary; onClose: () => vo
               <div key={m.userId} className="flex items-center gap-3 px-3 py-2 text-sm">
                 <span className="min-w-0 flex-1"><span className="block truncate">{m.name}</span><span className="block truncate text-xs text-fg-muted">{m.email}</span></span>
                 <select className="input w-32" value={m.role} onChange={(e) => role.mutate({ email: m.email, role: e.target.value })}>{roles.map((r) => <option key={r}>{r}</option>)}</select>
+                <button className="rounded-lg p-1.5 text-fg-muted hover:bg-surface-2 hover:text-danger" aria-label={t("Gỡ khỏi workspace")} onClick={() => drop.mutate(m.userId)}><UserMinus size={15} /></button>
               </div>
             ))}
           </div>

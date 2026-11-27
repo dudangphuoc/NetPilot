@@ -23,7 +23,12 @@ public sealed class IdentityGrpcService(IMediator mediator) : IdentityService.Id
             AdminDashboard = me.User.AdminDashboard || me.User.IsInstanceAdmin,
             HostWorkspace = Hosts(context).SlugFor(context.GetHttpContext().Request.Host.Value ?? ""), BaseDomain = Hosts(context).BaseDomain,
         };
-        response.Workspaces.AddRange(me.Workspaces.Select(w => new Membership { WorkspaceId = w.WorkspaceId.ToString(), Slug = w.Slug, Name = w.Name, Role = w.Role }));
+        foreach (var w in me.Workspaces)
+        {
+            var m = new Membership { WorkspaceId = w.WorkspaceId.ToString(), Slug = w.Slug, Name = w.Name, Role = w.Role };
+            m.Permissions.AddRange(me.User.IsInstanceAdmin ? Copilot.Modules.Identity.Access.Permissions.Catalog : me.Permissions.GetValueOrDefault(w.Role, []));
+            response.Workspaces.Add(m);
+        }
         return response;
     }
 
@@ -205,4 +210,74 @@ public sealed class IdentityGrpcService(IMediator mediator) : IdentityService.Id
     }
 
     private static WorkspaceHosts Hosts(ServerCallContext context) => context.GetHttpContext().RequestServices.GetRequiredService<WorkspaceHosts>();
+
+    public override async Task<RemoveMemberResponse> RemoveMember(RemoveMemberRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new RemoveMemberCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), ProtoIds.Parse(r.UserId, "user_id")), context.CancellationToken);
+        return new RemoveMemberResponse();
+    }
+
+    public override async Task<CreateInviteResponse> CreateInvite(CreateInviteRequest r, ServerCallContext context) => new()
+    {
+        Code = await mediator.Send(new Copilot.Modules.Identity.Invites.CreateInviteCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), r.Role,
+            r.Days, r.MaxUses > 0 ? r.MaxUses : null), context.CancellationToken),
+    };
+
+    public override async Task<ListInvitesResponse> ListInvites(ListInvitesRequest r, ServerCallContext context)
+    {
+        var response = new ListInvitesResponse();
+        response.Invites.AddRange((await mediator.Query(new Copilot.Modules.Identity.Invites.ListInvitesQuery(ProtoIds.Parse(r.WorkspaceId, "workspace_id")),
+            context.CancellationToken)).Select(i => new WorkspaceInvite
+        {
+            Code = i.Code, Role = i.Role, CreatedBy = i.CreatedBy.ToString(), CreatedAt = Timestamp.FromDateTimeOffset(i.CreatedAt),
+            ExpiresAt = i.ExpiresAt is { } e ? Timestamp.FromDateTimeOffset(e) : null, MaxUses = i.MaxUses ?? 0, Uses = i.Uses,
+            RevokedAt = i.RevokedAt is { } v ? Timestamp.FromDateTimeOffset(v) : null,
+        }));
+        return response;
+    }
+
+    public override async Task<RevokeInviteResponse> RevokeInvite(RevokeInviteRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new Copilot.Modules.Identity.Invites.RevokeInviteCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), r.Code), context.CancellationToken);
+        return new RevokeInviteResponse();
+    }
+
+    public override async Task<AcceptInviteResponse> AcceptInvite(AcceptInviteRequest r, ServerCallContext context)
+    {
+        var i = await mediator.Send(new Copilot.Modules.Identity.Invites.AcceptInviteCommand(r.Code), context.CancellationToken);
+        return new AcceptInviteResponse { WorkspaceId = i.WorkspaceId.ToString(), WorkspaceName = i.WorkspaceName, WorkspaceSlug = i.WorkspaceSlug };
+    }
+
+    public override async Task<GetRoleMatrixResponse> GetRoleMatrix(GetRoleMatrixRequest r, ServerCallContext context)
+    {
+        var m = await mediator.Query(new Copilot.Modules.Identity.RoleMatrixAdmin.GetRoleMatrixQuery(), context.CancellationToken);
+        var response = new GetRoleMatrixResponse();
+        response.Catalog.AddRange(m.Catalog);
+        foreach (var role in m.Roles)
+        {
+            var info = new RoleInfo { Name = role.Name, Label = role.Label, Builtin = role.Builtin };
+            info.Permissions.AddRange(m.Grants.GetValueOrDefault(role.Name, []));
+            response.Roles.Add(info);
+        }
+        return response;
+    }
+
+    public override async Task<SetRolePermissionResponse> SetRolePermission(SetRolePermissionRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new Copilot.Modules.Identity.RoleMatrixAdmin.SetRolePermissionCommand(r.Role, r.Permission, r.Granted), context.CancellationToken);
+        return new SetRolePermissionResponse();
+    }
+
+    public override async Task<CreateRoleResponse> CreateRole(CreateRoleRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new Copilot.Modules.Identity.RoleMatrixAdmin.CreateRoleCommand(r.Name.Trim(), r.Label, r.CopyFrom.Length > 0 ? r.CopyFrom : null),
+            context.CancellationToken);
+        return new CreateRoleResponse();
+    }
+
+    public override async Task<DeleteRoleResponse> DeleteRole(DeleteRoleRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new Copilot.Modules.Identity.RoleMatrixAdmin.DeleteRoleCommand(r.Name), context.CancellationToken);
+        return new DeleteRoleResponse();
+    }
 }

@@ -11,6 +11,7 @@ import { Conversation } from "./Conversation";
 import { CommandPalette } from "./CommandPalette";
 import { McpApprovals } from "./McpApprovals";
 import { McpConnect } from "./McpConnect";
+import { InviteJoin } from "./InviteJoin";
 
 function Layout() {
   const [open, setOpen] = useState(false);
@@ -27,6 +28,7 @@ function Layout() {
       <MenuBridge set={setOpen} />
       <CommandPalette />
       <McpApprovals />
+      <InviteJoin />
     </SessionProvider>
   );
 }

@@ -6,7 +6,7 @@ namespace Copilot.Modules.Knowledge.Commands;
 
 /// <summary>Search playground (Admin Dashboard): what the expert's knowledge_search would return for this query (shared
 /// base plus the caller's own private documents).</summary>
-[RequiresPermission("run.read")]
+[RequiresPermission("knowledge.manage")]
 public sealed record SearchKnowledgeQuery(Guid WorkspaceId, string Query, int Limit) : IQuery<SearchResult>;
 
 /// <summary>Handles <see cref="SearchKnowledgeQuery"/>.</summary>

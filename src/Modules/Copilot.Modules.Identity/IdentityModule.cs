@@ -23,6 +23,7 @@ public sealed class IdentityModule : IHarnessModule
         services.AddScoped<CurrentUser>();
         services.AddScoped<ICurrentUser>(sp => sp.GetRequiredService<CurrentUser>());
         services.AddScoped<WorkspaceAuthorizer>();
+        services.AddSingleton<RoleMatrix>();
         services.AddSingleton<OAuth.McpOAuth>();
         services.AddSingleton(Workspaces.WorkspaceHosts.From(configuration));
         services.AddSingleton<IRunMiddleware, Profile.ProfileRunMiddleware>();

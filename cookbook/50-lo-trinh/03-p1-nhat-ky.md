@@ -633,3 +633,14 @@ lời đúng), sáng/tối, 375 px.
 **Kiểm chứng:** build + CodeGate; kịch bản 134/137 tại chỗ (3 bài tri thức cần bge-m3, chạy trên CI); xem giao diện trên server
 tại chỗ: Người dùng (tạo, panel, xác nhận xoá), Workspace, Tri thức, Chat (chip, Tài liệu của tôi).
 **Cần ở hạ tầng:** `Workspaces__BaseDomain` cho server và chứng chỉ + host `*.copilot.hexbox.vn` ở ingress (gitops).
+
+## 2026-11-27 — Vai trò & quyền làm lại, mã mời, Usage theo người (C-42)
+
+- Ma trận vai trò trong DB + trang **Vai trò & quyền** (sửa ô, thêm/xoá vai trò). Menu và trang Admin Dashboard lọc theo quyền.
+- Member chỉ thấy của mình: Sessions, run, Usage; admin thấy cả workspace, chuyển "Của tôi / Cả workspace".
+- Usage: tổng, theo ngày, theo người, theo agent. Sửa lỗi ngày bắt đầu mang múi giờ máy (máy không phải UTC thì lỗi).
+- Người dùng: thêm / đổi vai trò / gỡ ở nhiều workspace trong panel; Thành viên: gỡ, link mời (vai trò, hạn, số lần).
+- Đăng ký: mã mời (link hoặc ô nhập) → vào workspace người mời; Chat: mở link khi đã đăng nhập → tham gia, chip có ô mã mời.
+
+**Kiểm chứng:** kịch bản `runs_and_usage_scoped_by_role`, `invites_join_workspace_and_owner_rules`,
+`role_matrix_editable_by_instance_admin`; 137/140 tại chỗ (3 bài tri thức cần bge-m3); xem giao diện trên server tại chỗ.

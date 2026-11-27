@@ -173,6 +173,8 @@ message WatchRunsResponse {
 message GetUsageRequest {
   string workspace_id = 1;
   int32 days = 2;
+  // Only the caller's own usage even with usage.read (C-42).
+  bool mine = 3;
 }
 message UsageRow {
   google.protobuf.Timestamp day = 1;
@@ -187,6 +189,8 @@ message UsageRow {
 }
 message GetUsageResponse {
   repeated UsageRow rows = 1;
+  // True: the whole workspace (usage.read); false: only the caller's runs.
+  bool workspace_wide = 2;
 }
 
 message ReplayRunRequest {

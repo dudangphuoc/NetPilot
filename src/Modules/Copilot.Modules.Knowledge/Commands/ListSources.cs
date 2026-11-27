@@ -5,8 +5,8 @@ using Copilot.Modules.Knowledge.Persistence;
 
 namespace Copilot.Modules.Knowledge.Commands;
 
-/// <summary>One page of knowledge sources of a scope (workspace | private | threads | all), newest first, with totals
-/// per scope. run.read lists everyone's; Mine lists only the caller's private documents (any member).</summary>
+/// <summary>A page of sources of a scope (workspace | private | threads | all), newest first, with totals. Shared:
+/// knowledge.manage; others' private / chat: run.read; Mine: the caller's own (any member).</summary>
 [RequiresPermission("workspace.read")]
 public sealed record ListSourcesQuery(Guid WorkspaceId, string Scope, string Query = "", DateTimeOffset? BeforeAt = null, Guid? BeforeId = null,
     int Limit = 50, bool Mine = false) : IQuery<SourcePage>;
@@ -19,7 +19,7 @@ public sealed class ListSourcesQueryHandler(IReadSession db, ICurrentUser user, 
     public async ValueTask<SourcePage> Handle(ListSourcesQuery q, CancellationToken ct)
     {
         if (!Scopes.Contains(q.Scope)) throw new InvalidArgumentException("VALIDATION_FAILED", "scope: workspace | private | threads | all");
-        if (!q.Mine) await auth.RequireAsync(q.WorkspaceId, "run.read", ct);
+        if (!q.Mine) await auth.RequireAsync(q.WorkspaceId, q.Scope == "workspace" ? "knowledge.manage" : "run.read", ct);
         var limit = Math.Clamp(q.Limit, 1, 200);
         var rows = await db.ListSourcesAsync(q.WorkspaceId, q.Mine ? "private" : q.Scope, q.Mine ? user.RequireUser() : null, q.Query.Trim(), q.BeforeAt,
             q.BeforeId, limit + 1, ct);

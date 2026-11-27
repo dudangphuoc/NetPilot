@@ -6,7 +6,7 @@ using Copilot.Security;
 namespace Copilot.Modules.Identity.Workspaces;
 
 /// <summary>Rename a workspace or change its slug (and so its sub-domain); "main" keeps its slug.</summary>
-[RequiresPermission("workspace.manage")]
+[RequiresPermission("workspace.admin")]
 public sealed record UpdateWorkspaceCommand(Guid WorkspaceId, string Slug, string Name) : ICommand<bool>;
 
 /// <summary>Handles <see cref="UpdateWorkspaceCommand"/>.</summary>

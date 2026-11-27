@@ -71,9 +71,9 @@ public sealed class RunsGrpcService(IMediator mediator, Copilot.Modules.Runs.Liv
 
     public override async Task<V1.GetUsageResponse> GetUsage(V1.GetUsageRequest r, ServerCallContext context)
     {
-        var rows = await mediator.Query(new GetUsageQuery(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), r.Days > 0 ? r.Days : 30), context.CancellationToken);
-        var response = new V1.GetUsageResponse();
-        response.Rows.AddRange(rows.Select(u => new V1.UsageRow
+        var view = await mediator.Query(new GetUsageQuery(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), r.Days > 0 ? r.Days : 30, r.Mine), context.CancellationToken);
+        var response = new V1.GetUsageResponse { WorkspaceWide = view.WorkspaceWide };
+        response.Rows.AddRange(view.Rows.Select(u => new V1.UsageRow
         {
             Day = Timestamp.FromDateTimeOffset(u.Day), Agent = u.Agent, UserId = u.UserId?.ToString() ?? "", Runs = u.Runs, Failed = u.Failed,
             InputTokens = u.InputTokens, OutputTokens = u.OutputTokens, CostMicros = u.CostMicros,

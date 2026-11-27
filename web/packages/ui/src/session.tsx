@@ -45,6 +45,12 @@ export function useSession(): Session {
   return s;
 }
 
+/** What the signed-in user may do in the current workspace (C-42 role matrix); instance admins may do everything. */
+export function useCan(): (permission: string) => boolean {
+  const { me, workspace } = useSession();
+  return (p) => me.isInstanceAdmin || (workspace?.permissions ?? []).some((x) => x === p || x === "*");
+}
+
 /** Current workspace id (empty when the user has none). */
 export function useWorkspaceId(): string {
   return useSession().workspace?.workspaceId ?? "";

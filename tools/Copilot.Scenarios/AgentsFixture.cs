@@ -67,7 +67,7 @@ public sealed class AgentsFixture : IAsyncDisposable
               (@carol, 'carol@copilot.local', 'Carol', false, now()), (@dave, 'dave@copilot.local', 'Dave', false, now()),
               (@ada, 'ada@copilot.local', 'Ada', false, now());
             INSERT INTO iam.workspaces (id, slug, name, created_at) VALUES (@ws, 'agents-ws', 'Agents', now()), (@other, 'agents-other', 'Other', now());
-            INSERT INTO iam.members (workspace_id, user_id, role, created_at) VALUES (@ws, @carol, 'builder', now()), (@ws, @dave, 'viewer', now()), (@ws, @ada, 'admin', now()), (@other, @dave, 'admin', now());
+            INSERT INTO iam.members (workspace_id, user_id, role, created_at) VALUES (@ws, @carol, 'developer', now()), (@ws, @dave, 'member', now()), (@ws, @ada, 'admin', now()), (@other, @dave, 'admin', now());
             """, conn);
         foreach (var (name, id) in new[] { ("carol", Carol), ("dave", Dave), ("ada", Ada), ("ws", Workspace), ("other", Other) }) cmd.Parameters.AddWithValue(name, id);
         await cmd.ExecuteNonQueryAsync();

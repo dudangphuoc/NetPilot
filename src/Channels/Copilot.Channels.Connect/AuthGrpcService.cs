@@ -27,7 +27,7 @@ public sealed class AuthGrpcService(IMediator mediator, SignupPolicy signup) : A
 
     public override async Task<RegisterResponse> Register(RegisterRequest request, ServerCallContext context)
     {
-        var created = await mediator.Send(new RegisterCommand(request.Email, request.Name, request.Password), context.CancellationToken);
+        var created = await mediator.Send(new RegisterCommand(request.Email, request.Name, request.Password, request.InviteCode.Length > 0 ? request.InviteCode : null), context.CancellationToken);
         var signedIn = await Login(new LoginRequest { Email = request.Email, Password = request.Password }, context);
         return new RegisterResponse { UserId = created.UserId.ToString(), WorkspaceId = created.WorkspaceId.ToString(), ExpiresAt = signedIn.ExpiresAt };
     }
@@ -60,5 +60,11 @@ public sealed class AuthGrpcService(IMediator mediator, SignupPolicy signup) : A
         var host = http.Request.Host.Host.ToLowerInvariant();
         var shared = baseDomain.Length > 0 && (host == baseDomain || host.EndsWith("." + baseDomain, StringComparison.Ordinal));
         return new() { HttpOnly = true, Secure = http.Request.IsHttps, SameSite = SameSiteMode.Strict, Path = "/", Expires = expires, Domain = shared ? baseDomain : null };
+    }
+
+    public override async Task<GetInviteResponse> GetInvite(GetInviteRequest request, ServerCallContext context)
+    {
+        var i = await mediator.Query(new Copilot.Modules.Identity.Invites.GetInviteQuery(request.Code), context.CancellationToken);
+        return new GetInviteResponse { WorkspaceId = i.WorkspaceId.ToString(), WorkspaceName = i.WorkspaceName, WorkspaceSlug = i.WorkspaceSlug, Role = i.Role };
     }
 }

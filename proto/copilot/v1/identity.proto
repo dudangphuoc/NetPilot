@@ -23,6 +23,17 @@ service IdentityService {
   rpc GetUser(GetUserRequest) returns (GetUserResponse);
   // Workspaces of the instance (instance admins) with their address; rename / change slug (workspace.manage); soft delete.
   rpc ListWorkspaces(ListWorkspacesRequest) returns (ListWorkspacesResponse);
+  // Members (C-42): take someone out of a workspace; invite codes; join with a code when signed in.
+  rpc RemoveMember(RemoveMemberRequest) returns (RemoveMemberResponse);
+  rpc CreateInvite(CreateInviteRequest) returns (CreateInviteResponse);
+  rpc ListInvites(ListInvitesRequest) returns (ListInvitesResponse);
+  rpc RevokeInvite(RevokeInviteRequest) returns (RevokeInviteResponse);
+  rpc AcceptInvite(AcceptInviteRequest) returns (AcceptInviteResponse);
+  // Role → permission matrix (C-42): read by anyone signed in, changed by instance admins.
+  rpc GetRoleMatrix(GetRoleMatrixRequest) returns (GetRoleMatrixResponse);
+  rpc SetRolePermission(SetRolePermissionRequest) returns (SetRolePermissionResponse);
+  rpc CreateRole(CreateRoleRequest) returns (CreateRoleResponse);
+  rpc DeleteRole(DeleteRoleRequest) returns (DeleteRoleResponse);
   rpc UpdateWorkspace(UpdateWorkspaceRequest) returns (UpdateWorkspaceResponse);
   rpc DeleteWorkspace(DeleteWorkspaceRequest) returns (DeleteWorkspaceResponse);
   rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse);
@@ -48,6 +59,8 @@ message Membership {
   string slug = 2;
   string name = 3;
   string role = 4;
+  // What the role grants in this workspace (C-42 matrix, "*" expanded); every permission for an instance admin.
+  repeated string permissions = 5;
 }
 
 message GetMeRequest {}
@@ -323,3 +336,80 @@ message DeleteWorkspaceRequest {
   string workspace_id = 1;
 }
 message DeleteWorkspaceResponse {}
+
+message RemoveMemberRequest {
+  string workspace_id = 1;
+  string user_id = 2;
+}
+message RemoveMemberResponse {}
+message CreateInviteRequest {
+  string workspace_id = 1;
+  string role = 2;
+  // 0 = never expires; default 7.
+  int32 days = 3;
+  // 0 = unlimited.
+  int32 max_uses = 4;
+}
+message CreateInviteResponse {
+  string code = 1;
+}
+message ListInvitesRequest {
+  string workspace_id = 1;
+}
+message ListInvitesResponse {
+  repeated WorkspaceInvite invites = 1;
+}
+message WorkspaceInvite {
+  string code = 1;
+  string role = 2;
+  string created_by = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp expires_at = 5;
+  // 0 = unlimited.
+  int32 max_uses = 6;
+  int32 uses = 7;
+  google.protobuf.Timestamp revoked_at = 8;
+}
+message RevokeInviteRequest {
+  string workspace_id = 1;
+  string code = 2;
+}
+message RevokeInviteResponse {}
+message AcceptInviteRequest {
+  string code = 1;
+}
+message AcceptInviteResponse {
+  string workspace_id = 1;
+  string workspace_name = 2;
+  string workspace_slug = 3;
+}
+message GetRoleMatrixRequest {}
+message GetRoleMatrixResponse {
+  repeated RoleInfo roles = 1;
+  // Every permission a role can grant, in display order.
+  repeated string catalog = 2;
+}
+message RoleInfo {
+  string name = 1;
+  string label = 2;
+  bool builtin = 3;
+  // "*" expanded to the whole catalogue.
+  repeated string permissions = 4;
+}
+message SetRolePermissionRequest {
+  string role = 1;
+  string permission = 2;
+  bool granted = 3;
+}
+message SetRolePermissionResponse {}
+message CreateRoleRequest {
+  string name = 1;
+  string label = 2;
+  // Start from this role's permissions (optional).
+  string copy_from = 3;
+}
+message CreateRoleResponse {}
+message DeleteRoleRequest {
+  string name = 1;
+}
+message DeleteRoleResponse {}

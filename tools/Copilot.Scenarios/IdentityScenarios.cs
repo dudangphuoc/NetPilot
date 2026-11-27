@@ -1,5 +1,7 @@
 using Copilot.Cqrs;
 using Copilot.Modules.Identity.Keys;
+using Copilot.Modules.Identity.RoleMatrixAdmin;
+using Copilot.Modules.Identity.Invites;
 using Copilot.Modules.Identity.Sessions;
 using Copilot.Modules.Identity.Users;
 using Copilot.Modules.Identity.Workspaces;
@@ -14,7 +16,7 @@ public static partial class IdentityScenarios
     {
         var f = new IdentityFixture(db);
         var s = new IdentityState();
-        yield return new("db_migrations_applied", () => Task.FromResult(db.Applied == 30 ? null : $"applied {db.Applied}"));
+        yield return new("db_migrations_applied", () => Task.FromResult(db.Applied == 31 ? null : $"applied {db.Applied}"));
         yield return new("bootstrap_creates_admin_workspace_key", () => Bootstrap(f, s));
         yield return new("token_stored_only_as_hash", () => TokenHashed(db, s));
         yield return new("anonymous_call_is_unauthenticated", () => Anonymous(f));
@@ -22,6 +24,8 @@ public static partial class IdentityScenarios
         yield return new("signup_user_chat_only_until_admin_allows", () => SignupChatOnly(f, s));
         yield return new("admin_user_crud_with_guards", () => UserCrud(f, s));
         yield return new("workspaces_main_subdomains_and_admin", () => WorkspaceAdmin(f, s));
+        yield return new("invites_join_workspace_and_owner_rules", () => Invites(f, s));
+        yield return new("role_matrix_editable_by_instance_admin", () => Matrix(f, s));
         yield return new("viewer_cannot_manage_embed_keys", () => ViewerForbidden(f, s));
         yield return new("non_member_is_forbidden", () => NonMember(f, s));
         yield return new("workspace_scoped_key_stays_in_workspace", () => ScopedKey(f, s));
@@ -132,6 +136,58 @@ public static partial class IdentityScenarios
             ?? Expect(reserved is not null, "reserved slug accepted")
             ?? Expect(renameMain?.Reason == "IAM_MAIN_WORKSPACE" && deleteMain?.Reason == "IAM_MAIN_WORKSPACE", "main changed")
             ?? Expect(after.All(w => w.Id != ws), "deleted workspace still listed");
+    }
+
+    /// <summary>C-42: an invite code puts a sign-up (no personal workspace) or a signed-in user into the workspace with its
+    /// role; a revoked code fails; admins cannot give the owner role; the last owner stays.</summary>
+    private static async Task<string?> Invites(IdentityFixture f, IdentityState s)
+    {
+        var owner = "Bearer " + s.OwnerKey;
+        var code = await f.AsBearer(owner, m => m.Send(new CreateInviteCommand(s.WorkspaceId, "member")).AsTask());
+        var info = await f.Anonymous(m => m.Query(new GetInviteQuery(code.ToLowerInvariant())).AsTask());
+        var joined = await f.Anonymous(m => m.Send(new RegisterCommand("invited@scenario.test", "Mời", "mat-khau-moi-du-dai-1", code)).AsTask());
+        var invitedKey = "Bearer " + await f.IssueKeyAsync("invited@scenario.test");
+        var me = await f.AsBearer(invitedKey, m => m.Query(new GetMeQuery()).AsTask());
+        var admin = await KeyFor(f, s, "ws-admin@scenario.test", "admin");
+        var adminCode = await f.AsBearer("Bearer " + admin, m => m.Send(new CreateInviteCommand(s.WorkspaceId, "developer", 0, 1)).AsTask());
+        var ownerByAdmin = await Throws<ForbiddenException>(() => f.AsBearer("Bearer " + admin, m => m.Send(new CreateInviteCommand(s.WorkspaceId, "owner")).AsTask()));
+        var other = await KeyFor(f, s, "joiner@scenario.test", null);
+        await f.AsBearer("Bearer " + other, m => m.Send(new AcceptInviteCommand(adminCode)).AsTask());
+        var usedUp = await Throws<NotFoundException>(() => f.Anonymous(m => m.Query(new GetInviteQuery(adminCode)).AsTask()));
+        await f.AsBearer(owner, m => m.Send(new RevokeInviteCommand(s.WorkspaceId, code)).AsTask());
+        var revoked = await Throws<NotFoundException>(() => f.Anonymous(m => m.Query(new GetInviteQuery(code)).AsTask()));
+        var lastOwner = await Throws<ConflictException>(() => f.AsBearer(owner, m => m.Send(new SetMemberRoleCommand(s.WorkspaceId, "admin@copilot.local", "admin")).AsTask()));
+        var joiner = await f.AsBearer("Bearer " + other, m => m.Query(new GetMeQuery()).AsTask());
+        return Expect(info.WorkspaceId == s.WorkspaceId && info.Role == "member", "invite lookup")
+            ?? Expect(joined.WorkspaceId == s.WorkspaceId && me.Workspaces.Count == 1 && me.Workspaces[0].Role == "member", $"sign-up with code: {me.Workspaces.Count} workspaces")
+            ?? Expect(ownerByAdmin?.Reason == "IAM_OWNER_ONLY", "admin invited an owner")
+            ?? Expect(joiner.Workspaces.Any(w => w.WorkspaceId == s.WorkspaceId && w.Role == "developer") && usedUp is not null, "accept / max uses")
+            ?? Expect(revoked is not null, "revoked code still works")
+            ?? Expect(lastOwner?.Reason == "IAM_LAST_OWNER", "last owner demoted");
+    }
+
+    /// <summary>C-42: instance admins change what a role grants (applied after commit), add and delete roles; others
+    /// cannot.</summary>
+    private static async Task<string?> Matrix(IdentityFixture f, IdentityState s)
+    {
+        var owner = "Bearer " + s.OwnerKey;
+        var member = await KeyFor(f, s, "matrix-member@scenario.test", "member");
+        var before = (await f.AsBearer("Bearer " + member, m => m.Query(new GetMeQuery()).AsTask())).Permissions["member"];
+        var denied = await Throws<ForbiddenException>(() => f.AsBearer("Bearer " + member, m => m.Send(new SetRolePermissionCommand("member", "usage.read", true)).AsTask()));
+        await f.AsBearer(owner, m => m.Send(new SetRolePermissionCommand("member", "usage.read", true)).AsTask());
+        var after = await f.AsBearer(owner, m => m.Query(new GetRoleMatrixQuery()).AsTask());
+        await f.AsBearer(owner, m => m.Send(new SetRolePermissionCommand("member", "usage.read", false)).AsTask());
+        var ownerFixed = await Throws<ForbiddenException>(() => f.AsBearer(owner, m => m.Send(new SetRolePermissionCommand("owner", "usage.read", false)).AsTask()));
+        await f.AsBearer(owner, m => m.Send(new CreateRoleCommand("analyst", "Analyst", "member")).AsTask());
+        var withRole = await f.AsBearer(owner, m => m.Query(new GetRoleMatrixQuery()).AsTask());
+        await f.AsBearer(owner, m => m.Send(new DeleteRoleCommand("analyst")).AsTask());
+        var builtin = await Throws<ConflictException>(() => f.AsBearer(owner, m => m.Send(new DeleteRoleCommand("member")).AsTask()));
+        return Expect(before.SequenceEqual(["workspace.read"]), $"member grants: {string.Join(',', before)}")
+            ?? Expect(denied is not null, "a member edited the matrix")
+            ?? Expect(after.Grants["member"].Contains("usage.read"), "grant not applied")
+            ?? Expect(ownerFixed?.Reason == "IAM_OWNER_FIXED", "owner role edited")
+            ?? Expect(withRole.Roles.Any(r => r.Name == "analyst") && withRole.Grants["analyst"].Contains("workspace.read"), "custom role")
+            ?? Expect(builtin?.Reason == "IAM_ROLE_IN_USE", "built-in role deleted");
     }
 
     private static string? Expect(bool condition, string message) => condition ? null : message;
