@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Archive, ArrowDown, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Menu, Paperclip, Pencil, RefreshCw, Send, Sparkles, Square } from "lucide-react";
+import { Archive, ArrowDown, ArrowUp, BarChart3, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, FileText, Library, Menu, Paperclip, Pencil, RefreshCw, Sparkles, Square, Sun } from "lucide-react";
 import { FileChip, parseMessage, UserText, useUploads } from "./Attachments";
 import { Feedback } from "./Feedback";
 import { api, errorMessage, type Compaction, type RunInsight, type ThreadMessage } from "@copilot/client";
-import { cx, locale, money, useWorkspaceId, t as tr } from "@copilot/ui";
+import { cx, getLanguage, locale, money, useSession, useWorkspaceId, t as tr } from "@copilot/ui";
 import { Activity } from "./Activity";
 import { GeneratedFiles } from "./GeneratedFiles";
 import { ModelChip, ModelMenu, useModels } from "./ModelMenu";
@@ -114,13 +114,20 @@ export function Conversation({ threadId, onMenu }: { threadId?: string; onMenu: 
   const done = live && (live.status === "done" || live.status === "stopped") && messages.some((m) => m.runId === live.runId);
   useEffect(() => { if (done) { setPending(null); clear(); } }, [done, clear]);
 
+  const empty = !threadId && visible.length === 0 && !(pending && live);
+  const composer = (
+    <Composer key={threadId ?? "new"} threadId={threadId} busy={busy} workspaceId={ws} view={view} autoPercent={insights.data?.autoCompactPercent ?? 0}
+      model={model} onModel={setModel} large={empty}
+      onSend={(t, files) => void send(t, undefined, files)} onStop={() => void stop()} />
+  );
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-center gap-2 border-b border-line px-4 py-2">
-        <button className="btn-ghost px-2 md:hidden" onClick={onMenu} aria-label={tr("Hội thoại")}><Menu size={16} /></button>
+      <header className="flex h-14 items-center gap-2 border-b border-line/60 bg-bg/70 px-4 backdrop-blur">
+        <button className="grid size-9 place-items-center rounded-full text-fg-muted hover:bg-surface-2 md:hidden" onClick={onMenu} aria-label={tr("Hội thoại")}><Menu size={18} /></button>
         <div className="min-w-0 flex-1 truncate text-sm font-medium">{thread.data?.thread?.title ?? (threadId ? "" : tr("Cuộc trò chuyện mới"))}</div>
         {threadId && <ContextMeter view={view} onOpen={() => setPanel(true)} />}
       </header>
+      {empty ? <Welcome composer={composer} error={error} onPick={(q) => void send(q)} /> : <>
       <Messages
         nodes={visible} runs={runs} compactions={compactions} live={pending && live ? { ...live, question: pending.text } : null} busy={busy}
         onPick={(parent, id) => setPicked((p) => ({ ...p, [parent]: id }))}
@@ -129,10 +136,43 @@ export function Conversation({ threadId, onMenu }: { threadId?: string; onMenu: 
         onDecide={(a, ok, args) => decide(a, ok, args).catch((e) => setError(errorMessage(e)))}
       />
       {(error || thread.error) && <div className="mx-auto w-full max-w-3xl px-4 pb-2 text-sm text-danger">{error ?? errorMessage(thread.error)}</div>}
-      <Composer key={threadId ?? "new"} threadId={threadId} busy={busy} workspaceId={ws} view={view} autoPercent={insights.data?.autoCompactPercent ?? 0}
-        model={model} onModel={setModel}
-        onSend={(t, files) => void send(t, undefined, files)} onStop={() => void stop()} />
+      {composer}
+      </>}
       {panel && <ContextPanel view={view} insights={insights.data} onCompact={compactNow} onClose={() => setPanel(false)} />}
+    </div>
+  );
+}
+
+/** New conversation: a greeting, the composer in the middle of the screen and a few starters (one click sends). */
+function Welcome({ composer, error, onPick }: { composer: React.ReactNode; error: string | null; onPick: (q: string) => void }) {
+  const { me } = useSession();
+  const words = me.name.trim().split(/\s+/);
+  const first = (getLanguage() === "vi" ? words.at(-1) : words[0]) ?? "";
+  const starters = [
+    { icon: <Library size={16} />, title: tr("Tra cứu tài liệu nội bộ"), q: tr("Tóm tắt các quy định chính trong kho tri thức của workspace.") },
+    { icon: <FileText size={16} />, title: tr("Đọc và tóm tắt file"), q: tr("Tôi sẽ đính kèm một file, hãy tóm tắt các ý chính và việc cần làm.") },
+    { icon: <BarChart3 size={16} />, title: tr("Vẽ biểu đồ từ số liệu"), q: tr("Vẽ biểu đồ cột doanh thu 6 tháng: 120, 135, 150, 142, 170, 220.") },
+    { icon: <Sun size={16} />, title: tr("Giờ và thời tiết"), q: tr("Bây giờ là mấy giờ UTC và thời tiết ở Huế thế nào?") },
+  ];
+  return (
+    <div className="hero-glow flex flex-1 flex-col items-center overflow-y-auto px-4">
+      <div className="my-auto w-full max-w-3xl py-8">
+        <div className="mb-8 text-center">
+          <div className="assistant-mark mx-auto mb-5 grid size-12 place-items-center rounded-2xl"><Sparkles size={22} /></div>
+          <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">{first ? tr("Chào {name},", { name: first }) : tr("Xin chào,")} <span className="gradient-text">{tr("hôm nay mình làm gì?")}</span></h1>
+          <p className="mt-2 text-sm text-fg-muted">{tr("Hỏi bất cứ điều gì, đính kèm file, hoặc chọn một gợi ý bên dưới.")}</p>
+        </div>
+        {composer}
+        {error && <div className="mt-2 text-center text-sm text-danger">{error}</div>}
+        <div className="mx-auto mt-6 grid max-w-3xl gap-3 px-4 sm:grid-cols-2">
+          {starters.map((s) => (
+            <button key={s.title} className="suggestion" onClick={() => onPick(s.q)}>
+              <div className="flex items-center gap-2 text-sm font-medium"><span className="text-primary">{s.icon}</span>{s.title}</div>
+              <div className="mt-1 line-clamp-2 text-xs text-fg-muted">{s.q}</div>
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -154,14 +194,12 @@ function Messages({ nodes, runs, compactions, live, busy, onPick, onEdit, onRege
   const [stuck, setStuck] = useState(true);
   useEffect(() => { if (stuck) scroller.current?.scrollTo({ top: scroller.current.scrollHeight }); }, [nodes, live, stuck, runs]);
   const onScroll = () => { const el = scroller.current!; setStuck(el.scrollHeight - el.scrollTop - el.clientHeight < 80); };
-  const empty = nodes.length === 0 && !live;
   // Messages up to the latest finished compaction on this branch are no longer sent verbatim.
   const markers = new Map(compactions.map((c) => [c.uptoMessageId, c]));
   const cutAt = nodes.map((n) => markers.get(n.message.id)?.status === "done").lastIndexOf(true);
   return (
     <div className="relative flex-1 overflow-x-hidden overflow-y-auto" ref={scroller} onScroll={onScroll}>
-      <div className="mx-auto max-w-3xl px-4 py-6" aria-live="polite">
-        {empty && <div className="pt-24 text-center text-2xl font-semibold text-fg-muted">{tr("Tôi có thể giúp gì?")}</div>}
+      <div className="mx-auto max-w-3xl px-4 py-8" aria-live="polite">
         {nodes.map((n, i) => (
           <div key={n.message.id} className={cx(i <= cutAt && "opacity-60")}>
             {n.message.role === "user"
@@ -175,14 +213,14 @@ function Messages({ nodes, runs, compactions, live, busy, onPick, onEdit, onRege
           <LiveAnswer live={live} onDecide={onDecide} />
         </>}
       </div>
-      {!stuck && <button className="btn-ghost absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-line bg-surface px-2 shadow" onClick={() => setStuck(true)} aria-label={tr("Về cuối")}><ArrowDown size={16} /></button>}
+      {!stuck && <button className="absolute bottom-3 left-1/2 grid size-9 -translate-x-1/2 place-items-center rounded-full border border-line bg-surface shadow-lg hover:bg-surface-2" onClick={() => setStuck(true)} aria-label={tr("Về cuối")}><ArrowDown size={16} /></button>}
     </div>
   );
 }
 
 /** A turn opens with the user's message; turns are separated by a rule so each exchange reads as one block. */
 function TurnStart({ first, children }: { first: boolean; children: React.ReactNode }) {
-  return <div className={cx("pb-4", !first && "mt-6 border-t border-line pt-6")}>{children}</div>;
+  return <div className={cx("pb-5", !first && "mt-8")}>{children}</div>;
 }
 
 function CompactionMarker({ c }: { c: Compaction }) {
@@ -250,7 +288,7 @@ function UserMessage({ node, disabled, onPick, onEdit }: { node: Node; disabled:
 function AssistantShell({ model, when, children, footer }: { model: string; when?: string; children: React.ReactNode; footer?: React.ReactNode }) {
   return (
     <div className="flex gap-3">
-      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-fg" aria-hidden><Sparkles size={14} /></div>
+      <div className="assistant-mark mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl" aria-hidden><Sparkles size={15} /></div>
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex items-center gap-2 text-xs text-fg-muted">
           <span className="font-semibold text-fg">Copilot</span>
@@ -354,8 +392,8 @@ function CopyButton({ text }: { text: string }) {
   return <button className="hover:text-fg" onClick={() => void navigator.clipboard.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1200); })} aria-label={tr("Sao chép")}>{done ? <Check size={14} /> : <Copy size={14} />}</button>;
 }
 
-function Composer({ threadId, workspaceId, busy, view, autoPercent, model, onModel, onSend, onStop }: {
-  threadId?: string; workspaceId: string; busy: boolean; view: ContextView | null; autoPercent: number; model: string; onModel: (m: string) => void;
+function Composer({ threadId, workspaceId, busy, view, autoPercent, model, onModel, onSend, onStop, large }: {
+  threadId?: string; workspaceId: string; busy: boolean; view: ContextView | null; autoPercent: number; model: string; onModel: (m: string) => void; large?: boolean;
   onSend: (t: string, files: string[]) => void; onStop: () => void;
 }) {
   const models = useModels();
@@ -377,25 +415,28 @@ function Composer({ threadId, workspaceId, busy, view, autoPercent, model, onMod
   const submit = () => { if (!canSend) return; onSend(text.trim(), files.ready); setText(""); files.clear(); };
   const left = view && autoPercent > 0 ? Math.max(0, Math.round(autoPercent - (view.used * 100) / view.window)) : null;
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-4">
+    <div className={cx("mx-auto w-full max-w-3xl", large ? "px-0" : "px-4 pb-4")}>
       {files.uploads.length > 0 && (
         <div className="mb-2 flex flex-wrap gap-1.5">
           {files.uploads.map((u) => <FileChip key={u.key} file={u.file ?? { name: u.name }} busy={!u.file && !u.error} error={u.error} onRemove={() => files.remove(u.key)} />)}
         </div>
       )}
-      <div className="flex items-end gap-2 rounded-2xl border border-line bg-surface p-2 shadow-sm focus-within:border-primary"
-        onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); files.add(e.dataTransfer.files); }}>
+      <div className="composer-card p-2" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); files.add(e.dataTransfer.files); }}>
         <input ref={picker} type="file" multiple hidden onChange={(e) => { if (e.target.files) files.add(e.target.files); e.target.value = ""; }} />
-        <button className="btn-ghost rounded-full px-2" onClick={() => picker.current?.click()} aria-label={tr("Đính kèm tệp")} title={tr("Đính kèm tệp (hoặc kéo thả, dán ảnh)")}><Paperclip size={16} /></button>
-        <textarea ref={area} className="composer-input min-h-10 flex-1 resize-none bg-transparent px-2 py-2 leading-6 outline-none" rows={1} placeholder={tr("Nhập tin nhắn… (/compact để tóm tắt)")} value={text}
+        <textarea ref={area} className={cx("composer-input w-full resize-none bg-transparent px-3 pt-2 leading-6 outline-none", large ? "min-h-20" : "min-h-10")} rows={1}
+          placeholder={tr("Hỏi Copilot… (/compact để tóm tắt)")} value={text} autoFocus={large}
           onChange={(e) => setText(e.target.value)} aria-label={tr("Tin nhắn")}
           onPaste={(e) => { if (e.clipboardData.files.length) { e.preventDefault(); files.add(e.clipboardData.files); } }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } if (e.key === "Escape" && busy) onStop(); }} />
-        <ModelMenu up value={model} models={models} onPick={onModel} title={tr("Model cho lượt tiếp theo")} trigger={<ModelChip value={model} />} />
-        {busy ? <button className="btn-ghost rounded-full px-2" onClick={onStop} aria-label={tr("Dừng")}><Square size={16} /></button>
-          : <button className="btn-primary rounded-full px-2" onClick={submit} disabled={!canSend} aria-label={tr("Gửi")}><Send size={16} /></button>}
+        <div className="flex items-center gap-1 px-1 pt-1">
+          <button className="grid size-9 place-items-center rounded-full text-fg-muted hover:bg-surface-2 hover:text-fg" onClick={() => picker.current?.click()} aria-label={tr("Đính kèm tệp")} title={tr("Đính kèm tệp (hoặc kéo thả, dán ảnh)")}><Paperclip size={17} /></button>
+          <ModelMenu up value={model} models={models} onPick={onModel} title={tr("Model cho lượt tiếp theo")} trigger={<ModelChip value={model} />} />
+          <div className="flex-1" />
+          {busy ? <button className="send-btn" onClick={onStop} aria-label={tr("Dừng")}><Square size={14} fill="currentColor" /></button>
+            : <button className="send-btn" onClick={submit} disabled={!canSend} aria-label={tr("Gửi")}><ArrowUp size={18} /></button>}
+        </div>
       </div>
-      <div className="mt-1 flex flex-wrap justify-between gap-x-3 text-[11px] text-fg-subtle">
+      <div className="mt-1.5 flex flex-wrap justify-between gap-x-3 px-2 text-[11px] text-fg-subtle">
         <span>{tr("Enter gửi · Shift+Enter xuống dòng · Esc dừng")}</span>
         {view && <span className="tabular-nums">
           {tr("Context {p} · {u}/{w}", { p: percent(view.used, view.window), u: compact(view.used), w: compact(view.window) })}

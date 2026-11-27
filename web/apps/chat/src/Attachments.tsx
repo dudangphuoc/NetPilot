@@ -37,7 +37,7 @@ export function UserText({ text }: { text: string }) {
   const { body, files } = parseMessage(text);
   return (
     <div className="ml-auto max-w-[85%] space-y-2">
-      {body && <div className="whitespace-pre-wrap rounded-2xl bg-surface-2 px-4 py-2">{body}</div>}
+      {body && <div className="bubble-user whitespace-pre-wrap">{body}</div>}
       {files.length > 0 && <div className="flex flex-wrap justify-end gap-1.5">{files.map((f) => <FileChip key={f.id} file={f} />)}</div>}
     </div>
   );

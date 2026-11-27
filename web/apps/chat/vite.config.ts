@@ -18,5 +18,5 @@ export default defineConfig({
     },
   },
   build: { outDir: fileURLToPath(new URL("../../../src/Hosts/Copilot.Server/wwwroot/chat", import.meta.url)), emptyOutDir: true },
-  server: { port: 5175, proxy: { "/copilot.v1.": { target: api, changeOrigin: true } } },
+  server: { port: 5175, proxy: { "/copilot.v1.": { target: api, changeOrigin: false } } },
 });

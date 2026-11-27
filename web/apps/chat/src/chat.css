@@ -16,3 +16,40 @@
 
 /* Context view: the auto-compaction buffer at the end of the window bar. */
 .ctx-buffer { background: repeating-linear-gradient(135deg, var(--t-line) 0 3px, transparent 3px 6px); }
+
+/* Chat look (2026-11-27): the brand violet of the landing page on the shared tokens, softer surfaces, a glowing
+   composer and the user's bubble in the brand gradient. Dark first; light mode keeps the same accents. */
+.chat-app {
+  --t-primary: #8b5cf6; --t-primary-fg: #ffffff; --t-accent: #d946ef;
+  --glow: 139 92 246;
+}
+[data-theme=dark] .chat-app { --t-bg: #0d0a16; --t-surface: #141021; --t-surface-2: #1d172e; --t-overlay: #1d172e; --t-line: #2a2340; --t-fg-muted: #ada5c2; --t-fg-subtle: #7a7290; }
+.chat-side { background: color-mix(in oklab, var(--t-surface) 85%, var(--t-bg)); }
+.brand-mark { background: linear-gradient(180deg, #a78bfa, #6d28d9); box-shadow: 0 0 18px rgb(var(--glow) / .45); color: #fff; }
+.btn-new {
+  display: flex; width: 100%; align-items: center; gap: .5rem; border-radius: 9999px; padding: .55rem .9rem; font-size: .875rem; font-weight: 500;
+  color: #fff; background: linear-gradient(180deg, #a78bfa, #7c3aed);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 0 0 1px rgb(var(--glow) / .5), 0 8px 24px -10px rgb(var(--glow) / .8);
+}
+.btn-new:hover { filter: brightness(1.08); }
+.thread-row { border-radius: .75rem; position: relative; }
+.thread-row.active { background: color-mix(in oklab, var(--t-primary) 14%, transparent); }
+.thread-row.active::before { content: ""; position: absolute; left: 0; top: 22%; bottom: 22%; width: 3px; border-radius: 3px; background: var(--t-primary); }
+.bubble-user {
+  border-radius: 1.25rem 1.25rem .4rem 1.25rem; padding: .6rem 1rem; color: #fff;
+  background: linear-gradient(180deg, #8b5cf6, #6d28d9); box-shadow: 0 6px 20px -10px rgb(var(--glow) / .7);
+}
+.assistant-mark { background: linear-gradient(180deg, #a78bfa, #6d28d9); color: #fff; box-shadow: 0 0 14px rgb(var(--glow) / .35); }
+.composer-card {
+  border-radius: 1.5rem; background: var(--t-surface);
+  box-shadow: 0 0 0 1px var(--t-line), 0 18px 50px -24px rgb(0 0 0 / .6);
+  transition: box-shadow .2s;
+}
+.composer-card:focus-within { box-shadow: 0 0 0 1px rgb(var(--glow) / .7), 0 0 0 4px rgb(var(--glow) / .12), 0 18px 50px -24px rgb(var(--glow) / .5); }
+.send-btn { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 9999px; color: #fff; background: linear-gradient(180deg, #a78bfa, #7c3aed); }
+.send-btn:disabled { opacity: .35; }
+.hero-glow { background: radial-gradient(40rem 18rem at 50% 30%, rgb(var(--glow) / .18), transparent 70%); }
+.suggestion { border-radius: 1rem; text-align: left; padding: .8rem 1rem; background: var(--t-surface); box-shadow: 0 0 0 1px var(--t-line); transition: background .15s, box-shadow .15s, transform .15s; }
+.suggestion:hover { background: var(--t-surface-2); box-shadow: 0 0 0 1px rgb(var(--glow) / .45); transform: translateY(-1px); }
+.gradient-text { background: linear-gradient(90deg, #f5d0fe, #c4b5fd 45%, #8b5cf6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+[data-theme=light] .chat-app .gradient-text { background-image: linear-gradient(90deg, #7c3aed, #a21caf); }

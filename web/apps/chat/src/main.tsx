@@ -15,8 +15,8 @@ function Layout() {
   const params = useParams({ strict: false }) as { threadId?: string };
   return (
     <SessionProvider signedOut={<Login title="Copilot" allowSignup />}>
-      <div className="flex h-full">
-        <aside className={cx("fixed inset-y-0 left-0 z-30 w-72 border-r border-line bg-surface transition-transform md:static md:translate-x-0", open ? "translate-x-0" : "-translate-x-full")}>
+      <div className="chat-app flex h-full bg-bg text-fg">
+        <aside className={cx("chat-side fixed inset-y-0 left-0 z-30 w-72 border-r border-line transition-transform md:static md:translate-x-0", open ? "translate-x-0" : "-translate-x-full")}>
           <Sidebar activeId={params.threadId} onNavigate={() => setOpen(false)} />
         </aside>
         {open && <div className="fixed inset-0 z-20 bg-black/40 md:hidden" onClick={() => setOpen(false)} />}
