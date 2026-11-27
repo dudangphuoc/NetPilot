@@ -257,7 +257,9 @@ selector = "mail";
 allow_username_mismatch = true;
 R
 cp /etc/rspamd/local.d/dkim_signing.conf /etc/rspamd/local.d/arc.conf
-echo 'servers = "127.0.0.1";' > /etc/rspamd/local.d/redis.conf
+# 127.0.0.1:6379 is DNATed to a k3s pod's hostPort on rvs, so the mail Redis listens on 6390.
+sed -i 's/^port 6379$/port 6390/' /etc/redis/redis.conf
+echo 'servers = "127.0.0.1:6390";' > /etc/rspamd/local.d/redis.conf
 echo 'count = 1;' > /etc/rspamd/local.d/worker-normal.inc
 printf 'milter = yes;\ntimeout = 120s;\nupstream "local" { default = yes; self_scan = yes; }\ncount = 1;\n' \
   > /etc/rspamd/local.d/worker-proxy.inc
