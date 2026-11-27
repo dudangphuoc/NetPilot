@@ -1,31 +1,80 @@
-/* Landing only: glow backdrop, grid lines, marquee. Colours come from the shared tokens (packages/ui/src/index.css). */
-.glow {
-  background:
-    radial-gradient(60rem 30rem at 50% -10%, color-mix(in oklab, var(--t-primary) 35%, transparent), transparent 70%),
-    radial-gradient(40rem 25rem at 90% 20%, color-mix(in oklab, var(--t-accent) 25%, transparent), transparent 70%);
+/* Landing only (C-38): a deep violet night theme on top of the shared tokens, pill buttons with a lit edge, dotted grid,
+   glow orbs. Motion lives in motion.ts (GSAP); everything here is static so the page reads fine without JS motion. */
+.landing {
+  --t-bg: #0b0614; --t-surface: #140c22; --t-surface-2: #1c1230; --t-overlay: #1c1230;
+  --t-fg: #f5f3ff; --t-fg-muted: #b4a9c9; --t-fg-subtle: #7d7194; --t-line: #2a1f3d;
+  --t-primary: #8b5cf6; --t-primary-fg: #ffffff; --t-accent: #e879f9;
+  --glow: 139 92 246;
+  background: var(--t-bg); color: var(--t-fg);
+  font-feature-settings: "ss01", "cv11";
 }
-.grid-lines {
-  background-image: linear-gradient(to right, color-mix(in oklab, var(--t-line) 60%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--t-line) 60%, transparent) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%);
+[data-theme=light] .landing, .landing[data-theme=light] {
+  --t-bg: #fbfaff; --t-surface: #ffffff; --t-surface-2: #f4f0ff; --t-overlay: #ffffff;
+  --t-fg: #1a1230; --t-fg-muted: #5b4f73; --t-fg-subtle: #8f84a6; --t-line: #e7e0f5;
 }
-.gradient-text {
-  background: linear-gradient(90deg, var(--t-fg), color-mix(in oklab, var(--t-primary) 70%, var(--t-accent)));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
+
+.dots {
+  background-image: radial-gradient(color-mix(in oklab, var(--t-fg) 14%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black 40%, transparent 80%);
 }
-.marquee { mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); }
-.marquee > div { animation: marquee 40s linear infinite; }
-@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .marquee > div { animation: none; } }
-.pulse-dot { box-shadow: 0 0 0 0 currentColor; animation: pulse 2s infinite; }
+.orb { position: absolute; border-radius: 9999px; filter: blur(90px); pointer-events: none; }
+.orb-a { background: rgb(var(--glow) / .45); }
+.orb-b { background: color-mix(in oklab, var(--t-accent) 35%, transparent); }
+
+.pill {
+  display: inline-flex; align-items: center; gap: .5rem; border-radius: 9999px; padding: .65rem 1.25rem; font-weight: 500;
+  font-size: .95rem; transition: transform .2s, box-shadow .2s, background .2s;
+}
+.pill-primary {
+  background: linear-gradient(180deg, #a78bfa, #7c3aed); color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 0 0 1px rgb(var(--glow) / .6), 0 10px 30px -8px rgb(var(--glow) / .7);
+}
+.pill-primary:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .4), 0 0 0 1px rgb(var(--glow) / .8), 0 14px 40px -8px rgb(var(--glow) / .9); }
+.pill-ghost {
+  background: color-mix(in oklab, var(--t-surface-2) 70%, transparent); color: var(--t-fg);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 0 0 1px var(--t-line);
+}
+.pill-ghost:hover { background: var(--t-surface-2); }
+.tag {
+  display: inline-flex; align-items: center; gap: .45rem; border-radius: 9999px; padding: .3rem .8rem; font-size: .75rem;
+  color: var(--t-fg-muted); background: color-mix(in oklab, var(--t-surface-2) 80%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 0 0 1px var(--t-line);
+}
+.tag::before { content: ""; width: 6px; height: 6px; border-radius: 9999px; background: var(--t-primary); box-shadow: 0 0 8px rgb(var(--glow)); }
+
+.lcard {
+  position: relative; border-radius: 1.25rem; background: linear-gradient(180deg, var(--t-surface), color-mix(in oklab, var(--t-surface) 60%, var(--t-bg)));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 0 0 1px var(--t-line);
+}
+.lcard-glow::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 0%), rgb(var(--glow) / .18), transparent 40%);
+}
+.lcard-glow:hover::after { opacity: 1; }
+
+.gradient-text { background: linear-gradient(90deg, #f5d0fe, #c4b5fd 45%, #8b5cf6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.word { display: inline-block; will-change: transform, opacity; }
+.reveal-words .word { color: var(--t-fg); }
+
+.frame { perspective: 1400px; }
+.frame > * { transform-origin: 50% 0%; }
+
+.marquee { mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent); }
+
+.pulse-dot { animation: pulse 2s infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 60%, transparent); } 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
-.guide h1 { font-size: 1.875rem; font-weight: 700; margin: 0 0 1rem; }
-.guide h2 { font-size: 1.25rem; font-weight: 600; margin: 2rem 0 .75rem; }
-.guide p, .guide li { color: var(--t-fg-muted); line-height: 1.7; }
+
+.guide h2 { font-size: 1.25rem; font-weight: 600; margin: 2.25rem 0 .75rem; }
+.guide p, .guide li { color: var(--t-fg-muted); line-height: 1.75; }
 .guide ul, .guide ol { padding-left: 1.25rem; margin: .5rem 0; } .guide ul { list-style: disc; } .guide ol { list-style: decimal; }
 .guide strong { color: var(--t-fg); }
 .guide code { font-family: var(--font-mono); font-size: .85em; background: var(--t-surface-2); padding: .1rem .35rem; border-radius: 4px; }
 .guide table { width: 100%; border-collapse: collapse; margin: .75rem 0; font-size: .9rem; }
 .guide th, .guide td { border: 1px solid var(--t-line); padding: .5rem .75rem; text-align: left; vertical-align: top; }
 .guide th { background: var(--t-surface-2); }
+
+/* Reduced motion (set by motion.ts): the pinned statements become a plain list. */
+.calm .pin-stage { height: auto; display: grid; gap: 2.5rem; padding-block: 6rem; }
+.calm .pin-line { position: static; transform: none; translate: none; }
+@media (prefers-reduced-motion: reduce) { .pill, .lcard-glow::after { transition: none; } .pulse-dot { animation: none; } }

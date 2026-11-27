@@ -575,3 +575,12 @@ JSON trả về bị escape `\u0022` → dùng encoder thường cho body.
 **Kiểm chứng:** stack local: `/`, `/guide` 200, `admin.` → `/devtools/`; trạng thái đọc từ DB; đăng ký qua giao diện vào
 thẳng Chat; Login lần 31 trong 10 phút → `RESOURCE_EXHAUSTED`; khổ 375 px không tràn ngang.
 **Chưa:** captcha / xác minh email trước khi mở đăng ký trên prod.
+
+## 2026-11-27 — Landing làm lại với GSAP, sửa i18n
+
+- Landing theo phong cách tím đêm (nút viên thuốc phát sáng, lưới chấm, khung app lớn dưới hero), hiệu ứng GSAP +
+  ScrollTrigger trong `web/apps/landing/src/motion.ts`, điều khiển bằng thuộc tính `data-*`. Hệ thống bật "giảm chuyển
+  động" → chỉ mờ dần; `?motion=full` để xem đủ.
+- i18n: tiêu đề tab, mô tả và `lang` đổi theo ngôn ngữ; `/guide` có bản tiếng Anh; bỏ các khoá dùng chung sai nghĩa
+  ("Đang chạy" → nhãn "Trực tiếp", đơn vị thời gian theo mẫu `{n} giờ`).
+- Prod: bật đăng ký tự do (`signup: true` trong gitops).
