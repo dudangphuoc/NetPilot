@@ -575,3 +575,27 @@ JSON trả về bị escape `\u0022` → dùng encoder thường cho body.
 **Kiểm chứng:** stack local: `/`, `/guide` 200, `admin.` → `/devtools/`; trạng thái đọc từ DB; đăng ký qua giao diện vào
 thẳng Chat; Login lần 31 trong 10 phút → `RESOURCE_EXHAUSTED`; khổ 375 px không tràn ngang.
 **Chưa:** captcha / xác minh email trước khi mở đăng ký trên prod.
+
+## 2026-11-27 — Landing làm lại với GSAP, sửa i18n
+
+- Landing theo phong cách tím đêm (nút viên thuốc phát sáng, lưới chấm, khung app lớn dưới hero), hiệu ứng GSAP +
+  ScrollTrigger trong `web/apps/landing/src/motion.ts`, điều khiển bằng thuộc tính `data-*`. Hệ thống bật "giảm chuyển
+  động" → chỉ mờ dần; `?motion=full` để xem đủ.
+- i18n: tiêu đề tab, mô tả và `lang` đổi theo ngôn ngữ; `/guide` có bản tiếng Anh; bỏ các khoá dùng chung sai nghĩa
+  ("Đang chạy" → nhãn "Trực tiếp", đơn vị thời gian theo mẫu `{n} giờ`).
+- Prod: bật đăng ký tự do (`signup: true` trong gitops).
+
+## 2026-11-27 — Chat làm lại giao diện, số liệu landing, i18n lỗi server
+
+- Chat: tông tím đồng bộ landing; thanh bên có logo, nút "Cuộc trò chuyện mới" nổi bật, mục đang mở có vạch nhấn, link
+  hướng dẫn; trang trống có lời chào theo tên, ô soạn ở giữa và 4 gợi ý (bấm là gửi); bong bóng người dùng màu thương
+  hiệu, trợ lý không khung; ô soạn dạng thẻ với thanh công cụ dưới; bỏ vạch kẻ giữa các lượt. Logic giữ nguyên.
+- Landing: không phóng đại số liệu — khối trạng thái chỉ hiện sức khoẻ (ổn định, độ trễ API, lần kiểm) khi ít lượt
+  chạy; dải "con số lớn" là sự thật về sản phẩm (13 công cụ, 7 nhà cung cấp, 4 app MCP, 130 kịch bản kiểm thử).
+- i18n: lỗi hay gặp (sai mật khẩu, email đã có, chưa mở đăng ký, giới hạn tần suất…) hiện theo ngôn ngữ
+  (`packages/ui/src/errors.ts` → `setReasonTranslator`); dev proxy giữ `Host` (`changeOrigin: false`) để cookie phiên
+  hợp lệ khi chạy `npm run dev:*`.
+
+**Kiểm chứng:** stack local + dev server: đăng ký, đăng nhập, hội thoại thật với `qwen3:1.7b` (2 lời gọi tool, câu trả
+lời đúng), sáng/tối, 375 px.
+**Lưu ý:** `deploy/node/build.sh` chạy `npm ci` Linux trên `web/node_modules` của máy → chạy lại `npm ci` trên Mac sau đó.

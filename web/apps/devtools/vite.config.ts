@@ -18,5 +18,5 @@ export default defineConfig({
     },
   },
   build: { outDir: fileURLToPath(new URL("../../../src/Hosts/Copilot.Server/wwwroot/devtools", import.meta.url)), emptyOutDir: true },
-  server: { port: 5174, proxy: { "/copilot.v1.": { target: api, changeOrigin: true } } },
+  server: { port: 5174, proxy: { "/copilot.v1.": { target: api, changeOrigin: false } } },
 });

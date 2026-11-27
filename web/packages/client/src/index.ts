@@ -39,12 +39,19 @@ export function errorReason(e: unknown): string {
   return e instanceof ConnectError ? (e.metadata.get("x-error-reason") ?? "") : "";
 }
 
-/** Human message: reason + server message, field errors appended. */
+let translateReason: (reason: string) => string | undefined = () => undefined;
+
+/** The UI package registers localized texts for known reasons (server messages are English). */
+export function setReasonTranslator(fn: (reason: string) => string | undefined) { translateReason = fn; }
+
+/** Human message: the localized text for a known reason, else reason + server message; field errors appended. */
 export function errorMessage(e: unknown): string {
   if (!(e instanceof ConnectError)) return String(e);
   const fields: string[] = [];
   e.metadata.forEach((v, k) => { if (k.startsWith("x-error-field-")) fields.push(`${k.slice(14)}: ${decodeURIComponent(v)}`); });
   const reason = errorReason(e);
+  const friendly = reason ? translateReason(reason) : undefined;
+  if (friendly) return [friendly, ...fields].join(" · ");
   return [reason && `${reason} — ${e.rawMessage}`, !reason && e.rawMessage, ...fields].filter(Boolean).join(" · ");
 }
 

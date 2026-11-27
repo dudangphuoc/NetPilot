@@ -3,6 +3,7 @@ import { useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { locale, t } from "./i18n";
+import "./errors";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 
 export function cx(...parts: (string | false | null | undefined)[]) {
