@@ -17,6 +17,9 @@ service IdentityService {
   rpc ListApiKeys(ListApiKeysRequest) returns (ListApiKeysResponse);
   rpc RevokeApiKey(RevokeApiKeyRequest) returns (RevokeApiKeyResponse);
   // MCP OAuth consent page (MCP-07): the registered client's name, then the user's decision → redirect URL.
+  // Users of the instance (instance admins): DevTools → Users.
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+  rpc SetUserDevtools(SetUserDevtoolsRequest) returns (SetUserDevtoolsResponse);
   rpc GetMcpClient(GetMcpClientRequest) returns (GetMcpClientResponse);
   rpc AuthorizeMcpClient(AuthorizeMcpClientRequest) returns (AuthorizeMcpClientResponse);
   rpc CreateEmbedKey(CreateEmbedKeyRequest) returns (CreateEmbedKeyResponse);
@@ -52,6 +55,8 @@ message GetMeResponse {
   // Empty when no avatar; otherwise /files/{id} (only the owner can load it).
   string avatar_url = 11;
   google.protobuf.Timestamp created_at = 12;
+  // May open DevTools (instance admin, or allowed by one; self sign-up users start with Chat only).
+  bool devtools = 13;
 }
 
 message CreateUserRequest {
@@ -219,3 +224,26 @@ message AuthorizeMcpClientResponse {
   // Where the browser goes next: the client's redirect URI with code (or error) and state.
   string redirect_url = 1;
 }
+
+message ListUsersRequest {}
+message ListUsersResponse {
+  repeated UserSummary users = 1;
+}
+message UserSummary {
+  string user_id = 1;
+  string email = 2;
+  string name = 3;
+  bool is_instance_admin = 4;
+  bool devtools = 5;
+  google.protobuf.Timestamp created_at = 6;
+  // Unset when active.
+  google.protobuf.Timestamp disabled_at = 7;
+  // Last activity of any sign-in session; unset when never signed in.
+  google.protobuf.Timestamp last_seen_at = 8;
+  int32 workspaces = 9;
+}
+message SetUserDevtoolsRequest {
+  string user_id = 1;
+  bool devtools = 2;
+}
+message SetUserDevtoolsResponse {}

@@ -609,3 +609,11 @@ lời đúng), sáng/tối, 375 px.
 - Landing/Chat: bo góc vừa phải (nút 10px, thẻ 12px), lưới tính năng 6 thẻ đều.
 
 **Kiểm chứng:** build + CodeGate sạch; kịch bản mới chạy trên CI. **Chưa:** thử bằng Claude Desktop/Code/Codex thật trên prod.
+
+## 2026-11-27 — Sessions ưu tiên phiên đang xử lý, danh sách người dùng, chặn DevTools (C-39)
+
+- Sessions: nhóm "Đang xử lý" (đang chạy, chờ duyệt, gián đoạn) luôn ở đầu, sau đó theo ngày; mỗi dòng một hội thoại.
+- DevTools → Người dùng (instance admin): mọi tài khoản, ngày đăng ký, lần hoạt động cuối, số workspace, bật/tắt DevTools.
+- Người tự đăng ký vào DevTools thấy màn "dành cho người vận hành" + nút mở Chat.
+
+**Kiểm chứng:** kịch bản `signup_user_chat_only_until_admin_allows`; bộ kịch bản 132/134 (2 bài tri thức cần embedding).

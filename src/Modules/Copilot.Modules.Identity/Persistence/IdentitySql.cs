@@ -14,6 +14,12 @@ public static partial class IdentitySql
     [SqlQuery("Iam/FindUserByEmail.sql")]
     public static partial Task<Guid?> FindUserByEmailAsync(this IReadSession db, string email, CancellationToken ct);
 
+    [SqlQuery("Iam/ListUsers.sql")]
+    public static partial Task<List<UserAdminRow>> ListUsersAsync(this IReadSession db, CancellationToken ct);
+
+    [SqlQuery("Iam/SetUserDevtools.sql")]
+    public static partial Task SetUserDevtoolsAsync(this IWriteSession db, Guid id, bool devtools, CancellationToken ct);
+
     [SqlQuery("Iam/GetUser.sql")]
     public static partial Task<UserRow?> GetUserAsync(this IReadSession db, Guid id, CancellationToken ct);
 

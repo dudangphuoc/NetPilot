@@ -67,6 +67,9 @@ export function Sessions() {
   );
 }
 
+const ACTIVE = new Set(["running", "suspended", "interrupted"]);
+
+/** Sessions still being handled (running, waiting for approval, interrupted) first, then the rest by day. */
 function groupByDay(sessions: Session[]): [string, Session[]][] {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const label = (r: RunSummary) => {
@@ -75,7 +78,9 @@ function groupByDay(sessions: Session[]): [string, Session[]][] {
     return diff === 0 ? t("Hôm nay") : diff === 1 ? t("Hôm qua") : d.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" });
   };
   const groups = new Map<string, Session[]>();
-  for (const s of sessions) { const k = label(s.run); groups.set(k, [...(groups.get(k) ?? []), s]); }
+  const active = sessions.filter((s) => ACTIVE.has(s.run.status));
+  if (active.length > 0) groups.set(t("Đang xử lý"), active);
+  for (const s of sessions) { if (ACTIVE.has(s.run.status)) continue; const k = label(s.run); groups.set(k, [...(groups.get(k) ?? []), s]); }
   return [...groups.entries()];
 }
 
