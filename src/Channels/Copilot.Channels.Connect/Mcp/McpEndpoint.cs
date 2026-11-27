@@ -27,10 +27,10 @@ public static class McpEndpoint
     private static async Task PostAsync(HttpContext http)
     {
         if (!Signed(http)) { Unauthorized(http); return; }
-        JsonObject? message;
-        try { message = await JsonNode.ParseAsync(http.Request.Body, cancellationToken: http.RequestAborted) as JsonObject; }
-        catch (JsonException) { message = null; }
-        if (message is null) { await WriteAsync(http, McpRpc.Error(null, -32700, "Parse error: send one JSON-RPC object")); return; }
+        JsonNode? parsed;
+        try { parsed = await JsonNode.ParseAsync(http.Request.Body, cancellationToken: http.RequestAborted); }
+        catch (JsonException) { await WriteAsync(http, McpRpc.Error(null, -32700, "Parse error")); return; }
+        if (parsed is not JsonObject message) { await WriteAsync(http, McpRpc.Error(null, -32600, "Invalid Request: send one JSON-RPC object (no batches)")); return; }
         var sessions = http.RequestServices.GetRequiredService<McpSessions>();
         McpRpc.Reply reply;
         try
@@ -38,6 +38,7 @@ public static class McpEndpoint
             var workspace = await sessions.WorkspaceAsync(Workspace(http), http.RequestAborted);
             reply = await McpRpc.DispatchAsync(message, sessions, Session(http), workspace, http.RequestAborted);
         }
+        catch (NotFoundException e) when (e.Reason == "MCP_SESSION_NOT_FOUND") { http.Response.StatusCode = StatusCodes.Status404NotFound; return; }
         catch (AppException e) { reply = new(McpRpc.Error(message["id"], -32602, $"{e.Reason}: {e.Message}")); }
         if (reply.SessionId is { } created) http.Response.Headers[SessionHeader] = created;
         if (reply.Body is null) { http.Response.StatusCode = StatusCodes.Status202Accepted; return; }
@@ -54,8 +55,10 @@ public static class McpEndpoint
     {
         if (!Signed(http)) { Unauthorized(http); return; }
         if (Session(http) is not { } session) { http.Response.StatusCode = StatusCodes.Status400BadRequest; return; }
-        try { await http.RequestServices.GetRequiredService<McpSessions>().EndAsync(session, http.RequestAborted); }
+        var sessions = http.RequestServices.GetRequiredService<McpSessions>();
+        try { await sessions.EndAsync(session, await sessions.WorkspaceAsync(Workspace(http), http.RequestAborted), http.RequestAborted); }
         catch (NotFoundException) { http.Response.StatusCode = StatusCodes.Status404NotFound; return; }
+        catch (ForbiddenException) { http.Response.StatusCode = StatusCodes.Status403Forbidden; return; }
         http.Response.StatusCode = StatusCodes.Status200OK;
     }
 

@@ -50,6 +50,7 @@ export function McpClients() {
       <div className="flex flex-wrap gap-1">
         {apps.map((a) => <button key={a} className={a === app ? "btn-primary px-2 py-0.5 text-xs" : "btn-ghost px-2 py-0.5 text-xs"} onClick={() => setApp(a)}>{a}</button>)}
       </div>
+      {!ws && <div className="text-xs text-fg-subtle">{t("Chọn một workspace để tạo key MCP: tool và quy tắc lấy theo workspace đó.")}</div>}
       {!token && <button className="btn-primary px-2 py-0.5 text-xs" disabled={create.isPending || !ws} onClick={() => create.mutate()}>{t("Tạo key cho {app}", { app })}</button>}
       {token && (
         <div className="space-y-1">
