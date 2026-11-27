@@ -14,7 +14,7 @@
 | **30-ui** | [01 Admin Dashboard](30-ui/01-admin-dashboard.md) · [02 Chatbox UI](30-ui/02-chatbox.md) · [03 Hướng dẫn dùng Chat](30-ui/03-huong-dan-chat.md) (hiện trên trang `/guide`) | Đề xuất |
 | **40-module** | [Danh mục module](40-module/README.md) · [template](40-module/_template.md) | Spec viết khi tới phase |
 | **50-lo-trinh** | [01 Lộ trình P0–P3](50-lo-trinh/01-lo-trinh.md) · [02 Spec P0](50-lo-trinh/02-p0-nen-tang.md) · [03 Nhật ký P1](50-lo-trinh/03-p1-nhat-ky.md) · [04 Checklist](50-lo-trinh/04-checklist.md) · [05 Danh sách cần sửa](50-lo-trinh/05-can-sua.md) | Kế hoạch |
-| **60-van-hanh** | [01 Infra + node (đường chạy chính)](60-van-hanh/01-infra-va-node.md) · [02 Prod trên cenos + CI/CD](60-van-hanh/02-k3s-cenos.md) · [03 Mail (Cloudflare Email)](60-van-hanh/03-mail.md) · bản đồ [`deploy/`](../deploy/README.md) | Chuẩn |
+| **60-van-hanh** | [01 Infra + node (đường chạy chính)](60-van-hanh/01-infra-va-node.md) · [02 Prod trên cenos + CI/CD](60-van-hanh/02-k3s-cenos.md) · [03 Mail server (Postfix + Roundcube trên rvs)](60-van-hanh/03-mail.md) · bản đồ [`deploy/`](../deploy/README.md) | Chuẩn |
 
 ## Nguồn tham chiếu (đọc-only)
 

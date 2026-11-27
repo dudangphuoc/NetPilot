@@ -1,39 +1,62 @@
-# 60/03 — Mail (Cloudflare Email, C-44)
+# 60/03 — Mail server (Postfix + Dovecot + Roundcube trên rvs, C-45)
 
-Từ 2026-11-27 mail của `hexbox.vn` do Cloudflare đảm nhận; Stalwart trên `rvs` (C-43) đã gỡ.
+Mail của `hexbox.vn` tự vận hành bằng phần mềm mã nguồn mở, miễn phí, có giao diện; chạy systemd trên VPS `rvs`
+(45.119.212.162), ngoài k3s để mail vẫn chạy khi cenos sập. Không dùng Stalwart (C-43, đã gỡ) hay dịch vụ trả phí
+(Cloudflare Email, C-44, đã tắt).
 
-## Nhận: Email Routing
-- Cloudflare → Email Service → **Email Routing** → `hexbox.vn`. Trạng thái Enabled, DNS Locked.
-- Quy tắc: `admin@hexbox.vn`, `postmaster@hexbox.vn` → `dudphuoc@gmail.com` (địa chỉ đích đã xác minh). Catch-all: tắt (Drop).
-  Thêm địa chỉ mới = thêm routing rule; địa chỉ đích mới phải bấm link xác minh trong thư Cloudflare gửi.
-- Không có hộp thư: thư được chuyển tiếp, trả lời từ Gmail sẽ mang địa chỉ Gmail.
-
-## Gửi: Email Sending (beta)
-- Cloudflare → Email Service → **Email Sending** → `hexbox.vn` đã onboard (gửi được từ `…@hexbox.vn`, bounce qua `cf-bounce`).
-- REST: `POST https://api.cloudflare.com/client/v4/accounts/{account_id}/email/sending/send`, `Authorization: Bearer <token>`,
-  body `{ "to", "from", "subject", "html", "text" }`. SMTP: `smtp.mx.cloudflare.net:465` (TLS ngầm), user `api_token`,
-  mật khẩu = API token. Token cần quyền **Email Sending: Edit**; lưu trong secret, không commit.
-- **Giới hạn gói Workers Free**: chỉ gửi tới *địa chỉ đích đã xác minh* (REST 403 / SMTP 550 với người nhận khác). Gửi cho
-  người dùng bất kỳ (mail đăng ký, quên mật khẩu) cần **Workers Paid** ($5/tháng, 3.000 thư/tháng, sau đó $0,35/1.000).
-  Hạn mức ngày cho tài khoản mới không công bố; vượt → 429 / 451.
-
-## DNS (Cloudflare quản lý)
-| Tên | Bản ghi | Của |
+| Thành phần | Vai trò | Nguồn |
 |---|---|---|
-| `hexbox.vn` | MX `route1/2/3.mx.cloudflare.net` · TXT `v=spf1 include:_spf.mx.cloudflare.net ~all` | Routing (khoá) |
-| `cf2024-1._domainkey` | DKIM | Routing (khoá) |
-| `cf-bounce` | MX route1/2/3 · SPF · `cf-bounce._domainkey` DKIM | Sending |
-| `_dmarc` | `v=DMARC1; p=none; rua=mailto:postmaster@hexbox.vn` | giữ từ trước; siết `p=quarantine` khi gửi ổn định |
+| Postfix 3.6 | SMTP nhận (25) + gửi có xác thực (587 STARTTLS, 465 TLS) | Ubuntu 22.04 |
+| Dovecot 2.3 | IMAP (993), giao thư (LMTP), Sieve (chuyển spam vào Junk), xác thực cho Postfix | Ubuntu 22.04 |
+| Rspamd + Redis | lọc spam, ký DKIM (selector `mail`) | `rspamd.com/apt-stable` |
+| Roundcube 1.6 LTS | **webmail** cho người dùng: đọc/gửi thư, đổi mật khẩu, lọc thư | GitHub release |
+| PostfixAdmin 4 | **trang quản trị**: domain, hộp thư, alias | GitHub release |
 
-Bản ghi của Stalwart (A `mail`, MX `mail.hexbox.vn`, SPF `ip4:45.119.212.162`, DKIM `v1-*-20261127`) đã xoá.
+Dữ liệu cấu hình (domain/hộp thư/alias) trong SQLite `/var/lib/postfixadmin/postfixadmin.db`; thư ở `/var/vmail/<domain>/<user>/Maildir`.
+RAM cả bộ ~410 MB (máy còn ~1 GB trống, CrowdSec chiếm 1,8 GB).
 
-## Đã gỡ (2026-11-27)
-- `rvs`: dịch vụ `stalwart`, binary, user, `/etc/stalwart`, `/var/lib/stalwart`; cổng 25/465/587/993/18080 không còn ai nghe.
-  Sao lưu: `/root/backups/stalwart-20261127231002.tgz` trên `rvs` (xoá khi chắc không cần).
-- gitops `apps/copilot`: `mailWeb`, `templates/mail-web.yaml`, CA origin-pull; secret `mail-web-tls`, `mail-admin-tls`.
-- Cloudflare: Access app `mail-admin` + policy, Configuration Rule SSL cho `mail-admin`, Authenticated Origin Pulls (tắt).
+## Cài / nâng cấp
+`deploy/mail/install.sh` (chạy lại được; đổi `ROUNDCUBE` / `POSTFIXADMIN` trong script để nâng cấp). Script sinh mật khẩu
+vào `/root/mail-credentials` (0600, không in ra): `ADMIN_*` (quản trị + hộp thư `admin@`), `NOREPLY_*` (hộp thư
+`no-reply@` cho Copilot gửi mail). Xem: `ssh 45.119.212.162-vps cat /root/mail-credentials`.
+
+## Dùng
+- **Webmail**: https://mail.hexbox.vn — đăng nhập bằng địa chỉ đầy đủ (vd. `admin@hexbox.vn`) hoặc chỉ phần trước `@`.
+  Cài đặt → Mật khẩu để tự đổi mật khẩu; Cài đặt → Bộ lọc (Sieve).
+- **Quản trị**: https://mail.hexbox.vn/postfixadmin/ — đăng nhập `admin@hexbox.vn`; thêm hộp thư ở Virtual List → Add Mailbox,
+  alias ở Add Alias. Alias mặc định `abuse@ hostmaster@ postmaster@ webmaster@` → `admin@`.
+- **Ứng dụng mail** (Thunderbird, Apple Mail, điện thoại): IMAP `mail.hexbox.vn:993` SSL/TLS; SMTP `mail.hexbox.vn:465` SSL/TLS
+  (hoặc 587 STARTTLS); tên đăng nhập = địa chỉ đầy đủ.
+- **Copilot gửi mail**: SMTP `mail.hexbox.vn:587` STARTTLS, user `no-reply@hexbox.vn` (Postfix chặn gửi bằng địa chỉ khác
+  với tài khoản đăng nhập).
+
+## Web qua Traefik
+Cổng 80/443 của IP thuộc Traefik (k3s trên cenos). gitops `apps/copilot` (`mailWeb`, `templates/mail-web.yaml`): Traefik →
+pod nginx `mail-web-proxy` → WireGuard `10.8.0.1:18080` → nginx + PHP-FPM trên rvs. Cổng 80 cho
+`/.well-known/acme-challenge/` đi thẳng (certbot trên rvs), còn lại chuyển HTTPS; HTTPS dùng chứng chỉ cert-manager `mail-web-tls`.
+
+## TLS cổng mail
+certbot (webroot `/var/www/letsencrypt`, khoá ECDSA, đăng ký không email) cấp `/etc/letsencrypt/live/mail.hexbox.vn/`;
+`certbot.timer` tự gia hạn, hook `renewal-hooks/deploy/mail-reload` reload Postfix + Dovecot.
+
+## DNS (Cloudflare, DNS only)
+| Tên | Bản ghi |
+|---|---|
+| `mail.hexbox.vn` | A `45.119.212.162` (**DNS only** — không proxy, SMTP/IMAP không qua được Cloudflare) |
+| `hexbox.vn` | MX `10 mail.hexbox.vn` · TXT `v=spf1 mx ~all` |
+| `mail._domainkey` | DKIM RSA 2048 (`/var/lib/rspamd/dkim/hexbox.vn.mail.txt`) |
+| `_dmarc` | `v=DMARC1; p=none; rua=mailto:postmaster@hexbox.vn` (siết `quarantine` khi gửi ổn định) |
+
+## Đã kiểm (2026-11-27)
+- Cổng 25 từ Internet: check-host 5/6 điểm vào được; 465/587/993 chứng chỉ Let's Encrypt `mail.hexbox.vn`.
+- Giao nội bộ vào `admin@`; gửi qua 587 có xác thực bằng `no-reply@` → thư có `DKIM-Signature d=hexbox.vn s=mail`.
+- IMAP xác thực được; thư mục Drafts/Sent/Junk/Trash/Archive tự tạo. Roundcube và PostfixAdmin mở được qua HTTPS.
+
+## Lưu ý
+- Mọi khách web tới nginx trên rvs cùng IP `10.8.0.2` (IP thật mất ở svclb) → không chặn brute-force theo IP được; đặt mật khẩu dài.
+- Bản cũ Stalwart: sao lưu `/root/backups/stalwart-20261127231002.tgz` trên rvs (xoá khi chắc không cần).
 
 ## Còn phải làm
-1. Copilot gửi mail qua Email Sending (REST, token trong secret `copilot-env`) — quyết định nâng Workers Paid trước khi gửi
-   cho người dùng thật.
-2. Đăng nhập Google (cần OAuth client của Google).
+1. **PTR** `45.119.212.162 → mail.hexbox.vn` (ticket Long Vân) — thiếu PTR thì Gmail/Outlook dễ xếp spam hoặc từ chối.
+2. Copilot gửi mail qua `no-reply@` (cấu hình SMTP + secret), đăng nhập Google.
+3. Sao lưu `/var/vmail`, `/var/lib/postfixadmin`, `/var/lib/roundcube`, `/var/lib/rspamd/dkim` định kỳ sang cenos.
