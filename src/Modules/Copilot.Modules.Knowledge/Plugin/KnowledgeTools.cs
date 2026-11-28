@@ -12,8 +12,9 @@ public static class KnowledgeTools
 {
     public static readonly ToolPlugin Plugin = new("knowledge", "Tri thức & tài liệu",
         "Search the workspace knowledge base and documents attached to this conversation (semantic search + entity graph); cite sources as [n].",
-        ["knowledge_*"], ["tài liệu", "quy định", "chính sách", "quy trình", "theo", "nguồn", "tri thức", "hướng dẫn", "knowledge", "document", "policy",
-            "trong file", "đính kèm", "📎", "hỏi", "tra cứu", "search", "tìm"]);
+        ["knowledge_*"], ["tài liệu", "quy định", "quy chế", "chính sách", "quy trình", "tri thức", "kho tri thức", "nội bộ", "hướng dẫn", "knowledge",
+            "document", "documents", "policy", "trong file", "đính kèm", "📎", "tra cứu", "tác giả", "người làm ra", "ai tạo ra", "ai làm ra",
+            "who made", "who built", "who created"]);
 
     public static AIFunction Search(KnowledgeSearch search) => AIFunctionFactory.Create(
         async (AIFunctionArguments args, string query, CancellationToken ct, int limit = 6) =>

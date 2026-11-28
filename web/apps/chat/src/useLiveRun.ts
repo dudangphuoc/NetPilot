@@ -3,11 +3,14 @@ import { api, errorMessage, type AgentEvent } from "@copilot/client";
 
 export type LiveTool = { callId: string; tool: string; args: string; result?: string; isError?: boolean; clientSide?: boolean };
 export type LiveApproval = { approvalId: string; callId: string; tool: string; argsJson: string; rule: string; state: "pending" | "approved" | "rejected"; decidedBy?: string };
+export type LiveNode = { node: string; detail: string; outcome?: string; durationMs?: number };
 export type LiveRun = {
   runId: string;
   text: string;
   reasoning: string;
   tools: LiveTool[];
+  /** Run graph nodes so far (C-51): route, work, check. */
+  nodes: LiveNode[];
   approvals: LiveApproval[];
   status: "streaming" | "waiting" | "done" | "failed" | "stopped";
   error?: { code: string; message: string };
@@ -31,7 +34,7 @@ export function useLiveRun(onSettled: () => void) {
     if (e.seq > 0n) lastSeq.current = e.seq;
     setLive((prev) => {
       if (!prev) return prev;
-      const next: LiveRun = { ...prev, tools: [...prev.tools], approvals: [...prev.approvals] };
+      const next: LiveRun = { ...prev, tools: [...prev.tools], approvals: [...prev.approvals], nodes: [...prev.nodes] };
       const k = e.kind;
       switch (k.case) {
         case "textDelta": next.text += k.value.delta; next.status = "streaming"; break;
@@ -50,6 +53,12 @@ export function useLiveRun(onSettled: () => void) {
             lastInput: Number(k.value.inputTokens), durationMs: prev.usage.durationMs + Number(k.value.durationMs), model: k.value.model || prev.usage.model,
           };
           break;
+        case "nodeEntered": next.nodes.push({ node: k.value.node, detail: k.value.detail }); break;
+        case "nodeExited": {
+          const i = next.nodes.map((n) => n.node === k.value.node && n.outcome === undefined).lastIndexOf(true);
+          if (i >= 0) next.nodes[i] = { ...next.nodes[i], outcome: k.value.outcome, durationMs: Number(k.value.durationMs) };
+          break;
+        }
         case "runSuspended": next.status = "waiting"; break;
         case "runFinished": next.status = "done"; break;
         case "runError": next.status = k.value.code === "RUN_CANCELLED" ? "stopped" : "failed"; next.error = { code: k.value.code, message: k.value.message }; break;
@@ -81,14 +90,14 @@ export function useLiveRun(onSettled: () => void) {
 
   const begin = (runId: string) => {
     lastSeq.current = 0n;
-    setLive({ runId, text: "", reasoning: "", tools: [], approvals: [], status: "streaming", usage: NO_USAGE });
+    setLive({ runId, text: "", reasoning: "", tools: [], nodes: [], approvals: [], status: "streaming", usage: NO_USAGE });
   };
 
   /** New turn or regenerate: the first item carries the ids; the rest are events. */
   const start = useCallback(async (open: (signal: AbortSignal) => AsyncIterable<{ turn?: Turn; event?: AgentEvent }>, onTurn: (t: Turn) => void) => {
     const controller = new AbortController();
     abort.current = controller;
-    setLive({ runId: "", text: "", reasoning: "", tools: [], approvals: [], status: "streaming", usage: NO_USAGE });
+    setLive({ runId: "", text: "", reasoning: "", tools: [], nodes: [], approvals: [], status: "streaming", usage: NO_USAGE });
     lastSeq.current = 0n;
     try {
       const iterator = open(controller.signal)[Symbol.asyncIterator]();
@@ -99,7 +108,7 @@ export function useLiveRun(onSettled: () => void) {
       setLive((p) => p && { ...p, runId: turn.runId });
       await pump(turn.runId, { [Symbol.asyncIterator]: () => iterator });
     } catch (err) {
-      if (!controller.signal.aborted) setLive((p) => ({ ...(p ?? { runId: "", text: "", reasoning: "", tools: [], approvals: [], usage: NO_USAGE }), status: "failed", error: { code: "", message: errorMessage(err) } }));
+      if (!controller.signal.aborted) setLive((p) => ({ ...(p ?? { runId: "", text: "", reasoning: "", tools: [], nodes: [], approvals: [], usage: NO_USAGE }), status: "failed", error: { code: "", message: errorMessage(err) } }));
       onSettled();
     }
   }, [pump, onSettled]);

@@ -81,6 +81,7 @@ public sealed class ThreadsGrpcService(IMediator mediator) : V1.ThreadService.Th
         {
             CallId = t.CallId, Tool = t.Tool, ArgsJson = t.Args, ResultJson = t.Result, IsError = t.IsError, Done = t.Done, Approval = t.Approval,
         }));
+        run.Nodes.AddRange(i.Nodes.Select(n => new V1.RunNode { Node = n.Node, Detail = n.Detail, Outcome = n.Outcome, DurationMs = n.DurationMs }));
         return run;
     }
 

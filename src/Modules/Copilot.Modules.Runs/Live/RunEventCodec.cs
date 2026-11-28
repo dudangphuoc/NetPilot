@@ -23,6 +23,8 @@ public static class RunEventCodec
         nameof(RunSuspended) => JsonSerializer.Deserialize(payload, RunsJson.Default.RunSuspended),
         nameof(RunFinished) => JsonSerializer.Deserialize(payload, RunsJson.Default.RunFinished),
         nameof(RunFailed) => JsonSerializer.Deserialize(payload, RunsJson.Default.RunFailed),
+        nameof(NodeEntered) => JsonSerializer.Deserialize(payload, RunsJson.Default.NodeEntered),
+        nameof(NodeExited) => JsonSerializer.Deserialize(payload, RunsJson.Default.NodeExited),
         _ => null,
     };
 

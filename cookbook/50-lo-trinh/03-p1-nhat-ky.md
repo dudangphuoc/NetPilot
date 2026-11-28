@@ -705,3 +705,18 @@ workspace, hiển thị theo chủ mới); build 0 cảnh báo, CodeGate 0, `buf
 **Kiểm chứng:** kịch bản `eval_tool_criteria_history_and_decision` (chạy tại chỗ, 23/23 kịch bản harness), build 0 cảnh
 báo, CodeGate 0, `buf lint`, typecheck, i18n; xem trang Evals với dữ liệu giả lập (ma trận so sánh).
 
+## 2026-11-29 — Truy vết model nhỏ không gọi tool; đồ thị chạy và sơ đồ trong Chat (C-51)
+
+**Truy vết prod** (sau PR #22 chỉ thêm bộ đo, chưa đổi hành vi): qwen3:8b không gọi tool lượt nào; "chào" nạp cả 6 plugin vì
+preload quét cả lịch sử (gồm câu trả lời của chính trợ lý); "ai tạo ra bạn" → "do Microsoft phát triển" + link bịa — Chat
+chạy ở workspace cá nhân không có hồ sơ, hồ sơ main chỉ có tên, không có tri thức toàn hệ thống, prompt không cấm; qwen3 vẫn
+suy luận (172 đoạn) vì Ollama bỏ qua `reasoning_effort`. Suy luận **không** lộ vào câu trả lời (lưu đúng là reasoning).
+
+**Sửa:** Route (câu hỏi mới nhất, nguyên từ) → Work (tool của nhánh, temperature 0.2) → Check (trả lời không gọi tool thì hỏi
+lại một lần, câu đầu không stream) → trả lời; sự kiện node → sơ đồ trong Chat (sống và sau khi tải lại) và Admin SessionFlow
+(thêm bước route/check, sửa nhãn duyệt đọc nhầm `state`). Danh tính cứng trong prompt; hồ sơ main làm mặc định; `/no_think`.
+
+**Kiểm chứng:** kịch bản `expert_route_and_required_tool_check`, `workspace_without_profile_uses_main_identity`
+(24/24 kịch bản harness tại chỗ), build 0 cảnh báo, CodeGate 0, `buf lint`, typecheck, i18n; xem sơ đồ trong Chat với dữ liệu
+giả lập. **Chưa:** đo lại bằng bộ `tools` trên qwen3:8b thật (cần chạy trên prod sau khi merge).
+

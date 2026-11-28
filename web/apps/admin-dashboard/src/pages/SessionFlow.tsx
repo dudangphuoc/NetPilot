@@ -30,8 +30,10 @@ export function SessionFlow({ events }: { events: RunEventRecord[] }) {
           const y = 48 + i * 34, x1 = x(h.from), x2 = x(h.to), mid = (x1 + x2) / 2;
           return (
             <g key={i} className={h.error ? "text-danger" : h.to === "copilot" ? "text-emerald-500" : "text-sky-500"}>
-              <line x1={x1} y1={y} x2={x2 + (x2 > x1 ? -4 : 4)} y2={y} stroke="currentColor" strokeWidth={1.5} markerEnd="url(#arrow)" />
-              <text x={mid} y={y - 5} textAnchor="middle" fontSize={11} className="fill-fg">{h.label}</text>
+              {x1 === x2
+                ? <path d={`M${x1},${y - 8} C${x1 + 34},${y - 14} ${x1 + 34},${y + 10} ${x1 + 4},${y + 6}`} fill="none" stroke="currentColor" strokeWidth={1.5} markerEnd="url(#arrow)" />
+                : <line x1={x1} y1={y} x2={x2 + (x2 > x1 ? -4 : 4)} y2={y} stroke="currentColor" strokeWidth={1.5} markerEnd="url(#arrow)" />}
+              <text x={x1 === x2 ? x1 + 40 : mid} y={y - 5} textAnchor={x1 === x2 ? "start" : "middle"} fontSize={11} className="fill-fg">{h.label}</text>
               {h.detail && <text x={mid} y={y + 12} textAnchor="middle" fontSize={9.5} className="fill-fg-muted">{h.detail.length > 46 ? h.detail.slice(0, 45) + "…" : h.detail}</text>}
             </g>
           );
@@ -53,7 +55,11 @@ function hopsOf(events: RunEventRecord[]): Hop[] {
       case "ToolCallStarted": tools.set(p.call_id, p.tool); hops.push({ from: "copilot", to: "tools", label: p.tool, detail: serviceOf(p.tool).label, seq }); break;
       case "ToolCallCompleted": hops.push({ from: "tools", to: "copilot", label: p.is_error ? t("lỗi") : t("kết quả"), detail: String(p.result_json ?? "").slice(0, 60), error: p.is_error, seq }); break;
       case "ApprovalRequested": hops.push({ from: "copilot", to: "approval", label: t("xin duyệt {tool}", { tool: p.tool }), detail: p.rule, seq }); break;
-      case "ApprovalResolved": hops.push({ from: "approval", to: "copilot", label: p.state, detail: p.decided_by, error: p.state !== "approved", seq }); break;
+      case "ApprovalResolved": hops.push({ from: "approval", to: "copilot", label: p.approved ? t("đã duyệt") : t("từ chối"), detail: p.decided_by, error: !p.approved, seq }); break;
+      case "NodeExited":
+        if (p.node === "route") hops.push({ from: "copilot", to: "copilot", label: t("phân tích câu hỏi → {x}", { x: p.outcome === "chat" ? t("không cần tool") : p.outcome }), seq });
+        if (p.node === "check") hops.push({ from: "copilot", to: "model", label: t("yêu cầu lại: phải gọi tool"), detail: p.outcome, error: !String(p.outcome).includes("tool called"), seq });
+        break;
       case "RunFinished": hops.push({ from: "copilot", to: "user", label: t("trả lời"), detail: t("{i} → {o} token", { i: p.input_tokens, o: p.output_tokens }), seq }); break;
       case "RunFailed": hops.push({ from: "copilot", to: "user", label: p.code, detail: p.message, error: true, seq }); break;
       case "RunSuspended": hops.push({ from: "copilot", to: "user", label: t("tạm dừng"), detail: p.reason, seq }); break;

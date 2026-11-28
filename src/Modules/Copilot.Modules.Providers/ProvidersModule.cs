@@ -54,6 +54,6 @@ public sealed class ProvidersModule : IHarnessModule
         var section = configuration.GetSection("Providers:Default");
         if (section["Endpoint"] is not { Length: > 0 } endpoint) return null;
         var client = sp.GetRequiredService<ChatClientFactory>().OpenAi(endpoint, section["ApiKey"] ?? "none", section["Model"] ?? "default");
-        return section["ReasoningEffort"] is { } effort ? new ReasoningEffortChatClient(client, effort) : client;
+        return section["ReasoningEffort"] is { } effort ? new ReasoningEffortChatClient(client, effort, section["Model"] ?? "") : client;
     }
 }
