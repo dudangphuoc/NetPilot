@@ -114,10 +114,13 @@ export function Conversation({ threadId, onMenu }: { threadId?: string; onMenu: 
   const visible = pending && live ? cut(nodes, pending.anchor) : nodes;
   const done = live && (live.status === "done" || live.status === "stopped") && messages.some((m) => m.runId === live.runId);
   useEffect(() => { if (done) { setPending(null); clear(); } }, [done, clear]);
+  // The run ended but its answer is not in the thread yet: a message sent now would hang off the old last node and land
+  // on a side branch, so sending waits (a fraction of a second) until the thread has the answer.
+  const settling = !!pending && !!live && (live.status === "done" || live.status === "stopped") && !done;
 
   const empty = !threadId && visible.length === 0 && !(pending && live);
   const composer = (
-    <Composer key={threadId ?? "new"} threadId={threadId} busy={busy} workspaceId={ws} view={view} autoPercent={insights.data?.autoCompactPercent ?? 0}
+    <Composer key={threadId ?? "new"} threadId={threadId} busy={busy} settling={settling} workspaceId={ws} view={view} autoPercent={insights.data?.autoCompactPercent ?? 0}
       model={model} onModel={setModel} large={empty}
       onSend={(t, files) => void send(t, undefined, files)} onStop={() => void stop()} />
   );
@@ -400,8 +403,8 @@ function CopyButton({ text }: { text: string }) {
   return <button className="hover:text-fg" onClick={() => void navigator.clipboard.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1200); })} aria-label={tr("Sao chép")}>{done ? <Check size={14} /> : <Copy size={14} />}</button>;
 }
 
-function Composer({ threadId, workspaceId, busy, view, autoPercent, model, onModel, onSend, onStop, large }: {
-  threadId?: string; workspaceId: string; busy: boolean; view: ContextView | null; autoPercent: number; model: string; onModel: (m: string) => void; large?: boolean;
+function Composer({ threadId, workspaceId, busy, settling = false, view, autoPercent, model, onModel, onSend, onStop, large }: {
+  threadId?: string; workspaceId: string; busy: boolean; settling?: boolean; view: ContextView | null; autoPercent: number; model: string; onModel: (m: string) => void; large?: boolean;
   onSend: (t: string, files: string[]) => void; onStop: () => void;
 }) {
   const models = useModels();
@@ -419,7 +422,7 @@ function Composer({ threadId, workspaceId, busy, view, autoPercent, model, onMod
     el.style.height = `${Math.min(el.scrollHeight, 288)}px`;
     el.style.overflowY = el.scrollHeight > 288 ? "auto" : "hidden";
   }, [text]);
-  const canSend = (text.trim() || files.ready.length > 0) && !files.pending && !busy;
+  const canSend = (text.trim() || files.ready.length > 0) && !files.pending && !busy && !settling;
   const submit = () => { if (!canSend) return; onSend(text.trim(), files.ready); setText(""); files.clear(); };
   const left = view && autoPercent > 0 ? Math.max(0, Math.round(autoPercent - (view.used * 100) / view.window)) : null;
   return (
