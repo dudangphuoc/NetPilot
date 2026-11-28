@@ -1,71 +1,55 @@
-/* Landing only (C-38): a deep violet night theme on top of the shared tokens, pill buttons with a lit edge, dotted grid,
-   glow orbs. Motion lives in motion.ts (GSAP); everything here is static so the page reads fine without JS motion. */
-.landing {
-  --t-bg: #0b0614; --t-surface: #140c22; --t-surface-2: #1c1230; --t-overlay: #1c1230;
-  --t-fg: #f5f3ff; --t-fg-muted: #b4a9c9; --t-fg-subtle: #7d7194; --t-line: #2a1f3d;
-  --t-primary: #8b5cf6; --t-primary-fg: #ffffff; --t-accent: #e879f9;
-  --glow: 139 92 246;
-  background: var(--t-bg); color: var(--t-fg);
-  font-feature-settings: "ss01", "cv11";
-}
-[data-theme=light] .landing, .landing[data-theme=light] {
-  --t-bg: #fbfaff; --t-surface: #ffffff; --t-surface-2: #f4f0ff; --t-overlay: #ffffff;
-  --t-fg: #1a1230; --t-fg-muted: #5b4f73; --t-fg-subtle: #8f84a6; --t-line: #e7e0f5;
-}
+/* Landing (C-38, restyled C-47): the shared neutral tokens (index.css) in both themes, violet only as accent. Flat
+   surfaces with hairline borders, 6–10 px corners, hover = a colour change and nothing else (no lift, no glow).
+   Motion lives in motion.ts (GSAP) and the dot field in packages/ui/DotField.tsx; everything here is static. */
+.landing { background: var(--t-bg); color: var(--t-fg); font-feature-settings: "ss01", "cv11"; }
 
-.dots {
-  background-image: radial-gradient(color-mix(in oklab, var(--t-fg) 14%, transparent) 1px, transparent 1px);
-  background-size: 22px 22px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black 40%, transparent 80%);
-}
-.orb { position: absolute; border-radius: 9999px; filter: blur(90px); pointer-events: none; }
-.orb-a { background: rgb(var(--glow) / .45); }
-.orb-b { background: color-mix(in oklab, var(--t-accent) 35%, transparent); }
+.site { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 1.5rem; }
 
-.pill {
-  display: inline-flex; align-items: center; gap: .5rem; border-radius: .625rem; padding: .65rem 1.25rem; font-weight: 500;
-  font-size: .95rem; transition: transform .2s, box-shadow .2s, background .2s;
-}
-.pill-primary {
-  background: linear-gradient(180deg, #a78bfa, #7c3aed); color: #fff;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 0 0 1px rgb(var(--glow) / .6), 0 10px 30px -8px rgb(var(--glow) / .7);
-}
-.pill-primary:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .4), 0 0 0 1px rgb(var(--glow) / .8), 0 14px 40px -8px rgb(var(--glow) / .9); }
-.pill-ghost {
-  background: color-mix(in oklab, var(--t-surface-2) 70%, transparent); color: var(--t-fg);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 0 0 1px var(--t-line);
-}
-.pill-ghost:hover { background: var(--t-surface-2); }
-.tag {
-  display: inline-flex; align-items: center; gap: .45rem; border-radius: .375rem; padding: .3rem .8rem; font-size: .75rem;
-  color: var(--t-fg-muted); background: color-mix(in oklab, var(--t-surface-2) 80%, transparent);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 0 0 1px var(--t-line);
-}
-.tag::before { content: ""; width: 6px; height: 6px; border-radius: 9999px; background: var(--t-primary); box-shadow: 0 0 8px rgb(var(--glow)); }
+.display { font-size: clamp(2.5rem, 6.5vw, 4.5rem); font-weight: 500; line-height: 1.02; letter-spacing: -0.035em; }
+.heading { font-size: clamp(1.9rem, 4vw, 3rem); font-weight: 500; line-height: 1.08; letter-spacing: -0.03em; }
+.lede { font-size: clamp(1.0625rem, 1.5vw, 1.25rem); line-height: 1.5; letter-spacing: -0.01em; }
+.eyebrow { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .02em; color: var(--t-fg-subtle); text-transform: uppercase; }
 
-.lcard {
-  position: relative; border-radius: .75rem; background: linear-gradient(180deg, var(--t-surface), color-mix(in oklab, var(--t-surface) 60%, var(--t-bg)));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 0 0 1px var(--t-line);
+.btn-l {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; height: 2.75rem; padding: 0 1.25rem;
+  border-radius: 6px; font-size: .9rem; font-weight: 500; letter-spacing: -0.005em; white-space: nowrap;
+  transition: background-color .15s, border-color .15s, color .15s;
 }
-.lcard-glow::after {
-  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
-  background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 0%), rgb(var(--glow) / .18), transparent 40%);
-}
-.lcard-glow:hover::after { opacity: 1; }
+.btn-l-sm { height: 2rem; padding: 0 .85rem; font-size: .8125rem; }
+.btn-solid { background: var(--t-invert); color: var(--t-invert-fg); }
+.btn-solid:hover { background: color-mix(in oklab, var(--t-invert) 86%, var(--t-bg)); }
+.btn-line { border: 1px solid var(--t-line); color: var(--t-fg); background: color-mix(in oklab, var(--t-bg) 70%, transparent); }
+.btn-line:hover { border-color: color-mix(in oklab, var(--t-fg) 28%, transparent); background: var(--t-surface-2); }
 
-.gradient-text { background: linear-gradient(90deg, #f5d0fe, #c4b5fd 45%, #8b5cf6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lcard { position: relative; border-radius: 8px; background: var(--t-surface); border: 1px solid var(--t-line); }
+.chip { display: inline-flex; align-items: center; gap: .35rem; border-radius: 4px; border: 1px solid var(--t-line); padding: .05rem .4rem; font-size: .75rem; color: var(--t-fg-muted); }
+.accent { color: var(--t-accent); }
+
 .word { display: inline-block; will-change: transform, opacity; }
-.reveal-words .word { color: var(--t-fg); }
-
-.frame { perspective: 1400px; }
-.frame > * { transform-origin: 50% 0%; }
-
 .marquee { mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent); }
 
 .pulse-dot { animation: pulse 2s infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 60%, transparent); } 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
 
-.guide h2 { font-size: 1.25rem; font-weight: 600; margin: 2.25rem 0 .75rem; }
+/* Hero demo (Demo.tsx). */
+.demo-tabs { display: inline-flex; gap: 2px; border-radius: 8px; border: 1px solid var(--t-line); background: color-mix(in oklab, var(--t-surface) 70%, transparent); padding: 3px; backdrop-filter: blur(8px); }
+.demo-tab { height: 2rem; border-radius: 5px; padding: 0 .85rem; font-size: .8125rem; font-weight: 500; color: var(--t-fg-muted); transition: background-color .15s, color .15s; white-space: nowrap; }
+.demo-tab:hover { color: var(--t-fg); }
+.demo-tab[aria-selected=true] { background: var(--t-surface-2); color: var(--t-fg); box-shadow: 0 1px 2px rgb(0 0 0 / .2); }
+.demo-window { border-radius: 10px; border: 1px solid var(--t-line); background: var(--t-surface); box-shadow: 0 30px 80px -40px rgb(0 0 0 / .55); }
+.demo-progress { position: absolute; inset: auto 0 0 0; height: 2px; background: var(--t-accent); transform-origin: 0 50%; }
+.caret::after { content: ""; display: inline-block; width: 1px; height: 1em; margin-left: 1px; vertical-align: -0.15em; background: currentColor; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.spin { animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.appear { animation: appear .35s ease-out both; }
+@keyframes appear { from { opacity: 0; transform: translateY(6px); } }
+.grow-x { animation: grow-x .5s ease-out both; transform-origin: 0 50%; }
+@keyframes grow-x { from { transform: scaleX(0); } }
+.grow-y { animation: grow-y .6s cubic-bezier(.2,.8,.2,1) both; transform-origin: 50% 100%; }
+@keyframes grow-y { from { transform: scaleY(0); } }
+
+.guide h2 { font-size: 1.25rem; font-weight: 600; margin: 2.25rem 0 .75rem; letter-spacing: -0.01em; }
 .guide p, .guide li { color: var(--t-fg-muted); line-height: 1.75; }
 .guide ul, .guide ol { padding-left: 1.25rem; margin: .5rem 0; } .guide ul { list-style: disc; } .guide ol { list-style: decimal; }
 .guide strong { color: var(--t-fg); }
@@ -73,8 +57,3 @@
 .guide table { width: 100%; border-collapse: collapse; margin: .75rem 0; font-size: .9rem; }
 .guide th, .guide td { border: 1px solid var(--t-line); padding: .5rem .75rem; text-align: left; vertical-align: top; }
 .guide th { background: var(--t-surface-2); }
-
-/* Reduced motion (set by motion.ts): the pinned statements become a plain list. */
-.calm .pin-stage { height: auto; display: grid; gap: 2.5rem; padding-block: 6rem; }
-.calm .pin-line { position: static; transform: none; translate: none; }
-@media (prefers-reduced-motion: reduce) { .pill, .lcard-glow::after { transition: none; } .pulse-dot { animation: none; } }

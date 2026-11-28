@@ -15,8 +15,8 @@
   --radius-sm: 6px;
   --radius-md: 6px;
   --radius-lg: 6px;
-  --radius-xl: 10px;
-  --radius-2xl: 14px;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
 
   --color-bg: var(--t-bg);
   --color-surface: var(--t-surface);
@@ -29,6 +29,8 @@
   --color-primary: var(--t-primary);
   --color-primary-fg: var(--t-primary-fg);
   --color-accent: var(--t-accent);
+  --color-invert: var(--t-invert);
+  --color-invert-fg: var(--t-invert-fg);
   --color-success: var(--t-success);
   --color-warning: var(--t-warning);
   --color-danger: var(--t-danger);
@@ -50,15 +52,18 @@
   --color-violet-50: var(--v50); --color-violet-100: var(--v100); --color-violet-200: var(--v200); --color-violet-500: #8b5cf6; --color-violet-600: var(--v600); --color-violet-700: var(--v700);
 }
 
-/* Light */
+/* Light — C-47: one neutral (zinc) scale mirrored between the two themes, the brand violet only as accent, so switching
+   theme keeps the same balance (each step of the light scale is the dark step read the other way round). */
 :root, [data-theme=light] {
   color-scheme: light;
-  --t-bg: #f6f7f9; --t-surface: #ffffff; --t-surface-2: #f3f4f6; --t-overlay: #ffffff;
-  --t-fg: #0f172a; --t-fg-muted: #475569; --t-fg-subtle: #94a3b8; --t-line: #e2e8f0;
-  --t-primary: #7c3aed; --t-primary-fg: #ffffff; --t-accent: #c026d3;
+  --t-bg: #fafafa; --t-surface: #ffffff; --t-surface-2: #f4f4f5; --t-overlay: #ffffff;
+  --t-fg: #09090b; --t-fg-muted: #52525b; --t-fg-subtle: #8b8b94; --t-line: #e4e4e7;
+  --t-primary: #7c3aed; --t-primary-fg: #ffffff; --t-accent: #7c3aed;
   --t-success: #059669; --t-warning: #d97706; --t-danger: #e11d48; --t-info: #0284c7;
-  --s50: #f8fafc; --s100: #f1f5f9; --s200: #e2e8f0; --s300: #cbd5e1; --s400: #94a3b8; --s500: #64748b;
-  --s600: #475569; --s700: #334155; --s800: #1e293b; --s900: #0f172a; --s950: #020617;
+  --t-invert: #09090b; --t-invert-fg: #fafafa;
+  --dot: 9 9 11; --dot-hi: 124 58 237; --dot-a: .13; --logo-node: #7c3aed;
+  --s50: #fafafa; --s100: #f4f4f5; --s200: #e4e4e7; --s300: #d4d4d8; --s400: #a1a1aa; --s500: #71717a;
+  --s600: #52525b; --s700: #3f3f46; --s800: #27272a; --s900: #18181b; --s950: #09090b;
   --b50: #f5f3ff; --b100: #ede9fe; --b600: #6d28d9; --b700: #5b21b6;
   --r50: #fff1f2; --r100: #ffe4e6; --r200: #fecdd3; --r600: #e11d48; --r700: #be123c; --r800: #9f1239;
   --a50: #fffbeb; --a100: #fef3c7; --a200: #fde68a; --a600: #d97706; --a700: #b45309; --a800: #92400e;
@@ -70,12 +75,14 @@
 /* Dark (default) — slate scale inverted: low numbers = dark backgrounds, high numbers = light text */
 [data-theme=dark] {
   color-scheme: dark;
-  --t-bg: #0c0b12; --t-surface: #14121c; --t-surface-2: #1c1927; --t-overlay: #1c1927;
-  --t-fg: #ebe9f2; --t-fg-muted: #aaa5bb; --t-fg-subtle: #736e86; --t-line: #29253a;
-  --t-primary: #8b5cf6; --t-primary-fg: #ffffff; --t-accent: #e879f9;
+  --t-bg: #09090b; --t-surface: #111113; --t-surface-2: #18181b; --t-overlay: #1c1c1f;
+  --t-fg: #f4f4f5; --t-fg-muted: #a1a1aa; --t-fg-subtle: #71717a; --t-line: #27272a;
+  --t-primary: #8b5cf6; --t-primary-fg: #ffffff; --t-accent: #a78bfa;
   --t-success: #34d399; --t-warning: #fbbf24; --t-danger: #fb7185; --t-info: #38bdf8;
-  --s50: #11151b; --s100: #1b2029; --s200: #262c37; --s300: #343b48; --s400: #5b6475; --s500: #8a93a3;
-  --s600: #a9b1bf; --s700: #c7cdd7; --s800: #dfe3ea; --s900: #eef1f5; --s950: #f8fafc;
+  --t-invert: #f4f4f5; --t-invert-fg: #09090b;
+  --dot: 255 255 255; --dot-hi: 196 181 253; --dot-a: .17; --logo-node: #a78bfa;
+  --s50: #111113; --s100: #18181b; --s200: #232327; --s300: #303036; --s400: #52525b; --s500: #8b8b94;
+  --s600: #a1a1aa; --s700: #c4c4cc; --s800: #e4e4e7; --s900: #f4f4f5; --s950: #fafafa;
   --b50: #1e1533; --b100: #2a1d47; --b600: #a78bfa; --b700: #c4b5fd;
   --r50: #2a1419; --r100: #3a1a21; --r200: #5a2430; --r600: #fb7185; --r700: #fda4af; --r800: #fecdd3;
   --a50: #2a2010; --a100: #3a2c12; --a200: #5c4514; --a600: #fbbf24; --a700: #fcd34d; --a800: #fde68a;
@@ -92,7 +99,7 @@ code, pre, .mono { font-family: var(--font-mono); }
 /* Tailwind v4: shared classes declared with @utility. */
 @utility card { @apply rounded-xl border border-line bg-surface p-4 shadow-[0_1px_0_rgb(255_255_255/0.03)_inset]; }
 @utility btn-base { @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50; }
-@utility btn-primary { @apply btn-base bg-primary text-primary-fg hover:brightness-110; }
+@utility btn-primary { @apply btn-base bg-primary text-primary-fg hover:bg-primary/90; }
 @utility btn-ghost { @apply btn-base border border-line bg-surface text-fg hover:bg-surface-2; }
 @utility btn-danger { @apply btn-base bg-danger text-white hover:brightness-110; }
 @utility input { @apply w-full rounded-md border border-line bg-surface-2 px-3 py-1.5 text-sm text-fg outline-none placeholder:text-fg-subtle focus:border-primary focus:ring-2 focus:ring-primary/25; }
@@ -143,3 +150,11 @@ body { font-size: 14px; }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
 ::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--t-fg) 16%, transparent); border-radius: 9999px; border: 2px solid transparent; background-clip: padding-box; }
 ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in oklab, var(--t-fg) 30%, transparent); }
+
+/* Dot grid (DotField.tsx): the static layer; the canvas on top lights the dots near the pointer. */
+.dot-grid { background-image: radial-gradient(circle at center, rgb(var(--dot) / var(--dot-a)) 1px, transparent 1.6px); background-size: var(--dot-gap, 22px) var(--dot-gap, 22px); }
+.dot-field { transition: opacity .5s ease; }
+.dot-field[data-active=false] { opacity: 0; }
+
+/* Theme switch (theme.tsx): a short cross-fade where View Transitions exist. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; animation-timing-function: ease-out; }

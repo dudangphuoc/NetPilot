@@ -644,3 +644,27 @@ tại chỗ: Người dùng (tạo, panel, xác nhận xoá), Workspace, Tri th�
 
 **Kiểm chứng:** kịch bản `runs_and_usage_scoped_by_role`, `invites_join_workspace_and_owner_rules`,
 `role_matrix_editable_by_instance_admin`; 137/140 tại chỗ (3 bài tri thức cần bge-m3); xem giao diện trên server tại chỗ.
+
+## 2026-11-28 — Landing ở hexbox.vn, giao diện làm lại theo orca.dev (C-47)
+
+- **Tên miền**: `Web:LandingHost` — landing ở `hexbox.vn`, `copilot.hexbox.vn/` chuyển sang đó, sub-domain workspace mở Chat,
+  `/chat` trên `hexbox.vn` về host app. Cần gitops (runbook 60/02 §5).
+- **Giao diện** (landing, Chat, Admin): thang zinc đối xứng sáng/tối, tím chỉ là điểm nhấn; header full-width khung 1200 px;
+  bo góc 4–10 px (`--radius-xl` 8, `--radius-2xl` 10); nút phẳng, hover chỉ đổi màu (bỏ nhấc nút, viền phát sáng, đèn theo
+  chuột trên thẻ); logo mới `LogoMark` + `favicon.svg` cho cả 3 app; trang đăng nhập có logo.
+- **Landing**: nội dung viết lại (VI/EN); ảnh tĩnh của app → demo tương tác `Demo.tsx` (hỏi tài liệu, duyệt hành động — bấm
+  Phê duyệt/Từ chối đổi kết cục, phân tích số liệu; trace chạy theo từng bước; tự chuyển cảnh, dừng khi khuất); bỏ phần câu ghim
+  khi cuộn; nút sáng/tối; "130+" kịch bản (bộ đã 137+).
+- **Chuyển động** (lỗi hồi quy): trước đây `prefers-reduced-motion: reduce` tắt hết, chỉ còn fade → trình duyệt trên máy bật giảm
+  chuyển động trông như không có hiệu ứng. Nay luôn chạy, chế độ giảm chỉ rút ngắn quãng di chuyển.
+- **Nền chấm** `DotField` (packages/ui): lưới chấm CSS + canvas chỉ vẽ chấm gần con trỏ (sáng, to, ngả tím; landing có gợn
+  sóng khi bấm), dừng vẽ khi đứng yên; Chat chỉ bật ở hội thoại mới, mở hội thoại thì mờ đi.
+- **Chat**: bỏ cảnh báo vàng "chưa thuộc workspace"; bubble, nút "Cuộc trò chuyện mới", nút gửi, gợi ý phẳng; theme đổi có
+  cross-fade (View Transitions) qua `ThemeToggle` dùng chung; Admin và landing đọc cùng `copilot.theme`.
+- **Ngôn ngữ**: mặc định EN (lựa chọn đã lưu và ngôn ngữ hồ sơ vẫn được ưu tiên).
+
+**Kiểm chứng:** typecheck 3 app, `i18n-check`, build 3 app, `dotnet build` server 0 cảnh báo, CodeGate 0 vi phạm. Xem bằng
+Chromium headless: landing tối/sáng, 1440 px và 390 px (không cuộn ngang), giảm chuyển động (chữ hero vẫn chạy), demo 3 cảnh và
+nhánh Từ chối, chấm sáng theo chuột; Chat (API giả lập GetMe) tối/sáng, mở hội thoại → nền chấm tắt. **Chưa:** chạy server thật
+để thử chuyển hướng tên miền (logic đơn giản, chưa có test), Safari/Firefox thật.
+

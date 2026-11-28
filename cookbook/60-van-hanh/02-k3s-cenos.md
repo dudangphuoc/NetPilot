@@ -9,7 +9,7 @@ Dev hằng ngày vẫn chạy **infra + node** ([60/01](01-infra-va-node.md)). P
                    → sửa tag trong gitops-org/apps/copilot/values.yaml ─► ArgoCD (app copilot) đồng bộ
 
  Internet ─TLS─► Traefik ─► svc copilot ─► pod copilot ┬ server (AOT, migrations) ──► svc db ─► StatefulSet db (pgvector + AGE)
- copilot.hexbox.vn · admin. · api.                      ├ maf-runner (127.0.0.1:8091)    └─► svc sandbox (không ra ngoài)
+ hexbox.vn (landing) · copilot.hexbox.vn · admin. · api. ├ maf-runner (127.0.0.1:8091)    └─► svc sandbox (không ra ngoài)
                                                          └ wg0 10.90.0.100 ─► frp 45.119.212.162:51830 ─► hub ─► Ollama 172.31.90.20 (GPU ở nhà)
 ```
 
@@ -83,3 +83,15 @@ Mặc định tắt (`connector.enabled: false`): thẻ "GitHub Copilot" trong C
    chọn model `gpt-5-mini` ở chip model → chat. Log: `kubectl -n copilot logs deploy/copilot -c connector`.
 
 Ảnh `connector` nặng ~400 MB (runtime Copilot) nhưng lớp native chỉ đổi khi nâng `Microsoft.Copilot.SDK`.
+
+## 5. Landing ở `hexbox.vn` (C-47)
+
+Server đã hỗ trợ; bật bằng gitops (`apps/copilot`):
+
+1. Ingress `copilot`: thêm host `hexbox.vn` (cùng service, mọi path) và đưa `hexbox.vn` vào `tls.hosts` của chứng chỉ
+   (cert-manager DNS-01 như `copilot.hexbox.vn`). DNS `hexbox.vn` đã trỏ Cloudflare → cenos (đang trả 404 vì chưa có Ingress).
+2. Env server: `Web__LandingHost=hexbox.vn`.
+
+Sau đó: `copilot.hexbox.vn/` và `/guide` → `https://hexbox.vn/...`; `<slug>.copilot.hexbox.vn/` → `/chat/` của workspace đó;
+`hexbox.vn/chat/...`, `/admin-dashboard/...` → `https://copilot.hexbox.vn/...`. API công khai (trạng thái) vẫn gọi được trên
+`hexbox.vn`. Kiểm: `curl -sI https://copilot.hexbox.vn/ | grep -i location` → `https://hexbox.vn/`.

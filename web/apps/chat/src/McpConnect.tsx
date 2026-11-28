@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Bot, Plug, ShieldCheck } from "lucide-react";
+import { Plug, ShieldCheck } from "lucide-react";
 import { api, errorMessage } from "@copilot/client";
-import { ErrorBox, t as tr, useSession } from "@copilot/ui";
+import { ErrorBox, LogoMark, t as tr, useSession } from "@copilot/ui";
 
 /** MCP-07: OAuth consent. /oauth/authorize hands the request here; the signed-in user picks the workspace and allows
  * or denies, then the browser goes back to the app (Claude Desktop…) with a one-time code. */
@@ -24,7 +24,7 @@ export function McpConnect() {
         <div className="flex items-center justify-center gap-3 text-primary">
           <span className="grid size-11 place-items-center rounded-lg bg-primary/15"><Plug size={20} /></span>
           <span className="h-px w-8 bg-line" />
-          <span className="brand-mark grid size-11 place-items-center rounded-lg"><Bot size={20} /></span>
+          <span className="grid size-11 place-items-center rounded-lg border border-line bg-surface-2 text-fg"><LogoMark size={22} /></span>
         </div>
         <div className="text-center">
           <h1 className="text-lg font-semibold">{tr("{app} muốn dùng Copilot thay bạn", { app: name })}</h1>

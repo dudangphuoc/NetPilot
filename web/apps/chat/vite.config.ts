@@ -10,6 +10,7 @@ const api = process.env.COPILOT_API ?? "http://127.0.0.1:5199";
 export default defineConfig({
   root,
   base: "/chat/",
+  publicDir: fileURLToPath(new URL("../../packages/ui/public", import.meta.url)), // favicon.svg (C-47 logo)
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {

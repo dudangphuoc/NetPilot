@@ -70,10 +70,10 @@ export function LanguageSwitch() {
       avatarFileId: me.avatarUrl ? me.avatarUrl.replace("/files/", "") : "" }).then(() => queries.invalidateQueries({ queryKey: ["me"] })).catch(() => undefined);
   };
   return (
-    <span className="inline-flex overflow-hidden rounded-md border border-line text-xs" role="group" aria-label="Language">
+    <span className="inline-flex gap-0.5 rounded-md border border-line p-0.5 text-[11px] font-medium" role="group" aria-label="Language">
       {languages.map((l) => (
         <button key={l.code} onClick={() => pick(l.code)} aria-pressed={lang === l.code}
-          className={lang === l.code ? "bg-primary px-2 py-0.5 text-white" : "px-2 py-0.5 text-fg-muted hover:text-fg"}>{l.code.toUpperCase()}</button>
+          className={lang === l.code ? "rounded-[4px] bg-surface-2 px-1.5 py-0.5 text-fg" : "rounded-[4px] px-1.5 py-0.5 text-fg-subtle transition-colors hover:text-fg"}>{l.code.toUpperCase()}</button>
       ))}
     </span>
   );

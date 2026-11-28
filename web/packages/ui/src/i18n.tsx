@@ -2,6 +2,7 @@ import { Fragment, useSyncExternalStore, type ReactNode } from "react";
 import { en } from "./locales/en";
 
 /** UI languages. Vietnamese is the source language: t("…") takes the Vietnamese text and looks up the translation. */
+// The UI starts in English (C-47) until a language is chosen.
 export type Lang = "vi" | "en";
 const KEY = "copilot.lang";
 const listeners = new Set<() => void>();
@@ -9,7 +10,7 @@ const dictionaries: Record<Lang, Record<string, string> | null> = { vi: null, en
 
 function initial(): Lang {
   try { const saved = localStorage.getItem(KEY); if (saved === "vi" || saved === "en") return saved; } catch { /* storage blocked */ }
-  return typeof navigator !== "undefined" && navigator.language?.toLowerCase().startsWith("vi") ? "vi" : "en";
+  return "en"; // C-47: English unless the person picked Vietnamese (saved choice, or the profile language once signed in)
 }
 
 let current: Lang = initial();
