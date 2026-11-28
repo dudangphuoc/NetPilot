@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/evals.proto.
  */
 export const file_copilot_v1_evals: GenFile = /*@__PURE__*/
-  fileDesc("ChZjb3BpbG90L3YxL2V2YWxzLnByb3RvEgpjb3BpbG90LnYxIkUKDEV2YWxDcml0ZXJpYRIQCghjb250YWlucxgBIAMoCRIUCgxub3RfY29udGFpbnMYAiADKAkSDQoFdG9vbHMYAyADKAkiuQEKCEV2YWxDYXNlEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDQoFYWdlbnQYAyABKAkSDQoFaW5wdXQYBCABKAkSKgoIY3JpdGVyaWEYBSABKAsyGC5jb3BpbG90LnYxLkV2YWxDcml0ZXJpYRIZChFzb3VyY2VfbWVzc2FnZV9pZBgGIAEoCRIuCgp1cGRhdGVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCIoChBMaXN0Q2FzZXNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSI4ChFMaXN0Q2FzZXNSZXNwb25zZRIjCgVjYXNlcxgBIAMoCzIULmNvcGlsb3QudjEuRXZhbENhc2UipgEKD1NhdmVDYXNlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSCgoCaWQYAiABKAkSDAoEbmFtZRgDIAEoCRINCgVhZ2VudBgEIAEoCRINCgVpbnB1dBgFIAEoCRIqCghjcml0ZXJpYRgGIAEoCzIYLmNvcGlsb3QudjEuRXZhbENyaXRlcmlhEhkKEXNvdXJjZV9tZXNzYWdlX2lkGAcgASgJIh4KEFNhdmVDYXNlUmVzcG9uc2USCgoCaWQYASABKAkiNQoRRGVsZXRlQ2FzZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgoKAmlkGAIgASgJIhQKEkRlbGV0ZUNhc2VSZXNwb25zZSIvChdTZWVkRGVmYXVsdFN1aXRlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkiKQoYU2VlZERlZmF1bHRTdWl0ZVJlc3BvbnNlEg0KBWFkZGVkGAEgASgFIicKD1J1blN1aXRlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkiIgoQUnVuU3VpdGVSZXNwb25zZRIOCgZydW5faWQYASABKAkiiAEKCkNhc2VSZXN1bHQSDwoHY2FzZV9pZBgBIAEoCRIMCgRuYW1lGAIgASgJEg4KBnBhc3NlZBgDIAEoCBIQCghmYWlsdXJlcxgEIAMoCRIOCgZhbnN3ZXIYBSABKAkSFAoMdG9vbHNfY2FsbGVkGAYgAygJEhMKC2R1cmF0aW9uX21zGAcgASgDIs4BCgdFdmFsUnVuEgoKAmlkGAEgASgJEg4KBnN0YXR1cxgCIAEoCRINCgV0b3RhbBgDIAEoBRIOCgZwYXNzZWQYBCABKAUSJwoHcmVzdWx0cxgFIAMoCzIWLmNvcGlsb3QudjEuQ2FzZVJlc3VsdBIuCgpzdGFydGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgtmaW5pc2hlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiOgoTTGlzdEV2YWxSdW5zUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDQoFbGltaXQYAiABKAUiOQoUTGlzdEV2YWxSdW5zUmVzcG9uc2USIQoEcnVucxgBIAMoCzITLmNvcGlsb3QudjEuRXZhbFJ1biLDAQoIRmVlZGJhY2sSEgoKbWVzc2FnZV9pZBgBIAEoCRIRCgl0aHJlYWRfaWQYAiABKAkSDgoGcmF0aW5nGAMgASgFEg4KBnJlYXNvbhgEIAEoCRIQCghxdWVzdGlvbhgFIAEoCRIOCgZhbnN3ZXIYBiABKAkSDQoFYWdlbnQYByABKAkSDwoHdXNlcl9pZBgIIAEoCRIuCgp1cGRhdGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCI7ChNMaXN0RmVlZGJhY2tSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIOCgZyYXRpbmcYAiABKAUiOwoUTGlzdEZlZWRiYWNrUmVzcG9uc2USIwoFaXRlbXMYASADKAsyFC5jb3BpbG90LnYxLkZlZWRiYWNrMrgECgxFdmFsc1NlcnZpY2USSAoJTGlzdENhc2VzEhwuY29waWxvdC52MS5MaXN0Q2FzZXNSZXF1ZXN0Gh0uY29waWxvdC52MS5MaXN0Q2FzZXNSZXNwb25zZRJFCghTYXZlQ2FzZRIbLmNvcGlsb3QudjEuU2F2ZUNhc2VSZXF1ZXN0GhwuY29waWxvdC52MS5TYXZlQ2FzZVJlc3BvbnNlEksKCkRlbGV0ZUNhc2USHS5jb3BpbG90LnYxLkRlbGV0ZUNhc2VSZXF1ZXN0Gh4uY29waWxvdC52MS5EZWxldGVDYXNlUmVzcG9uc2USXQoQU2VlZERlZmF1bHRTdWl0ZRIjLmNvcGlsb3QudjEuU2VlZERlZmF1bHRTdWl0ZVJlcXVlc3QaJC5jb3BpbG90LnYxLlNlZWREZWZhdWx0U3VpdGVSZXNwb25zZRJFCghSdW5TdWl0ZRIbLmNvcGlsb3QudjEuUnVuU3VpdGVSZXF1ZXN0GhwuY29waWxvdC52MS5SdW5TdWl0ZVJlc3BvbnNlElEKDExpc3RFdmFsUnVucxIfLmNvcGlsb3QudjEuTGlzdEV2YWxSdW5zUmVxdWVzdBogLmNvcGlsb3QudjEuTGlzdEV2YWxSdW5zUmVzcG9uc2USUQoMTGlzdEZlZWRiYWNrEh8uY29waWxvdC52MS5MaXN0RmVlZGJhY2tSZXF1ZXN0GiAuY29waWxvdC52MS5MaXN0RmVlZGJhY2tSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("ChZjb3BpbG90L3YxL2V2YWxzLnByb3RvEgpjb3BpbG90LnYxImUKDEV2YWxDcml0ZXJpYRIQCghjb250YWlucxgBIAMoCRIUCgxub3RfY29udGFpbnMYAiADKAkSDQoFdG9vbHMYAyADKAkSEAoIbm9fdG9vbHMYBCABKAgSDAoEYXJncxgFIAMoCSLZAQoIRXZhbENhc2USCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRINCgVhZ2VudBgDIAEoCRINCgVpbnB1dBgEIAEoCRIqCghjcml0ZXJpYRgFIAEoCzIYLmNvcGlsb3QudjEuRXZhbENyaXRlcmlhEhkKEXNvdXJjZV9tZXNzYWdlX2lkGAYgASgJEi4KCnVwZGF0ZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg0KBXN1aXRlGAggASgJEg8KB2hpc3RvcnkYCSADKAkiKAoQTGlzdENhc2VzUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkiOAoRTGlzdENhc2VzUmVzcG9uc2USIwoFY2FzZXMYASADKAsyFC5jb3BpbG90LnYxLkV2YWxDYXNlIsYBCg9TYXZlQ2FzZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgoKAmlkGAIgASgJEgwKBG5hbWUYAyABKAkSDQoFYWdlbnQYBCABKAkSDQoFaW5wdXQYBSABKAkSKgoIY3JpdGVyaWEYBiABKAsyGC5jb3BpbG90LnYxLkV2YWxDcml0ZXJpYRIZChFzb3VyY2VfbWVzc2FnZV9pZBgHIAEoCRINCgVzdWl0ZRgIIAEoCRIPCgdoaXN0b3J5GAkgAygJIh4KEFNhdmVDYXNlUmVzcG9uc2USCgoCaWQYASABKAkiNQoRRGVsZXRlQ2FzZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgoKAmlkGAIgASgJIhQKEkRlbGV0ZUNhc2VSZXNwb25zZSI+ChdTZWVkRGVmYXVsdFN1aXRlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDQoFc3VpdGUYAiABKAkiKQoYU2VlZERlZmF1bHRTdWl0ZVJlc3BvbnNlEg0KBWFkZGVkGAEgASgFIlYKD1J1blN1aXRlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDQoFbW9kZWwYAiABKAkSDQoFc3VpdGUYAyABKAkSDwoHcmVwZWF0cxgEIAEoBSIiChBSdW5TdWl0ZVJlc3BvbnNlEg4KBnJ1bl9pZBgBIAEoCSLhAQoKQ2FzZVJlc3VsdBIPCgdjYXNlX2lkGAEgASgJEgwKBG5hbWUYAiABKAkSDgoGcGFzc2VkGAMgASgIEhAKCGZhaWx1cmVzGAQgAygJEg4KBmFuc3dlchgFIAEoCRIUCgx0b29sc19jYWxsZWQYBiADKAkSEwoLZHVyYXRpb25fbXMYByABKAMSDgoGcmVwZWF0GAggASgFEhAKCGRlY2lzaW9uGAkgASgJEg0KBXN0ZXBzGAogASgFEhMKC3Rvb2xfZXJyb3JzGAsgASgFEhEKCWFyZ3VtZW50cxgMIAMoCSL9AQoHRXZhbFJ1bhIKCgJpZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSDQoFdG90YWwYAyABKAUSDgoGcGFzc2VkGAQgASgFEicKB3Jlc3VsdHMYBSADKAsyFi5jb3BpbG90LnYxLkNhc2VSZXN1bHQSLgoKc3RhcnRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLZmluaXNoZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg0KBW1vZGVsGAggASgJEg0KBXN1aXRlGAkgASgJEg8KB3JlcGVhdHMYCiABKAUiOgoTTGlzdEV2YWxSdW5zUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDQoFbGltaXQYAiABKAUiOQoUTGlzdEV2YWxSdW5zUmVzcG9uc2USIQoEcnVucxgBIAMoCzITLmNvcGlsb3QudjEuRXZhbFJ1biLDAQoIRmVlZGJhY2sSEgoKbWVzc2FnZV9pZBgBIAEoCRIRCgl0aHJlYWRfaWQYAiABKAkSDgoGcmF0aW5nGAMgASgFEg4KBnJlYXNvbhgEIAEoCRIQCghxdWVzdGlvbhgFIAEoCRIOCgZhbnN3ZXIYBiABKAkSDQoFYWdlbnQYByABKAkSDwoHdXNlcl9pZBgIIAEoCRIuCgp1cGRhdGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCI7ChNMaXN0RmVlZGJhY2tSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIOCgZyYXRpbmcYAiABKAUiOwoUTGlzdEZlZWRiYWNrUmVzcG9uc2USIwoFaXRlbXMYASADKAsyFC5jb3BpbG90LnYxLkZlZWRiYWNrMrgECgxFdmFsc1NlcnZpY2USSAoJTGlzdENhc2VzEhwuY29waWxvdC52MS5MaXN0Q2FzZXNSZXF1ZXN0Gh0uY29waWxvdC52MS5MaXN0Q2FzZXNSZXNwb25zZRJFCghTYXZlQ2FzZRIbLmNvcGlsb3QudjEuU2F2ZUNhc2VSZXF1ZXN0GhwuY29waWxvdC52MS5TYXZlQ2FzZVJlc3BvbnNlEksKCkRlbGV0ZUNhc2USHS5jb3BpbG90LnYxLkRlbGV0ZUNhc2VSZXF1ZXN0Gh4uY29waWxvdC52MS5EZWxldGVDYXNlUmVzcG9uc2USXQoQU2VlZERlZmF1bHRTdWl0ZRIjLmNvcGlsb3QudjEuU2VlZERlZmF1bHRTdWl0ZVJlcXVlc3QaJC5jb3BpbG90LnYxLlNlZWREZWZhdWx0U3VpdGVSZXNwb25zZRJFCghSdW5TdWl0ZRIbLmNvcGlsb3QudjEuUnVuU3VpdGVSZXF1ZXN0GhwuY29waWxvdC52MS5SdW5TdWl0ZVJlc3BvbnNlElEKDExpc3RFdmFsUnVucxIfLmNvcGlsb3QudjEuTGlzdEV2YWxSdW5zUmVxdWVzdBogLmNvcGlsb3QudjEuTGlzdEV2YWxSdW5zUmVzcG9uc2USUQoMTGlzdEZlZWRiYWNrEh8uY29waWxvdC52MS5MaXN0RmVlZGJhY2tSZXF1ZXN0GiAuY29waWxvdC52MS5MaXN0RmVlZGJhY2tSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message copilot.v1.EvalCriteria
@@ -32,6 +32,20 @@ export type EvalCriteria = Message<"copilot.v1.EvalCriteria"> & {
    * @generated from field: repeated string tools = 3;
    */
   tools: string[];
+
+  /**
+   * No real tool may be called (tool_search / tool_load do not count), C-50.
+   *
+   * @generated from field: bool no_tools = 4;
+   */
+  noTools: boolean;
+
+  /**
+   * "tool: a|b" — some call of that tool has an argument text containing a or b (C-50).
+   *
+   * @generated from field: repeated string args = 5;
+   */
+  args: string[];
 };
 
 /**
@@ -79,6 +93,20 @@ export type EvalCase = Message<"copilot.v1.EvalCase"> & {
    * @generated from field: google.protobuf.Timestamp updated_at = 7;
    */
   updatedAt?: Timestamp | undefined;
+
+  /**
+   * default | tools | any name (C-50).
+   *
+   * @generated from field: string suite = 8;
+   */
+  suite: string;
+
+  /**
+   * Earlier turns sent before input: user, assistant, user…
+   *
+   * @generated from field: repeated string history = 9;
+   */
+  history: string[];
 };
 
 /**
@@ -162,6 +190,18 @@ export type SaveCaseRequest = Message<"copilot.v1.SaveCaseRequest"> & {
    * @generated from field: string source_message_id = 7;
    */
   sourceMessageId: string;
+
+  /**
+   * Empty: default.
+   *
+   * @generated from field: string suite = 8;
+   */
+  suite: string;
+
+  /**
+   * @generated from field: repeated string history = 9;
+   */
+  history: string[];
 };
 
 /**
@@ -231,6 +271,13 @@ export type SeedDefaultSuiteRequest = Message<"copilot.v1.SeedDefaultSuiteReques
    * @generated from field: string workspace_id = 1;
    */
   workspaceId: string;
+
+  /**
+   * default (10 cases) | tools (tool-calling measurement, 30 cases). Empty: default.
+   *
+   * @generated from field: string suite = 2;
+   */
+  suite: string;
 };
 
 /**
@@ -265,6 +312,27 @@ export type RunSuiteRequest = Message<"copilot.v1.RunSuiteRequest"> & {
    * @generated from field: string workspace_id = 1;
    */
   workspaceId: string;
+
+  /**
+   * Empty: the workspace default model.
+   *
+   * @generated from field: string model = 2;
+   */
+  model: string;
+
+  /**
+   * Empty: every case.
+   *
+   * @generated from field: string suite = 3;
+   */
+  suite: string;
+
+  /**
+   * Runs per case, 1–5 (0 = 1).
+   *
+   * @generated from field: int32 repeats = 4;
+   */
+  repeats: number;
 };
 
 /**
@@ -329,6 +397,35 @@ export type CaseResult = Message<"copilot.v1.CaseResult"> & {
    * @generated from field: int64 duration_ms = 7;
    */
   durationMs: bigint;
+
+  /**
+   * @generated from field: int32 repeat = 8;
+   */
+  repeat: number;
+
+  /**
+   * ok | missed | wrong | extra | none (the case says nothing about tools), C-50.
+   *
+   * @generated from field: string decision = 9;
+   */
+  decision: string;
+
+  /**
+   * @generated from field: int32 steps = 10;
+   */
+  steps: number;
+
+  /**
+   * @generated from field: int32 tool_errors = 11;
+   */
+  toolErrors: number;
+
+  /**
+   * "tool {json arguments}" per call, arguments cut at 200 characters.
+   *
+   * @generated from field: repeated string arguments = 12;
+   */
+  arguments: string[];
 };
 
 /**
@@ -376,6 +473,21 @@ export type EvalRun = Message<"copilot.v1.EvalRun"> & {
    * @generated from field: google.protobuf.Timestamp finished_at = 7;
    */
   finishedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: string model = 8;
+   */
+  model: string;
+
+  /**
+   * @generated from field: string suite = 9;
+   */
+  suite: string;
+
+  /**
+   * @generated from field: int32 repeats = 10;
+   */
+  repeats: number;
 };
 
 /**

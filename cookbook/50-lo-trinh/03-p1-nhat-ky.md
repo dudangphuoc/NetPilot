@@ -694,3 +694,14 @@ trang Hồ sơ trợ lý, mục landing. Kịch bản mới `workspace_profile_s
 **Kiểm chứng:** kịch bản `connection_transfer_between_scopes` (người lạ không chạm được key cá nhân, viewer không lấy được key
 workspace, hiển thị theo chủ mới); build 0 cảnh báo, CodeGate 0, `buf lint`, typecheck, i18n.
 
+## 2026-11-29 — Bộ đo gọi tool (C-50)
+
+- Evals: bộ case, hội thoại trước đó, tiêu chí `NoTools` / `Args`, Decision từng kết quả; chạy theo model × số lần lặp, ghi tiến
+  độ sau mỗi case. Trang Evals: chọn bộ / model / lặp, chỉ số mỗi lần chạy (đạt, quyết định đúng, bỏ sót, sai tool, gọi thừa,
+  lỗi tool, bước, thời gian), ma trận so sánh case × lần chạy. Nút "Nạp bộ đo tool (30)".
+- Cách đo: Admin Dashboard → Evals → Bộ case → Nạp bộ đo tool, rồi Lần chạy → chọn model, ×3 → Chạy; lặp với model khác,
+  chọn hai lần chạy để so sánh.
+
+**Kiểm chứng:** kịch bản `eval_tool_criteria_history_and_decision` (chạy tại chỗ, 23/23 kịch bản harness), build 0 cảnh
+báo, CodeGate 0, `buf lint`, typecheck, i18n; xem trang Evals với dữ liệu giả lập (ma trận so sánh).
+
