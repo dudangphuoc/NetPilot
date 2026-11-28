@@ -36,10 +36,15 @@ export function MyKeys({ onClose }: { onClose: () => void }) {
     },
     onSuccess: () => { setForm({ ...form, apiKey: "", name: "" }); void queries.invalidateQueries({ queryKey: ["connections"] }); },
   });
+  const move = useMutation({
+    mutationFn: ({ id, share }: { id: string; share: boolean }) =>
+      api.providers.transferConnection({ connectionId: id, owner: share ? ConnectionOwner.WORKSPACE : ConnectionOwner.USER, workspaceId: share ? ws : "" }),
+    onSettled: () => queries.invalidateQueries({ queryKey: ["connections"] }),
+  });
   const remove = useMutation({ mutationFn: (id: string) => api.providers.deleteConnection({ connectionId: id }), onSettled: () => queries.invalidateQueries({ queryKey: ["connections"] }) });
   const test = useMutation({ mutationFn: (id: string) => api.providers.testConnection({ connectionId: id }), onSuccess: (r, id) => setTests((t) => ({ ...t, [id]: r })) });
   const pick = (i: number) => { setPreset(i); setForm({ ...form, endpoint: presets[i].endpoint, model: presets[i].model }); };
-  const err = add.error ?? remove.error ?? test.error ?? list.error;
+  const err = add.error ?? remove.error ?? test.error ?? move.error ?? list.error;
   return (
     <Sheet title={t("Key của tôi")} onClose={onClose}>
       <div className="space-y-4 text-sm">
@@ -59,7 +64,16 @@ export function MyKeys({ onClose }: { onClose: () => void }) {
               {c.owner === ConnectionOwner.USER && (
                 <div className="mt-1 flex gap-2">
                   <button className="btn-ghost px-2 py-0.5 text-xs" disabled={test.isPending} onClick={() => test.mutate(c.id)}>{t("Kiểm tra")}</button>
+                  {canWorkspace && c.type !== ProviderType.GITHUB_COPILOT && (
+                    <button className="btn-ghost px-2 py-0.5 text-xs" disabled={move.isPending} onClick={() => move.mutate({ id: c.id, share: true })}>{t("Dùng chung cho workspace")}</button>
+                  )}
                   <button className="btn-ghost px-2 py-0.5 text-xs text-danger" onClick={() => confirm(t("Xoá {name}?", { name: c.name })) && remove.mutate(c.id)}>{t("Xoá")}</button>
+                </div>
+              )}
+              {c.owner === ConnectionOwner.WORKSPACE && canWorkspace && (
+                <div className="mt-1 flex gap-2">
+                  <button className="btn-ghost px-2 py-0.5 text-xs" disabled={move.isPending}
+                    onClick={() => confirm(t("Chỉ mình bạn dùng {name}; các thành viên khác sẽ không dùng được nữa. Tiếp tục?", { name: c.name })) && move.mutate({ id: c.id, share: false })}>{t("Chỉ mình tôi dùng")}</button>
                 </div>
               )}
             </div>

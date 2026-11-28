@@ -35,6 +35,13 @@ public sealed class ProvidersGrpcService(IMediator mediator) : V1.ProviderServic
         return response;
     }
 
+    public override async Task<V1.TransferConnectionResponse> TransferConnection(V1.TransferConnectionRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new TransferConnectionCommand(ProtoIds.Parse(r.ConnectionId, "connection_id"), ProvidersMapper.Owner(r.Owner),
+            ProtoIds.ParseOptional(r.WorkspaceId, "workspace_id")), context.CancellationToken);
+        return new V1.TransferConnectionResponse();
+    }
+
     public override async Task<V1.RotateConnectionKeyResponse> RotateConnectionKey(V1.RotateConnectionKeyRequest r, ServerCallContext context)
     {
         await mediator.Send(new RotateConnectionKeyCommand(ProtoIds.Parse(r.ConnectionId, "connection_id"), r.ApiKey), context.CancellationToken);

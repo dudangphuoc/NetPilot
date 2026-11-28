@@ -798,6 +798,16 @@ export const en: Record<string, string> = {
   "Email chưa được xác minh — mở link trong thư chúng tôi đã gửi.": "Email not verified yet — open the link we mailed you.",
   "Link không đúng, đã hết hạn hoặc đã dùng rồi — hãy yêu cầu link mới.": "This link is invalid, expired or already used — ask for a new one.",
   "Máy chủ này chưa cấu hình gửi email.": "Email is not set up on this server.",
+  // Connection scope transfer (C-49)
+  "Chuyển": "Move",
+  "Chỉ mình bạn dùng {name}; các thành viên khác sẽ không dùng được nữa. Tiếp tục?": "Only you will use {name}; other members lose access to it. Continue?",
+  "Chỉ mình tôi dùng": "Keep it to myself",
+  "Dùng chung cho workspace": "Share with the workspace",
+  "Key, model, giá và lịch sử usage giữ nguyên; có hiệu lực từ lượt chat kế tiếp.": "Key, models, prices and usage history stay; applies from the next chat turn.",
+  "Phạm vi sử dụng": "Scope",
+  "Thu hẹp phạm vi: những người đang dùng {name} qua phạm vi cũ sẽ không dùng được nữa. Tiếp tục?": "Narrowing the scope: people who use {name} through the current scope lose access. Continue?",
+  "Toàn hệ thống (mọi workspace)": "Instance-wide (every workspace)",
+  "Workspace hiện tại": "Current workspace",
   // Workspace profile, instance-wide knowledge (C-48)
   "Chưa có mục nào — ví dụ: Dự án, Kinh nghiệm, Liên hệ.": "No sections yet — for example: Project, Experience, Contact.",
   "Chỉ workspace main hiện được trên trang giới thiệu.": "Only the main workspace can appear on the landing page.",

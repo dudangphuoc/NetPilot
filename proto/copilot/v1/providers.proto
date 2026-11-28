@@ -15,6 +15,8 @@ service ProviderService {
   rpc ListMyModels(ListMyModelsRequest) returns (ListMyModelsResponse);
   rpc RotateConnectionKey(RotateConnectionKeyRequest) returns (RotateConnectionKeyResponse);
   rpc DeleteConnection(DeleteConnectionRequest) returns (DeleteConnectionResponse);
+  // Move a connection between instance, a workspace and the caller (C-49); key, models and usage stay with it.
+  rpc TransferConnection(TransferConnectionRequest) returns (TransferConnectionResponse);
   rpc TestConnection(TestConnectionRequest) returns (TestConnectionResponse);
   rpc UpsertModel(UpsertModelRequest) returns (UpsertModelResponse);
   rpc SetByokPolicy(SetByokPolicyRequest) returns (SetByokPolicyResponse);
@@ -118,6 +120,15 @@ message DeleteConnectionRequest {
 }
 
 message DeleteConnectionResponse {}
+
+message TransferConnectionRequest {
+  string connection_id = 1;
+  ConnectionOwner owner = 2;
+  // Required when owner is workspace. Owner user: the connection becomes the caller's.
+  string workspace_id = 3;
+}
+
+message TransferConnectionResponse {}
 
 message TestConnectionRequest {
   string connection_id = 1;

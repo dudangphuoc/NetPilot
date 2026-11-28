@@ -35,6 +35,31 @@ public static partial class ProviderScenarios
         yield return new("test_connection_reports_codes", () => TestConnection(f, s));
         foreach (var scenario in ProtocolScenarios(f, s)) yield return scenario;
         yield return new("connector_github_device_flow_and_chat", () => ConnectorDeviceFlow(f));
+        yield return new("connection_transfer_between_scopes", () => Transfer(f));
+    }
+
+    /// <summary>C-49: a connection moves personal → workspace → instance → personal; each step needs the right to
+    /// manage it where it is and to create it where it goes, and visibility follows the new owner.</summary>
+    private static async Task<string?> Transfer(ProvidersFixture f)
+    {
+        var id = await Create(f, f.Admin, OwnerKind.User, null, "sk-move-7777");
+        bool Sees(List<ConnectionRow> list) => list.Any(c => c.Id == id);
+        Task<bool> Move(Guid who, OwnerKind owner, Guid? ws) => f.As(who, m => m.Send(new TransferConnectionCommand(id, owner, ws)).AsTask());
+        var stranger = await Throws<NotFoundException>(() => Move(f.Bob, OwnerKind.User, null));
+        await Move(f.Admin, OwnerKind.Workspace, f.Workspace);
+        var bobWorkspace = Sees(await f.As(f.Bob, m => m.Query(new ListConnectionsQuery(f.Workspace)).AsTask()));
+        var viewerTakes = await Throws<ForbiddenException>(() => Move(f.Bob, OwnerKind.User, null));
+        await Move(f.Admin, OwnerKind.Instance, null);
+        var bobInstance = Sees(await f.As(f.Bob, m => m.Query(new ListConnectionsQuery(f.Strict)).AsTask()));
+        await Move(f.Admin, OwnerKind.User, null);
+        var bobAfter = Sees(await f.As(f.Bob, m => m.Query(new ListConnectionsQuery(f.Workspace)).AsTask()));
+        var adminAfter = (await f.As(f.Admin, m => m.Query(new ListConnectionsQuery(null)).AsTask())).Single(c => c.Id == id);
+        await f.As(f.Admin, m => m.Send(new DeleteConnectionCommand(id)).AsTask());
+        return Expect(stranger?.Reason == "PROVIDER_CONNECTION_NOT_FOUND", "another user moved someone's personal key")
+            ?? Expect(bobWorkspace, "workspace member does not see the shared key")
+            ?? Expect(viewerTakes is not null, "a viewer took a workspace key for themselves")
+            ?? Expect(bobInstance, "instance key not visible")
+            ?? Expect(!bobAfter && adminAfter is { OwnerKind: OwnerKind.User, KeyHint: "…7777" } && adminAfter.UserId == f.Admin, "back to personal");
     }
 
     private static Task<Guid> Create(ProvidersFixture f, Guid who, OwnerKind owner, Guid? ws, string key, ProviderProtocol protocol = ProviderProtocol.Chat,
