@@ -1,5 +1,6 @@
 import { t } from "./i18n";
 import { LanguageSwitch } from "./session";
+import { LogoMark } from "./Logo";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage, errorReason } from "@copilot/client";
@@ -53,7 +54,8 @@ export function Login({ title, allowSignup = false }: { title: string; allowSign
   return (
     <div className="flex h-full items-center justify-center p-4">
       <div className="card w-full max-w-sm space-y-3">
-        <div className="flex items-center justify-between"><h1 className="text-lg font-semibold">{heading}</h1><LanguageSwitch /></div>
+        <div className="flex items-center justify-between"><LogoMark size={26} /><LanguageSwitch /></div>
+        <h1 className="text-lg font-semibold">{heading}</h1>
         {verify.done && <p className="rounded-lg bg-primary/10 px-3 py-2 text-sm">{t("Email đã được xác minh — hãy đăng nhập.")}</p>}
         <ErrorBox error={verify.error} />
         {notice && <p className="rounded-lg bg-primary/10 px-3 py-2 text-sm">{notice}</p>}

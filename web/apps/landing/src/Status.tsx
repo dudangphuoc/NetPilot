@@ -29,9 +29,9 @@ export function Status() {
   const bars = s?.runsByHour.length ? s.runsByHour : Array.from({ length: 24 }, () => 0);
   const max = Math.max(1, ...bars);
   return (
-    <div className="lcard lcard-glow p-5 sm:p-7" data-rise>
+    <div className="lcard p-5 sm:p-7" data-rise>
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <span className="grid size-9 place-items-center rounded-xl bg-primary/15 text-primary"><Activity size={18} /></span>
+        <Activity size={18} className="text-accent" />
         <span className="font-medium">{t("Trạng thái hệ thống")}</span>
         <span className={cx("ml-auto inline-flex items-center gap-2 rounded-md px-3 py-1 text-xs font-medium", up ? "bg-emerald-500/15 text-emerald-400" : "bg-rose-500/15 text-rose-400")}>
           <span className={cx("size-2 rounded-full bg-current", up && "pulse-dot")} />
@@ -50,7 +50,7 @@ export function Status() {
         <div className="mb-2 flex justify-between text-xs text-fg-subtle"><span>{t("Lượt chạy mỗi giờ")}</span><span>{t("24 giờ qua → bây giờ")}</span></div>
         <div className="flex h-20 items-end gap-1" role="img" aria-label={t("Lượt chạy mỗi giờ trong 24 giờ qua")} data-bars>
           {bars.map((v, i) => (
-            <div key={i} title={String(v)} className="flex-1 rounded-t bg-gradient-to-t from-violet-700 to-violet-400" style={{ height: `${Math.max(4, (v / max) * 100)}%`, opacity: v ? 1 : 0.25 }} />
+            <div key={i} title={String(v)} className="flex-1 rounded-t-[2px] bg-accent" style={{ height: `${Math.max(4, (v / max) * 100)}%`, opacity: v ? 1 : 0.25 }} />
           ))}
         </div>
       </div>}
@@ -62,7 +62,7 @@ function Tile({ label, value, text }: { label: string; value?: number; text?: st
   const el = useRef<HTMLDivElement>(null);
   useEffect(() => (el.current && value !== undefined ? countUp(el.current, value, (n) => Math.round(n).toLocaleString(locale())) : undefined), [value]);
   return (
-    <div className="rounded-xl border border-line bg-bg/40 p-4">
+    <div className="rounded-md border border-line bg-bg/40 p-4">
       <div ref={el} className="text-2xl font-medium tabular-nums">{text ?? "—"}</div>
       <div className="mt-1 text-xs text-fg-muted">{label}</div>
     </div>

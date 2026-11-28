@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, Building2, KeySquare, LayoutDashboard, Bot, CheckCheck, FileText, FlaskConical, Gauge, ListChecks, BarChart3, BookOpen, Workflow, Network, KeyRound, Layers, LogOut, Search, Plug, Power, Scale, ScrollText, Shield, Sparkles, UserCog, Users, Wrench } from "lucide-react";
+import { Activity, Building2, KeySquare, Bot, CheckCheck, FileText, FlaskConical, Gauge, ListChecks, BarChart3, BookOpen, Workflow, Network, KeyRound, Layers, LogOut, Search, Plug, Power, Scale, ScrollText, Shield, Sparkles, UserCog, Users, Wrench } from "lucide-react";
 import { api } from "@copilot/client";
-import { Empty, useCan, useSession, useWorkspaceId, t, LanguageSwitch } from "@copilot/ui";
+import { Empty, Logo, useCan, useSession, useWorkspaceId, t, LanguageSwitch } from "@copilot/ui";
 import { CommandPalette } from "./CommandPalette";
 
 /** perm: what the current workspace role must grant (C-42); "instance" = instance admins only. */
@@ -88,7 +88,7 @@ function Main() {
   return (
     <div className="flex h-full">
       <aside className="flex w-60 shrink-0 flex-col border-r border-line bg-surface">
-        <div className="flex items-center gap-2 px-4 py-3 font-semibold"><span className="grid size-7 place-items-center rounded-lg bg-gradient-to-b from-violet-400 to-violet-700 text-white"><LayoutDashboard size={15} /></span> Copilot Admin</div>
+        <div className="flex items-center gap-2 px-4 py-3 text-fg"><Logo size={20} /><span className="text-xs font-medium text-fg-subtle">Admin</span></div>
         <div className="px-3 pb-3">
           <button className="mb-2 flex w-full items-center gap-2 rounded-md border border-line px-2 py-1.5 text-left text-xs text-fg-muted hover:text-fg"
             onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true }))}>

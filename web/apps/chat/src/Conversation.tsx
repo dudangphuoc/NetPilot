@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Archive, ArrowDown, ArrowUp, BarChart3, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, FileText, Library, Menu, Paperclip, Pencil, RefreshCw, Sparkles, Square, Sun } from "lucide-react";
+import { Archive, ArrowDown, ArrowUp, BarChart3, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, FileText, Library, Menu, Paperclip, Pencil, RefreshCw, Square, Sun } from "lucide-react";
 import { FileChip, parseMessage, UserText, useUploads } from "./Attachments";
 import { Feedback } from "./Feedback";
 import { api, errorMessage, type Compaction, type RunInsight, type ThreadMessage } from "@copilot/client";
-import { cx, getLanguage, locale, money, useSession, useWorkspaceId, t as tr } from "@copilot/ui";
+import { DotField, LogoMark, cx, getLanguage, locale, money, useSession, useWorkspaceId, t as tr } from "@copilot/ui";
 import { Activity } from "./Activity";
 import { GeneratedFiles } from "./GeneratedFiles";
 import { ModelChip, ModelMenu, useModels } from "./ModelMenu";
@@ -121,7 +121,9 @@ export function Conversation({ threadId, onMenu }: { threadId?: string; onMenu: 
       onSend={(t, files) => void send(t, undefined, files)} onStop={() => void stop()} />
   );
   return (
-    <div className="flex h-full flex-col">
+    <div className="relative isolate flex h-full flex-col">
+      {/* C-47: the dot field answers the pointer on a new conversation; once one is open the page is plain again. */}
+      <DotField active={empty} className="-z-10 [mask-image:radial-gradient(ellipse_70%_65%_at_50%_45%,black_30%,transparent_80%)]" />
       <header className="flex h-14 items-center gap-2 border-b border-line/60 bg-bg/70 px-4 backdrop-blur">
         <button className="grid size-9 place-items-center rounded-lg text-fg-muted hover:bg-surface-2 md:hidden" onClick={onMenu} aria-label={tr("Hội thoại")}><Menu size={18} /></button>
         <div className="min-w-0 flex-1 truncate text-sm font-medium">{thread.data?.thread?.title ?? (threadId ? "" : tr("Cuộc trò chuyện mới"))}</div>
@@ -155,11 +157,11 @@ function Welcome({ composer, error, onPick }: { composer: React.ReactNode; error
     { icon: <Sun size={16} />, title: tr("Giờ và thời tiết"), q: tr("Bây giờ là mấy giờ UTC và thời tiết ở Huế thế nào?") },
   ];
   return (
-    <div className="hero-glow flex flex-1 flex-col items-center overflow-y-auto px-4">
+    <div className="flex flex-1 flex-col items-center overflow-y-auto px-4">
       <div className="my-auto w-full max-w-3xl py-8">
         <div className="mb-8 text-center">
-          <div className="assistant-mark mx-auto mb-5 grid size-12 place-items-center rounded-xl"><Sparkles size={22} /></div>
-          <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">{first ? tr("Chào {name},", { name: first }) : tr("Xin chào,")} <span className="gradient-text">{tr("hôm nay mình làm gì?")}</span></h1>
+          <LogoMark size={40} className="mx-auto mb-5 text-fg" />
+          <h1 className="text-3xl font-medium tracking-[-0.03em] sm:text-4xl">{first ? tr("Chào {name},", { name: first }) : tr("Xin chào,")} <span className="text-fg-muted">{tr("hôm nay mình làm gì?")}</span></h1>
           <p className="mt-2 text-sm text-fg-muted">{tr("Hỏi bất cứ điều gì, đính kèm file, hoặc chọn một gợi ý bên dưới.")}</p>
         </div>
         {composer}
@@ -288,7 +290,7 @@ function UserMessage({ node, disabled, onPick, onEdit }: { node: Node; disabled:
 function AssistantShell({ model, when, children, footer }: { model: string; when?: string; children: React.ReactNode; footer?: React.ReactNode }) {
   return (
     <div className="flex gap-3">
-      <div className="assistant-mark mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl" aria-hidden><Sparkles size={15} /></div>
+      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-fg" aria-hidden><LogoMark size={18} /></div>
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex items-center gap-2 text-xs text-fg-muted">
           <span className="font-semibold text-fg">Copilot</span>

@@ -202,3 +202,6 @@ export { Login } from "./Login";
 export { Avatar } from "./Avatar";
 export { SplitPane } from "./SplitPane";
 export { t, setLanguage, getLanguage, languages, locale, I18nRoot, useLanguage, type Lang } from "./i18n";
+export { Logo, LogoMark } from "./Logo";
+export { DotField } from "./DotField";
+export { ThemeToggle, getTheme, setTheme, useTheme, type Theme } from "./theme";

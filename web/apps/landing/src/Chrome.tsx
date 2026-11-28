@@ -1,41 +1,40 @@
-import { Bot } from "lucide-react";
-import { LanguageSwitch, t } from "@copilot/ui";
+import { LanguageSwitch, Logo, ThemeToggle, t } from "@copilot/ui";
 
-/** Floating top bar and footer shared by the landing page and the guide. */
+/** Full-width top bar (content on the 1200 px grid) and footer, shared by the landing page and the guide. */
 export function Nav() {
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-3">
-      <nav className="mx-auto flex h-14 max-w-6xl items-center gap-6 rounded-xl border border-line bg-bg/70 px-4 backdrop-blur-xl">
-        <a href="/" className="flex items-center gap-2 font-semibold">
-          <span className="grid size-8 place-items-center rounded-lg bg-gradient-to-b from-violet-400 to-violet-700 text-white shadow-[0_0_20px_rgb(139_92_246/.6)]"><Bot size={17} /></span>
-          Copilot
-        </a>
-        <div className="hidden flex-1 items-center justify-center gap-7 text-sm text-fg-muted md:flex">
-          <a href="/#features" className="hover:text-fg">{t("Tính năng")}</a>
-          <a href="/#status" className="hover:text-fg">{t("Trạng thái")}</a>
-          <a href="/#mcp" className="hover:text-fg">MCP</a>
-          <a href="/guide" className="hover:text-fg">{t("Hướng dẫn")}</a>
+    <header className="fixed inset-x-0 top-0 z-50">
+      <div aria-hidden className="absolute inset-0 -z-10 border-b border-line/70 bg-bg/80 backdrop-blur-xl" />
+      <div className="site flex h-16 items-center justify-between gap-4">
+        <div className="flex items-center gap-8">
+          <a href="/" className="text-fg transition-opacity hover:opacity-80" aria-label="Copilot"><Logo /></a>
+          <nav className="hidden items-center gap-1 md:flex" aria-label={t("Điều hướng")}>
+            {[["/#demo", t("Sản phẩm")], ["/#features", t("Tính năng")], ["/#mcp", "MCP"], ["/#status", t("Trạng thái")], ["/guide", t("Hướng dẫn")]].map(([href, label]) => (
+              <a key={href} href={href} className="inline-flex h-8 items-center px-2.5 text-[13.5px] font-medium text-fg-muted transition-colors hover:text-fg">{label}</a>
+            ))}
+          </nav>
         </div>
-        <div className="ml-auto flex items-center gap-3 md:ml-0">
+        <div className="flex items-center gap-2">
           <LanguageSwitch />
-          <a href="/chat/" className="hidden text-sm text-fg-muted hover:text-fg sm:inline">{t("Đăng nhập")}</a>
-          <a href="/chat/" className="pill pill-primary px-4 py-1.5 text-sm">{t("Dùng ngay")}</a>
+          <ThemeToggle />
+          <a href="/chat/" className="hidden h-8 items-center px-2.5 text-[13.5px] font-medium text-fg-muted transition-colors hover:text-fg sm:inline-flex">{t("Đăng nhập")}</a>
+          <a href="/chat/" className="btn-l btn-l-sm btn-solid">{t("Mở Chat")}</a>
         </div>
-      </nav>
+      </div>
     </header>
   );
 }
 
 export function Footer() {
   return (
-    <footer className="border-t border-line">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-10 text-sm text-fg-muted sm:flex-row sm:items-center">
-        <span className="font-medium text-fg">Copilot</span>
-        <span>{t("Nền tảng agent AI tự host, chạy trên hạ tầng của bạn.")}</span>
+    <footer className="relative border-t border-line bg-bg">
+      <div className="site flex flex-col gap-4 py-10 text-sm text-fg-muted sm:flex-row sm:items-center">
+        <span className="text-fg"><Logo size={18} /></span>
+        <span>{t("Trợ lý AI tự host: trả lời có nguồn, hành động có người duyệt, bước nào cũng có dấu vết.")}</span>
         <div className="flex gap-5 sm:ml-auto">
-          <a href="/chat/" className="hover:text-fg">Chat</a>
-          <a href="/guide" className="hover:text-fg">{t("Hướng dẫn")}</a>
-          <a href="/#status" className="hover:text-fg">{t("Trạng thái")}</a>
+          <a href="/chat/" className="transition-colors hover:text-fg">Chat</a>
+          <a href="/guide" className="transition-colors hover:text-fg">{t("Hướng dẫn")}</a>
+          <a href="/#status" className="transition-colors hover:text-fg">{t("Trạng thái")}</a>
         </div>
       </div>
     </footer>
