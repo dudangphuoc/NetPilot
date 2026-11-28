@@ -13,7 +13,7 @@ public sealed class KnowledgeGrpcService(IMediator mediator) : V1.KnowledgeServi
 {
     public override async Task<V1.AddSourceResponse> AddSource(V1.AddSourceRequest r, ServerCallContext context) => new()
     {
-        SourceId = (await mediator.Send(new AddSourceCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), ProtoIds.Parse(r.FileId, "file_id"), r.Private), context.CancellationToken)).ToString(),
+        SourceId = (await mediator.Send(new AddSourceCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), ProtoIds.Parse(r.FileId, "file_id"), r.Private, r.InstanceWide), context.CancellationToken)).ToString(),
     };
 
     public override async Task<V1.ListSourcesResponse> ListSources(V1.ListSourcesRequest r, ServerCallContext context)
@@ -24,7 +24,8 @@ public sealed class KnowledgeGrpcService(IMediator mediator) : V1.KnowledgeServi
         var response = new V1.ListSourcesResponse
         {
             More = page.More,
-            Counts = new V1.SourceCounts { Workspace = page.Counts.Workspace, Private = page.Counts.Private, Threads = page.Counts.Threads, Chunks = page.Counts.Chunks },
+            Counts = new V1.SourceCounts { Workspace = page.Counts.Workspace, Private = page.Counts.Private, Threads = page.Counts.Threads, Chunks = page.Counts.Chunks,
+                Instance = page.Counts.Instance },
         };
         response.Sources.AddRange(page.Sources.Select(ToProto));
         return response;
@@ -87,6 +88,6 @@ public sealed class KnowledgeGrpcService(IMediator mediator) : V1.KnowledgeServi
     {
         Id = s.Id.ToString(), ThreadId = s.ThreadId?.ToString() ?? "", FileId = s.FileId.ToString(), Name = s.Name, MediaType = s.MediaType, Status = s.Status,
         Stage = s.Stage, Error = s.Error, Chunks = s.Chunks, Entities = s.Entities, Relations = s.Relations,
-        CreatedAt = Timestamp.FromDateTimeOffset(s.CreatedAt), UpdatedAt = Timestamp.FromDateTimeOffset(s.UpdatedAt), OwnerUserId = s.OwnerUserId?.ToString() ?? "",
+        CreatedAt = Timestamp.FromDateTimeOffset(s.CreatedAt), UpdatedAt = Timestamp.FromDateTimeOffset(s.UpdatedAt), OwnerUserId = s.OwnerUserId?.ToString() ?? "", InstanceWide = s.InstanceWide,
     };
 }

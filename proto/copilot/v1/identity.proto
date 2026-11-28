@@ -52,6 +52,12 @@ service IdentityService {
   // The caller's signed-in devices; revoke one to sign it out.
   rpc ListMySessions(ListMySessionsRequest) returns (ListMySessionsResponse);
   rpc RevokeMySession(RevokeMySessionRequest) returns (RevokeMySessionResponse);
+  // Who the assistant is and who made it (C-48): read by members, edited with workspace.manage. The expert answers
+  // "who are you / who made you" from it.
+  rpc GetWorkspaceProfile(GetWorkspaceProfileRequest) returns (GetWorkspaceProfileResponse);
+  rpc UpdateWorkspaceProfile(UpdateWorkspaceProfileRequest) returns (UpdateWorkspaceProfileResponse);
+  // Public, no sign-in: the main workspace's profile when it is marked show_on_landing (landing page).
+  rpc GetLandingProfile(GetLandingProfileRequest) returns (GetLandingProfileResponse);
 }
 
 message Membership {
@@ -415,3 +421,47 @@ message DeleteRoleRequest {
   string name = 1;
 }
 message DeleteRoleResponse {}
+
+message ProfileSection {
+  string title = 1;
+  // Markdown, up to 4000 characters.
+  string body = 2;
+}
+
+message WorkspaceProfile {
+  string workspace_id = 1;
+  // What the assistant calls itself (empty: "Copilot").
+  string assistant_name = 2;
+  string creator_name = 3;
+  string creator_title = 4;
+  // Markdown, up to 8000 characters.
+  string about = 5;
+  string website_url = 6;
+  string repo_url = 7;
+  string contact_email = 8;
+  // Main workspace only: shown on the landing page.
+  bool show_on_landing = 9;
+  // Up to 20, in order.
+  repeated ProfileSection sections = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+message GetWorkspaceProfileRequest {
+  string workspace_id = 1;
+}
+message GetWorkspaceProfileResponse {
+  // Unset until the workspace has a profile.
+  WorkspaceProfile profile = 1;
+}
+
+message UpdateWorkspaceProfileRequest {
+  WorkspaceProfile profile = 1;
+}
+message UpdateWorkspaceProfileResponse {}
+
+message GetLandingProfileRequest {}
+message GetLandingProfileResponse {
+  // Unset when the main workspace has no profile shown on the landing page.
+  WorkspaceProfile profile = 1;
+}
+

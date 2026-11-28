@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Search, Upload } from "lucide-react";
 import { api, errorMessage, type KnowledgeSource } from "@copilot/client";
-import { Badge, Card, cx, Empty, ErrorBox, PageHeader, RelTime, Sheet, Skeleton, Stat, StatusBadge, t, Tabs, useWorkspaceId } from "@copilot/ui";
+import { Badge, Card, cx, Empty, ErrorBox, PageHeader, RelTime, Sheet, Skeleton, Stat, StatusBadge, t, Tabs, useSession, useWorkspaceId } from "@copilot/ui";
 import { ForceGraph } from "./ForceGraph";
 import { usePeople } from "./runView";
 
@@ -23,12 +23,13 @@ export function Knowledge() {
   );
 }
 
-type Scope = "workspace" | "private" | "threads";
+type Scope = "workspace" | "private" | "threads" | "instance";
 
 /** C-41: shared knowledge of the workspace, users' private documents and chat attachments, each its own tab; pages
  * of 50 (newest first) with a name filter, so a large base stays fast. Uploads here are shared with the workspace. */
 function Sources() {
   const ws = useWorkspaceId();
+  const { me } = useSession();
   const people = usePeople(ws);
   const queries = useQueryClient();
   const [scope, setScope] = useState<Scope>("workspace");
@@ -55,10 +56,10 @@ function Sources() {
     for (const f of Array.from(files)) {
       try {
         const r = await api.files.upload({ workspaceId: ws, name: f.name, mediaType: f.type, content: new Uint8Array(await f.arrayBuffer()) });
-        await api.knowledge.addSource({ workspaceId: ws, fileId: r.file!.id });
+        await api.knowledge.addSource({ workspaceId: ws, fileId: r.file!.id, instanceWide: scope === "instance" });
       } catch (e) { setUploadError(`${f.name}: ${errorMessage(e)}`); }
     }
-    setScope("workspace");
+    if (scope !== "instance") setScope("workspace");
     void queries.invalidateQueries({ queryKey: ["kb"] });
   };
   const rows = list.data?.pages.flatMap((p) => p.sources) ?? [];
@@ -67,9 +68,11 @@ function Sources() {
     { key: "workspace", label: t("Dùng chung"), n: counts?.workspace },
     { key: "private", label: t("Riêng tư của người dùng"), n: counts?.private },
     { key: "threads", label: t("Đính kèm hội thoại"), n: counts?.threads },
+    ...(me.isInstanceAdmin ? [{ key: "instance" as const, label: t("Toàn hệ thống"), n: counts?.instance }] : []),
   ];
   const hint = scope === "workspace" ? t("Mọi thành viên workspace và chuyên gia đều tra cứu được.")
     : scope === "private" ? t("Mỗi người tự nạp trong Chat → Tài liệu của tôi; chỉ chính họ tra cứu được.")
+    : scope === "instance" ? t("Mọi workspace đều tra cứu được — dùng cho tài liệu về người làm ra Copilot, dự án, giới thiệu chung.")
     : t("Tài liệu đính kèm trong một hội thoại; chỉ hội thoại đó tra cứu được.");
   return (
     <>
@@ -93,7 +96,7 @@ function Sources() {
             <input className="input h-8 py-0 pl-8 text-sm" placeholder={t("Tìm theo tên tài liệu…")} value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
           <input ref={picker} type="file" multiple hidden onChange={(e) => { if (e.target.files) void upload(e.target.files); e.target.value = ""; }} />
-          <button className="btn-primary" onClick={() => picker.current?.click()}><Upload size={14} /> {t("Nạp tài liệu dùng chung")}</button>
+          <button className="btn-primary" onClick={() => picker.current?.click()}><Upload size={14} /> {scope === "instance" ? t("Nạp tài liệu toàn hệ thống") : t("Nạp tài liệu dùng chung")}</button>
         </div>
       </div>
       <p className="mb-3 text-xs text-fg-muted">{hint}</p>

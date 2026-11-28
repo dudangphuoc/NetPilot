@@ -671,3 +671,18 @@ nhánh Từ chối, chấm sáng theo chuột; Chat (API giả lập GetMe) tố
   answers. Your docs and tools, wired into every AI your team uses." (câu mở một dòng, phần hứa màu nhạt hơn), tiêu đề tab, meta
   và footer theo cùng ý. Các phần đọc có lớp phủ mờ 78% (`.section-veil`) mờ dần 10rem ở hai đầu: chấm vẫn thấy nhưng không đè
   chữ; eyebrow rõ hơn.
+
+## 2026-11-29 — Hồ sơ trợ lý, tri thức toàn hệ thống (C-48)
+
+- **Bảng** `iam.workspace_profiles` + `iam.workspace_profile_sections`; proto `IdentityService.GetWorkspaceProfile`,
+  `UpdateWorkspaceProfile`, `GetLandingProfile` (ẩn danh). Admin Dashboard → Cấu hình → **Hồ sơ trợ lý**.
+- **Trợ lý**: `ProfileRunMiddleware` thêm `profile.about` (hồ sơ dạng văn bản); prompt chuyên gia có khối "Who you are and who
+  made you" — trả lời theo ngôn ngữ người dùng, kèm link, không nhận là sản phẩm của hãng khác.
+- **Tri thức toàn hệ thống**: cột `instance_wide` ở `knowledge.sources`/`chunks`; `AddSource(instance_wide)` chỉ cho quản trị viên
+  hệ thống; tìm kiếm `workspace_id = @ws OR instance_wide`; tab "Toàn hệ thống" ở trang Tri thức.
+- **Landing**: mục "Người làm ra Copilot" (`Maker.tsx`) khi workspace main bật hiện trên trang giới thiệu.
+
+**Kiểm chứng:** build server + kịch bản 0 cảnh báo, CodeGate 0, `buf lint`, typecheck, i18n; xem bằng Chromium (API giả lập):
+trang Hồ sơ trợ lý, mục landing. Kịch bản mới `workspace_profile_saved_read_and_given_to_the_expert`,
+`knowledge_instance_wide_sources_searched_everywhere` — **chạy trên CI** (cần Postgres AGE + bge-m3).
+

@@ -30,14 +30,15 @@ public static class KnowledgeScenarios
         yield return new("knowledge_ingest_search_graph_delete", () => IngestSearch(f));
         yield return new("knowledge_thread_attachments_stay_in_thread", () => ThreadScope(f));
         yield return new("knowledge_private_sources_stay_with_owner", () => PrivateScope(f));
+        yield return new("knowledge_instance_wide_sources_searched_everywhere", () => InstanceScope(f));
     }
 
-    private static async Task<Guid> IngestAsync(RunsFixture f, Guid? thread, string name, string text, bool isPrivate = false)
+    private static async Task<Guid> IngestAsync(RunsFixture f, Guid? thread, string name, string text, bool isPrivate = false, bool instanceWide = false)
     {
         var file = await f.As(f.Gina, m => m.Send(new UploadFileCommand(f.Workspace, name, "text/plain", System.Text.Encoding.UTF8.GetBytes(text))).AsTask());
         var id = thread is { } t
             ? await f.Get<KnowledgeStore>().EnqueueAsync(f.Workspace, t, file, f.Gina, CancellationToken.None)
-            : await f.As(f.Gina, m => m.Send(new AddSourceCommand(f.Workspace, file.Id, isPrivate)).AsTask());
+            : await f.As(f.Gina, m => m.Send(new AddSourceCommand(f.Workspace, file.Id, isPrivate, instanceWide)).AsTask(), instanceWide);
         ClaimedSource? claimed;
         do
         {
@@ -99,6 +100,31 @@ public static class KnowledgeScenarios
             ?? Expect(shared.Sources.All(s => s.Id != id) && priv.Sources.Any(s => s.Id == id && s.OwnerUserId == f.Gina) && priv.Counts.Private >= 1, "listing by scope")
             ?? Expect(mine.Sources.All(s => s.Id != id), "another member lists it as theirs")
             ?? Expect(steal is not null, "a viewer deleted someone's private document");
+    }
+
+    /// <summary>C-48: an instance-wide source is uploaded by an instance admin only, found from another workspace,
+    /// and listed under "instance", not under the workspace's shared base.</summary>
+    private static async Task<string?> InstanceScope(RunsFixture f)
+    {
+        var file = await f.As(f.Frank, m => m.Send(new UploadFileCommand(f.Workspace, "x.txt", "text/plain", "x"u8.ToArray())).AsTask());
+        var denied = await Throws<Copilot.Cqrs.ForbiddenException>(() => f.As(f.Gina, m => m.Send(new AddSourceCommand(f.Workspace, file.Id, false, true)).AsTask()));
+        var id = await IngestAsync(f, null, "ve-tac-gia.txt", "Copilot do kỹ sư Minh Khôi xây dựng, mã dự án PEP-4417.", instanceWide: true);
+        var other = Guid.CreateVersion7();
+        await using (var conn = new Npgsql.NpgsqlConnection(f.Connection))
+        {
+            await conn.OpenAsync();
+            await using var cmd = new Npgsql.NpgsqlCommand("INSERT INTO iam.workspaces (id, slug, name, created_at) VALUES (@id, @slug, 'Other', now())", conn);
+            cmd.Parameters.AddWithValue("id", other);
+            cmd.Parameters.AddWithValue("slug", "other-" + other.ToString("N")[..8]);
+            await cmd.ExecuteNonQueryAsync();
+        }
+        var elsewhere = await f.Get<KnowledgeSearch>().SearchAsync(other, f.Erin, null, "ai xây dựng Copilot, mã dự án PEP-4417", 5, CancellationToken.None);
+        var shared = await f.As(f.Gina, m => m.Query(new ListSourcesQuery(f.Workspace, "workspace")).AsTask());
+        var instance = await f.As(f.Gina, m => m.Query(new ListSourcesQuery(f.Workspace, "instance")).AsTask());
+        return Expect(denied is not null, "a workspace admin made an instance-wide source")
+            ?? Expect(elsewhere.Hits.Any(h => h.SourceId == id), "instance-wide source not found from another workspace")
+            ?? Expect(shared.Sources.All(s => s.Id != id), "instance-wide source listed in the workspace base")
+            ?? Expect(instance.Sources.Any(s => s.Id == id && s.InstanceWide) && instance.Counts.Instance >= 1, "listing under instance");
     }
 
     private static async Task<T?> Throws<T>(Func<Task> body) where T : Exception

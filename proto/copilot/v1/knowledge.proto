@@ -38,6 +38,8 @@ message KnowledgeSource {
   google.protobuf.Timestamp updated_at = 13;
   // Set: private to this user (C-41).
   string owner_user_id = 14;
+  // Searched from every workspace of the instance (C-48).
+  bool instance_wide = 15;
 }
 
 message AddSourceRequest {
@@ -45,6 +47,8 @@ message AddSourceRequest {
   string file_id = 2;
   // Private to the caller (searched only in their chats, C-41); otherwise shared with the workspace (agent.write).
   bool private = 3;
+  // Instance admins: searched from every workspace (C-48). Not with private.
+  bool instance_wide = 4;
 }
 message AddSourceResponse {
   string source_id = 1;
@@ -54,7 +58,8 @@ message ListSourcesRequest {
   string workspace_id = 1;
   // Deprecated: scope "all" (with chat attachments) when scope is empty.
   bool include_threads = 2;
-  // workspace (shared, default) | private (users' own documents) | threads (chat attachments) | all
+  // workspace (shared, default) | private (users' own documents) | threads (chat attachments) | instance (instance-wide,
+  // C-48) | all
   string scope = 3;
   // Name contains (case-insensitive).
   string query = 4;
@@ -77,6 +82,8 @@ message SourceCounts {
   int32 threads = 3;
   // Indexed chunks of shared and private documents.
   int32 chunks = 4;
+  // Instance-wide documents uploaded from this workspace (C-48).
+  int32 instance = 5;
 }
 
 message Chunk {

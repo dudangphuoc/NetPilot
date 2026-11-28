@@ -66,6 +66,7 @@ public static partial class RunScenarios
         foreach (var scenario in ChatScenarios.All(f)) yield return scenario;
         foreach (var scenario in MafScenarios.All(f)) yield return scenario;
         foreach (var scenario in KnowledgeScenarios.All(f)) yield return scenario;
+        foreach (var scenario in ProfileScenarios.All(f)) yield return scenario;
     }
 
     private static Dictionary<string, object?> Args(params (string K, object? V)[] kv) => kv.ToDictionary(x => x.K, x => x.V);
