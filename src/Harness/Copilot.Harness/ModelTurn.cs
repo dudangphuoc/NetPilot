@@ -12,4 +12,10 @@ public sealed class ModelTurn
     public string? Error { get; set; }
 
     public string? ErrorCode { get; set; }
+
+    /// <summary>Hold the answer text instead of streaming it (C-51): a required tool may still be missing and the step
+    /// retried, and an answer that is thrown away must not reach the user.</summary>
+    public bool Hold { get; init; }
+
+    public List<TextDelta> Held { get; } = [];
 }

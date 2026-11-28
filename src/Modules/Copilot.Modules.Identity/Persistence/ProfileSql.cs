@@ -24,4 +24,7 @@ public static partial class ProfileSql
 
     [SqlQuery("Iam/GetLandingProfileId.sql")]
     public static partial Task<Guid?> GetLandingProfileIdAsync(this IReadSession db, CancellationToken ct);
+
+    [SqlQuery("Iam/GetMainWorkspaceId.sql")]
+    public static partial Task<Guid?> GetMainWorkspaceIdAsync(this IReadSession db, CancellationToken ct);
 }

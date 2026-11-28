@@ -12,6 +12,7 @@ public static partial class HarnessScenarios
         yield return new("text_only_run", TextOnly);
         yield return new("expert_loads_tools_in_loop", ExpertLoadsToolsInLoop);
         yield return new("expert_preloads_from_message", ExpertPreloadsFromMessage);
+        yield return new("expert_route_and_required_tool_check", ExpertRouteAndCheck);
         yield return new("plugin_tools_match_catalog", PluginToolsMatchCatalog);
         yield return new("eval_runner_checks_criteria", EvalRunnerChecksCriteria);
         yield return new("eval_tool_criteria_history_and_decision", EvalToolCriteria);

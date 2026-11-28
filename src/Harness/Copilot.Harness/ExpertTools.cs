@@ -22,6 +22,17 @@ public static class ExpertTools
 
     public static bool IsMeta(string name) => name is Search or Load;
 
+    /// <summary>Whether the text names one of the keywords as a whole word or phrase (C-51): "theo" no longer matches
+    /// "theory", and a keyword inside another word does not count.</summary>
+    public static bool Mentions(string text, IEnumerable<string> keywords)
+    {
+        var t = text.ToLowerInvariant();
+        foreach (var k in keywords.Select(k => k.ToLowerInvariant()).Where(k => k.Length > 0))
+            for (var i = t.IndexOf(k, StringComparison.Ordinal); i >= 0; i = t.IndexOf(k, i + 1, StringComparison.Ordinal))
+                if ((i == 0 || !char.IsLetterOrDigit(t[i - 1])) && (i + k.Length == t.Length || !char.IsLetterOrDigit(t[i + k.Length]))) return true;
+        return false;
+    }
+
     public static int Score(string query, params string[] fields)
     {
         var text = string.Join(' ', fields).ToLowerInvariant();

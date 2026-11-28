@@ -47,6 +47,12 @@ public sealed class RunCheckpoint
     /// <summary>Tool names or patterns a dynamic expert loaded during the run (preload + tool_load), C-28.</summary>
     public List<string> LoadedTools { get; init; } = [];
 
+    /// <summary>Plugins the route picked from the question (C-51); non-empty = a tool is required.</summary>
+    public List<string> RoutedPlugins { get; init; } = [];
+
+    /// <summary>The required-tool check already retried once (C-51).</summary>
+    public bool ToolChecked { get; set; }
+
     /// <summary>The run user's profile at start (name, language, instructions…), rendered as {{profile.*}}.</summary>
     public Dictionary<string, string> Profile { get; init; } = [];
 

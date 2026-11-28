@@ -26,7 +26,7 @@ builder.Services.AddSingleton(new AgentDefinition(ExpertAgent.Key, 1, "Copilot",
     new AgentLimits(MaxSteps: 24, ToolTimeoutSeconds: 180), Partials: new Dictionary<string, string> { [ExpertAgent.TemplateKey] = ExpertAgent.Instructions },
     Dynamic: true));
 builder.Services.AddSingleton(new ToolPlugin("clock-weather", "Giờ và thời tiết", "Current UTC time and weather by city.", ["get_*"],
-    ["time", "clock", "weather", "giờ", "thời tiết", "hôm nay", "now"]));
+    ["time", "clock", "weather", "today", "date", "giờ", "mấy giờ", "múi giờ", "thời tiết", "nhiệt độ", "mưa", "nắng", "hôm nay", "ngày mấy", "now"]));
 builder.Services.AddSingleton<ITemplateRenderer, TemplateRenderer>();
 builder.Services.AddSingleton<AgentLoop>();
 builder.Services.AddSingleton<IAgentEngine>(sp => sp.GetRequiredService<AgentLoop>());

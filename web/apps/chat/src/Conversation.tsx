@@ -7,6 +7,7 @@ import { Feedback } from "./Feedback";
 import { api, errorMessage, type Compaction, type RunInsight, type ThreadMessage } from "@copilot/client";
 import { DotField, LogoMark, cx, getLanguage, locale, money, useSession, useWorkspaceId, t as tr } from "@copilot/ui";
 import { Activity } from "./Activity";
+import { RunGraph } from "./RunGraph";
 import { GeneratedFiles } from "./GeneratedFiles";
 import { ModelChip, ModelMenu, useModels } from "./ModelMenu";
 import { citesOf } from "./citations";
@@ -343,6 +344,8 @@ function AssistantMessage({ node, insight, question, disabled, onPick, onRegener
           </span>
         </div>
       }>
+      <RunGraph nodes={(insight?.nodes ?? []).map((n) => ({ node: n.node, detail: n.detail, outcome: n.outcome || undefined, durationMs: Number(n.durationMs) }))}
+        tools={tools} answering={false} status={insight?.status === "failed" ? "failed" : insight?.status === "suspended" ? "waiting" : "done"} />
       <Activity reasoning={insight?.reasoning ?? ""} tools={tools} />
       {node.message.text ? <Markdown text={node.message.text} cites={citesOf(tools)} /> : <div className="text-sm text-fg-subtle">{tr("(không có nội dung)")}</div>}
       <GeneratedFiles tools={tools} />
@@ -355,6 +358,9 @@ function LiveAnswer({ live, onDecide }: { live: LiveRun; onDecide: (a: LiveAppro
   return (
     <AssistantShell model={live.usage.model}
       footer={<div className="mt-2 text-xs text-fg-subtle"><UsageLine usage={live.usage} tools={live.tools.length} /></div>}>
+      <RunGraph nodes={live.nodes} answering={!!live.text}
+        tools={live.tools.map((t) => ({ ...t, approval: live.approvals.find((a) => a.callId === t.callId)?.state }))}
+        status={live.status === "streaming" ? "running" : live.status === "waiting" ? "waiting" : live.status === "done" ? "done" : "failed"} />
       <Activity reasoning={live.reasoning} tools={live.tools} thinking={thinking} />
       {live.approvals.map((a) => <ApprovalCard key={a.approvalId} approval={a} onDecide={onDecide} />)}
       {live.text ? <Markdown text={live.text} cites={citesOf(live.tools)} /> : live.status === "streaming" && !thinking && <div className="h-4 w-2 animate-pulse bg-fg-muted" aria-label={tr("Đang trả lời")} />}

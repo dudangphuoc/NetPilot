@@ -118,6 +118,16 @@ message RunInsight {
   google.protobuf.Timestamp updated_at = 19;
   // Cost of the turn in micro-USD (C-34).
   int64 cost_micros = 20;
+  // The turn's run graph (C-51), in order.
+  repeated RunNode nodes = 21;
+}
+
+message RunNode {
+  // route | work | check
+  string node = 1;
+  string detail = 2;
+  string outcome = 3;
+  int64 duration_ms = 4;
 }
 
 message Compaction {

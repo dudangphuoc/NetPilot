@@ -8,12 +8,21 @@ public sealed partial class AgentLoop
     private static IReadOnlyList<string> PatternsOf(AgentDefinition agent, RunCheckpoint run) =>
         agent.Dynamic ? [.. agent.Tools, .. run.LoadedTools] : agent.Tools;
 
-    private void Preload(AgentDefinition agent, RunCheckpoint run, IEnumerable<ChatMessage> input)
+    /// <summary>Route node (C-51): the latest question alone picks the plugins (whole-word keywords); a routed turn
+    /// requires a tool, an unrouted one gets only tool_search / tool_load.</summary>
+    private IEnumerable<RunEvent> Route(AgentDefinition agent, RunCheckpoint run, IEnumerable<ChatMessage> input)
     {
-        if (!agent.Dynamic) return;
-        var text = string.Join(' ', input.Select(m => m.Text));
-        foreach (var plugin in tools.Plugins.Where(p => ExpertTools.Score(text, p.Key, p.Name, string.Join(' ', p.Keywords)) > 0))
+        if (!agent.Dynamic) yield break;
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var question = input.LastOrDefault(m => m.Role == ChatRole.User)?.Text ?? "";
+        yield return new NodeEntered(run.RunId, ++run.Seq, clock.UtcNow, RunNodes.Route, question.Length > 120 ? question[..120] + "…" : question);
+        foreach (var plugin in tools.Plugins.Where(p => ExpertTools.Mentions(question, p.Keywords)))
+        {
+            run.RoutedPlugins.Add(plugin.Key);
             foreach (var pattern in plugin.Tools.Where(t => !run.LoadedTools.Contains(t))) run.LoadedTools.Add(pattern);
+        }
+        yield return new NodeExited(run.RunId, ++run.Seq, clock.UtcNow, RunNodes.Route, run.RoutedPlugins.Count == 0 ? "chat" : string.Join(", ", run.RoutedPlugins),
+            (long)System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
     }
 
     private string PluginList() =>

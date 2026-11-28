@@ -33,6 +33,8 @@ public static class EventMapper
             case H.ClientToolRequested ct: ev.ToolCallStart = new V1.ToolCallStart { CallId = ct.CallId, Tool = ct.Tool, ClientSide = true }; break;
             case H.RunSuspended su: ev.RunSuspended = new V1.RunSuspended { Reason = su.Reason, PendingCount = su.PendingCount }; break;
             case H.RunFailed x: ev.RunError = new V1.RunError { Code = x.Code, Message = x.Message }; break;
+            case H.NodeEntered n: ev.NodeEntered = new V1.NodeEntered { Node = n.Node, Detail = n.Detail }; break;
+            case H.NodeExited n: ev.NodeExited = new V1.NodeExited { Node = n.Node, Outcome = n.Outcome, DurationMs = n.DurationMs }; break;
         }
         return ev;
     }

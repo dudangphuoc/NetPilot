@@ -23,14 +23,15 @@ public sealed class GetThreadInsightsQueryHandler(IReadSession db, ThreadAccess 
         var activity = (await db.ThreadActivityAsync(q.ThreadId, ct)).GroupBy(a => a.RunId).ToDictionary(g => g.Key, g => g.ToList());
         var runs = stats.Select(s =>
         {
-            var (reasoning, tools) = Fold(activity.GetValueOrDefault(s.RunId) ?? []);
-            return new RunInsight(s, windows.For(s.Model), reasoning, tools);
+            var (reasoning, tools, nodes) = Fold(activity.GetValueOrDefault(s.RunId) ?? []);
+            return new RunInsight(s, windows.For(s.Model), reasoning, tools, nodes);
         }).ToList();
         return new ThreadInsights(runs, await db.ListCompactionsAsync(q.ThreadId, ct), windows.AutoCompactPercent, windows.Default);
     }
 
-    private static (string, List<ToolActivity>) Fold(List<ActivityRow> rows)
+    private static (string, List<ToolActivity>, List<NodeActivity>) Fold(List<ActivityRow> rows)
     {
+        var nodes = new List<NodeActivity>();
         var reasoning = new System.Text.StringBuilder();
         var tools = new List<(string CallId, string Tool, System.Text.StringBuilder Args, string Result, bool IsError, bool Done, string Approval)>();
         var approvals = new Dictionary<string, string>();
@@ -50,10 +51,14 @@ public sealed class GetThreadInsightsQueryHandler(IReadSession db, ThreadAccess 
                 case ApprovalResolved v when approvals.TryGetValue(v.ApprovalId, out var call) && Find(call) is var i and >= 0:
                     tools[i] = tools[i] with { Approval = v.Approved ? "approved" : "rejected" };
                     break;
+                case NodeEntered n: nodes.Add(new NodeActivity(n.Node, Cap(n.Detail), "", 0)); break;
+                case NodeExited x when nodes.FindLastIndex(n => n.Node == x.Node && n.Outcome == "") is var i and >= 0:
+                    nodes[i] = nodes[i] with { Outcome = x.Outcome, DurationMs = x.DurationMs };
+                    break;
             }
         }
         var text = reasoning.Length > MaxReasoning ? reasoning.ToString(0, MaxReasoning) + "…" : reasoning.ToString();
-        return (text, [.. tools.Select(t => new ToolActivity(t.CallId, t.Tool, Cap(t.Args.ToString()), t.Result, t.IsError, t.Done, t.Approval))]);
+        return (text, [.. tools.Select(t => new ToolActivity(t.CallId, t.Tool, Cap(t.Args.ToString()), t.Result, t.IsError, t.Done, t.Approval))], nodes);
     }
 
     private static string Cap(string s) => s.Length > MaxPart ? s[..MaxPart] + "…" : s;

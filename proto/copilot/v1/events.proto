@@ -34,6 +34,8 @@ message AgentEvent {
     Custom custom = 28;
     Heartbeat heartbeat = 29;
     RunSuspended run_suspended = 30;
+    NodeEntered node_entered = 31;
+    NodeExited node_exited = 32;
   }
 }
 
@@ -146,4 +148,19 @@ message Heartbeat {}
 message RunSuspended {
   string reason = 1;
   int32 pending_count = 2;
+}
+
+// A node of the run graph starts (C-51): route (which tools the question needs), work (the tool loop), check (a
+// required tool was not called: one retry). detail: what the node works with.
+message NodeEntered {
+  string node = 1;
+  string detail = 2;
+}
+
+// A node of the run graph ends with its outcome (route: plugins or "chat"; work: answered / waiting / failed and steps;
+// check: retried, tool called or not).
+message NodeExited {
+  string node = 1;
+  string outcome = 2;
+  int64 duration_ms = 3;
 }

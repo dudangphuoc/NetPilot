@@ -35,7 +35,7 @@ public sealed partial class AgentLoop(IChatClient chat, IAgentCatalog agents, To
             yield return await FailAsync(run, gate.Code, gate.Message, cancellationToken);
             yield break;
         }
-        Preload(agent!, run, request.Input);
+        foreach (var e in Route(agent!, run, request.Input)) yield return e;
         run.Messages.Add(new ChatMessage(ChatRole.System, RenderInstructions(agent!, run, env)));
         run.Messages.AddRange(request.Input);
         await store.SaveAsync(run, cancellationToken);
