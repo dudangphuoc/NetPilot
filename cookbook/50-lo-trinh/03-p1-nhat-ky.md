@@ -667,4 +667,7 @@ tại chỗ: Người dùng (tạo, panel, xác nhận xoá), Workspace, Tri th�
 Chromium headless: landing tối/sáng, 1440 px và 390 px (không cuộn ngang), giảm chuyển động (chữ hero vẫn chạy), demo 3 cảnh và
 nhánh Từ chối, chấm sáng theo chuột; Chat (API giả lập GetMe) tối/sáng, mở hội thoại → nền chấm tắt. **Chưa:** chạy server thật
 để thử chuyển hướng tên miền (logic đơn giản, chưa có test), Safari/Firefox thật.
-
+- **Sau review (28/11):** slogan mới "Không chỉ trả lời — kết nối tài liệu và công cụ cho mọi AI của đội bạn." / "Not just
+  answers. Your docs and tools, wired into every AI your team uses." (câu mở một dòng, phần hứa màu nhạt hơn), tiêu đề tab, meta
+  và footer theo cùng ý. Các phần đọc có lớp phủ mờ 78% (`.section-veil`) mờ dần 10rem ở hai đầu: chấm vẫn thấy nhưng không đè
+  chữ; eyebrow rõ hơn.

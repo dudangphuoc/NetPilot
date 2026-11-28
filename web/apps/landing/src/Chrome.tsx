@@ -30,7 +30,7 @@ export function Footer() {
     <footer className="relative border-t border-line bg-bg">
       <div className="site flex flex-col gap-4 py-10 text-sm text-fg-muted sm:flex-row sm:items-center">
         <span className="text-fg"><Logo size={18} /></span>
-        <span>{t("Trợ lý AI tự host: trả lời có nguồn, hành động có người duyệt, bước nào cũng có dấu vết.")}</span>
+        <span>{t("Tài liệu và công cụ của đội bạn cho mọi AI — tự host, có kiểm soát, có dấu vết.")}</span>
         <div className="flex gap-5 sm:ml-auto">
           <a href="/chat/" className="transition-colors hover:text-fg">Chat</a>
           <a href="/guide" className="transition-colors hover:text-fg">{t("Hướng dẫn")}</a>

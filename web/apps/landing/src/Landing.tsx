@@ -62,11 +62,13 @@ function Hero() {
           <span className="truncate">{t("Model của bạn, quy tắc của bạn, máy chủ của bạn")}</span>
           <ArrowRight size={13} className="shrink-0" />
         </a>
-        <h1 className="display max-w-4xl text-balance" data-intro aria-label={t("Trợ lý AI biết hỏi trước khi làm.")}>
-          <Words text={t("Trợ lý AI biết hỏi trước khi làm.")} />
+        <h1 className="display max-w-5xl text-balance" data-intro aria-label={t("Không chỉ trả lời — kết nối tài liệu và công cụ cho mọi AI của đội bạn.")}>
+          {headline(t("Không chỉ trả lời — kết nối tài liệu và công cụ cho mọi AI của đội bạn.")).map((part, i) => (
+            <span key={i} className={i ? "block text-fg-muted" : "block"}><Words text={part} /></span>
+          ))}
         </h1>
         <p className="lede mt-6 max-w-[46rem] text-balance text-fg-muted" data-intro-fade>
-          {t("Copilot trả lời từ tài liệu của đội bạn và làm việc qua công cụ của bạn — nhưng việc gì có hệ quả cũng chờ một người duyệt. Mọi bước đều được ghi lại, trên máy chủ bạn vận hành, với model bạn chọn.")}
+          {t("Làm việc cùng đội bạn ngay trong Chat hoặc từ Claude Code, Codex, Antigravity qua MCP — tự host trên máy chủ của bạn, dùng model bạn chọn, kiểm soát và ghi lại mọi bước.")}
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3" data-intro-fade>
           <a href="/chat/" className="btn-l btn-solid">{t("Mở Chat")} <ArrowRight size={16} /></a>
@@ -81,6 +83,12 @@ function Hero() {
       <div id="demo" className="site relative mt-14 scroll-mt-24 md:mt-20" data-intro-fade><Demo /></div>
     </section>
   );
+}
+
+/** The hook ("Not just answers." / "Không chỉ trả lời —") on its own line, the promise below it in a softer colour. */
+function headline(text: string): string[] {
+  const m = /^(.+?(?:\.|—))\s+(.+)$/.exec(text);
+  return m ? [m[1], m[2]] : [text];
 }
 
 function WorksWith() {
