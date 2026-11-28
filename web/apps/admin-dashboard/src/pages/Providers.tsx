@@ -104,6 +104,39 @@ function AddConnection({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** C-49: move the connection between instance, this workspace and the caller; narrowing the scope asks first. */
+function TransferCard({ connection: c, onDone }: { connection: Connection; onDone: () => void }) {
+  const ws = useWorkspaceId();
+  const { me } = useSession();
+  const queries = useQueryClient();
+  const [owner, setOwner] = useState<ConnectionOwner>(c.owner);
+  const move = useMutation({
+    mutationFn: () => api.providers.transferConnection({ connectionId: c.id, owner, workspaceId: owner === ConnectionOwner.WORKSPACE ? ws : "" }),
+    onSuccess: () => { void queries.invalidateQueries({ queryKey: ["connections"] }); onDone(); },
+  });
+  const rank = (o: ConnectionOwner) => (o === ConnectionOwner.INSTANCE ? 2 : o === ConnectionOwner.WORKSPACE ? 1 : 0);
+  const same = owner === c.owner && (owner !== ConnectionOwner.WORKSPACE || c.workspaceId === ws);
+  const go = () => {
+    if (rank(owner) < rank(c.owner) && !confirm(t("Thu hẹp phạm vi: những người đang dùng {name} qua phạm vi cũ sẽ không dùng được nữa. Tiếp tục?", { name: c.name }))) return;
+    move.mutate();
+  };
+  if (c.type === ProviderType.GITHUB_COPILOT) return null;
+  return (
+    <Card title={t("Phạm vi sử dụng")}>
+      <ErrorBox error={move.error ? errorMessage(move.error) : null} />
+      <div className="flex gap-2">
+        <select className="input" value={owner} onChange={(e) => setOwner(Number(e.target.value) as ConnectionOwner)}>
+          {me.isInstanceAdmin && <option value={ConnectionOwner.INSTANCE}>{t("Toàn hệ thống (mọi workspace)")}</option>}
+          <option value={ConnectionOwner.WORKSPACE}>{t("Workspace hiện tại")}</option>
+          <option value={ConnectionOwner.USER}>{t("Cá nhân (chỉ tôi)")}</option>
+        </select>
+        <button className="btn-primary" disabled={same || move.isPending} onClick={go}>{t("Chuyển")}</button>
+      </div>
+      <p className="mt-1 text-xs text-fg-muted">{t("Key, model, giá và lịch sử usage giữ nguyên; có hiệu lực từ lượt chat kế tiếp.")}</p>
+    </Card>
+  );
+}
+
 function ConnectionSheet({ connection: c, onClose }: { connection: Connection; onClose: () => void }) {
   const queries = useQueryClient();
   const [key, setKey] = useState("");
@@ -130,6 +163,7 @@ function ConnectionSheet({ connection: c, onClose }: { connection: Connection; o
           <button className="btn-ghost" disabled={run.isPending} onClick={() => run.mutate()}>{run.isPending ? t("Đang gọi…") : "Test"}</button>
           {test && <div className={test.ok ? "mt-2 text-success" : "mt-2 text-danger"}>{test.ok ? "OK" : test.code} · {test.message} · {String(test.latencyMs)} ms</div>}
         </Card>
+        <TransferCard connection={c} onDone={onClose} />
         <Card title={t("Xoay key")}><div className="flex gap-2"><input className="input mono" type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder={t("key mới")} /><button className="btn-primary" disabled={!key || rotate.isPending} onClick={() => rotate.mutate()}>{t("Xoay")}</button></div></Card>
         <Card title={t("Model theo tier")}>
           <div className="grid grid-cols-2 gap-2">

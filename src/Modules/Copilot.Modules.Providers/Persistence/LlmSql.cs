@@ -19,6 +19,9 @@ public static partial class LlmSql
     [SqlQuery("Llm/RotateConnectionKey.sql")]
     public static partial Task<int> RotateConnectionKeyAsync(this IWriteSession db, Guid id, byte[] secret, int keyVersion, string keyHint, DateTimeOffset now, CancellationToken ct);
 
+    [SqlQuery("Llm/TransferConnection.sql")]
+    public static partial Task<int> TransferConnectionAsync(this IWriteSession db, Guid id, OwnerKind ownerKind, Guid? workspaceId, Guid? userId, CancellationToken ct);
+
     [SqlQuery("Llm/DeleteConnection.sql")]
     public static partial Task<int> DeleteConnectionAsync(this IWriteSession db, Guid id, DateTimeOffset now, CancellationToken ct);
 

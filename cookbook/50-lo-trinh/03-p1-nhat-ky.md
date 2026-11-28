@@ -686,3 +686,11 @@ nhánh Từ chối, chấm sáng theo chuột; Chat (API giả lập GetMe) tố
 trang Hồ sơ trợ lý, mục landing. Kịch bản mới `workspace_profile_saved_read_and_given_to_the_expert`,
 `knowledge_instance_wide_sources_searched_everywhere` — **chạy trên CI** (cần Postgres AGE + bge-m3).
 
+## 2026-11-29 — Chuyển phạm vi connection model (C-49)
+
+- `TransferConnection`: hệ thống ↔ workspace ↔ cá nhân, kiểm quyền ở cả chỗ cũ và chỗ mới; key/model/usage giữ nguyên.
+- Admin Dashboard → Providers & key → thẻ "Phạm vi sử dụng" (hỏi lại khi thu hẹp); Chat → Key của tôi: chia sẻ / lấy về.
+
+**Kiểm chứng:** kịch bản `connection_transfer_between_scopes` (người lạ không chạm được key cá nhân, viewer không lấy được key
+workspace, hiển thị theo chủ mới); build 0 cảnh báo, CodeGate 0, `buf lint`, typecheck, i18n.
+
