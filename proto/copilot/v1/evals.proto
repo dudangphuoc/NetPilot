@@ -22,6 +22,10 @@ message EvalCriteria {
   repeated string contains = 1;
   repeated string not_contains = 2;
   repeated string tools = 3;
+  // No real tool may be called (tool_search / tool_load do not count), C-50.
+  bool no_tools = 4;
+  // "tool: a|b" — some call of that tool has an argument text containing a or b (C-50).
+  repeated string args = 5;
 }
 
 message EvalCase {
@@ -32,6 +36,10 @@ message EvalCase {
   EvalCriteria criteria = 5;
   string source_message_id = 6;
   google.protobuf.Timestamp updated_at = 7;
+  // default | tools | any name (C-50).
+  string suite = 8;
+  // Earlier turns sent before input: user, assistant, user…
+  repeated string history = 9;
 }
 
 message ListCasesRequest {
@@ -50,6 +58,9 @@ message SaveCaseRequest {
   string input = 5;
   EvalCriteria criteria = 6;
   string source_message_id = 7;
+  // Empty: default.
+  string suite = 8;
+  repeated string history = 9;
 }
 message SaveCaseResponse {
   string id = 1;
@@ -63,6 +74,8 @@ message DeleteCaseResponse {}
 
 message SeedDefaultSuiteRequest {
   string workspace_id = 1;
+  // default (10 cases) | tools (tool-calling measurement, 30 cases). Empty: default.
+  string suite = 2;
 }
 message SeedDefaultSuiteResponse {
   int32 added = 1;
@@ -70,6 +83,12 @@ message SeedDefaultSuiteResponse {
 
 message RunSuiteRequest {
   string workspace_id = 1;
+  // Empty: the workspace default model.
+  string model = 2;
+  // Empty: every case.
+  string suite = 3;
+  // Runs per case, 1–5 (0 = 1).
+  int32 repeats = 4;
 }
 message RunSuiteResponse {
   string run_id = 1;
@@ -83,6 +102,13 @@ message CaseResult {
   string answer = 5;
   repeated string tools_called = 6;
   int64 duration_ms = 7;
+  int32 repeat = 8;
+  // ok | missed | wrong | extra | none (the case says nothing about tools), C-50.
+  string decision = 9;
+  int32 steps = 10;
+  int32 tool_errors = 11;
+  // "tool {json arguments}" per call, arguments cut at 200 characters.
+  repeated string arguments = 12;
 }
 
 message EvalRun {
@@ -93,6 +119,9 @@ message EvalRun {
   repeated CaseResult results = 5;
   google.protobuf.Timestamp started_at = 6;
   google.protobuf.Timestamp finished_at = 7;
+  string model = 8;
+  string suite = 9;
+  int32 repeats = 10;
 }
 
 message ListEvalRunsRequest {
