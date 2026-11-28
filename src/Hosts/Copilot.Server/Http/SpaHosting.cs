@@ -45,10 +45,20 @@ public static class SpaHosting
         });
     }
 
+    /// <summary>index.html is always revalidated, so a deploy reaches open browsers at once; hashed assets stay
+    /// cacheable.</summary>
+    public static readonly StaticFileOptions StaticFiles = new()
+    {
+        OnPrepareResponse = c =>
+        {
+            if (c.File.Name == "index.html") c.Context.Response.Headers.CacheControl = "no-cache";
+        },
+    };
+
     public static void MapSpas(this WebApplication app)
     {
-        app.MapFallbackToFile("/admin-dashboard/{*path:nonfile}", "admin-dashboard/index.html");
-        app.MapFallbackToFile("/chat/{*path:nonfile}", "chat/index.html");
+        app.MapFallbackToFile("/admin-dashboard/{*path:nonfile}", "admin-dashboard/index.html", StaticFiles);
+        app.MapFallbackToFile("/chat/{*path:nonfile}", "chat/index.html", StaticFiles);
     }
 
     private static string Host(string? value) => (value ?? "").Trim().TrimEnd('.').ToLowerInvariant();

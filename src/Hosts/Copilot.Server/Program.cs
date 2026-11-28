@@ -47,7 +47,7 @@ var app = builder.Build();
 if (trustProxy) app.UseForwardedHeaders();
 app.UseSpaHosting();
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(SpaHosting.StaticFiles);
 ConnectModule.Map(app);
 app.MapHealth();
 app.MapFiles();
