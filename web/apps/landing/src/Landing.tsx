@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { ArrowRight, BookOpen, Bot, ChevronDown, GitBranch, KeyRound, Library, Plug, ShieldCheck, Terminal, Workflow } from "lucide-react";
 import { DotField, t } from "@copilot/ui";
 import { Footer, Nav } from "./Chrome";
+import { Maker } from "./Maker";
 import { Demo } from "./Demo";
 import { animate, countUp } from "./motion";
 import { Status } from "./Status";
@@ -34,6 +35,7 @@ export function Landing() {
       <Steps />
       <Mcp />
       <GuideTeaser />
+      <Maker />
       <Faq />
       </div>
       <FinalCta />

@@ -10,13 +10,15 @@ namespace Copilot.Modules.Knowledge.Ingestion;
 /// attachments (searchable only in that thread). Images are skipped: the vision plugin reads them.</summary>
 public sealed class KnowledgeStore(IServiceScopeFactory scopes, IClock clock)
 {
-    /// <summary>Owner set = a private source of that user (C-41); null = shared with the workspace.</summary>
-    public async Task<Guid> EnqueueAsync(Guid workspaceId, Guid? threadId, StoredFile file, Guid userId, CancellationToken ct, Guid? owner = null)
+    /// <summary>Owner set = a private source of that user (C-41); null = shared with the workspace. Instance-wide =
+    /// searched from every workspace (C-48).</summary>
+    public async Task<Guid> EnqueueAsync(Guid workspaceId, Guid? threadId, StoredFile file, Guid userId, CancellationToken ct, Guid? owner = null,
+        bool instanceWide = false)
     {
         var id = Ids.New();
         await using var scope = scopes.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<IWriteSession>().InsertSourceAsync(id, workspaceId, threadId, file.Id, file.Name, file.MediaType, userId,
-            clock.UtcNow, owner, ct);
+            clock.UtcNow, owner, instanceWide, ct);
         return id;
     }
 

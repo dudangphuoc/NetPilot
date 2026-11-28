@@ -7,7 +7,7 @@ public static partial class KnowledgeSql
 {
     [SqlQuery("Knowledge/InsertSource.sql")]
     public static partial Task InsertSourceAsync(this IWriteSession db, Guid id, Guid workspaceId, Guid? threadId, Guid fileId, string name, string mediaType,
-        Guid createdBy, DateTimeOffset now, Guid? ownerUserId, CancellationToken ct);
+        Guid createdBy, DateTimeOffset now, Guid? ownerUserId, bool instanceWide, CancellationToken ct);
 
     [SqlQuery("Knowledge/ListSources.sql")]
     public static partial Task<List<SourceRow>> ListSourcesAsync(this IReadSession db, Guid workspaceId, string scope, Guid? owner, string query,

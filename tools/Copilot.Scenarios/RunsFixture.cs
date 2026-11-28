@@ -88,10 +88,10 @@ public sealed class RunsFixture : IAsyncDisposable
         await cmd.ExecuteNonQueryAsync();
     }
 
-    public async Task<T> As<T>(Guid user, Func<IMediator, Task<T>> body)
+    public async Task<T> As<T>(Guid user, Func<IMediator, Task<T>> body, bool instanceAdmin = false)
     {
         await using var scope = _services.CreateAsyncScope();
-        scope.ServiceProvider.GetRequiredService<CurrentUser>().SignIn(user, false, null);
+        scope.ServiceProvider.GetRequiredService<CurrentUser>().SignIn(user, instanceAdmin, null);
         return await body(scope.ServiceProvider.GetRequiredService<IMediator>());
     }
 

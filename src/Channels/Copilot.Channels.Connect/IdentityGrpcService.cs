@@ -280,4 +280,38 @@ public sealed class IdentityGrpcService(IMediator mediator) : IdentityService.Id
         await mediator.Send(new Copilot.Modules.Identity.RoleMatrixAdmin.DeleteRoleCommand(r.Name), context.CancellationToken);
         return new DeleteRoleResponse();
     }
+
+    public override async Task<GetWorkspaceProfileResponse> GetWorkspaceProfile(GetWorkspaceProfileRequest r, ServerCallContext context)
+    {
+        var p = await mediator.Query(new Copilot.Modules.Identity.About.GetWorkspaceProfileQuery(ProtoIds.Parse(r.WorkspaceId, "workspace_id")),
+            context.CancellationToken);
+        return new GetWorkspaceProfileResponse { Profile = p is null ? null : ToProto(p) };
+    }
+
+    public override async Task<UpdateWorkspaceProfileResponse> UpdateWorkspaceProfile(UpdateWorkspaceProfileRequest r, ServerCallContext context)
+    {
+        var p = r.Profile ?? throw new InvalidArgumentException("VALIDATION_FAILED", "profile is required");
+        await mediator.Send(new Copilot.Modules.Identity.About.UpdateWorkspaceProfileCommand(ProtoIds.Parse(p.WorkspaceId, "profile.workspace_id"),
+            p.AssistantName, p.CreatorName, p.CreatorTitle, p.About, p.WebsiteUrl, p.RepoUrl, p.ContactEmail, p.ShowOnLanding,
+            [.. p.Sections.Select(x => new Copilot.Modules.Identity.About.ProfileSectionInput(x.Title, x.Body))]), context.CancellationToken);
+        return new UpdateWorkspaceProfileResponse();
+    }
+
+    public override async Task<GetLandingProfileResponse> GetLandingProfile(GetLandingProfileRequest r, ServerCallContext context)
+    {
+        var p = await mediator.Query(new Copilot.Modules.Identity.About.GetLandingProfileQuery(), context.CancellationToken);
+        return new GetLandingProfileResponse { Profile = p is null ? null : ToProto(p) };
+    }
+
+    private static WorkspaceProfile ToProto(Copilot.Modules.Identity.About.WorkspaceProfile p)
+    {
+        var o = new WorkspaceProfile
+        {
+            WorkspaceId = p.Row.WorkspaceId.ToString(), AssistantName = p.Row.AssistantName, CreatorName = p.Row.CreatorName,
+            CreatorTitle = p.Row.CreatorTitle, About = p.Row.About, WebsiteUrl = p.Row.WebsiteUrl, RepoUrl = p.Row.RepoUrl,
+            ContactEmail = p.Row.ContactEmail, ShowOnLanding = p.Row.ShowOnLanding, UpdatedAt = Timestamp.FromDateTimeOffset(p.Row.UpdatedAt),
+        };
+        o.Sections.AddRange(p.Sections.Select(x => new ProfileSection { Title = x.Title, Body = x.Body }));
+        return o;
+    }
 }
