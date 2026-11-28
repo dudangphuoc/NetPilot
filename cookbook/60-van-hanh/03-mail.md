@@ -56,11 +56,11 @@ certbot (webroot `/var/www/letsencrypt`, khoá ECDSA, đăng ký không email) c
 - `127.0.0.1:6379` trên rvs bị DNAT sang hostPort của một pod k3s (Redis có mật khẩu) → Redis của mail chạy cổng **6390**;
   để 6379 thì Rspamd lỗi NOAUTH và mỗi thư trễ ~25 s (đã sửa 2026-11-27, còn ~4 s).
 - Gmail → `admin@` vào INBOX (SPF/DKIM/DMARC của Gmail pass). Thư từ server sang Gmail đang vào **Spam**: thiếu PTR là
-  nguyên nhân chính (IP/domain còn mới cũng góp phần).
+  nguyên nhân chính (IP/domain còn mới cũng góp phần) — PTR đã có từ 2026-11-28.
 - Mọi khách web tới nginx trên rvs cùng IP `10.8.0.2` (IP thật mất ở svclb) → không chặn brute-force theo IP được; đặt mật khẩu dài.
 - Bản cũ Stalwart: sao lưu `/root/backups/stalwart-20261127231002.tgz` trên rvs (xoá khi chắc không cần).
 
 ## Còn phải làm
-1. **PTR** `45.119.212.162 → mail.hexbox.vn` (ticket Long Vân) — thiếu PTR thì Gmail/Outlook dễ xếp spam hoặc từ chối.
+1. ~~PTR~~ ✅ Long Vân đã đặt 2026-11-28: `45.119.212.162 → mail.hexbox.vn`, khớp A và HELO (FCrDNS).
 2. ~~Copilot gửi mail~~ → C-46 (quên mật khẩu, xác minh, lời mời qua `no-reply@`); còn đăng nhập Google.
 3. Sao lưu `/var/vmail`, `/var/lib/postfixadmin`, `/var/lib/roundcube`, `/var/lib/rspamd/dkim` định kỳ sang cenos.
