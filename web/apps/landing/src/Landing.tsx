@@ -20,6 +20,8 @@ export function Landing() {
       <DotField fixed ripple className="-z-10 [mask-image:linear-gradient(to_bottom,black,rgb(0_0_0/.55))]" />
       <Nav />
       <Hero />
+      {/* Reading sections sit on a plain background: the dot field stays in the hero and the final call to action. */}
+      <div className="relative bg-bg">
       <WorksWith />
       <Values />
       <Numbers />
@@ -32,6 +34,8 @@ export function Landing() {
       <Mcp />
       <GuideTeaser />
       <Faq />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-32 z-10 h-32 bg-gradient-to-t from-transparent to-bg" />
+      </div>
       <FinalCta />
       <Footer />
     </div>
