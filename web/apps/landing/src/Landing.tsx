@@ -20,8 +20,9 @@ export function Landing() {
       <DotField fixed ripple className="-z-10 [mask-image:linear-gradient(to_bottom,black,rgb(0_0_0/.55))]" />
       <Nav />
       <Hero />
-      {/* Reading sections sit on a plain background: the dot field stays in the hero and the final call to action. */}
-      <div className="relative bg-bg">
+      {/* Reading sections: a translucent veil dims the dots behind text (still visible, still lit by the pointer) and
+          fades in and out over 10rem so the hero and the final call to action blend into it. */}
+      <div className="section-veil relative">
       <WorksWith />
       <Values />
       <Numbers />
@@ -34,7 +35,6 @@ export function Landing() {
       <Mcp />
       <GuideTeaser />
       <Faq />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-32 z-10 h-32 bg-gradient-to-t from-transparent to-bg" />
       </div>
       <FinalCta />
       <Footer />
@@ -86,7 +86,7 @@ function Hero() {
 function WorksWith() {
   return (
     <section className="py-16">
-      <p className="site mb-6 text-center text-[13px] text-fg-subtle" data-rise>{t("Chạy với model và công cụ bạn đang dùng")}</p>
+      <p className="site mb-6 text-center text-sm font-medium text-fg-muted" data-rise>{t("Chạy với model và công cụ bạn đang dùng")}</p>
       <div className="marquee overflow-hidden">
         <div className="flex w-max gap-10 pr-10" data-marquee>
           {[...works, ...works].map((w, i) => <span key={i} className="whitespace-nowrap text-[15px] font-medium tracking-tight text-fg-muted">{w}</span>)}
