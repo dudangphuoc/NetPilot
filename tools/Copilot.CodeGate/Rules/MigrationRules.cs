@@ -1,0 +1,31 @@
+using System.Text.RegularExpressions;
+
+namespace Copilot.CodeGate.Rules;
+
+public static partial class MigrationRules
+{
+    public static IEnumerable<Finding> Check(RepoFiles repo)
+    {
+        Dictionary<string, string> stamps = [with(StringComparer.Ordinal)];
+        foreach (var file in repo.Under("db", "*.sql"))
+        {
+            var name = Path.GetFileName(file);
+            var location = repo.Relative(file);
+            if (!MigrationName().IsMatch(name))
+            {
+                yield return new("CPMIG001", location, location, "migration name must be yyyyMMddHHmm_name.sql");
+                continue;
+            }
+            if (!stamps.TryAdd(name[..12], location))
+                yield return new("CPMIG001", location, location, $"timestamp clashes with {stamps[name[..12]]}");
+            if (DropStatement().IsMatch(File.ReadAllText(file)))
+                yield return new("CPMIG001", location, location, "migrations must not DROP TABLE/COLUMN");
+        }
+    }
+
+    [GeneratedRegex(@"^\d{12}_[a-z0-9_]+\.sql$")]
+    private static partial Regex MigrationName();
+
+    [GeneratedRegex(@"\bdrop\s+(table|column)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex DropStatement();
+}

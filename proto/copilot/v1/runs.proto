@@ -1,0 +1,203 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Runs (H07): stored runs, their event log (replay with after_seq), approvals, cancel and resume.
+service RunService {
+  rpc ListRuns(ListRunsRequest) returns (ListRunsResponse);
+  rpc GetRun(GetRunRequest) returns (GetRunResponse);
+  // The session of a run (Admin Dashboard S-03): all turns and messages of its chat thread, or the run alone.
+  rpc GetSession(GetSessionRequest) returns (GetSessionResponse);
+  rpc WatchRun(WatchRunRequest) returns (stream WatchRunResponse);
+  // Live run list (Admin Dashboard S-02): the current list first, then every run whose state changes.
+  rpc WatchRuns(WatchRunsRequest) returns (stream WatchRunsResponse);
+  // New run from model step from_step of a finished run, on the current model/prompt/tools (Admin Dashboard S-15).
+  rpc ReplayRun(ReplayRunRequest) returns (ReplayRunResponse);
+  // Runs and tokens per day, agent and user (Admin Dashboard S-16).
+  rpc GetUsage(GetUsageRequest) returns (GetUsageResponse);
+  rpc DecideApproval(DecideApprovalRequest) returns (DecideApprovalResponse);
+  rpc CancelRun(CancelRunRequest) returns (CancelRunResponse);
+  rpc ResumeRun(ResumeRunRequest) returns (ResumeRunResponse);
+  rpc ListApprovals(ListApprovalsRequest) returns (ListApprovalsResponse);
+}
+
+message RunSummary {
+  string id = 1;
+  string workspace_id = 2;
+  string user_id = 3;
+  string thread_id = 4;
+  string agent = 5;
+  int32 agent_version = 6;
+  // running | suspended | completed | failed | cancelled | interrupted
+  string status = 7;
+  int64 input_tokens = 8;
+  int64 output_tokens = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+  // dev | prod (C-33)
+  string environment = 12;
+  // Title of the Chatbox thread (empty for runs outside a thread).
+  string title = 13;
+  // The user's message this run answers (first 300 characters).
+  string question = 14;
+  // Model of the last model call.
+  string model = 15;
+  // Message of the failure, when the run failed.
+  string error = 16;
+  // Cost in micro-USD from the models' prices (0 when no price is set, C-34).
+  int64 cost_micros = 17;
+}
+
+message RunEventRecord {
+  int64 seq = 1;
+  google.protobuf.Timestamp at = 2;
+  string type = 3;
+  string payload_json = 4;
+}
+
+message Approval {
+  string id = 1;
+  string run_id = 2;
+  string call_id = 3;
+  string tool = 4;
+  string args_json = 5;
+  string rule = 6;
+  // pending | approved | rejected
+  string status = 7;
+  string decided_by = 8;
+  // Agent of the run ("mcp:claude-code" for an MCP session); set on the caller's MCP approvals.
+  string agent = 9;
+  google.protobuf.Timestamp created_at = 10;
+}
+
+message ListRunsRequest {
+  // Empty: the caller's personal runs.
+  string workspace_id = 1;
+  string status = 2;
+  int32 limit = 3;
+}
+
+message ListRunsResponse {
+  repeated RunSummary runs = 1;
+}
+
+message GetRunRequest {
+  string run_id = 1;
+  int64 after_seq = 2;
+}
+
+message GetSessionRequest {
+  string run_id = 1;
+}
+message GetSessionResponse {
+  // Empty for a run outside a chat thread (API, Playground, eval, MCP).
+  string thread_id = 1;
+  // Oldest first.
+  repeated RunSummary runs = 2;
+  repeated SessionMessage messages = 3;
+}
+// A node of the thread's message tree (edited questions open branches through parent_id).
+message SessionMessage {
+  string id = 1;
+  string parent_id = 2;
+  // user | assistant
+  string role = 3;
+  string text = 4;
+  // Set on answers.
+  string run_id = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+message GetRunResponse {
+  RunSummary run = 1;
+  repeated RunEventRecord events = 2;
+  repeated Approval approvals = 3;
+}
+
+message WatchRunRequest {
+  string run_id = 1;
+  int64 after_seq = 2;
+}
+
+message WatchRunResponse {
+  oneof item {
+    RunEventRecord event = 1;
+    RunSummary run = 2;
+  }
+}
+
+message DecideApprovalRequest {
+  string approval_id = 1;
+  bool approve = 2;
+  string args_json_override = 3;
+}
+
+message DecideApprovalResponse {}
+
+message CancelRunRequest {
+  string run_id = 1;
+}
+
+message CancelRunResponse {}
+
+message ResumeRunRequest {
+  string run_id = 1;
+}
+
+message ResumeRunResponse {}
+
+message ListApprovalsRequest {
+  // Empty: the caller's own pending approvals from MCP sessions (Chatbox, MCP-03); status and limit are ignored.
+  string workspace_id = 1;
+  // pending (default) | approved | rejected | all
+  string status = 2;
+  int32 limit = 3;
+}
+
+message ListApprovalsResponse {
+  repeated Approval approvals = 1;
+}
+
+message WatchRunsRequest {
+  string workspace_id = 1;
+  string status = 2;
+  int32 limit = 3;
+}
+message WatchRunsResponse {
+  RunSummary run = 1;
+}
+
+message GetUsageRequest {
+  string workspace_id = 1;
+  int32 days = 2;
+  // Only the caller's own usage even with usage.read (C-42).
+  bool mine = 3;
+}
+message UsageRow {
+  google.protobuf.Timestamp day = 1;
+  string agent = 2;
+  string user_id = 3;
+  int32 runs = 4;
+  int32 failed = 5;
+  int64 input_tokens = 6;
+  int64 output_tokens = 7;
+  // Cost in micro-USD (C-34).
+  int64 cost_micros = 8;
+}
+message GetUsageResponse {
+  repeated UsageRow rows = 1;
+  // True: the whole workspace (usage.read); false: only the caller's runs.
+  bool workspace_wide = 2;
+}
+
+message ReplayRunRequest {
+  string workspace_id = 1;
+  string run_id = 2;
+  int32 from_step = 3;
+}
+message ReplayRunResponse {
+  string run_id = 1;
+}

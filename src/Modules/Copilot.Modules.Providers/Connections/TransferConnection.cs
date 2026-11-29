@@ -1,0 +1,25 @@
+using Copilot.Cqrs;
+using Copilot.Data;
+using Copilot.Modules.Identity.Access;
+using Copilot.Modules.Providers.Persistence;
+using Copilot.Security;
+
+namespace Copilot.Modules.Providers.Connections;
+
+[Access(AccessKind.Authenticated)]
+public sealed record TransferConnectionCommand(Guid ConnectionId, OwnerKind Owner, Guid? WorkspaceId) : ICommand<bool>;
+
+public sealed class TransferConnectionCommandHandler(IWriteSession db, ICurrentUser user, ConnectionAccess access) : ICommandHandler<TransferConnectionCommand, bool>
+{
+    public async ValueTask<bool> Handle(TransferConnectionCommand c, CancellationToken ct)
+    {
+        var row = await access.RequireManageAsync(c.ConnectionId, ct);
+        if (row.ProviderType == ProviderType.GithubCopilot && c.Owner != OwnerKind.User)
+            throw new ConflictException("CONNECTOR_PERSONAL", "A GitHub Copilot connection belongs to the person who signed in");
+        await access.RequireCreateAsync(c.Owner, c.WorkspaceId, ct);
+        var workspace = c.Owner == OwnerKind.Workspace ? c.WorkspaceId : null;
+        var owner = c.Owner == OwnerKind.User ? user.RequireUser() : (Guid?)null;
+        if (row.OwnerKind == c.Owner && row.WorkspaceId == workspace && row.UserId == owner) return true;
+        return await db.TransferConnectionAsync(c.ConnectionId, c.Owner, workspace, owner, ct) == 1;
+    }
+}

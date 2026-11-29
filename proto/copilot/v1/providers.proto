@@ -1,0 +1,269 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Provider connections with BYOK (C-18, C-21): chat (OpenAI-compatible, Anthropic) and decision (TypeSafe).
+// Keys go in (create / rotate) and never come out: responses carry key_hint only.
+service ProviderService {
+  rpc CreateConnection(CreateConnectionRequest) returns (CreateConnectionResponse);
+  rpc ListConnections(ListConnectionsRequest) returns (ListConnectionsResponse);
+  // Chat models the caller may pick for a turn (own, workspace and instance keys as the BYOK policy allows).
+  rpc ListMyModels(ListMyModelsRequest) returns (ListMyModelsResponse);
+  rpc RotateConnectionKey(RotateConnectionKeyRequest) returns (RotateConnectionKeyResponse);
+  rpc DeleteConnection(DeleteConnectionRequest) returns (DeleteConnectionResponse);
+  // Move a connection between instance, a workspace and the caller (C-49); key, models and usage stay with it.
+  rpc TransferConnection(TransferConnectionRequest) returns (TransferConnectionResponse);
+  rpc TestConnection(TestConnectionRequest) returns (TestConnectionResponse);
+  rpc UpsertModel(UpsertModelRequest) returns (UpsertModelResponse);
+  rpc SetByokPolicy(SetByokPolicyRequest) returns (SetByokPolicyResponse);
+  rpc ListUsage(ListUsageRequest) returns (ListUsageResponse);
+  rpc Decide(DecideRequest) returns (DecideResponse);
+  // Account connectors (C-36): the caller's GitHub Copilot plan as a model, signed in with GitHub's device flow.
+  rpc ListConnectors(ListConnectorsRequest) returns (ListConnectorsResponse);
+  rpc StartGitHubLogin(StartGitHubLoginRequest) returns (StartGitHubLoginResponse);
+  rpc PollGitHubLogin(PollGitHubLoginRequest) returns (PollGitHubLoginResponse);
+}
+
+enum ConnectionOwner {
+  CONNECTION_OWNER_UNSPECIFIED = 0;
+  CONNECTION_OWNER_INSTANCE = 1;
+  CONNECTION_OWNER_WORKSPACE = 2;
+  CONNECTION_OWNER_USER = 3;
+}
+
+enum ProviderProtocol {
+  PROVIDER_PROTOCOL_UNSPECIFIED = 0;
+  PROVIDER_PROTOCOL_CHAT = 1;
+  PROVIDER_PROTOCOL_DECISION = 2;
+}
+
+enum ProviderType {
+  PROVIDER_TYPE_UNSPECIFIED = 0;
+  PROVIDER_TYPE_OPENAI_COMPATIBLE = 1;
+  PROVIDER_TYPE_ANTHROPIC = 2;
+  PROVIDER_TYPE_TYPESAFE = 3;
+  // DeepSeek chat completions (deepseek-flash, deepseek-v4-pro); reasoning_content round-trips with tools.
+  PROVIDER_TYPE_DEEPSEEK = 4;
+  // The user's GitHub Copilot plan through the connector sidecar (C-36); created only by StartGitHubLogin.
+  PROVIDER_TYPE_GITHUB_COPILOT = 5;
+}
+
+message Connection {
+  string id = 1;
+  ConnectionOwner owner = 2;
+  string workspace_id = 3;
+  string user_id = 4;
+  string name = 5;
+  ProviderProtocol protocol = 6;
+  ProviderType type = 7;
+  string endpoint = 8;
+  string key_hint = 9;
+  string default_model = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp rotated_at = 12;
+}
+
+message CreateConnectionRequest {
+  ConnectionOwner owner = 1;
+  string workspace_id = 2;
+  string name = 3;
+  ProviderProtocol protocol = 4;
+  ProviderType type = 5;
+  string endpoint = 6;
+  string api_key = 7;
+  string default_model = 8;
+}
+
+message CreateConnectionResponse {
+  string connection_id = 1;
+}
+
+message ListConnectionsRequest {
+  string workspace_id = 1;
+}
+
+message ListConnectionsResponse {
+  repeated Connection connections = 1;
+}
+
+message ListMyModelsRequest {
+  string workspace_id = 1;
+}
+
+message ModelChoice {
+  string model = 1;
+  // cheap | standard | reasoning
+  string tier = 2;
+  // Name of the connection that would serve it (most specific owner first).
+  string connection = 3;
+  // user | workspace | instance
+  string owner = 4;
+}
+
+message ListMyModelsResponse {
+  repeated ModelChoice models = 1;
+}
+
+message RotateConnectionKeyRequest {
+  string connection_id = 1;
+  string api_key = 2;
+}
+
+message RotateConnectionKeyResponse {}
+
+message DeleteConnectionRequest {
+  string connection_id = 1;
+}
+
+message DeleteConnectionResponse {}
+
+message TransferConnectionRequest {
+  string connection_id = 1;
+  ConnectionOwner owner = 2;
+  // Required when owner is workspace. Owner user: the connection becomes the caller's.
+  string workspace_id = 3;
+}
+
+message TransferConnectionResponse {}
+
+message TestConnectionRequest {
+  string connection_id = 1;
+}
+
+message TestConnectionResponse {
+  bool ok = 1;
+  string code = 2;
+  string message = 3;
+  int64 latency_ms = 4;
+}
+
+message UpsertModelRequest {
+  string connection_id = 1;
+  string model = 2;
+  string tier = 3;
+  int32 max_state_tokens = 4;
+  int32 rpm_limit = 5;
+  bool available = 6;
+  // USD per 1 million input / output tokens (C-34); unset = no price (cost unknown).
+  optional double input_price = 7;
+  optional double output_price = 8;
+}
+
+message UpsertModelResponse {}
+
+message SetByokPolicyRequest {
+  string workspace_id = 1;
+  bool allow_user_keys = 2;
+  bool allow_instance_fallback = 3;
+}
+
+message SetByokPolicyResponse {}
+
+message ListUsageRequest {
+  string connection_id = 1;
+  google.protobuf.Timestamp since = 2;
+}
+
+message UsageMinute {
+  google.protobuf.Timestamp minute = 1;
+  int32 requests = 2;
+  int32 errors = 3;
+  int64 input_tokens = 4;
+  int64 output_tokens = 5;
+}
+
+message ListUsageResponse {
+  repeated UsageMinute minutes = 1;
+}
+
+enum DecisionKind {
+  DECISION_KIND_UNSPECIFIED = 0;
+  DECISION_KIND_CHOICE = 1;
+  DECISION_KIND_SCORE = 2;
+  DECISION_KIND_NOUL = 3;
+}
+
+message DecisionOption {
+  string key = 1;
+  string description = 2;
+}
+
+message DecisionQuestion {
+  string id = 1;
+  DecisionKind kind = 2;
+  string instructions = 3;
+  repeated DecisionOption options = 4;
+}
+
+message DecideRequest {
+  string workspace_id = 1;
+  string state = 2;
+  repeated DecisionQuestion questions = 3;
+  int32 deadline_ms = 4;
+}
+
+message DecisionAnswer {
+  string question_id = 1;
+  DecisionKind kind = 2;
+  string choice = 3;
+  optional double score = 4;
+  optional double value = 5;
+  optional double confidence = 6;
+  map<string, double> probabilities = 7;
+}
+
+message DecideResponse {
+  repeated DecisionAnswer answers = 1;
+  string decided_by = 2;
+  int64 input_tokens = 3;
+}
+
+message ListConnectorsRequest {}
+
+message Connector {
+  // github_copilot
+  string kind = 1;
+  // The instance has a GitHub App and the connector sidecar.
+  bool available = 2;
+  // The caller's connection, empty when not connected.
+  string connection_id = 3;
+  // GitHub login of the connected account.
+  string account = 4;
+}
+
+message ListConnectorsResponse {
+  repeated Connector connectors = 1;
+}
+
+message StartGitHubLoginRequest {}
+
+message StartGitHubLoginResponse {
+  string login_id = 1;
+  // Code the user types at verification_uri.
+  string user_code = 2;
+  string verification_uri = 3;
+  int32 interval_seconds = 4;
+  google.protobuf.Timestamp expires_at = 5;
+}
+
+message PollGitHubLoginRequest {
+  string login_id = 1;
+}
+
+enum LoginStatus {
+  LOGIN_STATUS_UNSPECIFIED = 0;
+  LOGIN_STATUS_PENDING = 1;
+  LOGIN_STATUS_CONNECTED = 2;
+  LOGIN_STATUS_EXPIRED = 3;
+  LOGIN_STATUS_DENIED = 4;
+}
+
+message PollGitHubLoginResponse {
+  LoginStatus status = 1;
+  string connection_id = 2;
+  string account = 3;
+}

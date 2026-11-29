@@ -1,0 +1,66 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { MessageSquare, Plus, Search } from "lucide-react";
+import { api } from "@copilot/client";
+import { cx, t as tr, useWorkspaceId } from "@copilot/ui";
+
+type Action = { key: string; label: string; hint?: string; icon: "new" | "thread"; run: () => void };
+
+export function CommandPalette() {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [index, setIndex] = useState(0);
+  const input = useRef<HTMLInputElement>(null);
+  const ws = useWorkspaceId();
+  const navigate = useNavigate();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen((o) => !o); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  useEffect(() => { if (open) { setQuery(""); setIndex(0); setTimeout(() => input.current?.focus(), 0); } }, [open]);
+  const threads = useQuery({ queryKey: ["threads", ws, query, "palette"], queryFn: () => api.threads.listThreads({ workspaceId: ws, search: query, limit: 12 }), enabled: open });
+  const actions = useMemo<Action[]>(() => [
+    { key: "new", label: tr("Cuộc trò chuyện mới"), icon: "new", run: () => void navigate({ to: "/" }) },
+    ...(threads.data?.threads ?? []).map((t) => ({
+      key: t.id, label: t.title, hint: t.updatedAt ? new Date(Number(t.updatedAt.seconds) * 1000).toLocaleDateString() : "", icon: "thread" as const,
+      run: () => void navigate({ to: "/t/$threadId", params: { threadId: t.id } }),
+    })),
+  ], [threads.data, navigate]);
+  if (!open) return null;
+  const go = (a: Action | undefined) => { if (!a) return; setOpen(false); a.run(); };
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 px-4 pt-[12vh]" onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}>
+      <div role="dialog" aria-label={tr("Tìm nhanh")} className="w-full max-w-lg overflow-hidden rounded-xl border border-line bg-overlay shadow-2xl">
+        <div className="flex items-center gap-2 border-b border-line px-3">
+          <Search size={16} className="text-fg-subtle" />
+          <input ref={input} className="h-12 flex-1 bg-transparent outline-none" placeholder={tr("Tìm hội thoại hoặc lệnh…")} value={query}
+            onChange={(e) => { setQuery(e.target.value); setIndex(0); }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown") { e.preventDefault(); setIndex((i) => Math.min(actions.length - 1, i + 1)); }
+              if (e.key === "ArrowUp") { e.preventDefault(); setIndex((i) => Math.max(0, i - 1)); }
+              if (e.key === "Enter") { e.preventDefault(); go(actions[index]); }
+              if (e.key === "Escape") setOpen(false);
+            }} />
+          <kbd className="rounded border border-line px-1.5 text-[10px] text-fg-subtle">Esc</kbd>
+        </div>
+        <ul className="max-h-80 overflow-y-auto p-1" role="listbox">
+          {actions.map((a, i) => (
+            <li key={a.key} role="option" aria-selected={i === index}>
+              <button className={cx("flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm", i === index ? "bg-surface-2" : "hover:bg-surface-2")}
+                onMouseEnter={() => setIndex(i)} onClick={() => go(a)}>
+                {a.icon === "new" ? <Plus size={15} className="text-primary" /> : <MessageSquare size={15} className="text-fg-subtle" />}
+                <span className="min-w-0 flex-1 truncate">{a.label}</span>
+                {a.hint && <span className="text-xs text-fg-subtle">{a.hint}</span>}
+              </button>
+            </li>
+          ))}
+          {threads.isFetched && actions.length === 1 && query && <li className="px-3 py-2 text-sm text-fg-muted">{tr("Không thấy hội thoại.")}</li>}
+        </ul>
+      </div>
+    </div>
+  );
+}

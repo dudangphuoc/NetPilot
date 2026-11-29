@@ -1,0 +1,11 @@
+namespace Copilot.Harness;
+
+[AttributeUsage(AttributeTargets.Assembly, AllowMultiple = false)]
+public sealed class HarnessModuleAttribute(Type module, string key, ModuleLayer layer) : Attribute
+{
+    public Type Module { get; } = module;
+
+    public string Key { get; } = key;
+
+    public ModuleLayer Layer { get; } = layer;
+}

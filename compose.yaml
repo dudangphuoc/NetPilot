@@ -1,0 +1,9 @@
+# Run Copilot on this PC (C-27): one container (copilot-server + WireGuard) pointing at the infra hub.
+#   deploy/node/init.sh          one time: deploy/node/.env + node key registered with the hub
+#   deploy/node/build.sh         build copilot/node:latest on this PC (2 CPUs)
+#   docker compose up -d         start · docker compose logs -f · docker compose down
+# Chatbox http://127.0.0.1:8088/chat/ · Admin Dashboard http://127.0.0.1:8088/devtools/
+name: copilot-node
+include:
+  - path: deploy/node/compose.yaml
+    env_file: deploy/node/.env

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);OPENAI001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.AI" />
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" />
+    <PackageReference Include="Grpc.Net.Client.Web" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Harness/Copilot.Harness.Abstractions/Copilot.Harness.Abstractions.csproj" />
+    <ProjectReference Include="../../Framework/Copilot.Cqrs/Copilot.Cqrs.csproj" />
+    <ProjectReference Include="../../Framework/Copilot.Data/Copilot.Data.csproj" />
+    <ProjectReference Include="../../Framework/Copilot.Security/Copilot.Security.csproj" />
+    <ProjectReference Include="../Copilot.Modules.Identity/Copilot.Modules.Identity.csproj" />
+    <ProjectReference Include="../../Framework/Copilot.Contracts/Copilot.Contracts.csproj" />
+    <ProjectReference Include="../../Framework/Copilot.Cqrs.Generators/Copilot.Cqrs.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../Framework/Copilot.Data.Generators/Copilot.Data.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <AdditionalFiles Include="Sql/**/*.sql" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,68 @@
+# A Copilot node on any PC (C-27): copilot-server with a built-in WireGuard link to the infra hub; Postgres and the
+# embedded models are reached over the overlay (172.31.90.0/24 via wg0). Secrets in deploy/node/.env (gitignored):
+#   deploy/node/init.sh   (one time: .env, node key → hub)   ·   IMG=$(deploy/node/build.sh) && docker compose -f deploy/node/compose.yaml up -d
+# Chatbox http://localhost:8088/chat/ · Admin Dashboard http://localhost:8088/devtools/
+name: copilot-node
+services:
+  copilot:
+    image: ${COPILOT_IMAGE:-copilot/node:latest}
+    container_name: copilot-node
+    restart: unless-stopped
+    cap_add: [NET_ADMIN]
+    environment:
+      WG_ADDR: ${COPILOT_WG_ADDR:-10.90.0.10/16}
+      WG_HUB_PUB: ${COPILOT_WG_HUB_PUB:?run deploy/node/init.sh}
+      WG_HUB_ENDPOINT: ${COPILOT_WG_HUB_ENDPOINT:?run deploy/node/init.sh}
+      COPILOT_MIGRATE: "1"
+      COPILOT_DB: Host=172.31.90.10;Port=5432;Username=copilot;Password=${COPILOT_DB_PASSWORD};Database=copilot
+      ConnectionStrings__Copilot: Host=172.31.90.10;Port=5432;Username=copilot;Password=${COPILOT_DB_PASSWORD:?};Database=copilot
+      Security__TokenPepper: ${COPILOT_TOKEN_PEPPER:?}
+      COPILOT_TOKEN_PEPPER: ${COPILOT_TOKEN_PEPPER}
+      Security__SecretKeys: ${COPILOT_SECRET_KEYS:?}
+      COPILOT_ADMIN_EMAIL: ${COPILOT_ADMIN_EMAIL:-}
+      COPILOT_ADMIN_NAME: ${COPILOT_ADMIN_NAME:-Admin}
+      COPILOT_ADMIN_WORKSPACE: ${COPILOT_ADMIN_WORKSPACE:-main}
+      COPILOT_ADMIN_PASSWORD: ${COPILOT_ADMIN_PASSWORD:-}
+      Identity__AllowSignup: ${COPILOT_ALLOW_SIGNUP:-true}
+      Providers__Default__Endpoint: http://172.31.90.20:11434/v1
+      Vision__Endpoint: http://172.31.90.20:11434/v1
+      Sandbox__Url: http://172.31.91.30:8090/
+      Providers__Default__Model: ${COPILOT_DEFAULT_MODEL:-qwen3:8b}
+      Providers__Default__ApiKey: ollama
+      Providers__Default__ReasoningEffort: ${COPILOT_REASONING_EFFORT:-none}
+      Maf__Runner__Url: http://127.0.0.1:8091/
+      Maf__Runner__Token: ${COPILOT_PLUGIN_TOKEN:?run deploy/node/init.sh}
+      Connectors__GitHub__ClientId: ${COPILOT_GITHUB_CLIENT_ID:-}
+      Connectors__GitHub__ClientSecret: ${COPILOT_GITHUB_CLIENT_SECRET:-}
+      Connectors__Copilot__Url: ${COPILOT_CONNECTOR_URL:-}
+    volumes: [state:/state]
+    ports: ["${COPILOT_BIND:-127.0.0.1}:${COPILOT_PORT:-8088}:8080"]
+    cpus: 2
+  # MAF runner (C-30): shares the node's network namespace — host and runner talk over 127.0.0.1 (8080 ↔ 8091).
+  maf-runner:
+    image: ${COPILOT_RUNNER_IMAGE:-copilot/maf-runner:latest}
+    container_name: copilot-maf-runner
+    restart: unless-stopped
+    network_mode: "service:copilot"
+    depends_on: [copilot]
+    environment:
+      Runner__Token: ${COPILOT_PLUGIN_TOKEN:?run deploy/node/init.sh}
+      Runner__HostUrl: http://127.0.0.1:8080/
+    read_only: true
+    tmpfs: ["/tmp"]
+    cpus: 1
+
+  # Connector (C-36, optional): `--profile connector` + COPILOT_CONNECTOR_URL=http://127.0.0.1:8092/ and a GitHub App
+  # client id (COPILOT_GITHUB_CLIENT_ID) — the user's GitHub Copilot plan as a model. Image: COPILOT_BUILD_CONNECTOR=1 build.sh.
+  connector:
+    profiles: [connector]
+    image: ${COPILOT_CONNECTOR_IMAGE:-copilot/connector:latest}
+    restart: unless-stopped
+    network_mode: "service:copilot"
+    depends_on: [copilot]
+    environment:
+      Connector__Token: ${COPILOT_PLUGIN_TOKEN:?}
+    tmpfs: ["/tmp"]
+    cpus: 1
+
+volumes: { state: {} }

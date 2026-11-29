@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Chat attachments and files created by tools (C-28). Files belong to the caller; download with GET /files/{id}
+// (same origin, session cookie).
+service FilesService {
+  // One file, at most 25 MB; attach it to a message with StreamRequest.file_ids.
+  rpc Upload(UploadRequest) returns (UploadResponse);
+}
+
+message UploadRequest {
+  string workspace_id = 1;
+  string name = 2;
+  string media_type = 3;
+  bytes content = 4;
+}
+
+message UploadResponse {
+  FileInfo file = 1;
+}
+
+message FileInfo {
+  string id = 1;
+  string name = 2;
+  string media_type = 3;
+  int64 size_bytes = 4;
+  string url = 5;
+  google.protobuf.Timestamp created_at = 6;
+}

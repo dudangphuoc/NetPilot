@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+package copilot.connector.v1;
+
+option csharp_namespace = "Copilot.Contracts.Connector.V1";
+
+// Server -> connector sidecar (C-36). The sidecar hosts the GitHub Copilot SDK runtime (native, ~360 MB) next to the
+// server, on loopback, and answers chat turns with the user's own GitHub token; Copilot's built-in tools are off.
+// Our tools (20/10 way A): the request declares them, the SDK session calls them, the sidecar pauses the session and
+// returns tool_call items then a pause; the server runs them under governance and continues the session with
+// tool_results. Every call carries the shared x-copilot-plugin-token header.
+service ConnectorService {
+  rpc Chat(ChatRequest) returns (stream ChatResponse);
+}
+
+message ChatRequest {
+  // User-to-server token of the GitHub App (ghu_…), already refreshed by the server.
+  string github_token = 1;
+  string model = 2;
+  string system = 3;
+  repeated Turn turns = 4;
+  // Tools the model may call (the agent's tools after the server's own filtering).
+  repeated ToolDeclaration tools = 5;
+  // Continue a paused session (from Pause.continuation_id) with the results of its tool calls; turns are then ignored.
+  string continuation_id = 6;
+  repeated ToolResult tool_results = 7;
+}
+
+message ToolDeclaration {
+  string name = 1;
+  string description = 2;
+  // JSON schema of the arguments object.
+  string parameters_json = 3;
+}
+
+message ToolResult {
+  string call_id = 1;
+  string result_json = 2;
+}
+
+message ToolCall {
+  // "<continuation_id>/<n>": the server finds the paused session from the id alone.
+  string call_id = 1;
+  string name = 2;
+  string arguments_json = 3;
+}
+
+// The session waits for the results of the tool calls sent before it (kept for a few minutes).
+message Pause {
+  string continuation_id = 1;
+}
+
+message Turn {
+  // user | assistant
+  string role = 1;
+  string text = 2;
+}
+
+message ChatResponse {
+  oneof kind {
+    string delta = 1;
+    Usage usage = 2;
+    ToolCall tool_call = 3;
+    Pause pause = 4;
+  }
+}
+
+message Usage {
+  int64 input_tokens = 1;
+  int64 output_tokens = 2;
+  string model = 3;
+}

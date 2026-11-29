@@ -1,0 +1,166 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "copilot/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// One event of a run; the only wire format for chat, Admin Dashboard and CLI (C-10).
+message AgentEvent {
+  string run_id = 1;
+  int64 seq = 2;
+  google.protobuf.Timestamp at = 3;
+  oneof kind {
+    RunStarted run_started = 10;
+    RunFinished run_finished = 11;
+    RunError run_error = 12;
+    StepStarted step_started = 13;
+    StepFinished step_finished = 14;
+    TextMessageStart text_message_start = 15;
+    TextDelta text_delta = 16;
+    TextMessageEnd text_message_end = 17;
+    ReasoningDelta reasoning_delta = 18;
+    ToolCallStart tool_call_start = 19;
+    ToolCallArgs tool_call_args = 20;
+    ToolCallEnd tool_call_end = 21;
+    ToolResult tool_result = 22;
+    ApprovalRequested approval_requested = 23;
+    ApprovalResolved approval_resolved = 24;
+    StateSnapshot state_snapshot = 25;
+    StateDelta state_delta = 26;
+    Decision decision = 27;
+    Custom custom = 28;
+    Heartbeat heartbeat = 29;
+    RunSuspended run_suspended = 30;
+    NodeEntered node_entered = 31;
+    NodeExited node_exited = 32;
+  }
+}
+
+message RunStarted {
+  string thread_id = 1;
+  string agent = 2;
+}
+
+message RunFinished {
+  string reason = 1;
+  Usage usage = 2;
+}
+
+message RunError {
+  string code = 1;
+  string message = 2;
+}
+
+message StepStarted {
+  int32 step = 1;
+  string type = 2;
+}
+
+message StepFinished {
+  int32 step = 1;
+  // "model": one model call; tokens, latency and the answering model (trace, usage).
+  string type = 2;
+  int64 input_tokens = 3;
+  int64 output_tokens = 4;
+  int64 duration_ms = 5;
+  string model = 6;
+}
+
+message TextMessageStart {
+  string message_id = 1;
+}
+
+message TextDelta {
+  string message_id = 1;
+  string delta = 2;
+}
+
+message TextMessageEnd {
+  string message_id = 1;
+}
+
+message ReasoningDelta {
+  string message_id = 1;
+  string delta = 2;
+}
+
+message ToolCallStart {
+  string call_id = 1;
+  string tool = 2;
+  bool client_side = 3;
+}
+
+message ToolCallArgs {
+  string call_id = 1;
+  string delta = 2;
+}
+
+message ToolCallEnd {
+  string call_id = 1;
+}
+
+message ToolResult {
+  string call_id = 1;
+  string result_json = 2;
+  bool is_error = 3;
+}
+
+message ApprovalRequested {
+  string approval_id = 1;
+  string call_id = 2;
+  string tool = 3;
+  string args_json = 4;
+  string rule = 5;
+}
+
+message ApprovalResolved {
+  string approval_id = 1;
+  string state = 2;
+  string decided_by = 3;
+}
+
+message StateSnapshot {
+  string state_json = 1;
+}
+
+message StateDelta {
+  string json_patch = 1;
+}
+
+// A typed decision (C-22): who decided (model or heuristic) and how sure.
+message Decision {
+  string answers_json = 1;
+  string decided_by = 2;
+  double min_confidence = 3;
+}
+
+message Custom {
+  string name = 1;
+  string value_json = 2;
+}
+
+message Heartbeat {}
+
+// The run stopped and waits: reason awaiting_approval or awaiting_client.
+message RunSuspended {
+  string reason = 1;
+  int32 pending_count = 2;
+}
+
+// A node of the run graph starts (C-51): route (which tools the question needs), work (the tool loop), check (a
+// required tool was not called: one retry). detail: what the node works with.
+message NodeEntered {
+  string node = 1;
+  string detail = 2;
+}
+
+// A node of the run graph ends with its outcome (route: plugins or "chat"; work: answered / waiting / failed and steps;
+// check: retried, tool called or not).
+message NodeExited {
+  string node = 1;
+  string outcome = 2;
+  int64 duration_ms = 3;
+}

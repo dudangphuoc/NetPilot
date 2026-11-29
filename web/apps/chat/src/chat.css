@@ -1,0 +1,37 @@
+/* Assistant Markdown inside the chat (Tailwind preflight removes list and heading styles). */
+.prose-chat { line-height: 1.65; overflow-wrap: anywhere; }
+.prose-chat p { margin: 0.4rem 0; }
+.prose-chat ul { list-style: disc; padding-left: 1.4rem; margin: 0.4rem 0; }
+.prose-chat ol { list-style: decimal; padding-left: 1.4rem; margin: 0.4rem 0; }
+.prose-chat h1, .prose-chat h2, .prose-chat h3 { font-weight: 600; margin: 0.8rem 0 0.3rem; }
+.prose-chat h1 { font-size: 1.25rem; } .prose-chat h2 { font-size: 1.1rem; }
+.prose-chat blockquote { border-left: 3px solid var(--t-line); padding-left: 0.75rem; color: var(--t-fg-muted); }
+.prose-chat :not(pre) > code { background: var(--t-surface-2); border-radius: 4px; padding: 0.1rem 0.3rem; font-size: 0.85em; }
+.prose-chat th, .prose-chat td { border: 1px solid var(--t-line); padding: 0.3rem 0.5rem; }
+
+/* Composer: grows with the text (Conversation.tsx); a thin scrollbar once it passes 12 lines. */
+.composer-input { scrollbar-width: thin; scrollbar-color: var(--t-line) transparent; }
+.composer-input::-webkit-scrollbar { width: 6px; }
+.composer-input::-webkit-scrollbar-thumb { background: var(--t-line); border-radius: 3px; }
+
+/* Context view: the auto-compaction buffer at the end of the window bar. */
+.ctx-buffer { background: repeating-linear-gradient(135deg, var(--t-line) 0 3px, transparent 3px 6px); }
+
+/* Chat look (C-47): the shared neutral tokens in both themes (no tinted backgrounds of its own, so light and dark stay
+   balanced), violet only as accent. Flat controls: hover changes a colour, nothing lifts or glows. */
+.chat-side { background: color-mix(in oklab, var(--t-surface) 70%, var(--t-bg)); }
+.btn-new {
+  display: flex; width: 100%; align-items: center; gap: .5rem; border-radius: 6px; padding: .5rem .75rem; font-size: .875rem; font-weight: 500;
+  color: var(--t-fg); background: var(--t-surface-2); border: 1px solid var(--t-line); transition: background-color .15s, border-color .15s;
+}
+.btn-new:hover { background: color-mix(in oklab, var(--t-surface-2) 70%, var(--t-fg) 6%); border-color: color-mix(in oklab, var(--t-fg) 18%, transparent); }
+.thread-row { border-radius: 6px; position: relative; }
+.thread-row.active { background: var(--t-surface-2); }
+.thread-row.active::before { content: ""; position: absolute; left: 0; top: 25%; bottom: 25%; width: 2px; border-radius: 2px; background: var(--t-accent); }
+.bubble-user { border-radius: 8px; padding: .55rem .9rem; color: var(--t-fg); background: var(--t-surface-2); border: 1px solid var(--t-line); }
+.composer-card { border-radius: 10px; background: var(--t-surface); border: 1px solid var(--t-line); box-shadow: 0 16px 40px -28px rgb(0 0 0 / .5); transition: border-color .15s, box-shadow .15s; }
+.composer-card:focus-within { border-color: color-mix(in oklab, var(--t-accent) 55%, var(--t-line)); box-shadow: 0 0 0 3px color-mix(in oklab, var(--t-accent) 14%, transparent), 0 16px 40px -28px rgb(0 0 0 / .5); }
+.send-btn { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 6px; color: var(--t-invert-fg); background: var(--t-invert); transition: opacity .15s; }
+.send-btn:disabled { opacity: .3; }
+.suggestion { border-radius: 8px; text-align: left; padding: .8rem 1rem; background: var(--t-surface); border: 1px solid var(--t-line); transition: background-color .15s, border-color .15s; }
+.suggestion:hover { background: var(--t-surface-2); border-color: color-mix(in oklab, var(--t-fg) 18%, transparent); }

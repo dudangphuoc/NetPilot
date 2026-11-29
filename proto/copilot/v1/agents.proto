@@ -1,0 +1,189 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Agent manifests per workspace (H06): the draft is the next version; published versions never change.
+// Templates are prompt partials ({{> key}}), versioned, latest used.
+service AgentService {
+  rpc SaveDraft(SaveDraftRequest) returns (SaveDraftResponse);
+  rpc Publish(PublishRequest) returns (PublishResponse);
+  rpc ListAgents(ListAgentsRequest) returns (ListAgentsResponse);
+  rpc GetAgent(GetAgentRequest) returns (GetAgentResponse);
+  rpc SaveTemplate(SaveTemplateRequest) returns (SaveTemplateResponse);
+  rpc ListTemplates(ListTemplatesRequest) returns (ListTemplatesResponse);
+  // Environments dev / prod (S-06, C-33): pins, effective values, the versions that can be pinned.
+  rpc GetEnvironments(GetEnvironmentsRequest) returns (GetEnvironmentsResponse);
+  // Replace an environment's pins (dev: agent.write; prod: workspace.manage).
+  rpc SaveEnvironment(SaveEnvironmentRequest) returns (SaveEnvironmentResponse);
+  // prod pins exactly what dev runs now (workspace.manage).
+  rpc PromoteEnvironment(PromoteEnvironmentRequest) returns (PromoteEnvironmentResponse);
+}
+
+message AgentSpec {
+  string instructions = 1;
+  string variables_json = 2;
+  repeated string tools = 3;
+  bool allow_client_tools = 4;
+  int32 max_steps = 5;
+  int32 tool_timeout_seconds = 6;
+  string tier = 7;
+}
+
+message SaveDraftRequest {
+  string workspace_id = 1;
+  string key = 2;
+  string name = 3;
+  string description = 4;
+  AgentSpec spec = 5;
+}
+
+message SaveDraftResponse {
+  int32 version = 1;
+}
+
+message PublishRequest {
+  string workspace_id = 1;
+  string key = 2;
+}
+
+message PublishResponse {
+  int32 version = 1;
+}
+
+message AgentSummary {
+  string key = 1;
+  string name = 2;
+  int32 published_version = 3;
+  int32 draft_version = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+message ListAgentsRequest {
+  string workspace_id = 1;
+}
+
+message ListAgentsResponse {
+  repeated AgentSummary agents = 1;
+  // Agents defined in code rather than in this workspace: built-ins ("auto", "hello") and MAF agents, in-process or
+  // served by the MAF runner (C-30).
+  repeated RuntimeAgent runtime = 2;
+}
+
+message RuntimeAgent {
+  string key = 1;
+  string name = 2;
+  int32 version = 3;
+  // "builtin" | "maf" | "maf_runner"
+  string kind = 4;
+  // Tool patterns ("get_*"); a dynamic agent loads more at run time (C-28).
+  repeated string tools = 5;
+  bool dynamic = 6;
+  // Built-in prompt partials (key → body), overridden by the workspace template of the same key (C-29).
+  map<string, string> default_templates = 7;
+}
+
+message GetAgentRequest {
+  string workspace_id = 1;
+  // "key" (latest published), "key@3", "key@draft"
+  string ref = 2;
+}
+
+message GetAgentResponse {
+  string key = 1;
+  int32 version = 2;
+  string state = 3;
+  string name = 4;
+  string description = 5;
+  AgentSpec spec = 6;
+  google.protobuf.Timestamp published_at = 7;
+}
+
+message SaveTemplateRequest {
+  string workspace_id = 1;
+  string key = 2;
+  string body = 3;
+}
+
+message SaveTemplateResponse {
+  int32 version = 1;
+}
+
+message PromptTemplate {
+  string key = 1;
+  int32 version = 2;
+  string body = 3;
+}
+
+message ListTemplatesRequest {
+  string workspace_id = 1;
+}
+
+message ListTemplatesResponse {
+  repeated PromptTemplate templates = 1;
+}
+
+// What an environment pins; an absent entry follows the latest (agent: latest published, template: latest saved,
+// policy: latest version).
+message EnvironmentSettings {
+  map<string, int32> agents = 1;
+  map<string, int32> templates = 2;
+  optional int32 policy_version = 3;
+  optional int32 max_steps = 4;
+  optional int32 tool_timeout_seconds = 5;
+  optional int64 daily_token_budget = 6;
+  // cheap | standard | reasoning → model used when the user does not pick one.
+  map<string, string> tier_models = 7;
+  map<string, string> flags = 8;
+}
+
+message EnvironmentState {
+  // dev | prod
+  string name = 1;
+  EnvironmentSettings settings = 2;
+  EnvironmentSettings effective = 3;
+  string updated_by = 4;
+  google.protobuf.Timestamp updated_at = 5;
+  google.protobuf.Timestamp promoted_at = 6;
+}
+
+message PinnableAgent {
+  string key = 1;
+  string name = 2;
+  int32 published_version = 3;
+}
+
+message PinnableTemplate {
+  string key = 1;
+  repeated int32 versions = 2;
+}
+
+message GetEnvironmentsRequest {
+  string workspace_id = 1;
+}
+
+message GetEnvironmentsResponse {
+  repeated EnvironmentState environments = 1;
+  repeated PinnableAgent agents = 2;
+  repeated PinnableTemplate templates = 3;
+  optional int32 latest_policy_version = 4;
+}
+
+message SaveEnvironmentRequest {
+  string workspace_id = 1;
+  string name = 2;
+  EnvironmentSettings settings = 3;
+}
+
+message SaveEnvironmentResponse {}
+
+message PromoteEnvironmentRequest {
+  string workspace_id = 1;
+}
+
+message PromoteEnvironmentResponse {
+  EnvironmentSettings prod = 1;
+}

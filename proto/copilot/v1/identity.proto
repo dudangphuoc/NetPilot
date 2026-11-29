@@ -1,0 +1,467 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Identity (H01): the caller, workspaces, members, API keys and embed keys. Tokens are returned only at creation.
+service IdentityService {
+  rpc GetMe(GetMeRequest) returns (GetMeResponse);
+  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
+  rpc CreateWorkspace(CreateWorkspaceRequest) returns (CreateWorkspaceResponse);
+  rpc SetMemberRole(SetMemberRoleRequest) returns (SetMemberRoleResponse);
+  rpc ListMembers(ListMembersRequest) returns (ListMembersResponse);
+  rpc CreateApiKey(CreateApiKeyRequest) returns (CreateApiKeyResponse);
+  rpc ListApiKeys(ListApiKeysRequest) returns (ListApiKeysResponse);
+  rpc RevokeApiKey(RevokeApiKeyRequest) returns (RevokeApiKeyResponse);
+  // MCP OAuth consent page (MCP-07): the registered client's name, then the user's decision → redirect URL.
+  // Users of the instance (instance admins): Admin Dashboard → Users.
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+  rpc SetUserAdminDashboard(SetUserAdminDashboardRequest) returns (SetUserAdminDashboardResponse);
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+  // Workspaces of the instance (instance admins) with their address; rename / change slug (workspace.manage); soft delete.
+  rpc ListWorkspaces(ListWorkspacesRequest) returns (ListWorkspacesResponse);
+  // Members (C-42): take someone out of a workspace; invite codes; join with a code when signed in.
+  rpc RemoveMember(RemoveMemberRequest) returns (RemoveMemberResponse);
+  rpc CreateInvite(CreateInviteRequest) returns (CreateInviteResponse);
+  rpc ListInvites(ListInvitesRequest) returns (ListInvitesResponse);
+  rpc RevokeInvite(RevokeInviteRequest) returns (RevokeInviteResponse);
+  rpc AcceptInvite(AcceptInviteRequest) returns (AcceptInviteResponse);
+  // Role → permission matrix (C-42): read by anyone signed in, changed by instance admins.
+  rpc GetRoleMatrix(GetRoleMatrixRequest) returns (GetRoleMatrixResponse);
+  rpc SetRolePermission(SetRolePermissionRequest) returns (SetRolePermissionResponse);
+  rpc CreateRole(CreateRoleRequest) returns (CreateRoleResponse);
+  rpc DeleteRole(DeleteRoleRequest) returns (DeleteRoleResponse);
+  rpc UpdateWorkspace(UpdateWorkspaceRequest) returns (UpdateWorkspaceResponse);
+  rpc DeleteWorkspace(DeleteWorkspaceRequest) returns (DeleteWorkspaceResponse);
+  rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse);
+  // Disable signs the user out everywhere and revokes their API keys; their data stays.
+  rpc SetUserDisabled(SetUserDisabledRequest) returns (SetUserDisabledResponse);
+  rpc ResetUserPassword(ResetUserPasswordRequest) returns (ResetUserPasswordResponse);
+  // Only for users without conversations, runs or files (IAM_USER_HAS_DATA otherwise: disable them).
+  rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);
+  rpc GetMcpClient(GetMcpClientRequest) returns (GetMcpClientResponse);
+  rpc AuthorizeMcpClient(AuthorizeMcpClientRequest) returns (AuthorizeMcpClientResponse);
+  rpc CreateEmbedKey(CreateEmbedKeyRequest) returns (CreateEmbedKeyResponse);
+  rpc ListEmbedKeys(ListEmbedKeysRequest) returns (ListEmbedKeysResponse);
+  rpc RevokeEmbedKey(RevokeEmbedKeyRequest) returns (RevokeEmbedKeyResponse);
+  // The caller's own profile (name, language, time zone, job title, personal instructions for the expert, avatar).
+  rpc UpdateProfile(UpdateProfileRequest) returns (UpdateProfileResponse);
+  // The caller's signed-in devices; revoke one to sign it out.
+  rpc ListMySessions(ListMySessionsRequest) returns (ListMySessionsResponse);
+  rpc RevokeMySession(RevokeMySessionRequest) returns (RevokeMySessionResponse);
+  // Who the assistant is and who made it (C-48): read by members, edited with workspace.manage. The expert answers
+  // "who are you / who made you" from it.
+  rpc GetWorkspaceProfile(GetWorkspaceProfileRequest) returns (GetWorkspaceProfileResponse);
+  rpc UpdateWorkspaceProfile(UpdateWorkspaceProfileRequest) returns (UpdateWorkspaceProfileResponse);
+  // Public, no sign-in: the main workspace's profile when it is marked show_on_landing (landing page).
+  rpc GetLandingProfile(GetLandingProfileRequest) returns (GetLandingProfileResponse);
+}
+
+message Membership {
+  string workspace_id = 1;
+  string slug = 2;
+  string name = 3;
+  string role = 4;
+  // What the role grants in this workspace (C-42 matrix, "*" expanded); every permission for an instance admin.
+  repeated string permissions = 5;
+}
+
+message GetMeRequest {}
+
+message GetMeResponse {
+  string user_id = 1;
+  string email = 2;
+  string name = 3;
+  bool is_instance_admin = 4;
+  string key_workspace_id = 5;
+  repeated Membership workspaces = 6;
+  string language = 7;
+  string timezone = 8;
+  string job_title = 9;
+  string instructions = 10;
+  // Empty when no avatar; otherwise /files/{id} (only the owner can load it).
+  string avatar_url = 11;
+  google.protobuf.Timestamp created_at = 12;
+  // May open Admin Dashboard (instance admin, or allowed by one; self sign-up users start with Chat only).
+  bool admin_dashboard = 13;
+  // Workspace the request host names (C-40): <slug>.<base_domain>; "main" for the bare domain. Chat opens it when the
+  // user is a member.
+  string host_workspace = 14;
+  // Empty when sub-domains are off (local, dev).
+  string base_domain = 15;
+}
+
+message CreateUserRequest {
+  string email = 1;
+  string name = 2;
+  string initial_password = 3;
+  bool is_instance_admin = 4;
+  // Admin Dashboard access (C-39/C-40); users created by an admin usually have it.
+  bool admin_dashboard = 5;
+}
+
+message CreateUserResponse {
+  string user_id = 1;
+}
+
+message CreateWorkspaceRequest {
+  string slug = 1;
+  string name = 2;
+}
+
+message CreateWorkspaceResponse {
+  string workspace_id = 1;
+}
+
+message SetMemberRoleRequest {
+  string workspace_id = 1;
+  string email = 2;
+  string role = 3;
+}
+
+message SetMemberRoleResponse {
+  string user_id = 1;
+}
+
+message CreateApiKeyRequest {
+  string name = 1;
+  string key_workspace_id = 2;
+}
+
+message CreateApiKeyResponse {
+  string key_id = 1;
+  string token = 2;
+}
+
+message ApiKey {
+  string key_id = 1;
+  string name = 2;
+  string hint = 3;
+  string key_workspace_id = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp last_used_at = 6;
+  google.protobuf.Timestamp revoked_at = 7;
+}
+
+message ListApiKeysRequest {}
+
+message ListApiKeysResponse {
+  repeated ApiKey keys = 1;
+}
+
+message RevokeApiKeyRequest {
+  string key_id = 1;
+}
+
+message RevokeApiKeyResponse {}
+
+message CreateEmbedKeyRequest {
+  string workspace_id = 1;
+  string agent = 2;
+  string name = 3;
+  repeated string allowed_origins = 4;
+  int32 rate_per_minute = 5;
+}
+
+message CreateEmbedKeyResponse {
+  string key_id = 1;
+  string token = 2;
+}
+
+message EmbedKey {
+  string key_id = 1;
+  string agent = 2;
+  string name = 3;
+  string hint = 4;
+  repeated string allowed_origins = 5;
+  int32 rate_per_minute = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp revoked_at = 8;
+}
+
+message ListEmbedKeysRequest {
+  string workspace_id = 1;
+}
+
+message ListEmbedKeysResponse {
+  repeated EmbedKey keys = 1;
+}
+
+message RevokeEmbedKeyRequest {
+  string workspace_id = 1;
+  string key_id = 2;
+}
+
+message RevokeEmbedKeyResponse {}
+
+message Member {
+  string user_id = 1;
+  string email = 2;
+  string name = 3;
+  string role = 4;
+}
+
+message ListMembersRequest {
+  string workspace_id = 1;
+}
+
+message ListMembersResponse {
+  repeated Member members = 1;
+}
+
+message UpdateProfileRequest {
+  string name = 1;
+  string language = 2;
+  string timezone = 3;
+  string job_title = 4;
+  string instructions = 5;
+  // A file from FilesService.Upload; empty: no avatar.
+  string avatar_file_id = 6;
+}
+message UpdateProfileResponse {}
+
+message UserSession {
+  string id = 1;
+  string user_agent = 2;
+  google.protobuf.Timestamp created_at = 3;
+  google.protobuf.Timestamp last_seen_at = 4;
+  google.protobuf.Timestamp expires_at = 5;
+  bool current = 6;
+}
+message ListMySessionsRequest {}
+message ListMySessionsResponse {
+  repeated UserSession sessions = 1;
+}
+message RevokeMySessionRequest {
+  string id = 1;
+}
+message RevokeMySessionResponse {}
+
+
+message GetMcpClientRequest {
+  string client_id = 1;
+}
+message GetMcpClientResponse {
+  string name = 1;
+  repeated string redirect_uris = 2;
+}
+message AuthorizeMcpClientRequest {
+  string client_id = 1;
+  string redirect_uri = 2;
+  // PKCE S256 challenge from the authorize request.
+  string code_challenge = 3;
+  string state = 4;
+  // Workspace the client may use; empty = personal.
+  string workspace_id = 5;
+  bool allow = 6;
+}
+message AuthorizeMcpClientResponse {
+  // Where the browser goes next: the client's redirect URI with code (or error) and state.
+  string redirect_url = 1;
+}
+
+message ListUsersRequest {}
+message ListUsersResponse {
+  repeated UserSummary users = 1;
+}
+message UserSummary {
+  string user_id = 1;
+  string email = 2;
+  string name = 3;
+  bool is_instance_admin = 4;
+  bool admin_dashboard = 5;
+  google.protobuf.Timestamp created_at = 6;
+  // Unset when active.
+  google.protobuf.Timestamp disabled_at = 7;
+  // Last activity of any sign-in session; unset when never signed in.
+  google.protobuf.Timestamp last_seen_at = 8;
+  int32 workspaces = 9;
+}
+message SetUserAdminDashboardRequest {
+  string user_id = 1;
+  bool admin_dashboard = 2;
+}
+message SetUserAdminDashboardResponse {}
+
+message GetUserRequest {
+  string user_id = 1;
+}
+message GetUserResponse {
+  UserSummary user = 1;
+  repeated Membership workspaces = 2;
+}
+message UpdateUserRequest {
+  string user_id = 1;
+  string name = 2;
+  string email = 3;
+  bool is_instance_admin = 4;
+  bool admin_dashboard = 5;
+}
+message UpdateUserResponse {}
+message SetUserDisabledRequest {
+  string user_id = 1;
+  bool disabled = 2;
+}
+message SetUserDisabledResponse {}
+message ResetUserPasswordRequest {
+  string user_id = 1;
+  string password = 2;
+}
+message ResetUserPasswordResponse {}
+message DeleteUserRequest {
+  string user_id = 1;
+}
+message DeleteUserResponse {}
+
+message ListWorkspacesRequest {}
+message ListWorkspacesResponse {
+  repeated WorkspaceSummary workspaces = 1;
+  string base_domain = 2;
+}
+message WorkspaceSummary {
+  string workspace_id = 1;
+  string slug = 2;
+  string name = 3;
+  google.protobuf.Timestamp created_at = 4;
+  int32 members = 5;
+  // Owner emails, comma separated.
+  string owners = 6;
+  // https://<slug>.<base_domain> ("main": the bare domain); empty without a base domain.
+  string url = 7;
+}
+message UpdateWorkspaceRequest {
+  string workspace_id = 1;
+  string slug = 2;
+  string name = 3;
+}
+message UpdateWorkspaceResponse {}
+message DeleteWorkspaceRequest {
+  string workspace_id = 1;
+}
+message DeleteWorkspaceResponse {}
+
+message RemoveMemberRequest {
+  string workspace_id = 1;
+  string user_id = 2;
+}
+message RemoveMemberResponse {}
+message CreateInviteRequest {
+  string workspace_id = 1;
+  string role = 2;
+  // 0 = never expires; default 7.
+  int32 days = 3;
+  // 0 = unlimited.
+  int32 max_uses = 4;
+  // Also mail the link to this address (C-46; needs mail on the instance). Empty = no mail.
+  string email = 5;
+}
+message CreateInviteResponse {
+  string code = 1;
+}
+message ListInvitesRequest {
+  string workspace_id = 1;
+}
+message ListInvitesResponse {
+  repeated WorkspaceInvite invites = 1;
+}
+message WorkspaceInvite {
+  string code = 1;
+  string role = 2;
+  string created_by = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp expires_at = 5;
+  // 0 = unlimited.
+  int32 max_uses = 6;
+  int32 uses = 7;
+  google.protobuf.Timestamp revoked_at = 8;
+}
+message RevokeInviteRequest {
+  string workspace_id = 1;
+  string code = 2;
+}
+message RevokeInviteResponse {}
+message AcceptInviteRequest {
+  string code = 1;
+}
+message AcceptInviteResponse {
+  string workspace_id = 1;
+  string workspace_name = 2;
+  string workspace_slug = 3;
+}
+message GetRoleMatrixRequest {}
+message GetRoleMatrixResponse {
+  repeated RoleInfo roles = 1;
+  // Every permission a role can grant, in display order.
+  repeated string catalog = 2;
+}
+message RoleInfo {
+  string name = 1;
+  string label = 2;
+  bool builtin = 3;
+  // "*" expanded to the whole catalogue.
+  repeated string permissions = 4;
+}
+message SetRolePermissionRequest {
+  string role = 1;
+  string permission = 2;
+  bool granted = 3;
+}
+message SetRolePermissionResponse {}
+message CreateRoleRequest {
+  string name = 1;
+  string label = 2;
+  // Start from this role's permissions (optional).
+  string copy_from = 3;
+}
+message CreateRoleResponse {}
+message DeleteRoleRequest {
+  string name = 1;
+}
+message DeleteRoleResponse {}
+
+message ProfileSection {
+  string title = 1;
+  // Markdown, up to 4000 characters.
+  string body = 2;
+}
+
+message WorkspaceProfile {
+  string workspace_id = 1;
+  // What the assistant calls itself (empty: "Copilot").
+  string assistant_name = 2;
+  string creator_name = 3;
+  string creator_title = 4;
+  // Markdown, up to 8000 characters.
+  string about = 5;
+  string website_url = 6;
+  string repo_url = 7;
+  string contact_email = 8;
+  // Main workspace only: shown on the landing page.
+  bool show_on_landing = 9;
+  // Up to 20, in order.
+  repeated ProfileSection sections = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+message GetWorkspaceProfileRequest {
+  string workspace_id = 1;
+}
+message GetWorkspaceProfileResponse {
+  // Unset until the workspace has a profile.
+  WorkspaceProfile profile = 1;
+}
+
+message UpdateWorkspaceProfileRequest {
+  WorkspaceProfile profile = 1;
+}
+message UpdateWorkspaceProfileResponse {}
+
+message GetLandingProfileRequest {}
+message GetLandingProfileResponse {
+  // Unset when the main workspace has no profile shown on the landing page.
+  WorkspaceProfile profile = 1;
+}
+

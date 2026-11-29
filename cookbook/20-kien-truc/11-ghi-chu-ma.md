@@ -1,0 +1,109 @@
+# 20/11 — Ghi chú mã
+
+Những điều về mã không đọc ra được từ chính mã và chưa có ở trang khác: bẫy, giới hạn và lý do của chúng, chỗ giao thức
+khác thường. Mã không còn comment, nên đọc trang này trước khi sửa các kiểu được nêu tên. Quyết định nằm ở
+[sổ quyết định](../00-tong-quan/03-quyet-dinh.md); trang này không lặp lại.
+
+## Kênh và MCP
+
+- `McpEndpoint` (`POST /mcp/hooks/{app}`): lưu xong trả `{}`, tức không kèm quyết định nào, để hook `type: http`
+  của Claude Code không bao giờ chặn câu hỏi hay câu trả lời của app.
+- `McpEndpoint` / `McpRpc`: phiên không có hoặc đã đóng trả **HTTP 404**, không phải lỗi JSON-RPC. Streamable HTTP
+  quy định client gặp 404 thì mở phiên mới.
+- `McpRpc`: tool không có tham số vẫn khai `inputSchema` là object rỗng, vì MCP bắt buộc schema kiểu object. Kết quả
+  tool là chuỗi JSON thì gửi dạng text thuần; kiểu khác thì gửi JSON của nó.
+- `McpSessions`: id phiên là `<run id>.<client>`. Run chỉ được ghi ở lời gọi tool đầu tiên, nên client chỉ
+  `initialize` (mỗi lần khởi động, mỗi lần nối lại) không để lại gì. Hệ quả: `DELETE` một phiên chưa gọi tool không có
+  gì để đóng.
+- `McpSessions`: sự kiện ghi ở seq kế tiếp; hai lời gọi tranh cùng một seq thì lời gọi thua thử lại với seq sau.
+- `McpSessions`: phiên của user khác, của workspace khác hoặc đã đóng đều trả "không tìm thấy". Nhờ vậy key giới hạn
+  một workspace không chạm được phiên ở workspace khác.
+- `SpaHosting`: `index.html` của Chat và Admin luôn có `Cache-Control: no-cache` để bản deploy mới tới trình duyệt
+  đang mở ngay. Asset có hash trong tên vẫn cache lâu.
+- `OpsGrpcService`: `/tmp/wg-status` chứa output `wg show wg0 latest-handshakes` (peer, giây unix) do entrypoint của
+  container ghi. Server chỉ đọc file này, không gọi `wg`.
+- `AuthRateLimit`: vượt giới hạn trả gRPC `RESOURCE_EXHAUSTED`, reason `AUTH_RATE_LIMITED`. `Register`,
+  `RequestPasswordReset`, `ResendVerification` mỗi lệnh 5 lần/giờ/IP; `Login`, `ResetPassword`, `VerifyEmail` dùng
+  **chung** một hạn 30 lần / 10 phút / IP. Bộ đếm nằm trong RAM của từng node.
+
+## Dữ liệu, run và hàng đợi
+
+- `ScriptRunner`: checksum migration (`v2:` + SHA-256) tính trên SQL đã bỏ comment (trừ phần trong chuỗi và dollar
+  quote) và gộp khoảng trắng. Sửa comment hoặc thụt dòng của migration đã chạy không làm lệch checksum; sửa câu lệnh
+  thì `copilot db apply` dừng với lỗi checksum mismatch. Dòng trong `platform.migrations` còn checksum cũ (SHA-256
+  của văn bản thô) được nâng lên `v2:` ở lần apply kế tiếp, nếu file chưa đổi.
+- `PostgresRunStore.Load`: seq tiếp theo lấy sau sự kiện cuối đã lưu, không lấy từ checkpoint. Sự kiện có thể được
+  ghi sau checkpoint cuối; lấy theo checkpoint thì resume sẽ ghi đè chúng.
+- `RemoteNews`: khi node khác lưu sự kiện, follower nhận một mục giả có seq lớn hơn mọi seq thật. Follower thấy mục
+  này thì đọc log trong DB, không phát nó cho client.
+- `GetRun`: mỗi lần trả tối đa 1000 sự kiện (`ListEvents.sql`); client đọc tiếp bằng `after_seq`.
+- `RunQueuePoller`: lúc khởi động đánh `failed` mọi job node này còn giữ, rồi mới nhận việc mỗi 3 s.
+- `ReplayRun`: bước model thứ `step` ứng với một trong `run.Step` tin assistant **cuối** của thread; các tin assistant
+  trước đó là lịch sử của lượt khác.
+- `AuditLog`: trong lệnh, truyền `IWriteSession` để audit commit cùng thay đổi. Ngoài lệnh dùng overload riêng (kết nối
+  riêng, cố gắng hết sức): ghi audit hỏng không làm hỏng lời gọi.
+- `UsageRecorder`: ghi `llm.usage` cũng theo kiểu cố gắng hết sức; ghi usage lỗi không làm hỏng lời gọi model.
+
+## Danh tính
+
+- `LoginOutcome`: đăng nhập sai trả về giá trị, không ném exception. Exception làm rollback transaction, và bộ đếm sai
+  mật khẩu (khoá 15 phút) sẽ mất theo.
+- `ResetPassword`: đặt mật khẩu qua link còn coi email là đã xác minh (link đã tới hộp thư), mở khoá tài khoản và
+  đăng xuất mọi phiên.
+- `DeleteUser`: người dùng đã có run, thread hoặc file bị từ chối với `IAM_USER_HAS_DATA`; khi đó vô hiệu hoá thay vì
+  xoá. Instance admin không tự xoá hay tự vô hiệu hoá chính mình được.
+
+## Provider và connector
+
+- `ByokChatClient`: chỉ chuyển sang connection kế tiếp khi lỗi là `PROVIDER_UNAVAILABLE`, `RATE_LIMITED` hoặc
+  `PROVIDER_BAD_RESPONSE` **và** chưa phát update nào ra stream. Đã stream một phần thì lỗi đi thẳng lên, không trộn hai câu
+  trả lời; key sai hay lỗi khác cũng đi thẳng lên.
+- `AnthropicRequest`: các lượt liên tiếp cùng vai được gộp, vì Messages API đòi user/assistant xen kẽ. Kết quả tool
+  thành block `tool_result` trong lượt user.
+- `AnthropicStreamState` / `DeepSeekStreamState`: tool call chỉ phát khi đủ tham số. Với Anthropic là lúc block
+  dừng; với DeepSeek, `tool_calls` gom theo `index` và phát khi stream kết thúc.
+- `GitHubDeviceFlow`: làm mới token cần client secret của GitHub App (GitHub bắt buộc). App không bật hạn token thì
+  không có refresh token và không có thời điểm hết hạn.
+- `PollGitHubLogin`: poll sớm hơn `interval` trả `Pending` mà không gọi GitHub. GitHub trả `slow_down` thì
+  `interval` cộng thêm 5 s.
+
+## Harness và MAF runner
+
+- `ToolInvoker`: tool quá hạn → `TOOL_TIMEOUT`, tool ném lỗi → `TOOL_FAILED`. Hai mã này không ném exception mà thành
+  kết quả lỗi gửi lại cho model; `AgentLoop` và server MCP dùng chung.
+- `AgentLoop.Tools`: tool server read-only đã được cho phép chạy song song, nhưng mỗi lời gọi giữ chỗ của nó. Sự kiện
+  và tool message vẫn theo đúng thứ tự model đã gọi.
+- `PluginLoader` (MAF runner): `Copilot.Maf.Sdk` và MAF lấy từ runner, plugin và runner dùng chung một bản. Factory
+  chỉ được nhận khi tham số đúng là kiểu `MafAgentContext` của runner, nên plugin không mang bản riêng của hai
+  assembly này.
+- `RunnerCallbacks`: token gọi ngược chỉ sống trong một lượt của một run và bị xoá khi lượt kết thúc. Token lạ hoặc
+  đã hết trả `PLUGIN_TOKEN_INVALID`.
+
+## CodeGate
+
+- `Finding.Key` không chứa đường dẫn, nên di chuyển file không làm baseline mất hiệu lực.
+- `ModuleGraph`: một lời gọi được coi là gọi SQL của module khác khi gọi trên biến `db.` hoặc trên
+  `IReadSession` / `IWriteSession` đã resolve. Các `.XxxAsync(` khác trùng tên (vd. client gRPC) không tính.
+
+## Kịch bản nghiệm thu
+
+- `StubProviders`: hậu tố của key điều khiển lỗi giả: `revoked` → 401, `down` → 503, `ts-slow`, `ts-wrong`,
+  `ts-long`, `ts-overload` cho TypeSafe. Câu trả lời nêu key đã dùng, để kịch bản kiểm thứ tự chọn key.
+- `StubProviders` (GitHub): lần poll đầu trả pending, lần sau duyệt. Token sống 60 s nên lời gọi đầu tiên buộc phải làm
+  mới (grant `refresh_token` trả `ghu_refreshed`).
+
+## Web
+
+- `Conversation` (Chat): run đã xong nhưng câu trả lời chưa vào thread thì ô soạn chờ (dưới một giây). Gửi ngay lúc
+  đó, tin mới sẽ treo vào node cuối cũ và rơi sang nhánh phụ.
+- `useLiveRun`: mất mạng thì gọi lại `Resume` từ seq cuối, tối đa 5 lần, chờ `500 ms × 2^n`. Hết 5 lần, lượt chuyển
+  `failed` với mã `NETWORK`; run trên server vẫn chạy tiếp.
+- `vite.config.ts` (Chat, Admin): build ra thẳng `wwwroot` của server. Khi dev, `npm run dev:chat` / `dev:admin`
+  chuyển gRPC-Web tới `COPILOT_API` để cookie phiên vẫn cùng origin.
+- `DataFlow` (Admin): poll 5 s, chỉ khi tab đang hiện. Tải đổi sang 0…1 theo thang log (1 lời gọi/phút ≈ 0,2;
+  60/phút ≈ 0,75).
+- `Landing`: mount lại khi đổi ngôn ngữ để tách từ của tiêu đề và ScrollTrigger được dựng lại. `motion.ts` và `Maker`
+  đo lại ScrollTrigger sau khi font, khối trạng thái hoặc phần "Ai làm Copilot" đổi chiều cao.
+- `Status` (landing): dưới 50 run trong 24 giờ thì ẩn các ô số run, số lời gọi tool và thời gian chạy trung vị; số nhỏ
+  nói lên ít và trông như thổi phồng.
+- `errors.ts` (`@copilot/ui`): bản dịch lỗi được tính lúc gọi, không tính lúc nạp module, để theo ngôn ngữ hiện tại.

@@ -1,0 +1,49 @@
+using Copilot.Channels.Connect;
+using Copilot.Data;
+using Copilot.Harness;
+using Copilot.Security;
+using Copilot.Server;
+using Copilot.Server.Http;
+using Microsoft.AspNetCore.HttpOverrides;
+
+var builder = WebApplication.CreateSlimBuilder(args);
+builder.Host.UseDefaultServiceProvider(o =>
+{
+    o.ValidateOnBuild = true;
+    o.ValidateScopes = true;
+});
+builder.Services.AddCopilotData(builder.Configuration.GetConnectionString("Copilot")
+    ?? throw new InvalidOperationException("ConnectionStrings:Copilot is not set"));
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<IClock, SystemClock>();
+builder.Services.AddSampleAgents(builder.Configuration);
+builder.Services.AddSingleton(new AgentDefinition(ExpertAgent.Key, 1, "Copilot", "{{> " + ExpertAgent.TemplateKey + "}}", [], [], true,
+    new AgentLimits(MaxSteps: 24, ToolTimeoutSeconds: 180), Partials: new Dictionary<string, string> { [ExpertAgent.TemplateKey] = ExpertAgent.Instructions },
+    Dynamic: true));
+builder.Services.AddSingleton<ITemplateRenderer, TemplateRenderer>();
+builder.Services.AddSingleton<AgentLoop>();
+builder.Services.AddSingleton<IAgentEngine>(sp => sp.GetRequiredService<AgentLoop>());
+builder.Services.AddCopilotModules(builder.Configuration);
+builder.Services.AddCopilotTelemetry(builder.Configuration);
+foreach (var module in CopilotModules.All) builder.Services.AddSingleton(module);
+var trustProxy = builder.Configuration.GetValue<bool>("Proxy:TrustForwardedHeaders");
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.KnownIPNetworks.Clear();
+    o.KnownProxies.Clear();
+    foreach (var cidr in (builder.Configuration["Proxy:KnownNetworks"] ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        o.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(cidr));
+});
+
+var app = builder.Build();
+if (trustProxy) app.UseForwardedHeaders();
+app.UseSpaHosting();
+app.UseDefaultFiles();
+app.UseStaticFiles(SpaHosting.StaticFiles);
+ConnectModule.Map(app);
+app.MapHealth();
+app.MapFiles();
+app.MapSpas();
+await app.Services.GetRequiredService<Copilot.Modules.Runs.Recording.RunsMaintenance>().MarkInterruptedAsync(CancellationToken.None);
+app.Run();

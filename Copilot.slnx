@@ -1,0 +1,48 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Framework/">
+    <Project Path="src/Framework/Copilot.Contracts/Copilot.Contracts.csproj" />
+    <Project Path="src/Framework/Copilot.Cqrs/Copilot.Cqrs.csproj" />
+    <Project Path="src/Framework/Copilot.Cqrs.Generators/Copilot.Cqrs.Generators.csproj" />
+    <Project Path="src/Framework/Copilot.Data/Copilot.Data.csproj" />
+    <Project Path="src/Framework/Copilot.Data.Generators/Copilot.Data.Generators.csproj" />
+    <Project Path="src/Framework/Copilot.Security/Copilot.Security.csproj" />
+  </Folder>
+  <Folder Name="/src/Harness/">
+    <Project Path="src/Harness/Copilot.Harness/Copilot.Harness.csproj" />
+    <Project Path="src/Harness/Copilot.Harness.Abstractions/Copilot.Harness.Abstractions.csproj" />
+    <Project Path="src/Harness/Copilot.Harness.Generators/Copilot.Harness.Generators.csproj" />
+    <Project Path="src/Harness/Copilot.Harness.Testing/Copilot.Harness.Testing.csproj" />
+  </Folder>
+  <Folder Name="/src/Sdk/">
+    <Project Path="src/Sdk/Copilot.Maf.Sdk/Copilot.Maf.Sdk.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/">
+    <Project Path="src/Modules/Copilot.Modules.Agents/Copilot.Modules.Agents.csproj" />
+    <Project Path="src/Modules/Copilot.Modules.Governance/Copilot.Modules.Governance.csproj" />
+    <Project Path="src/Modules/Copilot.Modules.Identity/Copilot.Modules.Identity.csproj" />
+    <Project Path="src/Modules/Copilot.Modules.Maf/Copilot.Modules.Maf.csproj" />
+    <Project Path="src/Modules/Copilot.Modules.Providers/Copilot.Modules.Providers.csproj" />
+    <Project Path="src/Modules/Copilot.Modules.Runs/Copilot.Modules.Runs.csproj" />
+    <Project Path="src/Modules/Copilot.Modules.Tools/Copilot.Modules.Tools.csproj" />
+    <Project Path="src/Modules/Copilot.Modules.Files/Copilot.Modules.Files.csproj" />
+    <Project Path="src/Modules/Copilot.Modules.Evals/Copilot.Modules.Evals.csproj" />
+    <Project Path="src/Modules/Copilot.Modules.Knowledge/Copilot.Modules.Knowledge.csproj" />
+  </Folder>
+  <Folder Name="/src/Channels/">
+    <Project Path="src/Channels/Copilot.Channels.Connect/Copilot.Channels.Connect.csproj" />
+  </Folder>
+  <Folder Name="/src/Hosts/">
+    <Project Path="src/Hosts/Copilot.Connector/Copilot.Connector.csproj" />
+    <Project Path="src/Hosts/Copilot.MafRunner/Copilot.MafRunner.csproj" />
+    <Project Path="src/Hosts/Copilot.Server/Copilot.Server.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Copilot.MafAgents.Samples/Copilot.MafAgents.Samples.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Copilot.Cli/Copilot.Cli.csproj" />
+    <Project Path="tools/Copilot.CodeGate/Copilot.CodeGate.csproj" />
+    <Project Path="tools/Copilot.Scenarios/Copilot.Scenarios.csproj" />
+  </Folder>
+</Solution>

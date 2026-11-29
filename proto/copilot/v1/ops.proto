@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Operations view of this node (instance admins): database, default model on the infra host, WireGuard link (C-27).
+service OpsService {
+  rpc GetInfraStatus(GetInfraStatusRequest) returns (GetInfraStatusResponse);
+  // How data moves through the system right now (Admin Dashboard "Dòng dữ liệu"): queue, runs, model and tool calls per service
+  // over the last window, knowledge and file stores.
+  rpc GetFlowStats(GetFlowStatsRequest) returns (GetFlowStatsResponse);
+  // Public status for the landing page: anyone, no sign-in; instance-wide aggregates only (no names, no content),
+  // cached for a minute.
+  rpc GetPublicStatus(GetPublicStatusRequest) returns (GetPublicStatusResponse);
+}
+
+message GetPublicStatusRequest {}
+
+message GetPublicStatusResponse {
+  bool operational = 1;
+  int64 uptime_seconds = 2;
+  int64 runs_24h = 3;
+  int64 tool_calls_24h = 4;
+  int64 active_users_24h = 5;
+  // Sessions of MCP clients (Claude Code, Codex…) in the last 24 h.
+  int64 mcp_sessions_24h = 6;
+  // Median run duration of finished runs in the last 24 h, milliseconds.
+  int64 median_run_ms_24h = 7;
+  // Runs started per hour, oldest first, 24 values (the last one is the current hour).
+  repeated int32 runs_by_hour = 8;
+  google.protobuf.Timestamp checked_at = 9;
+}
+
+message GetInfraStatusRequest {}
+
+message CheckResult {
+  bool ok = 1;
+  int64 latency_ms = 2;
+  string detail = 3;
+}
+
+message GetInfraStatusResponse {
+  string node = 1;
+  google.protobuf.Timestamp started_at = 2;
+  repeated string modules = 3;
+  CheckResult database = 4;
+  int32 migrations_applied = 5;
+  string model_endpoint = 6;
+  CheckResult model = 7;
+  repeated string models = 8;
+  string overlay_address = 9;
+  string hub_endpoint = 10;
+  // Seconds since the last WireGuard handshake with the hub; -1 when the node has no overlay.
+  int64 handshake_age_seconds = 11;
+  // Other services the node uses: sandbox, vision model, MAF runner, embedding model, pgvector, Apache AGE (C-28…C-31).
+  repeated ServiceCheck services = 12;
+}
+
+message ServiceCheck {
+  string name = 1;
+  // "sandbox" | "model" | "runner" | "extension"
+  string kind = 2;
+  string endpoint = 3;
+  CheckResult result = 4;
+}
+
+message GetFlowStatsRequest {
+  // Look-back window for the activity counters (default 15).
+  int32 minutes = 1;
+}
+
+message FlowCounter {
+  // Stable id of the edge or store in the diagram ("queue", "model", "tool:sandbox", "store:chunks"…).
+  string key = 1;
+  int64 value = 2;
+  string detail = 3;
+}
+
+message GetFlowStatsResponse {
+  int32 minutes = 1;
+  repeated FlowCounter counters = 2;
+}
+

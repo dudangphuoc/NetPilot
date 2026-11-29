@@ -1,0 +1,37 @@
+# CI/CD (C-35), target ≤ 5 min: one job on the self-hosted runner `netpilot-infra` (i7-11700 at home, Docker-in-Docker,
+# persistent cache). deploy/ci/pipeline.sh: web + AOT publish in parallel with build + CodeGate + buf + scenarios;
+# push to main → images ghcr.io/dudangphuoc/netpilot/*:<sha> → gitops-org apps/copilot tag → ArgoCD on the k3s cluster.
+# Secret CI_TOKEN: fine-grained PAT — agentic-assistant contents:read (scenario prompts), gitops-org contents:write (CD).
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  ci:
+    runs-on: [self-hosted, netpilot-infra]
+    timeout-minutes: 15
+    permissions: { contents: read, packages: write }
+    env: { COPILOT_CACHE: /cache }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: copilot }
+      - uses: actions/checkout@v4
+        with:
+          repository: dudangphuoc/agentic-assistant
+          token: ${{ secrets.CI_TOKEN }}
+          path: agentic-assistant
+          sparse-checkout: |
+            src/be/AgenticAssistant.SelfHosted/Prompts
+            src/be/AgenticAssistant.SelfHosted/policies
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - name: Pipeline
+        run: copilot/deploy/ci/pipeline.sh "$GITHUB_SHA" ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && '--push' || '' }}
+      - name: Deploy (gitops)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GITOPS_TOKEN: ${{ secrets.CI_TOKEN }}
+          SUBJECT: ${{ github.event.head_commit.message }}
+        run: copilot/deploy/ci/release.sh "$GITHUB_SHA" "$(printf '%s' "$SUBJECT" | head -1)"
