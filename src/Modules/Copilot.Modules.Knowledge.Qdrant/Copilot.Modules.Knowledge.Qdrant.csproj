@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Qdrant.Client" />
+    <PackageReference Include="Google.Protobuf" />
+    <PackageReference Include="Grpc.Net.Client" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Harness/Copilot.Harness.Abstractions/Copilot.Harness.Abstractions.csproj" />
+    <ProjectReference Include="../../Framework/Copilot.Cqrs/Copilot.Cqrs.csproj" />
+    <ProjectReference Include="../Copilot.Modules.Knowledge/Copilot.Modules.Knowledge.csproj" />
+  </ItemGroup>
+</Project>

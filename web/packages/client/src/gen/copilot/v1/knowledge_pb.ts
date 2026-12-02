@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/knowledge.proto.
  */
 export const file_copilot_v1_knowledge: GenFile = /*@__PURE__*/
-  fileDesc("Chpjb3BpbG90L3YxL2tub3dsZWRnZS5wcm90bxIKY29waWxvdC52MSLUAgoPS25vd2xlZGdlU291cmNlEgoKAmlkGAEgASgJEhEKCXRocmVhZF9pZBgCIAEoCRIPCgdmaWxlX2lkGAMgASgJEgwKBG5hbWUYBCABKAkSEgoKbWVkaWFfdHlwZRgFIAEoCRIOCgZzdGF0dXMYBiABKAkSDQoFc3RhZ2UYByABKAkSDQoFZXJyb3IYCCABKAkSDgoGY2h1bmtzGAkgASgFEhAKCGVudGl0aWVzGAogASgFEhEKCXJlbGF0aW9ucxgLIAEoBRIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIVCg1vd25lcl91c2VyX2lkGA4gASgJEhUKDWluc3RhbmNlX3dpZGUYDyABKAgiYQoQQWRkU291cmNlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDwoHZmlsZV9pZBgCIAEoCRIPCgdwcml2YXRlGAMgASgIEhUKDWluc3RhbmNlX3dpZGUYBCABKAgiJgoRQWRkU291cmNlUmVzcG9uc2USEQoJc291cmNlX2lkGAEgASgJIsABChJMaXN0U291cmNlc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhcKD2luY2x1ZGVfdGhyZWFkcxgCIAEoCBINCgVzY29wZRgDIAEoCRINCgVxdWVyeRgEIAEoCRItCgliZWZvcmVfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCWJlZm9yZV9pZBgGIAEoCRINCgVsaW1pdBgHIAEoBRIMCgRtaW5lGAggASgIInsKE0xpc3RTb3VyY2VzUmVzcG9uc2USLAoHc291cmNlcxgBIAMoCzIbLmNvcGlsb3QudjEuS25vd2xlZGdlU291cmNlEgwKBG1vcmUYAiABKAgSKAoGY291bnRzGAMgASgLMhguY29waWxvdC52MS5Tb3VyY2VDb3VudHMiZQoMU291cmNlQ291bnRzEhEKCXdvcmtzcGFjZRgBIAEoBRIPCgdwcml2YXRlGAIgASgFEg8KB3RocmVhZHMYAyABKAUSDgoGY2h1bmtzGAQgASgFEhAKCGluc3RhbmNlGAUgASgFImUKBUNodW5rEgoKAmlkGAEgASgJEg8KB29yZGluYWwYAiABKAUSDAoEdGV4dBgDIAEoCRISCgpkaW1lbnNpb25zGAQgASgFEg8KB3ByZXZpZXcYBSADKAISDAoEbm9ybRgGIAEoAiI7ChBHZXRTb3VyY2VSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglzb3VyY2VfaWQYAiABKAkiYwoRR2V0U291cmNlUmVzcG9uc2USKwoGc291cmNlGAEgASgLMhsuY29waWxvdC52MS5Lbm93bGVkZ2VTb3VyY2USIQoGY2h1bmtzGAIgAygLMhEuY29waWxvdC52MS5DaHVuayI+ChNEZWxldGVTb3VyY2VSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglzb3VyY2VfaWQYAiABKAkiFgoURGVsZXRlU291cmNlUmVzcG9uc2UiQQoWUmVwcm9jZXNzU291cmNlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEQoJc291cmNlX2lkGAIgASgJIhkKF1JlcHJvY2Vzc1NvdXJjZVJlc3BvbnNlInMKCVNlYXJjaEhpdBIQCghjaHVua19pZBgBIAEoCRIRCglzb3VyY2VfaWQYAiABKAkSEwoLc291cmNlX25hbWUYAyABKAkSDwoHb3JkaW5hbBgEIAEoBRIMCgR0ZXh0GAUgASgJEg0KBXNjb3JlGAYgASgBIjcKCUdyYXBoRmFjdBIMCgRmcm9tGAEgASgJEhAKCHJlbGF0aW9uGAIgASgJEgoKAnRvGAMgASgJIkMKDVNlYXJjaFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg0KBXF1ZXJ5GAIgASgJEg0KBWxpbWl0GAMgASgFIlsKDlNlYXJjaFJlc3BvbnNlEiMKBGhpdHMYASADKAsyFS5jb3BpbG90LnYxLlNlYXJjaEhpdBIkCgVmYWN0cxgCIAMoCzIVLmNvcGlsb3QudjEuR3JhcGhGYWN0IkQKCUdyYXBoTm9kZRILCgNrZXkYASABKAkSDAoEbmFtZRgCIAEoCRIMCgR0eXBlGAMgASgJEg4KBmRlZ3JlZRgEIAEoBSJGCglHcmFwaEVkZ2USDAoEZnJvbRgBIAEoCRIKCgJ0bxgCIAEoCRIMCgR0eXBlGAMgASgJEhEKCXNvdXJjZV9pZBgEIAEoCSJ2Cg9HZXRHcmFwaFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg0KBWxpbWl0GAIgASgFEg0KBXR5cGVzGAMgAygJEg0KBXF1ZXJ5GAQgASgJEhEKCXNvdXJjZV9pZBgFIAEoCRINCgVmb2N1cxgGIAEoCSItCg5HcmFwaFR5cGVDb3VudBIMCgR0eXBlGAEgASgJEg0KBWNvdW50GAIgASgFIsEBChBHZXRHcmFwaFJlc3BvbnNlEiQKBW5vZGVzGAEgAygLMhUuY29waWxvdC52MS5HcmFwaE5vZGUSJAoFZWRnZXMYAiADKAsyFS5jb3BpbG90LnYxLkdyYXBoRWRnZRIQCghlbnRpdGllcxgDIAEoBRIRCglyZWxhdGlvbnMYBCABKAUSKQoFdHlwZXMYBSADKAsyGi5jb3BpbG90LnYxLkdyYXBoVHlwZUNvdW50EhEKCXRydW5jYXRlZBgGIAEoCDKtBAoQS25vd2xlZGdlU2VydmljZRJICglBZGRTb3VyY2USHC5jb3BpbG90LnYxLkFkZFNvdXJjZVJlcXVlc3QaHS5jb3BpbG90LnYxLkFkZFNvdXJjZVJlc3BvbnNlEk4KC0xpc3RTb3VyY2VzEh4uY29waWxvdC52MS5MaXN0U291cmNlc1JlcXVlc3QaHy5jb3BpbG90LnYxLkxpc3RTb3VyY2VzUmVzcG9uc2USSAoJR2V0U291cmNlEhwuY29waWxvdC52MS5HZXRTb3VyY2VSZXF1ZXN0Gh0uY29waWxvdC52MS5HZXRTb3VyY2VSZXNwb25zZRJRCgxEZWxldGVTb3VyY2USHy5jb3BpbG90LnYxLkRlbGV0ZVNvdXJjZVJlcXVlc3QaIC5jb3BpbG90LnYxLkRlbGV0ZVNvdXJjZVJlc3BvbnNlEloKD1JlcHJvY2Vzc1NvdXJjZRIiLmNvcGlsb3QudjEuUmVwcm9jZXNzU291cmNlUmVxdWVzdBojLmNvcGlsb3QudjEuUmVwcm9jZXNzU291cmNlUmVzcG9uc2USPwoGU2VhcmNoEhkuY29waWxvdC52MS5TZWFyY2hSZXF1ZXN0GhouY29waWxvdC52MS5TZWFyY2hSZXNwb25zZRJFCghHZXRHcmFwaBIbLmNvcGlsb3QudjEuR2V0R3JhcGhSZXF1ZXN0GhwuY29waWxvdC52MS5HZXRHcmFwaFJlc3BvbnNlQheqAhRDb3BpbG90LkNvbnRyYWN0cy5WMWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Chpjb3BpbG90L3YxL2tub3dsZWRnZS5wcm90bxIKY29waWxvdC52MSLUAgoPS25vd2xlZGdlU291cmNlEgoKAmlkGAEgASgJEhEKCXRocmVhZF9pZBgCIAEoCRIPCgdmaWxlX2lkGAMgASgJEgwKBG5hbWUYBCABKAkSEgoKbWVkaWFfdHlwZRgFIAEoCRIOCgZzdGF0dXMYBiABKAkSDQoFc3RhZ2UYByABKAkSDQoFZXJyb3IYCCABKAkSDgoGY2h1bmtzGAkgASgFEhAKCGVudGl0aWVzGAogASgFEhEKCXJlbGF0aW9ucxgLIAEoBRIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIVCg1vd25lcl91c2VyX2lkGA4gASgJEhUKDWluc3RhbmNlX3dpZGUYDyABKAgiYQoQQWRkU291cmNlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDwoHZmlsZV9pZBgCIAEoCRIPCgdwcml2YXRlGAMgASgIEhUKDWluc3RhbmNlX3dpZGUYBCABKAgiJgoRQWRkU291cmNlUmVzcG9uc2USEQoJc291cmNlX2lkGAEgASgJIsABChJMaXN0U291cmNlc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhcKD2luY2x1ZGVfdGhyZWFkcxgCIAEoCBINCgVzY29wZRgDIAEoCRINCgVxdWVyeRgEIAEoCRItCgliZWZvcmVfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCWJlZm9yZV9pZBgGIAEoCRINCgVsaW1pdBgHIAEoBRIMCgRtaW5lGAggASgIInsKE0xpc3RTb3VyY2VzUmVzcG9uc2USLAoHc291cmNlcxgBIAMoCzIbLmNvcGlsb3QudjEuS25vd2xlZGdlU291cmNlEgwKBG1vcmUYAiABKAgSKAoGY291bnRzGAMgASgLMhguY29waWxvdC52MS5Tb3VyY2VDb3VudHMiZQoMU291cmNlQ291bnRzEhEKCXdvcmtzcGFjZRgBIAEoBRIPCgdwcml2YXRlGAIgASgFEg8KB3RocmVhZHMYAyABKAUSDgoGY2h1bmtzGAQgASgFEhAKCGluc3RhbmNlGAUgASgFImUKBUNodW5rEgoKAmlkGAEgASgJEg8KB29yZGluYWwYAiABKAUSDAoEdGV4dBgDIAEoCRISCgpkaW1lbnNpb25zGAQgASgFEg8KB3ByZXZpZXcYBSADKAISDAoEbm9ybRgGIAEoAiI7ChBHZXRTb3VyY2VSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglzb3VyY2VfaWQYAiABKAkiYwoRR2V0U291cmNlUmVzcG9uc2USKwoGc291cmNlGAEgASgLMhsuY29waWxvdC52MS5Lbm93bGVkZ2VTb3VyY2USIQoGY2h1bmtzGAIgAygLMhEuY29waWxvdC52MS5DaHVuayI+ChNEZWxldGVTb3VyY2VSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglzb3VyY2VfaWQYAiABKAkiFgoURGVsZXRlU291cmNlUmVzcG9uc2UiQQoWUmVwcm9jZXNzU291cmNlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEQoJc291cmNlX2lkGAIgASgJIhkKF1JlcHJvY2Vzc1NvdXJjZVJlc3BvbnNlInMKCVNlYXJjaEhpdBIQCghjaHVua19pZBgBIAEoCRIRCglzb3VyY2VfaWQYAiABKAkSEwoLc291cmNlX25hbWUYAyABKAkSDwoHb3JkaW5hbBgEIAEoBRIMCgR0ZXh0GAUgASgJEg0KBXNjb3JlGAYgASgBIjcKCUdyYXBoRmFjdBIMCgRmcm9tGAEgASgJEhAKCHJlbGF0aW9uGAIgASgJEgoKAnRvGAMgASgJIkMKDVNlYXJjaFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg0KBXF1ZXJ5GAIgASgJEg0KBWxpbWl0GAMgASgFIlsKDlNlYXJjaFJlc3BvbnNlEiMKBGhpdHMYASADKAsyFS5jb3BpbG90LnYxLlNlYXJjaEhpdBIkCgVmYWN0cxgCIAMoCzIVLmNvcGlsb3QudjEuR3JhcGhGYWN0IkQKCUdyYXBoTm9kZRILCgNrZXkYASABKAkSDAoEbmFtZRgCIAEoCRIMCgR0eXBlGAMgASgJEg4KBmRlZ3JlZRgEIAEoBSJGCglHcmFwaEVkZ2USDAoEZnJvbRgBIAEoCRIKCgJ0bxgCIAEoCRIMCgR0eXBlGAMgASgJEhEKCXNvdXJjZV9pZBgEIAEoCSJ2Cg9HZXRHcmFwaFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg0KBWxpbWl0GAIgASgFEg0KBXR5cGVzGAMgAygJEg0KBXF1ZXJ5GAQgASgJEhEKCXNvdXJjZV9pZBgFIAEoCRINCgVmb2N1cxgGIAEoCSItCg5HcmFwaFR5cGVDb3VudBIMCgR0eXBlGAEgASgJEg0KBWNvdW50GAIgASgFIsEBChBHZXRHcmFwaFJlc3BvbnNlEiQKBW5vZGVzGAEgAygLMhUuY29waWxvdC52MS5HcmFwaE5vZGUSJAoFZWRnZXMYAiADKAsyFS5jb3BpbG90LnYxLkdyYXBoRWRnZRIQCghlbnRpdGllcxgDIAEoBRIRCglyZWxhdGlvbnMYBCABKAUSKQoFdHlwZXMYBSADKAsyGi5jb3BpbG90LnYxLkdyYXBoVHlwZUNvdW50EhEKCXRydW5jYXRlZBgGIAEoCCLwAQoOS25vd2xlZGdlU3RvcmUSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIMCgRraW5kGAMgASgJEg0KBXNjb3BlGAQgASgJEhQKDHdvcmtzcGFjZV9pZBgFIAEoCRIQCghlbmRwb2ludBgGIAEoCRISCgpjb2xsZWN0aW9uGAcgASgJEhMKC3NlY3JldF9oaW50GAggASgJEhIKCmlzX2RlZmF1bHQYCSABKAgSLgoKY3JlYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEgoKd29ya3NwYWNlcxgLIAEoBSIpChFMaXN0U3RvcmVzUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkiQAoSTGlzdFN0b3Jlc1Jlc3BvbnNlEioKBnN0b3JlcxgBIAMoCzIaLmNvcGlsb3QudjEuS25vd2xlZGdlU3RvcmUimgEKEFNhdmVTdG9yZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgoKAmlkGAIgASgJEgwKBG5hbWUYAyABKAkSDAoEa2luZBgEIAEoCRIQCghlbmRwb2ludBgFIAEoCRISCgpjb2xsZWN0aW9uGAYgASgJEg4KBnNlY3JldBgHIAEoCRISCgppc19kZWZhdWx0GAggASgIIj4KEVNhdmVTdG9yZVJlc3BvbnNlEikKBXN0b3JlGAEgASgLMhouY29waWxvdC52MS5Lbm93bGVkZ2VTdG9yZSI2ChJEZWxldGVTdG9yZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgoKAmlkGAIgASgJIhUKE0RlbGV0ZVN0b3JlUmVzcG9uc2UiNAoQVGVzdFN0b3JlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSCgoCaWQYAiABKAkiQgoRVGVzdFN0b3JlUmVzcG9uc2USCgoCb2sYASABKAgSDQoFZXJyb3IYAiABKAkSEgoKbGF0ZW5jeV9tcxgDIAEoBSI8Cg5Lbm93bGVkZ2VRdW90YRISCgptYXhfY2h1bmtzGAEgASgDEhYKDm1heF9wYWNrX2J5dGVzGAIgASgDIo8CChRXb3Jrc3BhY2VTdG9yZVN0YXR1cxIQCghzdG9yZV9pZBgBIAEoCRISCgpzdG9yZV9uYW1lGAIgASgJEg0KBXN0YXRlGAMgASgJEhcKD3RhcmdldF9zdG9yZV9pZBgEIAEoCRIZChF0YXJnZXRfc3RvcmVfbmFtZRgFIAEoCRIVCg1zb3VyY2VzX3RvdGFsGAYgASgFEhQKDHNvdXJjZXNfZG9uZRgHIAEoBRINCgVlcnJvchgIIAEoCRIuCgp1cGRhdGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZjaHVua3MYCiABKAMSEgoKcGFja19ieXRlcxgLIAEoAyIwChhHZXRXb3Jrc3BhY2VTdG9yZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIuMBChlHZXRXb3Jrc3BhY2VTdG9yZVJlc3BvbnNlEjAKBnN0YXR1cxgBIAEoCzIgLmNvcGlsb3QudjEuV29ya3NwYWNlU3RvcmVTdGF0dXMSKQoFcXVvdGEYAiABKAsyGi5jb3BpbG90LnYxLktub3dsZWRnZVF1b3RhEjMKD3dvcmtzcGFjZV9xdW90YRgDIAEoCzIaLmNvcGlsb3QudjEuS25vd2xlZGdlUXVvdGESNAoQaW5zdGFuY2VfZGVmYXVsdBgEIAEoCzIaLmNvcGlsb3QudjEuS25vd2xlZGdlUXVvdGEiQgoYU2V0V29ya3NwYWNlU3RvcmVSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIQCghzdG9yZV9pZBgCIAEoCSJNChlTZXRXb3Jrc3BhY2VTdG9yZVJlc3BvbnNlEjAKBnN0YXR1cxgBIAEoCzIgLmNvcGlsb3QudjEuV29ya3NwYWNlU3RvcmVTdGF0dXMiYQoPU2V0UXVvdGFSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIpCgVxdW90YRgCIAEoCzIaLmNvcGlsb3QudjEuS25vd2xlZGdlUXVvdGESDQoFY2xlYXIYAyABKAgiEgoQU2V0UXVvdGFSZXNwb25zZTLpCAoQS25vd2xlZGdlU2VydmljZRJICglBZGRTb3VyY2USHC5jb3BpbG90LnYxLkFkZFNvdXJjZVJlcXVlc3QaHS5jb3BpbG90LnYxLkFkZFNvdXJjZVJlc3BvbnNlEk4KC0xpc3RTb3VyY2VzEh4uY29waWxvdC52MS5MaXN0U291cmNlc1JlcXVlc3QaHy5jb3BpbG90LnYxLkxpc3RTb3VyY2VzUmVzcG9uc2USSAoJR2V0U291cmNlEhwuY29waWxvdC52MS5HZXRTb3VyY2VSZXF1ZXN0Gh0uY29waWxvdC52MS5HZXRTb3VyY2VSZXNwb25zZRJRCgxEZWxldGVTb3VyY2USHy5jb3BpbG90LnYxLkRlbGV0ZVNvdXJjZVJlcXVlc3QaIC5jb3BpbG90LnYxLkRlbGV0ZVNvdXJjZVJlc3BvbnNlEloKD1JlcHJvY2Vzc1NvdXJjZRIiLmNvcGlsb3QudjEuUmVwcm9jZXNzU291cmNlUmVxdWVzdBojLmNvcGlsb3QudjEuUmVwcm9jZXNzU291cmNlUmVzcG9uc2USPwoGU2VhcmNoEhkuY29waWxvdC52MS5TZWFyY2hSZXF1ZXN0GhouY29waWxvdC52MS5TZWFyY2hSZXNwb25zZRJFCghHZXRHcmFwaBIbLmNvcGlsb3QudjEuR2V0R3JhcGhSZXF1ZXN0GhwuY29waWxvdC52MS5HZXRHcmFwaFJlc3BvbnNlEksKCkxpc3RTdG9yZXMSHS5jb3BpbG90LnYxLkxpc3RTdG9yZXNSZXF1ZXN0Gh4uY29waWxvdC52MS5MaXN0U3RvcmVzUmVzcG9uc2USSAoJU2F2ZVN0b3JlEhwuY29waWxvdC52MS5TYXZlU3RvcmVSZXF1ZXN0Gh0uY29waWxvdC52MS5TYXZlU3RvcmVSZXNwb25zZRJOCgtEZWxldGVTdG9yZRIeLmNvcGlsb3QudjEuRGVsZXRlU3RvcmVSZXF1ZXN0Gh8uY29waWxvdC52MS5EZWxldGVTdG9yZVJlc3BvbnNlEkgKCVRlc3RTdG9yZRIcLmNvcGlsb3QudjEuVGVzdFN0b3JlUmVxdWVzdBodLmNvcGlsb3QudjEuVGVzdFN0b3JlUmVzcG9uc2USYAoRR2V0V29ya3NwYWNlU3RvcmUSJC5jb3BpbG90LnYxLkdldFdvcmtzcGFjZVN0b3JlUmVxdWVzdBolLmNvcGlsb3QudjEuR2V0V29ya3NwYWNlU3RvcmVSZXNwb25zZRJgChFTZXRXb3Jrc3BhY2VTdG9yZRIkLmNvcGlsb3QudjEuU2V0V29ya3NwYWNlU3RvcmVSZXF1ZXN0GiUuY29waWxvdC52MS5TZXRXb3Jrc3BhY2VTdG9yZVJlc3BvbnNlEkUKCFNldFF1b3RhEhsuY29waWxvdC52MS5TZXRRdW90YVJlcXVlc3QaHC5jb3BpbG90LnYxLlNldFF1b3RhUmVzcG9uc2VCF6oCFENvcGlsb3QuQ29udHJhY3RzLlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message copilot.v1.KnowledgeSource
@@ -758,8 +758,515 @@ export const GetGraphResponseSchema: GenMessage<GetGraphResponse> = /*@__PURE__*
   messageDesc(file_copilot_v1_knowledge, 21);
 
 /**
+ * @generated from message copilot.v1.KnowledgeStore
+ */
+export type KnowledgeStore = Message<"copilot.v1.KnowledgeStore"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * builtin (pgvector in the main database) | pgvector (an external Postgres) | qdrant
+   *
+   * @generated from field: string kind = 3;
+   */
+  kind: string;
+
+  /**
+   * instance | workspace
+   *
+   * @generated from field: string scope = 4;
+   */
+  scope: string;
+
+  /**
+   * Owner workspace when scope = workspace.
+   *
+   * @generated from field: string workspace_id = 5;
+   */
+  workspaceId: string;
+
+  /**
+   * Qdrant gRPC endpoint (https://host:6334) or Postgres host:port/database; never contains the secret.
+   *
+   * @generated from field: string endpoint = 6;
+   */
+  endpoint: string;
+
+  /**
+   * Qdrant collection or Postgres schema.
+   *
+   * @generated from field: string collection = 7;
+   */
+  collection: string;
+
+  /**
+   * Display hint, never the secret: pgvector = Username@Host; qdrant = "…" + last 4 characters when the key has at least 12, else empty.
+   *
+   * @generated from field: string secret_hint = 8;
+   */
+  secretHint: string;
+
+  /**
+   * New workspaces use this instance store; changing it pins workspaces that already have sources to the previous default.
+   *
+   * @generated from field: bool is_default = 9;
+   */
+  isDefault: boolean;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 10;
+   */
+  createdAt?: Timestamp | undefined;
+
+  /**
+   * Workspaces with a workspace_stores row pointing here; workspaces without a row are not counted.
+   *
+   * @generated from field: int32 workspaces = 11;
+   */
+  workspaces: number;
+};
+
+/**
+ * Describes the message copilot.v1.KnowledgeStore.
+ * Use `create(KnowledgeStoreSchema)` to create a new message.
+ */
+export const KnowledgeStoreSchema: GenMessage<KnowledgeStore> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 22);
+
+/**
+ * @generated from message copilot.v1.ListStoresRequest
+ */
+export type ListStoresRequest = Message<"copilot.v1.ListStoresRequest"> & {
+  /**
+   * Stores this workspace may use (instance stores + its own); empty = every instance store (instance admin).
+   *
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+};
+
+/**
+ * Describes the message copilot.v1.ListStoresRequest.
+ * Use `create(ListStoresRequestSchema)` to create a new message.
+ */
+export const ListStoresRequestSchema: GenMessage<ListStoresRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 23);
+
+/**
+ * @generated from message copilot.v1.ListStoresResponse
+ */
+export type ListStoresResponse = Message<"copilot.v1.ListStoresResponse"> & {
+  /**
+   * @generated from field: repeated copilot.v1.KnowledgeStore stores = 1;
+   */
+  stores: KnowledgeStore[];
+};
+
+/**
+ * Describes the message copilot.v1.ListStoresResponse.
+ * Use `create(ListStoresResponseSchema)` to create a new message.
+ */
+export const ListStoresResponseSchema: GenMessage<ListStoresResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 24);
+
+/**
+ * @generated from message copilot.v1.SaveStoreRequest
+ */
+export type SaveStoreRequest = Message<"copilot.v1.SaveStoreRequest"> & {
+  /**
+   * Empty = instance store (instance admin); set = a store owned by that workspace (workspace.manage).
+   *
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * Empty = create.
+   *
+   * @generated from field: string id = 2;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string name = 3;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string kind = 4;
+   */
+  kind: string;
+
+  /**
+   * @generated from field: string endpoint = 5;
+   */
+  endpoint: string;
+
+  /**
+   * @generated from field: string collection = 6;
+   */
+  collection: string;
+
+  /**
+   * Empty on update = keep the sealed secret.
+   *
+   * @generated from field: string secret = 7;
+   */
+  secret: string;
+
+  /**
+   * @generated from field: bool is_default = 8;
+   */
+  isDefault: boolean;
+};
+
+/**
+ * Describes the message copilot.v1.SaveStoreRequest.
+ * Use `create(SaveStoreRequestSchema)` to create a new message.
+ */
+export const SaveStoreRequestSchema: GenMessage<SaveStoreRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 25);
+
+/**
+ * @generated from message copilot.v1.SaveStoreResponse
+ */
+export type SaveStoreResponse = Message<"copilot.v1.SaveStoreResponse"> & {
+  /**
+   * @generated from field: copilot.v1.KnowledgeStore store = 1;
+   */
+  store?: KnowledgeStore | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.SaveStoreResponse.
+ * Use `create(SaveStoreResponseSchema)` to create a new message.
+ */
+export const SaveStoreResponseSchema: GenMessage<SaveStoreResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 26);
+
+/**
+ * @generated from message copilot.v1.DeleteStoreRequest
+ */
+export type DeleteStoreRequest = Message<"copilot.v1.DeleteStoreRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string id = 2;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message copilot.v1.DeleteStoreRequest.
+ * Use `create(DeleteStoreRequestSchema)` to create a new message.
+ */
+export const DeleteStoreRequestSchema: GenMessage<DeleteStoreRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 27);
+
+/**
+ * @generated from message copilot.v1.DeleteStoreResponse
+ */
+export type DeleteStoreResponse = Message<"copilot.v1.DeleteStoreResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.DeleteStoreResponse.
+ * Use `create(DeleteStoreResponseSchema)` to create a new message.
+ */
+export const DeleteStoreResponseSchema: GenMessage<DeleteStoreResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 28);
+
+/**
+ * @generated from message copilot.v1.TestStoreRequest
+ */
+export type TestStoreRequest = Message<"copilot.v1.TestStoreRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string id = 2;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message copilot.v1.TestStoreRequest.
+ * Use `create(TestStoreRequestSchema)` to create a new message.
+ */
+export const TestStoreRequestSchema: GenMessage<TestStoreRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 29);
+
+/**
+ * @generated from message copilot.v1.TestStoreResponse
+ */
+export type TestStoreResponse = Message<"copilot.v1.TestStoreResponse"> & {
+  /**
+   * @generated from field: bool ok = 1;
+   */
+  ok: boolean;
+
+  /**
+   * @generated from field: string error = 2;
+   */
+  error: string;
+
+  /**
+   * @generated from field: int32 latency_ms = 3;
+   */
+  latencyMs: number;
+};
+
+/**
+ * Describes the message copilot.v1.TestStoreResponse.
+ * Use `create(TestStoreResponseSchema)` to create a new message.
+ */
+export const TestStoreResponseSchema: GenMessage<TestStoreResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 30);
+
+/**
+ * @generated from message copilot.v1.KnowledgeQuota
+ */
+export type KnowledgeQuota = Message<"copilot.v1.KnowledgeQuota"> & {
+  /**
+   * 0 = unlimited.
+   *
+   * @generated from field: int64 max_chunks = 1;
+   */
+  maxChunks: bigint;
+
+  /**
+   * @generated from field: int64 max_pack_bytes = 2;
+   */
+  maxPackBytes: bigint;
+};
+
+/**
+ * Describes the message copilot.v1.KnowledgeQuota.
+ * Use `create(KnowledgeQuotaSchema)` to create a new message.
+ */
+export const KnowledgeQuotaSchema: GenMessage<KnowledgeQuota> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 31);
+
+/**
+ * @generated from message copilot.v1.WorkspaceStoreStatus
+ */
+export type WorkspaceStoreStatus = Message<"copilot.v1.WorkspaceStoreStatus"> & {
+  /**
+   * @generated from field: string store_id = 1;
+   */
+  storeId: string;
+
+  /**
+   * @generated from field: string store_name = 2;
+   */
+  storeName: string;
+
+  /**
+   * active | migrating | failed
+   *
+   * @generated from field: string state = 3;
+   */
+  state: string;
+
+  /**
+   * @generated from field: string target_store_id = 4;
+   */
+  targetStoreId: string;
+
+  /**
+   * @generated from field: string target_store_name = 5;
+   */
+  targetStoreName: string;
+
+  /**
+   * @generated from field: int32 sources_total = 6;
+   */
+  sourcesTotal: number;
+
+  /**
+   * @generated from field: int32 sources_done = 7;
+   */
+  sourcesDone: number;
+
+  /**
+   * @generated from field: string error = 8;
+   */
+  error: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp updated_at = 9;
+   */
+  updatedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: int64 chunks = 10;
+   */
+  chunks: bigint;
+
+  /**
+   * @generated from field: int64 pack_bytes = 11;
+   */
+  packBytes: bigint;
+};
+
+/**
+ * Describes the message copilot.v1.WorkspaceStoreStatus.
+ * Use `create(WorkspaceStoreStatusSchema)` to create a new message.
+ */
+export const WorkspaceStoreStatusSchema: GenMessage<WorkspaceStoreStatus> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 32);
+
+/**
+ * @generated from message copilot.v1.GetWorkspaceStoreRequest
+ */
+export type GetWorkspaceStoreRequest = Message<"copilot.v1.GetWorkspaceStoreRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+};
+
+/**
+ * Describes the message copilot.v1.GetWorkspaceStoreRequest.
+ * Use `create(GetWorkspaceStoreRequestSchema)` to create a new message.
+ */
+export const GetWorkspaceStoreRequestSchema: GenMessage<GetWorkspaceStoreRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 33);
+
+/**
+ * @generated from message copilot.v1.GetWorkspaceStoreResponse
+ */
+export type GetWorkspaceStoreResponse = Message<"copilot.v1.GetWorkspaceStoreResponse"> & {
+  /**
+   * @generated from field: copilot.v1.WorkspaceStoreStatus status = 1;
+   */
+  status?: WorkspaceStoreStatus | undefined;
+
+  /**
+   * Quota that applies to the workspace (its own, else the instance default).
+   *
+   * @generated from field: copilot.v1.KnowledgeQuota quota = 2;
+   */
+  quota?: KnowledgeQuota | undefined;
+
+  /**
+   * The workspace's own quota; unset = instance default applies.
+   *
+   * @generated from field: copilot.v1.KnowledgeQuota workspace_quota = 3;
+   */
+  workspaceQuota?: KnowledgeQuota | undefined;
+
+  /**
+   * @generated from field: copilot.v1.KnowledgeQuota instance_default = 4;
+   */
+  instanceDefault?: KnowledgeQuota | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.GetWorkspaceStoreResponse.
+ * Use `create(GetWorkspaceStoreResponseSchema)` to create a new message.
+ */
+export const GetWorkspaceStoreResponseSchema: GenMessage<GetWorkspaceStoreResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 34);
+
+/**
+ * @generated from message copilot.v1.SetWorkspaceStoreRequest
+ */
+export type SetWorkspaceStoreRequest = Message<"copilot.v1.SetWorkspaceStoreRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string store_id = 2;
+   */
+  storeId: string;
+};
+
+/**
+ * Describes the message copilot.v1.SetWorkspaceStoreRequest.
+ * Use `create(SetWorkspaceStoreRequestSchema)` to create a new message.
+ */
+export const SetWorkspaceStoreRequestSchema: GenMessage<SetWorkspaceStoreRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 35);
+
+/**
+ * @generated from message copilot.v1.SetWorkspaceStoreResponse
+ */
+export type SetWorkspaceStoreResponse = Message<"copilot.v1.SetWorkspaceStoreResponse"> & {
+  /**
+   * @generated from field: copilot.v1.WorkspaceStoreStatus status = 1;
+   */
+  status?: WorkspaceStoreStatus | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.SetWorkspaceStoreResponse.
+ * Use `create(SetWorkspaceStoreResponseSchema)` to create a new message.
+ */
+export const SetWorkspaceStoreResponseSchema: GenMessage<SetWorkspaceStoreResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 36);
+
+/**
+ * @generated from message copilot.v1.SetQuotaRequest
+ */
+export type SetQuotaRequest = Message<"copilot.v1.SetQuotaRequest"> & {
+  /**
+   * Empty = instance default.
+   *
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: copilot.v1.KnowledgeQuota quota = 2;
+   */
+  quota?: KnowledgeQuota | undefined;
+
+  /**
+   * true = remove the workspace's own quota (instance default applies).
+   *
+   * @generated from field: bool clear = 3;
+   */
+  clear: boolean;
+};
+
+/**
+ * Describes the message copilot.v1.SetQuotaRequest.
+ * Use `create(SetQuotaRequestSchema)` to create a new message.
+ */
+export const SetQuotaRequestSchema: GenMessage<SetQuotaRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 37);
+
+/**
+ * @generated from message copilot.v1.SetQuotaResponse
+ */
+export type SetQuotaResponse = Message<"copilot.v1.SetQuotaResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.SetQuotaResponse.
+ * Use `create(SetQuotaResponseSchema)` to create a new message.
+ */
+export const SetQuotaResponseSchema: GenMessage<SetQuotaResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 38);
+
+/**
  * Knowledge (C-31): documents of a workspace (and a chat thread's attachments) → chunks with bge-m3 embeddings in
- * pgvector + an entity graph in Apache AGE; the expert searches it through the "knowledge" plugin.
+ * a vector store chosen per workspace (C-54) + an entity graph in Postgres (C-53); the expert searches it through the "knowledge" plugin.
  *
  * @generated from service copilot.v1.KnowledgeService
  */
@@ -823,6 +1330,70 @@ export const KnowledgeService: GenService<{
     methodKind: "unary";
     input: typeof GetGraphRequestSchema;
     output: typeof GetGraphResponseSchema;
+  },
+  /**
+   * Vector stores (C-54): instance stores (instance admin) and stores owned by one workspace (workspace.manage).
+   *
+   * @generated from rpc copilot.v1.KnowledgeService.ListStores
+   */
+  listStores: {
+    methodKind: "unary";
+    input: typeof ListStoresRequestSchema;
+    output: typeof ListStoresResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.KnowledgeService.SaveStore
+   */
+  saveStore: {
+    methodKind: "unary";
+    input: typeof SaveStoreRequestSchema;
+    output: typeof SaveStoreResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.KnowledgeService.DeleteStore
+   */
+  deleteStore: {
+    methodKind: "unary";
+    input: typeof DeleteStoreRequestSchema;
+    output: typeof DeleteStoreResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.KnowledgeService.TestStore
+   */
+  testStore: {
+    methodKind: "unary";
+    input: typeof TestStoreRequestSchema;
+    output: typeof TestStoreResponseSchema;
+  },
+  /**
+   * The store a workspace uses, a running move to another store, usage and quota.
+   *
+   * @generated from rpc copilot.v1.KnowledgeService.GetWorkspaceStore
+   */
+  getWorkspaceStore: {
+    methodKind: "unary";
+    input: typeof GetWorkspaceStoreRequestSchema;
+    output: typeof GetWorkspaceStoreResponseSchema;
+  },
+  /**
+   * Start moving the workspace's vectors to another store (rebuilt from chunk packs, no re-embedding).
+   *
+   * @generated from rpc copilot.v1.KnowledgeService.SetWorkspaceStore
+   */
+  setWorkspaceStore: {
+    methodKind: "unary";
+    input: typeof SetWorkspaceStoreRequestSchema;
+    output: typeof SetWorkspaceStoreResponseSchema;
+  },
+  /**
+   * Instance admin: default quota (workspace_id empty) or one workspace's quota.
+   *
+   * @generated from rpc copilot.v1.KnowledgeService.SetQuota
+   */
+  setQuota: {
+    methodKind: "unary";
+    input: typeof SetQuotaRequestSchema;
+    output: typeof SetQuotaResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_copilot_v1_knowledge, 0);

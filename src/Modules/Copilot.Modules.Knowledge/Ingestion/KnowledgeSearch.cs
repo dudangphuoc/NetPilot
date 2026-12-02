@@ -9,7 +9,7 @@ public sealed class KnowledgeSearch(EmbeddingClient embeddings, IVectorIndex vec
         CancellationToken ct)
     {
         var vector = (await embeddings.EmbedAsync([query], ct))[0];
-        var hits = await vectors.SearchAsync(workspaceId, userId, threadId, EmbeddingClient.ToVector(vector), Math.Clamp(limit, 1, 20), ct);
+        var hits = await vectors.SearchAsync(workspaceId, userId, threadId, vector, Math.Clamp(limit, 1, 20), ct);
         var terms = query.ToLowerInvariant().Split([' ', ',', '.', '?', '!', ';', ':', '\n'], StringSplitOptions.RemoveEmptyEntries);
         var related = await graph.NeighborsAsync(workspaceId, terms, ct);
         return (hits, related);

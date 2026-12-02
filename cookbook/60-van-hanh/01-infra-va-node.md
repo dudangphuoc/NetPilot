@@ -39,3 +39,20 @@ deploy/reset.sh --yes --keep-models    # giữ volume Ollama (khỏi tải lại
 deploy/reset.sh --yes --no-start       # chỉ dọn
 ```
 Chỉ xoá container/volume `copilot-*`; node ở PC khác phải chạy lại `init.sh`. Trạng thái: Admin Dashboard → **Hạ tầng**.
+
+## Store vector ngoài
+Mặc định tri thức nằm trong Postgres của infra. Muốn đặt vector của workspace ở hạ tầng khác (C-54): Admin Dashboard → **Tri thức**
+→ tab **Hạ tầng** → Thêm store, bấm Kiểm tra kết nối, rồi "Dùng cho workspace này" (dữ liệu được chuyển, không nhúng lại).
+Quyền, gói chunk và các bước chuyển: [20/09](../20-kien-truc/09-tri-thuc.md#store-vector-c-54).
+
+| Kind | Trường cần điền | Yêu cầu phía máy chủ |
+|---|---|---|
+| Qdrant | URL **gRPC** (cổng 6334, ví dụ `https://qdrant.example.com:6334`), API key, collection (mặc định `copilot_knowledge`) | Bật API key; node tự tạo collection |
+| Postgres ngoài | Connection string, schema (mặc định `copilot_knowledge`) | pgvector ≥ 0.7 (`halfvec`), nên ≥ 0.8; user được tạo extension `vector` (hoặc đã tạo sẵn) và schema; không phải DB chính của node |
+
+- TLS cho Postgres ngoài của workspace: node kết nối thẳng tới IP đã kiểm, nên `SslMode=VerifyFull` không dùng được; đặt `SslMode=Require` hoặc `VerifyCA`.
+- Store của workspace không trỏ được tới địa chỉ nội bộ (loopback, mạng private, link-local, metadata, CGNAT `100.64.0.0/10`…; danh sách đủ ở
+  [20/09](../20-kien-truc/09-tri-thuc.md#store-vector-c-54)). Overlay WireGuard nằm trong dải private nên cũng bị chặn. Máy dev hoặc
+  store đặt trong mạng nội bộ thì đặt `Knowledge:AllowPrivateStoreHosts=true` (biến môi trường `Knowledge__AllowPrivateStoreHosts=true`) cho node.
+  Store dùng chung do quản trị hệ thống khai báo không bị chặn.
+- Sửa store: node khác có thể dùng cấu hình cũ tới 30 s.

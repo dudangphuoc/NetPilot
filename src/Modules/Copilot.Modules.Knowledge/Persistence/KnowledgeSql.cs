@@ -50,13 +50,6 @@ public static partial class KnowledgeSql
     [SqlQuery("Knowledge/ExistingEmbeddings.sql")]
     public static partial Task<List<EmbeddingRow>> ExistingEmbeddingsAsync(this IReadSession db, Guid workspaceId, string[] hashes, CancellationToken ct);
 
-    [SqlQuery("Knowledge/ListChunks.sql")]
-    public static partial Task<List<ChunkRow>> ListChunksAsync(this IReadSession db, Guid workspaceId, Guid sourceId, int limit, CancellationToken ct);
-
-    [SqlQuery("Knowledge/SearchChunks.sql")]
-    public static partial Task<List<HitRow>> SearchChunksAsync(this IReadSession db, string query, Guid workspaceId, Guid? userId, Guid? threadId, int limit,
-        CancellationToken ct);
-
     [SqlQuery("Knowledge/SearchInstanceChunks.sql")]
     public static partial Task<List<HitRow>> SearchInstanceChunksAsync(this IReadSession db, string query, Guid? userId, Guid? threadId, int limit,
         CancellationToken ct);

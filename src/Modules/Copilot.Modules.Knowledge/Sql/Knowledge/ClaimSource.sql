@@ -10,4 +10,4 @@ WHERE id = (SELECT s.id FROM knowledge.sources s
               AND (s.status = 'queued' OR (s.status = 'processing' AND s.locked_at < @now - interval '30 minutes'))
               AND coalesce(b.running, 0) < @workspace_cap
             ORDER BY coalesce(b.running, 0), s.created_at FOR UPDATE OF s SKIP LOCKED LIMIT 1)
-RETURNING id, workspace_id, thread_id, file_id, name, media_type, created_by;
+RETURNING id, workspace_id, thread_id, file_id, name, media_type, created_by, owner_user_id, instance_wide;

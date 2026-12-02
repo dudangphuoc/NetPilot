@@ -305,6 +305,17 @@
           "Microsoft.Extensions.AI": "[10.11.0, )"
         }
       },
+      "copilot.modules.knowledge.qdrant": {
+        "type": "Project",
+        "dependencies": {
+          "Copilot.Cqrs": "[1.0.0, )",
+          "Copilot.Harness.Abstractions": "[1.0.0, )",
+          "Copilot.Modules.Knowledge": "[1.0.0, )",
+          "Google.Protobuf": "[3.36.2, )",
+          "Grpc.Net.Client": "[2.85.0, )",
+          "Qdrant.Client": "[1.20.0, )"
+        }
+      },
       "copilot.modules.maf": {
         "type": "Project",
         "dependencies": {
@@ -461,6 +472,16 @@
         "requested": "[11.0.0, )",
         "resolved": "11.0.0",
         "contentHash": "ozQ8GJcEAiW6XSKz2RUpdJDvM4l380BdHx/MRB7QJHL2cTH/0js7f/cisCaYMrZvVUj4/HIW80UjXxI+ikQQzQ=="
+      },
+      "Qdrant.Client": {
+        "type": "CentralTransitive",
+        "requested": "[1.20.0, )",
+        "resolved": "1.20.0",
+        "contentHash": "SfkTdO2prx0VNzyBnopACw9yuBhpckr6u2DD9wHr91nXjPWIXA+/MmkLGUWFSUiDOD1DlMxaDcmk7//kIId1MA==",
+        "dependencies": {
+          "Google.Protobuf": "3.31.0",
+          "Grpc.Net.Client": "2.71.0"
+        }
       },
       "YamlDotNet": {
         "type": "CentralTransitive",

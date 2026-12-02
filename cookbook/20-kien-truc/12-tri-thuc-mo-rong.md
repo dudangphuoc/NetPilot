@@ -1,6 +1,6 @@
 # Tri thức mở rộng, đa provider, theo workspace
 
-Trạng thái: **đã duyệt 2026-12-02**; giai đoạn 1 đang triển khai ([C-53](../00-tong-quan/03-quyet-dinh.md), [plan 50/06](../50-lo-trinh/06-plan-tri-thuc-gd1.md)), giai đoạn 2 chưa làm. Bối cảnh: dữ liệu tri thức lên hàng GB, nhiều nguồn, đổi liên tục;
+Trạng thái: **đã duyệt 2026-12-02**; giai đoạn 1 xong ([C-53](../00-tong-quan/03-quyet-dinh.md), [plan 50/06](../50-lo-trinh/06-plan-tri-thuc-gd1.md)); giai đoạn 2 đang triển khai ([C-54](../00-tong-quan/03-quyet-dinh.md), [plan 50/07](../50-lo-trinh/07-plan-tri-thuc-gd2.md), cách dùng ở [20/09](09-tri-thuc.md#store-vector-c-54)). Bối cảnh: dữ liệu tri thức lên hàng GB, nhiều nguồn, đổi liên tục;
 cấu trúc hiện tại (C-31, C-41) dồn mọi chunk vào một HNSW và mọi thực thể vào một graph AGE `kgraph`.
 
 ## 1. Hiện trạng đo được (2026-12-02)
@@ -30,7 +30,7 @@ cấu trúc hiện tại (C-31, C-41) dồn mọi chunk vào một HNSW và mọ
 | Mở rộng ngang | Dọc (máy lớn hơn) hoặc Postgres riêng cho vector | Cụm phân tán, shard/replica (shard key cần chế độ distributed) |
 | Nhất quán | Cùng transaction với metadata nếu chung DB | Hai hệ, đồng bộ qua hàng đợi chỉ mục (outbox) |
 | Tìm lai (BM25) | Full-text Postgres (`tsvector`) cạnh vector | Sparse vector + hybrid query sẵn có |
-| AOT | Npgsql, đã dùng | `Qdrant.Client` (gRPC) **chưa xác minh AOT** → audit trước; dự phòng REST + JSON source-gen (cần duyệt ngoại lệ HTTP hạ tầng như MinIO) |
+| AOT | Npgsql, đã dùng | `Qdrant.Client` 1.20 (gRPC): audit 2026-12-02 sạch IL khi ghim `Google.Protobuf`/`Grpc.Net.Client` bản trung tâm (C-54) |
 | Vận hành | Một kỹ năng (Postgres) | Thêm giám sát, snapshot, nâng cấp |
 | Khi nào chọn | Mặc định, đến khoảng chục triệu chunk/instance | Khi HNSW không còn vừa RAM, cần scale ngang, hoặc khách hàng đã có Qdrant |
 
@@ -63,6 +63,10 @@ cơ chế §6. Không bắt buộc ai chạy Qdrant.
 Chuyển workspace sang store khác: `state = migrating` → ghi kép op mới vào cả hai store → nạp lại từ gói chunk (không gọi model) →
 so số lượng + truy vấn mẫu → đổi `active` → dọn store cũ. Không gián đoạn tra cứu; chuyển ngược cùng cách.
 
+GĐ2 làm khác thiết kế này: không có outbox `index_ops` (ghi kép trực tiếp khi nạp); `workspace_stores` chỉ có `store_id`
+(đồ thị ở DB chính, không chuyển); đối chiếu chỉ đếm chunk, không có truy vấn mẫu; chưa `DropWorkspace` khi xoá workspace và chưa có
+job dọn gói mồ côi. Cách chạy thật: [20/09](09-tri-thuc.md#store-vector-c-54).
+
 ## 7. UI Admin → Tri thức
 - Tab **Đồ thị** làm lại: canvas cao `clamp(560px, 70vh, 900px)`, layout tự co vừa khung (không kẹp toạ độ vào mép — lỗi hiện tại),
   zoom/pan, lọc theo loại/nguồn/từ khoá, chỉ hiện nhãn node bậc cao hoặc khi phóng to, bấm node xem lân cận; lấy top-N theo bậc.
@@ -72,7 +76,7 @@ so số lượng + truy vấn mẫu → đổi `active` → dọn store cũ. Kh�
 | GĐ | Nội dung | Thay đổi |
 |---|---|---|
 | 1 | Giao diện `IVectorIndex`/`IGraphIndex`; pgvector partition + halfvec; graph bảng quan hệ; migration chép dữ liệu cũ (chunk + `kgraph`); hash chunk; worker song song xoay vòng; UI Đồ thị mới | Thay một phần C-31 |
-| 2 | Gói chunk trong blob store; `stores`/`workspace_stores`; provider Qdrant (sau audit AOT); chuyển store; tab Hạ tầng; hạn mức | Quyết định mới |
+| 2 | Gói chunk trong blob store; `stores`/`workspace_stores`; provider Qdrant; chuyển store; tab Hạ tầng; hạn mức. Đồ thị vẫn ở DB chính | C-54 |
 | 3 | Connector nguồn (S3/URL/Git/API đẩy), `external_id`/`version`, lịch đồng bộ | Quyết định mới |
 | 4 | Ngữ cảnh chung/riêng (§9): kho context, MCP server resource/tool, gắn ngữ cảnh cho MCP ngoài, compact theo tầng; nạp repo mẫu `knowledge` | Mở rộng C-08, C-37 |
 

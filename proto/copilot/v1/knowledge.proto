@@ -7,7 +7,7 @@ import "google/protobuf/timestamp.proto";
 option csharp_namespace = "Copilot.Contracts.V1";
 
 // Knowledge (C-31): documents of a workspace (and a chat thread's attachments) → chunks with bge-m3 embeddings in
-// pgvector + an entity graph in Apache AGE; the expert searches it through the "knowledge" plugin.
+// a vector store chosen per workspace (C-54) + an entity graph in Postgres (C-53); the expert searches it through the "knowledge" plugin.
 service KnowledgeService {
   // Index an uploaded file (FilesService.Upload) into the workspace knowledge base; processed in the background.
   rpc AddSource(AddSourceRequest) returns (AddSourceResponse);
@@ -18,6 +18,17 @@ service KnowledgeService {
   // What knowledge_search returns for a query: ranked passages and graph facts.
   rpc Search(SearchRequest) returns (SearchResponse);
   rpc GetGraph(GetGraphRequest) returns (GetGraphResponse);
+  // Vector stores (C-54): instance stores (instance admin) and stores owned by one workspace (workspace.manage).
+  rpc ListStores(ListStoresRequest) returns (ListStoresResponse);
+  rpc SaveStore(SaveStoreRequest) returns (SaveStoreResponse);
+  rpc DeleteStore(DeleteStoreRequest) returns (DeleteStoreResponse);
+  rpc TestStore(TestStoreRequest) returns (TestStoreResponse);
+  // The store a workspace uses, a running move to another store, usage and quota.
+  rpc GetWorkspaceStore(GetWorkspaceStoreRequest) returns (GetWorkspaceStoreResponse);
+  // Start moving the workspace's vectors to another store (rebuilt from chunk packs, no re-embedding).
+  rpc SetWorkspaceStore(SetWorkspaceStoreRequest) returns (SetWorkspaceStoreResponse);
+  // Instance admin: default quota (workspace_id empty) or one workspace's quota.
+  rpc SetQuota(SetQuotaRequest) returns (SetQuotaResponse);
 }
 
 message KnowledgeSource {
@@ -184,3 +195,116 @@ message GetGraphResponse {
   // More entities match the filters than were returned.
   bool truncated = 6;
 }
+
+message KnowledgeStore {
+  string id = 1;
+  string name = 2;
+  // builtin (pgvector in the main database) | pgvector (an external Postgres) | qdrant
+  string kind = 3;
+  // instance | workspace
+  string scope = 4;
+  // Owner workspace when scope = workspace.
+  string workspace_id = 5;
+  // Qdrant gRPC endpoint (https://host:6334) or Postgres host:port/database; never contains the secret.
+  string endpoint = 6;
+  // Qdrant collection or Postgres schema.
+  string collection = 7;
+  // Display hint, never the secret: pgvector = Username@Host; qdrant = "…" + last 4 characters when the key has at least 12, else empty.
+  string secret_hint = 8;
+  // New workspaces use this instance store; changing it pins workspaces that already have sources to the previous default.
+  bool is_default = 9;
+  google.protobuf.Timestamp created_at = 10;
+  // Workspaces with a workspace_stores row pointing here; workspaces without a row are not counted.
+  int32 workspaces = 11;
+}
+
+message ListStoresRequest {
+  // Stores this workspace may use (instance stores + its own); empty = every instance store (instance admin).
+  string workspace_id = 1;
+}
+message ListStoresResponse {
+  repeated KnowledgeStore stores = 1;
+}
+
+message SaveStoreRequest {
+  // Empty = instance store (instance admin); set = a store owned by that workspace (workspace.manage).
+  string workspace_id = 1;
+  // Empty = create.
+  string id = 2;
+  string name = 3;
+  string kind = 4;
+  string endpoint = 5;
+  string collection = 6;
+  // Empty on update = keep the sealed secret.
+  string secret = 7;
+  bool is_default = 8;
+}
+message SaveStoreResponse {
+  KnowledgeStore store = 1;
+}
+
+message DeleteStoreRequest {
+  string workspace_id = 1;
+  string id = 2;
+}
+message DeleteStoreResponse {}
+
+message TestStoreRequest {
+  string workspace_id = 1;
+  string id = 2;
+}
+message TestStoreResponse {
+  bool ok = 1;
+  string error = 2;
+  int32 latency_ms = 3;
+}
+
+message KnowledgeQuota {
+  // 0 = unlimited.
+  int64 max_chunks = 1;
+  int64 max_pack_bytes = 2;
+}
+
+message WorkspaceStoreStatus {
+  string store_id = 1;
+  string store_name = 2;
+  // active | migrating | failed
+  string state = 3;
+  string target_store_id = 4;
+  string target_store_name = 5;
+  int32 sources_total = 6;
+  int32 sources_done = 7;
+  string error = 8;
+  google.protobuf.Timestamp updated_at = 9;
+  int64 chunks = 10;
+  int64 pack_bytes = 11;
+}
+
+message GetWorkspaceStoreRequest {
+  string workspace_id = 1;
+}
+message GetWorkspaceStoreResponse {
+  WorkspaceStoreStatus status = 1;
+  // Quota that applies to the workspace (its own, else the instance default).
+  KnowledgeQuota quota = 2;
+  // The workspace's own quota; unset = instance default applies.
+  KnowledgeQuota workspace_quota = 3;
+  KnowledgeQuota instance_default = 4;
+}
+
+message SetWorkspaceStoreRequest {
+  string workspace_id = 1;
+  string store_id = 2;
+}
+message SetWorkspaceStoreResponse {
+  WorkspaceStoreStatus status = 1;
+}
+
+message SetQuotaRequest {
+  // Empty = instance default.
+  string workspace_id = 1;
+  KnowledgeQuota quota = 2;
+  // true = remove the workspace's own quota (instance default applies).
+  bool clear = 3;
+}
+message SetQuotaResponse {}

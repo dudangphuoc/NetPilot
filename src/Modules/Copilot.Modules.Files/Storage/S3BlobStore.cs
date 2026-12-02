@@ -17,6 +17,23 @@ public sealed class S3BlobStore(HttpClient http, S3Options options, IClock clock
         return key;
     }
 
+    public async Task<string?> PutObjectAsync(string key, byte[] content, string mediaType, CancellationToken ct)
+    {
+        using var request = Sign(HttpMethod.Put, "/" + options.Bucket + "/" + key, content);
+        request.Content!.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(mediaType);
+        using var response = await http.SendAsync(request, ct);
+        await EnsureAsync(response, "PUT", ct);
+        return key;
+    }
+
+    public async Task DeleteObjectAsync(string key, CancellationToken ct)
+    {
+        using var request = Sign(HttpMethod.Delete, "/" + options.Bucket + "/" + key, null);
+        using var response = await http.SendAsync(request, ct);
+        if (response.StatusCode == HttpStatusCode.NotFound) return;
+        await EnsureAsync(response, "DELETE", ct);
+    }
+
     public async Task<byte[]> GetAsync(string key, CancellationToken ct)
     {
         using var request = Sign(HttpMethod.Get, "/" + options.Bucket + "/" + key, null);

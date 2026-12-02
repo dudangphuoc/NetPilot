@@ -4,9 +4,11 @@ using Copilot.Modules.Knowledge.Graph;
 using Copilot.Modules.Knowledge.Ingestion;
 using Copilot.Modules.Knowledge.Plugin;
 using Copilot.Modules.Knowledge.Stores;
+using Copilot.Security;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 [assembly: HarnessModule(typeof(Copilot.Modules.Knowledge.KnowledgeModule), "knowledge", ModuleLayer.Foundation)]
 
@@ -19,7 +21,17 @@ public sealed class KnowledgeModule : IHarnessModule
         services.AddSingleton(_ => new EmbeddingClient(new HttpClient { Timeout = TimeSpan.FromMinutes(2) },
             configuration["Knowledge:EmbeddingEndpoint"] ?? configuration["Providers:Default:Endpoint"] ?? "http://localhost:11434/v1",
             configuration["Knowledge:EmbeddingModel"] ?? "bge-m3"));
-        services.AddSingleton<IVectorIndex, PgVectorIndex>();
+        services.TryAddSingleton(_ => SecretBox.Parse(configuration["Security:SecretKeys"]));
+        services.AddSingleton(new StoreHostGuard(bool.TryParse(configuration["Knowledge:AllowPrivateStoreHosts"], out var allowPrivate) && allowPrivate));
+        services.AddSingleton<BuiltinVectorStore>();
+        services.AddSingleton<IVectorStoreFactory, BuiltinVectorStoreFactory>();
+        services.AddSingleton<IVectorStoreFactory, PgVectorStoreFactory>();
+        services.AddSingleton<VectorStoreRegistry>();
+        services.AddSingleton<IVectorIndex, VectorIndex>();
+        services.AddSingleton<ChunkPackStore>();
+        services.AddSingleton<KnowledgeQuotas>();
+        services.AddSingleton<StoreMover>();
+        services.AddHostedService<StoreMoveWorker>();
         services.AddSingleton<IGraphIndex, PgGraphIndex>();
         services.AddSingleton(sp => ActivatorUtilities.CreateInstance<GraphExtractor>(sp, configuration["Knowledge:ExtractionSuffix"] ?? "/no_think"));
         services.AddSingleton<KnowledgeStore>();

@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Copilot.Scenarios;
 
-public static class KnowledgeScenarios
+public static partial class KnowledgeScenarios
 {
     private const string Policy = """
         Quy định nghỉ phép của công ty Sao Mai.
@@ -30,33 +30,51 @@ public static class KnowledgeScenarios
         yield return new("knowledge_thread_attachments_stay_in_thread", () => ThreadScope(f));
         yield return new("knowledge_private_sources_stay_with_owner", () => PrivateScope(f));
         yield return new("knowledge_instance_wide_sources_searched_everywhere", () => InstanceScope(f));
+        yield return new("knowledge_store_move_builtin_to_external_pgvector", () => StoreMove(f));
+        yield return new("knowledge_store_move_refuses_empty_export", () => StoreMoveRefusesEmptyExport(f));
+        yield return new("knowledge_quota_blocks_ingest", () => QuotaBlocks(f));
+        yield return new("knowledge_workspace_store_rejects_private_host", () => PrivateHost(f));
+        yield return new("knowledge_store_secret_never_returned", () => SecretHidden(f));
     }
 
-    private static async Task<Guid> IngestAsync(RunsFixture f, Guid? thread, string name, string text, bool isPrivate = false, bool instanceWide = false)
+    private static Task<Guid> IngestAsync(RunsFixture f, Guid? thread, string name, string text, bool isPrivate = false, bool instanceWide = false) =>
+        IngestAsync(f, f.Workspace, thread, name, text, isPrivate, instanceWide);
+
+    private static async Task<Guid> IngestAsync(RunsFixture f, Guid workspace, Guid? thread, string name, string text, bool isPrivate = false,
+        bool instanceWide = false)
     {
-        var file = await f.As(f.Gina, m => m.Send(new UploadFileCommand(f.Workspace, name, "text/plain", System.Text.Encoding.UTF8.GetBytes(text))).AsTask());
-        var id = thread is { } t
-            ? await f.Get<KnowledgeStore>().EnqueueAsync(f.Workspace, t, file, f.Gina, CancellationToken.None)
-            : await f.As(f.Gina, m => m.Send(new AddSourceCommand(f.Workspace, file.Id, isPrivate, instanceWide)).AsTask(), instanceWide);
-        await ProcessAsync(f, id);
-        return id;
+        var id = await EnqueueAsync(f, workspace, thread, name, text, isPrivate, instanceWide);
+        var error = await ProcessAsync(f, id);
+        return error.Length == 0 ? id : throw new InvalidOperationException($"{name}: {error}");
     }
 
-    private static async Task ProcessAsync(RunsFixture f, Guid id)
+    private static async Task<Guid> EnqueueAsync(RunsFixture f, Guid workspace, Guid? thread, string name, string text, bool isPrivate = false,
+        bool instanceWide = false)
     {
-        ClaimedSource? claimed;
-        do
+        var file = await f.As(f.Gina, m => m.Send(new UploadFileCommand(workspace, name, "text/plain", System.Text.Encoding.UTF8.GetBytes(text))).AsTask());
+        return thread is { } t
+            ? await f.Get<KnowledgeStore>().EnqueueAsync(workspace, t, file, f.Gina, CancellationToken.None)
+            : await f.As(f.Gina, m => m.Send(new AddSourceCommand(workspace, file.Id, isPrivate, instanceWide)).AsTask(), instanceWide);
+    }
+
+    private static async Task<string> ProcessAsync(RunsFixture f, Guid id)
+    {
+        while (true)
         {
-            await using var scope = f.Get<IServiceScopeFactory>().CreateAsyncScope();
-            claimed = await scope.ServiceProvider.GetRequiredService<IWriteSession>().ClaimSourceAsync(TimeProvider.System.GetUtcNow(), int.MaxValue,
-                    CancellationToken.None)
-                ?? throw new InvalidOperationException("source was not queued");
+            ClaimedSource claimed;
+            await using (var scope = f.Get<IServiceScopeFactory>().CreateAsyncScope())
+                claimed = await scope.ServiceProvider.GetRequiredService<IWriteSession>().ClaimSourceAsync(TimeProvider.System.GetUtcNow(), int.MaxValue,
+                        CancellationToken.None)
+                    ?? throw new InvalidOperationException("source was not queued");
             f.Model.Current = new ScriptedChatClient(ScriptedTurn.Say(claimed.Id == id ? Graph : "{}"));
-            await f.Get<SourceProcessor>().RunAsync(claimed, CancellationToken.None);
+            var error = "";
+            try { await f.Get<SourceProcessor>().RunAsync(claimed, CancellationToken.None); }
+            catch (InvalidOperationException e) { error = e.Message; }
+            await using (var scope = f.Get<IServiceScopeFactory>().CreateAsyncScope())
+                await scope.ServiceProvider.GetRequiredService<IWriteSession>().FinishSourceAsync(claimed.Id, error.Length == 0 ? "ready" : "failed", error,
+                    TimeProvider.System.GetUtcNow(), CancellationToken.None);
+            if (claimed.Id == id) return error;
         }
-        while (claimed.Id != id);
-        await using (var scope = f.Get<IServiceScopeFactory>().CreateAsyncScope())
-            await scope.ServiceProvider.GetRequiredService<IWriteSession>().FinishSourceAsync(id, "ready", "", TimeProvider.System.GetUtcNow(), CancellationToken.None);
     }
 
     private static async Task<string?> IngestSearch(RunsFixture f)
@@ -72,19 +90,19 @@ public static class KnowledgeScenarios
         var model = f.Get<EmbeddingClient>().Model;
         var hashes = TextChunker.Split(Policy)
             .Select(c => Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(model + "\n" + c)))).ToArray();
-        var reused = await f.Get<IVectorIndex>().ExistingEmbeddingsAsync(f.Workspace, hashes, CancellationToken.None);
+        var reused = await f.Get<IVectorIndex>().ReusableEmbeddingsAsync(f.Workspace, hashes, CancellationToken.None);
         await f.As(f.Gina, m => m.Send(new DeleteSourceCommand(f.Workspace, id)).AsTask());
         var after = await f.As(f.Erin, m => m.Query(new SearchKnowledgeQuery(f.Workspace, "nghỉ phép", 3)).AsTask());
         var graphAfter = await f.As(f.Erin, m => m.Query(new GetGraphQuery(f.Workspace, 100, [], "", null, "")).AsTask());
         return Expect(detail.Source is { Status: "ready", Entities: 3, Relations: 2 } && detail.Chunks.Count >= 1, $"source {detail.Source.Status} {detail.Source.Entities}/{detail.Source.Relations}")
-            ?? Expect(EmbeddingClient.FromVector(detail.Chunks[0].Embedding).Length == EmbeddingClient.Dimensions, "embedding dims")
+            ?? Expect(detail.Chunks[0].Embedding.Length == EmbeddingClient.Dimensions, "embedding dims")
             ?? Expect(search.Hits.FirstOrDefault() is { SourceName: "nghi-phep.txt", Score: > 0.4 } h && h.Text.Contains("14 ngày", StringComparison.Ordinal), $"top hit {search.Hits.FirstOrDefault()?.Score}")
             ?? Expect(graph.Edges.Any(e => e.From == "lan" && e.Type == "phụ trách" && e.To == "phòng nhân sự")
                 && graph.Nodes.Any(n => n is { Key: "lan", Name: "Lan", Degree: >= 1 }) && graph.Types.Any(t => t is { Type: "person", Count: >= 1 }),
                 $"graph edges {graph.Edges.Count}")
             ?? Expect(focus.Nodes.FirstOrDefault()?.Key == "lan" && focus.Nodes.Any(n => n.Key == "sao mai"), $"focus nodes {focus.Nodes.Count}")
             ?? Expect(again.Source is { Entities: 3, Relations: 2 } && again.Chunks.Count == detail.Chunks.Count
-                && again.Chunks.Select(c => c.Embedding).SequenceEqual(detail.Chunks.Select(c => c.Embedding)) && hashes.All(reused.ContainsKey),
+                && again.Chunks.Zip(detail.Chunks).All(p => p.First.Embedding.AsSpan().SequenceEqual(p.Second.Embedding)) && hashes.All(reused.ContainsKey),
                 "reprocessing did not reuse the stored embeddings")
             ?? Expect(after.Hits.All(x => x.SourceId != id) && graphAfter.Edges.All(e => e.SourceId != id), "deleted source still searchable");
     }

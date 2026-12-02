@@ -4,19 +4,22 @@ import { Search, Upload } from "lucide-react";
 import { api, errorMessage, type KnowledgeSource } from "@copilot/client";
 import { Badge, Card, cx, Empty, ErrorBox, PageHeader, RelTime, Sheet, Skeleton, Stat, StatusBadge, t, Tabs, useSession, useWorkspaceId } from "@copilot/ui";
 import { GraphTab } from "./graph/GraphTab";
+import { StoreTab } from "./knowledge/StoreTab";
 import { usePeople } from "./runView";
 
 const tone: Record<string, string> = { queued: "pending", processing: "running", ready: "completed", failed: "failed" };
 
 export function Knowledge() {
-  const [tab, setTab] = useState<"sources" | "search" | "graph">("sources");
+  const ws = useWorkspaceId();
+  const [tab, setTab] = useState<"sources" | "search" | "graph" | "infra">("sources");
   return (
     <>
-      <PageHeader title={t("Tri thức")}>{t("Tài liệu → chunk → embedding bge-m3 (pgvector) → đồ thị thực thể theo từng workspace. Chuyên gia tra cứu bằng knowledge_search và trích nguồn.")}</PageHeader>
-      <Tabs tabs={[{ key: "sources", label: t("Nguồn") }, { key: "search", label: t("Tìm thử") }, { key: "graph", label: t("Đồ thị") }]} value={tab} onChange={setTab} />
+      <PageHeader title={t("Tri thức")}>{t("Tài liệu → chunk → embedding bge-m3 → store vector của workspace → đồ thị thực thể theo từng workspace. Chuyên gia tra cứu bằng knowledge_search và trích nguồn.")}</PageHeader>
+      <Tabs tabs={[{ key: "sources", label: t("Nguồn") }, { key: "search", label: t("Tìm thử") }, { key: "graph", label: t("Đồ thị") }, { key: "infra", label: t("Hạ tầng") }]} value={tab} onChange={setTab} />
       {tab === "sources" && <Sources />}
       {tab === "search" && <SearchTry />}
       {tab === "graph" && <GraphTab />}
+      {tab === "infra" && <StoreTab key={ws} />}
     </>
   );
 }
