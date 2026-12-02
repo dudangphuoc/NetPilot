@@ -1,6 +1,6 @@
 # Tri thức mở rộng, đa provider, theo workspace
 
-Trạng thái: **đã duyệt 2026-12-02**; giai đoạn 1 xong ([C-53](../00-tong-quan/03-quyet-dinh.md), [plan 50/06](../50-lo-trinh/06-plan-tri-thuc-gd1.md)); giai đoạn 2 đang triển khai ([C-54](../00-tong-quan/03-quyet-dinh.md), [plan 50/07](../50-lo-trinh/07-plan-tri-thuc-gd2.md), cách dùng ở [20/09](09-tri-thuc.md#store-vector-c-54)); giai đoạn 3 đã có mã ([C-55](../00-tong-quan/03-quyet-dinh.md), [plan 50/08](../50-lo-trinh/08-plan-tri-thuc-gd3.md), cách dùng ở [20/09](09-tri-thuc.md#connector-nguồn-c-55)). Bối cảnh: dữ liệu tri thức lên hàng GB, nhiều nguồn, đổi liên tục;
+Trạng thái: **đã duyệt 2026-12-02**; giai đoạn 1 xong ([C-53](../00-tong-quan/03-quyet-dinh.md), [plan 50/06](../50-lo-trinh/06-plan-tri-thuc-gd1.md)); giai đoạn 2 đang triển khai ([C-54](../00-tong-quan/03-quyet-dinh.md), [plan 50/07](../50-lo-trinh/07-plan-tri-thuc-gd2.md), cách dùng ở [20/09](09-tri-thuc.md#store-vector-c-54)); giai đoạn 3 đã có mã ([C-55](../00-tong-quan/03-quyet-dinh.md), [plan 50/08](../50-lo-trinh/08-plan-tri-thuc-gd3.md), cách dùng ở [20/09](09-tri-thuc.md#connector-nguồn-c-55)); giai đoạn 4 đã có mã ([C-56](../00-tong-quan/03-quyet-dinh.md), [plan 50/09](../50-lo-trinh/09-plan-tri-thuc-gd4.md), cách dùng ở [20/09](09-tri-thuc.md#ngữ-cảnh-làm-việc-c-56)). Bối cảnh: dữ liệu tri thức lên hàng GB, nhiều nguồn, đổi liên tục;
 cấu trúc hiện tại (C-31, C-41) dồn mọi chunk vào một HNSW và mọi thực thể vào một graph AGE `kgraph`.
 
 ## 1. Hiện trạng đo được (2026-12-02)
@@ -112,6 +112,14 @@ hạn, ví dụ gọi). Khi chuyên gia nạp tool của server đó, harness gh
 - Tóm tắt sinh khi nạp/sửa (theo hash, không tóm lại cái không đổi); ngữ cảnh tích luỹ từ kết quả MCP trong hội thoại đi qua
   compaction sẵn có của run (C-runs `compactions`).
 - Dọn: item không dùng quá N ngày được đánh dấu, phiên bản cũ giữ K bản.
+
+**GĐ4 làm khác thiết kế này** (C-56)
+- Lớp riêng tách thành hai lớp `workspace` và `personal`; lớp chung áp cho mọi workspace, **chưa có** nhóm workspace được chia sẻ.
+- Gắn ngữ cảnh cho MCP server ngoài theo **tên server**, không theo id (module tri thức không đọc bảng server của module tools).
+- Vector ngữ cảnh ở **DB chính**, quét chính xác, không đi store theo workspace (C-54).
+- Ngân sách token chỉ cấp instance, không ghi đè theo workspace.
+- Tóm tắt không dùng model: lấy từ frontmatter hoặc đoạn đầu.
+- Repo mẫu nạp bằng connector C-55 với đích `context`, không có đường đồng bộ thư mục riêng.
 
 ## Nguồn tham khảo
 - Qdrant multitenancy: https://qdrant.tech/documentation/manage-data/multitenancy/

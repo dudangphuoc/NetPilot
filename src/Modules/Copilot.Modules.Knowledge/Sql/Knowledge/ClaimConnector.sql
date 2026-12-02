@@ -12,4 +12,4 @@ WHERE id = (SELECT c.id FROM knowledge.connectors c
               AND coalesce(b.running, 0) < @workspace_cap
             ORDER BY coalesce(b.running, 0), coalesce(c.run_requested_at, c.next_run_at), c.id
             FOR UPDATE OF c SKIP LOCKED LIMIT 1)
-RETURNING id, workspace_id, run_requested_at;
+RETURNING id, workspace_id, run_requested_at, target, context_pack_id;

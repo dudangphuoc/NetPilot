@@ -39,6 +39,9 @@ public static partial class KnowledgeScenarios
         foreach (var s in GitConnectorScenarios(f)) yield return s;
         foreach (var s in WebConnectorScenarios(f)) yield return s;
         foreach (var s in CoreConnectorScenarios(f)) yield return s;
+        foreach (var s in ContextScenarios(f)) yield return s;
+        foreach (var s in ContextConnectorScenarios(f)) yield return s;
+        foreach (var s in ContextRunScenarios(f)) yield return s;
     }
 
     private static Task<Guid> IngestAsync(RunsFixture f, Guid? thread, string name, string text, bool isPrivate = false, bool instanceWide = false) =>

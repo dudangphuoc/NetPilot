@@ -1,8 +1,9 @@
-# Tri thức: vector + đồ thị (C-31, C-53, C-54, C-55)
+# Tri thức: vector + đồ thị (C-31, C-53, C-54, C-55, C-56)
 
 Module `knowledge` nạp tài liệu thành chunk có embedding và đồ thị thực thể/quan hệ, cô lập theo workspace. Vector của mỗi
 workspace nằm ở một store chọn được (mục [Store vector](#store-vector-c-54)); đồ thị luôn ở DB chính. Tài liệu vào bằng tải lên
-hoặc tự đồng bộ từ nguồn ngoài (mục [Connector nguồn](#connector-nguồn-c-55)). Thiết kế dài hạn: [20/12](12-tri-thuc-mo-rong.md).
+hoặc tự đồng bộ từ nguồn ngoài (mục [Connector nguồn](#connector-nguồn-c-55)). Luật, kỹ năng, quy ước dùng chung nằm ở
+[Ngữ cảnh làm việc](#ngữ-cảnh-làm-việc-c-56). Thiết kế dài hạn: [20/12](12-tri-thuc-mo-rong.md).
 
 ## Luồng nạp
 ```
@@ -306,6 +307,180 @@ Push không có lịch sử chạy; số tài liệu xem ở cột tài liệu c
 | `UNSUPPORTED` | `UpsertDocument` với tài liệu không nạp được |
 | `QUOTA` | Hết hạn mức |
 
+## Ngữ cảnh làm việc (C-56)
+Ngữ cảnh làm việc là luật, kỹ năng, quy ước mà agent cần biết khi làm việc, khác tài liệu tra cứu ở các mục trên. Nó nằm trong
+context pack, được ghép vào lượt chạy của Chat và mở cho app bên ngoài qua `/mcp` ([20/10](10-connector-tai-khoan.md#5c-ngữ-cảnh-qua-mcp-c-56)).
+Giao diện: Admin Dashboard → Tri thức → tab **Ngữ cảnh** ([30/01](../30-ui/01-admin-dashboard.md#9-tri-thức)). Thiết kế: [20/12](12-tri-thuc-mo-rong.md) §9.
+
+```
+Admin (sửa tay) | connector đích context (C-55) ─▶ knowledge.context_items (tóm tắt theo hash, phiên bản)
+   ContextEmbedWorker ─▶ bge-m3 ─▶ knowledge.context_chunks (DB chính)
+đọc:  AgentLoop (khối "Working context", kết quả tool_load) | tool context_* | /mcp resources, prompts
+```
+
+**Ba lớp**
+
+| Lớp | Áp cho | Đọc | Sửa |
+|---|---|---|---|
+| `shared` (Chung) | Mọi workspace của instance | Mọi người đã đăng nhập | Quản trị hệ thống, bằng phiên đăng nhập hoặc key **không** gắn workspace |
+| `workspace` | Một workspace | `workspace.read` | `knowledge.manage` |
+| `personal` (Cá nhân) | Một người trong một workspace | Chính chủ (+ `workspace.read`) | Chính chủ |
+
+- Quản trị hệ thống không đọc được lớp cá nhân của người khác.
+- Không thấy pack/item → `KNOWLEDGE_CONTEXT_NOT_FOUND`; thấy mà không được sửa → `IAM_PERMISSION_DENIED`.
+- Xem cấu hình ngữ cảnh: mọi người đã đăng nhập; sửa: quản trị hệ thống.
+- Lớp, workspace của pack và pack của item không đổi sau khi tạo.
+
+**URI.** `context://{layer}/{pack}/{path}`, ví dụ `context://shared/knowledge/planning/skills/plan-authoring/SKILL.md`.
+Liệt kê và phân trang theo thứ tự chuỗi URI.
+
+**Ràng buộc**
+
+| Trường | Luật |
+|---|---|
+| Tên pack | `^[a-z0-9][a-z0-9-]{0,63}$`, duy nhất trong cùng (lớp, workspace, chủ) |
+| `mcp_server` của pack | Rỗng hoặc `^[a-z0-9][a-z0-9-]{0,23}$` (cùng luật tên server C-08) |
+| Path | 1–512 ký tự, không ký tự điều khiển, không `\`, không bắt đầu bằng `/`, không đoạn `.`/`..` |
+| Nội dung | UTF-8 hợp lệ, ≤ 262 144 byte |
+| Tiêu đề / mô tả pack / tóm tắt nhập tay | ≤ 200 / ≤ 2000 / ≤ 2000 ký tự; tiêu đề và tóm tắt của item là một dòng, không ký tự điều khiển |
+| Câu tìm (`context_search`, tìm trong Admin, câu hỏi của **Xem trước**) | ≤ 2000 ký tự |
+| Số lượng | ≤ 5000 item mỗi pack, ≤ 100 pack mỗi (lớp, workspace, chủ) |
+
+**Tóm tắt và loại** (không gọi model)
+- Tóm tắt = `description` trong frontmatter; không có thì đoạn văn đầu của phần thân (bỏ tiêu đề và khối code); không có thì dòng tiêu đề đầu.
+  Cắt ở `summary_tokens × 3` ký tự tại ranh giới từ, thêm `…`. Frontmatter đọc từng dòng `key: value`, không dùng thư viện YAML.
+- Tiêu đề = `name` trong frontmatter → dòng `# ` đầu → tên thư mục cha nếu file là `SKILL.md` → tên file bỏ đuôi.
+- Tóm tắt chỉ sinh lại khi hash nội dung đổi. Nhập tóm tắt tay thì giữ nguyên; gửi tóm tắt rỗng thì quay về tự động.
+  Đổi `summary_tokens` không tóm lại item cũ cho tới khi nội dung đổi.
+- Loại: `kind` trong frontmatter nếu hợp lệ; ngược lại theo path, xét lần lượt:
+
+| Path | Loại |
+|---|---|
+| File `SKILL.md` trong thư mục `skills` | `skill` |
+| Thư mục `agents` | `agent` |
+| Thư mục `hooks` | `hook` |
+| Thư mục `styles` hoặc `output-styles` | `style` |
+| Đoạn đầu `tools` | `tool` |
+| File `CLAUDE.md` / `AGENTS.md`, hoặc thư mục `rules` | `rule` |
+| Còn lại | `doc` |
+
+  Loại đổi tay trong Admin được giữ, đồng bộ sau không ghi đè.
+
+**Phiên bản.** Mỗi lần lưu làm đổi path, loại, tiêu đề, tóm tắt hoặc nội dung tăng `version` của item và pack, ghi một bản vào
+`knowledge.context_item_versions`, rồi chỉ giữ `keep_versions` bản mới nhất. Lưu y nguyên không tăng gì. Đọc bản đã bị dọn → `KNOWLEDGE_CONTEXT_NOT_FOUND`.
+"Khôi phục" trong Admin là lưu lại nội dung cũ thành bản mới.
+
+**Nhúng và tìm theo nghĩa**
+- Văn bản nhúng = tiêu đề + tóm tắt + nội dung, cắt chunk như tài liệu; chunk cùng hash trong item dùng lại vector cũ. Chỉ đổi loại hoặc path thì không nhúng lại.
+- `ContextEmbedWorker` chạy trên mọi node (`Knowledge:ContextWorkers` vòng, mặc định 1, tick 3 s), nhận việc bằng `SKIP LOCKED`.
+  Item đổi trong lúc đang nhúng thì kết quả cũ bị bỏ, item nhúng lại.
+- Nhúng lỗi thì item thành `failed` và được thử lại sau 5 phút, tối đa 3 lần; nhúng treo quá 10 phút tính là một lần lỗi.
+  Item `failed` vẫn đọc và liệt kê được, không ra trong tìm theo nghĩa. Lưu đổi tiêu đề, tóm tắt hoặc nội dung thì đếm lại từ đầu.
+- Vector nằm ở DB chính, quét chính xác (không HNSW), không đi store của workspace (C-54) và không tính vào hạn mức tri thức.
+- Tìm: nhúng câu hỏi, lấy chunk gần nhất trong các pack người gọi thấy, gộp theo item, điểm = `1 - khoảng cách cosine`; mặc định 6 kết quả, tối đa 20.
+
+**Cấu hình ngữ cảnh** (bảng `knowledge.context_settings`, một bộ cho cả instance, sửa ở Admin → Tri thức → Ngữ cảnh → **Ngân sách ngữ cảnh**)
+
+| Khoá | Mặc định | Miền | Ý nghĩa |
+|---|---|---|---|
+| `shared_tokens` / `workspace_tokens` / `personal_tokens` | 1200 / 1200 / 600 | 0–20 000 (0 = tắt lớp) | Ngân sách khối chung của từng lớp trong một lượt |
+| `mcp_tokens` | 1500 | 0–20 000 | Ngân sách cho mỗi MCP server được gắn |
+| `summary_tokens` | 300 | 50–1000 | Độ dài tóm tắt tự động |
+| `stale_days` | 90 | 0–3650 (0 = không đánh dấu) | Số ngày không dùng thì đánh dấu stale |
+| `keep_versions` | 5 | 1–50 | Số phiên bản giữ mỗi item |
+
+Token là ước lượng `(số ký tự + 2) / 3`, không theo tokenizer của model. Node đọc cấu hình qua bộ đệm 60 s: node đã lưu thấy ngay, node khác chậm tối đa 60 s.
+
+**Ghép vào lượt chạy**
+1. Đầu lượt, `AgentLoop` hỏi nguồn ngữ cảnh với câu hỏi cuối của người dùng và tên các tool của agent. Khối "Working context" gồm item của pack
+   bật **tự nạp** (`auto_inject`) mà người chạy thấy, trừ item stale. Phần ngữ cảnh nối sau instructions, cách một dòng trống, thành system message đầu tiên.
+2. Mỗi lớp có ngân sách riêng; ngân sách 0 thì bỏ lớp. Mọi dòng vừa ngân sách thì lấy hết theo thứ tự path. Vượt thì:
+   - giữ chỗ trước cho dòng `(+N more; use context_search)`; dòng này tính vào ngân sách;
+   - xếp item theo khoảng cách cosine gần nhất giữa câu hỏi và chunk của item, rồi theo path. Câu hỏi cắt còn 4000 ký tự, nhúng một lần mỗi lần
+     dựng ngữ cảnh, hạn 10 s. Lỗi hoặc quá hạn thì xếp theo path; item chưa có chunk xếp cuối;
+   - lấy lần lượt các dòng còn vừa chỗ (dòng quá dài thì bỏ qua, xét dòng sau), in theo path, rồi thêm dòng `(+N more; …)`.
+   Không còn chỗ cho dòng nào thì bỏ cả lớp. Mỗi lớp đọc tối đa 2000 item.
+3. Có ít nhất một khối thì chuyên gia động được nạp thêm tool `context_*` để đọc chi tiết (khi chưa chạm trần 32 mẫu tool đã nạp).
+4. Tool tên `<server>__…` gắn ngữ cảnh của `<server>` nếu có pack đặt `mcp_server` = `<server>`. Tool có sẵn của agent thì khối nằm trong system message
+   đầu lượt; tool chuyên gia nạp bằng `tool_load` thì khối nằm ở trường `context` của kết quả `tool_load`.
+   Khối của server lấy item mọi lớp, kể cả item stale. Toàn văn của cả nhóm vừa `mcp_tokens` (và ≤ `3 × mcp_tokens` ký tự) thì đưa toàn văn,
+   xếp chung → workspace → cá nhân rồi theo path; vượt thì dạng mục lục như bước 2. Nhiều server thì xếp theo tên server. `mcp_tokens` = 0 thì không gắn.
+5. Mỗi khối chỉ gắn một lần mỗi run (ghi trong checkpoint, giữ qua resume). Khối chung được tính là đã gắn ngay ở lần dựng đầu, kể cả khi rỗng.
+   Nguồn lỗi thì lượt chạy tiếp như không có ngữ cảnh.
+6. Item được đưa vào được đánh dấu đã dùng: bỏ stale ngay, `last_used_at` ghi tối đa một lần mỗi giờ.
+
+```
+## Working context
+Index of shared, workspace and personal context (summaries only). Read an item with context_get {"uri": "<uri>"}; search with context_search.
+### Shared
+- context://shared/… [skill] plan-authoring — …
+(+3 more; use context_search)
+### Personal
+- context://personal/… [rule] … — …
+```
+```
+## Context for MCP server "docs"
+### <title> (<uri>)
+<content>
+```
+Mỗi dòng mục lục có dạng `- <uri> [<kind>] <title> — <summary>`; ký tự điều khiển và xuống dòng trong tiêu đề, tóm tắt thành khoảng trắng.
+Câu `Read an item with context_get …` chỉ có khi lượt chạy có tool `context_get` hoặc `tool_load`. Lớp không có dòng nào thì bỏ cả tiêu đề lớp
+(ví dụ trên không có `### Workspace`). Khối nằm trong system message tính vào phần `System` của kích thước ngữ cảnh; khối trong kết quả
+`tool_load` tính vào `Messages` và đi qua compaction của thread. Chỉ `AgentLoop` ghép ngữ cảnh; lượt chạy của MAF runner (C-30) thì không.
+
+**Tool cho model** (plugin `context`, "Ngữ cảnh làm việc"; chỉ đọc)
+
+| Tool | Tham số | Trả |
+|---|---|---|
+| `context_list` | `layer`, `kind`, `limit` (1–200, mặc định 100) | `items` (uri, kind, title, summary, stale), `more` |
+| `context_get` | `uri`, `offset`, `length` (1–100 000, mặc định 20 000 ký tự) | uri, title, kind, version, content, truncated |
+| `context_search` | `query` (≤ 2000 ký tự), `limit` (1–20, mặc định 6) | `results` (n, uri, title, kind, score, snippet ≤ 400 ký tự) |
+
+Lời gọi không có người dùng đăng nhập trả `{"error":"context needs a signed-in user"}`. `context_get` không thấy item trả
+`{"error":"KNOWLEDGE_CONTEXT_NOT_FOUND: …"}`. `context_get` và `context_search` đánh dấu item đã dùng.
+
+**Gắn ngữ cảnh cho MCP server ngoài.** Đặt `mcp_server` của pack bằng **tên** MCP server (C-08). Pack chung gắn `docs` áp cho server tên `docs`
+ở mọi workspace; pack workspace/cá nhân chỉ áp trong workspace đó. Một server nhận được nhiều pack. Đổi tên server ở workspace thì phải sửa `mcp_server` của pack.
+
+**Connector đích context.** Connector C-55 (`s3`, `git`, `web`, `push`) chọn **Đích** khi tạo: `sources` (nguồn tri thức, như cũ) hoặc `context` (một pack).
+Không đổi được đích và pack sau khi tạo (`VALIDATION_FAILED`).
+
+| Phạm vi connector | Lớp pack phải có |
+|---|---|
+| `instance` | `shared` |
+| `workspace` | `workspace`, cùng workspace |
+| `private` | `personal`, cùng workspace, chủ pack = chủ connector |
+
+- Sai lớp → `KNOWLEDGE_CONTEXT_TARGET`; pack không thấy → `KNOWLEDGE_CONTEXT_NOT_FOUND`.
+- Connector `instance` đích context (ghi vào pack chung) chỉ tạo, sửa, xoá được bằng phiên đăng nhập hoặc key **không** gắn workspace;
+  ngược lại → `IAM_PERMISSION_DENIED`.
+- Path của item = `external_id`. Bỏ qua tài liệu không đổi như C-55 (cùng `version` → không đọc; cùng hash → chỉ cập nhật `version`).
+  Chỉ nhận `text/markdown`, `text/plain`; loại khác bị bỏ qua. Nội dung không phải UTF-8 → `KNOWLEDGE_CONTEXT_ENCODING`;
+  quá 262 144 byte → `KNOWLEDGE_CONTEXT_LIMIT`.
+- Path đã có item nhập tay hoặc item của connector khác → tài liệu đó lỗi (`KNOWLEDGE_CONTEXT_PATH_TAKEN`), không ghi đè. Item do connector ghi mà sửa tay sẽ bị ghi đè khi nguồn đổi;
+  xoá tay thì lần đồng bộ sau thêm lại.
+- Mirror chỉ xoá item của chính connector. Xoá connector: mặc định dọn item của nó theo lô 200; **giữ tài liệu** thì item ở lại, tách khỏi connector.
+- Số tài liệu của connector = số item còn sống của nó. Push: `UpsertDocument` trả `source_id` là id item.
+
+**Xoá và stale**
+- Xoá item: xoá mềm item, xoá chunk. Xoá pack: xoá mềm pack và item; pack đang là đích của connector → `KNOWLEDGE_CONTEXT_PACK_IN_USE`.
+- Lúc khởi động và sau đó mỗi giờ, worker đánh dấu `stale` item không dùng quá `stale_days` (tính từ lần dùng cuối, chưa dùng thì từ lúc tạo). Chỉ đánh dấu, không xoá.
+  Item stale bị loại khỏi khối chung nhưng vẫn đọc, tìm, gắn MCP được; dùng lại thì hết stale. **Xem trước** trong Admin cũng tính là một lần dùng.
+
+**Mã lỗi**
+
+| Mã (`KNOWLEDGE_…`) | Khi nào |
+|---|---|
+| `CONTEXT_NOT_FOUND` | Pack/item/phiên bản không có hoặc người gọi không thấy |
+| `CONTEXT_NAME_TAKEN` | Trùng tên pack trong cùng (lớp, workspace, chủ) |
+| `CONTEXT_PATH_TAKEN` | Trùng path trong pack, kể cả khi connector ghi vào path của item nhập tay hoặc của connector khác |
+| `CONTEXT_LIMIT` | Vượt giới hạn nội dung (cả tệp connector đẩy vào), số item hoặc số pack |
+| `CONTEXT_TARGET` | Phạm vi connector không khớp lớp pack |
+| `CONTEXT_PACK_IN_USE` | Xoá pack đang là đích của connector |
+| `CONTEXT_ENCODING` | Connector đẩy nội dung không phải UTF-8 |
+
+Sai định dạng trường (kể cả câu tìm quá 2000 ký tự, đổi đích hoặc pack của connector) → `VALIDATION_FAILED`.
+
 ## Quan sát (Admin Dashboard)
 - **Tri thức**: nguồn (trạng thái theo bước, chunk, thực thể, quan hệ), chunk + 16 giá trị đầu của vector + chuẩn, tìm thử,
   đồ thị (layout lực co vừa khung, zoom/pan, lọc theo loại/tên/số node, bấm node để xem quan hệ và tập trung quanh nó).
@@ -329,3 +504,11 @@ Connector nguồn (C-55):
 - Push không có lịch sử chạy.
 - Không chuyển chủ file của nguồn connector khi người tạo rời workspace.
 - Blob của file cũ (S3) chỉ bị xoá khi file được xoá qua `FileStore`; file có từ trước C-55 không được dọn.
+
+Ngữ cảnh làm việc (C-56):
+- Lớp chung áp cho cả instance; chưa chia sẻ theo nhóm workspace. Ngân sách chỉ cấp instance, không ghi đè theo workspace.
+- Token là ước lượng theo ký tự, không theo tokenizer của model.
+- Vector ngữ cảnh quét chính xác ở DB chính, không HNSW, không chuyển store.
+- Gắn MCP theo tên server, không theo id.
+- MAF runner (C-30) không được ghép ngữ cảnh.
+- Xoá workspace chưa dọn pack của nó.

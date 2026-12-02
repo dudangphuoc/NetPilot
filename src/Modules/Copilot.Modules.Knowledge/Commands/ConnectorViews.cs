@@ -14,6 +14,6 @@ public static class ConnectorViews
         var runs = (await db.LatestConnectorRunsAsync(workspaceId, [.. rows.Select(r => r.Id)], ct)).ToDictionary(r => r.ConnectorId);
         return [.. rows.Select(r => new ConnectorView(r.Id, r.WorkspaceId, r.Name, r.Kind, r.Scope, ConnectorConfig.Parse(r.Config), r.SecretHint, r.Secret is not null,
             r.Cron, r.Timezone, r.Enabled, r.KeepDeleted, r.MaxDocuments, r.OwnerUserId, r.NextRunAt, r.LeaseId is not null && r.LockedAt > now - LeaseLife,
-            runs.GetValueOrDefault(r.Id), r.Documents, r.CreatedAt, r.UpdatedAt))];
+            runs.GetValueOrDefault(r.Id), r.Documents, r.CreatedAt, r.UpdatedAt, r.Target, r.ContextPackId))];
     }
 }

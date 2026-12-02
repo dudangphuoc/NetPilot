@@ -202,3 +202,28 @@ initialize/list/call/notification 202/GET 405/DELETE, phiên ghi đủ sự ki�
 Kiểm: kịch bản `mcp_session_tools_governed_and_recorded` (duyệt có sửa / từ chối / quá hạn),
 `mcp_ask_agent_answers_on_harness_model`, `mcp_oauth_code_becomes_one_key`, `mcp_hooks_store_app_conversation`,
 `chat_second_turn_sends_history` (GetSession). Chưa thử bằng chính Claude Desktop/Claude Code/Codex.
+
+### 5c. Ngữ cảnh qua MCP (C-56)
+
+`/mcp` mở thêm ngữ cảnh làm việc ([20/09](09-tri-thuc.md#ngữ-cảnh-làm-việc-c-56)) để app của thành viên dùng chung một kho luật, kỹ năng, quy ước.
+`initialize` khai thêm năng lực `resources` (`subscribe: false`, `listChanged: false`) và `prompts` (`listChanged: false`); `instructions` nhắc
+rằng ngữ cảnh có ở resource `context://`, prompt kỹ năng và tool `context_list` / `context_get` / `context_search`.
+
+| Phương thức | Trả | Ghi chú |
+|---|---|---|
+| `resources/list` | `uri` (`context://{layer}/{pack}/{path}`), `name` = tiêu đề, `description` = tóm tắt, `mimeType` `text/markdown` | Trang 100; `params.cursor` = URI cuối trang trước (phải là chuỗi, sai → `-32602`), còn thì có `nextCursor` |
+| `resources/read` | `contents[0]` gồm `uri`, `mimeType`, `text` = nội dung | Thiếu `uri` → `-32602`; URI sai dạng hoặc không thấy → `-32002` (`KNOWLEDGE_CONTEXT_NOT_FOUND: …`) |
+| `resources/templates/list` | Ba mẫu `context://shared/{pack}/{path}`, `context://workspace/{pack}/{path}`, `context://personal/{pack}/{path}` | |
+| `prompts/list` | Mỗi item loại `skill` một prompt, tên `{layer}.{pack}.{slug}`, tham số `task` (không bắt buộc) | Tối đa 500 |
+| `prompts/get` | `description` + một tin `user` chứa nội dung kỹ năng, thêm `Task: <task>` khi có | Tên lạ → `-32602` (`KNOWLEDGE_CONTEXT_NOT_FOUND: …`) |
+| `tools/call` `context_list` / `context_get` / `context_search` | Như tool cho model | Có trong `tools/list` khi `Mcp:Tools` cho phép (mặc định `*`) |
+
+- `slug` lấy từ tiêu đề item: chữ thường, ký tự ngoài `a-z0-9` thành `-`, tối đa 64 ký tự, rỗng thì `skill`. Trùng tên thì thêm `-2`, `-3`…
+- Lọc theo key: workspace = workspace của key (hoặc header `X-Copilot-Workspace`), người = chủ key. Key không gắn workspace và không có header → chỉ thấy lớp `shared`.
+  Lớp cá nhân chỉ chủ key thấy, trong đúng workspace đó.
+- Mọi yêu cầu `/mcp` kiểm workspace trước khi xử lý; lỗi trả JSON-RPC `-32602` với thông điệp `<mã>: …`:
+  - key gắn workspace khác với header → `MCP_WORKSPACE_KEY`;
+  - người dùng không còn quyền `workspace.read` ở workspace của key hoặc của header → `IAM_PERMISSION_DENIED`.
+- `resources/*`, `prompts/*` chỉ đọc, không cần `Mcp-Session-Id`, không qua governance và không ghi vào phiên MCP. `tools/call context_*` đi như mọi tool:
+  cần `Mcp-Session-Id`, qua governance và được ghi.
+- Đọc qua `resources/read`, `prompts/get`, `context_get`, `context_search` đánh dấu item đã dùng (hết stale).

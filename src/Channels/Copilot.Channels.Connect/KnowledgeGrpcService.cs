@@ -187,7 +187,8 @@ public sealed class KnowledgeGrpcService(IMediator mediator) : V1.KnowledgeServi
     };
 
     private static ConnectorDraft Draft(V1.SaveConnectorRequest r) => new(ProtoIds.ParseOptional(r.Id, "id"), r.Name, r.Kind, r.Scope,
-        new Dictionary<string, string>(r.Config), r.Secret, r.Cron, r.Timezone, r.Enabled, r.KeepDeleted, r.MaxDocuments);
+        new Dictionary<string, string>(r.Config), r.Secret, r.Cron, r.Timezone, r.Enabled, r.KeepDeleted, r.MaxDocuments, r.Target,
+        ProtoIds.ParseOptional(r.ContextPackId, "context_pack_id"));
 
     private static V1.KnowledgeConnector ToProto(ConnectorView c)
     {
@@ -197,7 +198,7 @@ public sealed class KnowledgeGrpcService(IMediator mediator) : V1.KnowledgeServi
             Cron = c.Cron, Timezone = c.Timezone, Enabled = c.Enabled, KeepDeleted = c.KeepDeleted, MaxDocuments = c.MaxDocuments,
             OwnerUserId = c.OwnerUserId?.ToString() ?? "", NextRunAt = c.NextRunAt is { } next ? Timestamp.FromDateTimeOffset(next) : null, Running = c.Running,
             LastRun = c.LastRun is { } run ? ToProto(run) : null, Documents = c.Documents, CreatedAt = Timestamp.FromDateTimeOffset(c.CreatedAt),
-            UpdatedAt = Timestamp.FromDateTimeOffset(c.UpdatedAt),
+            UpdatedAt = Timestamp.FromDateTimeOffset(c.UpdatedAt), Target = c.Target, ContextPackId = c.ContextPackId?.ToString() ?? "",
         };
         foreach (var (key, value) in c.Config) proto.Config[key] = value;
         return proto;

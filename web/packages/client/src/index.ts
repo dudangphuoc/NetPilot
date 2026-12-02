@@ -13,6 +13,7 @@ import { OpsService } from "./gen/copilot/v1/ops_pb";
 import { FilesService } from "./gen/copilot/v1/files_pb";
 import { EvalsService } from "./gen/copilot/v1/evals_pb";
 import { KnowledgeService } from "./gen/copilot/v1/knowledge_pb";
+import { ContextService } from "./gen/copilot/v1/context_pb";
 
 const transport = createGrpcWebTransport({ baseUrl: location.origin, fetch: (input, init) => fetch(input, { ...init, credentials: "same-origin" }) });
 
@@ -30,6 +31,7 @@ export const api = {
   files: createClient(FilesService, transport),
   evals: createClient(EvalsService, transport),
   knowledge: createClient(KnowledgeService, transport),
+  context: createClient(ContextService, transport),
 } satisfies Record<string, Client<never> | object>;
 
 export function errorReason(e: unknown): string {
@@ -63,5 +65,6 @@ export * from "./gen/copilot/v1/ops_pb";
 export * from "./gen/copilot/v1/files_pb";
 export * from "./gen/copilot/v1/evals_pb";
 export * from "./gen/copilot/v1/knowledge_pb";
+export * from "./gen/copilot/v1/context_pb";
 export * from "./gen/copilot/v1/events_pb";
 export * from "./gen/copilot/v1/common_pb";

@@ -97,10 +97,10 @@ export function Stat({ label, value, tone }: { label: string; value: ReactNode; 
 
 export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { key: T; label: string }[]; value: T; onChange: (t: T) => void }) {
   return (
-    <div className="mb-4 flex gap-1 border-b border-line">
+    <div className="mb-4 flex gap-1 overflow-x-auto border-b border-line">
       {tabs.map((t) => (
         <button key={t.key} onClick={() => onChange(t.key)}
-          className={cx("-mb-px border-b-2 px-3 py-2 text-sm", value === t.key ? "border-primary text-fg" : "border-transparent text-fg-muted hover:text-fg")}>
+          className={cx("-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm", value === t.key ? "border-primary text-fg" : "border-transparent text-fg-muted hover:text-fg")}>
           {t.label}
         </button>
       ))}

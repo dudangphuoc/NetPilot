@@ -30,6 +30,7 @@ public static partial class HarnessScenarios
         yield return new("provider_error_fails_run", ProviderError);
         yield return new("unknown_agent_fails", UnknownAgent);
         yield return new("resume_requires_suspended_run", ResumeNotSuspended);
+        foreach (var s in ContextScenarios()) yield return s;
         yield return new("template_subset", TemplateScenarios.Subset);
         if (promptsRoot is not null) yield return new("agentic_assistant_templates_render", () => TemplateScenarios.RenderLibrary(promptsRoot));
     }

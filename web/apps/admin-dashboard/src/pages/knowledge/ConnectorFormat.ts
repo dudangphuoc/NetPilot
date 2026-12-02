@@ -49,6 +49,7 @@ export function draftOf(c: KnowledgeConnector): ConnectorDraft {
   return {
     workspaceId: c.workspaceId, id: c.id, name: c.name, kind: c.kind, scope: c.scope, config: { ...c.config }, secret: "",
     cron: c.cron, timezone: c.timezone, enabled: c.enabled, keepDeleted: c.keepDeleted, maxDocuments: c.maxDocuments,
+    target: c.target, contextPackId: c.contextPackId,
   };
 }
 

@@ -64,6 +64,11 @@ Bạn đã quen Claude Code hay Codex? Cho chúng dùng **công cụ và tri th�
 - Hành động cần duyệt: một **thẻ duyệt** hiện ở góc phải Chat; duyệt trong ~2 phút thì app chạy tiếp, không thì nó nhận lỗi.
 - Hỏi tài liệu nội bộ: app gọi tool `ask_agent` (chuyên gia của workspace trả lời, có trích nguồn).
 - Muốn lưu cả câu hỏi / trả lời: chép thêm cấu hình hook (Claude Code, Codex) hiện cùng key.
+- **Ngữ cảnh chung của nhóm** (luật, kỹ năng, quy ước) có sẵn trong app, không cần chép từng máy:
+  - Tài nguyên `context://…`: đính kèm một luật hay kỹ năng vào cuộc trò chuyện.
+  - Prompt theo kỹ năng: mỗi kỹ năng là một prompt, có ô `task` để nêu việc cần làm.
+  - Tool `context_search`, `context_get`: app tự tìm và đọc đúng mục khi cần.
+  Bạn chỉ thấy ngữ cảnh chung, của workspace gắn với key, và của riêng bạn.
 
 ## 7. Câu hỏi thường gặp
 

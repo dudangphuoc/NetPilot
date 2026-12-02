@@ -71,7 +71,7 @@ Admin Dashboard  [workspace: demo ▾]  [môi trường: dev ▾]               
 `web/apps/admin-dashboard` dùng chung `web/packages/ui` và `web/packages/client` với Chatbox; phục vụ tại `/admin-dashboard`.
 
 ## 9. Tri thức
-Trang **Tri thức** có năm tab: Nguồn · Tìm thử · Đồ thị · **Connector** · Hạ tầng. Nghiệp vụ: [20/09](../20-kien-truc/09-tri-thuc.md).
+Trang **Tri thức** có sáu tab: Nguồn · Tìm thử · Đồ thị · **Connector** · **Ngữ cảnh** · Hạ tầng. Nghiệp vụ: [20/09](../20-kien-truc/09-tri-thuc.md).
 
 - **Nguồn**: bảng nguồn có cột **Nguồn**: tên connector + `external_id` (cắt ngắn, rê chuột xem đủ) với tài liệu đồng bộ, "Connector đã gỡ"
   với tài liệu được giữ lại khi xoá connector, hoặc "Tải lên". Dưới 768 px cột này hiện dưới tên tài liệu.
@@ -87,4 +87,19 @@ Trang **Tri thức** có năm tab: Nguồn · Tìm thử · Đồ thị · **Con
   - Phạm vi chỉ hiện lựa chọn người dùng được phép: `workspace` khi có `knowledge.manage`, `private` khi có `workspace.read`, `instance` khi là
     quản trị hệ thống (server còn đòi `knowledge.manage`).
   - Xoá: hộp xác nhận có ô "Giữ tài liệu thành nguồn thường". Lịch sử: 20 lần chạy gần nhất, tự làm mới mỗi 3 s khi có lần đang chạy.
+  - Màn 390 px không cuộn ngang.
+  - Form có ô **Đích**: Nguồn tri thức hoặc Context pack (chỉ hiện pack có lớp khớp phạm vi); khoá khi sửa. Danh sách hiện "→ <tên pack>" với đích context.
+- **Ngữ cảnh** (C-56, [20/09](../20-kien-truc/09-tri-thuc.md#ngữ-cảnh-làm-việc-c-56)):
+  - Pack nhóm theo lớp **Chung** / **Workspace** / **Cá nhân**. Mỗi pack hiện tiêu đề, tên, số item, số item "lâu không dùng" (stale), thời điểm
+    cập nhật, nhãn **Tự nạp**, `MCP · <server>` và số connector đổ vào. Nút **Thêm pack**: lớp Chung chỉ quản trị hệ thống, lớp Workspace cần
+    `knowledge.manage`, lớp Cá nhân ai cũng có. **Sửa** / **Xoá** chỉ hiện khi server báo pack sửa được.
+  - Bảng item (bấm **Mở** ở pack): cột **Item** (tiêu đề, path, tóm tắt, nhãn **Lâu không dùng**, nhãn **Connector**), **Loại**, **Token**
+    (token của tóm tắt), **Nhúng** (trạng thái nhúng, lỗi nếu có), **Cập nhật**. Lọc theo loại; ô tìm theo đường dẫn hoặc tiêu đề.
+    Bảng tự làm mới mỗi 3 s khi còn item đang chờ hoặc đang nhúng.
+  - Trình sửa item: **Đường dẫn**, **Loại** (rỗng = tự động theo đường dẫn), **Tiêu đề** (rỗng = tự động), **Tóm tắt** (rỗng = `description`
+    của frontmatter hoặc đoạn đầu), **Nội dung** (ô chữ font mono, hiện token ước lượng và số byte trên trần 262 144). **Lịch sử phiên bản**:
+    **Xem** từng bản, **Khôi phục bản này**.
+  - Thẻ **Ngân sách ngữ cảnh**: bảy số cấu hình, chỉ quản trị hệ thống sửa.
+  - Thẻ **Xem trước**: nhập câu hỏi và tên các MCP server (tuỳ chọn, cách nhau bằng dấu phẩy hoặc khoảng trắng), xem khối văn bản sẽ ghép vào
+    lượt chạy cùng số token ước lượng. Xem trước tính là một lần dùng item.
   - Màn 390 px không cuộn ngang.

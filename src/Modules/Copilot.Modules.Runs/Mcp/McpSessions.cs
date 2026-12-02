@@ -22,7 +22,11 @@ public sealed partial class McpSessions(ToolCatalog catalog, IEnumerable<IToolMi
     {
         user.RequireUser();
         if (user.KeyWorkspaceId is { } bound)
-            return requested is null || requested == bound ? bound : throw new ForbiddenException("MCP_WORKSPACE_KEY", "This API key belongs to another workspace");
+        {
+            if (requested is not null && requested != bound) throw new ForbiddenException("MCP_WORKSPACE_KEY", "This API key belongs to another workspace");
+            await auth.RequireAsync(bound, "workspace.read", ct);
+            return bound;
+        }
         if (requested is { } ws) await auth.RequireAsync(ws, "workspace.read", ct);
         return requested;
     }

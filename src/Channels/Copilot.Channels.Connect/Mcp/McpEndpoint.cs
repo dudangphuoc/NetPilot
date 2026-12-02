@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Copilot.Cqrs;
 using Copilot.Modules.Identity.Access;
+using Copilot.Modules.Knowledge.Context;
 using Copilot.Modules.Runs.Mcp;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -35,7 +36,7 @@ public static class McpEndpoint
         try
         {
             var workspace = await sessions.WorkspaceAsync(Workspace(http), http.RequestAborted);
-            reply = await McpRpc.DispatchAsync(message, sessions, Session(http), workspace, http.RequestAborted);
+            reply = await McpRpc.DispatchAsync(message, sessions, Session(http), workspace, http.RequestAborted, ContextAccess(http, workspace));
         }
         catch (NotFoundException e) when (e.Reason == "MCP_SESSION_NOT_FOUND") { http.Response.StatusCode = StatusCodes.Status404NotFound; return; }
         catch (AppException e) { reply = new(McpRpc.Error(message["id"], -32602, $"{e.Reason}: {e.Message}")); }
@@ -93,6 +94,10 @@ public static class McpEndpoint
         catch (ForbiddenException) { http.Response.StatusCode = StatusCodes.Status403Forbidden; return; }
         http.Response.StatusCode = StatusCodes.Status200OK;
     }
+
+    private static McpContextAccess ContextAccess(HttpContext http, Guid? workspace) =>
+        new(http.RequestServices.GetRequiredService<IContextReader>(),
+            new ContextScope(workspace, http.RequestServices.GetRequiredService<ICurrentUser>().RequireUser()));
 
     private static bool Signed(HttpContext http) => http.RequestServices.GetRequiredService<ICurrentUser>().UserId is not null;
 

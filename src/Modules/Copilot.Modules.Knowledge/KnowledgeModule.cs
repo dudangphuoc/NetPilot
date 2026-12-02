@@ -3,6 +3,8 @@ using Copilot.Modules.Knowledge.Connectors;
 using Copilot.Modules.Knowledge.Connectors.Git;
 using Copilot.Modules.Knowledge.Connectors.S3;
 using Copilot.Modules.Knowledge.Connectors.Web;
+using Copilot.Modules.Knowledge.Context;
+using Copilot.Modules.Knowledge.Context.Run;
 using Copilot.Modules.Knowledge.Generated;
 using Copilot.Modules.Knowledge.Graph;
 using Copilot.Modules.Knowledge.Ingestion;
@@ -48,6 +50,7 @@ public sealed class KnowledgeModule : IHarnessModule
         services.AddSingleton<IConnectorSource, S3ConnectorSource>();
         services.AddSingleton<IConnectorSource, GitConnectorSource>();
         services.AddSingleton<IConnectorSource, WebConnectorSource>();
+        RegisterContext(services, configuration);
         services.AddSingleton(new ConnectorHostGuard(bool.TryParse(configuration["Knowledge:AllowPrivateConnectorHosts"], out var allowConnector) && allowConnector));
         services.AddSingleton(ConnectorSettings(configuration));
         services.AddSingleton<ConnectorDrafts>();
@@ -58,6 +61,22 @@ public sealed class KnowledgeModule : IHarnessModule
         services.AddSingleton(KnowledgeTools.Plugin);
         services.AddSingleton<AITool>(sp => KnowledgeTools.Search(sp.GetRequiredService<KnowledgeSearch>()));
         services.AddGeneratedHandlers();
+    }
+
+    private static void RegisterContext(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddSingleton<ContextSettingsCache>();
+        services.AddSingleton<ContextItems>();
+        services.AddSingleton<ContextEmbedder>();
+        services.AddSingleton(new ContextWorkerOptions(int.TryParse(configuration["Knowledge:ContextWorkers"], out var workers) && workers > 0 ? workers : 1));
+        services.AddHostedService<ContextEmbedWorker>();
+        services.AddSingleton(ContextTools.Plugin);
+        services.AddSingleton<AITool>(sp => ContextTools.List(sp.GetRequiredService<IContextReader>()));
+        services.AddSingleton<AITool>(sp => ContextTools.Get(sp.GetRequiredService<IContextReader>()));
+        services.AddSingleton<AITool>(sp => ContextTools.Search(sp.GetRequiredService<IContextReader>()));
+        services.AddSingleton<IContextReader, ContextReader>();
+        services.AddSingleton<IContextWriter, ContextWriter>();
+        services.AddSingleton<IRunContextSource, ContextRunSource>();
     }
 
     private static ConnectorOptions ConnectorSettings(IConfiguration configuration)

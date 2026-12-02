@@ -58,6 +58,7 @@ public static partial class RunScenarios
         yield return new("mcp_ask_agent_answers_on_harness_model", () => McpAskAgent(f));
         yield return new("mcp_oauth_code_becomes_one_key", () => McpOAuthFlow(f));
         yield return new("mcp_hooks_store_app_conversation", () => McpHooks(f));
+        foreach (var s in McpContextScenarios(f)) yield return s;
         yield return new("public_status_anonymous_aggregates", () => PublicStatus(f));
         yield return new("connector_tool_runs_under_agent_loop", () => ConnectorTool(f));
         yield return new("connector_tool_approval_after_session_expired", () => ConnectorApproval(f));

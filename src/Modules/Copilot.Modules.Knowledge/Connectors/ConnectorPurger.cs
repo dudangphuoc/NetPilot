@@ -20,11 +20,9 @@ public sealed class ConnectorPurger(IServiceScopeFactory scopes, ConnectorDocume
         var deleted = 0;
         try
         {
-            List<ConnectorSourceRow> batch;
-            await using (var scope = scopes.CreateAsyncScope())
-                batch = await scope.ServiceProvider.GetRequiredService<IReadSession>().ConnectorSourcesAsync(claimed.WorkspaceId, claimed.Id, Batch, ct);
+            var batch = await documents.ExistingAsync(claimed.WorkspaceId, claimed.Id, claimed.ContextPackId, Batch, ct);
             foreach (var source in batch)
-                if (await documents.DeleteAsync(claimed.WorkspaceId, claimed.Id, source, ct)) deleted++;
+                if (await documents.DeleteAsync(claimed.WorkspaceId, claimed.Id, claimed.ContextPackId, source, ct)) deleted++;
             done = batch.Count == 0;
             return deleted;
         }

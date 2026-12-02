@@ -4,6 +4,9 @@ import { api, errorMessage, type KnowledgeConnector } from "@copilot/client";
 import { cx, ErrorBox, Field, Sheet, t, useWorkspaceId } from "@copilot/ui";
 import { connectorExtensions, connectorKindLabel, connectorKinds, connectorScopeLabel, type ConnectorDraft, type ConnectorKind, type ConnectorScope, type ConnectorTest } from "./ConnectorFormat";
 import { ConnectorSchedule } from "./ConnectorSchedule";
+import { ContextTargetField } from "./ContextTargetField";
+
+const contextExtensions = [".md", ".txt"];
 
 const gitBase: Record<string, string> = { github: "https://api.github.com", gitlab: "https://gitlab.com", gitea: "https://gitea.example.com" };
 
@@ -42,6 +45,8 @@ export function ConnectorForm({ connector, scopes, defaultZone, onClose, onSaved
   const [keepDeleted, setKeepDeleted] = useState(connector?.keepDeleted ?? false);
   const [maxDocuments, setMaxDocuments] = useState(String(connector?.maxDocuments ?? 0));
   const [test, setTest] = useState<{ key: string; result: ConnectorTest } | null>(null);
+  const [target, setTarget] = useState(connector?.target || "sources");
+  const [packId, setPackId] = useState(connector?.contextPackId ?? "");
   const push = kind === "push";
   const field = (key: string) => config[key] ?? "";
   const set = (key: string) => (value: string) => setConfig((c) => ({ ...c, [key]: value }));
@@ -49,9 +54,14 @@ export function ConnectorForm({ connector, scopes, defaultZone, onClose, onSaved
     setKind(next);
     setConfig({});
     setSecret("");
-    setExtensions(connectorExtensions);
+    setExtensions(target === "context" ? contextExtensions : connectorExtensions);
     setTest(null);
     if (next === "push") setCron("");
+  };
+  const changeTarget = (next: string) => {
+    setTarget(next);
+    setPackId("");
+    setExtensions(next === "context" ? contextExtensions : connectorExtensions);
   };
   const draft = (): ConnectorDraft => {
     const cfg: Record<string, string> = {};
@@ -64,6 +74,7 @@ export function ConnectorForm({ connector, scopes, defaultZone, onClose, onSaved
       workspaceId: connector?.workspaceId || ws, id: connector?.id ?? "", name: name.trim(), kind, scope, config: cfg, secret: push ? "" : secret,
       cron: push ? "" : cron.trim(), timezone: timezone.trim() || defaultZone, enabled, keepDeleted: !push && keepDeleted,
       maxDocuments: push ? 0 : Number(maxDocuments.trim() || "0"),
+      target, contextPackId: target === "context" ? packId : "",
     };
   };
   const save = useMutation({
@@ -84,7 +95,7 @@ export function ConnectorForm({ connector, scopes, defaultZone, onClose, onSaved
   });
   const needsSecret = kind === "s3" && !(editing && connector.hasSecret);
   const maxOk = /^\d+$/.test(maxDocuments.trim() || "0");
-  const valid = name.trim() !== "" && maxOk && (push || extensions.length > 0) && (
+  const valid = name.trim() !== "" && maxOk && (target !== "context" || packId !== "") && (push || extensions.length > 0) && (
     kind === "s3" ? field("endpoint").trim() !== "" && field("bucket").trim() !== "" && field("access_key").trim() !== "" && (!needsSecret || secret !== "")
     : kind === "git" ? field("repo").trim() !== "" && (field("provider") !== "gitea" || field("base_url").trim() !== "")
     : kind === "web" ? field("url").trim() !== "" && /^\d*$/.test(field("max_pages").trim())
@@ -116,7 +127,7 @@ export function ConnectorForm({ connector, scopes, defaultZone, onClose, onSaved
         )}
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label={t("Phạm vi")}>
-            <select className="input" value={scope} disabled={editing} onChange={(e) => setScope(e.target.value)}>
+            <select className="input" value={scope} disabled={editing} onChange={(e) => { setScope(e.target.value); setPackId(""); }}>
               {(editing ? [scope] : scopes).map((s) => <option key={s} value={s}>{connectorScopeLabel(s)}</option>)}
             </select>
           </Field>
@@ -126,11 +137,13 @@ export function ConnectorForm({ connector, scopes, defaultZone, onClose, onSaved
             </select>
           </Field>
         </div>
-        <p className="text-xs text-fg-muted">
+        <ContextTargetField target={target} packId={packId} scope={scope} workspaceId={connector?.workspaceId || ws} locked={editing}
+          onTarget={changeTarget} onPack={setPackId} />
+        {target !== "context" && <p className="text-xs text-fg-muted">
           {scope === "workspace" ? t("Tài liệu vào kho dùng chung của workspace; mọi thành viên tra cứu được.")
             : scope === "private" ? t("Tài liệu chỉ bạn tra cứu được.")
             : t("Tài liệu dùng cho mọi workspace.")}
-        </p>
+        </p>}
         <Text label={t("Tên")} value={name} onChange={setName} mono={false} />
         {kind === "s3" && (
           <>

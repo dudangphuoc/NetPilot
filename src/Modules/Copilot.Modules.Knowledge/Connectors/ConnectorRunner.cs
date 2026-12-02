@@ -63,7 +63,7 @@ public sealed class ConnectorRunner(IServiceScopeFactory scopes, IEnumerable<ICo
 
     private async Task<ConnectorRunContext> ContextAsync(ConnectorRow connector, Guid lease, CancellationToken ct)
     {
-        var existing = await ReadAsync(db => db.ConnectorSourcesAsync(connector.WorkspaceId, connector.Id, int.MaxValue, ct));
+        var existing = await documents.ExistingAsync(connector.WorkspaceId, connector.Id, connector.ContextPackId, int.MaxValue, ct);
         var cap = Math.Max(1, options.MaxDocuments);
         var max = connector.MaxDocuments > 0 ? Math.Min(connector.MaxDocuments, cap) : cap;
         return new ConnectorRunContext(connector, lease, existing.ToDictionary(s => s.ExternalId, StringComparer.Ordinal), max);
@@ -126,7 +126,7 @@ public sealed class ConnectorRunner(IServiceScopeFactory scopes, IEnumerable<ICo
         foreach (var gone in run.Existing.Values.Where(s => !run.Seen.Contains(s.ExternalId)).ToList())
         {
             await HoldAsync(run, true, ct);
-            if (await documents.DeleteAsync(run.Connector.WorkspaceId, run.Connector.Id, gone, ct)) run.Tally.Deleted++;
+            if (await documents.DeleteAsync(run.Connector.WorkspaceId, run.Connector.Id, run.Connector.ContextPackId, gone, ct)) run.Tally.Deleted++;
         }
     }
 
