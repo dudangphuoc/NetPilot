@@ -24,7 +24,7 @@ public sealed class FlowStats(DataSources data)
             FROM runs.events WHERE type = 'ToolCallStarted' AND at > now() - make_interval(mins => @m) GROUP BY 1
         UNION ALL SELECT 'approvals:pending', count(*), '' FROM runs.approvals WHERE status = 'pending'
         UNION ALL SELECT 'knowledge:' || status, count(*), '' FROM knowledge.sources WHERE deleted_at IS NULL GROUP BY status
-        UNION ALL SELECT 'store:chunks', count(*), '' FROM knowledge.chunks
+        UNION ALL SELECT 'store:chunks', count(*), '' FROM knowledge.chunk_vectors
         UNION ALL SELECT 'store:files', count(*), coalesce(sum(size_bytes), 0)::text FROM files.files WHERE deleted_at IS NULL
         UNION ALL SELECT 'store:events', count(*), '' FROM runs.events WHERE at > now() - make_interval(mins => @m)
         """;
@@ -49,14 +49,10 @@ public sealed class FlowStats(DataSources data)
     {
         var entities = 0L;
         var relations = 0L;
-        await using var conn = await data.Graph.OpenConnectionAsync(ct);
-        await using var cmd = new NpgsqlCommand("SELECT (SELECT count(*) FROM kgraph.\"Entity\"), (SELECT count(*) FROM kgraph.\"REL\")", conn);
-        try
-        {
-            await using var reader = await cmd.ExecuteReaderAsync(ct);
-            if (await reader.ReadAsync(ct)) (entities, relations) = (reader.GetInt64(0), reader.GetInt64(1));
-        }
-        catch (PostgresException) { }
+        await using var conn = await data.Read.OpenConnectionAsync(ct);
+        await using var cmd = new NpgsqlCommand("SELECT (SELECT count(*) FROM knowledge.entities), (SELECT count(*) FROM knowledge.relations)", conn);
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        if (await reader.ReadAsync(ct)) (entities, relations) = (reader.GetInt64(0), reader.GetInt64(1));
         return new V1.FlowCounter { Key = "store:graph", Value = entities, Detail = relations.ToString(CultureInfo.InvariantCulture) };
     }
 }

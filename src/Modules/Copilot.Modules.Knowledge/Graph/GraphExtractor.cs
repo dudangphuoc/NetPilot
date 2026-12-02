@@ -36,9 +36,9 @@ public sealed class GraphExtractor(IChatClient chat, Microsoft.Extensions.Loggin
         {
             using var doc = JsonDocument.Parse(answer[start..(end + 1)]);
             var entities = Items(doc.RootElement, "entities").Select(e => (Name: Str(e, "name"), Type: Str(e, "type")))
-                .Where(e => e.Name.Length is > 0 and <= 120).Select(e => new GraphEntity(GraphStore.KeyOf(e.Name), e.Name.Trim(), e.Type.Length > 0 ? e.Type : "other"))
+                .Where(e => e.Name.Length is > 0 and <= 120).Select(e => new GraphEntity(GraphEntity.KeyOf(e.Name), e.Name.Trim(), e.Type.Length > 0 ? e.Type : "other"))
                 .DistinctBy(e => e.Key).ToList();
-            var relations = Items(doc.RootElement, "relations").Select(r => (GraphStore.KeyOf(Str(r, "from")), Str(r, "type").Trim(), GraphStore.KeyOf(Str(r, "to"))))
+            var relations = Items(doc.RootElement, "relations").Select(r => (GraphEntity.KeyOf(Str(r, "from")), Str(r, "type").Trim(), GraphEntity.KeyOf(Str(r, "to"))))
                 .Where(r => r.Item1.Length > 0 && r.Item3.Length > 0 && r.Item2.Length is > 0 and <= 60).ToList();
             return (entities, relations);
         }

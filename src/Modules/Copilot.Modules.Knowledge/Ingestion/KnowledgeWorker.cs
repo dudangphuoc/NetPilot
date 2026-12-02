@@ -7,9 +7,13 @@ using Microsoft.Extensions.Logging;
 
 namespace Copilot.Modules.Knowledge.Ingestion;
 
-public sealed class KnowledgeWorker(IServiceScopeFactory scopes, SourceProcessor processor, IClock clock, ILogger<KnowledgeWorker> log) : BackgroundService
+public sealed class KnowledgeWorker(IServiceScopeFactory scopes, SourceProcessor processor, IClock clock, ILogger<KnowledgeWorker> log,
+    KnowledgeWorkerOptions options) : BackgroundService
 {
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
+        Task.WhenAll(Enumerable.Range(0, Math.Max(1, options.Workers)).Select(_ => LoopAsync(stoppingToken)));
+
+    private async Task LoopAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(3));
         while (await timer.WaitForNextTickAsync(stoppingToken))
@@ -25,7 +29,12 @@ public sealed class KnowledgeWorker(IServiceScopeFactory scopes, SourceProcessor
     private async Task<ClaimedSource?> ClaimAsync(CancellationToken ct)
     {
         await using var scope = scopes.CreateAsyncScope();
-        return await scope.ServiceProvider.GetRequiredService<IWriteSession>().ClaimSourceAsync(clock.UtcNow, ct);
+        var db = scope.ServiceProvider.GetRequiredService<IWriteSession>();
+        await db.BeginAsync(ct);
+        await db.AcquireClaimLockAsync(ct);
+        var claimed = await db.ClaimSourceAsync(clock.UtcNow, Math.Max(1, options.WorkspaceConcurrency), ct);
+        await db.CommitAsync(ct);
+        return claimed;
     }
 
     private async Task ProcessAsync(ClaimedSource source, CancellationToken ct)

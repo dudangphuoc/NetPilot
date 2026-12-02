@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, Building2, IdCard, KeySquare, Bot, CheckCheck, FileText, FlaskConical, Gauge, ListChecks, BarChart3, BookOpen, Workflow, Network, KeyRound, Layers, LogOut, Search, Plug, Power, Scale, ScrollText, Shield, Sparkles, UserCog, Users, Wrench } from "lucide-react";
+import { Activity, Building2, IdCard, KeySquare, Bot, CheckCheck, FileText, FlaskConical, Gauge, ListChecks, BarChart3, BookOpen, Workflow, Network, KeyRound, Layers, LogOut, Menu, Search, Plug, Power, Scale, ScrollText, Shield, Sparkles, UserCog, Users, Wrench } from "lucide-react";
 import { api } from "@copilot/client";
 import { Empty, Logo, useCan, useSession, useWorkspaceId, t, LanguageSwitch } from "@copilot/ui";
 import { CommandPalette } from "./CommandPalette";
@@ -77,6 +77,8 @@ function Main() {
   const path = useLocation({ select: (l) => l.pathname });
   const page = groups.flatMap((g) => g.items).find((i) => (i.to === "/" ? path === "/" : path === i.to || path.startsWith(i.to + "/")));
   const queries = useQueryClient();
+  const [nav, setNav] = useState(false);
+  useEffect(() => setNav(false), [path]);
   const pending = useQuery({ queryKey: ["approvals", ws, "pending"], queryFn: () => api.runs.listApprovals({ workspaceId: ws }), enabled: !!ws && can("gov.approve"), refetchInterval: 5000 });
   const logout = async () => {
     await api.auth.logout({});
@@ -84,7 +86,8 @@ function Main() {
   };
   return (
     <div className="flex h-full">
-      <aside className="flex w-60 shrink-0 flex-col border-r border-line bg-surface">
+      {nav && <div className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={() => setNav(false)} />}
+      <aside className={`fixed inset-y-0 left-0 z-40 flex w-60 shrink-0 flex-col border-r border-line bg-surface transition-transform md:static md:translate-x-0 ${nav ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="flex items-center gap-2 px-4 py-3 text-fg"><Logo size={20} /><span className="text-xs font-medium text-fg-subtle">Admin</span></div>
         <div className="px-3 pb-3">
           <button className="mb-2 flex w-full items-center gap-2 rounded-md border border-line px-2 py-1.5 text-left text-xs text-fg-muted hover:text-fg"
@@ -117,7 +120,11 @@ function Main() {
         </div>
       </aside>
       {ws && <CommandPalette />}
-      <main className="flex min-w-0 flex-1 flex-col overflow-y-auto p-6">
+      <main className="flex min-w-0 flex-1 flex-col overflow-y-auto p-4 md:p-6">
+        <div className="-mx-4 -mt-4 mb-4 flex items-center gap-2 border-b border-line px-4 py-2 md:hidden">
+          <button className="btn-ghost px-2 py-1" onClick={() => setNav(true)} aria-label={t("Mở menu")}><Menu size={16} /></button>
+          <Logo size={18} /><span className="truncate text-sm text-fg-muted">{page ? t(page.label) : ""}</span>
+        </div>
         {!ws ? <div className="text-fg-muted"><FileText size={16} className="inline" /> {t("Tài khoản chưa thuộc workspace nào.")}</div>
           : page && !allowed(page.perm, can, me.isInstanceAdmin) ? <Empty>{t("Vai trò {role} ở workspace này không mở được trang này.", { role: workspace?.role ?? "" })}</Empty>
           : <Outlet />}

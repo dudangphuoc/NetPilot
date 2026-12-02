@@ -17,7 +17,7 @@ public static partial class WorkspaceTables
         return tables;
     }
 
-    [GeneratedRegex(@"create\s+table\s+(?:if\s+not\s+exists\s+)?([a-z_]+\.[a-z_0-9]+)\s*\((.*?)\n\);", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+    [GeneratedRegex(@"create\s+table\s+(?:if\s+not\s+exists\s+)?([a-z_]+\.[a-z_0-9]+)\s*\((.*?)\n\)\s*(?:partition\s+by\s+[^;]*)?;",RegexOptions.IgnoreCase | RegexOptions.Singleline)]
     private static partial Regex CreateTable();
 
     [GeneratedRegex(@"^\s*workspace_id\s", RegexOptions.Multiline | RegexOptions.IgnoreCase)]

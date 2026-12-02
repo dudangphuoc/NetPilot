@@ -39,3 +39,46 @@ deploy/reset.sh --yes --keep-models    # giữ volume Ollama (khỏi tải lại
 deploy/reset.sh --yes --no-start       # chỉ dọn
 ```
 Chỉ xoá container/volume `copilot-*`; node ở PC khác phải chạy lại `init.sh`. Trạng thái: Admin Dashboard → **Hạ tầng**.
+
+## Store vector ngoài
+Mặc định tri thức nằm trong Postgres của infra. Muốn đặt vector của workspace ở hạ tầng khác (C-54): Admin Dashboard → **Tri thức**
+→ tab **Hạ tầng** → Thêm store, bấm Kiểm tra kết nối, rồi "Dùng cho workspace này" (dữ liệu được chuyển, không nhúng lại).
+Quyền, gói chunk và các bước chuyển: [20/09](../20-kien-truc/09-tri-thuc.md#store-vector-c-54).
+
+| Kind | Trường cần điền | Yêu cầu phía máy chủ |
+|---|---|---|
+| Qdrant | URL **gRPC** (cổng 6334, ví dụ `https://qdrant.example.com:6334`), API key, collection (mặc định `copilot_knowledge`) | Bật API key; node tự tạo collection |
+| Postgres ngoài | Connection string, schema (mặc định `copilot_knowledge`) | pgvector ≥ 0.7 (`halfvec`), nên ≥ 0.8; user được tạo extension `vector` (hoặc đã tạo sẵn) và schema; không phải DB chính của node |
+
+- TLS cho Postgres ngoài của workspace: node kết nối thẳng tới IP đã kiểm, nên `SslMode=VerifyFull` không dùng được; đặt `SslMode=Require` hoặc `VerifyCA`.
+- Store của workspace không trỏ được tới địa chỉ nội bộ (loopback, mạng private, link-local, metadata, CGNAT `100.64.0.0/10`…; danh sách đủ ở
+  [20/09](../20-kien-truc/09-tri-thuc.md#store-vector-c-54)). Overlay WireGuard nằm trong dải private nên cũng bị chặn. Máy dev hoặc
+  store đặt trong mạng nội bộ thì đặt `Knowledge:AllowPrivateStoreHosts=true` (biến môi trường `Knowledge__AllowPrivateStoreHosts=true`) cho node.
+  Store dùng chung do quản trị hệ thống khai báo không bị chặn.
+- Sửa store: node khác có thể dùng cấu hình cũ tới 30 s.
+
+## Connector tri thức
+Connector đồng bộ tài liệu từ S3/MinIO, Git, trang web hoặc API đẩy vào tri thức (C-55). Tạo ở Admin Dashboard → **Tri thức** → tab **Connector**;
+cách hoạt động, quyền và mã lỗi: [20/09](../20-kien-truc/09-tri-thuc.md#connector-nguồn-c-55).
+
+| Khoá (`Knowledge:…`) | Mặc định | Ý nghĩa |
+|---|---|---|
+| `AllowPrivateConnectorHosts` | `false` | Cho connector `workspace`/`private` trỏ tới địa chỉ nội bộ (Development: `true`) |
+| `ConnectorWorkers` | 2 | Số vòng chạy connector song song trên mỗi node |
+| `ConnectorWorkspaceConcurrency` | 1 | Số connector của một workspace chạy cùng lúc (toàn cụm) |
+| `ConnectorMinIntervalMinutes` | 5 | Khoảng cách tối thiểu giữa hai lần chạy theo cron |
+| `ConnectorRunTimeoutMinutes` | 30 | Hạn một lần chạy; quá hạn thì lần chạy `failed`, không xoá gì |
+| `ConnectorMaxDocuments` | 1000 | Trần tài liệu mới + đổi mỗi lần chạy (`max_documents` của connector không vượt được) |
+| `ConnectorMaxListed` | 50000 | Số tài liệu tối đa liệt kê mỗi lần |
+| `ConnectorMaxArchiveMb` | 100 | Tarball Git nén tối đa (MB) |
+| `ConnectorMaxExpandedMb` | 1024 | Tổng giải nén tối đa (MB) |
+| `ConnectorMaxArchiveEntries` | 20000 | Số entry tối đa trong tarball |
+| `ConnectorMaxPages` | 500 | Số trang tối đa của connector web (`max_pages` lớn hơn bị kẹp về giá trị này) |
+
+- Biến môi trường dùng `__`, ví dụ `Knowledge__AllowPrivateConnectorHosts=true`. Cờ này **tách** khỏi `Knowledge:AllowPrivateStoreHosts`:
+  bật một cờ không mở cờ kia. Nguồn S3/Git nội bộ (MinIO, Gitea trong LAN hoặc overlay) cần bật cờ, hoặc để quản trị hệ thống tạo connector `instance`.
+- Giá trị số không hợp lệ hoặc ≤ 0 thì dùng mặc định. Kích thước một file vẫn theo giới hạn của Files (25 MB).
+- Lịch cron đọc múi giờ IANA của hệ điều hành (`/usr/share/zoneinfo`): ảnh node (`deploy/node/node.Dockerfile`) cài `tzdata`. Ảnh tự dựng
+  không có `tzdata` thì lưu hay kiểm connector với múi giờ khác `UTC` bị từ chối `KNOWLEDGE_CONNECTOR_CRON` (`unknown time zone`), còn connector
+  đã lưu với múi giờ đó chạy nốt lần đã hẹn rồi ngừng chạy theo lịch (log node ghi cảnh báo; **Đồng bộ ngay** vẫn chạy được).
+- Connector cần node ra được Internet (hoặc tới nguồn nội bộ); HTTP của connector không đi qua proxy.

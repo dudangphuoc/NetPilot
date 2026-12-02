@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/knowledge.proto.
  */
 export const file_copilot_v1_knowledge: GenFile = /*@__PURE__*/
-  fileDesc("Chpjb3BpbG90L3YxL2tub3dsZWRnZS5wcm90bxIKY29waWxvdC52MSLUAgoPS25vd2xlZGdlU291cmNlEgoKAmlkGAEgASgJEhEKCXRocmVhZF9pZBgCIAEoCRIPCgdmaWxlX2lkGAMgASgJEgwKBG5hbWUYBCABKAkSEgoKbWVkaWFfdHlwZRgFIAEoCRIOCgZzdGF0dXMYBiABKAkSDQoFc3RhZ2UYByABKAkSDQoFZXJyb3IYCCABKAkSDgoGY2h1bmtzGAkgASgFEhAKCGVudGl0aWVzGAogASgFEhEKCXJlbGF0aW9ucxgLIAEoBRIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIVCg1vd25lcl91c2VyX2lkGA4gASgJEhUKDWluc3RhbmNlX3dpZGUYDyABKAgiYQoQQWRkU291cmNlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDwoHZmlsZV9pZBgCIAEoCRIPCgdwcml2YXRlGAMgASgIEhUKDWluc3RhbmNlX3dpZGUYBCABKAgiJgoRQWRkU291cmNlUmVzcG9uc2USEQoJc291cmNlX2lkGAEgASgJIsABChJMaXN0U291cmNlc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhcKD2luY2x1ZGVfdGhyZWFkcxgCIAEoCBINCgVzY29wZRgDIAEoCRINCgVxdWVyeRgEIAEoCRItCgliZWZvcmVfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCWJlZm9yZV9pZBgGIAEoCRINCgVsaW1pdBgHIAEoBRIMCgRtaW5lGAggASgIInsKE0xpc3RTb3VyY2VzUmVzcG9uc2USLAoHc291cmNlcxgBIAMoCzIbLmNvcGlsb3QudjEuS25vd2xlZGdlU291cmNlEgwKBG1vcmUYAiABKAgSKAoGY291bnRzGAMgASgLMhguY29waWxvdC52MS5Tb3VyY2VDb3VudHMiZQoMU291cmNlQ291bnRzEhEKCXdvcmtzcGFjZRgBIAEoBRIPCgdwcml2YXRlGAIgASgFEg8KB3RocmVhZHMYAyABKAUSDgoGY2h1bmtzGAQgASgFEhAKCGluc3RhbmNlGAUgASgFImUKBUNodW5rEgoKAmlkGAEgASgJEg8KB29yZGluYWwYAiABKAUSDAoEdGV4dBgDIAEoCRISCgpkaW1lbnNpb25zGAQgASgFEg8KB3ByZXZpZXcYBSADKAISDAoEbm9ybRgGIAEoAiI7ChBHZXRTb3VyY2VSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglzb3VyY2VfaWQYAiABKAkiYwoRR2V0U291cmNlUmVzcG9uc2USKwoGc291cmNlGAEgASgLMhsuY29waWxvdC52MS5Lbm93bGVkZ2VTb3VyY2USIQoGY2h1bmtzGAIgAygLMhEuY29waWxvdC52MS5DaHVuayI+ChNEZWxldGVTb3VyY2VSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglzb3VyY2VfaWQYAiABKAkiFgoURGVsZXRlU291cmNlUmVzcG9uc2UiQQoWUmVwcm9jZXNzU291cmNlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEQoJc291cmNlX2lkGAIgASgJIhkKF1JlcHJvY2Vzc1NvdXJjZVJlc3BvbnNlInMKCVNlYXJjaEhpdBIQCghjaHVua19pZBgBIAEoCRIRCglzb3VyY2VfaWQYAiABKAkSEwoLc291cmNlX25hbWUYAyABKAkSDwoHb3JkaW5hbBgEIAEoBRIMCgR0ZXh0GAUgASgJEg0KBXNjb3JlGAYgASgBIjcKCUdyYXBoRmFjdBIMCgRmcm9tGAEgASgJEhAKCHJlbGF0aW9uGAIgASgJEgoKAnRvGAMgASgJIkMKDVNlYXJjaFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg0KBXF1ZXJ5GAIgASgJEg0KBWxpbWl0GAMgASgFIlsKDlNlYXJjaFJlc3BvbnNlEiMKBGhpdHMYASADKAsyFS5jb3BpbG90LnYxLlNlYXJjaEhpdBIkCgVmYWN0cxgCIAMoCzIVLmNvcGlsb3QudjEuR3JhcGhGYWN0IjQKCUdyYXBoTm9kZRILCgNrZXkYASABKAkSDAoEbmFtZRgCIAEoCRIMCgR0eXBlGAMgASgJIkYKCUdyYXBoRWRnZRIMCgRmcm9tGAEgASgJEgoKAnRvGAIgASgJEgwKBHR5cGUYAyABKAkSEQoJc291cmNlX2lkGAQgASgJIjYKD0dldEdyYXBoUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDQoFbGltaXQYAiABKAUigwEKEEdldEdyYXBoUmVzcG9uc2USJAoFbm9kZXMYASADKAsyFS5jb3BpbG90LnYxLkdyYXBoTm9kZRIkCgVlZGdlcxgCIAMoCzIVLmNvcGlsb3QudjEuR3JhcGhFZGdlEhAKCGVudGl0aWVzGAMgASgFEhEKCXJlbGF0aW9ucxgEIAEoBTKtBAoQS25vd2xlZGdlU2VydmljZRJICglBZGRTb3VyY2USHC5jb3BpbG90LnYxLkFkZFNvdXJjZVJlcXVlc3QaHS5jb3BpbG90LnYxLkFkZFNvdXJjZVJlc3BvbnNlEk4KC0xpc3RTb3VyY2VzEh4uY29waWxvdC52MS5MaXN0U291cmNlc1JlcXVlc3QaHy5jb3BpbG90LnYxLkxpc3RTb3VyY2VzUmVzcG9uc2USSAoJR2V0U291cmNlEhwuY29waWxvdC52MS5HZXRTb3VyY2VSZXF1ZXN0Gh0uY29waWxvdC52MS5HZXRTb3VyY2VSZXNwb25zZRJRCgxEZWxldGVTb3VyY2USHy5jb3BpbG90LnYxLkRlbGV0ZVNvdXJjZVJlcXVlc3QaIC5jb3BpbG90LnYxLkRlbGV0ZVNvdXJjZVJlc3BvbnNlEloKD1JlcHJvY2Vzc1NvdXJjZRIiLmNvcGlsb3QudjEuUmVwcm9jZXNzU291cmNlUmVxdWVzdBojLmNvcGlsb3QudjEuUmVwcm9jZXNzU291cmNlUmVzcG9uc2USPwoGU2VhcmNoEhkuY29waWxvdC52MS5TZWFyY2hSZXF1ZXN0GhouY29waWxvdC52MS5TZWFyY2hSZXNwb25zZRJFCghHZXRHcmFwaBIbLmNvcGlsb3QudjEuR2V0R3JhcGhSZXF1ZXN0GhwuY29waWxvdC52MS5HZXRHcmFwaFJlc3BvbnNlQheqAhRDb3BpbG90LkNvbnRyYWN0cy5WMWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Chpjb3BpbG90L3YxL2tub3dsZWRnZS5wcm90bxIKY29waWxvdC52MSKoAwoPS25vd2xlZGdlU291cmNlEgoKAmlkGAEgASgJEhEKCXRocmVhZF9pZBgCIAEoCRIPCgdmaWxlX2lkGAMgASgJEgwKBG5hbWUYBCABKAkSEgoKbWVkaWFfdHlwZRgFIAEoCRIOCgZzdGF0dXMYBiABKAkSDQoFc3RhZ2UYByABKAkSDQoFZXJyb3IYCCABKAkSDgoGY2h1bmtzGAkgASgFEhAKCGVudGl0aWVzGAogASgFEhEKCXJlbGF0aW9ucxgLIAEoBRIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIVCg1vd25lcl91c2VyX2lkGA4gASgJEhUKDWluc3RhbmNlX3dpZGUYDyABKAgSFAoMY29ubmVjdG9yX2lkGBAgASgJEhMKC2V4dGVybmFsX2lkGBEgASgJEg8KB3ZlcnNpb24YEiABKAkSFgoOY29ubmVjdG9yX25hbWUYEyABKAkiYQoQQWRkU291cmNlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDwoHZmlsZV9pZBgCIAEoCRIPCgdwcml2YXRlGAMgASgIEhUKDWluc3RhbmNlX3dpZGUYBCABKAgiJgoRQWRkU291cmNlUmVzcG9uc2USEQoJc291cmNlX2lkGAEgASgJIsABChJMaXN0U291cmNlc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhcKD2luY2x1ZGVfdGhyZWFkcxgCIAEoCBINCgVzY29wZRgDIAEoCRINCgVxdWVyeRgEIAEoCRItCgliZWZvcmVfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCWJlZm9yZV9pZBgGIAEoCRINCgVsaW1pdBgHIAEoBRIMCgRtaW5lGAggASgIInsKE0xpc3RTb3VyY2VzUmVzcG9uc2USLAoHc291cmNlcxgBIAMoCzIbLmNvcGlsb3QudjEuS25vd2xlZGdlU291cmNlEgwKBG1vcmUYAiABKAgSKAoGY291bnRzGAMgASgLMhguY29waWxvdC52MS5Tb3VyY2VDb3VudHMiZQoMU291cmNlQ291bnRzEhEKCXdvcmtzcGFjZRgBIAEoBRIPCgdwcml2YXRlGAIgASgFEg8KB3RocmVhZHMYAyABKAUSDgoGY2h1bmtzGAQgASgFEhAKCGluc3RhbmNlGAUgASgFImUKBUNodW5rEgoKAmlkGAEgASgJEg8KB29yZGluYWwYAiABKAUSDAoEdGV4dBgDIAEoCRISCgpkaW1lbnNpb25zGAQgASgFEg8KB3ByZXZpZXcYBSADKAISDAoEbm9ybRgGIAEoAiI7ChBHZXRTb3VyY2VSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglzb3VyY2VfaWQYAiABKAkiYwoRR2V0U291cmNlUmVzcG9uc2USKwoGc291cmNlGAEgASgLMhsuY29waWxvdC52MS5Lbm93bGVkZ2VTb3VyY2USIQoGY2h1bmtzGAIgAygLMhEuY29waWxvdC52MS5DaHVuayI+ChNEZWxldGVTb3VyY2VSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglzb3VyY2VfaWQYAiABKAkiFgoURGVsZXRlU291cmNlUmVzcG9uc2UiQQoWUmVwcm9jZXNzU291cmNlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEQoJc291cmNlX2lkGAIgASgJIhkKF1JlcHJvY2Vzc1NvdXJjZVJlc3BvbnNlInMKCVNlYXJjaEhpdBIQCghjaHVua19pZBgBIAEoCRIRCglzb3VyY2VfaWQYAiABKAkSEwoLc291cmNlX25hbWUYAyABKAkSDwoHb3JkaW5hbBgEIAEoBRIMCgR0ZXh0GAUgASgJEg0KBXNjb3JlGAYgASgBIjcKCUdyYXBoRmFjdBIMCgRmcm9tGAEgASgJEhAKCHJlbGF0aW9uGAIgASgJEgoKAnRvGAMgASgJIkMKDVNlYXJjaFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg0KBXF1ZXJ5GAIgASgJEg0KBWxpbWl0GAMgASgFIlsKDlNlYXJjaFJlc3BvbnNlEiMKBGhpdHMYASADKAsyFS5jb3BpbG90LnYxLlNlYXJjaEhpdBIkCgVmYWN0cxgCIAMoCzIVLmNvcGlsb3QudjEuR3JhcGhGYWN0IkQKCUdyYXBoTm9kZRILCgNrZXkYASABKAkSDAoEbmFtZRgCIAEoCRIMCgR0eXBlGAMgASgJEg4KBmRlZ3JlZRgEIAEoBSJGCglHcmFwaEVkZ2USDAoEZnJvbRgBIAEoCRIKCgJ0bxgCIAEoCRIMCgR0eXBlGAMgASgJEhEKCXNvdXJjZV9pZBgEIAEoCSJ2Cg9HZXRHcmFwaFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg0KBWxpbWl0GAIgASgFEg0KBXR5cGVzGAMgAygJEg0KBXF1ZXJ5GAQgASgJEhEKCXNvdXJjZV9pZBgFIAEoCRINCgVmb2N1cxgGIAEoCSItCg5HcmFwaFR5cGVDb3VudBIMCgR0eXBlGAEgASgJEg0KBWNvdW50GAIgASgFIsEBChBHZXRHcmFwaFJlc3BvbnNlEiQKBW5vZGVzGAEgAygLMhUuY29waWxvdC52MS5HcmFwaE5vZGUSJAoFZWRnZXMYAiADKAsyFS5jb3BpbG90LnYxLkdyYXBoRWRnZRIQCghlbnRpdGllcxgDIAEoBRIRCglyZWxhdGlvbnMYBCABKAUSKQoFdHlwZXMYBSADKAsyGi5jb3BpbG90LnYxLkdyYXBoVHlwZUNvdW50EhEKCXRydW5jYXRlZBgGIAEoCCLwAQoOS25vd2xlZGdlU3RvcmUSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIMCgRraW5kGAMgASgJEg0KBXNjb3BlGAQgASgJEhQKDHdvcmtzcGFjZV9pZBgFIAEoCRIQCghlbmRwb2ludBgGIAEoCRISCgpjb2xsZWN0aW9uGAcgASgJEhMKC3NlY3JldF9oaW50GAggASgJEhIKCmlzX2RlZmF1bHQYCSABKAgSLgoKY3JlYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEgoKd29ya3NwYWNlcxgLIAEoBSIpChFMaXN0U3RvcmVzUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkiQAoSTGlzdFN0b3Jlc1Jlc3BvbnNlEioKBnN0b3JlcxgBIAMoCzIaLmNvcGlsb3QudjEuS25vd2xlZGdlU3RvcmUimgEKEFNhdmVTdG9yZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgoKAmlkGAIgASgJEgwKBG5hbWUYAyABKAkSDAoEa2luZBgEIAEoCRIQCghlbmRwb2ludBgFIAEoCRISCgpjb2xsZWN0aW9uGAYgASgJEg4KBnNlY3JldBgHIAEoCRISCgppc19kZWZhdWx0GAggASgIIj4KEVNhdmVTdG9yZVJlc3BvbnNlEikKBXN0b3JlGAEgASgLMhouY29waWxvdC52MS5Lbm93bGVkZ2VTdG9yZSI2ChJEZWxldGVTdG9yZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgoKAmlkGAIgASgJIhUKE0RlbGV0ZVN0b3JlUmVzcG9uc2UiNAoQVGVzdFN0b3JlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSCgoCaWQYAiABKAkiQgoRVGVzdFN0b3JlUmVzcG9uc2USCgoCb2sYASABKAgSDQoFZXJyb3IYAiABKAkSEgoKbGF0ZW5jeV9tcxgDIAEoBSI8Cg5Lbm93bGVkZ2VRdW90YRISCgptYXhfY2h1bmtzGAEgASgDEhYKDm1heF9wYWNrX2J5dGVzGAIgASgDIo8CChRXb3Jrc3BhY2VTdG9yZVN0YXR1cxIQCghzdG9yZV9pZBgBIAEoCRISCgpzdG9yZV9uYW1lGAIgASgJEg0KBXN0YXRlGAMgASgJEhcKD3RhcmdldF9zdG9yZV9pZBgEIAEoCRIZChF0YXJnZXRfc3RvcmVfbmFtZRgFIAEoCRIVCg1zb3VyY2VzX3RvdGFsGAYgASgFEhQKDHNvdXJjZXNfZG9uZRgHIAEoBRINCgVlcnJvchgIIAEoCRIuCgp1cGRhdGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZjaHVua3MYCiABKAMSEgoKcGFja19ieXRlcxgLIAEoAyIwChhHZXRXb3Jrc3BhY2VTdG9yZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIuMBChlHZXRXb3Jrc3BhY2VTdG9yZVJlc3BvbnNlEjAKBnN0YXR1cxgBIAEoCzIgLmNvcGlsb3QudjEuV29ya3NwYWNlU3RvcmVTdGF0dXMSKQoFcXVvdGEYAiABKAsyGi5jb3BpbG90LnYxLktub3dsZWRnZVF1b3RhEjMKD3dvcmtzcGFjZV9xdW90YRgDIAEoCzIaLmNvcGlsb3QudjEuS25vd2xlZGdlUXVvdGESNAoQaW5zdGFuY2VfZGVmYXVsdBgEIAEoCzIaLmNvcGlsb3QudjEuS25vd2xlZGdlUXVvdGEiQgoYU2V0V29ya3NwYWNlU3RvcmVSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIQCghzdG9yZV9pZBgCIAEoCSJNChlTZXRXb3Jrc3BhY2VTdG9yZVJlc3BvbnNlEjAKBnN0YXR1cxgBIAEoCzIgLmNvcGlsb3QudjEuV29ya3NwYWNlU3RvcmVTdGF0dXMiYQoPU2V0UXVvdGFSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIpCgVxdW90YRgCIAEoCzIaLmNvcGlsb3QudjEuS25vd2xlZGdlUXVvdGESDQoFY2xlYXIYAyABKAgiEgoQU2V0UXVvdGFSZXNwb25zZSLLBAoSS25vd2xlZGdlQ29ubmVjdG9yEgoKAmlkGAEgASgJEhQKDHdvcmtzcGFjZV9pZBgCIAEoCRIMCgRuYW1lGAMgASgJEgwKBGtpbmQYBCABKAkSDQoFc2NvcGUYBSABKAkSOgoGY29uZmlnGAYgAygLMiouY29waWxvdC52MS5Lbm93bGVkZ2VDb25uZWN0b3IuQ29uZmlnRW50cnkSEwoLc2VjcmV0X2hpbnQYByABKAkSEgoKaGFzX3NlY3JldBgIIAEoCBIMCgRjcm9uGAkgASgJEhAKCHRpbWV6b25lGAogASgJEg8KB2VuYWJsZWQYCyABKAgSFAoMa2VlcF9kZWxldGVkGAwgASgIEhUKDW1heF9kb2N1bWVudHMYDSABKAUSFQoNb3duZXJfdXNlcl9pZBgOIAEoCRIvCgtuZXh0X3J1bl9hdBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDwoHcnVubmluZxgQIAEoCBIqCghsYXN0X3J1bhgRIAEoCzIYLmNvcGlsb3QudjEuQ29ubmVjdG9yUnVuEhEKCWRvY3VtZW50cxgSIAEoBRIuCgpjcmVhdGVkX2F0GBMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GBQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBotCgtDb25maWdFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIqMCCgxDb25uZWN0b3JSdW4SCgoCaWQYASABKAkSFAoMY29ubmVjdG9yX2lkGAIgASgJEg4KBnN0YXR1cxgDIAEoCRIPCgd0cmlnZ2VyGAQgASgJEg4KBmN1cnNvchgFIAEoCRINCgVhZGRlZBgGIAEoBRIPCgd1cGRhdGVkGAcgASgFEg8KB2RlbGV0ZWQYCCABKAUSDwoHc2tpcHBlZBgJIAEoBRIOCgZmYWlsZWQYCiABKAUSDQoFZXJyb3IYCyABKAkSLgoKc3RhcnRlZF9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLZmluaXNoZWRfYXQYDSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIj0KJUtub3dsZWRnZVNlcnZpY2VMaXN0Q29ubmVjdG9yc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIlwKJktub3dsZWRnZVNlcnZpY2VMaXN0Q29ubmVjdG9yc1Jlc3BvbnNlEjIKCmNvbm5lY3RvcnMYASADKAsyHi5jb3BpbG90LnYxLktub3dsZWRnZUNvbm5lY3RvciK+AgoUU2F2ZUNvbm5lY3RvclJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgoKAmlkGAIgASgJEgwKBG5hbWUYAyABKAkSDAoEa2luZBgEIAEoCRINCgVzY29wZRgFIAEoCRI8CgZjb25maWcYBiADKAsyLC5jb3BpbG90LnYxLlNhdmVDb25uZWN0b3JSZXF1ZXN0LkNvbmZpZ0VudHJ5Eg4KBnNlY3JldBgHIAEoCRIMCgRjcm9uGAggASgJEhAKCHRpbWV6b25lGAkgASgJEg8KB2VuYWJsZWQYCiABKAgSFAoMa2VlcF9kZWxldGVkGAsgASgIEhUKDW1heF9kb2N1bWVudHMYDCABKAUaLQoLQ29uZmlnRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJKChVTYXZlQ29ubmVjdG9yUmVzcG9uc2USMQoJY29ubmVjdG9yGAEgASgLMh4uY29waWxvdC52MS5Lbm93bGVkZ2VDb25uZWN0b3IiUAoWRGVsZXRlQ29ubmVjdG9yUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSCgoCaWQYAiABKAkSFAoMa2VlcF9zb3VyY2VzGAMgASgIIhkKF0RlbGV0ZUNvbm5lY3RvclJlc3BvbnNlImIKFFRlc3RDb25uZWN0b3JSZXF1ZXN0EjMKCWNvbm5lY3RvchgBIAEoCzIgLmNvcGlsb3QudjEuU2F2ZUNvbm5lY3RvclJlcXVlc3QSFQoNc2NoZWR1bGVfb25seRgCIAEoCCJzChVUZXN0Q29ubmVjdG9yUmVzcG9uc2USCgoCb2sYASABKAgSDwoHbWVzc2FnZRgCIAEoCRIOCgZzYW1wbGUYAyADKAkSLQoJbmV4dF9ydW5zGAQgAygLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCI3ChNSdW5Db25uZWN0b3JSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIKCgJpZBgCIAEoCSIWChRSdW5Db25uZWN0b3JSZXNwb25zZSJVChhMaXN0Q29ubmVjdG9yUnVuc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhQKDGNvbm5lY3Rvcl9pZBgCIAEoCRINCgVsaW1pdBgDIAEoBSJDChlMaXN0Q29ubmVjdG9yUnVuc1Jlc3BvbnNlEiYKBHJ1bnMYASADKAsyGC5jb3BpbG90LnYxLkNvbm5lY3RvclJ1biKcAQoVVXBzZXJ0RG9jdW1lbnRSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIUCgxjb25uZWN0b3JfaWQYAiABKAkSEwoLZXh0ZXJuYWxfaWQYAyABKAkSDwoHdmVyc2lvbhgEIAEoCRIMCgRuYW1lGAUgASgJEhIKCm1lZGlhX3R5cGUYBiABKAkSDwoHY29udGVudBgHIAEoDCI7ChZVcHNlcnREb2N1bWVudFJlc3BvbnNlEhEKCXNvdXJjZV9pZBgBIAEoCRIOCgZyZXN1bHQYAiABKAkiWAoVRGVsZXRlRG9jdW1lbnRSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIUCgxjb25uZWN0b3JfaWQYAiABKAkSEwoLZXh0ZXJuYWxfaWQYAyABKAkiKQoWRGVsZXRlRG9jdW1lbnRSZXNwb25zZRIPCgdkZWxldGVkGAEgASgIMtEOChBLbm93bGVkZ2VTZXJ2aWNlEkgKCUFkZFNvdXJjZRIcLmNvcGlsb3QudjEuQWRkU291cmNlUmVxdWVzdBodLmNvcGlsb3QudjEuQWRkU291cmNlUmVzcG9uc2USTgoLTGlzdFNvdXJjZXMSHi5jb3BpbG90LnYxLkxpc3RTb3VyY2VzUmVxdWVzdBofLmNvcGlsb3QudjEuTGlzdFNvdXJjZXNSZXNwb25zZRJICglHZXRTb3VyY2USHC5jb3BpbG90LnYxLkdldFNvdXJjZVJlcXVlc3QaHS5jb3BpbG90LnYxLkdldFNvdXJjZVJlc3BvbnNlElEKDERlbGV0ZVNvdXJjZRIfLmNvcGlsb3QudjEuRGVsZXRlU291cmNlUmVxdWVzdBogLmNvcGlsb3QudjEuRGVsZXRlU291cmNlUmVzcG9uc2USWgoPUmVwcm9jZXNzU291cmNlEiIuY29waWxvdC52MS5SZXByb2Nlc3NTb3VyY2VSZXF1ZXN0GiMuY29waWxvdC52MS5SZXByb2Nlc3NTb3VyY2VSZXNwb25zZRI/CgZTZWFyY2gSGS5jb3BpbG90LnYxLlNlYXJjaFJlcXVlc3QaGi5jb3BpbG90LnYxLlNlYXJjaFJlc3BvbnNlEkUKCEdldEdyYXBoEhsuY29waWxvdC52MS5HZXRHcmFwaFJlcXVlc3QaHC5jb3BpbG90LnYxLkdldEdyYXBoUmVzcG9uc2USSwoKTGlzdFN0b3JlcxIdLmNvcGlsb3QudjEuTGlzdFN0b3Jlc1JlcXVlc3QaHi5jb3BpbG90LnYxLkxpc3RTdG9yZXNSZXNwb25zZRJICglTYXZlU3RvcmUSHC5jb3BpbG90LnYxLlNhdmVTdG9yZVJlcXVlc3QaHS5jb3BpbG90LnYxLlNhdmVTdG9yZVJlc3BvbnNlEk4KC0RlbGV0ZVN0b3JlEh4uY29waWxvdC52MS5EZWxldGVTdG9yZVJlcXVlc3QaHy5jb3BpbG90LnYxLkRlbGV0ZVN0b3JlUmVzcG9uc2USSAoJVGVzdFN0b3JlEhwuY29waWxvdC52MS5UZXN0U3RvcmVSZXF1ZXN0Gh0uY29waWxvdC52MS5UZXN0U3RvcmVSZXNwb25zZRJgChFHZXRXb3Jrc3BhY2VTdG9yZRIkLmNvcGlsb3QudjEuR2V0V29ya3NwYWNlU3RvcmVSZXF1ZXN0GiUuY29waWxvdC52MS5HZXRXb3Jrc3BhY2VTdG9yZVJlc3BvbnNlEmAKEVNldFdvcmtzcGFjZVN0b3JlEiQuY29waWxvdC52MS5TZXRXb3Jrc3BhY2VTdG9yZVJlcXVlc3QaJS5jb3BpbG90LnYxLlNldFdvcmtzcGFjZVN0b3JlUmVzcG9uc2USRQoIU2V0UXVvdGESGy5jb3BpbG90LnYxLlNldFF1b3RhUmVxdWVzdBocLmNvcGlsb3QudjEuU2V0UXVvdGFSZXNwb25zZRJ3Cg5MaXN0Q29ubmVjdG9ycxIxLmNvcGlsb3QudjEuS25vd2xlZGdlU2VydmljZUxpc3RDb25uZWN0b3JzUmVxdWVzdBoyLmNvcGlsb3QudjEuS25vd2xlZGdlU2VydmljZUxpc3RDb25uZWN0b3JzUmVzcG9uc2USVAoNU2F2ZUNvbm5lY3RvchIgLmNvcGlsb3QudjEuU2F2ZUNvbm5lY3RvclJlcXVlc3QaIS5jb3BpbG90LnYxLlNhdmVDb25uZWN0b3JSZXNwb25zZRJaCg9EZWxldGVDb25uZWN0b3ISIi5jb3BpbG90LnYxLkRlbGV0ZUNvbm5lY3RvclJlcXVlc3QaIy5jb3BpbG90LnYxLkRlbGV0ZUNvbm5lY3RvclJlc3BvbnNlElQKDVRlc3RDb25uZWN0b3ISIC5jb3BpbG90LnYxLlRlc3RDb25uZWN0b3JSZXF1ZXN0GiEuY29waWxvdC52MS5UZXN0Q29ubmVjdG9yUmVzcG9uc2USUQoMUnVuQ29ubmVjdG9yEh8uY29waWxvdC52MS5SdW5Db25uZWN0b3JSZXF1ZXN0GiAuY29waWxvdC52MS5SdW5Db25uZWN0b3JSZXNwb25zZRJgChFMaXN0Q29ubmVjdG9yUnVucxIkLmNvcGlsb3QudjEuTGlzdENvbm5lY3RvclJ1bnNSZXF1ZXN0GiUuY29waWxvdC52MS5MaXN0Q29ubmVjdG9yUnVuc1Jlc3BvbnNlElcKDlVwc2VydERvY3VtZW50EiEuY29waWxvdC52MS5VcHNlcnREb2N1bWVudFJlcXVlc3QaIi5jb3BpbG90LnYxLlVwc2VydERvY3VtZW50UmVzcG9uc2USVwoORGVsZXRlRG9jdW1lbnQSIS5jb3BpbG90LnYxLkRlbGV0ZURvY3VtZW50UmVxdWVzdBoiLmNvcGlsb3QudjEuRGVsZXRlRG9jdW1lbnRSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message copilot.v1.KnowledgeSource
@@ -100,6 +100,30 @@ export type KnowledgeSource = Message<"copilot.v1.KnowledgeSource"> & {
    * @generated from field: bool instance_wide = 15;
    */
   instanceWide: boolean;
+
+  /**
+   * Set: synced by this connector (C-55).
+   *
+   * @generated from field: string connector_id = 16;
+   */
+  connectorId: string;
+
+  /**
+   * Document id in the connector's source (object key, repository path, URL or pushed id).
+   *
+   * @generated from field: string external_id = 17;
+   */
+  externalId: string;
+
+  /**
+   * @generated from field: string version = 18;
+   */
+  version: string;
+
+  /**
+   * @generated from field: string connector_name = 19;
+   */
+  connectorName: string;
 };
 
 /**
@@ -589,6 +613,13 @@ export type GraphNode = Message<"copilot.v1.GraphNode"> & {
    * @generated from field: string type = 3;
    */
   type: string;
+
+  /**
+   * Number of relations of the entity in the whole workspace graph.
+   *
+   * @generated from field: int32 degree = 4;
+   */
+  degree: number;
 };
 
 /**
@@ -640,9 +671,39 @@ export type GetGraphRequest = Message<"copilot.v1.GetGraphRequest"> & {
   workspaceId: string;
 
   /**
+   * Maximum nodes returned (default 300, at most 2000); the best connected entities first.
+   *
    * @generated from field: int32 limit = 2;
    */
   limit: number;
+
+  /**
+   * Only entities of these types (empty = all).
+   *
+   * @generated from field: repeated string types = 3;
+   */
+  types: string[];
+
+  /**
+   * Only entities whose name contains this text (case-insensitive).
+   *
+   * @generated from field: string query = 4;
+   */
+  query: string;
+
+  /**
+   * Only entities extracted from this source.
+   *
+   * @generated from field: string source_id = 5;
+   */
+  sourceId: string;
+
+  /**
+   * Entity key: return this entity and its neighbours up to two hops instead of the top entities.
+   *
+   * @generated from field: string focus = 6;
+   */
+  focus: string;
 };
 
 /**
@@ -651,6 +712,28 @@ export type GetGraphRequest = Message<"copilot.v1.GetGraphRequest"> & {
  */
 export const GetGraphRequestSchema: GenMessage<GetGraphRequest> = /*@__PURE__*/
   messageDesc(file_copilot_v1_knowledge, 19);
+
+/**
+ * @generated from message copilot.v1.GraphTypeCount
+ */
+export type GraphTypeCount = Message<"copilot.v1.GraphTypeCount"> & {
+  /**
+   * @generated from field: string type = 1;
+   */
+  type: string;
+
+  /**
+   * @generated from field: int32 count = 2;
+   */
+  count: number;
+};
+
+/**
+ * Describes the message copilot.v1.GraphTypeCount.
+ * Use `create(GraphTypeCountSchema)` to create a new message.
+ */
+export const GraphTypeCountSchema: GenMessage<GraphTypeCount> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 20);
 
 /**
  * @generated from message copilot.v1.GetGraphResponse
@@ -675,6 +758,20 @@ export type GetGraphResponse = Message<"copilot.v1.GetGraphResponse"> & {
    * @generated from field: int32 relations = 4;
    */
   relations: number;
+
+  /**
+   * Entity count per type in the whole workspace graph (for the type filter).
+   *
+   * @generated from field: repeated copilot.v1.GraphTypeCount types = 5;
+   */
+  types: GraphTypeCount[];
+
+  /**
+   * More entities match the filters than were returned.
+   *
+   * @generated from field: bool truncated = 6;
+   */
+  truncated: boolean;
 };
 
 /**
@@ -682,11 +779,1146 @@ export type GetGraphResponse = Message<"copilot.v1.GetGraphResponse"> & {
  * Use `create(GetGraphResponseSchema)` to create a new message.
  */
 export const GetGraphResponseSchema: GenMessage<GetGraphResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_knowledge, 20);
+  messageDesc(file_copilot_v1_knowledge, 21);
+
+/**
+ * @generated from message copilot.v1.KnowledgeStore
+ */
+export type KnowledgeStore = Message<"copilot.v1.KnowledgeStore"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * builtin (pgvector in the main database) | pgvector (an external Postgres) | qdrant
+   *
+   * @generated from field: string kind = 3;
+   */
+  kind: string;
+
+  /**
+   * instance | workspace
+   *
+   * @generated from field: string scope = 4;
+   */
+  scope: string;
+
+  /**
+   * Owner workspace when scope = workspace.
+   *
+   * @generated from field: string workspace_id = 5;
+   */
+  workspaceId: string;
+
+  /**
+   * Qdrant gRPC endpoint (https://host:6334) or Postgres host:port/database; never contains the secret.
+   *
+   * @generated from field: string endpoint = 6;
+   */
+  endpoint: string;
+
+  /**
+   * Qdrant collection or Postgres schema.
+   *
+   * @generated from field: string collection = 7;
+   */
+  collection: string;
+
+  /**
+   * Display hint, never the secret: pgvector = Username@Host; qdrant = "…" + last 4 characters when the key has at least 12, else empty.
+   *
+   * @generated from field: string secret_hint = 8;
+   */
+  secretHint: string;
+
+  /**
+   * New workspaces use this instance store; changing it pins workspaces that already have sources to the previous default.
+   *
+   * @generated from field: bool is_default = 9;
+   */
+  isDefault: boolean;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 10;
+   */
+  createdAt?: Timestamp | undefined;
+
+  /**
+   * Workspaces with a workspace_stores row pointing here; workspaces without a row are not counted.
+   *
+   * @generated from field: int32 workspaces = 11;
+   */
+  workspaces: number;
+};
+
+/**
+ * Describes the message copilot.v1.KnowledgeStore.
+ * Use `create(KnowledgeStoreSchema)` to create a new message.
+ */
+export const KnowledgeStoreSchema: GenMessage<KnowledgeStore> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 22);
+
+/**
+ * @generated from message copilot.v1.ListStoresRequest
+ */
+export type ListStoresRequest = Message<"copilot.v1.ListStoresRequest"> & {
+  /**
+   * Stores this workspace may use (instance stores + its own); empty = every instance store (instance admin).
+   *
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+};
+
+/**
+ * Describes the message copilot.v1.ListStoresRequest.
+ * Use `create(ListStoresRequestSchema)` to create a new message.
+ */
+export const ListStoresRequestSchema: GenMessage<ListStoresRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 23);
+
+/**
+ * @generated from message copilot.v1.ListStoresResponse
+ */
+export type ListStoresResponse = Message<"copilot.v1.ListStoresResponse"> & {
+  /**
+   * @generated from field: repeated copilot.v1.KnowledgeStore stores = 1;
+   */
+  stores: KnowledgeStore[];
+};
+
+/**
+ * Describes the message copilot.v1.ListStoresResponse.
+ * Use `create(ListStoresResponseSchema)` to create a new message.
+ */
+export const ListStoresResponseSchema: GenMessage<ListStoresResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 24);
+
+/**
+ * @generated from message copilot.v1.SaveStoreRequest
+ */
+export type SaveStoreRequest = Message<"copilot.v1.SaveStoreRequest"> & {
+  /**
+   * Empty = instance store (instance admin); set = a store owned by that workspace (workspace.manage).
+   *
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * Empty = create.
+   *
+   * @generated from field: string id = 2;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string name = 3;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string kind = 4;
+   */
+  kind: string;
+
+  /**
+   * @generated from field: string endpoint = 5;
+   */
+  endpoint: string;
+
+  /**
+   * @generated from field: string collection = 6;
+   */
+  collection: string;
+
+  /**
+   * Empty on update = keep the sealed secret.
+   *
+   * @generated from field: string secret = 7;
+   */
+  secret: string;
+
+  /**
+   * @generated from field: bool is_default = 8;
+   */
+  isDefault: boolean;
+};
+
+/**
+ * Describes the message copilot.v1.SaveStoreRequest.
+ * Use `create(SaveStoreRequestSchema)` to create a new message.
+ */
+export const SaveStoreRequestSchema: GenMessage<SaveStoreRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 25);
+
+/**
+ * @generated from message copilot.v1.SaveStoreResponse
+ */
+export type SaveStoreResponse = Message<"copilot.v1.SaveStoreResponse"> & {
+  /**
+   * @generated from field: copilot.v1.KnowledgeStore store = 1;
+   */
+  store?: KnowledgeStore | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.SaveStoreResponse.
+ * Use `create(SaveStoreResponseSchema)` to create a new message.
+ */
+export const SaveStoreResponseSchema: GenMessage<SaveStoreResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 26);
+
+/**
+ * @generated from message copilot.v1.DeleteStoreRequest
+ */
+export type DeleteStoreRequest = Message<"copilot.v1.DeleteStoreRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string id = 2;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message copilot.v1.DeleteStoreRequest.
+ * Use `create(DeleteStoreRequestSchema)` to create a new message.
+ */
+export const DeleteStoreRequestSchema: GenMessage<DeleteStoreRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 27);
+
+/**
+ * @generated from message copilot.v1.DeleteStoreResponse
+ */
+export type DeleteStoreResponse = Message<"copilot.v1.DeleteStoreResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.DeleteStoreResponse.
+ * Use `create(DeleteStoreResponseSchema)` to create a new message.
+ */
+export const DeleteStoreResponseSchema: GenMessage<DeleteStoreResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 28);
+
+/**
+ * @generated from message copilot.v1.TestStoreRequest
+ */
+export type TestStoreRequest = Message<"copilot.v1.TestStoreRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string id = 2;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message copilot.v1.TestStoreRequest.
+ * Use `create(TestStoreRequestSchema)` to create a new message.
+ */
+export const TestStoreRequestSchema: GenMessage<TestStoreRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 29);
+
+/**
+ * @generated from message copilot.v1.TestStoreResponse
+ */
+export type TestStoreResponse = Message<"copilot.v1.TestStoreResponse"> & {
+  /**
+   * @generated from field: bool ok = 1;
+   */
+  ok: boolean;
+
+  /**
+   * @generated from field: string error = 2;
+   */
+  error: string;
+
+  /**
+   * @generated from field: int32 latency_ms = 3;
+   */
+  latencyMs: number;
+};
+
+/**
+ * Describes the message copilot.v1.TestStoreResponse.
+ * Use `create(TestStoreResponseSchema)` to create a new message.
+ */
+export const TestStoreResponseSchema: GenMessage<TestStoreResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 30);
+
+/**
+ * @generated from message copilot.v1.KnowledgeQuota
+ */
+export type KnowledgeQuota = Message<"copilot.v1.KnowledgeQuota"> & {
+  /**
+   * 0 = unlimited.
+   *
+   * @generated from field: int64 max_chunks = 1;
+   */
+  maxChunks: bigint;
+
+  /**
+   * @generated from field: int64 max_pack_bytes = 2;
+   */
+  maxPackBytes: bigint;
+};
+
+/**
+ * Describes the message copilot.v1.KnowledgeQuota.
+ * Use `create(KnowledgeQuotaSchema)` to create a new message.
+ */
+export const KnowledgeQuotaSchema: GenMessage<KnowledgeQuota> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 31);
+
+/**
+ * @generated from message copilot.v1.WorkspaceStoreStatus
+ */
+export type WorkspaceStoreStatus = Message<"copilot.v1.WorkspaceStoreStatus"> & {
+  /**
+   * @generated from field: string store_id = 1;
+   */
+  storeId: string;
+
+  /**
+   * @generated from field: string store_name = 2;
+   */
+  storeName: string;
+
+  /**
+   * active | migrating | failed
+   *
+   * @generated from field: string state = 3;
+   */
+  state: string;
+
+  /**
+   * @generated from field: string target_store_id = 4;
+   */
+  targetStoreId: string;
+
+  /**
+   * @generated from field: string target_store_name = 5;
+   */
+  targetStoreName: string;
+
+  /**
+   * @generated from field: int32 sources_total = 6;
+   */
+  sourcesTotal: number;
+
+  /**
+   * @generated from field: int32 sources_done = 7;
+   */
+  sourcesDone: number;
+
+  /**
+   * @generated from field: string error = 8;
+   */
+  error: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp updated_at = 9;
+   */
+  updatedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: int64 chunks = 10;
+   */
+  chunks: bigint;
+
+  /**
+   * @generated from field: int64 pack_bytes = 11;
+   */
+  packBytes: bigint;
+};
+
+/**
+ * Describes the message copilot.v1.WorkspaceStoreStatus.
+ * Use `create(WorkspaceStoreStatusSchema)` to create a new message.
+ */
+export const WorkspaceStoreStatusSchema: GenMessage<WorkspaceStoreStatus> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 32);
+
+/**
+ * @generated from message copilot.v1.GetWorkspaceStoreRequest
+ */
+export type GetWorkspaceStoreRequest = Message<"copilot.v1.GetWorkspaceStoreRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+};
+
+/**
+ * Describes the message copilot.v1.GetWorkspaceStoreRequest.
+ * Use `create(GetWorkspaceStoreRequestSchema)` to create a new message.
+ */
+export const GetWorkspaceStoreRequestSchema: GenMessage<GetWorkspaceStoreRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 33);
+
+/**
+ * @generated from message copilot.v1.GetWorkspaceStoreResponse
+ */
+export type GetWorkspaceStoreResponse = Message<"copilot.v1.GetWorkspaceStoreResponse"> & {
+  /**
+   * @generated from field: copilot.v1.WorkspaceStoreStatus status = 1;
+   */
+  status?: WorkspaceStoreStatus | undefined;
+
+  /**
+   * Quota that applies to the workspace (its own, else the instance default).
+   *
+   * @generated from field: copilot.v1.KnowledgeQuota quota = 2;
+   */
+  quota?: KnowledgeQuota | undefined;
+
+  /**
+   * The workspace's own quota; unset = instance default applies.
+   *
+   * @generated from field: copilot.v1.KnowledgeQuota workspace_quota = 3;
+   */
+  workspaceQuota?: KnowledgeQuota | undefined;
+
+  /**
+   * @generated from field: copilot.v1.KnowledgeQuota instance_default = 4;
+   */
+  instanceDefault?: KnowledgeQuota | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.GetWorkspaceStoreResponse.
+ * Use `create(GetWorkspaceStoreResponseSchema)` to create a new message.
+ */
+export const GetWorkspaceStoreResponseSchema: GenMessage<GetWorkspaceStoreResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 34);
+
+/**
+ * @generated from message copilot.v1.SetWorkspaceStoreRequest
+ */
+export type SetWorkspaceStoreRequest = Message<"copilot.v1.SetWorkspaceStoreRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string store_id = 2;
+   */
+  storeId: string;
+};
+
+/**
+ * Describes the message copilot.v1.SetWorkspaceStoreRequest.
+ * Use `create(SetWorkspaceStoreRequestSchema)` to create a new message.
+ */
+export const SetWorkspaceStoreRequestSchema: GenMessage<SetWorkspaceStoreRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 35);
+
+/**
+ * @generated from message copilot.v1.SetWorkspaceStoreResponse
+ */
+export type SetWorkspaceStoreResponse = Message<"copilot.v1.SetWorkspaceStoreResponse"> & {
+  /**
+   * @generated from field: copilot.v1.WorkspaceStoreStatus status = 1;
+   */
+  status?: WorkspaceStoreStatus | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.SetWorkspaceStoreResponse.
+ * Use `create(SetWorkspaceStoreResponseSchema)` to create a new message.
+ */
+export const SetWorkspaceStoreResponseSchema: GenMessage<SetWorkspaceStoreResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 36);
+
+/**
+ * @generated from message copilot.v1.SetQuotaRequest
+ */
+export type SetQuotaRequest = Message<"copilot.v1.SetQuotaRequest"> & {
+  /**
+   * Empty = instance default.
+   *
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: copilot.v1.KnowledgeQuota quota = 2;
+   */
+  quota?: KnowledgeQuota | undefined;
+
+  /**
+   * true = remove the workspace's own quota (instance default applies).
+   *
+   * @generated from field: bool clear = 3;
+   */
+  clear: boolean;
+};
+
+/**
+ * Describes the message copilot.v1.SetQuotaRequest.
+ * Use `create(SetQuotaRequestSchema)` to create a new message.
+ */
+export const SetQuotaRequestSchema: GenMessage<SetQuotaRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 37);
+
+/**
+ * @generated from message copilot.v1.SetQuotaResponse
+ */
+export type SetQuotaResponse = Message<"copilot.v1.SetQuotaResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.SetQuotaResponse.
+ * Use `create(SetQuotaResponseSchema)` to create a new message.
+ */
+export const SetQuotaResponseSchema: GenMessage<SetQuotaResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 38);
+
+/**
+ * @generated from message copilot.v1.KnowledgeConnector
+ */
+export type KnowledgeConnector = Message<"copilot.v1.KnowledgeConnector"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string workspace_id = 2;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string name = 3;
+   */
+  name: string;
+
+  /**
+   * s3 | git | web | push
+   *
+   * @generated from field: string kind = 4;
+   */
+  kind: string;
+
+  /**
+   * workspace | private | instance
+   *
+   * @generated from field: string scope = 5;
+   */
+  scope: string;
+
+  /**
+   * @generated from field: map<string, string> config = 6;
+   */
+  config: { [key: string]: string };
+
+  /**
+   * @generated from field: string secret_hint = 7;
+   */
+  secretHint: string;
+
+  /**
+   * @generated from field: bool has_secret = 8;
+   */
+  hasSecret: boolean;
+
+  /**
+   * Five-field cron; empty: manual only.
+   *
+   * @generated from field: string cron = 9;
+   */
+  cron: string;
+
+  /**
+   * IANA time zone of the cron.
+   *
+   * @generated from field: string timezone = 10;
+   */
+  timezone: string;
+
+  /**
+   * @generated from field: bool enabled = 11;
+   */
+  enabled: boolean;
+
+  /**
+   * Keep documents that disappeared from the source (default: delete them).
+   *
+   * @generated from field: bool keep_deleted = 12;
+   */
+  keepDeleted: boolean;
+
+  /**
+   * New or changed documents per run; 0: server default.
+   *
+   * @generated from field: int32 max_documents = 13;
+   */
+  maxDocuments: number;
+
+  /**
+   * @generated from field: string owner_user_id = 14;
+   */
+  ownerUserId: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp next_run_at = 15;
+   */
+  nextRunAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: bool running = 16;
+   */
+  running: boolean;
+
+  /**
+   * @generated from field: copilot.v1.ConnectorRun last_run = 17;
+   */
+  lastRun?: ConnectorRun | undefined;
+
+  /**
+   * @generated from field: int32 documents = 18;
+   */
+  documents: number;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 19;
+   */
+  createdAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp updated_at = 20;
+   */
+  updatedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.KnowledgeConnector.
+ * Use `create(KnowledgeConnectorSchema)` to create a new message.
+ */
+export const KnowledgeConnectorSchema: GenMessage<KnowledgeConnector> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 39);
+
+/**
+ * @generated from message copilot.v1.ConnectorRun
+ */
+export type ConnectorRun = Message<"copilot.v1.ConnectorRun"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string connector_id = 2;
+   */
+  connectorId: string;
+
+  /**
+   * running | succeeded | partial | failed
+   *
+   * @generated from field: string status = 3;
+   */
+  status: string;
+
+  /**
+   * schedule | manual
+   *
+   * @generated from field: string trigger = 4;
+   */
+  trigger: string;
+
+  /**
+   * Git: commit synced.
+   *
+   * @generated from field: string cursor = 5;
+   */
+  cursor: string;
+
+  /**
+   * @generated from field: int32 added = 6;
+   */
+  added: number;
+
+  /**
+   * @generated from field: int32 updated = 7;
+   */
+  updated: number;
+
+  /**
+   * @generated from field: int32 deleted = 8;
+   */
+  deleted: number;
+
+  /**
+   * @generated from field: int32 skipped = 9;
+   */
+  skipped: number;
+
+  /**
+   * @generated from field: int32 failed = 10;
+   */
+  failed: number;
+
+  /**
+   * @generated from field: string error = 11;
+   */
+  error: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp started_at = 12;
+   */
+  startedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp finished_at = 13;
+   */
+  finishedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.ConnectorRun.
+ * Use `create(ConnectorRunSchema)` to create a new message.
+ */
+export const ConnectorRunSchema: GenMessage<ConnectorRun> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 40);
+
+/**
+ * @generated from message copilot.v1.KnowledgeServiceListConnectorsRequest
+ */
+export type KnowledgeServiceListConnectorsRequest = Message<"copilot.v1.KnowledgeServiceListConnectorsRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+};
+
+/**
+ * Describes the message copilot.v1.KnowledgeServiceListConnectorsRequest.
+ * Use `create(KnowledgeServiceListConnectorsRequestSchema)` to create a new message.
+ */
+export const KnowledgeServiceListConnectorsRequestSchema: GenMessage<KnowledgeServiceListConnectorsRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 41);
+
+/**
+ * @generated from message copilot.v1.KnowledgeServiceListConnectorsResponse
+ */
+export type KnowledgeServiceListConnectorsResponse = Message<"copilot.v1.KnowledgeServiceListConnectorsResponse"> & {
+  /**
+   * @generated from field: repeated copilot.v1.KnowledgeConnector connectors = 1;
+   */
+  connectors: KnowledgeConnector[];
+};
+
+/**
+ * Describes the message copilot.v1.KnowledgeServiceListConnectorsResponse.
+ * Use `create(KnowledgeServiceListConnectorsResponseSchema)` to create a new message.
+ */
+export const KnowledgeServiceListConnectorsResponseSchema: GenMessage<KnowledgeServiceListConnectorsResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 42);
+
+/**
+ * @generated from message copilot.v1.SaveConnectorRequest
+ */
+export type SaveConnectorRequest = Message<"copilot.v1.SaveConnectorRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * Empty: create.
+   *
+   * @generated from field: string id = 2;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string name = 3;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string kind = 4;
+   */
+  kind: string;
+
+  /**
+   * @generated from field: string scope = 5;
+   */
+  scope: string;
+
+  /**
+   * @generated from field: map<string, string> config = 6;
+   */
+  config: { [key: string]: string };
+
+  /**
+   * Empty: keep the stored secret.
+   *
+   * @generated from field: string secret = 7;
+   */
+  secret: string;
+
+  /**
+   * @generated from field: string cron = 8;
+   */
+  cron: string;
+
+  /**
+   * @generated from field: string timezone = 9;
+   */
+  timezone: string;
+
+  /**
+   * @generated from field: bool enabled = 10;
+   */
+  enabled: boolean;
+
+  /**
+   * @generated from field: bool keep_deleted = 11;
+   */
+  keepDeleted: boolean;
+
+  /**
+   * @generated from field: int32 max_documents = 12;
+   */
+  maxDocuments: number;
+};
+
+/**
+ * Describes the message copilot.v1.SaveConnectorRequest.
+ * Use `create(SaveConnectorRequestSchema)` to create a new message.
+ */
+export const SaveConnectorRequestSchema: GenMessage<SaveConnectorRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 43);
+
+/**
+ * @generated from message copilot.v1.SaveConnectorResponse
+ */
+export type SaveConnectorResponse = Message<"copilot.v1.SaveConnectorResponse"> & {
+  /**
+   * @generated from field: copilot.v1.KnowledgeConnector connector = 1;
+   */
+  connector?: KnowledgeConnector | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.SaveConnectorResponse.
+ * Use `create(SaveConnectorResponseSchema)` to create a new message.
+ */
+export const SaveConnectorResponseSchema: GenMessage<SaveConnectorResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 44);
+
+/**
+ * @generated from message copilot.v1.DeleteConnectorRequest
+ */
+export type DeleteConnectorRequest = Message<"copilot.v1.DeleteConnectorRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string id = 2;
+   */
+  id: string;
+
+  /**
+   * @generated from field: bool keep_sources = 3;
+   */
+  keepSources: boolean;
+};
+
+/**
+ * Describes the message copilot.v1.DeleteConnectorRequest.
+ * Use `create(DeleteConnectorRequestSchema)` to create a new message.
+ */
+export const DeleteConnectorRequestSchema: GenMessage<DeleteConnectorRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 45);
+
+/**
+ * @generated from message copilot.v1.DeleteConnectorResponse
+ */
+export type DeleteConnectorResponse = Message<"copilot.v1.DeleteConnectorResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.DeleteConnectorResponse.
+ * Use `create(DeleteConnectorResponseSchema)` to create a new message.
+ */
+export const DeleteConnectorResponseSchema: GenMessage<DeleteConnectorResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 46);
+
+/**
+ * @generated from message copilot.v1.TestConnectorRequest
+ */
+export type TestConnectorRequest = Message<"copilot.v1.TestConnectorRequest"> & {
+  /**
+   * @generated from field: copilot.v1.SaveConnectorRequest connector = 1;
+   */
+  connector?: SaveConnectorRequest | undefined;
+
+  /**
+   * @generated from field: bool schedule_only = 2;
+   */
+  scheduleOnly: boolean;
+};
+
+/**
+ * Describes the message copilot.v1.TestConnectorRequest.
+ * Use `create(TestConnectorRequestSchema)` to create a new message.
+ */
+export const TestConnectorRequestSchema: GenMessage<TestConnectorRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 47);
+
+/**
+ * @generated from message copilot.v1.TestConnectorResponse
+ */
+export type TestConnectorResponse = Message<"copilot.v1.TestConnectorResponse"> & {
+  /**
+   * @generated from field: bool ok = 1;
+   */
+  ok: boolean;
+
+  /**
+   * @generated from field: string message = 2;
+   */
+  message: string;
+
+  /**
+   * First external ids found (at most 5).
+   *
+   * @generated from field: repeated string sample = 3;
+   */
+  sample: string[];
+
+  /**
+   * @generated from field: repeated google.protobuf.Timestamp next_runs = 4;
+   */
+  nextRuns: Timestamp[];
+};
+
+/**
+ * Describes the message copilot.v1.TestConnectorResponse.
+ * Use `create(TestConnectorResponseSchema)` to create a new message.
+ */
+export const TestConnectorResponseSchema: GenMessage<TestConnectorResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 48);
+
+/**
+ * @generated from message copilot.v1.RunConnectorRequest
+ */
+export type RunConnectorRequest = Message<"copilot.v1.RunConnectorRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string id = 2;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message copilot.v1.RunConnectorRequest.
+ * Use `create(RunConnectorRequestSchema)` to create a new message.
+ */
+export const RunConnectorRequestSchema: GenMessage<RunConnectorRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 49);
+
+/**
+ * @generated from message copilot.v1.RunConnectorResponse
+ */
+export type RunConnectorResponse = Message<"copilot.v1.RunConnectorResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.RunConnectorResponse.
+ * Use `create(RunConnectorResponseSchema)` to create a new message.
+ */
+export const RunConnectorResponseSchema: GenMessage<RunConnectorResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 50);
+
+/**
+ * @generated from message copilot.v1.ListConnectorRunsRequest
+ */
+export type ListConnectorRunsRequest = Message<"copilot.v1.ListConnectorRunsRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string connector_id = 2;
+   */
+  connectorId: string;
+
+  /**
+   * Default 20, at most 50.
+   *
+   * @generated from field: int32 limit = 3;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message copilot.v1.ListConnectorRunsRequest.
+ * Use `create(ListConnectorRunsRequestSchema)` to create a new message.
+ */
+export const ListConnectorRunsRequestSchema: GenMessage<ListConnectorRunsRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 51);
+
+/**
+ * @generated from message copilot.v1.ListConnectorRunsResponse
+ */
+export type ListConnectorRunsResponse = Message<"copilot.v1.ListConnectorRunsResponse"> & {
+  /**
+   * @generated from field: repeated copilot.v1.ConnectorRun runs = 1;
+   */
+  runs: ConnectorRun[];
+};
+
+/**
+ * Describes the message copilot.v1.ListConnectorRunsResponse.
+ * Use `create(ListConnectorRunsResponseSchema)` to create a new message.
+ */
+export const ListConnectorRunsResponseSchema: GenMessage<ListConnectorRunsResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 52);
+
+/**
+ * @generated from message copilot.v1.UpsertDocumentRequest
+ */
+export type UpsertDocumentRequest = Message<"copilot.v1.UpsertDocumentRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string connector_id = 2;
+   */
+  connectorId: string;
+
+  /**
+   * @generated from field: string external_id = 3;
+   */
+  externalId: string;
+
+  /**
+   * @generated from field: string version = 4;
+   */
+  version: string;
+
+  /**
+   * File name with extension (sets the media type when media_type is empty).
+   *
+   * @generated from field: string name = 5;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string media_type = 6;
+   */
+  mediaType: string;
+
+  /**
+   * @generated from field: bytes content = 7;
+   */
+  content: Uint8Array;
+};
+
+/**
+ * Describes the message copilot.v1.UpsertDocumentRequest.
+ * Use `create(UpsertDocumentRequestSchema)` to create a new message.
+ */
+export const UpsertDocumentRequestSchema: GenMessage<UpsertDocumentRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 53);
+
+/**
+ * @generated from message copilot.v1.UpsertDocumentResponse
+ */
+export type UpsertDocumentResponse = Message<"copilot.v1.UpsertDocumentResponse"> & {
+  /**
+   * @generated from field: string source_id = 1;
+   */
+  sourceId: string;
+
+  /**
+   * added | updated | unchanged
+   *
+   * @generated from field: string result = 2;
+   */
+  result: string;
+};
+
+/**
+ * Describes the message copilot.v1.UpsertDocumentResponse.
+ * Use `create(UpsertDocumentResponseSchema)` to create a new message.
+ */
+export const UpsertDocumentResponseSchema: GenMessage<UpsertDocumentResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 54);
+
+/**
+ * @generated from message copilot.v1.DeleteDocumentRequest
+ */
+export type DeleteDocumentRequest = Message<"copilot.v1.DeleteDocumentRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string connector_id = 2;
+   */
+  connectorId: string;
+
+  /**
+   * @generated from field: string external_id = 3;
+   */
+  externalId: string;
+};
+
+/**
+ * Describes the message copilot.v1.DeleteDocumentRequest.
+ * Use `create(DeleteDocumentRequestSchema)` to create a new message.
+ */
+export const DeleteDocumentRequestSchema: GenMessage<DeleteDocumentRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 55);
+
+/**
+ * @generated from message copilot.v1.DeleteDocumentResponse
+ */
+export type DeleteDocumentResponse = Message<"copilot.v1.DeleteDocumentResponse"> & {
+  /**
+   * @generated from field: bool deleted = 1;
+   */
+  deleted: boolean;
+};
+
+/**
+ * Describes the message copilot.v1.DeleteDocumentResponse.
+ * Use `create(DeleteDocumentResponseSchema)` to create a new message.
+ */
+export const DeleteDocumentResponseSchema: GenMessage<DeleteDocumentResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 56);
 
 /**
  * Knowledge (C-31): documents of a workspace (and a chat thread's attachments) → chunks with bge-m3 embeddings in
- * pgvector + an entity graph in Apache AGE; the expert searches it through the "knowledge" plugin.
+ * a vector store chosen per workspace (C-54) + an entity graph in Postgres (C-53); the expert searches it through the "knowledge" plugin.
  *
  * @generated from service copilot.v1.KnowledgeService
  */
@@ -750,6 +1982,142 @@ export const KnowledgeService: GenService<{
     methodKind: "unary";
     input: typeof GetGraphRequestSchema;
     output: typeof GetGraphResponseSchema;
+  },
+  /**
+   * Vector stores (C-54): instance stores (instance admin) and stores owned by one workspace (workspace.manage).
+   *
+   * @generated from rpc copilot.v1.KnowledgeService.ListStores
+   */
+  listStores: {
+    methodKind: "unary";
+    input: typeof ListStoresRequestSchema;
+    output: typeof ListStoresResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.KnowledgeService.SaveStore
+   */
+  saveStore: {
+    methodKind: "unary";
+    input: typeof SaveStoreRequestSchema;
+    output: typeof SaveStoreResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.KnowledgeService.DeleteStore
+   */
+  deleteStore: {
+    methodKind: "unary";
+    input: typeof DeleteStoreRequestSchema;
+    output: typeof DeleteStoreResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.KnowledgeService.TestStore
+   */
+  testStore: {
+    methodKind: "unary";
+    input: typeof TestStoreRequestSchema;
+    output: typeof TestStoreResponseSchema;
+  },
+  /**
+   * The store a workspace uses, a running move to another store, usage and quota.
+   *
+   * @generated from rpc copilot.v1.KnowledgeService.GetWorkspaceStore
+   */
+  getWorkspaceStore: {
+    methodKind: "unary";
+    input: typeof GetWorkspaceStoreRequestSchema;
+    output: typeof GetWorkspaceStoreResponseSchema;
+  },
+  /**
+   * Start moving the workspace's vectors to another store (rebuilt from chunk packs, no re-embedding).
+   *
+   * @generated from rpc copilot.v1.KnowledgeService.SetWorkspaceStore
+   */
+  setWorkspaceStore: {
+    methodKind: "unary";
+    input: typeof SetWorkspaceStoreRequestSchema;
+    output: typeof SetWorkspaceStoreResponseSchema;
+  },
+  /**
+   * Instance admin: default quota (workspace_id empty) or one workspace's quota.
+   *
+   * @generated from rpc copilot.v1.KnowledgeService.SetQuota
+   */
+  setQuota: {
+    methodKind: "unary";
+    input: typeof SetQuotaRequestSchema;
+    output: typeof SetQuotaResponseSchema;
+  },
+  /**
+   * Knowledge connectors (C-55): documents synced from S3/MinIO, Git (GitHub/GitLab/Gitea), web pages or sitemaps, or pushed through the API.
+   *
+   * @generated from rpc copilot.v1.KnowledgeService.ListConnectors
+   */
+  listConnectors: {
+    methodKind: "unary";
+    input: typeof KnowledgeServiceListConnectorsRequestSchema;
+    output: typeof KnowledgeServiceListConnectorsResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.KnowledgeService.SaveConnector
+   */
+  saveConnector: {
+    methodKind: "unary";
+    input: typeof SaveConnectorRequestSchema;
+    output: typeof SaveConnectorResponseSchema;
+  },
+  /**
+   * keep_sources: detach the connector's documents into plain sources instead of deleting them.
+   *
+   * @generated from rpc copilot.v1.KnowledgeService.DeleteConnector
+   */
+  deleteConnector: {
+    methodKind: "unary";
+    input: typeof DeleteConnectorRequestSchema;
+    output: typeof DeleteConnectorResponseSchema;
+  },
+  /**
+   * Checks a draft connector (reaches the source, lists a few documents) or, with schedule_only, its cron and time zone.
+   *
+   * @generated from rpc copilot.v1.KnowledgeService.TestConnector
+   */
+  testConnector: {
+    methodKind: "unary";
+    input: typeof TestConnectorRequestSchema;
+    output: typeof TestConnectorResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.KnowledgeService.RunConnector
+   */
+  runConnector: {
+    methodKind: "unary";
+    input: typeof RunConnectorRequestSchema;
+    output: typeof RunConnectorResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.KnowledgeService.ListConnectorRuns
+   */
+  listConnectorRuns: {
+    methodKind: "unary";
+    input: typeof ListConnectorRunsRequestSchema;
+    output: typeof ListConnectorRunsResponseSchema;
+  },
+  /**
+   * Push connectors: add or replace one document by external id; unchanged versions or content are skipped.
+   *
+   * @generated from rpc copilot.v1.KnowledgeService.UpsertDocument
+   */
+  upsertDocument: {
+    methodKind: "unary";
+    input: typeof UpsertDocumentRequestSchema;
+    output: typeof UpsertDocumentResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.KnowledgeService.DeleteDocument
+   */
+  deleteDocument: {
+    methodKind: "unary";
+    input: typeof DeleteDocumentRequestSchema;
+    output: typeof DeleteDocumentResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_copilot_v1_knowledge, 0);
