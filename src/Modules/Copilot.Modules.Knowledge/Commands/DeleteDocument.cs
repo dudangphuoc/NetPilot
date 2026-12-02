@@ -15,7 +15,7 @@ public sealed class DeleteDocumentCommandHandler(IReadSession db, ICurrentUser u
     public async ValueTask<bool> Handle(DeleteDocumentCommand c, CancellationToken ct)
     {
         var connector = await PushConnector.LoadAsync(db, user, auth, c.WorkspaceId, c.ConnectorId, ct);
-        var existing = await db.GetConnectorSourceAsync(c.WorkspaceId, connector.Id, c.ExternalId, ct);
-        return existing is not null && await documents.DeleteAsync(c.WorkspaceId, connector.Id, existing, ct);
+        var existing = await documents.FindAsync(connector, c.ExternalId, ct);
+        return existing is not null && await documents.DeleteAsync(c.WorkspaceId, connector.Id, connector.ContextPackId, existing, ct);
     }
 }

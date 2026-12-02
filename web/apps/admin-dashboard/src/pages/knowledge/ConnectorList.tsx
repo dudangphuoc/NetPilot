@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
-import type { KnowledgeConnector } from "@copilot/client";
-import { Badge, Empty, locale, RelTime, t } from "@copilot/ui";
+import { useQuery } from "@tanstack/react-query";
+import { api, type ContextPack, type KnowledgeConnector } from "@copilot/client";
+import { Badge, Empty, locale, RelTime, t, useWorkspaceId } from "@copilot/ui";
+import { packLabel } from "./ContextFormat";
 import { connectorKindLabel, connectorScopeLabel, runCounts, runStatusLabel, runTone, zoneTime, type ConnectorTest } from "./ConnectorFormat";
 
 export type ConnectorActions = {
@@ -27,7 +29,7 @@ function target(c: KnowledgeConnector): string {
   return c.id;
 }
 
-function ConnectorRow({ c, a }: { c: KnowledgeConnector; a: ConnectorActions }) {
+function ConnectorRow({ c, a, packs }: { c: KnowledgeConnector; a: ConnectorActions; packs: Map<string, ContextPack> }) {
   const push = c.kind === "push";
   const run = c.lastRun;
   const test = a.tests[c.id];
@@ -47,7 +49,10 @@ function ConnectorRow({ c, a }: { c: KnowledgeConnector; a: ConnectorActions }) 
           <Line label={push ? "Id" : t("Nguồn")}><span className="mono break-all">{target(c)}</span></Line>
           {!push && <Line label={t("Lịch")}>{c.cron ? <><span className="mono">{c.cron}</span> · {c.timezone}</> : t("Thủ công")}</Line>}
           {!push && c.cron && c.enabled && <Line label={t("Lần chạy kế")}><span className="tabular-nums">{zoneTime(c.nextRunAt, c.timezone)}</span></Line>}
-          <Line label={t("Tài liệu")}><span className="tabular-nums">{c.documents.toLocaleString(locale())}</span></Line>
+          {c.target === "context" && (
+            <Line label={t("Đích")}><span className="break-words">→ {packs.has(c.contextPackId) ? packLabel(packs.get(c.contextPackId)!) : <span className="mono">{c.contextPackId.slice(0, 8)}</span>}</span></Line>
+          )}
+          <Line label={c.target === "context" ? t("Item") : t("Tài liệu")}><span className="tabular-nums">{c.documents.toLocaleString(locale())}</span></Line>
           {!push && (
             <Line label={t("Lần cuối")}>
               {run ? (
@@ -81,9 +86,13 @@ function ConnectorRow({ c, a }: { c: KnowledgeConnector; a: ConnectorActions }) 
 }
 
 export function ConnectorList({ connectors, actions, empty }: { connectors: KnowledgeConnector[]; actions: ConnectorActions; empty: string }) {
+  const ws = useWorkspaceId();
+  const anyContext = connectors.some((c) => c.target === "context");
+  const list = useQuery({ queryKey: ["context-packs", ws], queryFn: () => api.context.listContextPacks({ workspaceId: ws }), enabled: anyContext });
+  const packs = new Map((list.data?.packs ?? []).map((p) => [p.id, p]));
   return (
     <section className="card !p-0">
-      {connectors.length === 0 ? <Empty>{empty}</Empty> : <ul>{connectors.map((c) => <ConnectorRow key={c.id} c={c} a={actions} />)}</ul>}
+      {connectors.length === 0 ? <Empty>{empty}</Empty> : <ul>{connectors.map((c) => <ConnectorRow key={c.id} c={c} a={actions} packs={packs} />)}</ul>}
     </section>
   );
 }

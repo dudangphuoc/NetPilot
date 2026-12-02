@@ -7,7 +7,7 @@ public static partial class ConnectorSql
     [SqlQuery("Knowledge/InsertConnector.sql")]
     public static partial Task InsertConnectorAsync(this IWriteSession db, Guid id, Guid workspaceId, string kind, string scope, string name, string config,
         byte[]? secret, int? keyVersion, string secretHint, string cron, string timezone, bool enabled, bool keepDeleted, int maxDocuments, Guid? ownerUserId,
-        Guid createdBy, DateTimeOffset? nextRunAt, DateTimeOffset now, CancellationToken ct);
+        Guid createdBy, DateTimeOffset? nextRunAt, DateTimeOffset now, string target, Guid? contextPackId, CancellationToken ct);
 
     [SqlQuery("Knowledge/UpdateConnector.sql")]
     public static partial Task<int> UpdateConnectorAsync(this IWriteSession db, Guid workspaceId, Guid id, string name, string config, string cron,

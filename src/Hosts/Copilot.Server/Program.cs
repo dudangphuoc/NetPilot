@@ -5,6 +5,7 @@ using Copilot.Security;
 using Copilot.Server;
 using Copilot.Server.Http;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.AI;
 
 var builder = WebApplication.CreateSlimBuilder(args);
 builder.Host.UseDefaultServiceProvider(o =>
@@ -21,7 +22,9 @@ builder.Services.AddSingleton(new AgentDefinition(ExpertAgent.Key, 1, "Copilot",
     new AgentLimits(MaxSteps: 24, ToolTimeoutSeconds: 180), Partials: new Dictionary<string, string> { [ExpertAgent.TemplateKey] = ExpertAgent.Instructions },
     Dynamic: true));
 builder.Services.AddSingleton<ITemplateRenderer, TemplateRenderer>();
-builder.Services.AddSingleton<AgentLoop>();
+builder.Services.AddSingleton(sp => new AgentLoop(sp.GetRequiredService<IChatClient>(), sp.GetRequiredService<IAgentCatalog>(), sp.GetRequiredService<ToolCatalog>(),
+    sp.GetServices<IToolMiddleware>(), sp.GetServices<IRunMiddleware>(), sp.GetRequiredService<IRunStore>(), sp.GetRequiredService<ITemplateRenderer>(),
+    sp.GetRequiredService<IClock>(), sp.GetService<IRunEnvironments>(), sp.GetService<IRunContextSource>()));
 builder.Services.AddSingleton<IAgentEngine>(sp => sp.GetRequiredService<AgentLoop>());
 builder.Services.AddCopilotModules(builder.Configuration);
 builder.Services.AddCopilotTelemetry(builder.Configuration);

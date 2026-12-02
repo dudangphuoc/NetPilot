@@ -13,7 +13,8 @@ public static class McpRpc
 
     public sealed record Reply(JsonObject? Body, string? SessionId = null);
 
-    public static async Task<Reply> DispatchAsync(JsonObject message, McpSessions sessions, string? sessionId, Guid? workspace, CancellationToken ct)
+    public static async Task<Reply> DispatchAsync(JsonObject message, McpSessions sessions, string? sessionId, Guid? workspace, CancellationToken ct,
+        McpContextAccess? context = null)
     {
         var id = message["id"]?.DeepClone();
         if (id is null) return new(null);
@@ -28,6 +29,11 @@ public static class McpRpc
                 "ping" => new(Result(id, new JsonObject())),
                 "tools/list" => new(Result(id, ToolList(await sessions.ToolsAsync(workspace, ct)))),
                 "tools/call" => new(Result(id, await CallAsync(p, sessions, sessionId, workspace, ct))),
+                "resources/list" => new(await McpResources.ListAsync(id, context, p, ct)),
+                "resources/read" => new(await McpResources.ReadAsync(id, context, p, ct)),
+                "resources/templates/list" => new(McpResources.Templates(id)),
+                "prompts/list" => new(await McpPrompts.ListAsync(id, context, ct)),
+                "prompts/get" => new(await McpPrompts.GetAsync(id, context, p, ct)),
                 _ => new(Error(id, -32601, $"Method not found: {method}")),
             };
         }
@@ -44,9 +50,15 @@ public static class McpRpc
         return new(Result(id, new JsonObject
         {
             ["protocolVersion"] = Versions.Contains(asked) ? asked : Versions[0],
-            ["capabilities"] = new JsonObject { ["tools"] = new JsonObject { ["listChanged"] = false } },
+            ["capabilities"] = new JsonObject
+            {
+                ["tools"] = new JsonObject { ["listChanged"] = false },
+                ["resources"] = new JsonObject { ["listChanged"] = false, ["subscribe"] = false },
+                ["prompts"] = new JsonObject { ["listChanged"] = false },
+            },
             ["serverInfo"] = new JsonObject { ["name"] = "copilot", ["version"] = "1.0.0" },
-            ["instructions"] = "Copilot workspace tools (files, reports, knowledge, workspace MCP tools). Calls are governed: a denied call or one needing approval returns an error explaining why.",
+            ["instructions"] = "Copilot workspace tools (files, reports, knowledge, workspace MCP tools). Calls are governed: a denied call or one needing approval returns an error explaining why. "
+                + "Working context (shared, workspace and personal skills, agents, hooks and rules) is exposed as context:// resources, skill prompts and the context_list, context_get and context_search tools.",
         }), session);
     }
 

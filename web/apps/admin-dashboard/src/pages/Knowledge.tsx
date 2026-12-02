@@ -5,6 +5,7 @@ import { api, errorMessage, type KnowledgeSource } from "@copilot/client";
 import { Badge, Card, cx, Empty, ErrorBox, PageHeader, RelTime, Sheet, Skeleton, Stat, StatusBadge, t, Tabs, useSession, useWorkspaceId } from "@copilot/ui";
 import { GraphTab } from "./graph/GraphTab";
 import { ConnectorTab } from "./knowledge/ConnectorTab";
+import { ContextTab } from "./knowledge/ContextTab";
 import { shorten } from "./knowledge/ConnectorFormat";
 import { StoreTab } from "./knowledge/StoreTab";
 import { usePeople } from "./runView";
@@ -13,15 +14,18 @@ const tone: Record<string, string> = { queued: "pending", processing: "running",
 
 export function Knowledge() {
   const ws = useWorkspaceId();
-  const [tab, setTab] = useState<"sources" | "search" | "graph" | "connectors" | "infra">("sources");
+  const [tab, setTab] = useState<"sources" | "search" | "graph" | "connectors" | "context" | "infra">("sources");
   return (
     <>
       <PageHeader title={t("Tri thức")}>{t("Tài liệu → chunk → embedding bge-m3 → store vector của workspace → đồ thị thực thể theo từng workspace. Chuyên gia tra cứu bằng knowledge_search và trích nguồn.")}</PageHeader>
-      <Tabs tabs={[{ key: "sources", label: t("Nguồn") }, { key: "search", label: t("Tìm thử") }, { key: "graph", label: t("Đồ thị") }, { key: "connectors", label: t("Connector") }, { key: "infra", label: t("Hạ tầng") }]} value={tab} onChange={setTab} />
+      <div className="max-w-full shrink-0 overflow-x-auto">
+        <Tabs tabs={[{ key: "sources", label: t("Nguồn") }, { key: "search", label: t("Tìm thử") }, { key: "graph", label: t("Đồ thị") }, { key: "connectors", label: t("Connector") }, { key: "context", label: t("Ngữ cảnh") }, { key: "infra", label: t("Hạ tầng") }]} value={tab} onChange={setTab} />
+      </div>
       {tab === "sources" && <Sources />}
       {tab === "search" && <SearchTry />}
       {tab === "graph" && <GraphTab />}
       {tab === "connectors" && <ConnectorTab key={ws} />}
+      {tab === "context" && <ContextTab key={ws} />}
       {tab === "infra" && <StoreTab key={ws} />}
     </>
   );

@@ -354,6 +354,10 @@ message KnowledgeConnector {
   int32 documents = 18;
   google.protobuf.Timestamp created_at = 19;
   google.protobuf.Timestamp updated_at = 20;
+  // sources | context
+  string target = 21;
+  // Context pack written when target is context.
+  string context_pack_id = 22;
 }
 message ConnectorRun {
   string id = 1;
@@ -394,6 +398,8 @@ message SaveConnectorRequest {
   bool enabled = 10;
   bool keep_deleted = 11;
   int32 max_documents = 12;
+  string target = 13;
+  string context_pack_id = 14;
 }
 message SaveConnectorResponse {
   KnowledgeConnector connector = 1;
@@ -440,6 +446,7 @@ message UpsertDocumentRequest {
   bytes content = 7;
 }
 message UpsertDocumentResponse {
+  // Knowledge source id (context item id when the connector targets a context pack).
   string source_id = 1;
   // added | updated | unchanged
   string result = 2;

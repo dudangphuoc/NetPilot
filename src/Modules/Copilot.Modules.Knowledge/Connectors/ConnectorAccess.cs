@@ -31,7 +31,14 @@ public static class ConnectorAccess
     {
         var row = await db.GetConnectorAsync(workspaceId, id, ct) ?? throw NotFound();
         await RequireAsync(user, auth, workspaceId, row.Scope, row.OwnerUserId, ct);
+        RequireSharedEditor(user, row.Scope, row.Target);
         return row;
+    }
+
+    public static void RequireSharedEditor(ICurrentUser user, string scope, string target)
+    {
+        if (scope != ConnectorScopes.Instance || target != ConnectorTargets.Context || user.IsSystem || user.KeyWorkspaceId is null) return;
+        throw new ForbiddenException("IAM_PERMISSION_DENIED", "A connector writing into a shared context pack needs a sign-in or an API key not bound to a workspace");
     }
 
     public static NotFoundException NotFound() => new("KNOWLEDGE_CONNECTOR_NOT_FOUND", "No such connector");

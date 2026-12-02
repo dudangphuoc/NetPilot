@@ -31,6 +31,7 @@ public static partial class GrpcScenarios
         yield return new("grpc_bad_uuid_is_invalid_argument", async () =>
             await Status(() => client.ListEmbedKeysAsync(new ListEmbedKeysRequest { WorkspaceId = "nope" }, auth).ResponseAsync) is (StatusCode.InvalidArgument, _, _) ? null : "not invalid argument");
         if (knowledgeDir is not null) yield return new("knowledge_push_folder_real_stack", () => KnowledgePushFolder(channel, client, auth, knowledgeDir));
+        if (knowledgeDir is not null) yield return new("knowledge_context_folder_real_stack", () => KnowledgeContextFolder(channel, client, auth, knowledgeDir, url, apiKey));
     }
 
     private static async Task<string?> ProviderRoundTrip(GrpcChannel channel, Metadata auth)

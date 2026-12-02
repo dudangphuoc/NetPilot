@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using Copilot.Data;
 using Copilot.Modules.Files.Storage;
+using Copilot.Modules.Knowledge.Context;
 using Copilot.Modules.Knowledge.Ingestion;
 using Copilot.Modules.Knowledge.Persistence;
 using Copilot.Modules.Knowledge.Stores;
@@ -10,10 +11,20 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Copilot.Modules.Knowledge.Connectors;
 
 public sealed class ConnectorDocuments(IServiceScopeFactory scopes, FileStore files, KnowledgeQuotas quotas, IVectorIndex vectors, IGraphIndex graph,
-    ChunkPackStore packs, IClock clock)
+    ChunkPackStore packs, IContextWriter contexts, IClock clock)
 {
+    public async Task<List<ConnectorSourceRow>> ExistingAsync(Guid workspaceId, Guid connectorId, Guid? contextPackId, int limit, CancellationToken ct) =>
+        contextPackId is { } pack ? [.. await contexts.ConnectorItemsAsync(pack, connectorId, limit, ct)]
+            : await ReadAsync(db => db.ConnectorSourcesAsync(workspaceId, connectorId, limit, ct));
+
+    public async Task<ConnectorSourceRow?> FindAsync(ConnectorRow connector, string externalId, CancellationToken ct) =>
+        connector.ContextPackId is { } pack
+            ? (await contexts.ConnectorItemsAsync(pack, connector.Id, int.MaxValue, ct)).FirstOrDefault(i => string.Equals(i.ExternalId, externalId, StringComparison.Ordinal))
+            : await ReadAsync(db => db.GetConnectorSourceAsync(connector.WorkspaceId, connector.Id, externalId, ct));
+
     public async Task<DocumentSync> SyncAsync(ConnectorRow connector, ConnectorDocument document, ConnectorSourceRow? existing, CancellationToken ct)
     {
+        if (connector.ContextPackId is { } pack) return await contexts.SyncAsync(pack, connector.Id, connector.CreatedBy, document, existing, ct);
         if (!KnowledgeStore.Indexable(document.MediaType)) return new(DocumentOutcome.Unsupported, existing?.Id);
         if (existing is not null && existing.Version == document.Version) return new(DocumentOutcome.Unchanged, existing.Id);
         var content = await document.ReadAsync(ct);
@@ -39,6 +50,9 @@ public sealed class ConnectorDocuments(IServiceScopeFactory scopes, FileStore fi
         }
         return await SettleAsync(connector, current, file, previous);
     }
+
+    public Task<bool> DeleteAsync(Guid workspaceId, Guid connectorId, Guid? contextPackId, ConnectorSourceRow source, CancellationToken ct) =>
+        contextPackId is { } pack ? contexts.DeleteAsync(pack, connectorId, source.Id, ct) : DeleteAsync(workspaceId, connectorId, source, ct);
 
     public async Task<bool> DeleteAsync(Guid workspaceId, Guid connectorId, ConnectorSourceRow source, CancellationToken ct)
     {

@@ -67,6 +67,11 @@ Already at home in Claude Code or Codex? Let them use the **workspace's tools an
   app carries on, otherwise it gets an error.
 - Questions about internal documents: the app calls the `ask_agent` tool (the workspace's expert answers, with sources).
 - To also keep the questions and answers: copy the hook configuration shown with the key (Claude Code, Codex).
+- **Your team's shared context** (rules, skills, conventions) is available in the app, no per-machine copies:
+  - `context://…` resources: attach a rule or skill to the conversation.
+  - Skill prompts: each skill is a prompt with a `task` field for what you want done.
+  - `context_search`, `context_get` tools: the app finds and reads the right item when needed.
+  You only see shared context, your key's workspace context, and your own.
 
 ## 7. FAQ
 

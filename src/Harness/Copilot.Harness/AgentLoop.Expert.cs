@@ -41,6 +41,9 @@ public sealed partial class AgentLoop
                 loaded.Add((JsonNode?)pattern);
             }
         }
-        return AddResult(run, call.CallId, new JsonObject { ["loaded"] = loaded, ["active"] = new JsonArray([.. run.LoadedTools.Select(t => (JsonNode?)t)]) }.ToJsonString(), false);
+        var context = loaded.Count == 0 ? "" : await AttachContextAsync(true, run, [.. loaded.Select(p => (string)p!)], ct);
+        var result = new JsonObject { ["loaded"] = loaded, ["active"] = new JsonArray([.. run.LoadedTools.Select(t => (JsonNode?)t)]) };
+        if (context.Length > 0) result["context"] = context;
+        return AddResult(run, call.CallId, result.ToJsonString(), false);
     }
 }

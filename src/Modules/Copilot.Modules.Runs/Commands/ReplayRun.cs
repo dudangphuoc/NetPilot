@@ -21,7 +21,7 @@ public sealed class ReplayRunCommandHandler(RunAccess access, IRunStore store, Q
         {
             RunId = Guid.CreateVersion7().ToString(), ThreadId = "replay:" + run.RunId, Agent = run.Agent, UserId = run.UserId, WorkspaceId = run.WorkspaceId, Model = run.Model, Environment = run.Environment,
             AgentVersion = run.AgentVersion, Status = RunStatus.Interrupted, Step = c.FromStep - 1, Messages = [.. run.Messages.Take(cut)],
-            ClientTools = [.. run.ClientTools], LoadedTools = [.. run.LoadedTools],
+            ClientTools = [.. run.ClientTools], LoadedTools = [.. run.LoadedTools], AttachedContexts = [.. run.AttachedContexts],
         };
         await store.SaveAsync(replay, ct);
         await queue.EnqueueAsync(new ResumeRequest(replay.RunId, [], []), ct);

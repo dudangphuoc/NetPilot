@@ -1,0 +1,199 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Working context (C-56): shared, workspace and personal context packs of Markdown items (skills, agents, hooks, rules),
+// summarized without an LLM, embedded for semantic search, served over MCP and injected into agent runs within token budgets.
+service ContextService {
+  // Packs the caller can read: shared ones, and with workspace_id the workspace's and the caller's personal packs there.
+  rpc ListContextPacks(ListContextPacksRequest) returns (ListContextPacksResponse);
+  rpc SaveContextPack(SaveContextPackRequest) returns (SaveContextPackResponse);
+  rpc DeleteContextPack(DeleteContextPackRequest) returns (DeleteContextPackResponse);
+  rpc ListContextItems(ListContextItemsRequest) returns (ListContextItemsResponse);
+  // version 0: current content; otherwise one of the kept versions.
+  rpc GetContextItem(GetContextItemRequest) returns (GetContextItemResponse);
+  rpc SaveContextItem(SaveContextItemRequest) returns (SaveContextItemResponse);
+  rpc DeleteContextItem(DeleteContextItemRequest) returns (DeleteContextItemResponse);
+  rpc ListContextItemVersions(ListContextItemVersionsRequest) returns (ListContextItemVersionsResponse);
+  rpc SearchContext(SearchContextRequest) returns (SearchContextResponse);
+  rpc GetContextSettings(GetContextSettingsRequest) returns (GetContextSettingsResponse);
+  // Instance admin: token budgets per layer, summary length, stale days, kept versions.
+  rpc SetContextSettings(SetContextSettingsRequest) returns (SetContextSettingsResponse);
+  // The context block a run would receive for a question and the MCP servers whose tools it loads.
+  rpc PreviewContext(PreviewContextRequest) returns (PreviewContextResponse);
+}
+
+message ContextPack {
+  string id = 1;
+  // shared | workspace | personal
+  string layer = 2;
+  string workspace_id = 3;
+  string owner_user_id = 4;
+  // Slug used in context:// URIs.
+  string name = 5;
+  string title = 6;
+  string description = 7;
+  // Inject the pack's index into every run that can read it.
+  bool auto_inject = 8;
+  // MCP server name (its tools are <server>__<tool>); empty: not attached.
+  string mcp_server = 9;
+  int32 version = 10;
+  int32 items = 11;
+  int32 stale_items = 12;
+  bool editable = 13;
+  // Connectors writing into this pack.
+  int32 connectors = 14;
+  google.protobuf.Timestamp created_at = 15;
+  google.protobuf.Timestamp updated_at = 16;
+}
+message ContextItem {
+  string id = 1;
+  string pack_id = 2;
+  string uri = 3;
+  string path = 4;
+  // skill | agent | hook | style | tool | rule | doc
+  string kind = 5;
+  string title = 6;
+  string summary = 7;
+  bool summary_manual = 8;
+  // Estimated tokens of the index line.
+  int32 summary_tokens = 9;
+  // Only in GetContextItem.
+  string content = 10;
+  string content_sha256 = 11;
+  int32 version = 12;
+  // queued | processing | ready | failed
+  string embed_status = 13;
+  string embed_error = 14;
+  bool stale = 15;
+  google.protobuf.Timestamp last_used_at = 16;
+  // Set when a connector owns the item.
+  string connector_id = 17;
+  google.protobuf.Timestamp created_at = 18;
+  google.protobuf.Timestamp updated_at = 19;
+  // The kind was set by hand; syncs and saves without a kind keep it.
+  bool kind_manual = 20;
+}
+message ContextItemVersion {
+  int32 version = 1;
+  string content_sha256 = 2;
+  string created_by = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+message ContextSettings {
+  int32 shared_tokens = 1;
+  int32 workspace_tokens = 2;
+  int32 personal_tokens = 3;
+  int32 mcp_tokens = 4;
+  int32 summary_tokens = 5;
+  int32 stale_days = 6;
+  int32 keep_versions = 7;
+}
+message ListContextPacksRequest {
+  string workspace_id = 1;
+}
+message ListContextPacksResponse {
+  repeated ContextPack packs = 1;
+}
+message SaveContextPackRequest {
+  // Empty: create.
+  string id = 1;
+  string layer = 2;
+  string workspace_id = 3;
+  string name = 4;
+  string title = 5;
+  string description = 6;
+  bool auto_inject = 7;
+  string mcp_server = 8;
+}
+message SaveContextPackResponse {
+  ContextPack pack = 1;
+}
+message DeleteContextPackRequest {
+  string id = 1;
+}
+message DeleteContextPackResponse {}
+message ListContextItemsRequest {
+  string pack_id = 1;
+  string kind = 2;
+  // Matches path or title.
+  string query = 3;
+  // Path of the last item of the previous page.
+  string after = 4;
+  // Default 100, at most 200.
+  int32 limit = 5;
+}
+message ListContextItemsResponse {
+  repeated ContextItem items = 1;
+  string next = 2;
+}
+message GetContextItemRequest {
+  string id = 1;
+  int32 version = 2;
+}
+message GetContextItemResponse {
+  ContextItem item = 1;
+}
+message SaveContextItemRequest {
+  // Empty: create.
+  string id = 1;
+  string pack_id = 2;
+  string path = 3;
+  // Empty: derived from the path and front matter.
+  string kind = 4;
+  string title = 5;
+  // Empty: generated from the front matter description or the first paragraph.
+  string summary = 6;
+  string content = 7;
+}
+message SaveContextItemResponse {
+  ContextItem item = 1;
+}
+message DeleteContextItemRequest {
+  string id = 1;
+}
+message DeleteContextItemResponse {}
+message ListContextItemVersionsRequest {
+  string id = 1;
+}
+message ListContextItemVersionsResponse {
+  repeated ContextItemVersion versions = 1;
+}
+message SearchContextRequest {
+  string workspace_id = 1;
+  string query = 2;
+  // Default 6, at most 20.
+  int32 limit = 3;
+}
+message ContextHit {
+  ContextItem item = 1;
+  double score = 2;
+  string snippet = 3;
+}
+message SearchContextResponse {
+  repeated ContextHit hits = 1;
+}
+message GetContextSettingsRequest {}
+message GetContextSettingsResponse {
+  ContextSettings settings = 1;
+}
+message SetContextSettingsRequest {
+  ContextSettings settings = 1;
+}
+message SetContextSettingsResponse {
+  ContextSettings settings = 1;
+}
+message PreviewContextRequest {
+  string workspace_id = 1;
+  string question = 2;
+  repeated string mcp_servers = 3;
+}
+message PreviewContextResponse {
+  string text = 1;
+  int32 tokens = 2;
+  repeated string attached = 3;
+}

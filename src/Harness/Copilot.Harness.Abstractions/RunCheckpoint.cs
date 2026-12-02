@@ -42,6 +42,8 @@ public sealed class RunCheckpoint
 
     public List<string> RoutedPlugins { get; init; } = [];
 
+    public List<string> AttachedContexts { get; init; } = [];
+
     public bool ToolChecked { get; set; }
 
     public Dictionary<string, string> Profile { get; init; } = [];

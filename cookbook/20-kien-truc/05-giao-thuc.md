@@ -9,7 +9,7 @@ Quyết định nền: C-10 (proto là hợp đồng duy nhất, kể cả chat)
 | **Connect / gRPC-Web** (`proto/copilot/v1`) | Protobuf | Chatbox, Admin Dashboard, CLI, SDK .NET | P1 |
 | **Plugin gRPC** (`proto/copilot/plugin/v1`) | Protobuf | MAF runner, plugin lớn | P1 (MAF runner nếu cần) |
 | **MCP client** (HTTP / stdio) | JSON-RPC (chuẩn MCP) | Tools module gọi plugin MCP | P1 (HTTP) · P2 (stdio) |
-| **MCP server** `POST /mcp` | JSON-RPC (chuẩn MCP) | Claude, Cursor, agent ngoài | P2 |
+| **MCP server** `POST /mcp` | JSON-RPC (chuẩn MCP): tool, resource `context://…`, prompt theo kỹ năng (C-56) | App và agent ngoài | P2 |
 | **A2A** `/a2a/{agent}` + agent card | JSON-RPC (chuẩn A2A) | Agent khác | P2 |
 | AG-UI / OpenAI-compatible | JSON | Chỉ khi cần tương thích CopilotKit / công cụ OpenAI | P3, dạng adapter |
 
@@ -68,6 +68,7 @@ Server ↔ plugin trên một kết nối hai chiều (plugin là server gRPC tr
 
 ## 5. MCP server (P2)
 Như t-platform `McpServer`: agent `published` có cờ `exposeAsMcp` → tool MCP `ask_<agent_key>`; tool nội bộ có cờ `public` cũng có thể lộ ra. Auth bằng API key người dùng.
+Đã làm: [20/10](10-connector-tai-khoan.md#5a-đã-làm-mcp-0102-2026-11-27) §5a–§5b; ngữ cảnh làm việc (`resources/*`, `prompts/*`, tool `context_*`): §5c.
 
 ## 6. Phiên bản
 Proto `copilot.v1` / `copilot.plugin.v1`; đổi phá vỡ → `v2` song song. Gate `buf breaking` so với baseline `proto/baseline.binpb` (cách làm của t-platform).

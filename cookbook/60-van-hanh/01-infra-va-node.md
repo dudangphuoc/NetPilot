@@ -82,3 +82,16 @@ cách hoạt động, quyền và mã lỗi: [20/09](../20-kien-truc/09-tri-thuc
   không có `tzdata` thì lưu hay kiểm connector với múi giờ khác `UTC` bị từ chối `KNOWLEDGE_CONNECTOR_CRON` (`unknown time zone`), còn connector
   đã lưu với múi giờ đó chạy nốt lần đã hẹn rồi ngừng chạy theo lịch (log node ghi cảnh báo; **Đồng bộ ngay** vẫn chạy được).
 - Connector cần node ra được Internet (hoặc tới nguồn nội bộ); HTTP của connector không đi qua proxy.
+
+## Ngữ cảnh làm việc
+Context pack (C-56) dùng chung DB chính và embedding với tri thức; không cần dịch vụ mới. Cách dùng: [20/09](../20-kien-truc/09-tri-thuc.md#ngữ-cảnh-làm-việc-c-56).
+
+| Khoá (`Knowledge:…`) | Mặc định | Ý nghĩa |
+|---|---|---|
+| `ContextWorkers` | 1 | Số vòng nhúng item ngữ cảnh song song trên mỗi node (không hợp lệ hoặc ≤ 0 thì dùng 1) |
+| `EmbeddingEndpoint` | `Providers:Default:Endpoint` | Endpoint embedding (`/v1`), dùng chung cho tài liệu và ngữ cảnh |
+
+- Ngân sách token, độ dài tóm tắt, số ngày stale, số phiên bản giữ **không** nằm trong `appsettings`: chúng ở bảng `knowledge.context_settings`
+  và sửa ở Admin Dashboard → Tri thức → Ngữ cảnh. Node đọc lại sau tối đa 60 s.
+- Mỗi vòng nhúng hỏi việc mới mỗi 3 s. Ngoài ra mỗi node có một vòng đánh dấu item stale, chạy lúc khởi động rồi mỗi giờ một lần.
+- Biến môi trường dùng `__`, ví dụ `Knowledge__ContextWorkers=2`.

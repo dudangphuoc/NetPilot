@@ -114,12 +114,16 @@ export function ConnectorTab() {
           onClose={() => { setRemoving(null); remove.reset(); }} onConfirm={() => remove.mutate({ c: removing, keep: keepSources })}>
           <div className="space-y-2">
             <ErrorBox error={remove.error ? errorMessage(remove.error) : null} />
-            <p>{keepSources
+            <p>{removing.target === "context"
+              ? (keepSources
+                ? t("Connector bị xoá; {n} item được giữ trong pack, tách khỏi connector và không còn tự đồng bộ.", { n: removing.documents })
+                : t("Connector và {n} item của nó trong pack bị xoá (dọn dần ở nền). Thao tác này không hoàn tác được.", { n: removing.documents }))
+              : keepSources
               ? t("Connector bị xoá; {n} tài liệu được giữ lại thành nguồn thường và không còn tự đồng bộ.", { n: removing.documents })
               : t("Connector và {n} tài liệu của nó bị xoá (dọn dần ở nền). Thao tác này không hoàn tác được.", { n: removing.documents })}</p>
             <label className="flex items-center gap-2 text-sm text-fg">
               <input type="checkbox" checked={keepSources} onChange={(e) => setKeepSources(e.target.checked)} />
-              {t("Giữ tài liệu thành nguồn thường")}
+              {removing.target === "context" ? t("Giữ item trong pack (tách khỏi connector)") : t("Giữ tài liệu thành nguồn thường")}
             </label>
           </div>
         </ConfirmDialog>

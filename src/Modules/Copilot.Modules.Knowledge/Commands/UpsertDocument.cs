@@ -22,7 +22,7 @@ public sealed class UpsertDocumentCommandHandler(IReadSession db, ICurrentUser u
             throw new InvalidArgumentException("VALIDATION_FAILED", "external_id and version: no control characters");
         FileStore.Validate(c.Name, c.Content);
         var connector = await PushConnector.LoadAsync(db, user, auth, c.WorkspaceId, c.ConnectorId, ct);
-        var existing = await db.GetConnectorSourceAsync(c.WorkspaceId, connector.Id, c.ExternalId, ct);
+        var existing = await documents.FindAsync(connector, c.ExternalId, ct);
         var document = new ConnectorDocument(c.ExternalId, c.Name, MediaTypes.Normalize(c.MediaType.Trim(), c.Name), c.Version, _ => Task.FromResult(c.Content));
         var sync = await documents.SyncAsync(connector, document, existing, ct);
         return sync.Outcome switch

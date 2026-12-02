@@ -6,7 +6,8 @@ using Microsoft.Extensions.AI;
 namespace Copilot.Harness;
 
 public sealed partial class AgentLoop(IChatClient chat, IAgentCatalog agents, ToolCatalog tools, IEnumerable<IToolMiddleware> toolMiddleware,
-    IEnumerable<IRunMiddleware> runMiddleware, IRunStore store, ITemplateRenderer renderer, IClock clock, IRunEnvironments? environments = null) : IAgentEngine
+    IEnumerable<IRunMiddleware> runMiddleware, IRunStore store, ITemplateRenderer renderer, IClock clock, IRunEnvironments? environments = null,
+    IRunContextSource? contexts = null) : IAgentEngine
 {
     private readonly IToolMiddleware[] _toolMiddleware = [.. toolMiddleware.OrderBy(m => m.Order)];
     private readonly IRunMiddleware[] _runMiddleware = [.. runMiddleware];
@@ -35,8 +36,10 @@ public sealed partial class AgentLoop(IChatClient chat, IAgentCatalog agents, To
             yield break;
         }
         foreach (var e in Route(agent!, run, request.Input)) yield return e;
-        run.Messages.Add(new ChatMessage(ChatRole.System, RenderInstructions(agent!, run, env)));
+        var instructions = RenderInstructions(agent!, run, env);
         run.Messages.AddRange(request.Input);
+        var extra = await AttachContextAsync(agent!.Dynamic, run, PatternsOf(agent!, run), cancellationToken);
+        run.Messages.Insert(0, new ChatMessage(ChatRole.System, extra.Length > 0 ? instructions + "\n\n" + extra : instructions));
         await store.SaveAsync(run, cancellationToken);
         await foreach (var e in ContinueAsync(run, agent!, cancellationToken)) yield return e;
     }
