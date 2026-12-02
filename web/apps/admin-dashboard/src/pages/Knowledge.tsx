@@ -4,6 +4,8 @@ import { Search, Upload } from "lucide-react";
 import { api, errorMessage, type KnowledgeSource } from "@copilot/client";
 import { Badge, Card, cx, Empty, ErrorBox, PageHeader, RelTime, Sheet, Skeleton, Stat, StatusBadge, t, Tabs, useSession, useWorkspaceId } from "@copilot/ui";
 import { GraphTab } from "./graph/GraphTab";
+import { ConnectorTab } from "./knowledge/ConnectorTab";
+import { shorten } from "./knowledge/ConnectorFormat";
 import { StoreTab } from "./knowledge/StoreTab";
 import { usePeople } from "./runView";
 
@@ -11,14 +13,15 @@ const tone: Record<string, string> = { queued: "pending", processing: "running",
 
 export function Knowledge() {
   const ws = useWorkspaceId();
-  const [tab, setTab] = useState<"sources" | "search" | "graph" | "infra">("sources");
+  const [tab, setTab] = useState<"sources" | "search" | "graph" | "connectors" | "infra">("sources");
   return (
     <>
       <PageHeader title={t("Tri thức")}>{t("Tài liệu → chunk → embedding bge-m3 → store vector của workspace → đồ thị thực thể theo từng workspace. Chuyên gia tra cứu bằng knowledge_search và trích nguồn.")}</PageHeader>
-      <Tabs tabs={[{ key: "sources", label: t("Nguồn") }, { key: "search", label: t("Tìm thử") }, { key: "graph", label: t("Đồ thị") }, { key: "infra", label: t("Hạ tầng") }]} value={tab} onChange={setTab} />
+      <Tabs tabs={[{ key: "sources", label: t("Nguồn") }, { key: "search", label: t("Tìm thử") }, { key: "graph", label: t("Đồ thị") }, { key: "connectors", label: t("Connector") }, { key: "infra", label: t("Hạ tầng") }]} value={tab} onChange={setTab} />
       {tab === "sources" && <Sources />}
       {tab === "search" && <SearchTry />}
       {tab === "graph" && <GraphTab />}
+      {tab === "connectors" && <ConnectorTab key={ws} />}
       {tab === "infra" && <StoreTab key={ws} />}
     </>
   );
@@ -89,8 +92,8 @@ function Sources() {
             </button>
           ))}
         </nav>
-        <div className="mb-2 flex items-center gap-2">
-          <div className="relative w-56">
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <div className="relative w-full sm:w-56">
             <Search size={14} className="absolute left-2.5 top-2 text-fg-subtle" />
             <input className="input h-8 py-0 pl-8 text-sm" placeholder={t("Tìm theo tên tài liệu…")} value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
@@ -104,16 +107,17 @@ function Sources() {
         {list.isLoading ? <div className="p-4"><Skeleton /></div> : rows.length === 0 ? <Empty>{q ? t("Không có tài liệu khớp.") : t("Chưa có tài liệu — nạp PDF, Word, Excel, CSV, Markdown hoặc text.")}</Empty> : (
           <table className="w-full text-sm">
             <thead className="border-b border-line text-left text-[11px] uppercase tracking-wide text-fg-subtle"><tr>
-              <th className="px-4 py-2 font-medium">{t("Tài liệu")}</th>{scope === "private" && <th className="font-medium">{t("Chủ sở hữu")}</th>}
-              <th className="font-medium">{t("Trạng thái")}</th><th className="text-right font-medium">Chunk</th><th className="text-right font-medium">{t("Thực thể")}</th>
-              <th className="text-right font-medium">{t("Cập nhật")}</th><th className="px-4" /></tr></thead>
+              <th className="px-4 py-2 font-medium">{t("Tài liệu")}</th><th className="hidden font-medium md:table-cell">{t("Nguồn")}</th>{scope === "private" && <th className="font-medium">{t("Chủ sở hữu")}</th>}
+              <th className="font-medium">{t("Trạng thái")}</th><th className="text-right font-medium">Chunk</th><th className="hidden text-right font-medium sm:table-cell">{t("Thực thể")}</th>
+              <th className="hidden text-right font-medium sm:table-cell">{t("Cập nhật")}</th><th className="px-4" /></tr></thead>
             <tbody>{rows.map((s) => (
               <tr key={s.id} className="cursor-pointer border-t border-line/60 hover:bg-surface-2" onClick={() => setOpen(s.id)}>
-                <td className="px-4 py-2"><div className="font-medium">{s.name}</div><div className="text-xs text-fg-subtle">{s.mediaType}</div></td>
+                <td className="px-4 py-2 max-sm:w-full max-sm:max-w-0"><div className="font-medium break-words">{s.name}</div><div className="text-xs text-fg-subtle">{s.mediaType}</div><div className="text-xs text-fg-muted md:hidden"><SourceOrigin s={s} /></div></td>
+                <td className="hidden pr-3 text-xs text-fg-muted md:table-cell"><div className="max-w-56"><SourceOrigin s={s} /></div></td>
                 {scope === "private" && <td className="text-xs text-fg-muted">{people.get(s.ownerUserId)?.name ?? s.ownerUserId.slice(0, 8)}</td>}
                 <td><StatusBadge status={tone[s.status] ?? s.status} />{s.stage && <span className="ml-1 text-xs text-fg-muted">{s.stage}</span>}{s.error && <div className="text-xs text-danger">{s.error}</div>}</td>
-                <td className="text-right tabular-nums">{s.chunks}</td><td className="text-right tabular-nums">{s.entities}</td>
-                <td className="text-right text-xs text-fg-muted"><RelTime at={s.updatedAt} /></td>
+                <td className="text-right tabular-nums">{s.chunks}</td><td className="hidden text-right tabular-nums sm:table-cell">{s.entities}</td>
+                <td className="hidden text-right text-xs text-fg-muted sm:table-cell"><RelTime at={s.updatedAt} /></td>
                 <td className="whitespace-nowrap px-4 text-right" onClick={(e) => e.stopPropagation()}>
                   {s.status !== "processing" && <button className="btn-ghost px-2 py-0.5 text-xs" onClick={() => act.mutate({ id: s.id, kind: "redo" })}>{t("Xử lý lại")}</button>}
                   <button className="btn-ghost px-2 py-0.5 text-xs text-danger" onClick={() => confirm(t("Xoá {name}?", { name: s.name })) && act.mutate({ id: s.id, kind: "delete" })}>{t("Xoá")}</button>
@@ -126,6 +130,16 @@ function Sources() {
       </Card>
       {open && <SourceSheet id={open} onClose={() => setOpen(null)} />}
     </>
+  );
+}
+
+function SourceOrigin({ s }: { s: KnowledgeSource }) {
+  if (!s.connectorId && !s.externalId) return <span>{t("Tải lên")}</span>;
+  return (
+    <span className="block min-w-0">
+      <span className="block truncate font-medium text-fg">{s.connectorName || t("Connector đã gỡ")}</span>
+      {s.externalId && <span className="block truncate mono" title={s.externalId}>{shorten(s.externalId)}</span>}
+    </span>
   );
 }
 

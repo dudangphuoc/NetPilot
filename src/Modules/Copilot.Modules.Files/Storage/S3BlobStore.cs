@@ -1,6 +1,4 @@
 using System.Net;
-using System.Security.Cryptography;
-using System.Text;
 using Copilot.Security;
 
 namespace Copilot.Modules.Files.Storage;
@@ -50,36 +48,8 @@ public sealed class S3BlobStore(HttpClient http, S3Options options, IClock clock
         await EnsureAsync(response, "PUT bucket", ct);
     }
 
-    private HttpRequestMessage Sign(HttpMethod method, string path, byte[]? body)
-    {
-        var now = clock.UtcNow.UtcDateTime;
-        var amzDate = now.ToString("yyyyMMdd'T'HHmmss'Z'", System.Globalization.CultureInfo.InvariantCulture);
-        var date = amzDate[..8];
-        var payloadHash = Hex(SHA256.HashData(body ?? []));
-        var host = options.Endpoint.IsDefaultPort ? options.Endpoint.Host : options.Endpoint.Host + ":" + options.Endpoint.Port;
-        var canonicalPath = string.Join('/', path.Split('/').Select(Uri.EscapeDataString));
-        var canonical = $"{method.Method}\n{canonicalPath}\n\nhost:{host}\nx-amz-content-sha256:{payloadHash}\nx-amz-date:{amzDate}\n\nhost;x-amz-content-sha256;x-amz-date\n{payloadHash}";
-        var scope = $"{date}/{options.Region}/s3/aws4_request";
-        var toSign = $"AWS4-HMAC-SHA256\n{amzDate}\n{scope}\n{Hex(SHA256.HashData(Encoding.UTF8.GetBytes(canonical)))}";
-        var signature = Hex(HMACSHA256.HashData(SigningKey(date), Encoding.UTF8.GetBytes(toSign)));
-        var request = new HttpRequestMessage(method, new Uri(options.Endpoint, canonicalPath));
-        request.Headers.TryAddWithoutValidation("x-amz-date", amzDate);
-        request.Headers.TryAddWithoutValidation("x-amz-content-sha256", payloadHash);
-        request.Headers.TryAddWithoutValidation("Authorization",
-            $"AWS4-HMAC-SHA256 Credential={options.AccessKey}/{scope}, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature={signature}");
-        if (body is not null) request.Content = new ByteArrayContent(body);
-        return request;
-    }
-
-    private byte[] SigningKey(string date)
-    {
-        var key = HMACSHA256.HashData(Encoding.UTF8.GetBytes("AWS4" + options.SecretKey), Encoding.UTF8.GetBytes(date));
-        key = HMACSHA256.HashData(key, Encoding.UTF8.GetBytes(options.Region));
-        key = HMACSHA256.HashData(key, "s3"u8);
-        return HMACSHA256.HashData(key, "aws4_request"u8);
-    }
-
-    private static string Hex(byte[] bytes) => Convert.ToHexStringLower(bytes);
+    private HttpRequestMessage Sign(HttpMethod method, string path, byte[]? body) =>
+        S3Signer.Sign(method, options.Endpoint, path, [], body, options.Region, options.AccessKey, options.SecretKey, clock.UtcNow.UtcDateTime);
 
     private static async Task EnsureAsync(HttpResponseMessage response, string what, CancellationToken ct)
     {

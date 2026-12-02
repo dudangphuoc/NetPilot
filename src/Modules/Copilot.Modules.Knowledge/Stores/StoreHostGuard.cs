@@ -5,7 +5,7 @@ using Copilot.Cqrs;
 
 namespace Copilot.Modules.Knowledge.Stores;
 
-public sealed class StoreHostGuard(bool allowPrivate)
+public sealed class StoreHostGuard(bool allowPrivate, string code = "KNOWLEDGE_STORE_HOST", string subject = "A workspace store")
 {
     public bool AllowPrivate => allowPrivate;
 
@@ -64,12 +64,12 @@ public sealed class StoreHostGuard(bool allowPrivate)
         }
     }
 
-    private static async Task<IPAddress[]> ResolveAsync(string host, CancellationToken ct)
+    private async Task<IPAddress[]> ResolveAsync(string host, CancellationToken ct)
     {
         try { return await Dns.GetHostAddressesAsync(host, ct); }
-        catch (SocketException) { throw new InvalidArgumentException("KNOWLEDGE_STORE_HOST", $"Cannot resolve store host {host}"); }
+        catch (SocketException) { throw new InvalidArgumentException(code, $"Cannot resolve host {host}"); }
     }
 
-    private static InvalidArgumentException Denied(string host) =>
-        new("KNOWLEDGE_STORE_HOST", $"A workspace store cannot use {(host.Length == 0 ? "this endpoint" : host)}: loopback, private, link-local and metadata addresses are not allowed");
+    private InvalidArgumentException Denied(string host) =>
+        new(code, $"{subject} cannot use {(host.Length == 0 ? "this endpoint" : host)}: loopback, private, link-local and metadata addresses are not allowed");
 }

@@ -1,4 +1,8 @@
 using Copilot.Harness;
+using Copilot.Modules.Knowledge.Connectors;
+using Copilot.Modules.Knowledge.Connectors.Git;
+using Copilot.Modules.Knowledge.Connectors.S3;
+using Copilot.Modules.Knowledge.Connectors.Web;
 using Copilot.Modules.Knowledge.Generated;
 using Copilot.Modules.Knowledge.Graph;
 using Copilot.Modules.Knowledge.Ingestion;
@@ -41,8 +45,28 @@ public sealed class KnowledgeModule : IHarnessModule
         services.AddSingleton(new KnowledgeWorkerOptions(int.TryParse(configuration["Knowledge:Workers"], out var w) ? w : 2,
             int.TryParse(configuration["Knowledge:WorkspaceConcurrency"], out var c) ? c : 1));
         services.AddHostedService<KnowledgeWorker>();
+        services.AddSingleton<IConnectorSource, S3ConnectorSource>();
+        services.AddSingleton<IConnectorSource, GitConnectorSource>();
+        services.AddSingleton<IConnectorSource, WebConnectorSource>();
+        services.AddSingleton(new ConnectorHostGuard(bool.TryParse(configuration["Knowledge:AllowPrivateConnectorHosts"], out var allowConnector) && allowConnector));
+        services.AddSingleton(ConnectorSettings(configuration));
+        services.AddSingleton<ConnectorDrafts>();
+        services.AddSingleton<ConnectorDocuments>();
+        services.AddSingleton<ConnectorRunner>();
+        services.AddSingleton<ConnectorPurger>();
+        services.AddHostedService<ConnectorWorker>();
         services.AddSingleton(KnowledgeTools.Plugin);
         services.AddSingleton<AITool>(sp => KnowledgeTools.Search(sp.GetRequiredService<KnowledgeSearch>()));
         services.AddGeneratedHandlers();
+    }
+
+    private static ConnectorOptions ConnectorSettings(IConfiguration configuration)
+    {
+        int Int(string key, int fallback) => int.TryParse(configuration["Knowledge:" + key], out var v) && v > 0 ? v : fallback;
+        const long Mb = 1024 * 1024;
+        var limits = new ConnectorLimits(Int("ConnectorMaxListed", 50_000), Copilot.Modules.Files.Storage.FileStore.MaxBytes, Int("ConnectorMaxArchiveMb", 100) * Mb,
+            Int("ConnectorMaxExpandedMb", 1024) * Mb, Int("ConnectorMaxArchiveEntries", 20_000), Int("ConnectorMaxPages", 500));
+        return new ConnectorOptions(Int("ConnectorWorkers", 2), Int("ConnectorWorkspaceConcurrency", 1), Int("ConnectorMaxDocuments", 1000),
+            Int("ConnectorMinIntervalMinutes", 5), TimeSpan.FromMinutes(Int("ConnectorRunTimeoutMinutes", 30)), limits);
     }
 }

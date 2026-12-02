@@ -35,6 +35,10 @@ public static partial class KnowledgeScenarios
         yield return new("knowledge_quota_blocks_ingest", () => QuotaBlocks(f));
         yield return new("knowledge_workspace_store_rejects_private_host", () => PrivateHost(f));
         yield return new("knowledge_store_secret_never_returned", () => SecretHidden(f));
+        foreach (var s in S3ConnectorScenarios(f)) yield return s;
+        foreach (var s in GitConnectorScenarios(f)) yield return s;
+        foreach (var s in WebConnectorScenarios(f)) yield return s;
+        foreach (var s in CoreConnectorScenarios(f)) yield return s;
     }
 
     private static Task<Guid> IngestAsync(RunsFixture f, Guid? thread, string name, string text, bool isPrivate = false, bool instanceWide = false) =>

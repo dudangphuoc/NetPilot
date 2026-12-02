@@ -128,6 +128,88 @@ public sealed class KnowledgeGrpcService(IMediator mediator) : V1.KnowledgeServi
         return new V1.SetQuotaResponse();
     }
 
+    public override async Task<V1.KnowledgeServiceListConnectorsResponse> ListConnectors(V1.KnowledgeServiceListConnectorsRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListConnectorsQuery(ProtoIds.Parse(r.WorkspaceId, "workspace_id")), context.CancellationToken);
+        var response = new V1.KnowledgeServiceListConnectorsResponse();
+        response.Connectors.AddRange(rows.Select(ToProto));
+        return response;
+    }
+
+    public override async Task<V1.SaveConnectorResponse> SaveConnector(V1.SaveConnectorRequest r, ServerCallContext context) => new()
+    {
+        Connector = ToProto(await mediator.Send(new SaveConnectorCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), Draft(r)), context.CancellationToken)),
+    };
+
+    public override async Task<V1.DeleteConnectorResponse> DeleteConnector(V1.DeleteConnectorRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new DeleteConnectorCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), ProtoIds.Parse(r.Id, "id"), r.KeepSources), context.CancellationToken);
+        return new V1.DeleteConnectorResponse();
+    }
+
+    public override async Task<V1.TestConnectorResponse> TestConnector(V1.TestConnectorRequest r, ServerCallContext context)
+    {
+        var draft = r.Connector ?? new V1.SaveConnectorRequest();
+        var test = await mediator.Query(new TestConnectorQuery(ProtoIds.Parse(draft.WorkspaceId, "connector.workspace_id"), Draft(draft), r.ScheduleOnly),
+            context.CancellationToken);
+        var response = new V1.TestConnectorResponse { Ok = test.Ok, Message = test.Message };
+        response.Sample.AddRange(test.Sample);
+        response.NextRuns.AddRange(test.NextRuns.Select(Timestamp.FromDateTimeOffset));
+        return response;
+    }
+
+    public override async Task<V1.RunConnectorResponse> RunConnector(V1.RunConnectorRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new RunConnectorCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), ProtoIds.Parse(r.Id, "id")), context.CancellationToken);
+        return new V1.RunConnectorResponse();
+    }
+
+    public override async Task<V1.ListConnectorRunsResponse> ListConnectorRuns(V1.ListConnectorRunsRequest r, ServerCallContext context)
+    {
+        var runs = await mediator.Query(new ListConnectorRunsQuery(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), ProtoIds.Parse(r.ConnectorId, "connector_id"),
+            r.Limit), context.CancellationToken);
+        var response = new V1.ListConnectorRunsResponse();
+        response.Runs.AddRange(runs.Select(ToProto));
+        return response;
+    }
+
+    public override async Task<V1.UpsertDocumentResponse> UpsertDocument(V1.UpsertDocumentRequest r, ServerCallContext context)
+    {
+        var result = await mediator.Send(new UpsertDocumentCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), ProtoIds.Parse(r.ConnectorId, "connector_id"),
+            r.ExternalId, r.Version, r.Name, r.MediaType, r.Content.ToByteArray()), context.CancellationToken);
+        return new V1.UpsertDocumentResponse { SourceId = result.SourceId.ToString(), Result = result.Result };
+    }
+
+    public override async Task<V1.DeleteDocumentResponse> DeleteDocument(V1.DeleteDocumentRequest r, ServerCallContext context) => new()
+    {
+        Deleted = await mediator.Send(new DeleteDocumentCommand(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), ProtoIds.Parse(r.ConnectorId, "connector_id"),
+            r.ExternalId), context.CancellationToken),
+    };
+
+    private static ConnectorDraft Draft(V1.SaveConnectorRequest r) => new(ProtoIds.ParseOptional(r.Id, "id"), r.Name, r.Kind, r.Scope,
+        new Dictionary<string, string>(r.Config), r.Secret, r.Cron, r.Timezone, r.Enabled, r.KeepDeleted, r.MaxDocuments);
+
+    private static V1.KnowledgeConnector ToProto(ConnectorView c)
+    {
+        var proto = new V1.KnowledgeConnector
+        {
+            Id = c.Id.ToString(), WorkspaceId = c.WorkspaceId.ToString(), Name = c.Name, Kind = c.Kind, Scope = c.Scope, SecretHint = c.SecretHint, HasSecret = c.HasSecret,
+            Cron = c.Cron, Timezone = c.Timezone, Enabled = c.Enabled, KeepDeleted = c.KeepDeleted, MaxDocuments = c.MaxDocuments,
+            OwnerUserId = c.OwnerUserId?.ToString() ?? "", NextRunAt = c.NextRunAt is { } next ? Timestamp.FromDateTimeOffset(next) : null, Running = c.Running,
+            LastRun = c.LastRun is { } run ? ToProto(run) : null, Documents = c.Documents, CreatedAt = Timestamp.FromDateTimeOffset(c.CreatedAt),
+            UpdatedAt = Timestamp.FromDateTimeOffset(c.UpdatedAt),
+        };
+        foreach (var (key, value) in c.Config) proto.Config[key] = value;
+        return proto;
+    }
+
+    private static V1.ConnectorRun ToProto(ConnectorRunRow r) => new()
+    {
+        Id = r.Id.ToString(), ConnectorId = r.ConnectorId.ToString(), Status = r.Status, Trigger = r.Trigger, Cursor = r.Cursor, Added = r.Added, Updated = r.Updated,
+        Deleted = r.Deleted, Skipped = r.Skipped, Failed = r.Failed, Error = r.Error, StartedAt = Timestamp.FromDateTimeOffset(r.StartedAt),
+        FinishedAt = r.FinishedAt is { } at ? Timestamp.FromDateTimeOffset(at) : null,
+    };
+
     private static V1.KnowledgeStore ToProto(StoreRow s) => new()
     {
         Id = s.Id.ToString(), Name = s.Name, Kind = s.Kind, Scope = s.WorkspaceId is null ? "instance" : "workspace", WorkspaceId = s.WorkspaceId?.ToString() ?? "",
@@ -149,5 +231,6 @@ public sealed class KnowledgeGrpcService(IMediator mediator) : V1.KnowledgeServi
         Id = s.Id.ToString(), ThreadId = s.ThreadId?.ToString() ?? "", FileId = s.FileId.ToString(), Name = s.Name, MediaType = s.MediaType, Status = s.Status,
         Stage = s.Stage, Error = s.Error, Chunks = s.Chunks, Entities = s.Entities, Relations = s.Relations,
         CreatedAt = Timestamp.FromDateTimeOffset(s.CreatedAt), UpdatedAt = Timestamp.FromDateTimeOffset(s.UpdatedAt), OwnerUserId = s.OwnerUserId?.ToString() ?? "", InstanceWide = s.InstanceWide,
+        ConnectorId = s.ConnectorId?.ToString() ?? "", ExternalId = s.ExternalId ?? "", Version = s.Version, ConnectorName = s.ConnectorName,
     };
 }

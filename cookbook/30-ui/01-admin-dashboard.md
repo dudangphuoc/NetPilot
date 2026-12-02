@@ -69,3 +69,22 @@ Admin Dashboard  [workspace: demo ▾]  [môi trường: dev ▾]               
 
 ## 8. Kỹ thuật
 `web/apps/admin-dashboard` dùng chung `web/packages/ui` và `web/packages/client` với Chatbox; phục vụ tại `/admin-dashboard`.
+
+## 9. Tri thức
+Trang **Tri thức** có năm tab: Nguồn · Tìm thử · Đồ thị · **Connector** · Hạ tầng. Nghiệp vụ: [20/09](../20-kien-truc/09-tri-thuc.md).
+
+- **Nguồn**: bảng nguồn có cột **Nguồn**: tên connector + `external_id` (cắt ngắn, rê chuột xem đủ) với tài liệu đồng bộ, "Connector đã gỡ"
+  với tài liệu được giữ lại khi xoá connector, hoặc "Tải lên". Dưới 768 px cột này hiện dưới tên tài liệu.
+- **Connector** (C-55, [20/09](../20-kien-truc/09-tri-thuc.md#connector-nguồn-c-55)):
+  - Danh sách: tên, kind, phạm vi, nguồn, lịch, lần chạy kế, trạng thái + bộ đếm lần chạy cuối, số tài liệu; nút **Đồng bộ ngay**, **Kiểm tra**,
+    **Sửa**, **Lịch sử**, **Xoá**. Connector `push` chỉ có **Cách đẩy tài liệu**, **Sửa**, **Xoá**.
+  - Sau **Đồng bộ ngay** connector hiện "Đang chờ chạy"; danh sách tự làm mới mỗi 3 s khi có connector đang chạy, hoặc tới 60 s sau khi bấm.
+  - Form theo kind (S3, Git, Web, Push), có nút **Kiểm tra** trước khi lưu (trừ Push). Ô bí mật dạng password; khi sửa để trống = giữ bí mật cũ
+    (gợi ý hiện 4 ký tự cuối). Đổi host của nguồn thì phải nhập lại bí mật.
+  - Lịch: ô cron + mẫu nhanh (Thủ công = rỗng, Mỗi giờ `0 * * * *`, Hằng ngày 2:00 `0 2 * * *`), múi giờ (mặc định múi giờ của người dùng trong phiên,
+    không có thì `Asia/Ho_Chi_Minh`), xem trước 3 lần chạy kế (cập nhật sau khi ngừng gõ 400 ms).
+  - Push: hiện id connector, tên RPC và cách tạo API key gắn workspace.
+  - Phạm vi chỉ hiện lựa chọn người dùng được phép: `workspace` khi có `knowledge.manage`, `private` khi có `workspace.read`, `instance` khi là
+    quản trị hệ thống (server còn đòi `knowledge.manage`).
+  - Xoá: hộp xác nhận có ô "Giữ tài liệu thành nguồn thường". Lịch sử: 20 lần chạy gần nhất, tự làm mới mỗi 3 s khi có lần đang chạy.
+  - Màn 390 px không cuộn ngang.

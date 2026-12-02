@@ -13,4 +13,7 @@ public static partial class FilesSql
 
     [SqlQuery("Files/FileInfos.sql")]
     public static partial Task<List<FileRow>> FileInfosAsync(this IReadSession db, Guid[] ids, Guid userId, CancellationToken ct);
+
+    [SqlQuery("Files/DeleteFile.sql")]
+    public static partial Task<string?> DeleteFileAsync(this IWriteSession db, Guid id, Guid userId, DateTimeOffset now, CancellationToken ct);
 }

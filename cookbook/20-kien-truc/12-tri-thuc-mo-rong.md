@@ -1,6 +1,6 @@
 # Tri thức mở rộng, đa provider, theo workspace
 
-Trạng thái: **đã duyệt 2026-12-02**; giai đoạn 1 xong ([C-53](../00-tong-quan/03-quyet-dinh.md), [plan 50/06](../50-lo-trinh/06-plan-tri-thuc-gd1.md)); giai đoạn 2 đang triển khai ([C-54](../00-tong-quan/03-quyet-dinh.md), [plan 50/07](../50-lo-trinh/07-plan-tri-thuc-gd2.md), cách dùng ở [20/09](09-tri-thuc.md#store-vector-c-54)). Bối cảnh: dữ liệu tri thức lên hàng GB, nhiều nguồn, đổi liên tục;
+Trạng thái: **đã duyệt 2026-12-02**; giai đoạn 1 xong ([C-53](../00-tong-quan/03-quyet-dinh.md), [plan 50/06](../50-lo-trinh/06-plan-tri-thuc-gd1.md)); giai đoạn 2 đang triển khai ([C-54](../00-tong-quan/03-quyet-dinh.md), [plan 50/07](../50-lo-trinh/07-plan-tri-thuc-gd2.md), cách dùng ở [20/09](09-tri-thuc.md#store-vector-c-54)); giai đoạn 3 đã có mã ([C-55](../00-tong-quan/03-quyet-dinh.md), [plan 50/08](../50-lo-trinh/08-plan-tri-thuc-gd3.md), cách dùng ở [20/09](09-tri-thuc.md#connector-nguồn-c-55)). Bối cảnh: dữ liệu tri thức lên hàng GB, nhiều nguồn, đổi liên tục;
 cấu trúc hiện tại (C-31, C-41) dồn mọi chunk vào một HNSW và mọi thực thể vào một graph AGE `kgraph`.
 
 ## 1. Hiện trạng đo được (2026-12-02)
@@ -58,6 +58,12 @@ cơ chế §6. Không bắt buộc ai chạy Qdrant.
   trên store của nó.
 - **Hạn mức** theo workspace (số chunk, dung lượng gói) đặt ở Admin Dashboard; vượt thì từ chối nạp, báo rõ.
 
+GĐ3 làm khác thiết kế này: không có outbox `knowledge.index_ops`; connector lưu tài liệu mới/đổi thành file rồi đưa vào hàng đợi
+nguồn sẵn có (`knowledge.sources` + `KnowledgeWorker`), nên nạp từ connector và tải lên đi chung một đường. `version` là ETag (S3),
+`sha256:` nội dung (Git), `etag:`/`lm:`/`sha256:` (web) hoặc do client đặt (push); commit Git chỉ là `cursor` của connector, dùng để bỏ qua
+cả lần chạy khi nhánh không đổi. Bỏ qua theo hash cả tài liệu (`document_sha256`) trước khi tới hash từng chunk. Xoá nguồn
+vẫn đi đường xoá nguồn cũ, chưa có op delete trên mọi store. Cách chạy thật: [20/09](09-tri-thuc.md#connector-nguồn-c-55).
+
 ## 6. Chuyển dữ liệu giữa provider
 `knowledge.workspace_stores (workspace_id, vector_store_id, graph_store_id, state, target_*)`, `knowledge.stores (id, kind, config niêm phong, phạm vi)`.
 Chuyển workspace sang store khác: `state = migrating` → ghi kép op mới vào cả hai store → nạp lại từ gói chunk (không gọi model) →
@@ -77,7 +83,7 @@ job dọn gói mồ côi. Cách chạy thật: [20/09](09-tri-thuc.md#store-vect
 |---|---|---|
 | 1 | Giao diện `IVectorIndex`/`IGraphIndex`; pgvector partition + halfvec; graph bảng quan hệ; migration chép dữ liệu cũ (chunk + `kgraph`); hash chunk; worker song song xoay vòng; UI Đồ thị mới | Thay một phần C-31 |
 | 2 | Gói chunk trong blob store; `stores`/`workspace_stores`; provider Qdrant; chuyển store; tab Hạ tầng; hạn mức. Đồ thị vẫn ở DB chính | C-54 |
-| 3 | Connector nguồn (S3/URL/Git/API đẩy), `external_id`/`version`, lịch đồng bộ | Quyết định mới |
+| 3 | Connector nguồn (S3/URL/Git/API đẩy), `external_id`/`version`, lịch đồng bộ | C-55 |
 | 4 | Ngữ cảnh chung/riêng (§9): kho context, MCP server resource/tool, gắn ngữ cảnh cho MCP ngoài, compact theo tầng; nạp repo mẫu `knowledge` | Mở rộng C-08, C-37 |
 
 ## 9. Ngữ cảnh dùng chung qua MCP (hai chiều)

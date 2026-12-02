@@ -37,6 +37,14 @@ public sealed class FileStore(IServiceScopeFactory scopes, IClock clock, IFileBl
         return [.. rows.Select(f => new StoredFile(f.Id, f.Name, f.MediaType, f.SizeBytes))];
     }
 
+    public async Task DeleteAsync(Guid userId, Guid fileId, CancellationToken ct)
+    {
+        string? key;
+        await using (var scope = scopes.CreateAsyncScope())
+            key = await scope.ServiceProvider.GetRequiredService<IWriteSession>().DeleteFileAsync(fileId, userId, clock.UtcNow, ct);
+        if (key is not null) await blobs.DeleteObjectAsync(key, ct);
+    }
+
     public static void Validate(string name, byte[] content)
     {
         if (name.Trim().Length is 0 or > 255 || name.IndexOfAny(['/', '\\', '\0']) >= 0)

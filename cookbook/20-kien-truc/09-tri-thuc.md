@@ -1,11 +1,12 @@
-# Tri thức: vector + đồ thị (C-31, C-53, C-54)
+# Tri thức: vector + đồ thị (C-31, C-53, C-54, C-55)
 
 Module `knowledge` nạp tài liệu thành chunk có embedding và đồ thị thực thể/quan hệ, cô lập theo workspace. Vector của mỗi
-workspace nằm ở một store chọn được (mục [Store vector](#store-vector-c-54)); đồ thị luôn ở DB chính. Thiết kế dài hạn: [20/12](12-tri-thuc-mo-rong.md).
+workspace nằm ở một store chọn được (mục [Store vector](#store-vector-c-54)); đồ thị luôn ở DB chính. Tài liệu vào bằng tải lên
+hoặc tự đồng bộ từ nguồn ngoài (mục [Connector nguồn](#connector-nguồn-c-55)). Thiết kế dài hạn: [20/12](12-tri-thuc-mo-rong.md).
 
 ## Luồng nạp
 ```
-file (Admin Dashboard "Nạp tài liệu" | 📎 trong chat) ─▶ knowledge.sources (queued)
+file (Admin Dashboard "Nạp tài liệu" | 📎 trong chat | connector, C-55) ─▶ knowledge.sources (queued)
    KnowledgeWorker (Knowledge:Workers vòng song song, SKIP LOCKED, mọi node) ─▶ trích text (UTF-8 | sandbox extract_text)
    ─▶ TextChunker (~1800 ký tự, chồng 200) ─▶ text_hash từng chunk
    ─▶ kiểm hạn mức chunk (vượt → nguồn failed, lỗi KNOWLEDGE_QUOTA)
@@ -39,7 +40,8 @@ file (Admin Dashboard "Nạp tài liệu" | 📎 trong chat) ─▶ knowledge.so
 ## Lưu trữ
 | Bảng | Partition | Nội dung |
 |---|---|---|
-| `knowledge.sources` | không | nguồn, trạng thái, `content_hash` |
+| `knowledge.sources` | không | nguồn, trạng thái, `content_hash`; nguồn của connector thêm `connector_id`, `external_id`, `version`, `document_sha256` |
+| `knowledge.connectors`, `connector_runs` | không | connector (C-55) và 50 lần chạy gần nhất của mỗi connector |
 | `knowledge.chunk_vectors` | hash `workspace_id`, 32 phần | store `builtin`: text, `text_hash`, `embedding halfvec(1024)`, phạm vi; HNSW mỗi phần |
 | `knowledge.packs` | không | gói chunk của từng nguồn: số chunk, byte, `blob_key` hoặc `content` |
 | `knowledge.stores`, `workspace_stores` | không | store đã khai báo; store đang dùng và trạng thái chuyển của từng workspace |
@@ -160,6 +162,150 @@ sau khi chia, hoặc vượt hạn dung lượng sau khi đóng gói, thì `fail
 - Mọi truy vấn lọc `workspace_id` bắt buộc, cộng `owner_user_id ∈ {"", người hỏi}` và `thread_id ∈ {"", hội thoại}`.
 - `Qdrant.Client` không cam kết AOT: chỉ sạch IL khi ghim `Google.Protobuf` và `Grpc.Net.Client` bản trung tâm; nâng phiên bản thì publish kiểm 0 cảnh báo IL.
 
+## Connector nguồn (C-55)
+Connector giữ tri thức của workspace khớp với một nguồn ngoài: thư mục S3/MinIO, repo Git, trang web/sitemap, hoặc client tự đẩy
+qua API. Mỗi tài liệu có danh tính ngoài (`external_id`) và phiên bản (`version`); tài liệu không đổi không tạo file, không nhúng lại.
+Giao diện: Admin Dashboard → Tri thức → tab **Connector** ([30/01](../30-ui/01-admin-dashboard.md#9-tri-thức)); cấu hình node: [60/01](../60-van-hanh/01-infra-va-node.md#connector-tri-thức).
+
+```
+S3 | Git | web ─▶ ConnectorWorker (theo lịch hoặc "Đồng bộ ngay") ─┐
+client ─▶ UpsertDocument / DeleteDocument (kind push) ───────────────┤
+                                                                     ▼
+          bỏ qua tài liệu không đổi ─▶ file của người tạo connector ─▶ knowledge.sources (queued)
+          ─▶ KnowledgeWorker (luồng nạp ở trên) ─▶ store của workspace
+```
+
+**Bốn kind**
+
+| Kind | Nguồn | Cấu hình (`config`) | Bí mật | `version` của tài liệu |
+|---|---|---|---|---|
+| `s3` | Bucket S3/MinIO, **chỉ path-style** | `endpoint` (http/https, chỉ scheme + host + cổng), `bucket`, `prefix`, `region` (mặc định `us-east-1`), `access_key` | secret key (bắt buộc) | ETag; không có ETag thì `lm:` + Last-Modified + kích thước |
+| `git` | GitHub, GitLab, Gitea qua HTTP API (không cài git) | `provider` (`github`/`gitlab`/`gitea`, bắt buộc), `base_url` (mặc định `https://api.github.com` hoặc `https://gitlab.com`; Gitea bắt buộc), `repo` (`owner/name`, GitLab cho nhóm lồng), `branch` (mặc định `main`), `path` | token đọc (repo công khai không cần) | `sha256:` + hash nội dung |
+| `web` | Một trang (`mode = page`, mặc định) hoặc sitemap (`mode = sitemap`) | `url`, `mode`, `max_pages` (1–500, mặc định 100) | không (có bí mật → `VALIDATION_FAILED`) | `etag:…`, không có thì `lm:…` (Last-Modified), không có thì `sha256:…` |
+| `push` | Client đẩy từng tài liệu qua API | không | không | do client đặt |
+
+- Mọi kind trừ `push` nhận thêm `extensions`: danh sách đuôi cách nhau dấu phẩy, tập con của `.md,.txt,.csv,.json,.html,.pdf,.docx,.xlsx,.pptx` (mặc định cả tập).
+- Khoá cấu hình lạ → `VALIDATION_FAILED`. `push` không được có `cron`.
+- Sửa `config` thì cursor bị xoá (lần sau quét lại từ đầu). Không đổi được `kind` và phạm vi sau khi tạo.
+- Web: sitemap index đi một tầng (tối đa 50 sitemap con); chỉ lấy URL cùng scheme + host + cổng với `url`; nhận `text/html`, `text/plain`, `text/markdown`, `application/pdf`,
+  loại khác bỏ qua. HTML được chuyển sang văn bản thuần (bỏ `script`/`style`/`noscript` và thẻ) và lưu thành `<slug>.txt`. `external_id` = URL bỏ fragment.
+- Git: `external_id` = đường dẫn đầy đủ trong repo; `path` lọc theo thư mục con. Commit đã đồng bộ lưu ở `cursor` của connector (chỉ ghi khi lần chạy `succeeded`).
+- S3: liệt kê bằng `ListObjectsV2` với `encoding-type=url`; key có đoạn `.`/`..` hoặc ký tự điều khiển bị bỏ qua.
+
+**Phạm vi** (chọn khi tạo, nguồn sinh ra theo phạm vi của connector; không bao giờ gắn hội thoại)
+
+| Phạm vi connector | Nguồn sinh ra | Ai quản lý connector |
+|---|---|---|
+| `workspace` | Dùng chung | `knowledge.manage` |
+| `private` | Riêng tư của chủ connector | Chính chủ (thành viên có `workspace.read`) |
+| `instance` | Toàn hệ thống | Quản trị hệ thống và `knowledge.manage` của workspace |
+
+Connector không được thấy (riêng tư của người khác, `instance` khi không phải quản trị hệ thống) trả `KNOWLEDGE_CONNECTOR_NOT_FOUND`.
+`ListConnectors` trả connector `workspace` (khi có `knowledge.manage`), `instance` (khi là quản trị hệ thống và có `knowledge.manage`) và connector
+riêng tư của người gọi. Cùng luật áp cho API đẩy.
+
+**Một tài liệu đi thế nào** (mọi kind, gồm `push`)
+1. Đã có nguồn cùng `external_id` và cùng `version` → bỏ qua, không đọc nội dung.
+2. Đọc nội dung; sha256 trùng `document_sha256` của nguồn → chỉ cập nhật `version`, bỏ qua.
+3. Nguồn đang `processing` → không đổi gì, lần chạy sau thử lại (`push` trả `KNOWLEDGE_SOURCE_BUSY`, client thử lại).
+4. Còn lại: kiểm hạn mức → lưu file mới → nguồn về `queued`, file cũ bị xoá (dòng xoá mềm, blob S3 xoá hẳn). Tài liệu mới thì tạo nguồn mới.
+5. Worker nạp như tải lên: trích text trong sandbox, chunk, nhúng chunk mới, ghi gói, đồ thị.
+
+- File của mọi nguồn thuộc **người tạo connector**, kể cả khi người khác đẩy bằng API. Người tạo rời workspace vẫn là chủ file.
+- Tên nguồn = `external_id` (cắt 255 ký tự); tên file = đoạn cuối đường dẫn; media type theo đuôi.
+- Tài liệu không nạp được (ảnh, zip, đuôi không hỗ trợ) → bỏ qua.
+- Xoá tay một nguồn của connector trong tab Nguồn: lần đồng bộ sau nạp lại. Muốn loại hẳn thì sửa `prefix`/`path`/`extensions`.
+
+**Mirror.** Tài liệu biến mất ở nguồn thì nguồn tương ứng bị xoá (chunk, vector, đồ thị, gói, file), trừ khi bật
+**giữ tài liệu đã xoá ở nguồn** (`keep_deleted`). Chỉ xoá khi lần quét kết thúc đủ: không ngoại lệ, không chạm giới hạn, không phải
+lần Git bỏ qua vì commit không đổi. Tài liệu lỗi hoặc bị bỏ qua vẫn tính là "còn". Quét ra 0 tài liệu khi connector đang có nguồn
+→ không xoá gì, lần chạy `partial` với `KNOWLEDGE_CONNECTOR_EMPTY`. Worker giữ lease trước mỗi lần xoá và chỉ xoá nguồn còn thuộc
+connector: nguồn vừa được tách (xoá connector với `keep_sources`) không bị xoá.
+
+**Lịch và chạy**
+- Cron 5 trường + múi giờ IANA (mặc định `UTC`); cron rỗng = chỉ chạy tay. Hai lần chạy kế tiếp cách nhau ít hơn
+  `Knowledge:ConnectorMinIntervalMinutes` (mặc định 5) → `KNOWLEDGE_CONNECTOR_CRON`. Múi giờ lạ cũng trả `KNOWLEDGE_CONNECTOR_CRON`.
+  Lần chạy kế tính lại khi lưu với cron/múi giờ mới và khi mỗi lần chạy kết thúc. Lịch theo đồng hồ của node. Tắt `enabled` chỉ tắt lịch.
+- **Đồng bộ ngay** (`RunConnector`) đặt yêu cầu chạy, kể cả khi lịch tắt; worker nhận ở tick kế. `push` không chạy được (`VALIDATION_FAILED`).
+- `ConnectorWorker` chạy trên mọi node, `Knowledge:ConnectorWorkers` vòng song song (mặc định 2), tick 5 s. Mỗi workspace chạy tối đa
+  `Knowledge:ConnectorWorkspaceConcurrency` connector cùng lúc (mặc định 1); ưu tiên workspace ít việc đang chạy, rồi yêu cầu cũ nhất.
+- Lease: worker giữ lease sau mỗi tài liệu có ghi (thêm/đổi/xoá) và ít nhất mỗi 5 s khi đang duyệt tài liệu; không có nhịp nền
+  khi nguồn im. Lease bỏ quá 10 phút thì worker khác nhận lại, lần chạy cũ đóng `failed` (`KNOWLEDGE_CONNECTOR_INTERRUPTED`).
+  Mất lease hoặc connector bị xoá giữa chừng → lần chạy tự huỷ; worker đã mất lease không ghi gì vào connector hay lần chạy.
+- Mỗi lần chạy có hạn `Knowledge:ConnectorRunTimeoutMinutes` (mặc định 30); quá hạn → `failed` với `KNOWLEDGE_CONNECTOR_LIMIT`, không mirror.
+  Node dừng giữa chừng → `failed` với `KNOWLEDGE_CONNECTOR_INTERRUPTED`.
+- Connector bị sửa trong lúc đang chạy: lần chạy kết thúc không ghi đè `cursor` và lần chạy kế đã tính theo bản sửa.
+- Git: commit đầu nhánh trùng commit của lần chạy thành công trước → không tải tarball, lần chạy `succeeded` với mọi bộ đếm 0.
+- `TestConnector` (nút **Kiểm tra**) chỉ đọc, không ghi gì: kiểm cấu hình, tới được nguồn và liệt kê tối đa 5 tài liệu mẫu, không đọc nội dung;
+  kèm 3 lần chạy kế. Kết quả trả `ok = false` + `message` thay vì lỗi gRPC. Lỗi cấu hình trả nguyên mã (`VALIDATION_FAILED`, `KNOWLEDGE_CONNECTOR_CRON`…);
+  địa chỉ bị chặn trả `KNOWLEDGE_CONNECTOR_HOST`; mọi lỗi mạng/xác thực khác chỉ trả `KNOWLEDGE_CONNECTOR_SOURCE: cannot reach or read the source`
+  (chi tiết ở log node). Kiểm connector đã lưu với ô bí mật trống: dùng bí mật đã lưu, trừ khi host đổi (khi đó báo lỗi như lúc lưu).
+  Với `schedule_only` chỉ kiểm cron + múi giờ và trả 3 lần chạy kế.
+
+| Trạng thái lần chạy | Khi nào |
+|---|---|
+| `running` | Đang chạy |
+| `succeeded` | Quét đủ, không tài liệu nào lỗi |
+| `partial` | Có tài liệu lỗi, chạm giới hạn, hoặc quét ra 0 tài liệu (không xoá gì) |
+| `failed` | Lỗi khi quét, hết hạn mức, quá hạn lần chạy, mất lease, node dừng |
+
+Mỗi lần chạy đếm `added`, `updated`, `deleted`, `skipped`, `failed`; `error` tối đa 500 ký tự, gồm tối đa 3 `external_id` lỗi đầu tiên.
+Mỗi connector giữ 50 lần chạy gần nhất.
+
+**Giới hạn mỗi lần chạy.** Số tài liệu mới + đổi mỗi lần ≤ `max_documents` của connector (0 = mặc định của node, trần
+`Knowledge:ConnectorMaxDocuments`); chạm thì dừng, `partial`, phần còn lại đồng bộ lần sau. Các trần khác (số tài liệu liệt kê,
+kích thước file, tarball nén/giải nén, số entry, số trang web) vượt thì báo `KNOWLEDGE_CONNECTOR_LIMIT`. Khoá và mặc định:
+[60/01](../60-van-hanh/01-infra-va-node.md#connector-tri-thức). File lớn hơn 25 MB (giới hạn của Files) là tài liệu lỗi.
+
+**Hạn mức.** Kiểm trước mỗi tài liệu mới/đổi (hạn mức theo workspace ở [Store vector](#store-vector-c-54)). Hết hạn mức → lần chạy dừng
+`failed`, không mirror; `UpsertDocument` trả `KNOWLEDGE_QUOTA`. Hạn chunk/dung lượng gói lúc xử lý vẫn làm nguồn `failed` như trước.
+
+**Xoá connector** (`DeleteConnector`)
+- Mặc định: connector bị xoá, worker dọn dần nguồn của nó (tối đa 200 nguồn/lượt, gồm file) tới khi hết.
+- **Giữ tài liệu thành nguồn thường** (`keep_sources`): nguồn tách khỏi connector, thành nguồn tải lên bình thường.
+- Đang chạy thì lần chạy tự huỷ ở nhịp lease kế tiếp.
+
+**Bảo mật**
+- Bí mật niêm phong bằng `SecretBox` theo id connector; API chỉ trả `has_secret` và `secret_hint` (`…` + 4 ký tự cuối khi bí mật ≥ 12 ký tự).
+  Bí mật không vào log, lỗi hay lịch sử chạy. Sửa với ô bí mật trống = giữ bí mật cũ, trừ khi host của nguồn đổi (`endpoint`, `base_url`, `url`):
+  khi đó trả `VALIDATION_FAILED`, phải nhập lại bí mật để bí mật cũ không bị gửi tới host mới.
+- Connector `workspace`/`private` không được trỏ tới địa chỉ nội bộ (cùng danh sách dải chặn như [store](#store-vector-c-54)) trừ khi
+  `Knowledge:AllowPrivateConnectorHosts = true` (cờ riêng, mặc định `false`; `appsettings.Development.json` bật). Kiểm khi lưu, khi kiểm tra,
+  và mỗi lần nối khi chạy (redirect cũng qua). Lỗi: `KNOWLEDGE_CONNECTOR_HOST`. Connector `instance` không bị chặn.
+- HTTP của connector: không qua proxy, tối đa 5 redirect, không giải nén tự động, timeout 2 phút, `User-Agent: Copilot-Knowledge/1.0`.
+- Git: tarball giải nén trong bộ nhớ theo luồng, không ghi đĩa, có trần byte nén, byte giải nén và số entry. Chỉ lấy file thường
+  (bỏ symlink, hardlink, thiết bị, thư mục); từ chối đường dẫn tuyệt đối, có `..`, `\`, NUL hoặc đoạn rỗng.
+- Git gửi token qua `Authorization` (GitHub/GitLab: `Bearer`, Gitea: `token`); HTTP client bỏ header này khi redirect.
+- S3 và sitemap: XML đọc với DTD bị cấm. S3 ký SigV4 bằng bộ ký dùng chung với kho file.
+
+**API đẩy** (connector kind `push`)
+1. Tạo connector `push` ở tab Connector; ghi lại id connector.
+2. Tạo API key gắn workspace: Admin Dashboard → Thành viên & key (`CreateApiKey` với `key_workspace_id`). Key gắn workspace khác bị từ chối.
+3. Gọi `KnowledgeService` bằng gRPC hoặc gRPC-Web với header `Authorization: Bearer cpk_…`. Quyền như bảng Phạm vi.
+
+| RPC | Trường | Kết quả |
+|---|---|---|
+| `UpsertDocument` | `workspace_id`, `connector_id`, `external_id` (1–512 ký tự), `version` (1–200), `name` (tên file có đuôi), `media_type` (rỗng thì theo đuôi), `content` (≤ 25 MB) | `source_id`, `result` = `added` / `updated` / `unchanged` |
+| `DeleteDocument` | `workspace_id`, `connector_id`, `external_id` | `deleted` true/false |
+
+Push không có lịch sử chạy; số tài liệu xem ở cột tài liệu của connector. Đổi `version` mà nội dung giữ nguyên vẫn trả `unchanged`.
+`external_id`/`version` có ký tự điều khiển hoặc connector không phải kind `push` → `VALIDATION_FAILED`; tài liệu không nạp được → `KNOWLEDGE_UNSUPPORTED`.
+
+**Mã lỗi**
+| Mã (`KNOWLEDGE_…`) | Khi nào |
+|---|---|
+| `CONNECTOR_NOT_FOUND` | Connector không có hoặc người gọi không được thấy |
+| `CONNECTOR_KIND` | Node không có provider cho kind, hoặc đổi kind của connector đã có (kind lạ: `VALIDATION_FAILED`) |
+| `CONNECTOR_CRON` | Cron sai, múi giờ không có trên node, lịch không bao giờ chạy, hoặc dày hơn khoảng tối thiểu |
+| `CONNECTOR_HOST` | Endpoint trỏ tới dải bị chặn |
+| `CONNECTOR_SOURCE` | Nguồn lỗi, từ chối xác thực, hoặc đọc một tài liệu quá 2 phút |
+| `CONNECTOR_LIMIT` | Vượt giới hạn tài liệu, file, tarball, số trang, hoặc lần chạy quá hạn |
+| `CONNECTOR_EMPTY` | Quét ra 0 tài liệu khi connector đang có nguồn; không xoá gì |
+| `CONNECTOR_INTERRUPTED` | Lần chạy bị bỏ dở (node dừng, lease hết hạn hoặc bị nhận lại, connector bị xoá giữa chừng) |
+| `SOURCE_BUSY` | `UpsertDocument` vào nguồn đang `processing` |
+| `UNSUPPORTED` | `UpsertDocument` với tài liệu không nạp được |
+| `QUOTA` | Hết hạn mức |
+
 ## Quan sát (Admin Dashboard)
 - **Tri thức**: nguồn (trạng thái theo bước, chunk, thực thể, quan hệ), chunk + 16 giá trị đầu của vector + chuẩn, tìm thử,
   đồ thị (layout lực co vừa khung, zoom/pan, lọc theo loại/tên/số node, bấm node để xem quan hệ và tập trung quanh nó).
@@ -175,3 +321,11 @@ Store vector (C-54):
 - Dọn bản thừa ở store cũ của nguồn ghi kép trong lúc chuyển.
 - Chưa chạy với Qdrant thật; chưa kiểm gói chunk trên S3; chưa có kịch bản hai mover tranh lease.
 - `ListStores` báo `builtin` "0 workspace" khi các workspace dùng nó chưa có hàng `workspace_stores`.
+
+Connector nguồn (C-55):
+- Web: không đọc robots.txt, không hỗ trợ trang cần đăng nhập.
+- S3: chỉ path-style (chưa virtual-hosted).
+- Git: một nhánh, không submodule, không LFS; commit đổi thì tải lại cả tarball (không diff theo commit; tài liệu không đổi vẫn bỏ qua theo hash).
+- Push không có lịch sử chạy.
+- Không chuyển chủ file của nguồn connector khi người tạo rời workspace.
+- Blob của file cũ (S3) chỉ bị xoá khi file được xoá qua `FileStore`; file có từ trước C-55 không được dọn.

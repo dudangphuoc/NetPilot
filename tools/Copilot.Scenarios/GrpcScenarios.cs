@@ -5,9 +5,9 @@ using Grpc.Net.Client.Web;
 
 namespace Copilot.Scenarios;
 
-public static class GrpcScenarios
+public static partial class GrpcScenarios
 {
-    public static IEnumerable<Scenario> All(string url, string apiKey)
+    public static IEnumerable<Scenario> All(string url, string apiKey, string? knowledgeDir = null)
     {
         var channel = GrpcChannel.ForAddress(url, new GrpcChannelOptions { HttpHandler = new GrpcWebHandler(GrpcWebMode.GrpcWebText, new HttpClientHandler()), HttpVersion = new Version(1, 1) });
         var client = new IdentityService.IdentityServiceClient(channel);
@@ -30,6 +30,7 @@ public static class GrpcScenarios
         yield return new("grpc_maf_agent_chat", () => MafChat(channel, auth));
         yield return new("grpc_bad_uuid_is_invalid_argument", async () =>
             await Status(() => client.ListEmbedKeysAsync(new ListEmbedKeysRequest { WorkspaceId = "nope" }, auth).ResponseAsync) is (StatusCode.InvalidArgument, _, _) ? null : "not invalid argument");
+        if (knowledgeDir is not null) yield return new("knowledge_push_folder_real_stack", () => KnowledgePushFolder(channel, client, auth, knowledgeDir));
     }
 
     private static async Task<string?> ProviderRoundTrip(GrpcChannel channel, Metadata auth)
