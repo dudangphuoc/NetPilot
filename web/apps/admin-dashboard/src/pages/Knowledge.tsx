@@ -3,7 +3,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import { Search, Upload } from "lucide-react";
 import { api, errorMessage, type KnowledgeSource } from "@copilot/client";
 import { Badge, Card, cx, Empty, ErrorBox, PageHeader, RelTime, Sheet, Skeleton, Stat, StatusBadge, t, Tabs, useSession, useWorkspaceId } from "@copilot/ui";
-import { ForceGraph } from "./ForceGraph";
+import { GraphTab } from "./graph/GraphTab";
 import { usePeople } from "./runView";
 
 const tone: Record<string, string> = { queued: "pending", processing: "running", ready: "completed", failed: "failed" };
@@ -12,7 +12,7 @@ export function Knowledge() {
   const [tab, setTab] = useState<"sources" | "search" | "graph">("sources");
   return (
     <>
-      <PageHeader title={t("Tri thức")}>{t("Tài liệu → chunk → embedding bge-m3 (pgvector) → đồ thị thực thể (Apache AGE). Chuyên gia tra cứu bằng knowledge_search và trích nguồn.")}</PageHeader>
+      <PageHeader title={t("Tri thức")}>{t("Tài liệu → chunk → embedding bge-m3 (pgvector) → đồ thị thực thể theo từng workspace. Chuyên gia tra cứu bằng knowledge_search và trích nguồn.")}</PageHeader>
       <Tabs tabs={[{ key: "sources", label: t("Nguồn") }, { key: "search", label: t("Tìm thử") }, { key: "graph", label: t("Đồ thị") }]} value={tab} onChange={setTab} />
       {tab === "sources" && <Sources />}
       {tab === "search" && <SearchTry />}
@@ -175,19 +175,6 @@ function SearchTry() {
         <div className="mt-3"><div className="mb-1 text-xs font-medium text-fg-muted">{t("Từ đồ thị")}</div>
           <div className="flex flex-wrap gap-1">{search.data!.facts.map((f, i) => <Badge key={i} tone="violet">{f.from} —{f.relation}→ {f.to}</Badge>)}</div></div>
       )}
-    </Card>
-  );
-}
-
-function GraphTab() {
-  const ws = useWorkspaceId();
-  const q = useQuery({ queryKey: ["kb-graph", ws], queryFn: () => api.knowledge.getGraph({ workspaceId: ws, limit: 300 }) });
-  return (
-    <Card fill title={t("Đồ thị tri thức ({e} thực thể, {r} quan hệ)", { e: q.data?.entities ?? 0, r: q.data?.relations ?? 0 })}>
-      <ErrorBox error={q.error ? errorMessage(q.error) : null} />
-      {q.isLoading ? <Skeleton rows={6} /> : (q.data?.nodes.length ?? 0) === 0 ? <Empty>{t("Chưa có thực thể — nạp tài liệu để mô hình rút thực thể và quan hệ.")}</Empty>
-        : <ForceGraph nodes={q.data!.nodes} edges={q.data!.edges} />}
-      <p className="mt-2 text-xs text-fg-subtle">{t("Rê chuột vào một thực thể để xem quan hệ. Màu theo loại: người, tổ chức, sản phẩm, địa điểm, khái niệm, sự kiện, tài liệu.")}</p>
     </Card>
   );
 }

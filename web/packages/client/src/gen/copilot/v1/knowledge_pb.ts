@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/knowledge.proto.
  */
 export const file_copilot_v1_knowledge: GenFile = /*@__PURE__*/
-  fileDesc("Chpjb3BpbG90L3YxL2tub3dsZWRnZS5wcm90bxIKY29waWxvdC52MSLUAgoPS25vd2xlZGdlU291cmNlEgoKAmlkGAEgASgJEhEKCXRocmVhZF9pZBgCIAEoCRIPCgdmaWxlX2lkGAMgASgJEgwKBG5hbWUYBCABKAkSEgoKbWVkaWFfdHlwZRgFIAEoCRIOCgZzdGF0dXMYBiABKAkSDQoFc3RhZ2UYByABKAkSDQoFZXJyb3IYCCABKAkSDgoGY2h1bmtzGAkgASgFEhAKCGVudGl0aWVzGAogASgFEhEKCXJlbGF0aW9ucxgLIAEoBRIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIVCg1vd25lcl91c2VyX2lkGA4gASgJEhUKDWluc3RhbmNlX3dpZGUYDyABKAgiYQoQQWRkU291cmNlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDwoHZmlsZV9pZBgCIAEoCRIPCgdwcml2YXRlGAMgASgIEhUKDWluc3RhbmNlX3dpZGUYBCABKAgiJgoRQWRkU291cmNlUmVzcG9uc2USEQoJc291cmNlX2lkGAEgASgJIsABChJMaXN0U291cmNlc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhcKD2luY2x1ZGVfdGhyZWFkcxgCIAEoCBINCgVzY29wZRgDIAEoCRINCgVxdWVyeRgEIAEoCRItCgliZWZvcmVfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCWJlZm9yZV9pZBgGIAEoCRINCgVsaW1pdBgHIAEoBRIMCgRtaW5lGAggASgIInsKE0xpc3RTb3VyY2VzUmVzcG9uc2USLAoHc291cmNlcxgBIAMoCzIbLmNvcGlsb3QudjEuS25vd2xlZGdlU291cmNlEgwKBG1vcmUYAiABKAgSKAoGY291bnRzGAMgASgLMhguY29waWxvdC52MS5Tb3VyY2VDb3VudHMiZQoMU291cmNlQ291bnRzEhEKCXdvcmtzcGFjZRgBIAEoBRIPCgdwcml2YXRlGAIgASgFEg8KB3RocmVhZHMYAyABKAUSDgoGY2h1bmtzGAQgASgFEhAKCGluc3RhbmNlGAUgASgFImUKBUNodW5rEgoKAmlkGAEgASgJEg8KB29yZGluYWwYAiABKAUSDAoEdGV4dBgDIAEoCRISCgpkaW1lbnNpb25zGAQgASgFEg8KB3ByZXZpZXcYBSADKAISDAoEbm9ybRgGIAEoAiI7ChBHZXRTb3VyY2VSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglzb3VyY2VfaWQYAiABKAkiYwoRR2V0U291cmNlUmVzcG9uc2USKwoGc291cmNlGAEgASgLMhsuY29waWxvdC52MS5Lbm93bGVkZ2VTb3VyY2USIQoGY2h1bmtzGAIgAygLMhEuY29waWxvdC52MS5DaHVuayI+ChNEZWxldGVTb3VyY2VSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglzb3VyY2VfaWQYAiABKAkiFgoURGVsZXRlU291cmNlUmVzcG9uc2UiQQoWUmVwcm9jZXNzU291cmNlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEQoJc291cmNlX2lkGAIgASgJIhkKF1JlcHJvY2Vzc1NvdXJjZVJlc3BvbnNlInMKCVNlYXJjaEhpdBIQCghjaHVua19pZBgBIAEoCRIRCglzb3VyY2VfaWQYAiABKAkSEwoLc291cmNlX25hbWUYAyABKAkSDwoHb3JkaW5hbBgEIAEoBRIMCgR0ZXh0GAUgASgJEg0KBXNjb3JlGAYgASgBIjcKCUdyYXBoRmFjdBIMCgRmcm9tGAEgASgJEhAKCHJlbGF0aW9uGAIgASgJEgoKAnRvGAMgASgJIkMKDVNlYXJjaFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg0KBXF1ZXJ5GAIgASgJEg0KBWxpbWl0GAMgASgFIlsKDlNlYXJjaFJlc3BvbnNlEiMKBGhpdHMYASADKAsyFS5jb3BpbG90LnYxLlNlYXJjaEhpdBIkCgVmYWN0cxgCIAMoCzIVLmNvcGlsb3QudjEuR3JhcGhGYWN0IjQKCUdyYXBoTm9kZRILCgNrZXkYASABKAkSDAoEbmFtZRgCIAEoCRIMCgR0eXBlGAMgASgJIkYKCUdyYXBoRWRnZRIMCgRmcm9tGAEgASgJEgoKAnRvGAIgASgJEgwKBHR5cGUYAyABKAkSEQoJc291cmNlX2lkGAQgASgJIjYKD0dldEdyYXBoUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDQoFbGltaXQYAiABKAUigwEKEEdldEdyYXBoUmVzcG9uc2USJAoFbm9kZXMYASADKAsyFS5jb3BpbG90LnYxLkdyYXBoTm9kZRIkCgVlZGdlcxgCIAMoCzIVLmNvcGlsb3QudjEuR3JhcGhFZGdlEhAKCGVudGl0aWVzGAMgASgFEhEKCXJlbGF0aW9ucxgEIAEoBTKtBAoQS25vd2xlZGdlU2VydmljZRJICglBZGRTb3VyY2USHC5jb3BpbG90LnYxLkFkZFNvdXJjZVJlcXVlc3QaHS5jb3BpbG90LnYxLkFkZFNvdXJjZVJlc3BvbnNlEk4KC0xpc3RTb3VyY2VzEh4uY29waWxvdC52MS5MaXN0U291cmNlc1JlcXVlc3QaHy5jb3BpbG90LnYxLkxpc3RTb3VyY2VzUmVzcG9uc2USSAoJR2V0U291cmNlEhwuY29waWxvdC52MS5HZXRTb3VyY2VSZXF1ZXN0Gh0uY29waWxvdC52MS5HZXRTb3VyY2VSZXNwb25zZRJRCgxEZWxldGVTb3VyY2USHy5jb3BpbG90LnYxLkRlbGV0ZVNvdXJjZVJlcXVlc3QaIC5jb3BpbG90LnYxLkRlbGV0ZVNvdXJjZVJlc3BvbnNlEloKD1JlcHJvY2Vzc1NvdXJjZRIiLmNvcGlsb3QudjEuUmVwcm9jZXNzU291cmNlUmVxdWVzdBojLmNvcGlsb3QudjEuUmVwcm9jZXNzU291cmNlUmVzcG9uc2USPwoGU2VhcmNoEhkuY29waWxvdC52MS5TZWFyY2hSZXF1ZXN0GhouY29waWxvdC52MS5TZWFyY2hSZXNwb25zZRJFCghHZXRHcmFwaBIbLmNvcGlsb3QudjEuR2V0R3JhcGhSZXF1ZXN0GhwuY29waWxvdC52MS5HZXRHcmFwaFJlc3BvbnNlQheqAhRDb3BpbG90LkNvbnRyYWN0cy5WMWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Chpjb3BpbG90L3YxL2tub3dsZWRnZS5wcm90bxIKY29waWxvdC52MSLUAgoPS25vd2xlZGdlU291cmNlEgoKAmlkGAEgASgJEhEKCXRocmVhZF9pZBgCIAEoCRIPCgdmaWxlX2lkGAMgASgJEgwKBG5hbWUYBCABKAkSEgoKbWVkaWFfdHlwZRgFIAEoCRIOCgZzdGF0dXMYBiABKAkSDQoFc3RhZ2UYByABKAkSDQoFZXJyb3IYCCABKAkSDgoGY2h1bmtzGAkgASgFEhAKCGVudGl0aWVzGAogASgFEhEKCXJlbGF0aW9ucxgLIAEoBRIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIVCg1vd25lcl91c2VyX2lkGA4gASgJEhUKDWluc3RhbmNlX3dpZGUYDyABKAgiYQoQQWRkU291cmNlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDwoHZmlsZV9pZBgCIAEoCRIPCgdwcml2YXRlGAMgASgIEhUKDWluc3RhbmNlX3dpZGUYBCABKAgiJgoRQWRkU291cmNlUmVzcG9uc2USEQoJc291cmNlX2lkGAEgASgJIsABChJMaXN0U291cmNlc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhcKD2luY2x1ZGVfdGhyZWFkcxgCIAEoCBINCgVzY29wZRgDIAEoCRINCgVxdWVyeRgEIAEoCRItCgliZWZvcmVfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCWJlZm9yZV9pZBgGIAEoCRINCgVsaW1pdBgHIAEoBRIMCgRtaW5lGAggASgIInsKE0xpc3RTb3VyY2VzUmVzcG9uc2USLAoHc291cmNlcxgBIAMoCzIbLmNvcGlsb3QudjEuS25vd2xlZGdlU291cmNlEgwKBG1vcmUYAiABKAgSKAoGY291bnRzGAMgASgLMhguY29waWxvdC52MS5Tb3VyY2VDb3VudHMiZQoMU291cmNlQ291bnRzEhEKCXdvcmtzcGFjZRgBIAEoBRIPCgdwcml2YXRlGAIgASgFEg8KB3RocmVhZHMYAyABKAUSDgoGY2h1bmtzGAQgASgFEhAKCGluc3RhbmNlGAUgASgFImUKBUNodW5rEgoKAmlkGAEgASgJEg8KB29yZGluYWwYAiABKAUSDAoEdGV4dBgDIAEoCRISCgpkaW1lbnNpb25zGAQgASgFEg8KB3ByZXZpZXcYBSADKAISDAoEbm9ybRgGIAEoAiI7ChBHZXRTb3VyY2VSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglzb3VyY2VfaWQYAiABKAkiYwoRR2V0U291cmNlUmVzcG9uc2USKwoGc291cmNlGAEgASgLMhsuY29waWxvdC52MS5Lbm93bGVkZ2VTb3VyY2USIQoGY2h1bmtzGAIgAygLMhEuY29waWxvdC52MS5DaHVuayI+ChNEZWxldGVTb3VyY2VSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglzb3VyY2VfaWQYAiABKAkiFgoURGVsZXRlU291cmNlUmVzcG9uc2UiQQoWUmVwcm9jZXNzU291cmNlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEQoJc291cmNlX2lkGAIgASgJIhkKF1JlcHJvY2Vzc1NvdXJjZVJlc3BvbnNlInMKCVNlYXJjaEhpdBIQCghjaHVua19pZBgBIAEoCRIRCglzb3VyY2VfaWQYAiABKAkSEwoLc291cmNlX25hbWUYAyABKAkSDwoHb3JkaW5hbBgEIAEoBRIMCgR0ZXh0GAUgASgJEg0KBXNjb3JlGAYgASgBIjcKCUdyYXBoRmFjdBIMCgRmcm9tGAEgASgJEhAKCHJlbGF0aW9uGAIgASgJEgoKAnRvGAMgASgJIkMKDVNlYXJjaFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg0KBXF1ZXJ5GAIgASgJEg0KBWxpbWl0GAMgASgFIlsKDlNlYXJjaFJlc3BvbnNlEiMKBGhpdHMYASADKAsyFS5jb3BpbG90LnYxLlNlYXJjaEhpdBIkCgVmYWN0cxgCIAMoCzIVLmNvcGlsb3QudjEuR3JhcGhGYWN0IkQKCUdyYXBoTm9kZRILCgNrZXkYASABKAkSDAoEbmFtZRgCIAEoCRIMCgR0eXBlGAMgASgJEg4KBmRlZ3JlZRgEIAEoBSJGCglHcmFwaEVkZ2USDAoEZnJvbRgBIAEoCRIKCgJ0bxgCIAEoCRIMCgR0eXBlGAMgASgJEhEKCXNvdXJjZV9pZBgEIAEoCSJ2Cg9HZXRHcmFwaFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg0KBWxpbWl0GAIgASgFEg0KBXR5cGVzGAMgAygJEg0KBXF1ZXJ5GAQgASgJEhEKCXNvdXJjZV9pZBgFIAEoCRINCgVmb2N1cxgGIAEoCSItCg5HcmFwaFR5cGVDb3VudBIMCgR0eXBlGAEgASgJEg0KBWNvdW50GAIgASgFIsEBChBHZXRHcmFwaFJlc3BvbnNlEiQKBW5vZGVzGAEgAygLMhUuY29waWxvdC52MS5HcmFwaE5vZGUSJAoFZWRnZXMYAiADKAsyFS5jb3BpbG90LnYxLkdyYXBoRWRnZRIQCghlbnRpdGllcxgDIAEoBRIRCglyZWxhdGlvbnMYBCABKAUSKQoFdHlwZXMYBSADKAsyGi5jb3BpbG90LnYxLkdyYXBoVHlwZUNvdW50EhEKCXRydW5jYXRlZBgGIAEoCDKtBAoQS25vd2xlZGdlU2VydmljZRJICglBZGRTb3VyY2USHC5jb3BpbG90LnYxLkFkZFNvdXJjZVJlcXVlc3QaHS5jb3BpbG90LnYxLkFkZFNvdXJjZVJlc3BvbnNlEk4KC0xpc3RTb3VyY2VzEh4uY29waWxvdC52MS5MaXN0U291cmNlc1JlcXVlc3QaHy5jb3BpbG90LnYxLkxpc3RTb3VyY2VzUmVzcG9uc2USSAoJR2V0U291cmNlEhwuY29waWxvdC52MS5HZXRTb3VyY2VSZXF1ZXN0Gh0uY29waWxvdC52MS5HZXRTb3VyY2VSZXNwb25zZRJRCgxEZWxldGVTb3VyY2USHy5jb3BpbG90LnYxLkRlbGV0ZVNvdXJjZVJlcXVlc3QaIC5jb3BpbG90LnYxLkRlbGV0ZVNvdXJjZVJlc3BvbnNlEloKD1JlcHJvY2Vzc1NvdXJjZRIiLmNvcGlsb3QudjEuUmVwcm9jZXNzU291cmNlUmVxdWVzdBojLmNvcGlsb3QudjEuUmVwcm9jZXNzU291cmNlUmVzcG9uc2USPwoGU2VhcmNoEhkuY29waWxvdC52MS5TZWFyY2hSZXF1ZXN0GhouY29waWxvdC52MS5TZWFyY2hSZXNwb25zZRJFCghHZXRHcmFwaBIbLmNvcGlsb3QudjEuR2V0R3JhcGhSZXF1ZXN0GhwuY29waWxvdC52MS5HZXRHcmFwaFJlc3BvbnNlQheqAhRDb3BpbG90LkNvbnRyYWN0cy5WMWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message copilot.v1.KnowledgeSource
@@ -589,6 +589,13 @@ export type GraphNode = Message<"copilot.v1.GraphNode"> & {
    * @generated from field: string type = 3;
    */
   type: string;
+
+  /**
+   * Number of relations of the entity in the whole workspace graph.
+   *
+   * @generated from field: int32 degree = 4;
+   */
+  degree: number;
 };
 
 /**
@@ -640,9 +647,39 @@ export type GetGraphRequest = Message<"copilot.v1.GetGraphRequest"> & {
   workspaceId: string;
 
   /**
+   * Maximum nodes returned (default 300, at most 2000); the best connected entities first.
+   *
    * @generated from field: int32 limit = 2;
    */
   limit: number;
+
+  /**
+   * Only entities of these types (empty = all).
+   *
+   * @generated from field: repeated string types = 3;
+   */
+  types: string[];
+
+  /**
+   * Only entities whose name contains this text (case-insensitive).
+   *
+   * @generated from field: string query = 4;
+   */
+  query: string;
+
+  /**
+   * Only entities extracted from this source.
+   *
+   * @generated from field: string source_id = 5;
+   */
+  sourceId: string;
+
+  /**
+   * Entity key: return this entity and its neighbours up to two hops instead of the top entities.
+   *
+   * @generated from field: string focus = 6;
+   */
+  focus: string;
 };
 
 /**
@@ -651,6 +688,28 @@ export type GetGraphRequest = Message<"copilot.v1.GetGraphRequest"> & {
  */
 export const GetGraphRequestSchema: GenMessage<GetGraphRequest> = /*@__PURE__*/
   messageDesc(file_copilot_v1_knowledge, 19);
+
+/**
+ * @generated from message copilot.v1.GraphTypeCount
+ */
+export type GraphTypeCount = Message<"copilot.v1.GraphTypeCount"> & {
+  /**
+   * @generated from field: string type = 1;
+   */
+  type: string;
+
+  /**
+   * @generated from field: int32 count = 2;
+   */
+  count: number;
+};
+
+/**
+ * Describes the message copilot.v1.GraphTypeCount.
+ * Use `create(GraphTypeCountSchema)` to create a new message.
+ */
+export const GraphTypeCountSchema: GenMessage<GraphTypeCount> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_knowledge, 20);
 
 /**
  * @generated from message copilot.v1.GetGraphResponse
@@ -675,6 +734,20 @@ export type GetGraphResponse = Message<"copilot.v1.GetGraphResponse"> & {
    * @generated from field: int32 relations = 4;
    */
   relations: number;
+
+  /**
+   * Entity count per type in the whole workspace graph (for the type filter).
+   *
+   * @generated from field: repeated copilot.v1.GraphTypeCount types = 5;
+   */
+  types: GraphTypeCount[];
+
+  /**
+   * More entities match the filters than were returned.
+   *
+   * @generated from field: bool truncated = 6;
+   */
+  truncated: boolean;
 };
 
 /**
@@ -682,7 +755,7 @@ export type GetGraphResponse = Message<"copilot.v1.GetGraphResponse"> & {
  * Use `create(GetGraphResponseSchema)` to create a new message.
  */
 export const GetGraphResponseSchema: GenMessage<GetGraphResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_knowledge, 20);
+  messageDesc(file_copilot_v1_knowledge, 21);
 
 /**
  * Knowledge (C-31): documents of a workspace (and a chat thread's attachments) → chunks with bge-m3 embeddings in

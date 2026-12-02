@@ -18,8 +18,11 @@ public static partial class KnowledgeSql
     [SqlQuery("Knowledge/GetSource.sql")]
     public static partial Task<SourceRow?> GetSourceAsync(this IReadSession db, Guid workspaceId, Guid id, CancellationToken ct);
 
+    [SqlQuery("Knowledge/AcquireClaimLock.sql")]
+    public static partial Task AcquireClaimLockAsync(this IWriteSession db, CancellationToken ct);
+
     [SqlQuery("Knowledge/ClaimSource.sql")]
-    public static partial Task<ClaimedSource?> ClaimSourceAsync(this IWriteSession db, DateTimeOffset now, CancellationToken ct);
+    public static partial Task<ClaimedSource?> ClaimSourceAsync(this IWriteSession db, DateTimeOffset now, int workspaceCap, CancellationToken ct);
 
     [SqlQuery("Knowledge/SetStage.sql")]
     public static partial Task SetStageAsync(this IWriteSession db, Guid id, string stage, int chunks, int entities, int relations, DateTimeOffset now,
@@ -34,17 +37,27 @@ public static partial class KnowledgeSql
     [SqlQuery("Knowledge/DeleteSource.sql")]
     public static partial Task<int> DeleteSourceAsync(this IWriteSession db, Guid workspaceId, Guid id, DateTimeOffset now, CancellationToken ct);
 
-    [SqlQuery("Knowledge/DeleteChunks.sql")]
-    public static partial Task DeleteChunksAsync(this IWriteSession db, Guid sourceId, CancellationToken ct);
+    [SqlQuery("Knowledge/SetContentHash.sql")]
+    public static partial Task SetContentHashAsync(this IWriteSession db, Guid workspaceId, Guid id, string contentHash, CancellationToken ct);
 
-    [SqlQuery("Knowledge/InsertChunk.sql")]
-    public static partial Task InsertChunkAsync(this IWriteSession db, Guid id, Guid sourceId, Guid workspaceId, Guid? threadId, int ordinal, string text,
-        string embedding, DateTimeOffset now, CancellationToken ct);
+    [SqlQuery("Knowledge/DeleteSourceChunks.sql")]
+    public static partial Task DeleteSourceChunksAsync(this IWriteSession db, Guid workspaceId, Guid sourceId, CancellationToken ct);
+
+    [SqlQuery("Knowledge/InsertChunks.sql")]
+    public static partial Task InsertChunksAsync(this IWriteSession db, Guid workspaceId, Guid sourceId, Guid[] ids, int[] ordinals, string[] texts,
+        string[] textHashes, string[] embeddings, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Knowledge/ExistingEmbeddings.sql")]
+    public static partial Task<List<EmbeddingRow>> ExistingEmbeddingsAsync(this IReadSession db, Guid workspaceId, string[] hashes, CancellationToken ct);
 
     [SqlQuery("Knowledge/ListChunks.sql")]
     public static partial Task<List<ChunkRow>> ListChunksAsync(this IReadSession db, Guid workspaceId, Guid sourceId, int limit, CancellationToken ct);
 
     [SqlQuery("Knowledge/SearchChunks.sql")]
     public static partial Task<List<HitRow>> SearchChunksAsync(this IReadSession db, string query, Guid workspaceId, Guid? userId, Guid? threadId, int limit,
+        CancellationToken ct);
+
+    [SqlQuery("Knowledge/SearchInstanceChunks.sql")]
+    public static partial Task<List<HitRow>> SearchInstanceChunksAsync(this IReadSession db, string query, Guid? userId, Guid? threadId, int limit,
         CancellationToken ct);
 }

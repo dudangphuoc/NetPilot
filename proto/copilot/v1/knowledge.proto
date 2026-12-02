@@ -146,6 +146,8 @@ message GraphNode {
   string key = 1;
   string name = 2;
   string type = 3;
+  // Number of relations of the entity in the whole workspace graph.
+  int32 degree = 4;
 }
 
 message GraphEdge {
@@ -157,11 +159,28 @@ message GraphEdge {
 
 message GetGraphRequest {
   string workspace_id = 1;
+  // Maximum nodes returned (default 300, at most 2000); the best connected entities first.
   int32 limit = 2;
+  // Only entities of these types (empty = all).
+  repeated string types = 3;
+  // Only entities whose name contains this text (case-insensitive).
+  string query = 4;
+  // Only entities extracted from this source.
+  string source_id = 5;
+  // Entity key: return this entity and its neighbours up to two hops instead of the top entities.
+  string focus = 6;
+}
+message GraphTypeCount {
+  string type = 1;
+  int32 count = 2;
 }
 message GetGraphResponse {
   repeated GraphNode nodes = 1;
   repeated GraphEdge edges = 2;
   int32 entities = 3;
   int32 relations = 4;
+  // Entity count per type in the whole workspace graph (for the type filter).
+  repeated GraphTypeCount types = 5;
+  // More entities match the filters than were returned.
+  bool truncated = 6;
 }

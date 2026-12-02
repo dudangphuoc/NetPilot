@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -7,13 +8,14 @@ using Copilot.Modules.Files.Plugins;
 using Copilot.Modules.Files.Storage;
 using Copilot.Modules.Knowledge.Graph;
 using Copilot.Modules.Knowledge.Persistence;
+using Copilot.Modules.Knowledge.Stores;
 using Copilot.Security;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Copilot.Modules.Knowledge.Ingestion;
 
 public sealed class SourceProcessor(IServiceScopeFactory scopes, FileStore files, SandboxClient sandbox, EmbeddingClient embeddings, GraphExtractor extractor,
-    GraphStore graph, IClock clock, int graphMaxCalls)
+    IVectorIndex vectors, IGraphIndex graph, IClock clock, int graphMaxCalls)
 {
     public async Task RunAsync(ClaimedSource s, CancellationToken ct)
     {
@@ -22,10 +24,13 @@ public sealed class SourceProcessor(IServiceScopeFactory scopes, FileStore files
         var chunks = TextChunker.Split(text);
         if (chunks.Count == 0) throw new InvalidOperationException("no text could be extracted from the document");
         await StageAsync(s.Id, "embed", chunks.Count, 0, 0, ct);
-        var vectors = await embeddings.EmbedAsync(chunks, ct);
-        await SaveChunksAsync(s, chunks, vectors, ct);
+        var hashes = chunks.Select(c => TextHash(embeddings.Model + "\n" + c)).ToArray();
+        await vectors.ReplaceSourceAsync(s, await EmbedAsync(s, chunks, hashes, ct), ct);
+        await SetContentHashAsync(s, TextHash(string.Join('\n', chunks.Select(TextHash))), ct);
+        if (await DroppedAsync(s, ct)) return;
         await graph.DeleteSourceAsync(s.WorkspaceId, s.Id, ct);
         var (entities, relations) = await GraphAsync(s, chunks, ct);
+        if (await DroppedAsync(s, ct)) return;
         await StageAsync(s.Id, "done", chunks.Count, entities, relations, ct);
     }
 
@@ -39,14 +44,31 @@ public sealed class SourceProcessor(IServiceScopeFactory scopes, FileStore files
         return result.TryGetProperty("text", out var t) ? t.GetString() ?? "" : "";
     }
 
-    private async Task SaveChunksAsync(ClaimedSource s, List<string> chunks, List<float[]> vectors, CancellationToken ct)
+    private async Task<List<ChunkInput>> EmbedAsync(ClaimedSource s, List<string> chunks, string[] hashes, CancellationToken ct)
+    {
+        var known = await vectors.ExistingEmbeddingsAsync(s.WorkspaceId, [.. hashes.Distinct(StringComparer.Ordinal)], ct);
+        var missing = Enumerable.Range(0, chunks.Count).Where(i => !known.ContainsKey(hashes[i])).DistinctBy(i => hashes[i]).ToList();
+        var fresh = await embeddings.EmbedAsync([.. missing.Select(i => chunks[i])], ct);
+        for (var i = 0; i < missing.Count; i++) known[hashes[missing[i]]] = EmbeddingClient.ToVector(fresh[i]);
+        return [.. chunks.Select((text, i) => new ChunkInput(i, text, hashes[i], known[hashes[i]]))];
+    }
+
+    private async Task<bool> DroppedAsync(ClaimedSource s, CancellationToken ct)
+    {
+        await using (var scope = scopes.CreateAsyncScope())
+            if (await scope.ServiceProvider.GetRequiredService<IReadSession>().GetSourceAsync(s.WorkspaceId, s.Id, ct) is not null) return false;
+        await graph.DeleteSourceAsync(s.WorkspaceId, s.Id, ct);
+        await vectors.DeleteSourceAsync(s.WorkspaceId, s.Id, ct);
+        return true;
+    }
+
+    private async Task SetContentHashAsync(ClaimedSource s, string contentHash, CancellationToken ct)
     {
         await using var scope = scopes.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<IWriteSession>();
-        await db.DeleteChunksAsync(s.Id, ct);
-        for (var i = 0; i < chunks.Count; i++)
-            await db.InsertChunkAsync(Ids.New(), s.Id, s.WorkspaceId, s.ThreadId, i, chunks[i], EmbeddingClient.ToVector(vectors[i]), clock.UtcNow, ct);
+        await scope.ServiceProvider.GetRequiredService<IWriteSession>().SetContentHashAsync(s.WorkspaceId, s.Id, contentHash, ct);
     }
+
+    private static string TextHash(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
 
     private async Task<(int Entities, int Relations)> GraphAsync(ClaimedSource s, List<string> chunks, CancellationToken ct)
     {
@@ -58,8 +80,8 @@ public sealed class SourceProcessor(IServiceScopeFactory scopes, FileStore files
             await StageAsync(s.Id, $"graph {i + 1}/{batches.Count}", chunks.Count, entities, relations, ct);
             var (found, links) = await extractor.ExtractAsync(string.Join("\n\n", batches[i]), scope, ct);
             var known = found.Select(e => e.Key).ToHashSet();
-            var edges = links.Where(l => known.Contains(l.From) && known.Contains(l.To)).Select(l => new GraphRelation(l.From, l.Type, l.To, s.Id));
-            relations += await graph.MergeAsync(s.WorkspaceId, found, edges, ct);
+            var edges = links.Where(l => known.Contains(l.From) && known.Contains(l.To)).Select(l => new GraphRelation(l.From, l.Type, l.To)).ToList();
+            relations += await graph.MergeAsync(s.WorkspaceId, s.Id, found, edges, ct);
             entities += found.Count;
         }
         return (entities, relations);

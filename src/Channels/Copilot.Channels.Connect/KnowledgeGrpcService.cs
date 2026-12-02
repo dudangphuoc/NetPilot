@@ -70,16 +70,12 @@ public sealed class KnowledgeGrpcService(IMediator mediator) : V1.KnowledgeServi
 
     public override async Task<V1.GetGraphResponse> GetGraph(V1.GetGraphRequest r, ServerCallContext context)
     {
-        var view = await mediator.Query(new GetGraphQuery(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), r.Limit), context.CancellationToken);
-        var response = new V1.GetGraphResponse { Entities = view.Entities, Relations = view.Relations };
-        var nodes = new Dictionary<string, V1.GraphNode>();
-        foreach (var e in view.Edges)
-        {
-            nodes.TryAdd(e[0], new V1.GraphNode { Key = e[0], Name = e[1], Type = e[2] });
-            nodes.TryAdd(e[4], new V1.GraphNode { Key = e[4], Name = e[5], Type = e[6] });
-            response.Edges.Add(new V1.GraphEdge { From = e[0], Type = e[3], To = e[4], SourceId = e[7] });
-        }
-        response.Nodes.AddRange(nodes.Values);
+        var view = await mediator.Query(new GetGraphQuery(ProtoIds.Parse(r.WorkspaceId, "workspace_id"), r.Limit, [.. r.Types_], r.Query,
+            ProtoIds.ParseOptional(r.SourceId, "source_id"), r.Focus), context.CancellationToken);
+        var response = new V1.GetGraphResponse { Entities = view.Entities, Relations = view.Relations, Truncated = view.Truncated };
+        response.Nodes.AddRange(view.Nodes.Select(n => new V1.GraphNode { Key = n.Key, Name = n.Name, Type = n.Type, Degree = n.Degree }));
+        response.Edges.AddRange(view.Edges.Select(e => new V1.GraphEdge { From = e.From, To = e.To, Type = e.Type, SourceId = e.SourceId.ToString() }));
+        response.Types_.AddRange(view.Types.Select(t => new V1.GraphTypeCount { Type = t.Type, Count = t.Count }));
         return response;
     }
 
