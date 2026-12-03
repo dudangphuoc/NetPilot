@@ -7,6 +7,9 @@ namespace Copilot.Modules.Tasks.Templates;
 public static class ProjectTemplates
 {
     public const string None = "none";
+    public const string WeeklyDelivery = "weekly_delivery";
+    public const string BuiltinKind = "builtin";
+    public const string UserKind = "user";
     public const int FirstIterations = 3;
     public const int IterationDays = 14;
     public const string SubIssues = "Sub-issues progress";
@@ -39,6 +42,13 @@ public static class ProjectTemplates
         new("blank_roadmap", "Roadmap", "Start from an empty roadmap",
             [Status("Todo", "In progress", "Done"), Plain("Start date", FieldKinds.Date), Plain("Target date", FieldKinds.Date)],
             [new("View 1", ViewLayouts.Roadmap, null, "Start date", "Target date")], []),
+        new(WeeklyDelivery, "Weekly delivery", "Report delivery health, forecasts and decisions every week",
+            [Status("Todo", "In progress", "Done"), Select("Health", "On track", "At risk", "Late", "Needs update"), Plain("Owner", FieldKinds.Text),
+                Plain("Commitment", FieldKinds.Date), Plain("Forecast", FieldKinds.Date), Plain("Forecast reason", FieldKinds.Text),
+                Plain("Decision", FieldKinds.Text), Plain("Recommendation", FieldKinds.Text), Plain("Decision due", FieldKinds.Date),
+                Plain("Workstream", FieldKinds.SingleSelect)],
+            [Table("Weekly report"), Board("Status board"), new("Timeline", ViewLayouts.Roadmap, null, "Commitment", "Forecast")],
+            [new(WorkflowTriggers.ItemAdded, "Todo"), new(WorkflowTriggers.ItemClosed, "Done")]),
     ];
 
     public static readonly ProjectTemplate Empty = new(None, "None", "No fields and one table view", [], [Table("View 1")], []);

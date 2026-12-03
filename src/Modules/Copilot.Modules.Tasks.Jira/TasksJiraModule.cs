@@ -32,6 +32,7 @@ public sealed class TasksJiraModule : IHarnessModule
         services.AddScoped<JiraJournalSync>();
         services.AddSingleton<JiraJournalPush>();
         services.AddScoped<ITaskSyncTarget, JiraSyncTarget>();
+        services.AddScoped<Copilot.Modules.Tasks.Projects.IProjectDuplicateStep, JiraDuplicateStep>();
         services.AddSingleton<JiraPusher>();
         services.AddSingleton<JiraInbox>();
         services.AddSingleton<JiraManualImport>();

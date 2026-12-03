@@ -24,7 +24,15 @@ public sealed class TasksGrpcService(IMediator mediator, TaskEventHub hub) : V1.
 {
     public override async Task<V1.CreateTaskProjectResponse> CreateTaskProject(V1.CreateTaskProjectRequest r, ServerCallContext context) =>
         new() { Project = TaskProjectProto.From(await mediator.Send(new CreateTaskProjectCommand(r.Key, r.Name, r.ShortDescription,
-            r.Template.Length == 0 ? ProjectTemplates.Default : r.Template), context.CancellationToken)) };
+            r.Template.Length == 0 ? ProjectTemplates.Default : r.Template,
+            r.UserTemplateId.Length == 0 ? null : ProtoIds.Parse(r.UserTemplateId, "user_template_id")), context.CancellationToken)) };
+
+    public override async Task<V1.DuplicateTaskProjectResponse> DuplicateTaskProject(V1.DuplicateTaskProjectRequest r, ServerCallContext context) =>
+        new() { Project = TaskProjectProto.From(await mediator.Send(new DuplicateTaskProjectCommand(Project(r.ProjectId), r.Key, r.Name, r.CopyMembers,
+            r.CopyOpenItems, r.CopyConnections), context.CancellationToken)) };
+
+    public override async Task<V1.SaveProjectAsTemplateResponse> SaveProjectAsTemplate(V1.SaveProjectAsTemplateRequest r, ServerCallContext context) =>
+        new() { Template = Template(await mediator.Send(new SaveProjectAsTemplateCommand(Project(r.ProjectId), r.Name), context.CancellationToken)) };
 
     public override async Task<V1.GetTaskProjectResponse> GetTaskProject(V1.GetTaskProjectRequest r, ServerCallContext context) =>
         new() { Project = TaskProjectProto.From(await mediator.Query(new GetTaskProjectQuery(Project(r.ProjectId)), context.CancellationToken)) };
@@ -225,13 +233,15 @@ public sealed class TasksGrpcService(IMediator mediator, TaskEventHub hub) : V1.
     {
         var templates = await mediator.Query(new ListTaskProjectTemplatesQuery(), context.CancellationToken);
         var response = new V1.ListTaskProjectTemplatesResponse();
-        response.Templates.AddRange(templates.Select(t => new V1.TaskProjectTemplate
-        {
-            Id = t.Id, Name = t.Name, Description = t.Description, Fields = { t.Fields.Select(f => f.Name) }, Views = { t.Views.Select(v => v.Name) },
-            WorkflowCount = t.Workflows.Length,
-        }));
+        response.Templates.AddRange(templates.Select(Template));
         return response;
     }
+
+    private static V1.TaskProjectTemplate Template(ProjectTemplate t) => new()
+    {
+        Id = t.Id, Name = t.Name, Description = t.Description, Fields = { t.Fields.Select(f => f.Name) }, Views = { t.Views.Select(v => v.Name) },
+        WorkflowCount = t.Workflows.Length, Kind = t.Kind,
+    };
 
     public override async Task<V1.SaveProjectWorkflowResponse> SaveProjectWorkflow(V1.SaveProjectWorkflowRequest r, ServerCallContext context) => new()
     {

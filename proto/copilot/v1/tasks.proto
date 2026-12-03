@@ -54,6 +54,10 @@ service TasksService {
   rpc SaveProjectWorkflow(SaveProjectWorkflowRequest) returns (SaveProjectWorkflowResponse);
   // Templates are static (D20); CreateTaskProject.template picks one, empty means blank_table.
   rpc ListTaskProjectTemplates(ListTaskProjectTemplatesRequest) returns (ListTaskProjectTemplatesResponse);
+  // Copies a project (needs admin): fields, views, workflows, BOT jobs switched off; members as invites; open items; global connections.
+  rpc DuplicateTaskProject(DuplicateTaskProjectRequest) returns (DuplicateTaskProjectResponse);
+  // Saves the project as a template of the caller (needs admin); CreateTaskProject.user_template_id uses it.
+  rpc SaveProjectAsTemplate(SaveProjectAsTemplateRequest) returns (SaveProjectAsTemplateResponse);
   // Insights (D24) need the read role in the project.
   rpc GetProjectBurnup(GetProjectBurnupRequest) returns (GetProjectBurnupResponse);
   rpc GetIterationProgress(GetIterationProgressRequest) returns (GetIterationProgressResponse);
@@ -87,6 +91,10 @@ message TaskProject {
   google.protobuf.Timestamp created_at = 13;
   // Role of the caller: owner | admin | write | read.
   string my_role = 14;
+  // Filled by ListTaskProjects only: open items, worst Health of an open item ("" without values), published read-only.
+  int32 open_items = 15;
+  string health = 16;
+  bool published = 17;
 }
 
 message TaskProjectMember {
@@ -422,6 +430,8 @@ message CreateTaskProjectRequest {
   string name = 2;
   string short_description = 3;
   string template = 4;
+  // A template of kind "user": copies its source project without items, members or connections; template is ignored.
+  string user_template_id = 5;
 }
 
 message CreateTaskProjectResponse {
@@ -755,9 +765,33 @@ message TaskProjectTemplate {
   repeated string fields = 4;
   repeated string views = 5;
   int32 workflow_count = 6;
+  // builtin | user
+  string kind = 7;
 }
 
 message ListTaskProjectTemplatesRequest {}
+
+message DuplicateTaskProjectRequest {
+  string project_id = 1;
+  string name = 2;
+  string key = 3;
+  bool copy_members = 4;
+  bool copy_open_items = 5;
+  bool copy_connections = 6;
+}
+
+message DuplicateTaskProjectResponse {
+  TaskProject project = 1;
+}
+
+message SaveProjectAsTemplateRequest {
+  string project_id = 1;
+  string name = 2;
+}
+
+message SaveProjectAsTemplateResponse {
+  TaskProjectTemplate template = 1;
+}
 
 message ListTaskProjectTemplatesResponse {
   repeated TaskProjectTemplate templates = 1;

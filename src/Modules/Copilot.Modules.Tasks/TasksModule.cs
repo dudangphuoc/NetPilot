@@ -13,7 +13,6 @@ using Copilot.Modules.Tasks.Plugin;
 using Copilot.Modules.Tasks.Projects;
 using Copilot.Security;
 using Microsoft.Extensions.AI;
-using Copilot.Modules.Tasks.Templates;
 using Copilot.Modules.Tasks.Workflows;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,7 +34,6 @@ public sealed class TasksModule : IHarnessModule
         services.AddScoped<Copilot.Modules.Identity.Sessions.IProjectInviteSignup, ProjectInviteSignup>();
         services.AddScoped<TaskWorkspaces>();
         services.AddScoped<WorkflowEngine>();
-        services.AddScoped<ProjectTemplateApplier>();
         services.AddScoped<ProjectInsights>();
         services.AddScoped<ProjectAiChoices>();
         services.AddScoped<ProjectChatClients>();
@@ -63,6 +61,7 @@ public sealed class TasksModule : IHarnessModule
         services.AddSingleton<AITool>(sp => TaskTools.Fields(sp.GetRequiredService<TaskToolRunner>()));
         services.AddSingleton<AITool>(sp => TaskTools.Insights(sp.GetRequiredService<TaskToolRunner>()));
         services.AddTaskHandover();
+        services.AddProjectDuplicates();
         services.AddGeneratedHandlers();
     }
 }

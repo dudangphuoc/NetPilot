@@ -22,7 +22,7 @@ public static class TasksP11W5Scenarios
     private static async Task<string?> Counts(RunsFixture f)
     {
         var templates = await f.As(f.Frank, m => m.Query(new ListTaskProjectTemplatesQuery()).AsTask());
-        if (templates.Count != 7) return $"templates {templates.Count}";
+        if (templates.Count != ProjectTemplates.All.Length) return $"templates {templates.Count}";
         foreach (var t in templates)
         {
             var p = await CreateAsync(f, NewKey(), "Dự án mẫu", t.Id);

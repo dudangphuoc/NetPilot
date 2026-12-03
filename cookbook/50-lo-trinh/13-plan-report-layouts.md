@@ -1599,3 +1599,21 @@ Chưa làm (wave web W9): Login.tsx chưa hiện thông báo `pending_approval`/
 - DEVIATION: `ListInactiveUsers` qua gRPC: `days = 0` → 30 (proto3 không phân biệt unset); query `ListInactiveUsersQuery(0)` nghĩa là "mọi tài khoản", kịch bản gọi qua mediator.
 - DEVIATION: offboard chuyển item mở chỉ khi người nhận là member (sau khi nhận owner); không thì item ở lại và hiện trong `ListOrphanedWork`. Người nhận phải là tài khoản `active` khác người nghỉ (`ValidationException`). Offboard lần hai → `IAM_USER_OFFBOARDED`. Thiếu người nhận dùng `ConflictException`.
 - DEVIATION: `HandoverUserWork` với `move_owner` hạ người cũ xuống `admin`; audit `handover` ghi cho mỗi project đã làm; offboard ghi `offboarded` mỗi project và `handover` khi có chuyển owner/item. Không có hằng mới trong `ProjectAudit.cs` (file W1): hằng ở `HandoverWork`.
+
+### W6 — 2026-12-04, base 15dbf7a (merge lại 5f2e1fc trước commit)
+
+- `RB "$BE" | grep -cE …` → `3` PASS (0 Error(s), 0 enforced violations, BUF_OK)
+- `grep -c "ORDER BY p.created_at DESC, p.id DESC" …/ProjectListForUser.sql` → `1` PASS
+- `grep -cE "rpc (DuplicateTaskProject|SaveProjectAsTemplate)\(" proto/copilot/v1/tasks.proto` → `2` PASS
+- `grep -cE "open_items = 15|health = 16|published = 17" proto/copilot/v1/tasks.proto` → `3` PASS
+- `(stack)` bỏ qua theo lệnh. Đã chạy thêm trên build host, Postgres tạm `copilot/postgres:age`, P13W6 đăng ký chỉ trong bản sao: `--only agents_seed,runs_seed,tasks_p13w6,tasks_p11w5,tasks_p11w1_` → `13/13 passed`; lượt `tasks_` → `137/140`, 3 ca hỏng là P11W6/P11W7 (`SetProjectMemberCommand` với người chưa là member, file W2), không do W6. Container tạm đã xoá.
+- Constraint đổi: `projects_template_check` (tên mặc định của CHECK inline trong `202612100110_projects.sql`).
+- DEVIATION: bản sao lấy id `md5(target_project_id || source_id)::uuid` trong SQL (`Duplicate*.sql`) để field, option, workflow, sprint, item, giá trị trường trỏ đúng bản sao bằng câu set-based, không N+1; view chép trong C# và thay id trường trong `config` theo `DuplicateFieldMap.sql`.
+- DEVIATION: `health` = Health tệ nhất trên item mở (Late > At risk > Needs update > On track; `''` khi không có) — D44 không định nghĩa.
+- DEVIATION: item chép sang mất assignee/reporter (people theo workspace), giữ sprint chưa đóng (sprint đóng không chép), key mới `<key mới>-1..` theo thứ tự tạo; `key_counters` nối tiếp.
+- DEVIATION: `IProjectDuplicateStep` thêm `bool CopiesConnection => false` (mặc định) để tách bước cấu trúc (layout W8) với bước kết nối. Bước kết nối mới ngoài Ownership: `Tasks.Jira/Global/JiraDuplicate{Step,Sql}.cs` + `Sql/Tasks_Jira/DuplicateConnection.sql` (connection trỏ cùng `global_connection_id`, cùng JQL, **tắt**, không chép `project_links`), `Tasks.GitHub/Global/GitHubDuplicateStep.cs` (chỉ binding toàn cục); mỗi module thêm một dòng đăng ký.
+- DEVIATION: link MCP chưa chép — Tools không tham chiếu Tasks và chưa có query đọc link qua mediator; để W sau. Ghim AI chỉ chép khi connection là `INSTANCE` chat (đọc danh sách theo workspace nguồn vì workspace đích chưa commit).
+- DEVIATION: member nguồn → lời mời qua `ProjectInvites.CreateAsync` (owner nguồn mời thành `admin`, bỏ BOT và người gọi; tên không hợp lệ thì dùng phần trước `@` của email).
+- DEVIATION: `ListTaskProjects` trả row mới `Persistence/ProjectListRow.cs` (ngoài Ownership) và đổi một dòng `ProjectsSql.cs`; `ProjectDetailRow` giữ nguyên vì `ProjectGet.sql` (file khác) cũng map vào nó. `TasksModule.Register` chạm trần 40 dòng (CPCODE004) sau W4: đăng ký `ProjectTemplateApplier` + `DuplicateProjects` dời vào `Projects/DuplicateRegistration.cs`.
+- DEVIATION: `TasksScenarios.P11W5.cs` đổi `!= 7` thành `!= ProjectTemplates.All.Length` (thêm mẫu `weekly_delivery`). `tasks_pb.ts` sinh trên build host.
+- DEVIATION: user template id là uuid; `CreateTaskProject{user_template_id}` của người khác hoặc khi chủ mất quyền đọc nguồn → `TASKS_TEMPLATE_NOT_FOUND`. `SaveProjectAsTemplate` trả `TaskProjectTemplate` kind `user`.
