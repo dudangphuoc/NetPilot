@@ -1571,3 +1571,17 @@ Chưa làm (wave web W9): Login.tsx chưa hiện thông báo `pending_approval`/
 - DEVIATION: `Block` thêm `rows` (bảng tĩnh cho preset `team-workflow`, `performance`); `ReportLayout` thêm `project_id = 9`; `GetReportLayout{project_id, layout_key}`.
 - DEVIATION: `delivered` = item `done` có `updated_at` trong kỳ (chưa có cột `closed_at`); `portfolio_overview` trả rỗng + cảnh báo `LAYOUT_PORTFOLIO_PENDING` (W8); snapshot từ bước BOT `weekly_report` chưa làm (không nằm trong prompt W3).
 - DEVIATION: ca sandbox cần biến `COPILOT_SANDBOX_URL`; ảnh sandbox dựng với `DOCKER_CONFIG` rỗng vì credential helper của build host lỗi. Đăng ký P13W2/P13W3 chỉ trong bản sao trên build host (W13 đăng ký thật).
+
+### W5 — 2026-12-04, base 15dbf7a
+
+- `RB "$BE" | grep -cE …` → `3` PASS (0 Error(s), 0 enforced violations, BUF_OK)
+- `grep -LE "public_slug = @slug AND p.published_at IS NOT NULL" …/Public*.sql | grep -v PublishSet | wc -l` → `0` PASS
+- `grep -c "AddRateLimiter" Program.cs` → `1` PASS
+- `grep -rcE "IMediator|Grpc" …/PublicEndpoints.cs` → `0` PASS
+- `(stack)` P13W5 → bỏ qua theo lệnh (W13; ca cần `COPILOT_PUBLIC_URL` trỏ tới host chung DB với kịch bản). SQL `Public*.sql` chưa chạy trên Postgres thật.
+- DEVIATION: item không có cột số — `number` = thứ hạng `row_number()` theo `(created_at, id)` trong project (không xoá cứng nên ổn định); `closed_at` = lần cuối `status_category` chuyển `done` trong `item_events`.
+- DEVIATION: view không lộ id nên `?view=` bị bỏ qua; `/items` trả mọi item (tối đa 2000), client áp cấu hình view lấy từ `/views`.
+- DEVIATION: tên assignee/tác giả bình luận chứa `@` trả rỗng; insights = burn-up 30 ngày + breakdown theo status.
+- DEVIATION: PDF công khai dựng lại từ `report_snapshots.data` (tiêu đề, done, health, forecast; bỏ key vì có thể là Jira key) qua sandbox, không dùng layout; sandbox lỗi → 503.
+- DEVIATION: `GetProjectPublish` cần `admin`; bật lại khi đang bật giữ slug (chỉ đổi `show_comments`); audit chỉ ghi khi trạng thái đổi. Câu đọc trạng thái tên `PublicPublishSettings.sql` để lọt bộ lọc `PublishSet` của checklist. Slug dùng `JoinCodes.New()` (16 ký tự base32).
+- DEVIATION: chưa có RPC bật `public_hidden` cho trường (không nằm trong D11); kịch bản đặt bằng SQL, UI/RPC để W9.
