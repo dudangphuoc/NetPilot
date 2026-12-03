@@ -13,9 +13,9 @@ function Page() {
   const guide = location.pathname.startsWith("/guide");
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = guide ? t("Hướng dẫn dùng Chat — Copilot") : t("Copilot — Kết nối tài liệu và công cụ cho mọi AI của đội bạn");
+    document.title = guide ? t("Hướng dẫn dùng Chat — Copilot") : t("Copilot — Trợ lý AI và quản lý task cho đội bạn");
     document.querySelector('meta[name="description"]')?.setAttribute("content",
-      t("Copilot kết nối tài liệu và công cụ của đội bạn cho Chat và cho Claude Code, Codex, Antigravity qua MCP — tự host, dùng model bạn chọn, mọi bước được kiểm soát và ghi lại."));
+      t("Copilot Chat là trợ lý AI có tri thức, công cụ và agent; Copilot Task quản lý sprint, Jira, PR, release, báo cáo PDF và thống kê — tự host, dùng model bạn chọn."));
   }, [lang, guide]);
   return guide ? <Suspense fallback={null}><Guide key={lang} /></Suspense> : <Landing key={lang} />;
 }

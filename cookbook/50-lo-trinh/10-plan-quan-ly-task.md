@@ -676,3 +676,8 @@ Review chỉ trả lỗi chặn; nit vào BACKLOG. Một vòng sửa ở commit 
 - DEVIATION: W10c ô bí mật để trống khi lưu (App: private key, webhook secret, client secret; token: token, webhook secret) giữ giá trị cũ — trước đây lưu App thay toàn bộ, client secret trống thì xoá. Không còn cách xoá client secret riêng.
 - DEVIATION: W10c không đọc `TasksGitHub:AppId/ClientId` nữa (không fallback). Bản đã đặt env phải nhập lại App ID, Client ID ở Admin. `ApiUrl` cho GitHub Enterprise vẫn là cấu hình máy chủ (chưa đưa lên admin vì `GitHubHttp` dùng chung cho mọi workspace).
 - DEVIATION: W10c sửa ngoài Ownership: `TasksGitHubGrpcService.cs` (3 RPC + trường), `GitHubWebhookEndpoints.cs` (đọc `?workspace=`), `packages/ui/src/GitHub.tsx` + `index.tsx` (hook `useGitHubSettings`), `apps/tasks/src/PrCard.tsx` (ẩn "Nối GitHub", nút merge chế độ token), `cookbook/20-kien-truc/13-quan-ly-task.md`, `cookbook/30-ui/04-trang-task.md`, `cookbook/00-tong-quan/04-them-tinh-nang.md` (bẫy CPSQL010). Phần GitHub của Admin tách sang `pages/TasksGitHub.tsx`.
+
+### W11b — 2026-12-03
+- Landing làm lại (D36): `Hero`, `Products` (Chat + Task), `TaskPreview`, `How`, `Parts`; bỏ `Steps.tsx` và khối số đếm cố định. Tài liệu: `cookbook/30-ui/05-landing.md`.
+- Kiểm: `i18n-check` → `1657 keys, 160 files, ok`; `strip-comments --assert` → `comments: 0`; `npm run typecheck` và `npm run build` → 4 app built, 0 lỗi.
+- Vite preview + Chrome headless (tối/VI và sáng/EN): 375, 768, 1440 px → `scrollWidth == clientWidth`; 8 nút `data-cta` đúng href (`nav/hero/section/final-chat=/chat/`, `…-task=/tasks/`), đều hiển thị. Server đã tắt.
