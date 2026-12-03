@@ -302,3 +302,11 @@ Reviewer đọc diff theo commit range, không build lại. Chỉ trả lỗi ch
 - Merge xung đột `TaskList.tsx` (bỏ ViewTabs, `JiraButtons` ở header view): lấy bản nhánh chung, áp lại `useProjectCan`; cổng `tasks.admin` của nút Jira giờ nằm ở header view.
 - DEVIATION: key `task-item`/`task-events` có dạng `[k, ws, itemId]` — invalidate bằng `predicate` khớp `itemId` ở vị trí 2 — hook không cần biết `workspaceId`. Kind `item` cũng làm mới `task-items` và `task-view-items` của project; `member` làm mới thêm `task-project-members`; `field` làm mới thêm `task-view-items`.
 - `(stack)` S-RT: chưa chạy, để lượt stack W5.
+- 2026-12-04 W5 (lượt stack chung với plan 13 W13, máy build, provider AI giả, không GPU): `RB "$BE"` → 0 Error(s), 0 enforced violations, BUF_OK (3/3); `$WEB` + `tasks-perm-check` → ok. Stack `copilot-local` (image build từ nhánh), project `UIT`, `w` (write) và `r` (read) vào bằng lời mời.
+  - S-LAYOUT PASS: sidebar 224 → kéo 400 → tải lại 400 (Playwright); trang Project và Cài đặt hết chiều ngang; ngữ cảnh Báo cáo thay sidebar; không popover/nav con.
+  - DEVIATION: Jira (nhập, kéo trạng thái) ở hàng header view, không trong menu "…" (D5) — giữ — đổi có chủ đích ở 2825905; ghi TASK-51.
+  - S-PERM PASS: `r` không có ô tạo task, không nút Jira, không link Cài đặt, trang Cài đặt bị chặn, không Ghi giờ, thuộc tính khoá (`disabled`, 0 control ghi được); `w` tạo được task, không thấy Cài đặt. Ghi TASK-52 (D12 muốn ẩn hẳn).
+  - S-RT PASS phần tạo: `w` tạo task → cửa sổ admin hiện sau 407 ms không tải lại. Phần đổi trạng thái/thêm field không chạy tay.
+  - Log node: 71 dòng khớp `exception`, 59 là `WatchProject canceled` khi client đóng stream ⇒ sửa aa286f4 (kết thúc im lặng); 3 là `ollama:11434` không có (provider giả, cố ý). Chưa dựng lại stack để đếm lại.
+  - Presence (D10) → TASK-48. Tài liệu `04-trang-task.md` §12, `13-quan-ly-task.md` §19–20.
+  - Tắt stack: `docker ps | grep -c copilot-local` → 0.
