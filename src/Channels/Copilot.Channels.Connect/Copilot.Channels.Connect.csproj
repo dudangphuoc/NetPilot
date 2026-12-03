@@ -16,6 +16,7 @@
     <ProjectReference Include="../../Modules/Copilot.Modules.Tasks.Reports/Copilot.Modules.Tasks.Reports.csproj" />
     <ProjectReference Include="../../Modules/Copilot.Modules.Tasks.GitHub/Copilot.Modules.Tasks.GitHub.csproj" />
     <ProjectReference Include="../../Modules/Copilot.Modules.Tasks.Jira/Copilot.Modules.Tasks.Jira.csproj" />
+    <ProjectReference Include="../../Modules/Copilot.Modules.Tasks.Quality/Copilot.Modules.Tasks.Quality.csproj" />
     <ProjectReference Include="../../Modules/Copilot.Modules.Knowledge/Copilot.Modules.Knowledge.csproj" />
     <ProjectReference Include="../../Modules/Copilot.Modules.Providers/Copilot.Modules.Providers.csproj" />
     <ProjectReference Include="../../Modules/Copilot.Modules.Agents/Copilot.Modules.Agents.csproj" />

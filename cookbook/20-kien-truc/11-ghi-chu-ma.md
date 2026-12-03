@@ -47,6 +47,8 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
   đặt tên khác (`eventName` ↔ `@event_name`). Tên chứa `GitHub` thành `git_hub`: viết `github…`.
 - Token OAuth xoay vòng (GitHub user token): nhà cung cấp huỷ refresh token cũ ngay khi cấp mới, nên làm mới và ghi phải ở
   scope/`IWriteSession` riêng, commit ngay, khoá dòng `FOR UPDATE` theo user (`UserTokens.RefreshAsync`); ghi trong transaction lệnh thì lệnh lỗi rollback mất token mới.
+- `[SqlQuery]` `:many`/`:one` luôn dựng record qua constructor dài nhất; `Task<List<Guid>>` không sinh được. Danh sách
+  id cần record một trường (`QualityWorkspaceRow(Guid WorkspaceId)`); một giá trị thì dùng `:scalar`.
 
 ## Danh tính
 

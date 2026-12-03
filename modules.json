@@ -17,6 +17,7 @@
     "tasks-reports": { "layer": "Products", "schema": "tasks_reports", "uses": ["tasks", "files"], "spec": "cookbook/50-lo-trinh/10-plan-quan-ly-task.md" },
     "tasks-github": { "layer": "Products", "schema": "tasks_github", "uses": ["tasks"], "spec": "cookbook/50-lo-trinh/10-plan-quan-ly-task.md" },
     "tasks-jira": { "layer": "Products",  "schema": "tasks_jira", "uses": ["identity", "tasks"], "spec": "cookbook/50-lo-trinh/10-plan-quan-ly-task.md" },
+    "tasks-quality": { "layer": "Products", "schema": "tasks_quality", "uses": ["identity", "tasks"], "spec": "cookbook/50-lo-trinh/10-plan-quan-ly-task.md" },
     "connect":   { "layer": "Channels",   "spec": "cookbook/20-kien-truc/05-giao-thuc.md" }
   }
 }
