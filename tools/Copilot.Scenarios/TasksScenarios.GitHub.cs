@@ -2,11 +2,14 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Copilot.Cqrs;
+using Copilot.Data;
 using Copilot.Harness;
 using Copilot.Modules.Tasks.Extensibility;
+using Copilot.Modules.Tasks.GitHub.Api;
 using Copilot.Modules.Tasks.GitHub.App;
 using Copilot.Modules.Tasks.GitHub.Login;
 using Copilot.Modules.Tasks.GitHub.Merge;
+using Copilot.Modules.Tasks.GitHub.Persistence;
 using Copilot.Modules.Tasks.GitHub.Prs;
 using Copilot.Modules.Tasks.GitHub.Repos;
 using Copilot.Modules.Tasks.GitHub.Reviews;
@@ -14,6 +17,7 @@ using Copilot.Modules.Tasks.GitHub.Sync;
 using Copilot.Modules.Tasks.GitHub.Webhooks;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Policies;
+using Copilot.Security;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -29,6 +33,7 @@ public static class TasksGitHubScenarios
         yield return new("tasks_github_setup_links_pr_by_task_key", () => Setup(f, state));
         yield return new("tasks_github_review_tool_saved_as_site_with_client", () => ReviewTool(f, state));
         yield return new("tasks_github_webhook_review_saved_bad_signature_401", () => WebhookReview(f, state));
+        yield return new("tasks_github_refreshed_token_kept_when_merge_fails", () => RefreshKept(f, state));
         yield return new("tasks_github_merge_squash_and_guards", () => MergeFlow(f, state));
         yield return new("tasks_github_merge_on_github_recorded", () => MergedOnGitHub(f, state));
     }
@@ -129,6 +134,31 @@ public static class TasksGitHubScenarios
                 $"merge: {merged}; GitHub saw {fake.MergeMethod} by {fake.MergedBy}")
             ?? Expect(prs is [{ State: "merged", MergeVia: "site", MergeMethod: "squash", MergedByLogin: "gina-gh" }],
                 $"stored: {string.Join(";", prs.Select(p => $"{p.State} {p.MergeVia} {p.MergeMethod} {p.MergedByLogin}"))}");
+    }
+
+    private static async Task<string?> RefreshKept(RunsFixture f, TasksGitHubState s)
+    {
+        var pem = f.GitHub.AppKey.ExportRSAPrivateKeyPem();
+        await f.As(f.Gina, m => m.Send(new SaveTaskGitHubAppCommand(pem, WebhookSecret, FakeGitHub.ClientSecret)).AsTask(), instanceAdmin: true);
+        await f.InScope(f.Gina, async sp =>
+        {
+            var now = sp.GetRequiredService<IClock>().UtcNow;
+            var expired = new GitHubUserTokens("ghu_gina-gh", "ghr_gina-gh", now.AddHours(-1), now.AddDays(30));
+            await sp.GetRequiredService<UserTokens>().SaveAsync(sp.GetRequiredService<IWriteSession>(), f.Gina, "gina-gh", expired, CancellationToken.None);
+            return true;
+        });
+        f.GitHub.Pulls[1].Draft = true;
+        var draft = await Throws<PreconditionException>(() => f.As(f.Gina, m => m.Send(new MergeTaskPrCommand(f.Workspace, s.PrId, "squash", s.HeadSha)).AsTask(),
+            instanceAdmin: true));
+        f.GitHub.Pulls[1].Draft = false;
+        var stored = await f.InScope(f.Gina, async sp =>
+        {
+            var row = await sp.GetRequiredService<IReadSession>().GetUserTokenAsync(f.Gina, CancellationToken.None);
+            return row is null ? null : GitHubUserTokens.Parse(sp.GetRequiredService<SecretBox>().Open(row.Tokens, row.KeyVersion, f.Gina));
+        });
+        return Expect(draft?.Reason == "TASKS_GITHUB_PR_DRAFT", $"draft merge: {draft?.Reason ?? "allowed"}")
+            ?? Expect(f.GitHub.Refreshes == 1 && stored is { RefreshToken: "ghr_gina-gh_r1" } && stored.ExpiresAt > f.Get<IClock>().UtcNow,
+                $"refreshes {f.GitHub.Refreshes}, stored {stored?.RefreshToken} expires {stored?.ExpiresAt:O}");
     }
 
     private static async Task<string?> MergedOnGitHub(RunsFixture f, TasksGitHubState s)

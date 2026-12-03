@@ -112,6 +112,9 @@ public static partial class TasksGitHubSql
     [SqlQuery("Tasks_github/GetUserToken.sql")]
     public static partial Task<UserTokenRow?> GetUserTokenAsync(this IReadSession db, Guid userId, CancellationToken ct);
 
+    [SqlQuery("Tasks_github/LockUserToken.sql")]
+    public static partial Task<UserTokenRow?> LockUserTokenAsync(this IWriteSession db, Guid userId, CancellationToken ct);
+
     [SqlQuery("Tasks_github/InsertUserLogin.sql")]
     public static partial Task InsertUserLoginAsync(this IWriteSession db, Guid id, Guid userId, byte[] deviceCode, int keyVersion, int intervalSeconds,
         DateTimeOffset nextPollAt, DateTimeOffset expiresAt, DateTimeOffset now, CancellationToken ct);

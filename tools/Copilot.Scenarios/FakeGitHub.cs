@@ -15,11 +15,14 @@ public sealed class FakeGitHub : IAsyncDisposable
     public const string Owner = "acme";
     public const string Repo = "web";
     public const string InstallationToken = "ghs_fake_77";
+    public const string ClientSecret = "scenario-client-secret";
 
     private readonly FakeHttpServer _server = new();
     private readonly ConcurrentDictionary<string, string?> _devices = new();
+    private readonly ConcurrentDictionary<string, string> _refreshTokens = new();
     private readonly Lock _gate = new();
     private int _clock;
+    private int _refreshes;
 
     public RSA AppKey { get; } = RSA.Create(2048);
 
@@ -43,6 +46,8 @@ public sealed class FakeGitHub : IAsyncDisposable
     ];
 
     public void Authorize(string userCode, string login) => _devices["dc-" + userCode] = login;
+
+    public int Refreshes => _refreshes;
 
     public FakeGitHubPull AddPull(int number, string title, string headRef, string sha, string body = "")
     {
@@ -96,10 +101,23 @@ public sealed class FakeGitHub : IAsyncDisposable
             _devices.TryAdd("dc-" + code, null);
             return Json(200, new JsonObject { ["device_code"] = "dc-" + code, ["user_code"] = code, ["verification_uri"] = "https://github.com/login/device", ["interval"] = 0, ["expires_in"] = 900 });
         }
+        if (form["grant_type"] == "refresh_token") return Refresh(form["refresh_token"] ?? "", form["client_secret"]);
         var device = form["device_code"] ?? "";
         return _devices.TryGetValue(device, out var login) && login is not null
-            ? Json(200, new JsonObject { ["access_token"] = "ghu_" + login, ["expires_in"] = 28800, ["refresh_token"] = "ghr_" + login, ["refresh_token_expires_in"] = 15897600 })
+            ? Tokens(login, "ghr_" + login)
             : Json(200, new JsonObject { ["error"] = "authorization_pending" });
+    }
+
+    private FakeResponse Refresh(string refreshToken, string? clientSecret)
+    {
+        if (clientSecret != ClientSecret || !_refreshTokens.TryRemove(refreshToken, out var login)) return Json(200, new JsonObject { ["error"] = "bad_refresh_token" });
+        return Tokens(login, $"ghr_{login}_r{Interlocked.Increment(ref _refreshes)}");
+    }
+
+    private FakeResponse Tokens(string login, string refreshToken)
+    {
+        _refreshTokens[refreshToken] = login;
+        return Json(200, new JsonObject { ["access_token"] = "ghu_" + login, ["expires_in"] = 28800, ["refresh_token"] = refreshToken, ["refresh_token_expires_in"] = 15897600 });
     }
 
     private FakeResponse IssueInstallationToken(string jwt)

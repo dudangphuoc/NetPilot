@@ -45,6 +45,8 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
 - `UsageRecorder`: ghi `llm.usage` cũng theo kiểu cố gắng hết sức; ghi usage lỗi không làm hỏng lời gọi model.
 - `[SqlQuery]`: tham số C# là từ khoá viết `@event` làm `SqlGenerator` sinh mã hỏng (hàng chục lỗi CS ở file `.g.cs`);
   đặt tên khác (`eventName` ↔ `@event_name`). Tên chứa `GitHub` thành `git_hub`: viết `github…`.
+- Token OAuth xoay vòng (GitHub user token): nhà cung cấp huỷ refresh token cũ ngay khi cấp mới, nên làm mới và ghi phải ở
+  scope/`IWriteSession` riêng, commit ngay, khoá dòng `FOR UPDATE` theo user (`UserTokens.RefreshAsync`); ghi trong transaction lệnh thì lệnh lỗi rollback mất token mới.
 
 ## Danh tính
 
