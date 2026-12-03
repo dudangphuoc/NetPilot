@@ -22,6 +22,7 @@
     <ProjectReference Include="../../Modules/Copilot.Modules.Evals/Copilot.Modules.Evals.csproj" />
     <ProjectReference Include="../../Modules/Copilot.Modules.Tasks/Copilot.Modules.Tasks.csproj" />
     <ProjectReference Include="../../Modules/Copilot.Modules.Tasks.History/Copilot.Modules.Tasks.History.csproj" />
+    <ProjectReference Include="../../Modules/Copilot.Modules.Tasks.Reports/Copilot.Modules.Tasks.Reports.csproj" />
     <ProjectReference Include="../../Modules/Copilot.Modules.Knowledge/Copilot.Modules.Knowledge.csproj" />
     <ProjectReference Include="../../Modules/Copilot.Modules.Knowledge.Qdrant/Copilot.Modules.Knowledge.Qdrant.csproj" />
     <ProjectReference Include="../../Channels/Copilot.Channels.Connect/Copilot.Channels.Connect.csproj" />
