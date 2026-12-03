@@ -2,6 +2,7 @@ using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.Access;
+using Copilot.Modules.Tasks.Live;
 using Copilot.Modules.Tasks.Persistence;
 using Copilot.Security;
 
@@ -10,7 +11,7 @@ namespace Copilot.Modules.Tasks.Fields;
 [Access(AccessKind.Authenticated)]
 public sealed record CreateProjectFieldCommand(Guid ProjectId, string Name, string Kind) : ICommand<ProjectFieldView>;
 
-public sealed class CreateProjectFieldCommandHandler(IWriteSession db, IClock clock, ProjectAccess access) : ICommandHandler<CreateProjectFieldCommand, ProjectFieldView>
+public sealed class CreateProjectFieldCommandHandler(IWriteSession db, IClock clock, ProjectAccess access, TaskNotifier notifier) : ICommandHandler<CreateProjectFieldCommand, ProjectFieldView>
 {
     public async ValueTask<ProjectFieldView> Handle(CreateProjectFieldCommand c, CancellationToken ct)
     {
@@ -24,6 +25,7 @@ public sealed class CreateProjectFieldCommandHandler(IWriteSession db, IClock cl
             throw FieldRules.Invalid("kind", $"The project already has a {kind} field");
         var settings = kind == FieldKinds.Iteration ? """{"duration_days":14}""" : "{}";
         await db.FieldInsertAsync(id, project.WorkspaceId, project.Id, name, kind, settings, clock.UtcNow, ct);
+        await notifier.NotifyAsync(db, project.WorkspaceId.ToString(), "", "field", ct);
         return await ProjectFieldsReader.GetAsync(db, project, id, ct);
     }
 }
