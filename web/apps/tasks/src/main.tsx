@@ -13,6 +13,7 @@ import { ReleasesPage } from "./ReleasesPage";
 import { ReleasePage } from "./ReleasePage";
 import { TemplatesPage } from "./TemplatesPage";
 import { StatsPage } from "./StatsPage";
+import { SettingsPage } from "./SettingsPage";
 
 const root = createRootRoute({ component: () => <SessionProvider preferHost signedOut={<Login title="Copilot Tasks" />}><Shell /></SessionProvider> });
 const list = createRoute({ getParentRoute: () => root, path: "/", component: () => <TasksPage /> });
@@ -26,7 +27,8 @@ const release = createRoute({
 });
 const templates = createRoute({ getParentRoute: () => root, path: "/templates", component: () => <FeatureGate feature="tasks-reports"><TemplatesPage /></FeatureGate> });
 const stats = createRoute({ getParentRoute: () => root, path: "/stats", component: () => <FeatureGate feature="tasks-quality"><StatsPage /></FeatureGate> });
-const router = createRouter({ routeTree: root.addChildren([list, item, prs, history, releases, release, templates, stats]), basepath: "/tasks" });
+const settings = createRoute({ getParentRoute: () => root, path: "/settings", component: () => <SettingsPage /> });
+const router = createRouter({ routeTree: root.addChildren([list, item, prs, history, releases, release, templates, stats, settings]), basepath: "/tasks" });
 declare module "@tanstack/react-router" { interface Register { router: typeof router } }
 
 const queries = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });

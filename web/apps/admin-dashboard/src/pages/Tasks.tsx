@@ -1,9 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Settings } from "lucide-react";
 import { api, errorMessage, type TaskFeaturePolicy } from "@copilot/client";
 import { Card, ErrorBox, PageHeader, RelTime, Skeleton, StatusBadge, t, useCan, useWorkspaceId } from "@copilot/ui";
 import { TasksGitHub } from "./TasksGitHub";
-import { TasksJira } from "./TasksJira";
 
 const FEATURES: { key: string; label: string; hint: string }[] = [
   { key: "tasks", label: "Quản lý task", hint: "Bật trang Task cho workspace; các tính năng dưới đây cần bật mục này." },
@@ -56,8 +55,13 @@ export function Tasks() {
           </div>
         )}
       </Card>
-      <TasksJira policy={byKey.get("tasks-jira")} enabled={coreOn && !!byKey.get("tasks-jira")?.enabled} />
-      <TasksGitHub enabled={coreOn && !!byKey.get("tasks-github")?.enabled} />
+      <Card title={t("Kết nối Jira, GitHub và repo")} className="mt-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+          <span className="text-fg-muted">{t("Quản trị task của workspace cấu hình kết nối Jira, chính sách xung đột, cách kết nối GitHub và gắn repo ở trang Task.")}</span>
+          <a className="btn-ghost" href="/tasks/settings" target="_blank" rel="noopener noreferrer"><Settings size={14} />{t("Cấu hình Jira, GitHub, repo ở trang Task")}</a>
+        </div>
+      </Card>
+      <TasksGitHub />
     </>
   );
 }

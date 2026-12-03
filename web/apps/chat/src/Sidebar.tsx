@@ -3,7 +3,7 @@ import { MyDocuments } from "./MyDocuments";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { BookOpen, Library, MoreHorizontal, Pin, Plus, Search } from "lucide-react";
+import { BookOpen, Library, ListTodo, MoreHorizontal, Pin, Plus, Search } from "lucide-react";
 import { Profile } from "./Profile";
 import { api, type Thread } from "@copilot/client";
 import { Avatar, Logo, ThemeToggle, cx, t as tr, useSession, useWorkspaceId } from "@copilot/ui";
@@ -25,6 +25,8 @@ export function Sidebar({ activeId, onNavigate }: { activeId?: string; onNavigat
   const queries = useQueryClient();
   const navigate = useNavigate();
   const threads = useQuery({ queryKey: ["threads", ws, search], queryFn: () => api.threads.listThreads({ workspaceId: ws, search, limit: 200 }) });
+  const policies = useQuery({ queryKey: ["task-policies", ws], queryFn: () => api.tasks.listTaskPolicies({ workspaceId: ws }), enabled: !!ws, retry: false, staleTime: 60_000 });
+  const tasksOn = !!policies.data?.policies.some((p) => p.feature === "tasks" && p.enabled);
   const update = useMutation({
     mutationFn: async ({ t, kind }: { t: Thread; kind: "pin" | "rename" | "delete" }) => {
       if (kind === "delete") { await api.threads.deleteThread({ threadId: t.id }); if (t.id === activeId) await navigate({ to: "/" }); return; }
@@ -73,6 +75,7 @@ export function Sidebar({ activeId, onNavigate }: { activeId?: string; onNavigat
         ))}
         {threads.data && threads.data.threads.length === 0 && <div className="px-3 py-2 text-sm text-fg-subtle">{search ? tr("Không thấy hội thoại.") : tr("Chưa có hội thoại — bắt đầu bằng một câu hỏi.")}</div>}
       </nav>
+      {tasksOn && <a href="/tasks/" className="mx-3 flex items-center gap-2 rounded-md px-3 py-2 text-xs text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"><ListTodo size={14} /> {tr("Task")}</a>}
       <button onClick={() => setDocs(true)} className="mx-3 flex items-center gap-2 rounded-md px-3 py-2 text-left text-xs text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"><Library size={14} /> {tr("Tài liệu của tôi")}</button>
       <a href="/guide" className="mx-3 mb-2 flex items-center gap-2 rounded-md px-3 py-2 text-xs text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"><BookOpen size={14} /> {tr("Hướng dẫn dùng Chat")}</a>
       {docs && <MyDocuments onClose={() => setDocs(false)} />}

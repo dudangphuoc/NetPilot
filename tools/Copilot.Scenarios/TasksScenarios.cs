@@ -18,6 +18,7 @@ public static class TasksScenarios
         foreach (var s in TasksCoreFixScenarios.All(f)) yield return s;
         foreach (var s in TasksReportsFixScenarios.All(f)) yield return s;
         foreach (var s in TasksW10SprintsScenarios.All(f)) yield return s;
+        foreach (var s in TasksW11SettingsScenarios.All(f)) yield return s;
     }
 
     private static async Task<string?> Gate(RunsFixture f)
