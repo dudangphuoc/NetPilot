@@ -12,7 +12,7 @@ export function SettingsGitHubRepos() {
   const repos = useQuery({ queryKey: ["task-github-repos", ws], queryFn: () => api.tasksGitHub.listTaskGitHubRepos({ workspaceId: ws }), enabled: !!ws });
   const rows = repos.data?.repos ?? [];
   return (
-    <Card title={t("Repo GitHub của workspace")}>
+    <Card title={t("Repo GitHub của project")}>
       {!tokenMode && <AppAccount />}
       <ErrorBox error={repos.error ? errorMessage(repos.error) : null} />
       {repos.isLoading ? <Skeleton rows={3} /> : rows.length === 0 ? <Empty>{t("Chưa gắn repo nào.")}</Empty> : (
@@ -43,8 +43,8 @@ function AppAccount() {
   return (
     <div className="mb-3 space-y-2 text-sm">
       <ErrorBox error={status.error ? errorMessage(status.error) : null} />
-      {s && !s.appConfigured && <div className="text-xs text-fg-muted">{t("GitHub App của máy chủ chưa cấu hình. Nhờ quản trị viên hệ thống nhập ở Admin Dashboard → Task, hoặc chọn Personal access token.")}</div>}
-      {s?.appConfigured && (
+      {s && !s.configured && <div className="text-xs text-fg-muted">{t("Project chưa có GitHub App. Nhập App ở mục GitHub App của project, hoặc chọn Personal access token.")}</div>}
+      {s?.configured && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-fg-muted">{t("Tài khoản GitHub của bạn")}</span>
           {s.userLogin ? <Badge tone="emerald">@{s.userLogin}</Badge> : <GitHubConnect />}
