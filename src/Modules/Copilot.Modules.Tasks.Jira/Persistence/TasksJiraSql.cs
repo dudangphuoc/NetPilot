@@ -122,6 +122,9 @@ public static partial class TasksJiraSql
     [SqlQuery("Tasks/ListProjectItemIds.sql")]
     public static partial Task<List<JiraItemIdRow>> ListProjectItemIdsAsync(this IReadSession db, Guid workspaceId, Guid projectId, CancellationToken ct);
 
+    [SqlQuery("Tasks/ProjectOfWorkspace.sql")]
+    public static partial Task<JiraItemIdRow?> ProjectOfWorkspaceAsync(this IReadSession db, Guid workspaceId, CancellationToken ct);
+
     [SqlQuery("Tasks_Jira/StartImportRun.sql")]
     public static partial Task StartImportRunAsync(this IWriteSession db, Guid id, Guid workspaceId, Guid connectionId, DateTimeOffset now, CancellationToken ct);
 
