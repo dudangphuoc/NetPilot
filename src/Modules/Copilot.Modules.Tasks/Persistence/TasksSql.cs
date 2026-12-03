@@ -121,4 +121,13 @@ public static partial class TasksSql
 
     [SqlQuery("Tasks/CountEnabled.sql")]
     public static partial Task<int> CountEnabledAsync(this IReadSession db, Guid workspaceId, string feature, CancellationToken ct);
+
+    [SqlQuery("Tasks/PersonUserAllowed.sql")]
+    public static partial Task<bool> PersonUserAllowedAsync(this IReadSession db, Guid workspaceId, Guid id, Guid userId, CancellationToken ct);
+
+    [SqlQuery("Iam/IsWorkspaceMember.sql")]
+    public static partial Task<bool> IsWorkspaceMemberAsync(this IReadSession db, Guid workspaceId, Guid userId, CancellationToken ct);
+
+    [SqlQuery("Tasks/ListItemsByIds.sql")]
+    public static partial Task<List<ItemRow>> ListItemsByIdsAsync(this IReadSession db, Guid workspaceId, Guid[] ids, CancellationToken ct);
 }

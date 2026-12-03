@@ -15,6 +15,7 @@ public static class ItemDiff
         Add(changes, "status", a?.Status, b.Status, TasksJson.Of);
         Add(changes, "status_category", a?.StatusCategory, b.StatusCategory, TasksJson.Of);
         Add(changes, "assignee_person_id", a?.AssigneePersonId, b.AssigneePersonId, TasksJson.Of);
+        Add(changes, "reporter_person_id", a?.ReporterPersonId, b.ReporterPersonId, TasksJson.Of);
         Add(changes, "priority", a?.Priority, b.Priority, TasksJson.Of);
         Add(changes, "due_at", a?.DueAt, b.DueAt, TasksJson.Of);
         Add(changes, "estimate_seconds", a?.EstimateSeconds, b.EstimateSeconds, TasksJson.Of);

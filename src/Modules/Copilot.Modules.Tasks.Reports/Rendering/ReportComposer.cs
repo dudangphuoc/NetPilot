@@ -22,9 +22,10 @@ public sealed class ReportComposer(ITemplateRenderer renderer, IClock clock)
         var template = await db.GetTemplateAsync(workspaceId, templateId, ct)
             ?? throw new NotFoundException("TASKS_REPORTS_TEMPLATE_NOT_FOUND", "No such report template");
         var sections = await db.ListLatestSectionsAsync(workspaceId, templateId, ct);
-        var items = new List<ItemRow>();
-        foreach (var id in TemplateRules.Items(itemIds))
-            items.Add(await db.GetItemAsync(workspaceId, id, ct) ?? throw new NotFoundException("TASKS_ITEM_NOT_FOUND", $"No task {id}"));
+        var ids = TemplateRules.Items(itemIds);
+        var found = (await db.ListItemsByIdsAsync(workspaceId, [.. ids], ct)).ToDictionary(i => i.Id);
+        List<ItemRow> items = [with(capacity: ids.Count),
+            .. ids.Select(id => found.GetValueOrDefault(id) ?? throw new NotFoundException("TASKS_ITEM_NOT_FOUND", $"No task {id}"))];
         var people = items.Any(i => i.AssigneePersonId is not null || i.ReporterPersonId is not null)
             ? (await db.ListPeopleAsync(workspaceId, ct)).ToDictionary(p => p.Id, p => p.DisplayName)
             : new Dictionary<Guid, string>();

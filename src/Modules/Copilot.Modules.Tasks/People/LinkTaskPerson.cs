@@ -23,6 +23,8 @@ public sealed class LinkTaskPersonCommandHandler(IWriteSession db, IClock clock,
         if (c.PersonId is { } existing && !await db.PersonExistsAsync(c.WorkspaceId, existing, ct))
             throw new NotFoundException("TASKS_PERSON_NOT_FOUND", "No such person");
         var id = c.PersonId ?? Ids.New();
+        if (c.UserId is { } userId && !await db.IsWorkspaceMemberAsync(c.WorkspaceId, userId, ct) && !await db.PersonUserAllowedAsync(c.WorkspaceId, id, userId, ct))
+            throw new ValidationException(new Dictionary<string, string> { ["user_id"] = "The user is not a member of this workspace" });
         if (await db.PersonLinkTakenAsync(c.WorkspaceId, id, c.UserId, jira, github, ct))
             throw new ConflictException("TASKS_PERSON_LINK_TAKEN", "Another person already holds this user, Jira account or GitHub login");
         await db.UpsertPersonAsync(id, c.WorkspaceId, c.UserId, name, email, jira, github, clock.UtcNow, ct);

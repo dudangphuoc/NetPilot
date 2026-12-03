@@ -94,6 +94,9 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
   module `tasks`: gọi SQL của lõi (`FindPersonByUserAsync`, `GetItemAsync`) không bị `CPARCH002`.
 - `CPSQL020` đọc `FROM <x>.<y>` cả trong `IS NOT DISTINCT FROM alias.cột`, coi `alias` là schema. So hai cột có thể
   null bằng `(a = b OR (a IS NULL AND b IS NULL))`; so với tham số (`@p`) thì không sao.
+- Module cần đọc bảng của module khác: gọi hàm SQL sinh của module đó (vd. `GetMemberRoleAsync` của Identity) bị
+  `CPARCH002`; viết query riêng trong thư mục mang tên schema đích (`Tasks/Sql/Iam/IsWorkspaceMember.sql`) thì qua
+  `CPSQL020`. Một query chỉ được chạm một schema ngoài schema của thư mục: tách phần đọc `tasks.*` ra file khác.
 
 ## Kịch bản nghiệm thu
 

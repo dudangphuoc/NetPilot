@@ -15,6 +15,8 @@ public static class TasksScenarios
         yield return new("tasks_disabled_until_admin_enables_policy", () => Gate(f));
         yield return new("tasks_member_creates_updates_reads_with_history", () => MemberFlow(f));
         yield return new("tasks_outsider_denied", () => Outsider(f));
+        foreach (var s in TasksCoreFixScenarios.All(f)) yield return s;
+        foreach (var s in TasksReportsFixScenarios.All(f)) yield return s;
     }
 
     private static async Task<string?> Gate(RunsFixture f)

@@ -26,12 +26,25 @@ public sealed class PdfTaskExporter(IWriteSession db, ICurrentUser user, TaskPol
         var (html, css) = composer.RenderDocument(source);
         var pdf = await sandbox.RenderPdfAsync(source.Template.Name, html, css, ct);
         var stored = await files.SaveAsync(userId, request.WorkspaceId, pdf.Name, "application/pdf", pdf.Content, "generated", ct);
+        try
+        {
+            await RecordAsync(request, templateId, userId, source, stored, ct);
+        }
+        catch
+        {
+            await files.DeleteAsync(userId, stored.Id, CancellationToken.None);
+            throw;
+        }
+        return new TaskExportResult(stored.Id, stored.Name, stored.MediaType);
+    }
+
+    private async Task RecordAsync(TaskExportRequest request, Guid templateId, Guid userId, ReportSource source, StoredFile stored, CancellationToken ct)
+    {
         var exportId = Ids.New();
         var now = clock.UtcNow;
         var itemIds = TemplateRules.Items(request.ItemIds).ToArray();
         await db.InsertExportAsync(exportId, request.WorkspaceId, templateId, itemIds, "pdf", stored.Id, stored.Name, userId, now, ct);
         await AppendTimelineAsync(request.WorkspaceId, userId, exportId, source, stored, itemIds, now, ct);
-        return new TaskExportResult(stored.Id, stored.Name, stored.MediaType);
     }
 
     private async Task AppendTimelineAsync(Guid workspaceId, Guid userId, Guid exportId, ReportSource source, StoredFile stored, Guid[] itemIds,
@@ -43,7 +56,7 @@ public sealed class PdfTaskExporter(IWriteSession db, ICurrentUser user, TaskPol
             ["export_id"] = exportId.ToString(), ["template_id"] = source.Template.Id.ToString(), ["file_id"] = stored.Id.ToString(),
             ["item_ids"] = new JsonArray([.. itemIds.Select(i => (JsonNode?)i.ToString())]),
         }.ToJsonString();
-        var body = $"Exported PDF **{stored.Name}** from template **{source.Template.Name}** ({itemIds.Length} tasks)";
+        var body = $"Exported PDF **{MarkdownText.Escape(stored.Name)}** from template **{MarkdownText.Escape(source.Template.Name)}** ({itemIds.Length} tasks)";
         Guid? itemId = itemIds.Length == 1 ? itemIds[0] : null;
         foreach (var sink in sinks) await sink.AppendAsync(db, workspaceId, null, itemId, TimelineKind, reference, body, actor, now, ct);
     }
