@@ -14,7 +14,7 @@ export function TaskReleases({ itemId }: { itemId: string }) {
   return (
     <Card title={t("Release")} className="mt-4">
       <ErrorBox error={releases.error ? errorMessage(releases.error) : null} />
-      {releases.isLoading ? <Skeleton /> : rows.length === 0 ? <Empty>{t("Task chưa nằm trong release nào.")}</Empty> : (
+      {releases.isLoading ? <Skeleton /> : releases.error ? null : rows.length === 0 ? <Empty>{t("Task chưa nằm trong release nào.")}</Empty> : (
         <div className="space-y-2">
           {rows.map((r) => (
             <Link key={r.id} to="/releases/$releaseId" params={{ releaseId: r.id }}

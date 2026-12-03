@@ -55,32 +55,31 @@ tắt thì thấy "Tính năng này chưa bật cho workspace này".
 ### Chi tiết task
 
 1. **Xung đột Jira** (`TaskConflicts.tsx`, khi bật `tasks-jira`): mỗi trường bị sửa ở cả hai phía hiện giá trị trước đó,
-   giá trị Copilot, giá trị Jira; bấm "Giữ giá trị Copilot" hoặc "Giữ giá trị Jira".
-2. **Form** (`TaskForm.tsx`): tiêu đề, mô tả Markdown, trạng thái, nhóm trạng thái, dự án, người làm, sprint
-   (`SprintSelect.tsx`: Backlog hoặc sprint đang mở hợp dự án), độ ưu tiên, hạn, ước lượng, story point, nhãn. Task vừa bị sửa nơi khác thì báo và cho tải lại.
    giá trị Copilot, giá trị Jira; bấm "Giữ giá trị Copilot" hoặc "Giữ giá trị Jira". Trạng thái không còn là trường
    xung đột (D29).
-   **Khối Jira** (`TaskJira.tsx`, khi bật `tasks-jira` và task có issue Jira): key + link mở issue, tên kết nối, trạng thái
+2. **Khối Jira** (`TaskJira.tsx`, khi bật `tasks-jira` và task có issue Jira): key + link mở issue, tên kết nối, trạng thái
    Jira (chỉ đọc, kèm nhóm và lúc đổi trên Jira) đặt cạnh trạng thái board để thấy hai giá trị độc lập, lúc đọc từ Jira lần
    cuối. `tasks.admin` có nút "Kéo trạng thái Jira" (đọc lại issue ngay). `tasks.write` có "Đẩy trạng thái lên Jira": mở danh
    sách transition Jira đang cho phép, chọn rồi "Đẩy lên Jira"; trạng thái board giữ nguyên; Jira từ chối thì hiện thông
    điệp của Jira.
-2. **Form** (`TaskForm.tsx`): tiêu đề, mô tả Markdown, trạng thái, nhóm trạng thái, độ ưu tiên, người làm, hạn, ước lượng,
-   story point, nhãn. Task vừa bị sửa nơi khác thì báo và cho tải lại.
-3. **Pull request** (`TaskPrs.tsx`, khi bật `tasks-github`): PR đã gắn (tự động hoặc tay), gắn tay theo repo + số PR, bỏ gắn.
+3. **Form** (`TaskForm.tsx`): tiêu đề, mô tả Markdown, trạng thái, nhóm trạng thái, dự án, người làm, sprint
+   (`SprintSelect.tsx`: Backlog hoặc sprint đang mở hợp dự án; đổi dự án thì task rời sprint của dự án cũ), độ ưu tiên, hạn,
+   ước lượng, story point, nhãn. Task vừa bị sửa nơi khác thì báo và cho tải lại.
+4. **Pull request** (`TaskPrs.tsx`, khi bật `tasks-github`): PR đã gắn (tự động hoặc tay), gắn tay theo repo + số PR, bỏ gắn.
    Mỗi thẻ PR (`PrCard.tsx`) có trạng thái check, review (nguồn GitHub hoặc site) và nút **Đồng ý merge** cho người có
    `tasks.merge`: chọn Merge commit / Squash and merge / Rebase and merge trong các cách repo cho phép. PR vừa có commit
    mới thì không merge, danh sách tải lại để xem lại.
-4. **Release** (`TaskReleases.tsx`, khi bật `tasks-history`, D31): các release (nháp và đã publish) có task trong tập task
+5. **Release** (`TaskReleases.tsx`, khi bật `tasks-history`, D31): các release (nháp và đã publish) có task trong tập task
    đã gom (`item_refs`), mới sửa trước, tối đa 100; mỗi dòng có phiên bản, nhãn "Đã publish · bản n" hoặc "Nháp", tiêu đề,
    ngày publish (nháp: ngày sửa) và link tới `/tasks/releases/<id>`. RPC `ListTaskItemReleases` (`tasks.read`) lọc theo
    workspace và trả rỗng (không lỗi) khi `tasks-history` tắt. Task chỉ vào release qua lần gom lúc lưu nháp: task sửa sau
    lần lưu nháp cuối chưa hiện trong nháp đó cho tới khi lưu lại.
-4. **Lịch sử thay đổi** (`TaskEvents.tsx`): mọi sự kiện của task kèm nguồn `copilot`, `jira`, `github`.
-5. **Chat về task** (`ChatWidget.tsx`): widget bên phải, mỗi task một thread. Tin đầu tiên (và khi task đổi phiên bản)
+6. **Lịch sử thay đổi** (`TaskEvents.tsx`): mọi sự kiện của task kèm nguồn `copilot`, `jira`, `github`.
+7. **Chat về task** (`ChatWidget.tsx`): widget bên phải, mỗi task một thread. Tin đầu tiên (và khi task đổi phiên bản)
    kèm khối ngữ cảnh gồm key, tiêu đề, trạng thái, mô tả. Tool có side effect hiện nút Đồng ý / Từ chối ngay trong widget.
 
-Bình luận và worklog chưa có trên trang (đang làm ở W8d).
+Bình luận và worklog nằm trong khối nhật ký (`TaskJournal.tsx`). Khung chat mặc định mở ở màn rộng (`xl`), dưới `xl` mặc định
+thu gọn thành nút "Hỏi Copilot" để không che chi tiết; lựa chọn của người dùng được nhớ.
 
 ### Release
 

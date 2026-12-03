@@ -17,6 +17,12 @@ function contextBlock(task: TaskRef): string {
   return `[Task context]\nKey: ${task.key}\nTitle: ${task.title}\nStatus: ${task.status}\nDescription:\n${description || "(empty)"}\n[/Task context]\n\n`;
 }
 
+function initiallyOpen(): boolean {
+  const stored = readStored(OPEN_KEY);
+  if (stored) return stored === "1";
+  return typeof window !== "undefined" && window.matchMedia("(min-width: 1280px)").matches;
+}
+
 function contextKey(itemId: string): string {
   return `copilot.tasks.context.${itemId}`;
 }
@@ -51,7 +57,7 @@ function useResumeRun(ws: string, threadId: string, follow: (runId: string) => v
 export function ChatWidget({ task }: { task: TaskRef }) {
   const ws = useWorkspaceId();
   const queries = useQueryClient();
-  const [open, setOpen] = useState(() => readStored(OPEN_KEY) !== "0");
+  const [open, setOpen] = useState(initiallyOpen);
   const [threadId, setThreadId] = useState(() => readStored(threadKey(task.id)));
   const thread = useQuery({ queryKey: ["task-thread", threadId], queryFn: () => api.threads.getThread({ threadId }), enabled: !!threadId, retry: false });
   const settled = useCallback(() => void queries.invalidateQueries({ queryKey: ["task-thread"] }), [queries]);
