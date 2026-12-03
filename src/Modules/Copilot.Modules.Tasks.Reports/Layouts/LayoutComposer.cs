@@ -6,7 +6,9 @@ public sealed class LayoutComposer(LayoutData data, LayoutRenderer renderer, ILa
     {
         var set = await data.BuildAsync(owner, period, ct);
         var summary = HasSummary(body) ? await summaries.WriteAsync(set, ct) : "";
-        return new LayoutComposed(renderer.Render(body, set, summary, preview, title), set);
+        var rendered = renderer.Render(body, set, summary, preview, title);
+        if (set.Notes.Count > 0) rendered = rendered with { Warnings = [.. rendered.Warnings.Concat(set.Notes).Distinct()] };
+        return new LayoutComposed(rendered, set);
     }
 
     private static bool HasSummary(LayoutBody b) =>

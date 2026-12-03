@@ -1,5 +1,6 @@
 using Copilot.Cqrs;
 using Copilot.Modules.Tasks.Reports.Exports;
+using Copilot.Modules.Tasks.Reports.Import;
 using Copilot.Modules.Tasks.Reports.Layouts;
 using Copilot.Modules.Tasks.Reports.Snapshots;
 using Copilot.Modules.Tasks.Reports.Persistence;
@@ -133,6 +134,15 @@ public sealed class TasksReportsGrpcService(IMediator mediator) : V1.TasksReport
             Snapshot = ToProto(await mediator.Send(new SetReportSnapshotPublishedCommand(ProtoIds.Parse(r.SnapshotId, "snapshot_id"), r.Published),
                 context.CancellationToken)),
         };
+
+    public override async Task<V1.ImportReportLayoutResponse> ImportReportLayout(V1.ImportReportLayoutRequest r, ServerCallContext context)
+    {
+        var result = await mediator.Send(new ImportReportLayoutCommand(Optional(r.ProjectId, "project_id"), ProtoIds.Parse(r.FileId, "file_id")),
+            context.CancellationToken);
+        var response = new V1.ImportReportLayoutResponse { BodyJson = result.BodyJson };
+        response.Warnings.AddRange(result.Warnings);
+        return response;
+    }
 
     private static V1.ReportLayout ToProto(LayoutRow l) => new()
     {

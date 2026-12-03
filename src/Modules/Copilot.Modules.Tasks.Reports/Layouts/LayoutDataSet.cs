@@ -4,21 +4,30 @@ using Copilot.Modules.Tasks.Persistence;
 namespace Copilot.Modules.Tasks.Reports.Layouts;
 
 public sealed class LayoutDataSet(ProjectDetailRow? project, LayoutPeriod period, IReadOnlyList<LayoutItem> items, IReadOnlySet<string> fields,
-    IReadOnlyList<LayoutChange> changes)
+    IReadOnlyList<LayoutChange> changes, IReadOnlyList<Dictionary<string, string>>? portfolio = null)
 {
-    public const string PortfolioPending = "LAYOUT_PORTFOLIO_PENDING";
+    public const string PortfolioOnly = "LAYOUT_PORTFOLIO_OVERVIEW_ONLY";
+
+    private readonly List<string> notes = [];
 
     public static readonly (string Key, string Label)[] Health = [("on_track", "On track"), ("at_risk", "At risk"), ("late", "Late"), ("needs_update", "Needs update")];
 
     public static readonly string[] ItemSources = ["items", "decisions", "commitments", "delivered", "next_commitments"];
 
-    private static readonly string[] Builtins = ["key", "title", "status", "detail"];
+    private static readonly string[] Builtins = ["key", "title", "status", "detail", "project"];
 
     public ProjectDetailRow? Project => project;
 
     public LayoutPeriod Period => period;
 
     public IReadOnlyList<LayoutItem> Items => items;
+
+    public IReadOnlyList<string> Notes => notes;
+
+    public void Note(string warning)
+    {
+        if (!notes.Contains(warning)) notes.Add(warning);
+    }
 
     public Dictionary<string, int> Counts()
     {
@@ -39,7 +48,7 @@ public sealed class LayoutDataSet(ProjectDetailRow? project, LayoutPeriod period
 
     public void RequireField(string field, List<string> warnings)
     {
-        if (project is null || Builtins.Contains(field.Trim().ToLowerInvariant()) || fields.Contains(field.Trim().ToLowerInvariant())) return;
+        if ((project is null && portfolio is null) || Builtins.Contains(field.Trim().ToLowerInvariant()) || fields.Contains(field.Trim().ToLowerInvariant())) return;
         var code = "LAYOUT_MISSING_FIELD:" + field.Trim();
         if (!warnings.Contains(code)) warnings.Add(code);
     }
@@ -62,7 +71,7 @@ public sealed class LayoutDataSet(ProjectDetailRow? project, LayoutPeriod period
         "next_commitments" => [.. items.Where(Upcoming).Select(i => i.Row(i.Value("commitment")))],
         "changes" => [.. changes.Select(c => Map(("key", c.Key), ("title", c.Title), ("change", c.Change), ("detail", c.Change)))],
         "insights" => [.. items.GroupBy(i => i.Status).Select(g => Map(("status", g.Key), ("count", g.Count().ToString(CultureInfo.InvariantCulture))))],
-        "portfolio_overview" => Pending(warnings),
+        "portfolio_overview" => portfolio is null ? ProjectScoped(warnings) : [.. portfolio.Select(r => new Dictionary<string, string>(r, StringComparer.OrdinalIgnoreCase))],
         _ => [],
     };
 
@@ -75,9 +84,9 @@ public sealed class LayoutDataSet(ProjectDetailRow? project, LayoutPeriod period
         _ => [],
     };
 
-    private static List<Dictionary<string, string>> Pending(List<string> warnings)
+    private static List<Dictionary<string, string>> ProjectScoped(List<string> warnings)
     {
-        if (!warnings.Contains(PortfolioPending)) warnings.Add(PortfolioPending);
+        if (!warnings.Contains(PortfolioOnly)) warnings.Add(PortfolioOnly);
         return [];
     }
 

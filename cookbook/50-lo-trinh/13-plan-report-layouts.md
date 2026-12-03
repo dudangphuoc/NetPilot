@@ -1617,3 +1617,19 @@ Chưa làm (wave web W9): Login.tsx chưa hiện thông báo `pending_approval`/
 - DEVIATION: `ListTaskProjects` trả row mới `Persistence/ProjectListRow.cs` (ngoài Ownership) và đổi một dòng `ProjectsSql.cs`; `ProjectDetailRow` giữ nguyên vì `ProjectGet.sql` (file khác) cũng map vào nó. `TasksModule.Register` chạm trần 40 dòng (CPCODE004) sau W4: đăng ký `ProjectTemplateApplier` + `DuplicateProjects` dời vào `Projects/DuplicateRegistration.cs`.
 - DEVIATION: `TasksScenarios.P11W5.cs` đổi `!= 7` thành `!= ProjectTemplates.All.Length` (thêm mẫu `weekly_delivery`). `tasks_pb.ts` sinh trên build host.
 - DEVIATION: user template id là uuid; `CreateTaskProject{user_template_id}` của người khác hoặc khi chủ mất quyền đọc nguồn → `TASKS_TEMPLATE_NOT_FOUND`. `SaveProjectAsTemplate` trả `TaskProjectTemplate` kind `user`.
+
+### W8 — 2026-12-04, base 06c51f1 (feat/task-projects không có commit mới trước khi commit)
+
+- `RB "$BE" | grep -cE …` → `3` PASS (0 Error(s), 0 enforced violations, BUF_OK)
+- `python3 -m py_compile deploy/infra/sandbox/app.py && echo PY_OK` → `PY_OK` PASS
+- `grep -c '"/ops/layout_extract"' deploy/infra/sandbox/app.py` → `1` PASS
+- `grep -rc "UntrustedContent.Tag" …/Import …/Summary | awk …` → `OK` PASS
+- `git diff --name-only HEAD~1 | grep -c requirements.txt` → `0` PASS
+- `(stack)` P13W8 → bỏ qua theo lệnh (W13 đăng ký và chạy). SQL `LayoutPortfolio*.sql`, `LayoutDuplicate.sql`, migration `202612110600_bot_weekly_report.sql` và op sandbox `layout_extract` chưa chạy trên Postgres/sandbox thật.
+- DEVIATION: BOT `weekly_report` cần kind mới — thêm `BotKinds.WeeklyReport` + một nhánh prompt trong `Tasks/Bot/BotKinds.cs`, `BotPrompts.cs` (ngoài Ownership) và migration `db/tasks/202612110600_bot_weekly_report.sql` (đổi `bot_jobs_kind_check`, `bot_runs_kind_check`). Step lấy `layout_key` từ settings, không có thì layout mới nhất của project; `period_days` mặc định 7; xuất PDF qua `ExportReportLayoutPdf{snapshot=true}`. UI chọn kind (`ProjectSettingsBot.tsx`) để W9/W10.
+- DEVIATION: block `attachment` cần trỏ file — `LayoutBlock` thêm `file_id` (file W3). Cảnh báo của summary đi qua `LayoutDataSet.Note` và `LayoutComposer` gộp vào `warnings` (file W3, một dòng).
+- DEVIATION: `portfolio_overview` trong layout project trả rỗng + `LAYOUT_PORTFOLIO_OVERVIEW_ONLY` (thay `LAYOUT_PORTFOLIO_PENDING`). Tổng quan: project có `closed_at` bị bỏ; item gộp tối đa 2000; SQL ở `Sql/Tasks/LayoutPortfolio*.sql` (CPSQL020), `LayoutPortfolioProjects` mang `copilot:no-workspace` vì project chia theo membership. Cột dòng: `key, name, health, on_track, at_risk, late, needs_update, decisions, forecast` (forecast = ngày muộn nhất trên item mở).
+- DEVIATION: block LLM có `type` lạ (vd `script`) bị gỡ trước validator, cảnh báo `LAYOUT_BLOCK_DROPPED:<type>`; JSON hỏng hoặc vẫn sai validator → fallback `LAYOUT_AI_FALLBACK`. Không có project (Tổng quan) → luôn fallback. Ảnh LLM trả `{"type":"attachment","text":"#N"}`; attachment chưa dùng được nối cuối body.
+- DEVIATION: summary — project chưa cắm AI dùng text tĩnh không cảnh báo (giữ ca P13W3 `warnings = 0`); lỗi provider → `SUMMARY_AI_FAILED`; `SummaryGuard` so token có chữ số với bản dữ liệu dạng text đưa cho LLM (counts, delivered, decisions, commitments, next_commitments, changes, câu tĩnh). Layout Tổng quan dùng câu tĩnh.
+- DEVIATION: vision trong P13W8 không fake được — `VisionClient` là singleton cấu hình lúc dựng `RunsFixture` (file khác). Lỗi vision chỉ thêm `LAYOUT_VISION_FAILED`, nhập vẫn chạy; W13 đặt `Vision__Endpoint` tới fake nếu cần. LLM fake qua `f.Model`; sandbox thật qua `COPILOT_SANDBOX_URL` (handler của `f.Sandbox` được chuyển tiếp tạm thời).
+- DEVIATION: `LayoutDuplicateStep` chép version mới nhất của mỗi layout sang project mới, `layout_key = md5(target || key cũ)`, version 1, `is_template = false`.
