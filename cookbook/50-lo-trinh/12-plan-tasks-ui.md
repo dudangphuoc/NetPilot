@@ -284,3 +284,4 @@ Reviewer đọc diff theo commit range, không build lại. Chỉ trả lỗi ch
 - DEVIATION: member thêm/đổi role/gỡ/chuyển owner đi qua `Access/ProjectMembers.cs` (không nằm trong Ownership) — notify `member` đặt ở `SetAsync`/`RemoveAsync` của file này — một chỗ phủ cả ba handler, không wave nào khác chạm `Access/*.cs`.
 - DEVIATION: `UpdateTaskProject`/`CloseTaskProject` phát kind `member` — D6 không có kind `project`; web map `member` → `["task-project", projectId]` đúng key cần làm mới — ít bề mặt hơn thêm kind mới.
 - DEVIATION: `WatchProject` kiểm quyền qua `GetTaskProjectQuery` (chính là `ProjectAccess.RequireAsync(Read)`) — endpoint chỉ dispatch qua mediator. `[SqlQuery]` khai ở `Live/TaskEventSql.cs` (file mới trong `Live/`).
+- W2 fix: bỏ thanh tab view trong trang (tạo/đổi tên/xoá view chuyển vào sidebar dưới Task), nút Jira đặt thẳng ở header view; `WEB_OK` (i18n 1931 keys, comments 0, tsc ok).
