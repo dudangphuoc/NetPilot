@@ -10,6 +10,7 @@ namespace Copilot.Scenarios;
 public sealed class FakeJira : IAsyncDisposable
 {
     public const string StoryPoints = "customfield_10016";
+    public const int MaxComment = 32_767;
     private const int PageSize = 2;
     private readonly FakeHttpServer server = new();
     private readonly object gate = new();
@@ -22,6 +23,7 @@ public sealed class FakeJira : IAsyncDisposable
     public ConcurrentDictionary<string, Issue> Issues { get; } = new();
     public ConcurrentQueue<string> Writes { get; } = new();
     public int Throttle { get; set; }
+    public bool TimeTracking { get; set; } = true;
     public ConcurrentQueue<string> Requests => server.Requests;
 
     public FakeJira Start()
@@ -112,11 +114,24 @@ public sealed class FakeJira : IAsyncDisposable
         {
             ("GET", [_, _, _, "issue", var id, "comment"]) => Find(id) is { } i ? Json(200, Issue.Page(i.Comments, "comments", start, size)) : null,
             ("GET", [_, _, _, "issue", var id, "worklog"]) => Find(id) is { } i ? Json(200, Issue.Page(i.Worklogs, "worklogs", start, size)) : null,
+            ("POST", [_, _, _, "issue", var id, "comment"]) when Find(id) is not null && TextLength(JsonNode.Parse(body)) > MaxComment =>
+                Json(400, new JsonObject { ["errors"] = new JsonObject { ["comment"] = $"Comment must be less than {MaxComment} characters." } }),
+            ("POST", [_, _, _, "issue", var id, "worklog"]) when Find(id) is not null && !TimeTracking =>
+                Json(400, new JsonObject { ["errorMessages"] = new JsonArray((JsonNode)"Time Tracking is disabled.") }),
             ("POST", [_, _, _, "issue", var id, "comment"]) => Find(id) is { } i ? Added(i, i.Comments, JsonNode.Parse(body)!.AsObject()) : null,
             ("POST", [_, _, _, "issue", var id, "worklog"]) => Find(id) is { } i ? Added(i, i.Worklogs, JsonNode.Parse(body)!.AsObject()) : null,
             _ => null,
         };
     }
+
+    private static int TextLength(JsonNode? node) => Text(node).Length;
+
+    public static string Text(JsonNode? node) => node switch
+    {
+        JsonObject o => (o["type"]?.GetValue<string>() == "text" ? o["text"]?.GetValue<string>() ?? "" : "") + string.Concat(o.Select(p => Text(p.Value))),
+        JsonArray a => string.Concat(a.Select(Text)),
+        _ => "",
+    };
 
     private FakeResponse Added(Issue issue, List<JsonObject> list, JsonObject entry)
     {

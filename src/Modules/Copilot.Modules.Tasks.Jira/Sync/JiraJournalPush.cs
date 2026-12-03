@@ -1,13 +1,16 @@
+using Copilot.Data;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Jira.Client;
 using Copilot.Modules.Tasks.Journal;
 using Copilot.Modules.Tasks.Persistence;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Copilot.Modules.Tasks.Jira.Sync;
 
-public sealed class JiraJournalPush(JiraTransactions tx)
+public sealed class JiraJournalPush(JiraTransactions tx, ILogger<JiraJournalPush> log)
 {
+    public const int MaxComment = 32_000;
     private const int Rounds = 20;
 
     public async Task<int> PushAsync(JiraClient client, Guid workspaceId, Guid itemId, string jiraId, CancellationToken ct)
@@ -24,19 +27,42 @@ public sealed class JiraJournalPush(JiraTransactions tx)
         return pushed;
     }
 
-    private async Task CommentAsync(JiraClient client, Guid workspaceId, string jiraId, CommentRow c, CancellationToken ct)
+    public static string CommentBody(CommentRow c)
     {
         var body = c.AuthorName is { Length: > 0 } name ? $"{name} (Copilot):\n\n{c.Body}" : c.Body;
-        var id = await client.AddCommentAsync(jiraId, JiraAdf.FromMarkdown(body), ct);
-        await MarkAsync(j => j.MarkCommentPushedAsync(workspaceId, c.Id, TaskSources.Jira, id, CancellationToken.None));
+        if (body.Length <= MaxComment) return body;
+        var cut = char.IsHighSurrogate(body[MaxComment - 2]) ? MaxComment - 2 : MaxComment - 1;
+        return body[..cut] + "…";
+    }
+
+    private async Task CommentAsync(JiraClient client, Guid workspaceId, string jiraId, CommentRow c, CancellationToken ct)
+    {
+        var posted = await client.AddCommentAsync(jiraId, JiraAdf.FromMarkdown(CommentBody(c)), ct);
+        if (posted.Id is { } id)
+            await MarkAsync(sp => sp.GetRequiredService<TaskJournal>().MarkCommentPushedAsync(workspaceId, c.Id, TaskSources.Jira, id, CancellationToken.None));
+        else
+            await SkipAsync(sp => sp.GetRequiredService<IWriteSession>().MarkCommentSkippedAsync(workspaceId, c.Id, Error(posted), CancellationToken.None),
+                TaskJournal.Comment, c.Id, posted);
     }
 
     private async Task WorklogAsync(JiraClient client, Guid workspaceId, string jiraId, WorklogRow w, CancellationToken ct)
     {
-        var id = await client.AddWorklogAsync(jiraId, w.Seconds, w.StartedAt, ct);
-        await MarkAsync(j => j.MarkWorklogPushedAsync(workspaceId, w.Id, TaskSources.Jira, id, CancellationToken.None));
+        var posted = await client.AddWorklogAsync(jiraId, w.Seconds, w.StartedAt, ct);
+        if (posted.Id is { } id)
+            await MarkAsync(sp => sp.GetRequiredService<TaskJournal>().MarkWorklogPushedAsync(workspaceId, w.Id, TaskSources.Jira, id, CancellationToken.None));
+        else
+            await SkipAsync(sp => sp.GetRequiredService<IWriteSession>().MarkWorklogSkippedAsync(workspaceId, w.Id, Error(posted), CancellationToken.None),
+                TaskJournal.Worklog, w.Id, posted);
     }
 
-    private Task MarkAsync(Func<TaskJournal, Task> mark) =>
-        tx.WriteAsync(async sp => { await mark(sp.GetRequiredService<TaskJournal>()); return 0; }, CancellationToken.None);
+    private Task SkipAsync(Func<IServiceProvider, Task> mark, string kind, Guid id, JiraPosted posted)
+    {
+        log.LogWarning("jira refused {Kind} {Id} for good ({Status}); it will not be pushed again", kind, id, posted.Status);
+        return MarkAsync(mark);
+    }
+
+    private static string Error(JiraPosted posted) => JiraErrors.Cut($"{TaskSources.Jira} {posted.Status}: {posted.Error}".TrimEnd(' ', ':'));
+
+    private Task MarkAsync(Func<IServiceProvider, Task> mark) =>
+        tx.WriteAsync(async sp => { await mark(sp); return 0; }, CancellationToken.None);
 }

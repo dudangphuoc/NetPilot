@@ -1,7 +1,9 @@
 using Copilot.Cqrs;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Items;
+using Copilot.Modules.Tasks.Jira.Conflicts;
 using Copilot.Modules.Tasks.Jira.Connections;
+using Copilot.Modules.Tasks.Jira.Sync;
 using Copilot.Modules.Tasks.Journal;
 using Copilot.Modules.Tasks.Policies;
 using Npgsql;
@@ -19,6 +21,64 @@ public static class TasksJiraFixScenarios
         yield return new("tasks_jira_fix_key_clash_imports_with_new_key", () => KeyClash(f, s));
         yield return new("tasks_jira_fix_bad_settings_and_site_change", () => Guards(f, s));
         yield return new("tasks_jira_fix_comments_and_worklogs_both_ways", () => Journal(f, s));
+        yield return new("tasks_jira_fix_site_change_refused_with_links", () => SiteChange(f, s));
+        yield return new("tasks_jira_fix_journal_refusals_do_not_block_outbox", () => Refusals(f, s));
+        yield return new("tasks_jira_fix_conflicts_filtered_by_item", () => ConflictFilter(f, s));
+    }
+
+    private static async Task<string?> SiteChange(RunsFixture f, JiraScenarioState s)
+    {
+        var linked = await Throws<ConflictException>(() => f.As(f.Gina, m => m.Send(Connection(f, s.Jira, s.Connection) with
+            { BaseUrl = "https://other.atlassian.net" }).AsTask()));
+        var spare = await f.As(f.Gina, m => m.Send(Connection(f, s.Jira) with { Name = "Scenario Jira trống", Enabled = false }).AsTask());
+        await f.As(f.Gina, m => m.Send(Connection(f, s.Jira, spare) with { Name = "Scenario Jira trống", Enabled = false, BaseUrl = "https://other.atlassian.net" })
+            .AsTask());
+        var listed = await f.As(f.Frank, m => m.Query(new ListJiraConnectionsQuery(f.Workspace)).AsTask());
+        return Expect(linked?.Reason == "TASKS_JIRA_SITE_CHANGE_HAS_LINKS", $"site change with links: {linked?.Reason ?? "accepted"}")
+            ?? Expect(listed.Single(c => c.Id == s.Connection).BaseUrl == s.Jira.BaseUrl, "linked connection moved to another site")
+            ?? Expect(listed.Single(c => c.Id == spare).BaseUrl == "https://other.atlassian.net", "a connection without links could not change site");
+    }
+
+    private static async Task<string?> Refusals(RunsFixture f, JiraScenarioState s)
+    {
+        var item = await ByKeyAsync(f, s, "JRA-1");
+        var before = s.Jira.Get("JRA-1").Comments.Count;
+        s.Jira.TimeTracking = false;
+        await f.As(f.Frank, m => m.Send(new AddTaskCommentCommand(f.Workspace, item.Id, new string('x', 40_000))).AsTask());
+        await f.As(f.Frank, m => m.Send(new AddTaskWorklogCommand(f.Workspace, item.Id, 600, new DateTimeOffset(2026, 11, 21, 9, 0, 0, TimeSpan.Zero))).AsTask());
+        await f.As(f.Frank, m => m.Send(new AddTaskCommentCommand(f.Workspace, item.Id, "Sau worklog bị từ chối")).AsTask());
+        await DrainAsync(f);
+        s.Jira.TimeTracking = true;
+        var remote = s.Jira.Get("JRA-1").Comments.Skip(before).Select(c => FakeJira.Text(c["body"])).ToList();
+        var skipped = await TextAsync(f, $"SELECT push_error FROM tasks.item_worklogs WHERE item_id = '{item.Id}' AND seconds = 600");
+        var pending = await CountAsync(f, $"SELECT count(*) FROM tasks.item_comments WHERE item_id = '{item.Id}' AND source = 'copilot' AND external_id IS NULL");
+        return Expect(remote.Count == 2 && remote[0].EndsWith('…') && remote[1].Contains("Sau worklog", StringComparison.Ordinal),
+                $"Jira got {remote.Count} new comments")
+            ?? Expect(remote[0].Length <= JiraJournalPush.MaxComment, $"long comment sent with {remote[0].Length} characters")
+            ?? Expect(skipped?.StartsWith("jira 400", StringComparison.Ordinal) == true, $"refused worklog: {skipped ?? "not marked"}")
+            ?? Expect(pending == 0, $"{pending} comments still pending")
+            ?? Expect(await OutboxAsync(f) == 0, "a refused worklog kept the outbox busy");
+    }
+
+    private static async Task<string?> ConflictFilter(RunsFixture f, JiraScenarioState s)
+    {
+        await PolicyAsync(f, "manual");
+        List<Guid> items = [];
+        foreach (var key in new[] { "JRA-1", "JRA-2" })
+        {
+            var item = await ByKeyAsync(f, s, key);
+            await f.As(f.Frank, m => m.Send(new UpdateTaskItemCommand(f.Workspace, item.Id, null, new TaskItemFields { Title = "Copilot lọc " + key })).AsTask());
+            s.Jira.Edit(key, i => i.Summary = "Jira lọc " + key);
+            await WebhookAsync(f, s, s.Jira.Get(key).Id);
+            await DrainAsync(f);
+            items.Add(item.Id);
+        }
+        var all = await f.As(f.Frank, m => m.Query(new ListJiraConflictsQuery(f.Workspace)).AsTask());
+        var one = await f.As(f.Frank, m => m.Query(new ListJiraConflictsQuery(f.Workspace, items[1])).AsTask());
+        foreach (var id in items) await f.As(f.Frank, m => m.Send(new ResolveJiraConflictCommand(f.Workspace, id, "title", "jira")).AsTask());
+        await DrainAsync(f);
+        return Expect(items.All(id => all.Any(c => c.ItemId == id)), $"workspace conflicts: {all.Count}")
+            ?? Expect(one is [{ Field: "title" }] && one[0].ItemId == items[1], $"item conflicts: {string.Join(",", one.Select(c => $"{c.JiraKey}.{c.Field}"))}");
     }
 
     private static async Task<string?> CreateRetry(RunsFixture f, JiraScenarioState s)

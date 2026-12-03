@@ -1450,6 +1450,8 @@ export const en: Record<string, string> = {
   "Loại issue": "Issue type",
   "Lưu kết nối kèm một webhook secret ngẫu nhiên (ít nhất 16 ký tự).": "Save the connection with a random webhook secret (at least 16 characters).",
   "Lưu kết nối": "Save connection",
+  "Kết nối này đã liên kết issue của site cũ (hoặc đang đồng bộ) nên không đổi được địa chỉ Jira. Hãy tạo kết nối mới cho site khác.":
+    "This connection already links issues of its current site (or a sync is running), so its Jira address cannot change. Create a new connection for the other site.",
   "Lần đồng bộ": "Sync runs",
   "Lịch cron (trống: 5 phút một lần)": "Cron schedule (empty: every 5 minutes)",
   "Người nhận": "Assignee",

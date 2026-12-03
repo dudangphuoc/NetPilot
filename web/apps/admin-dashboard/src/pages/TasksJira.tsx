@@ -1,12 +1,18 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, errorMessage, type JiraConnection, type TaskFeaturePolicy } from "@copilot/client";
+import { api, errorMessage, errorReason, type JiraConnection, type TaskFeaturePolicy } from "@copilot/client";
 import { Badge, Card, Empty, ErrorBox, Field, RelTime, Skeleton, StatusBadge, t, useCan, useWorkspaceId } from "@copilot/ui";
 
 const CONFLICT_POLICIES = ["manual", "jira_wins", "copilot_wins"] as const;
 
 function conflictLabel(policy: string): string {
   return policy === "jira_wins" ? t("Jira thắng") : policy === "copilot_wins" ? t("Copilot thắng") : t("Thủ công (người dùng chọn trong task)");
+}
+
+function saveError(e: unknown): string {
+  return errorReason(e) === "TASKS_JIRA_SITE_CHANGE_HAS_LINKS"
+    ? t("Kết nối này đã liên kết issue của site cũ (hoặc đang đồng bộ) nên không đổi được địa chỉ Jira. Hãy tạo kết nối mới cho site khác.")
+    : errorMessage(e);
 }
 
 function readSettings(json: string): Record<string, unknown> {
@@ -181,7 +187,7 @@ function ConnectionForm({ connection, onDone }: { connection?: JiraConnection; o
   return (
     <form className="mt-4 space-y-3 border-t border-line pt-4" autoComplete="off" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
       <div className="font-medium">{connection ? t("Sửa kết nối {name}", { name: connection.name }) : t("Kết nối Jira mới")}</div>
-      <ErrorBox error={save.error ? errorMessage(save.error) : null} />
+      <ErrorBox error={save.error ? saveError(save.error) : null} />
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("Tên")}><input className="input" value={form.name} onChange={set("name")} /></Field>
         <Field label={t("Địa chỉ Jira (https://<site>.atlassian.net)")}><input className="input mono" value={form.baseUrl} onChange={set("baseUrl")} placeholder="https://example.atlassian.net" /></Field>

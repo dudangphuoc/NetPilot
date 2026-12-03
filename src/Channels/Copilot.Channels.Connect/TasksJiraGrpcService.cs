@@ -50,7 +50,7 @@ public sealed class TasksJiraGrpcService(IMediator mediator) : V1.TasksJiraServi
 
     public override async Task<V1.ListJiraConflictsResponse> ListJiraConflicts(V1.ListJiraConflictsRequest r, ServerCallContext context)
     {
-        var rows = await mediator.Query(new ListJiraConflictsQuery(Ws(r.WorkspaceId)), context.CancellationToken);
+        var rows = await mediator.Query(new ListJiraConflictsQuery(Ws(r.WorkspaceId), ProtoIds.ParseOptional(r.ItemId, "item_id")), context.CancellationToken);
         var response = new V1.ListJiraConflictsResponse();
         response.Conflicts.AddRange(rows.Select(c => new V1.JiraConflict
         {
