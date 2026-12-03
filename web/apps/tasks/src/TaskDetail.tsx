@@ -29,7 +29,7 @@ export function TaskDetail({ itemId }: { itemId: string }) {
           </>
         )}
       </div>
-      {row && <ChatWidget task={{ id: row.id, key: row.key, title: row.title }} />}
+      {row && <ChatWidget task={{ id: row.id, key: row.key, title: row.title, status: row.status, description: row.description, version: row.version }} />}
     </div>
   );
 }

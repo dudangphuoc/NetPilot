@@ -2,13 +2,14 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage, type TaskItem } from "@copilot/client";
-import { cx, Empty, ErrorBox, Skeleton, t, useWorkspaceId } from "@copilot/ui";
+import { cx, Empty, ErrorBox, Skeleton, t, useCan, useWorkspaceId } from "@copilot/ui";
 import { CATEGORIES, categoryLabel, usePeople, useProjects } from "./taskData";
 
 const PAGE = 100;
 
 export function TaskList({ activeId }: { activeId?: string }) {
   const ws = useWorkspaceId();
+  const can = useCan();
   const [projectId, setProjectId] = useState("");
   const [assignee, setAssignee] = useState("");
   const [category, setCategory] = useState("");
@@ -28,7 +29,7 @@ export function TaskList({ activeId }: { activeId?: string }) {
   const groups = [...CATEGORIES, ""].map((c) => ({ c, rows: shown.filter((i) => (c ? i.statusCategory === c : !CATEGORIES.includes(i.statusCategory as never))) })).filter((g) => g.rows.length > 0);
   return (
     <div className="p-3">
-      <NewTask projectId={projectId} />
+      {can("tasks.write") && <NewTask projectId={projectId} />}
       <div className="mb-3 grid grid-cols-2 gap-2">
         <input className="input col-span-2" placeholder={t("Tìm theo key, tiêu đề, trạng thái")} value={search} onChange={(e) => setSearch(e.target.value)} />
         <select className="input" value={projectId} onChange={(e) => setProjectId(e.target.value)} aria-label={t("Dự án")}>

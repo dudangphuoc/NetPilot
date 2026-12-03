@@ -8,8 +8,18 @@ import { Markdown } from "./Markdown";
 import { readStored, threadKey, writeStored } from "./taskData";
 import { useTaskChat, type ChatLive } from "./useTaskChat";
 
-type TaskRef = { id: string; key: string; title: string };
+type TaskRef = { id: string; key: string; title: string; status: string; description: string; version: number };
 const OPEN_KEY = "copilot.tasks.chat.open";
+const CONTEXT_BLOCK = /^\[Task context\][\s\S]*?\[\/Task context\]\n\n/;
+
+function contextBlock(task: TaskRef): string {
+  const description = task.description.length > 2000 ? `${task.description.slice(0, 2000)}…` : task.description;
+  return `[Task context]\nKey: ${task.key}\nTitle: ${task.title}\nStatus: ${task.status}\nDescription:\n${description || "(empty)"}\n[/Task context]\n\n`;
+}
+
+function contextKey(itemId: string): string {
+  return `copilot.tasks.context.${itemId}`;
+}
 
 function lineage(messages: ThreadMessage[]): ThreadMessage[] {
   if (messages.length === 0) return [];
@@ -43,9 +53,15 @@ export function ChatWidget({ task }: { task: TaskRef }) {
 
   const toggle = (next: boolean) => { setOpen(next); writeStored(OPEN_KEY, next ? "1" : "0"); };
   const send = async (text: string) => {
+    const marker = `${threadId}:${task.version}`;
+    const inject = !threadId || readStored(contextKey(task.id)) !== marker;
+    const body = inject ? contextBlock(task) + text : text;
     const contextJson = JSON.stringify({ task: { id: task.id, key: task.key, title: task.title } });
-    await start(text, (signal) => api.chat.stream({ workspaceId: ws, threadId, messages: [{ role: "user", text }], contextJson }, { signal }),
-      (turn) => { if (turn.threadId !== threadId) { writeStored(threadKey(task.id), turn.threadId); setThreadId(turn.threadId); } });
+    await start(text, (signal) => api.chat.stream({ workspaceId: ws, threadId, messages: [{ role: "user", text: body }], contextJson }, { signal }),
+      (turn) => {
+        if (inject) writeStored(contextKey(task.id), `${turn.threadId}:${task.version}`);
+        if (turn.threadId !== threadId) { writeStored(threadKey(task.id), turn.threadId); setThreadId(turn.threadId); }
+      });
   };
 
   if (!open) return (
@@ -90,7 +106,7 @@ function Transcript({ messages, live, loading, onDecide }: { messages: ThreadMes
 
 function Bubble({ role, text }: { role: string; text: string }) {
   return role === "user"
-    ? <div className="ml-8 whitespace-pre-wrap rounded-lg bg-surface-2 px-3 py-2 text-sm">{text}</div>
+    ? <div className="ml-8 whitespace-pre-wrap rounded-lg bg-surface-2 px-3 py-2 text-sm">{text.replace(CONTEXT_BLOCK, "")}</div>
     : <div className="mr-2"><Markdown text={text} /></div>;
 }
 

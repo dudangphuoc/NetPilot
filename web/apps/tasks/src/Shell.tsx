@@ -23,9 +23,9 @@ export function Shell() {
     <div className="flex h-full bg-bg text-fg">
       {nav && <div className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={() => setNav(false)} />}
       <aside className={cx("fixed inset-y-0 left-0 z-40 flex w-56 shrink-0 flex-col border-r border-line bg-surface transition-transform md:static md:translate-x-0", nav ? "translate-x-0" : "-translate-x-full")}>
-        <div className="flex items-center gap-2 px-4 py-3"><Logo size={20} /><span className="text-xs font-medium text-fg-subtle">Tasks</span></div>
+        <div className="flex items-center gap-2 px-4 py-3"><Logo size={20} /><span className="text-xs font-medium text-fg-subtle">{t("Task")}</span></div>
         <div className="px-3 pb-3">
-          <select className="input" value={workspace?.workspaceId ?? ""} onChange={(e) => setWorkspace(e.target.value)} aria-label="Workspace">
+          <select className="input" value={workspace?.workspaceId ?? ""} onChange={(e) => setWorkspace(e.target.value)} aria-label={t("Chọn workspace")}>
             {me.workspaces.map((w) => <option key={w.workspaceId} value={w.workspaceId}>{w.name}</option>)}
           </select>
         </div>

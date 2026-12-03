@@ -1261,4 +1261,5 @@ export const en: Record<string, string> = {
   "Đồng ý": "Approve",
   "Độ ưu tiên": "Priority",
   "Ước lượng (giờ)": "Estimate (hours)",
+  "Chọn workspace": "Choose workspace",
 };
