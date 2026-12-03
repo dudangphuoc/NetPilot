@@ -294,3 +294,11 @@ Reviewer đọc diff theo commit range, không build lại. Chỉ trả lỗi ch
 - D12: ba nút `disabled={… || !can("tasks.write")}` (TemplatesPage ×2, TaskForm) đổi thành render có điều kiện; kéo thả board/roadmap đã tắt theo `canWrite` từ `TaskList`.
 - DEVIATION: `<fieldset disabled={!can("tasks.write")…}>` (TemplatesPage, ReleaseDocuments, TaskForm) giữ — ẩn fieldset làm role `read` mất luôn nội dung để xem; ô bị khoá là dạng xem, nút ghi đã ẩn — an toàn hơn cho việc đọc.
 - `(stack)` S-PERM: chưa chạy, để lượt stack W5.
+
+### W4 — 2026-12-03 (merge feat/task-projects có W1 + bỏ ViewTabs, BUILD_NAME=w4-live-a67d)
+
+- `RB "$WEB"` → `1` PASS (`i18n: 1931 keys, 197 files, ok`, `comments: 0 (--assert)`, `tasks-perm-check: ok`)
+- `watchProject` trong `useProjectLive.ts` → `1` PASS; `useProjectLive` trong `ProjectScope.tsx` → `2` PASS
+- Merge xung đột `TaskList.tsx` (bỏ ViewTabs, `JiraButtons` ở header view): lấy bản nhánh chung, áp lại `useProjectCan`; cổng `tasks.admin` của nút Jira giờ nằm ở header view.
+- DEVIATION: key `task-item`/`task-events` có dạng `[k, ws, itemId]` — invalidate bằng `predicate` khớp `itemId` ở vị trí 2 — hook không cần biết `workspaceId`. Kind `item` cũng làm mới `task-items` và `task-view-items` của project; `member` làm mới thêm `task-project-members`; `field` làm mới thêm `task-view-items`.
+- `(stack)` S-RT: chưa chạy, để lượt stack W5.
