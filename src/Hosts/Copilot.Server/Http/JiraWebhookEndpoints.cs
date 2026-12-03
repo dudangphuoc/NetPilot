@@ -6,19 +6,28 @@ namespace Copilot.Server.Http;
 
 public static class JiraWebhookEndpoints
 {
-    public static void MapJiraWebhooks(this IEndpointRouteBuilder app) => app.MapPost("/hooks/jira/{connectionId:guid}",
-        async (Guid connectionId, HttpContext http, IMediator mediator) =>
+    public static void MapJiraWebhooks(this IEndpointRouteBuilder app)
+    {
+        app.MapPost("/hooks/jira/{connectionId:guid}", (Guid connectionId, HttpContext http, IMediator mediator) =>
+            ReceiveAsync(http, body => mediator.Send(new ReceiveJiraWebhookCommand(connectionId, body, Signature(http)), http.RequestAborted).AsTask()));
+        app.MapPost("/hooks/jira/global/{globalConnectionId:guid}", (Guid globalConnectionId, HttpContext http, IMediator mediator) =>
+            ReceiveAsync(http, body => mediator.Send(new ReceiveGlobalJiraWebhookCommand(globalConnectionId, body, Signature(http)), http.RequestAborted).AsTask()));
+    }
+
+    private static string Signature(HttpContext http) => http.Request.Headers["X-Hub-Signature"].ToString();
+
+    private static async Task<IResult> ReceiveAsync(HttpContext http, Func<byte[], Task> send)
+    {
+        if (http.Request.ContentLength > ReceiveJiraWebhookCommandHandler.MaxBytes) return Results.StatusCode(413);
+        if (await ReadAsync(http.Request.Body, ReceiveJiraWebhookCommandHandler.MaxBytes, http.RequestAborted) is not { } body) return Results.StatusCode(413);
+        try
         {
-            if (http.Request.ContentLength > ReceiveJiraWebhookCommandHandler.MaxBytes) return Results.StatusCode(413);
-            if (await ReadAsync(http.Request.Body, ReceiveJiraWebhookCommandHandler.MaxBytes, http.RequestAborted) is not { } body) return Results.StatusCode(413);
-            try
-            {
-                await mediator.Send(new ReceiveJiraWebhookCommand(connectionId, body, http.Request.Headers["X-Hub-Signature"].ToString()), http.RequestAborted);
-                return Results.StatusCode(202);
-            }
-            catch (UnauthenticatedException) { return Results.StatusCode(401); }
-            catch (ForbiddenException) { return Results.StatusCode(403); }
-        });
+            await send(body);
+            return Results.StatusCode(202);
+        }
+        catch (UnauthenticatedException) { return Results.StatusCode(401); }
+        catch (ForbiddenException) { return Results.StatusCode(403); }
+    }
 
     private static async Task<byte[]?> ReadAsync(Stream body, int max, CancellationToken ct)
     {

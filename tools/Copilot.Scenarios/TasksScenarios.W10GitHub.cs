@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using Copilot.Cqrs;
 using Copilot.Modules.Tasks.Extensibility;
-using Copilot.Modules.Tasks.GitHub.App;
+using Copilot.Modules.Tasks.GitHub.Global;
 using Copilot.Modules.Tasks.GitHub.Merge;
 using Copilot.Modules.Tasks.GitHub.Prs;
 using Copilot.Modules.Tasks.GitHub.Repos;
@@ -37,46 +37,46 @@ public static class TasksGitHubModeScenarios
 
     private static async Task<string?> ProjectApp(RunsFixture f)
     {
-        Task<TaskGitHubProjectApp> Save(Guid user, string appId) =>
-            f.As(user, m => m.Send(new SaveTaskGitHubProjectAppCommand(f.Workspace, appId, FakeGitHub.ClientId, "", "", null)).AsTask());
-        var member = await Throws<ForbiddenException>(() => Save(f.Frank, FakeGitHub.AppId));
-        var badId = await Throws<ValidationException>(() => Save(f.Gina, "app-x"));
-        var saved = await Save(f.Gina, FakeGitHub.AppId);
-        var status = await f.As(f.Gina, m => m.Query(new GetTaskGitHubProjectAppQuery(f.Workspace)).AsTask());
-        var memberRead = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Query(new GetTaskGitHubProjectAppQuery(f.Workspace)).AsTask()));
-        var test = await f.As(f.Gina, m => m.Query(new TestTaskGitHubConnectionQuery(f.Workspace)).AsTask());
+        var blank = GitHubConnect.App(f, "") with { PrivateKeyPem = "" };
+        var member = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(blank).AsTask()));
+        var badId = await Throws<ValidationException>(() => GitHubConnect.BindAsync(f, f.Workspace, blank with { AppId = "app-x" }));
+        var id = await GitHubConnect.BindAsync(f, f.Workspace, blank);
+        var status = await GitHubConnect.ViewAsync(f, f.Gina, id, instanceAdmin: true);
+        var memberRead = await GitHubConnect.ViewAsync(f, f.Frank, id);
+        var test = await f.As(f.Gina, m => m.Query(new TestGlobalGitHubConnectionQuery(id)).AsTask(), instanceAdmin: true);
+        var memberTest = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Query(new TestGlobalGitHubConnectionQuery(id)).AsTask()));
         var login = await ConnectAsync(f, f.Erin, "erin-gh");
-        var shown = status.ToString() + saved;
-        return Expect(member?.Reason == "IAM_PERMISSION_DENIED" && memberRead?.Reason == "IAM_PERMISSION_DENIED",
-                $"member saved or read the App: {member?.Reason ?? "allowed"}, {memberRead?.Reason ?? "allowed"}")
+        var shown = status.ToString() + memberRead;
+        return Expect(member?.Reason == "TASKS_INTEGRATIONS_ADMIN" && memberTest?.Reason == "TASKS_INTEGRATIONS_ADMIN",
+                $"member saved or tested the App: {member?.Reason ?? "allowed"}, {memberTest?.Reason ?? "allowed"}")
+            ?? Expect(memberRead is { AppId: "", ClientId: "", ClientSecretSaved: false }, $"member sees App ids: {memberRead}")
             ?? Expect(badId?.Metadata.ContainsKey("app_id") == true, "a non-numeric App ID was accepted")
-            ?? Expect(status is { Configured: true, PrivateKeySaved: true, WebhookSecretSaved: true, AppId: FakeGitHub.AppId, ClientId: FakeGitHub.ClientId,
-                ClientSecretSaved: true } && status.WebhookPath == $"/api/webhooks/github/app/{f.Workspace}",
+            ?? Expect(status is { Kind: "app", AppId: FakeGitHub.AppId, ClientId: FakeGitHub.ClientId, ClientSecretSaved: true },
                 $"status after saving ids with blank secrets: {status}")
             ?? Expect(!shown.Contains(WebhookSecret, StringComparison.Ordinal) && !shown.Contains(FakeGitHub.ClientSecret, StringComparison.Ordinal)
                 && !shown.Contains("PRIVATE KEY", StringComparison.Ordinal), $"status leaks a secret: {shown}")
-            ?? Expect(test is { Ok: true, Mode: "app", Account: FakeGitHub.AppSlug }, $"App test: {test.Ok} {test.Account} {string.Join(";", test.Problems)}")
-            ?? Expect(login == "erin-gh", $"device flow with the Client ID of the project App: {login}");
+            ?? Expect(test is { Ok: true, Kind: "app", Account: FakeGitHub.AppSlug }, $"App test: {test.Ok} {test.Account} {string.Join(";", test.Problems)}")
+            ?? Expect(login == "erin-gh", $"device flow with the Client ID of the bound App: {login}");
     }
 
     private static async Task<string?> TokenSettings(RunsFixture f, TasksGitHubModeState s)
     {
         await SeedWorkspaceAsync(f, s.Workspace);
-        Task<TaskGitHubSettings> Save(Guid user, string mode, string token, string secret) =>
-            f.As(user, m => m.Send(new SaveTaskGitHubSettingsCommand(s.Workspace, mode, token, secret)).AsTask());
-        var before = await f.As(f.Frank, m => m.Query(new GetTaskGitHubSettingsQuery(s.Workspace)).AsTask());
-        var member = await Throws<ForbiddenException>(() => Save(f.Frank, "token", Token, Secret));
-        var shape = await Throws<ValidationException>(() => Save(f.Gina, "token", "not-a-token", Secret));
-        var missing = await Throws<ValidationException>(() => Save(f.Gina, "token", "", ""));
-        var saved = await Save(f.Gina, "token", ReadOnly, Secret);
-        var read = await f.As(f.Frank, m => m.Query(new GetTaskGitHubSettingsQuery(s.Workspace)).AsTask());
-        var stored = await StoredSecretsAsync(f, s.Workspace);
-        return Expect(before.Mode == "app" && !before.TokenSaved, $"default settings: {before}")
-            ?? Expect(member?.Reason == "IAM_PERMISSION_DENIED", $"member saved the token: {member?.Reason ?? "allowed"}")
+        var before = await f.InScope(f.Frank, sp => sp.GetRequiredService<WorkspaceSettingsStore>().GetAsync(sp.GetRequiredService<Copilot.Data.IReadSession>(),
+            s.Workspace, CancellationToken.None));
+        var member = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(GitHubConnect.Token(Token, Secret)).AsTask()));
+        var shape = await Throws<ValidationException>(() => GitHubConnect.BindAsync(f, s.Workspace, GitHubConnect.Token("not-a-token", Secret)));
+        var missing = await Throws<ValidationException>(() => GitHubConnect.BindAsync(f, s.Workspace, GitHubConnect.Token("", "")));
+        s.Global = await GitHubConnect.BindAsync(f, s.Workspace, GitHubConnect.Token(ReadOnly, Secret));
+        var saved = await GitHubConnect.ViewAsync(f, f.Gina, s.Global, instanceAdmin: true);
+        var read = await GitHubConnect.ViewAsync(f, f.Frank, s.Global);
+        var stored = await StoredSecretsAsync(f, s.Global);
+        return Expect(before.Mode == "app" && before.Token is null, $"default settings: {before}")
+            ?? Expect(member?.Reason == "TASKS_INTEGRATIONS_ADMIN", $"member saved the token: {member?.Reason ?? "allowed"}")
             ?? Expect(shape?.Metadata.ContainsKey("token") == true, "a token without ghp_/github_pat_ was accepted")
             ?? Expect(missing?.Metadata.ContainsKey("token") == true && missing.Metadata.ContainsKey("webhook_secret"), "token mode saved without token or secret")
-            ?? Expect(saved is { Mode: "token", TokenSaved: true, TokenLogin: "rita", WebhookSecretSaved: true }, $"saved: {saved}")
-            ?? Expect(read == saved with { UpdatedAt = read.UpdatedAt } && !read.ToString().Contains(ReadOnly, StringComparison.Ordinal)
+            ?? Expect(saved is { Kind: "token", TokenLogin: "rita" }, $"saved: {saved}")
+            ?? Expect(read is { Kind: "token", TokenLogin: "" } && !read.ToString().Contains(ReadOnly, StringComparison.Ordinal)
                 && !read.ToString().Contains(Secret, StringComparison.Ordinal), $"read back: {read}")
             ?? Expect(!stored.Contains(ReadOnly, StringComparison.Ordinal) && !stored.Contains(Secret, StringComparison.Ordinal) && stored.Length > 0,
                 "token or webhook secret stored in clear text");
@@ -88,18 +88,17 @@ public static class TasksGitHubModeScenarios
         s.RepoId = repo.Id;
         var hidden = await Throws<ForbiddenException>(() => f.As(f.Gina, m => m.Send(new SaveTaskGitHubRepoCommand(s.Workspace, 0, FakeGitHub.Owner, "secret")).AsTask()));
         var installations = await Throws<PreconditionException>(() => f.As(f.Gina, m => m.Query(new ListTaskGitHubInstallationsQuery(s.Workspace)).AsTask()));
-        var readOnly = await f.As(f.Gina, m => m.Query(new TestTaskGitHubConnectionQuery(s.Workspace)).AsTask());
-        var swapped = await f.As(f.Gina, m => m.Send(new SaveTaskGitHubSettingsCommand(s.Workspace, "token", Token, "")).AsTask());
-        var test = await f.As(f.Gina, m => m.Query(new TestTaskGitHubConnectionQuery(s.Workspace)).AsTask());
-        var member = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Query(new TestTaskGitHubConnectionQuery(s.Workspace)).AsTask()));
+        var readOnly = await f.As(f.Gina, m => m.Query(new TestGlobalGitHubConnectionQuery(s.Global)).AsTask(), instanceAdmin: true);
+        await GitHubConnect.BindAsync(f, s.Workspace, GitHubConnect.Token(Token, ""));
+        var swapped = await GitHubConnect.ViewAsync(f, f.Gina, s.Global, instanceAdmin: true);
+        var test = await f.As(f.Gina, m => m.Query(new TestGlobalGitHubConnectionQuery(s.Global)).AsTask(), instanceAdmin: true);
         return Expect(repo is { InstallationId: null, Owner: FakeGitHub.Owner } && repo.AllowedMethods.SequenceEqual(["merge", "squash"]), $"repo: {repo}")
             ?? Expect(hidden?.Reason == "TASKS_GITHUB_TOKEN_CANNOT_READ_REPO", $"repo the token cannot read: {hidden?.Reason ?? "bound"}")
             ?? Expect(installations?.Reason == "TASKS_GITHUB_TOKEN_MODE", $"installations in token mode: {installations?.Reason ?? "listed"}")
             ?? Expect(readOnly is { Ok: false, Account: "rita", Problems: [var p] } && p.Contains("not write", StringComparison.Ordinal),
                 $"read-only token test: {readOnly.Ok} {string.Join(";", readOnly.Problems)}")
-            ?? Expect(swapped is { TokenLogin: "tina", WebhookSecretSaved: true }, $"token swapped, secret kept: {swapped}")
-            ?? Expect(test is { Ok: true, Mode: "token", Account: "tina", Problems: [] }, $"token test: {test.Ok} {test.Account} {string.Join(";", test.Problems)}")
-            ?? Expect(member?.Reason == "IAM_PERMISSION_DENIED", $"member ran the test: {member?.Reason ?? "allowed"}");
+            ?? Expect(swapped is { TokenLogin: "tina" }, $"token swapped, secret kept: {swapped}")
+            ?? Expect(test is { Ok: true, Kind: "token", Account: "tina", Problems: [] }, $"token test: {test.Ok} {test.Account} {string.Join(";", test.Problems)}");
     }
 
     private static async Task<string?> TokenMerge(RunsFixture f, TasksGitHubModeState s)
@@ -158,12 +157,12 @@ public static class TasksGitHubModeScenarios
         await cmd.ExecuteNonQueryAsync();
     }
 
-    private static async Task<string> StoredSecretsAsync(RunsFixture f, Guid workspace)
+    private static async Task<string> StoredSecretsAsync(RunsFixture f, Guid global)
     {
         await using var conn = new NpgsqlConnection(f.Connection);
         await conn.OpenAsync();
-        await using var cmd = new NpgsqlCommand("SELECT token, webhook_secret FROM tasks_github.workspace_settings WHERE workspace_id = @ws", conn);
-        cmd.Parameters.AddWithValue("ws", workspace);
+        await using var cmd = new NpgsqlCommand("SELECT token, webhook_secret FROM tasks_github.global_connections WHERE id = @id", conn);
+        cmd.Parameters.AddWithValue("id", global);
         await using var reader = await cmd.ExecuteReaderAsync();
         if (!await reader.ReadAsync()) return "";
         return Encoding.Latin1.GetString((byte[])reader[0]) + Encoding.Latin1.GetString((byte[])reader[1]);

@@ -29,7 +29,7 @@ public sealed class ConnectionResolver(IServiceScopeFactory scopes, SecretBox bo
         var tier = protocol == ProviderProtocol.Decision ? "decision" : scope.Tier;
         var model = protocol == ProviderProtocol.Chat && scope.Model is { Length: > 0 } picked ? picked : null;
         var rows = await db.FindCandidatesAsync(protocol, tier, ws, null, pinned, model, ct);
-        IReadOnlyList<ResolvedConnection> own = [.. rows.Where(r => r.Id == pinned && r.OwnerKind == OwnerKind.Workspace).Select(Open)];
+        IReadOnlyList<ResolvedConnection> own = [.. rows.Where(r => r.Id == pinned && r.OwnerKind is OwnerKind.Workspace or OwnerKind.Instance).Select(Open)];
         return own.Count > 0 ? own : throw PinnedMismatch();
     }
 

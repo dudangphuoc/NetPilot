@@ -1518,3 +1518,20 @@ Reviewer đọc diff theo commit range, không build lại. Chỉ trả **lỗi 
 - `RB 'deploy/local/init.sh && docker compose -f compose.local.yaml --profile files config --services | grep -cx sandbox'` → `1` PASS
 - DEVIATION: build host thiếu `buf` — cài `buf` 1.47.2 vào `~/.local/bin` của WSL — môi trường, không sửa mã.
 - DEVIATION: `compose.local.yaml config` cần `deploy/local/.env` (rsync `--delete` xoá mỗi lượt) và `sandbox` nằm sau profile `files` — chạy `deploy/local/init.sh` trước và thêm `--profile files` — lệnh checklist gốc luôn ra `0` dù cấu hình đúng.
+
+### W2 — 2026-12-04, base 8a7d1f9
+
+- `RB "$BE" | grep -cE …` → `3` PASS (0 Error(s), 0 enforced violations, BUF_OK)
+- `grep -cE "rpc (SaveJiraConnection|TestJiraConnection)\(" …tasks_jira.proto` → `0` PASS
+- `grep -cE "rpc (GetTaskGitHubProjectApp|…)\(" …tasks_github.proto` → `0` PASS
+- `grep -rlE "workspace_apps|workspace_settings" …GitHub --include='*.sql' | grep -vc -i migrat` → `0` PASS
+- `grep -cE "/hooks/jira/global/|/api/webhooks/github/global/" …` → `2` PASS
+- `git diff --name-only HEAD~1 -- db | grep -cE …` → `4` PASS
+- `(stack)` scenario trên build host, Postgres tạm `copilot/postgres:age`, `--only agents_seed,runs_seed,tasks_,mcp_,provider` → `157/157 passed` (P13W2, P11W6, P11W7, P11W11, P11W14, Jira, GitHub) PASS
+- DEVIATION: W1 chưa merge — P11W6/P11W7 dùng `SetProjectMemberCommand` thay `ProjectJoin.cs`.
+- DEVIATION: workspace `integrations` seed trong migration `202612110130_integrations_workspace.sql` (constraint `workspaces_kind_check`), không do migrator; `integrations_admin` thêm bằng `ADD COLUMN IF NOT EXISTS` để không đụng W4.
+- DEVIATION: migrator Jira giữ webhook secret cũ (nếu có) thay vì luôn sinh mới, để webhook đang chạy không gãy.
+- DEVIATION: `IntegrationsAdmin` đặt ở `Tasks/Extensibility` (ngoài Ownership) để Jira và GitHub dùng chung.
+- DEVIATION: `ConnectionResolver.PinnedAsync` (Providers) nhận connection `INSTANCE` ghim — thiếu thì D17 làm bot/chat project hỏng.
+- DEVIATION: sửa scenario ngoài Ownership để build xanh: Jira, JiraSync, JiraFix, GitHub, W10GitHub, P11W11, P11W14 (connection AI đổi sang `INSTANCE`).
+- DEVIATION: web `SettingsGitHub*.tsx`, `SettingsJira*.tsx`, `packages/ui` GitHub còn gọi RPC đã xoá; `_pb.ts` đã sinh lại; UI sửa ở W9.

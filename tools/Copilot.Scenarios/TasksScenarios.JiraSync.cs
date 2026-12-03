@@ -28,7 +28,7 @@ public static class TasksJiraSyncScenarios
 
     private static async Task<string?> CreatesIssue(RunsFixture f, JiraScenarioState s)
     {
-        await f.As(f.Gina, m => m.Send(Connection(f, s, s.Jira, s.Connection) with { ApiToken = null, WebhookSecret = Secret }).AsTask());
+        await JiraConnect.SaveAsync(f, f.Gina, Connection(f, s, s.Jira, s.Connection) with { ApiToken = null, WebhookSecret = Secret });
         await DrainAsync(f);
         var item = await ItemAsync(f, s, s.LocalItem);
         var remote = s.Jira.Issues.Values.SingleOrDefault(i => i.Summary == "Việc tạo ở Copilot");

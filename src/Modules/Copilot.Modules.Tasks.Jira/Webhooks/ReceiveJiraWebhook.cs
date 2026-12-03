@@ -1,11 +1,10 @@
 using System.Text;
-using System.Text.Json;
 using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Jira.Persistence;
-using Copilot.Modules.Tasks.Jira.Sync;
 using Copilot.Security;
+using Microsoft.Extensions.Logging;
 
 namespace Copilot.Modules.Tasks.Jira.Webhooks;
 
@@ -19,7 +18,7 @@ public sealed record ReceiveJiraWebhookCommand(Guid ConnectionId, byte[] Body, s
     }
 }
 
-public sealed class ReceiveJiraWebhookCommandHandler(IWriteSession db, SecretBox box, IClock clock)
+public sealed class ReceiveJiraWebhookCommandHandler(IWriteSession db, SecretBox box, IClock clock, ILogger<ReceiveJiraWebhookCommandHandler> log)
     : ICommandHandler<ReceiveJiraWebhookCommand, bool>
 {
     public const int MaxBytes = 1024 * 1024;
@@ -27,31 +26,13 @@ public sealed class ReceiveJiraWebhookCommandHandler(IWriteSession db, SecretBox
     public async ValueTask<bool> Handle(ReceiveJiraWebhookCommand c, CancellationToken ct)
     {
         var connection = await db.GetWebhookConnectionAsync(c.ConnectionId, ct);
-        if (connection is not { WebhookSecret: { } secret, WebhookKeyVersion: { } version } || c.Body.Length > MaxBytes
-            || !JiraSignature.Verify(box.Open(secret, version, connection.Id), c.Body, c.Signature))
+        if (connection is null || c.Body.Length > MaxBytes
+            || !JiraSignature.Verify(box.Open(connection.WebhookSecret, connection.WebhookKeyVersion, GlobalIntegrations.OwnerId), c.Body, c.Signature))
             throw new UnauthenticatedException("TASKS_JIRA_WEBHOOK_SIGNATURE", "The webhook signature does not match");
-        if (Parse(c.Body) is not { } e) return false;
+        log.LogWarning("deprecated webhook route /hooks/jira/{Connection}: register /hooks/jira/global/{Global} in Jira", connection.Id,
+            connection.GlobalConnectionId);
+        if (JiraWebhookEvent.Parse(c.Body) is not { } e) return false;
         await db.EnqueueInboxAsync(Ids.New(), connection.WorkspaceId, connection.Id, e.IssueId, e.Event, clock.UtcNow, e.Updated, ct);
         return true;
     }
-
-    private static (string IssueId, string Event, DateTimeOffset? Updated)? Parse(byte[] body)
-    {
-        try
-        {
-            using var doc = JsonDocument.Parse(body);
-            var root = doc.RootElement;
-            var name = root.TryGetProperty("webhookEvent", out var ev) && ev.ValueKind == JsonValueKind.String ? ev.GetString() ?? "" : "";
-            var id = root.TryGetProperty("issue", out var issue) && issue.ValueKind == JsonValueKind.Object && issue.TryGetProperty("id", out var i) ? i.ToString() : "";
-            return name.StartsWith("jira:issue_", StringComparison.Ordinal) && id.Length is > 0 and <= 40
-                ? (id, name[..Math.Min(name.Length, 60)], Updated(issue))
-                : null;
-        }
-        catch (JsonException) { return null; }
-    }
-
-    private static DateTimeOffset? Updated(JsonElement issue) =>
-        issue.TryGetProperty("fields", out var fields) && fields.ValueKind == JsonValueKind.Object
-            ? JiraIssueParser.ParseTime(JiraIssueParser.Text(fields, "updated"))
-            : null;
 }

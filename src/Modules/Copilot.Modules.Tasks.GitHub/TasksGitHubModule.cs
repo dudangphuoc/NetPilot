@@ -3,6 +3,7 @@ using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.GitHub.Api;
 using Copilot.Modules.Tasks.GitHub.App;
 using Copilot.Modules.Tasks.GitHub.Generated;
+using Copilot.Modules.Tasks.GitHub.Global;
 using Copilot.Modules.Tasks.GitHub.Linking;
 using Copilot.Modules.Tasks.GitHub.Login;
 using Copilot.Modules.Tasks.GitHub.Prs;
@@ -42,6 +43,9 @@ public sealed class TasksGitHubModule : IHarnessModule
         services.AddScoped<DeliveryHandlers>();
         services.AddScoped<ITaskPrSource, GitHubPrSource>();
         services.AddSingleton<GitHubWorkerSteps>();
+        services.TryAddScoped<IntegrationsAdmin>();
+        services.AddSingleton<GitHubIntegrationsMigrator>();
+        services.AddHostedService(sp => sp.GetRequiredService<GitHubIntegrationsMigrator>());
         services.AddHostedService<GitHubWorker>();
         services.AddSingleton<PrToolScope>();
         services.AddSingleton(PrTools.Plugin);

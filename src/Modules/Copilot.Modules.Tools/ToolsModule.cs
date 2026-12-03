@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Copilot.Modules.Tools.Generated;
+using Copilot.Modules.Tools.Global;
 using Copilot.Modules.Tools.Mcp;
 
 [assembly: HarnessModule(typeof(Copilot.Modules.Tools.ToolsModule), "tools", ModuleLayer.Foundation)]
@@ -22,6 +23,7 @@ public sealed class ToolsModule : IHarnessModule
         services.AddSingleton(new McpUrlGuard(configuration["Tools:Mcp:AllowPrivateNetworks"] == "true"));
         services.AddSingleton<McpConnections>();
         services.AddSingleton<IToolSource, McpToolSource>();
+        services.AddScoped<GlobalMcpAccess>();
         services.TryAddSingleton<ToolCatalog>(sp => new ToolCatalog(sp.GetServices<AITool>(), sp.GetServices<IToolSource>(), sp.GetServices<ToolPlugin>()));
         services.AddGeneratedHandlers();
     }

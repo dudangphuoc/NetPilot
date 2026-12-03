@@ -13,7 +13,12 @@ public sealed class McpToolSource(IServiceScopeFactory scopes, McpConnections co
         if (scope.WorkspaceId is not { } ws) return [];
         List<McpServerSecretRow> servers;
         await using (var services = scopes.CreateAsyncScope())
-            servers = await services.ServiceProvider.GetRequiredService<IReadSession>().McpServerSecretsAsync(ws, ct);
+        {
+            var db = services.ServiceProvider.GetRequiredService<IReadSession>();
+            servers = await db.McpServerSecretsAsync(ws, ct);
+            if (await db.IntegrationsWorkspaceAsync(ct) is { } global && global != ws)
+                servers.AddRange(await db.McpServerSecretsLinkedAsync(ws, global, ct));
+        }
         var all = new List<AIFunction>();
         foreach (var server in servers) all.AddRange(await connections.ToolsAsync(server, ct));
         return all;
