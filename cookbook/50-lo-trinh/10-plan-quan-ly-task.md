@@ -175,6 +175,13 @@ Rủi ro: chỉ số đơn lẻ dễ bị "chơi"; so người khác loại vi�
 - D25 **Wave xong** khi kiểm chung PASS ⇒ commit ngay. Dòng `(stack)` không chặn commit: phiên chính chạy gom (D16) rồi giao sửa ở commit sau. Kịch bản chéo feature (merge ⇒ dòng thời gian; release gom PR merged) chỉ nằm ở W6 và chạy trong lượt gom sau khi W5 đã commit.
 - D26 Sub-agent nhận: mục "Luật chung", "Kiểm chung", mục QUYẾT ĐỊNH ĐÃ CHỐT và prompt của wave mình. Tài liệu mẫu cần mở: worker lịch + lease `src/Modules/Copilot.Modules.Knowledge/Connectors/ConnectorWorker.cs`, `ConnectorSchedule.cs`, `ConnectorClaim.cs` (chỉ đọc); device flow GitHub `src/Modules/Copilot.Modules.Providers/Connectors/StartGitHubLogin.cs`, `GitHubLoginPolled.cs`; phục vụ SPA `src/Hosts/Copilot.Server/Http/SpaHosting.cs`; sandbox local nằm trong `deploy/local/compose.yaml`.
 
+- D28 **Điều chỉnh của người dùng (2026-12-03, sau PR #27):** người dùng nhập issue từ Jira và chủ động kéo trạng thái Jira về ngay ở `/tasks/`; chỉ `tasks.admin` được nhập và kéo.
+- D29 **Trạng thái board tách khỏi trạng thái Jira.** `status`/`status_category` của task là trạng thái board, không bao giờ bị Jira ghi đè. Trạng thái Jira (tên, category, mốc giờ) lưu riêng trên link Jira, chỉ đọc, cập nhật khi kéo hoặc khi webhook tới. Đẩy trạng thái sang Jira chỉ khi người dùng (`tasks.write`) bấm và chọn transition; không tự đẩy. Tiêu đề, mô tả, bình luận, worklog vẫn đồng bộ như D-cũ.
+- D30 **Sprint chỉ tạo ở site** (không nhập sprint Jira). Sprint thuộc dự án hoặc workspace: tên, ngày bắt đầu/kết thúc, trạng thái `planned|active|closed`. Board `/tasks/` chia theo sprint (chọn sprint, mặc định sprint đang chạy, cộng nhóm "Backlog" cho task chưa gán); task gán vào tối đa một sprint.
+- D31 **Mỗi task hiện đủ:** danh sách PR, thông tin thực hiện (worklog, bình luận, người làm, lịch sử) và **release chứa task** (phiên bản, trạng thái, ngày publish, link).
+- D32 **Mọi key cấu hình ở admin, không qua biến môi trường.** GitHub: mỗi workspace chọn một trong hai chế độ — token (`ghp_`/`github_pat_`, fine-grained) hoặc GitHub App (App ID, Client ID, private key, client secret); webhook secret dùng cho cả hai. Jira: base URL, email, API token ở admin như cũ. Bí mật lưu bằng `SecretBox`, chỉ ghi. Bỏ `TasksGitHub__AppId/ClientId` khỏi env và compose.
+- D33 Chế độ token: merge và review đăng lên GitHub chạy dưới tên chủ token; không có device flow. Chế độ App giữ device flow để merge nhân danh người dùng.
+
 ## Luật xử lý mơ hồ
 Gặp chỗ plan không nói: chọn theo **an toàn hơn > tiện hơn**, **đo được > suy diễn**, **ít bề mặt công khai > nhiều**; làm tiếp; ghi một dòng `DEVIATION: <wave> <việc> <lựa chọn> <lý do>` vào RUN-LOG. Không bao giờ dừng để hỏi.
 Ngoại lệ duy nhất: wave ghi `chờ Qn` không được bắt đầu khi Qn chưa có câu trả lời trong D-list.
@@ -342,6 +349,17 @@ Phiên chính viết lại prompt này từ câu trả lời trước khi giao (
 Viết `cookbook/20-kien-truc/13-quan-ly-task.md` (dữ liệu, đồng bộ, xung đột, GitHub App, merge, dòng thời gian, release, PDF, chỉ số), `cookbook/30-ui/04-trang-task.md` (hướng dẫn dùng, cách cho Claude Code/Codex review qua MCP), thêm hai dòng vào `cookbook/README.md`; bỏ trạng thái "chờ duyệt" của plan.
 ### Checklist
 `(stack)` toàn bộ `copilot-scenarios` đạt. + kiểm chung.
+
+## Wave 10 — điều chỉnh sau PR #27 (D28–D33), song song
+
+| Wave | Phạm vi file | Việc |
+|---|---|---|
+| W10a sprint + board | lõi `Copilot.Modules.Tasks` (trừ `Journal/`), `db/tasks` (dải 2026120720xx), `tasks.proto` (thêm RPC/field), `web/apps/tasks/src/{TaskList,TasksPage,Board*,Sprint*}.tsx` | Bảng sprint, gán task, RPC CRUD sprint + lọc theo sprint, board theo sprint (cột theo trạng thái board, kéo thả hoặc chọn) |
+| W10b Jira | `Copilot.Modules.Tasks.Jira`, `db/tasks_jira` (dải 2026120721xx), `tasks_jira.proto`, `web/apps/tasks/src/{TaskJira*,JiraImport*}.tsx`, `TaskConflicts.tsx`, FakeJira | Ngừng đồng bộ trạng thái; lưu trạng thái Jira trên link; RPC kéo (một task / theo bộ lọc) và nhập (connection + JQL) cho `tasks.admin`; RPC liệt kê transition + đẩy trạng thái cho `tasks.write`; UI ở `/tasks/` |
+| W10c GitHub | `Copilot.Modules.Tasks.GitHub`, `db/tasks_github` (dải 2026120722xx), `tasks_github.proto`, `admin-dashboard/src/pages/Tasks.tsx`, `deploy/*/compose.yaml`, runbook §7 | Chế độ token + App, App ID/Client ID vào DB qua admin, bỏ env |
+| W10d release trong task | `Copilot.Modules.Tasks.History`, `tasks_history.proto`, `web/apps/tasks/src/TaskReleases.tsx` | RPC release chứa task, khối hiện trong chi tiết task |
+
+`TaskDetail.tsx` và `en.ts`: mỗi wave chỉ THÊM dòng. Kịch bản mỗi wave trong file `TasksScenarios.W10*.cs` riêng.
 
 ## Review chéo (reviewer ↔ wave)
 Wave commit ngay khi kiểm chung PASS; review của wave đó chạy trong lúc wave kế tiếp được làm.
