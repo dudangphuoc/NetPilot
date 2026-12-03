@@ -26,7 +26,7 @@ public sealed class RunsFixture : IAsyncDisposable
     public RunsFixture(ScratchDatabase db)
     {
         _db = db;
-        var config = new ConfigurationBuilder().AddInMemoryCollection([new("Security:TokenPepper", "scenario-pepper-0123456789-0123456789"), new("Mcp:ApprovalWaitSeconds", "4"), new("Knowledge:AllowPrivateConnectorHosts", "true"),
+        var config = new ConfigurationBuilder().AddInMemoryCollection([new("Security:TokenPepper", "scenario-pepper-0123456789-0123456789"), new("Mcp:ApprovalWaitSeconds", "4"), new("Knowledge:AllowPrivateConnectorHosts", "true"), new("TasksJira:AllowAnyHost", "true"),
                 new("Security:SecretKeys", "1:" + Convert.ToBase64String("scenario-secretbox-key-32-bytes!"u8.ToArray()))])
             .AddEnvironmentVariables().Build();
         var services = new ServiceCollection();
@@ -49,6 +49,7 @@ public sealed class RunsFixture : IAsyncDisposable
         Copilot.Modules.Knowledge.KnowledgeModule.Register(services, config);
         RunsModule.Register(services, config);
         Copilot.Modules.Tasks.TasksModule.Register(services, config);
+        Copilot.Modules.Tasks.Jira.TasksJiraModule.Register(services, config);
         services.AddCopilotMafAgent("maf-ops", ctx => ctx.ChatClient.AsAIAgent(instructions: "Bạn là trợ lý MAF.", tools: [.. ctx.Tools]), ["ticket_*", "weather_*"]);
         Copilot.Modules.Maf.MafModule.Register(services, config);
         _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });

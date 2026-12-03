@@ -20,7 +20,7 @@ public static partial class TasksSql
         decimal? storyPoints, string[] labels, DateTimeOffset now, CancellationToken ct);
 
     [SqlQuery("Tasks/UpdateItem.sql")]
-    public static partial Task<int> UpdateItemAsync(this IWriteSession db, Guid workspaceId, Guid id, int version, Guid? projectId, string title,
+    public static partial Task<int> UpdateItemAsync(this IWriteSession db, Guid workspaceId, Guid id, int version, string key, Guid? projectId, string title,
         string description, string status, string statusCategory, Guid? assigneePersonId, string? priority, DateTimeOffset? dueAt, int? estimateSeconds,
         decimal? storyPoints, string[] labels, DateTimeOffset? deletedRemoteAt, DateTimeOffset now, CancellationToken ct);
 
@@ -66,6 +66,23 @@ public static partial class TasksSql
     [SqlQuery("Tasks/UpsertPolicy.sql")]
     public static partial Task UpsertPolicyAsync(this IWriteSession db, Guid workspaceId, string feature, bool enabled, string settings, Guid? updatedBy,
         DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Tasks/ItemKeyTaken.sql")]
+    public static partial Task<bool> ItemKeyTakenAsync(this IReadSession db, Guid workspaceId, string key, Guid id, CancellationToken ct);
+
+    [SqlQuery("Tasks/BumpKeyCounter.sql")]
+    public static partial Task BumpKeyCounterAsync(this IWriteSession db, Guid workspaceId, string prefix, int number, CancellationToken ct);
+
+    [SqlQuery("Tasks/EnsureProject.sql")]
+    public static partial Task<Guid> EnsureProjectAsync(this IWriteSession db, Guid id, Guid workspaceId, string key, string name, DateTimeOffset now,
+        CancellationToken ct);
+
+    [SqlQuery("Tasks/EnsureJiraPerson.sql")]
+    public static partial Task<Guid> EnsureJiraPersonAsync(this IWriteSession db, Guid id, Guid workspaceId, string displayName, string? email,
+        string jiraAccountId, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Tasks/GetPersonJiraAccount.sql")]
+    public static partial Task<string?> GetPersonJiraAccountAsync(this IReadSession db, Guid workspaceId, Guid id, CancellationToken ct);
 
     [SqlQuery("Tasks/CountEnabled.sql")]
     public static partial Task<int> CountEnabledAsync(this IReadSession db, Guid workspaceId, string feature, CancellationToken ct);

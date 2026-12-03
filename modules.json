@@ -13,6 +13,7 @@
     "knowledge-qdrant": { "layer": "Foundation", "uses": ["knowledge"], "spec": "cookbook/20-kien-truc/09-tri-thuc.md" },
     "evals":     { "layer": "Products",   "schema": "evals",  "uses": ["identity", "runs"], "spec": "cookbook/50-lo-trinh/01-lo-trinh.md" },
     "tasks":     { "layer": "Products",   "schema": "tasks",  "uses": ["identity", "files"], "spec": "cookbook/50-lo-trinh/10-plan-quan-ly-task.md" },
+    "tasks-jira": { "layer": "Products",  "schema": "tasks_jira", "uses": ["identity", "tasks"], "spec": "cookbook/50-lo-trinh/10-plan-quan-ly-task.md" },
     "connect":   { "layer": "Channels",   "spec": "cookbook/20-kien-truc/05-giao-thuc.md" }
   }
 }

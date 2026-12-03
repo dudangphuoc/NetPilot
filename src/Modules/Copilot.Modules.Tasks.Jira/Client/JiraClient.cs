@@ -1,0 +1,101 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Copilot.Cqrs;
+
+namespace Copilot.Modules.Tasks.Jira.Client;
+
+public sealed class JiraClient(HttpClient http, string baseUrl, string authorization)
+{
+    private const int Attempts = 4;
+    private static readonly TimeSpan MaxWait = TimeSpan.FromSeconds(30);
+
+    public async Task<string> MyselfAsync(CancellationToken ct)
+    {
+        var me = await SendAsync(HttpMethod.Get, "/rest/api/3/myself", null, ct) ?? throw Http(HttpStatusCode.NotFound, "GET /myself", "");
+        return me.TryGetProperty("displayName", out var name) ? name.GetString() ?? "" : "";
+    }
+
+    public async Task<JiraSearchPage> SearchAsync(string jql, string? nextPageToken, IReadOnlyList<string> fields, int pageSize, CancellationToken ct)
+    {
+        var body = new JsonObject { ["jql"] = jql, ["maxResults"] = pageSize, ["fields"] = new JsonArray([.. fields.Select(f => (JsonNode?)f)]) };
+        if (nextPageToken is not null) body["nextPageToken"] = nextPageToken;
+        var page = await SendAsync(HttpMethod.Post, "/rest/api/3/search/jql", body, ct) ?? throw Http(HttpStatusCode.NotFound, "POST /search/jql", "");
+        List<JsonElement> issues = page.TryGetProperty("issues", out var list) && list.ValueKind == JsonValueKind.Array ? [.. list.EnumerateArray()] : [];
+        var token = page.TryGetProperty("nextPageToken", out var next) && next.ValueKind == JsonValueKind.String ? next.GetString() : null;
+        var last = page.TryGetProperty("isLast", out var isLast) && isLast.ValueKind == JsonValueKind.True;
+        return new JiraSearchPage(issues, last ? null : token);
+    }
+
+    public Task<JsonElement?> GetIssueAsync(string idOrKey, IReadOnlyList<string> fields, CancellationToken ct) =>
+        SendAsync(HttpMethod.Get, $"/rest/api/3/issue/{Uri.EscapeDataString(idOrKey)}?fields={Uri.EscapeDataString(string.Join(',', fields))}", null, ct);
+
+    public async Task<(string Id, string Key)> CreateIssueAsync(JsonObject fields, CancellationToken ct)
+    {
+        var created = await SendAsync(HttpMethod.Post, "/rest/api/3/issue", new JsonObject { ["fields"] = fields }, ct)
+            ?? throw Http(HttpStatusCode.NotFound, "POST /issue", "");
+        return (created.GetProperty("id").GetString() ?? "", created.GetProperty("key").GetString() ?? "");
+    }
+
+    public async Task UpdateIssueAsync(string id, JsonObject fields, CancellationToken ct) =>
+        _ = await SendAsync(HttpMethod.Put, $"/rest/api/3/issue/{Uri.EscapeDataString(id)}", new JsonObject { ["fields"] = fields }, ct)
+            ?? throw Http(HttpStatusCode.NotFound, "PUT /issue", "");
+
+    public async Task<List<JiraTransition>> TransitionsAsync(string id, CancellationToken ct)
+    {
+        var reply = await SendAsync(HttpMethod.Get, $"/rest/api/3/issue/{Uri.EscapeDataString(id)}/transitions", null, ct)
+            ?? throw Http(HttpStatusCode.NotFound, "GET /transitions", "");
+        if (!reply.TryGetProperty("transitions", out var list) || list.ValueKind != JsonValueKind.Array) return [];
+        return [.. list.EnumerateArray().Select(t => new JiraTransition(t.GetProperty("id").GetString() ?? "",
+            t.TryGetProperty("to", out var to) && to.TryGetProperty("name", out var name) ? name.GetString() ?? "" : ""))];
+    }
+
+    public async Task TransitionAsync(string id, string transitionId, CancellationToken ct) =>
+        _ = await SendAsync(HttpMethod.Post, $"/rest/api/3/issue/{Uri.EscapeDataString(id)}/transitions",
+            new JsonObject { ["transition"] = new JsonObject { ["id"] = transitionId } }, ct) ?? throw Http(HttpStatusCode.NotFound, "POST /transitions", "");
+
+    private async Task<JsonElement?> SendAsync(HttpMethod method, string path, JsonObject? body, CancellationToken ct)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            using var request = new HttpRequestMessage(method, baseUrl + path);
+            request.Headers.Authorization = AuthenticationHeaderValue.Parse(authorization);
+            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            if (body is not null) request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
+            using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            if (response.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.ServiceUnavailable && attempt < Attempts)
+            {
+                await Task.Delay(Wait(response, attempt), ct);
+                continue;
+            }
+            return await ReadAsync(response, $"{method} {path.Split('?')[0]}", ct);
+        }
+    }
+
+    private static async Task<JsonElement?> ReadAsync(HttpResponseMessage response, string what, CancellationToken ct)
+    {
+        if (response.StatusCode == HttpStatusCode.NotFound) return null;
+        var text = await response.Content.ReadAsStringAsync(ct);
+        if (!response.IsSuccessStatusCode) throw Http(response.StatusCode, what, text);
+        if (text.Length == 0) return default(JsonElement);
+        using var doc = JsonDocument.Parse(text);
+        return doc.RootElement.Clone();
+    }
+
+    private static TimeSpan Wait(HttpResponseMessage response, int attempt)
+    {
+        var hinted = response.Headers.RetryAfter?.Delta;
+        var wait = hinted is { } h && h > TimeSpan.Zero ? h : TimeSpan.FromSeconds(Math.Pow(2, attempt));
+        return wait > MaxWait ? MaxWait : wait;
+    }
+
+    private static AppException Http(HttpStatusCode status, string what, string body)
+    {
+        var detail = JiraErrors.Summary(body);
+        return status is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden
+            ? new PreconditionException("TASKS_JIRA_AUTH", $"Jira refused {what} ({(int)status}): check the e-mail, the API token and its permissions")
+            : new UnavailableException("TASKS_JIRA_HTTP", $"Jira answered {(int)status} to {what}{(detail.Length > 0 ? ": " + detail : "")}");
+    }
+}

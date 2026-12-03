@@ -383,3 +383,15 @@ Review chỉ trả lỗi chặn; nit vào BACKLOG. Một vòng sửa ở commit 
 - DEVIATION: W1 người báo/người sửa chỉ ghi khi user hiện tại đã nối với một person (`LinkTaskPerson`, `tasks.admin`, tạo mới khi `person_id` trống); không đọc `iam.users` từ module tasks (CPSQL020/CPARCH002).
 - DEVIATION: W1 `ListTaskPolicies` (`tasks.read`) và `SetTaskPolicy` không bị khoá chính sách (phải bật được khi đang tắt); `ForbiddenException` đã có trong Framework, không cần thay.
 - DEVIATION: W1 sửa ngoài Ownership, chỉ thêm dòng: `ConnectModule.cs`, csproj của Connect/Server/Scenarios (+ lock), `RunsFixture.cs`, `RunScenarios.cs`; `IdentityScenarios.cs` đổi số migration 39 → 41 và quyền mặc định của member thêm `tasks.read`, `tasks.write`.
+
+### W2 — 2026-12-03
+- Kiểm chung: `dotnet build Copilot.slnx -v q -nologo -clp:ErrorsOnly` → `0 Error(s)`; CodeGate → `gate: 0 enforced violations (0 new, 0 in baseline, 0 fixed)`; `buf lint` → `OK`; slnx → không in gì.
+- Checklist W2: `grep -rn "Newtonsoft\|Atlassian" src/Modules/Copilot.Modules.Tasks.Jira --include=*.csproj` → không in gì.
+- Chạy ngoài stack (Postgres `copilot/postgres:age` tạm `tasks-jira-pg2`, đã xoá): `PASS db_migrations_applied` (42), `PASS tasks_*` (3 của W1), `PASS tasks_jira_disabled_and_admin_only`, `PASS tasks_jira_imports_issues`, `PASS tasks_jira_reimport_no_duplicates`, `PASS tasks_jira_secret_never_listed`; tổng 197/216, 19 FAIL do môi trường worktree (không có `../agentic-assistant`, `../policies`, model `bge-m3`) — không thuộc Tasks.
+- Migration `db/tasks_jira/202612032000_tasks_jira.sql` (`connections`, `project_links`, `links`, `sync_runs`).
+- DEVIATION: W2 thêm vào lõi (chỉ thêm, W1 Ownership): `TaskItemFields.Key` (chỉ đồng bộ được đổi, `UpdateTaskItem` từ chối), `ItemWriter` kiểm key trùng ⇒ `ConflictException TASKS_ITEM_KEY_TAKEN` (kể cả bắt 23505 của `items_workspace_id_key_key`) và đẩy `tasks.key_counters` theo key `PREFIX-n` nhận từ ngoài; `TaskDirectory` (dịch vụ công khai: đọc item, `EnsureProject` theo key, `EnsureJiraPerson` theo accountId, accountId của person) — feature không gọi SQL của lõi. Event tạo item giờ có thêm dòng `key`.
+- DEVIATION: W2 dự án Copilot = dự án Jira cùng key (tạo khi nhập lần đầu) + bảng `project_links`; không có bảng ánh xạ tay.
+- DEVIATION: W2 mốc polling: JQL `updated >= cursor − 1 ngày` (JQL tính theo múi giờ của tài khoản dịch vụ, không biết trước); bỏ qua bằng `links.jira_updated` nên đọc lại rẻ. Lỗi một issue ⇒ run `partial`, cursor dừng ở issue lỗi sớm nhất.
+- DEVIATION: W2 chỉ nhận site `https://*.atlassian.net` (Q1 Cloud), không theo redirect; `TasksJira:AllowAnyHost=true` chỉ cho kịch bản (FakeJira trên 127.0.0.1).
+- DEVIATION: W2 bình luận và worklog chưa đồng bộ (lõi chưa có API ghi `item_comments`/`item_worklogs`) — BACKLOG.
+- DEVIATION: W2 tên RPC không tiền tố `Task` (`SaveJiraConnection`…): service riêng `TasksJiraService`, tên message đã duy nhất trong package.

@@ -1,0 +1,4 @@
+namespace Copilot.Modules.Tasks.Jira.Sync;
+
+public sealed record JiraIssue(string Id, string Key, string ProjectKey, string ProjectName, DateTimeOffset Created, DateTimeOffset Updated,
+    string StatusCategory, JiraPerson? Assignee, JiraPerson? Reporter, IReadOnlyDictionary<string, string?> Fields);

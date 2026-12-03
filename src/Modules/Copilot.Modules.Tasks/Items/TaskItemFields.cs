@@ -2,6 +2,7 @@ namespace Copilot.Modules.Tasks.Items;
 
 public sealed record TaskItemFields
 {
+    public string? Key { get; init; }
     public TaskField<Guid?>? ProjectId { get; init; }
     public string? Title { get; init; }
     public string? Description { get; init; }
