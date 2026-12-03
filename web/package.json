@@ -5,11 +5,14 @@
   "scripts": {
     "gen": "buf generate ../proto --template buf.gen.yaml",
     "i18n": "node scripts/i18n-check.mjs",
-    "typecheck": "tsc --noEmit -p apps/admin-dashboard && tsc --noEmit -p apps/chat && tsc --noEmit -p apps/landing",
+    "typecheck": "tsc --noEmit -p apps/admin-dashboard && tsc --noEmit -p apps/chat && tsc --noEmit -p apps/tasks && tsc --noEmit -p apps/landing",
+    "build": "npm run build:admin && npm run build:chat && npm run build:tasks && npm run build:landing",
     "build:landing": "tsc --noEmit -p apps/landing && vite build --config apps/landing/vite.config.ts",
     "dev:landing": "vite --config apps/landing/vite.config.ts",
     "build:chat": "tsc --noEmit -p apps/chat && vite build --config apps/chat/vite.config.ts",
     "dev:chat": "vite --config apps/chat/vite.config.ts",
+    "build:tasks": "tsc --noEmit -p apps/tasks && vite build --config apps/tasks/vite.config.ts",
+    "dev:tasks": "vite --config apps/tasks/vite.config.ts",
     "build:admin": "tsc --noEmit -p apps/admin-dashboard && vite build --config apps/admin-dashboard/vite.config.ts",
     "dev:admin": "vite --config apps/admin-dashboard/vite.config.ts"
   },
