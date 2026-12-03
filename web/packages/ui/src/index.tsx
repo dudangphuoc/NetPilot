@@ -177,7 +177,7 @@ export function RelTime({ at }: { at?: Timestamp }) {
   if (!at) return <span className="text-fg-subtle">—</span>;
   const date = new Date(Number(at.seconds) * 1000);
   const s = Math.round((Date.now() - date.getTime()) / 1000);
-  const text = s < 60 ? t("{n}s trước", { n: s }) : s < 3600 ? t("{n} phút trước", { n: Math.round(s / 60) }) : s < 86400 ? t("{n} giờ trước", { n: Math.round(s / 3600) }) : date.toLocaleString(locale());
+  const text = s < 0 ? date.toLocaleString(locale()) : s < 60 ? t("{n}s trước", { n: s }) : s < 3600 ? t("{n} phút trước", { n: Math.round(s / 60) }) : s < 86400 ? t("{n} giờ trước", { n: Math.round(s / 3600) }) : date.toLocaleString(locale());
   return <span title={date.toLocaleString(locale())}>{text}</span>;
 }
 
