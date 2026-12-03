@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { MoreHorizontal } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { api, errorMessage, errorReason, type ProjectItemGroup, type ProjectView, type TaskItem } from "@copilot/client";
 import { Empty, ErrorBox, Skeleton, t, useWorkspaceId } from "@copilot/ui";
@@ -9,12 +8,11 @@ import { isProjectAdmin } from "./features";
 import { readStored, useFields, useInvalidateItems, usePeople, useSetFieldValue, useViewItems, useViews, viewKey, writeStored, type FieldInput } from "./taskData";
 import { iterationField, iterationsOf, usePatchItem, useSprints, type ItemPatch } from "./SprintData";
 import { SprintBar } from "./SprintBar";
-import { ViewTabs } from "./ViewTabs";
 import { ViewFilterBar } from "./ViewFilterBar";
 import { ViewTable } from "./ViewTable";
 import { ViewBoard } from "./ViewBoard";
 import { RoadmapView } from "./RoadmapView";
-import { JiraMenuItems, JiraSheet, type JiraSheetKind } from "./JiraImport";
+import { JiraButtons } from "./JiraImport";
 import { useProjectCan } from "./projectCan";
 
 export function useCurrentView(viewId?: string) {
@@ -30,33 +28,17 @@ export function TaskList({ viewId, activeId }: { viewId?: string; activeId?: str
   const project = useProject();
   const can = useProjectCan();
   const admin = isProjectAdmin(project.myRole);
-  const { views, view, loading, error } = useCurrentView(viewId);
+  const { view, loading, error } = useCurrentView(viewId);
   return (
     <div className="flex min-h-0 flex-1 flex-col p-3">
-      <div className="flex items-start gap-2">
-        <div className="min-w-0 flex-1"><ViewTabs projectId={project.id} views={views} current={view?.id ?? ""} admin={admin} /></div>
-        {can("tasks.admin") && <ViewMoreMenu />}
+      <div className="mb-2 flex flex-wrap items-center gap-2 border-b border-line pb-2">
+        <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">{view?.name ?? ""}</h1>
+        {can("tasks.admin") && <JiraButtons />}
       </div>
       <ErrorBox error={error ? errorMessage(error) : null} />
-      {loading ? <Skeleton rows={6} /> : !view ? <Empty>{admin ? t("Project chưa có view. Tạo view mới ở trên.") : t("Project chưa có view.")}</Empty> : (
+      {loading ? <Skeleton rows={6} /> : !view ? <Empty>{admin ? t("Project chưa có view. Tạo view mới ở thanh bên.") : t("Project chưa có view.")}</Empty> : (
         <ViewBody key={view.id} view={view} admin={admin} canWrite={can("tasks.write")} activeId={activeId} />
       )}
-    </div>
-  );
-}
-
-function ViewMoreMenu() {
-  const [open, setOpen] = useState(false);
-  const [sheet, setSheet] = useState<JiraSheetKind | null>(null);
-  return (
-    <div className="relative shrink-0">
-      <button className="btn-ghost px-2 py-1.5" aria-label={t("Thêm thao tác")} title={t("Thêm thao tác")} onClick={() => setOpen((o) => !o)}><MoreHorizontal size={16} /></button>
-      {open && (
-        <div className="absolute right-0 top-full z-20 mt-1 w-56 space-y-1 rounded-md border border-line bg-overlay p-1 shadow-lg">
-          <JiraMenuItems onPick={(kind) => { setOpen(false); setSheet(kind); }} />
-        </div>
-      )}
-      {sheet && <JiraSheet kind={sheet} onClose={() => setSheet(null)} />}
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { cx, LanguageSwitch, Logo, t, ThemeToggle, useSession } from "@copilot/u
 import { isProjectAdmin, mainSections, moreSections, settings, settingsLabels, settingsSections, type Section } from "./features";
 import { useProjectQuery } from "./ProjectScope";
 import { useViews } from "./taskData";
+import { ViewNav } from "./ViewTabs";
 import { lastViewKey, readBool, readNumber, readString, sidebarCollapsedKey, sidebarWidth, sidebarWidthKey, startResize, writeBool, writeNumber, writeString } from "./layoutStore";
 
 const icons: Record<string, ReactNode> = {
@@ -118,7 +119,7 @@ function ProjectNav({ projectId, collapsed }: { projectId: string; collapsed: bo
     <div className={cx("mb-2 truncate px-2 text-sm font-semibold", collapsed && "md:hidden")} title={project?.name}>
       {project ? <><span className="mono mr-1 text-xs text-fg-subtle">{project.key}</span>{project.name}</> : "…"}
     </div>
-    {mainSections.map((s) => s.to === "" ? <TaskSection key="task" projectId={projectId} rest={rest} on={taskOn} collapsed={collapsed} /> : (
+    {mainSections.map((s) => s.to === "" ? <TaskSection key="task" projectId={projectId} rest={rest} on={taskOn} collapsed={collapsed} admin={!!project && isProjectAdmin(project.myRole)} /> : (
       <SectionLink key={s.to} projectId={projectId} section={s} on={startsWith(rest, s.to)} collapsed={collapsed} />
     ))}
     <Link to="/p/$projectId/history" params={{ projectId }} className={cx(linkClass(false), "mt-2")} title={t("Báo cáo")}>
@@ -127,7 +128,7 @@ function ProjectNav({ projectId, collapsed }: { projectId: string; collapsed: bo
   </>;
 }
 
-function TaskSection({ projectId, rest, on, collapsed }: { projectId: string; rest: string; on: boolean; collapsed: boolean }) {
+function TaskSection({ projectId, rest, on, collapsed, admin }: { projectId: string; rest: string; on: boolean; collapsed: boolean; admin: boolean }) {
   const { views } = useViews(projectId);
   const stored = readString(lastViewKey(projectId));
   const last = views.find((v) => v.id === stored);
@@ -139,12 +140,7 @@ function TaskSection({ projectId, rest, on, collapsed }: { projectId: string; re
         {icons[""]}<Label collapsed={collapsed}>{t(task.label)}</Label>
       </Link>
     ) : <SectionLink projectId={projectId} section={task} on={on} collapsed={collapsed} />}
-    {!collapsed && views.map((v) => (
-      <Link key={v.id} to="/p/$projectId/v/$viewId" params={{ projectId, viewId: v.id }} onClick={() => remember(v.id)}
-        className={cx(linkClass(rest === `v/${v.id}`), "ml-6 py-1 text-xs")} title={v.name}>
-        <span className="truncate">{v.name}</span>
-      </Link>
-    ))}
+    {!collapsed && <ViewNav projectId={projectId} views={views} current={rest.startsWith("v/") ? rest.slice(2) : last?.id ?? views[0]?.id ?? ""} admin={admin} onPick={remember} />}
   </>;
 }
 
