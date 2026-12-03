@@ -60,5 +60,5 @@ function readOnlyValue(item: TaskItem, field: ProjectField, name: (id: string) =
     Title: item.title, Assignees: name(item.assigneePersonId), Labels: item.labels.join(", "),
     "Story points": item.storyPoints !== undefined ? String(item.storyPoints) : "", "Parent issue": item.parentId ? t("Có") : "",
   };
-  return builtin[field.name] || "—";
+  return builtin[field.name] || fieldValue(item, field.id)?.textValue || "—";
 }

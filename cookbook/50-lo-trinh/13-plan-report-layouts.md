@@ -1683,3 +1683,18 @@ Chưa làm (wave web W9): Login.tsx chưa hiện thông báo `pending_approval`/
 - DEVIATION: `LayoutRenderer` chỉ gửi `{blockId}`; preview đã nhận `{itemId}` và mở `/p/$projectId/i/$itemId`, nhưng renderer chưa gắn id item vào dòng (file W3) — bấm dòng item chưa mở được.
 - DEVIATION: `ProjectSettingsBot.tsx` (ngoài Ownership) thêm kind `weekly_report` "Báo cáo tuần" kèm ô cài đặt JSON (`layout_key`, `period_days`), vì không wave nào giữ UI chọn kind này.
 - DEVIATION: "Thêm trường báo cáo" tạo các trường D41 còn thiếu (so tên không phân biệt hoa thường; Status bỏ qua khi đã có trường status), Health là single_select 4 lựa chọn, Owner/Workstream là text; chỉ hiện với admin project.
+
+### W11 — 2026-12-04, base fc411c9 (feat/task-projects không có commit mới trước khi commit)
+
+- `RB "$WEB" 2>&1 | grep -c WEB_OK` → `1` PASS (i18n 2121 keys ok, comments 0, tsc tasks + admin-dashboard; `email-rule-check: ok`)
+- `grep -cE "\.sort\(|toSorted\(" web/apps/tasks/src/ProjectList.tsx` → `0` PASS
+- `grep -c "copilot.tasks.projects.layout" web/apps/tasks/src/layoutStore.ts` → `1` PASS
+- `ls web/apps/tasks/src/overview/*.tsx | wc -l` → `9` PASS
+- `test ! -e web/apps/tasks/src/StatsPage.tsx && echo GONE` → `GONE` PASS
+- Commit riêng `fix(tasks-reports): 🐛 item rows carry item id`: dòng item của bảng và bullet có `data-item-id`, script preview gửi `{itemId}` trước `{blockId}`; `RB "$BE"` → 0 Error(s), gate 0 vi phạm.
+- Chưa chạy trên stack (W13).
+- DEVIATION: `PendingPage.tsx` bị xoá; `/overview/$section` lạ chuyển về `/`. Mọi mục Tổng quan có trang thật.
+- DEVIATION: Tổng quan › Mẫu không có nút xoá mẫu của tôi: proto chưa có RPC xoá `user_project_templates` (cần thêm ở wave backend).
+- DEVIATION: ngoài `showProject`, `ViewTable`/`ViewBoard`/`RoadmapView` nhận thêm `canWriteItem` (chặn kéo, ô sửa theo `PortfolioItem.writable`); `ViewFieldCell` đọc `textValue` cho trường builtin lạ (cột Health). Board Tổng quan chia cột theo tên trạng thái; thả đổi `status` qua `UpdateTaskItem` (project không có trạng thái đó thì báo lỗi server).
+- DEVIATION: bấm dòng item trong preview Báo cáo hợp nhất (`projectId = ""`) chưa mở được vì `LayoutItem` không mang project id.
+- DEVIATION: `@copilot/client` export thêm `tasks_portfolio_pb` (thiếu kiểu `PortfolioItem`…).

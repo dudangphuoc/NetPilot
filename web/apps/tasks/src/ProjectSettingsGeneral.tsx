@@ -6,6 +6,8 @@ import { Card, ConfirmDialog, ErrorBox, Field, Skeleton, t } from "@copilot/ui";
 import { MarkdownEditor } from "./MarkdownEditor";
 import { useProject } from "./ProjectScope";
 import { splitRepo } from "./settingsRepo";
+import { DuplicateProjectDialog } from "./DuplicateProjectDialog";
+import { SaveTemplateDialog } from "./SaveTemplateDialog";
 
 function useRefreshProject() {
   const queries = useQueryClient();
@@ -20,6 +22,7 @@ export function ProjectSettingsGeneral() {
   return <>
     <ProjectDetails key={project.updatedAt?.seconds.toString()} project={project} />
     <ProjectPublish projectId={project.id} />
+    <ProjectReuse project={project} />
     <ProjectDanger project={project} />
   </>;
 }
@@ -52,6 +55,20 @@ function ProjectDetails({ project }: { project: TaskProject }) {
         {save.isSuccess && <div className="text-xs text-success">{t("Đã lưu.")}</div>}
         <div className="flex justify-end"><button className="btn-primary" disabled={!name.trim() || !repoOk || save.isPending}>{t("Lưu")}</button></div>
       </form>
+    </Card>
+  );
+}
+
+function ProjectReuse({ project }: { project: TaskProject }) {
+  const [open, setOpen] = useState<"duplicate" | "template" | null>(null);
+  return (
+    <Card title={t("Tái sử dụng")}>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <button className="btn-ghost" onClick={() => setOpen("duplicate")}>{t("Nhân bản")}</button>
+        <button className="btn-ghost" onClick={() => setOpen("template")}>{t("Lưu thành mẫu")}</button>
+      </div>
+      {open === "duplicate" && <DuplicateProjectDialog project={project} onClose={() => setOpen(null)} />}
+      {open === "template" && <SaveTemplateDialog project={project} onClose={() => setOpen(null)} />}
     </Card>
   );
 }

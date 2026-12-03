@@ -89,5 +89,6 @@ export * from "./gen/copilot/v1/tasks_history_pb";
 export * from "./gen/copilot/v1/tasks_reports_pb";
 export * from "./gen/copilot/v1/tasks_jira_pb";
 export * from "./gen/copilot/v1/tasks_quality_pb";
+export * from "./gen/copilot/v1/tasks_portfolio_pb";
 export * from "./gen/copilot/v1/events_pb";
 export * from "./gen/copilot/v1/common_pb";

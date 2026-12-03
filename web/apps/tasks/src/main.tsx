@@ -1,5 +1,5 @@
 import { I18nRoot, Login, SessionProvider } from "@copilot/ui";
-import { StrictMode } from "react";
+import { StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRootRoute, createRoute, createRouter, Outlet, redirect, RouterProvider } from "@tanstack/react-router";
@@ -17,7 +17,12 @@ import { ProjectSettings } from "./ProjectSettings";
 import { InsightsPage } from "./InsightsPage";
 import { BotPage } from "./BotPage";
 import { lastProject } from "./features";
-import { PendingPage } from "./PendingPage";
+import { ItemsPage } from "./overview/ItemsPage";
+import { MembersPage } from "./overview/MembersPage";
+import { PerformancePage } from "./overview/PerformancePage";
+import { QualityPage } from "./overview/QualityPage";
+import { OverviewReport, OverviewReports } from "./overview/OverviewReports";
+import { TemplatesPage } from "./overview/TemplatesPage";
 import { ReportsHome } from "./reports/ReportsHome";
 import { LayoutEditor } from "./reports/LayoutEditor";
 import { InvitePage } from "./access/InvitePage";
@@ -35,8 +40,16 @@ const app = createRoute({
 const projects = createRoute({ getParentRoute: () => app, path: "/", component: () => <ProjectList /> });
 const overviewHome = createRoute({ getParentRoute: () => app, path: "/overview", beforeLoad: () => { throw redirect({ to: "/" }); } });
 const overviewConnections = createRoute({ getParentRoute: () => app, path: "/overview/connections", component: () => <ConnectionsPage /> });
-const overviewReport = createRoute({ getParentRoute: () => app, path: "/overview/reports/$layoutId", component: () => <LayoutEditor key={overviewReport.useParams().layoutId} projectId="" layoutId={overviewReport.useParams().layoutId} /> });
-const overview = createRoute({ getParentRoute: () => app, path: "/overview/$section", component: () => { const { section } = overview.useParams(); return section === "reports" ? <ReportsHome projectId="" /> : <PendingPage overview={section} />; } });
+const overviewReport = createRoute({ getParentRoute: () => app, path: "/overview/reports/$layoutId", component: () => <OverviewReport layoutId={overviewReport.useParams().layoutId} /> });
+const overviewPages: Record<string, () => ReactNode> = {
+  items: () => <ItemsPage />, members: () => <MembersPage />, performance: () => <PerformancePage />, quality: () => <QualityPage />,
+  reports: () => <OverviewReports />, templates: () => <TemplatesPage />,
+};
+const overview = createRoute({
+  getParentRoute: () => app, path: "/overview/$section",
+  beforeLoad: ({ params }) => { if (!overviewPages[params.section]) throw redirect({ to: "/" }); },
+  component: () => overviewPages[overview.useParams().section]?.(),
+});
 const meHome = createRoute({
   getParentRoute: () => app, path: "/me",
   beforeLoad: () => { throw redirect({ to: "/me/$section", params: { section: "appearance" } }); },

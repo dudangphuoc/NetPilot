@@ -66,3 +66,15 @@ export function readString(key: string): string {
 export function writeString(key: string, value: string) {
   try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch { return; }
 }
+
+export type ProjectsLayout = "grid" | "list";
+
+const projectsLayoutKey = "copilot.tasks.projects.layout";
+
+export function readProjectsLayout(): ProjectsLayout {
+  return readString(projectsLayoutKey) === "list" ? "list" : "grid";
+}
+
+export function writeProjectsLayout(value: ProjectsLayout) {
+  writeString(projectsLayoutKey, value);
+}

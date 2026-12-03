@@ -12,12 +12,13 @@ type Drag = { itemId: string; edge: "start" | "target"; x: number; delta: number
 type Props = {
   projectId: string; view: ProjectView; groups: ProjectItemGroup[]; fields: ProjectField[]; activeId?: string; canWrite: boolean;
   onSet: (item: TaskItem, fieldId: string, value: FieldInput) => void;
+  showProject?: boolean; canWriteItem?: (item: TaskItem) => boolean;
 };
 
 const day = (s: string) => Math.floor(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / DAY);
 const iso = (d: number) => new Date(d * DAY).toISOString().slice(0, 10);
 
-export function RoadmapView({ projectId, view, groups, fields, activeId, canWrite, onSet }: Props) {
+export function RoadmapView({ projectId, view, groups, fields, activeId, canWrite, onSet, showProject, canWriteItem }: Props) {
   const zoom = SCALE[view.config?.zoom ?? ""] ? view.config!.zoom : "month";
   const px = SCALE[zoom];
   const startField = fields.find((f) => f.id === view.config?.startField);
@@ -40,14 +41,15 @@ export function RoadmapView({ projectId, view, groups, fields, activeId, canWrit
           <div key={g.key}>
             {(groups.length > 1 || g.key) && <div className="sticky left-0 border-b border-line bg-surface-2/60 px-2 py-1 text-xs font-semibold">{g.name || t("Không có giá trị")}</div>}
             {g.items.map((row) => row.item && (
-              <Bar key={row.item.id} row={row} origin={origin} px={px} projectId={projectId} active={row.item.id === activeId} movable={movable}
+              <Bar key={row.item.id} row={row} origin={origin} px={px} projectId={showProject ? row.item.projectId : projectId} active={row.item.id === activeId}
+                movable={movable && (canWriteItem?.(row.item) ?? true)}
                 drag={drag?.itemId === row.item.id ? drag : null} onGrab={(edge, x) => setDrag({ itemId: row.item!.id, edge, x, delta: 0 })} />
             ))}
           </div>
         ))}
         <Today origin={origin} px={px} />
       </div>
-      {!startField && !fields.some((f) => f.kind === "iteration") && <div className="p-3 text-xs text-fg-subtle">{t("View này chưa chọn trường ngày bắt đầu và kết thúc.")}</div>}
+      {!showProject && !startField && !fields.some((f) => f.kind === "iteration") && <div className="p-3 text-xs text-fg-subtle">{t("View này chưa chọn trường ngày bắt đầu và kết thúc.")}</div>}
     </div>
   );
 }

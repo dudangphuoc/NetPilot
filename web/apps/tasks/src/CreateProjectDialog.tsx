@@ -25,14 +25,18 @@ export function CreateProjectDialog({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
   const finalKey = key.trim() || suggestKey(name);
   const create = useMutation({
-    mutationFn: () => api.tasks.createTaskProject({ name: name.trim(), key: finalKey, shortDescription: description.trim(), template }),
+    mutationFn: () => api.tasks.createTaskProject({
+      name: name.trim(), key: finalKey, shortDescription: description.trim(),
+      ...(mine.some((x) => x.id === template) ? { userTemplateId: template } : { template }),
+    }),
     onSuccess: (r) => {
       void queries.invalidateQueries({ queryKey: ["task-projects"] });
       if (r.project) void navigate({ to: "/p/$projectId", params: { projectId: r.project.id } });
     },
   });
   const all = (templates.data?.templates ?? []).filter((x) => x.id !== "none");
-  const starters = all.filter((x) => !x.id.startsWith("blank_"));
+  const mine = all.filter((x) => x.kind === "user");
+  const starters = all.filter((x) => x.kind !== "user" && !x.id.startsWith("blank_"));
   const blanks = all.filter((x) => x.id.startsWith("blank_"));
   const footer = <>
     <button className="btn-ghost" onClick={onClose}>{t("Huỷ")}</button>
@@ -50,6 +54,14 @@ export function CreateProjectDialog({ onClose }: { onClose: () => void }) {
             </div>
           )}
         </section>
+        {mine.length > 0 && (
+          <section>
+            <div className="mb-2 font-medium">{t("Mẫu của bạn")}</div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {mine.map((x) => <TemplateCard key={x.id} template={x} chosen={template === x.id} onPick={() => setTemplate(x.id)} />)}
+            </div>
+          </section>
+        )}
         <section>
           <div className="mb-2 font-medium">{t("Trống")}</div>
           <div className="grid gap-2 sm:grid-cols-3">

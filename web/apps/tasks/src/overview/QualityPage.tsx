@@ -3,8 +3,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, FileDown, RefreshCw } from "lucide-react";
 import { api, errorMessage, type TaskQualitySnapshot } from "@copilot/client";
 import { Empty, ErrorBox, Field, PageHeader, Skeleton, t, useWorkspaceId } from "@copilot/ui";
-import { usePeople } from "./taskData";
-import { useProjectCan } from "./projectCan";
+import { usePeople } from "../taskData";
+import { useProjectCan } from "../projectCan";
+import { ProjectScope } from "../ProjectScope";
+import { usePortfolioProjects } from "./portfolio";
 
 const METRICS = ["done_count", "cycle_time_median_hours", "on_time_rate", "reopen_rate", "changes_requested_rounds_avg"] as const;
 
@@ -49,7 +51,28 @@ function toRows(snapshots: TaskQualitySnapshot[], name: (id: string) => string):
   return [...rows.values()].sort((a, b) => name(a.personId).localeCompare(name(b.personId)) || a.personId.localeCompare(b.personId) || b.month.localeCompare(a.month));
 }
 
-export function StatsPage() {
+export function QualityPage() {
+  const { projects, query } = usePortfolioProjects();
+  const [projectId, setProjectId] = useState("");
+  const chosen = projectId || projects[0]?.projectId || "";
+  const picker = (
+    <select className="input h-8 w-auto py-0" value={chosen} onChange={(e) => setProjectId(e.target.value)} aria-label={t("Project")}>
+      {projects.map((p) => <option key={p.projectId} value={p.projectId}>{p.key} · {p.name}</option>)}
+    </select>
+  );
+  return (
+    <div className="min-h-0 flex-1 overflow-y-auto p-4">
+      <div className="flex flex-col gap-4">
+        <PageHeader title={t("Chất lượng")} actions={projects.length > 0 && picker}>{t("Chỉ số theo người và tháng (UTC), không có điểm tổng. Số nhỏ là cỡ mẫu.")}</PageHeader>
+        <ErrorBox error={query.error ? errorMessage(query.error) : null} />
+        {query.isLoading ? <Skeleton rows={4} /> : !chosen ? <Empty>{t("Bạn chưa có project nào. Bấm Tạo project để bắt đầu.")}</Empty>
+          : <ProjectScope key={chosen} projectId={chosen}><QualityBody /></ProjectScope>}
+      </div>
+    </div>
+  );
+}
+
+function QualityBody() {
   const ws = useWorkspaceId();
   const can = useProjectCan();
   const { people, name } = usePeople();
@@ -61,9 +84,8 @@ export function StatsPage() {
   const data = list.data;
   const rows = toRows(data?.snapshots ?? [], name);
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4">
-      <PageHeader title={t("Thống kê")}>{t("Chỉ số theo người và tháng (UTC), không có điểm tổng. Số nhỏ là cỡ mẫu.")}</PageHeader>
-      <div className="mb-3 flex flex-wrap items-end gap-2">
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-end gap-2">
         <Field label={t("Từ tháng")}><input className="input" type="month" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
         <Field label={t("Đến tháng")}><input className="input" type="month" value={to} onChange={(e) => setTo(e.target.value)} /></Field>
         {data?.allPeople && (
@@ -78,8 +100,8 @@ export function StatsPage() {
         {can("tasks.admin") && <Recompute month={to} />}
       </div>
       <ErrorBox error={list.error ? errorMessage(list.error) : null} />
-      {data && !data.allPeople && <p className="mb-2 text-xs text-fg-muted">{t("Bạn chỉ xem được số liệu của chính mình.")}</p>}
-      {data?.truncated && <p className="mb-2 text-xs text-warning">{t("Chỉ hiện các tháng mới nhất; chọn ít tháng hơn hoặc một người để xem phần còn lại.")}</p>}
+      {data && !data.allPeople && <p className="text-xs text-fg-muted">{t("Bạn chỉ xem được số liệu của chính mình.")}</p>}
+      {data?.truncated && <p className="text-xs text-warning">{t("Chỉ hiện các tháng mới nhất; chọn ít tháng hơn hoặc một người để xem phần còn lại.")}</p>}
       {list.isLoading ? <Skeleton rows={6} />
         : data && !data.allPeople && !data.ownPersonId ? <Empty>{t("Tài khoản của bạn chưa được nối với người nào trong Task. Quản trị viên nối ở trang người.")}</Empty>
         : rows.length === 0 ? <Empty>{t("Chưa có số liệu.")}</Empty>
