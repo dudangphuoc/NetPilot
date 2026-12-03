@@ -1633,3 +1633,26 @@ Chưa làm (wave web W9): Login.tsx chưa hiện thông báo `pending_approval`/
 - DEVIATION: summary — project chưa cắm AI dùng text tĩnh không cảnh báo (giữ ca P13W3 `warnings = 0`); lỗi provider → `SUMMARY_AI_FAILED`; `SummaryGuard` so token có chữ số với bản dữ liệu dạng text đưa cho LLM (counts, delivered, decisions, commitments, next_commitments, changes, câu tĩnh). Layout Tổng quan dùng câu tĩnh.
 - DEVIATION: vision trong P13W8 không fake được — `VisionClient` là singleton cấu hình lúc dựng `RunsFixture` (file khác). Lỗi vision chỉ thêm `LAYOUT_VISION_FAILED`, nhập vẫn chạy; W13 đặt `Vision__Endpoint` tới fake nếu cần. LLM fake qua `f.Model`; sandbox thật qua `COPILOT_SANDBOX_URL` (handler của `f.Sandbox` được chuyển tiếp tạm thời).
 - DEVIATION: `LayoutDuplicateStep` chép version mới nhất của mỗi layout sang project mới, `layout_key = md5(target || key cũ)`, version 1, `is_template = false`.
+
+### W9 — 2026-12-04, base 06c51f1 (merge lại f83edef trước commit)
+
+- `RB "$WEB" 2>&1 | grep -c WEB_OK` → `1` PASS (i18n 2033 keys ok, comments 0, tsc tasks + admin-dashboard; chat tsc cũng sạch)
+- `ls …/SettingsJiraForm.tsx …/SettingsGitHubApp.tsx …/SettingsGitHubMode.tsx | wc -l` → `0` PASS
+- `grep -rlE "saveGlobal(Jira|GitHub)Connection|saveGlobalMcpServer" web/apps/tasks/src | grep -vc "/connections/"` → `0` PASS
+- `grep -rcE "providers\.createConnection|tools\.addMcpServer|setProjectMember\(\{[^}]*email" …/ProjectSettings*.tsx | awk …` → `0` PASS
+- `grep -cE "ThemeToggle|LanguageSwitch" web/apps/tasks/src/Shell.tsx` → `0` PASS
+- `RB 'cd web && node scripts/email-rule-check.mjs && echo EMAIL_OK' | grep -c EMAIL_OK` → `1` PASS
+- `grep -c "EMAIL_PATTERN" web/packages/ui/src/validate.ts` → `2` PASS
+- `grep -c "SessionProvider" web/apps/tasks/src/public/*.tsx | awk …` → `0` PASS
+- `grep -rcE "Popover|DropdownMenu" web/apps/tasks/src | awk …` → `0` PASS
+- BE thêm (sót W1/W2/W4/W5): `dotnet build` `0 Error(s)` `0 Warning(s)`, CodeGate `0 enforced violations`, `buf lint` OK. Chưa chạy trên stack/Postgres thật.
+- Việc sót các wave trước: Login hiện `IAM_PENDING_APPROVAL`/`IAM_ACCOUNT_OFFBOARDED` và thông báo chờ duyệt sau đăng ký; `/tasks/invite/<token>` (đăng nhập/đăng ký, tên + email điền sẵn, email khoá, rồi vào project); form mời bắt buộc Tên + Email (D49); `packages/ui/GitHub.tsx` và `PrCard.tsx` bỏ RPC đã xoá ở W2, đọc `GetProjectGitHub`.
+- DEVIATION: RPC mới ngoài Ownership W9 vì UI không làm được nếu thiếu: `TasksAccessService.ListPublicHiddenFields`/`SetFieldPublicHidden` (cờ `public_hidden`, admin project; `Tasks/Public/{ListPublicHiddenFields,SetFieldPublicHidden,PublicFieldSql,PublicHiddenFieldRow}.cs`, `Public{HiddenFields,FieldHiddenSet}.sql`), `GetProjectJoinCode` (owner; `Access/{GetProjectJoinCode,JoinCodeSql}.cs`, `ProjectJoinCodeGet.sql`), `ToolService.ListWorkspaceMcpLinks` (`Tools/Global/ListWorkspaceMcpLinks.cs`), `IdentityService.ListOwnedProjects` (form offboard D23; `Identity/Users/ListOwnedProjects.cs` dùng lại `OffboardOwnedProjects.sql`), `GetMeResponse.integrations_admin = 16` (`MeIntegrationsAdmin.sql`, hiện ngữ cảnh Kết nối). gRPC trong `TasksAccessGrpcService.Settings.cs` (mới), `ToolsGrpcService.cs`, `IdentityGrpcService{,.Offboard}.cs`.
+- DEVIATION: Tổng quan `items/members/performance/quality/reports/templates` và `/p/$id/reports(/$layoutId)` trỏ `PendingPage.tsx` (Empty "Đang làm", file mới ở gốc `src/`) — W10/W11 thay. Route `/p/$id/templates`, `/p/$id/stats` còn nhưng không còn trong menu; W10/W11 xoá file.
+- DEVIATION: Ngữ cảnh Báo cáo của project = "Layout báo cáo" + "Lịch sử"; Template/Thống kê rời menu theo T19/T20.
+- DEVIATION: Cá nhân › Tài khoản GitHub: `StartTaskGitHubLogin` vẫn nhận `workspace_id`, nên mỗi kết nối GitHub App toàn cục đăng nhập qua workspace của project đầu tiên đang gắn nó (đọc `GetProjectGitHub` cho từng project của người dùng, phía client).
+- DEVIATION: Bố cục › Đặt lại xoá mọi khoá `copilot.tasks.*` trong localStorage rồi tải lại (không sửa `layoutStore.ts` của W11).
+- DEVIATION: Trang công khai hiện tab view theo tên nhưng không áp `config` của view (API `/items` không lọc theo view); bảng hiện mọi item với cột trường không ẩn.
+- DEVIATION: Đổi vai trò member hiện có vẫn dùng `SetProjectMember` (email của member, D7 cho phép); request dựng trước khi gọi.
+- DEVIATION: Admin Dashboard: tab Chờ duyệt/Hoạt động/Đã nghỉ lọc theo `UserSummary.status`; form "Đánh dấu đã nghỉ" bắt chọn chủ mới cho từng project, người nhận mặc định tuỳ chọn; bảng việc treo (`ListOrphanedWork` rỗng = mọi project) ẩn khi không có dòng.
+- DEVIATION: `packages/ui/{Login,GitHub,errors,index}.tsx|ts` sửa ngoài Ownership (Login có `prefill`, `projectInviteToken`, `startRegister`, `onRegistered`; `useGitHubStatus(projectId)`; export `validate`). `email-rule-check.mjs` có script npm `email-rule`; chưa thêm vào `pipeline.sh` (W12).

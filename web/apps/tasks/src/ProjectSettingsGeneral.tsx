@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { api, errorMessage, type TaskProject } from "@copilot/client";
-import { Card, ConfirmDialog, ErrorBox, Field, t } from "@copilot/ui";
+import { Card, ConfirmDialog, ErrorBox, Field, Skeleton, t } from "@copilot/ui";
 import { MarkdownEditor } from "./MarkdownEditor";
 import { useProject } from "./ProjectScope";
 import { splitRepo } from "./settingsRepo";
@@ -19,6 +19,7 @@ export function ProjectSettingsGeneral() {
   const project = useProject();
   return <>
     <ProjectDetails key={project.updatedAt?.seconds.toString()} project={project} />
+    <ProjectPublish projectId={project.id} />
     <ProjectDanger project={project} />
   </>;
 }
@@ -89,6 +90,42 @@ function ProjectDanger({ project }: { project: TaskProject }) {
           onConfirm={() => remove.mutate()} onClose={() => setConfirm(false)}>
           {t("Mọi thành viên mất quyền truy cập ngay lập tức.")}
         </ConfirmDialog>
+      )}
+    </Card>
+  );
+}
+
+function ProjectPublish({ projectId }: { projectId: string }) {
+  const queries = useQueryClient();
+  const state = useQuery({ queryKey: ["project-publish", projectId], queryFn: () => api.tasksAccess.getProjectPublish({ projectId }) });
+  const save = useMutation({
+    mutationFn: (v: { enabled: boolean; showComments: boolean }) => api.tasksAccess.setProjectPublish({ projectId, ...v }),
+    onSuccess: (r) => queries.setQueryData(["project-publish", projectId], r),
+  });
+  const s = state.data;
+  const link = s?.enabled && s.slug ? `${location.origin}/tasks/public/${s.slug}` : "";
+  return (
+    <Card title={t("Công khai")}>
+      <ErrorBox error={state.error ? errorMessage(state.error) : save.error ? errorMessage(save.error) : null} />
+      {!s ? <Skeleton rows={2} /> : (
+        <div className="flex flex-col gap-2 text-sm">
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={s.enabled} disabled={save.isPending} onChange={(e) => save.mutate({ enabled: e.target.checked, showComments: s.showComments })} />
+              {t("Công khai project")}
+            </label>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={s.showComments} disabled={save.isPending || !s.enabled} onChange={(e) => save.mutate({ enabled: s.enabled, showComments: e.target.checked })} />
+              {t("Hiện bình luận")}
+            </label>
+          </div>
+          {link && (
+            <div className="flex flex-wrap items-center gap-2">
+              <code className="input mono w-auto min-w-0 flex-1 select-all break-all text-xs">{link}</code>
+              <button type="button" className="btn-ghost" onClick={() => void navigator.clipboard.writeText(link)}>{t("Chép link")}</button>
+            </div>
+          )}
+        </div>
       )}
     </Card>
   );

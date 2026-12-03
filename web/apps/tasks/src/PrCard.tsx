@@ -2,9 +2,10 @@ import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, ChevronRight, ExternalLink, GitMerge } from "lucide-react";
 import { api, errorMessage, errorReason, type TaskGitHubRepo, type TaskPr, type TaskPrReview } from "@copilot/client";
-import { Badge, ConfirmDialog, Empty, ErrorBox, GitHubConnect, RelTime, Skeleton, t, useGitHubSettings, useGitHubStatus, useWorkspaceId } from "@copilot/ui";
+import { Badge, ConfirmDialog, Empty, ErrorBox, GitHubConnect, RelTime, Skeleton, t, useGitHubStatus, useWorkspaceId } from "@copilot/ui";
 import { Markdown } from "./Markdown";
 import { useProjectCan } from "./projectCan";
+import { useProject } from "./ProjectScope";
 
 type Tone = "slate" | "sky" | "amber" | "rose" | "emerald" | "violet";
 
@@ -37,10 +38,9 @@ function verdictLabel(verdict: string): string {
 
 export function PrConnectNotice({ show }: { show: boolean }) {
   const can = useProjectCan();
-  const status = useGitHubStatus();
-  const settings = useGitHubSettings();
-  const tokenMode = settings.data?.settings?.mode === "token";
-  if (!show || tokenMode || !settings.data || !can("tasks.merge") || !status.data || status.data.userLogin) return null;
+  const status = useGitHubStatus(useProject().id);
+  const tokenMode = status.data?.kind === "token";
+  if (!show || tokenMode || !can("tasks.merge") || !status.data?.globalConnectionId || status.data.userLogin) return null;
   return (
     <div className="mb-3 rounded-md border border-line bg-surface p-3 text-sm">
       <div className="mb-2 text-fg-muted">{t("Nối tài khoản GitHub để merge nhân danh bạn.")}</div>
@@ -133,9 +133,8 @@ function countFindings(json: string): number {
 function MergeButton({ pr, repo }: { pr: TaskPr; repo?: TaskGitHubRepo }) {
   const ws = useWorkspaceId();
   const can = useProjectCan();
-  const status = useGitHubStatus();
-  const settings = useGitHubSettings();
-  const tokenLogin = settings.data?.settings?.mode === "token" ? settings.data.settings.tokenLogin : "";
+  const status = useGitHubStatus(useProject().id);
+  const tokenLogin = status.data?.kind === "token" ? status.data.name : "";
   const actor = tokenLogin || status.data?.userLogin || "";
   const queries = useQueryClient();
   const methods = repo?.allowedMethods ?? [];

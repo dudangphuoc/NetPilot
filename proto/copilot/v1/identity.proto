@@ -52,6 +52,8 @@ service IdentityService {
   rpc OffboardUser(OffboardUserRequest) returns (OffboardUserResponse);
   // Accounts without a session for N days; a warning only, nothing is locked (plan 13 D21, served from W4).
   rpc ListInactiveUsers(ListInactiveUsersRequest) returns (ListInactiveUsersResponse);
+  // Instance admin: projects a user owns, so the offboarding form asks a new owner for each (plan 13 D23).
+  rpc ListOwnedProjects(ListOwnedProjectsRequest) returns (ListOwnedProjectsResponse);
   rpc GetMcpClient(GetMcpClientRequest) returns (GetMcpClientResponse);
   rpc AuthorizeMcpClient(AuthorizeMcpClientRequest) returns (AuthorizeMcpClientResponse);
   rpc CreateEmbedKey(CreateEmbedKeyRequest) returns (CreateEmbedKeyResponse);
@@ -102,6 +104,8 @@ message GetMeResponse {
   string host_workspace = 14;
   // Empty when sub-domains are off (local, dev).
   string base_domain = 15;
+  // Instance or integrations administrator: manages global Jira/GitHub/MCP connections (plan 13 D14).
+  bool integrations_admin = 16;
 }
 
 message CreateUserRequest {
@@ -372,6 +376,16 @@ message InactiveUser {
 }
 message ListInactiveUsersResponse {
   repeated InactiveUser users = 1;
+}
+message ListOwnedProjectsRequest {
+  string user_id = 1;
+}
+message OwnedProject {
+  string project_id = 1;
+  string key = 2;
+}
+message ListOwnedProjectsResponse {
+  repeated OwnedProject projects = 1;
 }
 
 message ListWorkspacesRequest {}

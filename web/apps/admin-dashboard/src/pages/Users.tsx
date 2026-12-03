@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { KeyRound, Lock, Plus, Search, Trash2, Unlock, UserMinus } from "lucide-react";
+import { Check, KeyRound, Lock, LogOut, Plus, Search, Trash2, Unlock, UserMinus, X } from "lucide-react";
 import { api, errorMessage, type Membership, type UserSummary } from "@copilot/client";
 import { useRoles } from "./roleLabels";
 import { Avatar, Badge, Card, ConfirmDialog, cx, Empty, ErrorBox, Field, PageHeader, RelTime, Sheet, Skeleton, t, useSession } from "@copilot/ui";
 
-type Filter = "" | "chat" | "admin" | "disabled";
+type Filter = "" | "pending" | "active" | "offboarded" | "chat" | "admin" | "disabled";
 
 export function Users() {
   const { me } = useSession();
@@ -13,14 +13,18 @@ export function Users() {
   const [filter, setFilter] = useState<Filter>("");
   const [open, setOpen] = useState<string | "new" | null>(null);
   const users = useQuery({ queryKey: ["users"], queryFn: () => api.identity.listUsers({}), enabled: me.isInstanceAdmin });
+  const inactive = useQuery({ queryKey: ["users-inactive"], queryFn: () => api.identity.listInactiveUsers({ days: 30 }), enabled: me.isInstanceAdmin });
+  const idle = new Map((inactive.data?.users ?? []).map((u) => [u.userId, u.inactiveDays]));
   if (!me.isInstanceAdmin) return <Empty>{t("Chỉ quản trị viên hệ thống xem được danh sách người dùng.")}</Empty>;
   const all = users.data?.users ?? [];
   const match = (u: UserSummary, f: Filter) =>
-    f === "" ? true : f === "disabled" ? !!u.disabledAt : !u.disabledAt && (f === "admin" ? u.adminDashboard : !u.adminDashboard);
+    f === "" ? true : f === "pending" || f === "active" || f === "offboarded" ? (u.status || "active") === f
+      : f === "disabled" ? !!u.disabledAt && u.status !== "offboarded" : !u.disabledAt && (f === "admin" ? u.adminDashboard : !u.adminDashboard);
   const q = search.trim().toLowerCase();
   const list = all.filter((u) => match(u, filter) && (!q || u.email.toLowerCase().includes(q) || u.name.toLowerCase().includes(q)));
   const week = all.filter((u) => Number(u.createdAt?.seconds ?? 0n) * 1000 > Date.now() - 7 * 86_400_000).length;
-  const tabs: [Filter, string][] = [["", t("Tất cả")], ["admin", "Admin Dashboard"], ["chat", t("Chỉ Chat")], ["disabled", t("Đã khoá")]];
+  const tabs: [Filter, string][] = [["", t("Tất cả")], ["pending", t("Chờ duyệt")], ["active", t("Hoạt động")], ["offboarded", t("Đã nghỉ")],
+    ["admin", "Admin Dashboard"], ["chat", t("Chỉ Chat")], ["disabled", t("Đã khoá")]];
   return (
     <>
       <PageHeader title={t("Người dùng")} actions={<button className="btn-primary" onClick={() => setOpen("new")}><Plus size={14} /> {t("Thêm người dùng")}</button>}>
@@ -51,7 +55,7 @@ export function Users() {
               <div className="flex min-w-0 items-center gap-2.5">
                 <Avatar name={u.name} id={u.userId} size={28} />
                 <div className="min-w-0">
-                  <div className="truncate text-sm font-medium">{u.name}</div>
+                  <div className="flex items-center gap-1.5 truncate text-sm font-medium">{u.name}{idle.has(u.userId) && u.status !== "offboarded" && <Badge tone="amber">{t("không hoạt động {n} ngày", { n: idle.get(u.userId) ?? 0 })}</Badge>}</div>
                   <div className="truncate text-xs text-fg-muted">{u.email}</div>
                 </div>
               </div>
@@ -59,13 +63,14 @@ export function Users() {
               <span className="text-xs text-fg-muted">{u.lastSeenAt ? <RelTime at={u.lastSeenAt} /> : t("chưa đăng nhập")}</span>
               <span className="text-right text-sm tabular-nums text-fg-muted">{u.workspaces}</span>
               <span className="flex justify-end gap-1">
-                {u.disabledAt ? <Badge tone="rose">{t("đã khoá")}</Badge> : u.isInstanceAdmin ? <Badge tone="violet">{t("quản trị")}</Badge>
+                {u.status === "pending" ? <PendingActions userId={u.userId} /> : u.status === "offboarded" ? <Badge>{t("đã nghỉ")}</Badge> : u.disabledAt ? <Badge tone="rose">{t("đã khoá")}</Badge> : u.isInstanceAdmin ? <Badge tone="violet">{t("quản trị")}</Badge>
                   : u.adminDashboard ? <Badge tone="sky">Admin Dashboard</Badge> : <Badge>{t("Chỉ Chat")}</Badge>}
               </span>
             </button>
           ))}
         </div>
       </Card>
+      <OrphanedWork />
       {open === "new" && <CreateSheet onClose={() => setOpen(null)} onCreated={(id) => setOpen(id)} />}
       {open && open !== "new" && <UserSheet userId={open} self={open === me.userId} onClose={() => setOpen(null)} />}
     </>
@@ -118,19 +123,21 @@ function UserSheet({ userId, self, onClose }: { userId: string; self: boolean; o
   const u = detail.data?.user;
   const [edit, setEdit] = useState<{ name: string; email: string; isInstanceAdmin: boolean; adminDashboard: boolean } | null>(null);
   const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState<"delete" | "disable" | null>(null);
+  const [confirm, setConfirm] = useState<"delete" | "disable" | "offboard" | null>(null);
   const done = () => { void queries.invalidateQueries({ queryKey: ["users"] }); void queries.invalidateQueries({ queryKey: ["user", userId] }); };
   const save = useMutation({ mutationFn: () => api.identity.updateUser({ userId, ...edit! }), onSuccess: () => { setEdit(null); done(); } });
   const reset = useMutation({ mutationFn: () => api.identity.resetUserPassword({ userId, password }), onSuccess: () => setPassword("") });
   const disable = useMutation({ mutationFn: (disabled: boolean) => api.identity.setUserDisabled({ userId, disabled }), onSuccess: () => { setConfirm(null); done(); } });
   const remove = useMutation({ mutationFn: () => api.identity.deleteUser({ userId }), onSuccess: () => { done(); onClose(); } });
-  const err = [detail.error, save.error, reset.error, disable.error, remove.error].find(Boolean);
+  const integrations = useMutation({ mutationFn: (value: boolean) => api.identity.setIntegrationsAdmin({ userId, value }), onSuccess: done });
+  const err = [detail.error, save.error, reset.error, disable.error, remove.error, integrations.error].find(Boolean);
   const form = edit ?? (u ? { name: u.name, email: u.email, isInstanceAdmin: u.isInstanceAdmin, adminDashboard: u.adminDashboard } : null);
   return (
     <Sheet title={u?.name ?? t("Đang tải…")} subtitle={u?.email} onClose={onClose} wide
       footer={u && <>
         {!self && <button className="btn-ghost text-danger" onClick={() => setConfirm("delete")}><Trash2 size={14} /> {t("Xoá")}</button>}
-        {!self && (u.disabledAt
+        {!self && u.status !== "offboarded" && <button className="btn-ghost" onClick={() => setConfirm("offboard")}><LogOut size={14} /> {t("Đánh dấu đã nghỉ")}</button>}
+        {!self && u.status !== "offboarded" && (u.disabledAt
           ? <button className="btn-ghost" onClick={() => disable.mutate(false)}><Unlock size={14} /> {t("Mở khoá")}</button>
           : <button className="btn-ghost" onClick={() => setConfirm("disable")}><Lock size={14} /> {t("Khoá tài khoản")}</button>)}
         <span className="flex-1" />
@@ -152,6 +159,10 @@ function UserSheet({ userId, self, onClose }: { userId: string; self: boolean; o
             <Field label={t("Tên")}><input className="input" value={form.name} onChange={(e) => setEdit({ ...form, name: e.target.value })} /></Field>
             <Field label="Email"><input className="input" type="email" value={form.email} onChange={(e) => setEdit({ ...form, email: e.target.value })} /></Field>
             <Access value={form} lockAdmin={self} onChange={(v) => setEdit({ ...form, ...v })} />
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={u.integrationsAdmin || u.isInstanceAdmin} disabled={u.isInstanceAdmin || integrations.isPending} onChange={(e) => integrations.mutate(e.target.checked)} />
+              {t("Quản trị tích hợp")}
+            </label>
           </section>
           <Memberships email={u.email} userId={u.userId} workspaces={detail.data!.workspaces} />
           <section className="space-y-2">
@@ -169,6 +180,7 @@ function UserSheet({ userId, self, onClose }: { userId: string; self: boolean; o
           {t("Người này bị đăng xuất khỏi mọi thiết bị, API key bị thu hồi. Dữ liệu (hội thoại, file) giữ nguyên; mở khoá được bất cứ lúc nào.")}
         </ConfirmDialog>
       )}
+      {confirm === "offboard" && u && <OffboardSheet user={u} onClose={() => setConfirm(null)} onDone={() => { setConfirm(null); done(); }} />}
       {confirm === "delete" && u && (
         <ConfirmDialog title={t("Xoá {name}?", { name: u.name })} action={t("Xoá vĩnh viễn")} confirmText={u.email} busy={remove.isPending} onClose={() => setConfirm(null)} onConfirm={() => remove.mutate()}>
           {t("Xoá tài khoản, phiên đăng nhập, API key và tư cách thành viên. Không hoàn tác được. Người đã có hội thoại hoặc file thì không xoá được — hãy khoá.")}
@@ -217,5 +229,85 @@ function Memberships({ email, userId, workspaces }: { email: string; userId: str
         </div>
       )}
     </section>
+  );
+}
+
+function PendingActions({ userId }: { userId: string }) {
+  const queries = useQueryClient();
+  const done = () => void queries.invalidateQueries({ queryKey: ["users"] });
+  const approve = useMutation({ mutationFn: () => api.identity.approveUser({ userId }), onSuccess: done });
+  const reject = useMutation({ mutationFn: () => api.identity.rejectUser({ userId }), onSuccess: done });
+  const busy = approve.isPending || reject.isPending;
+  const error = approve.error ?? reject.error;
+  return (
+    <span className="flex items-center gap-1" onClick={(e) => e.stopPropagation()} title={error ? errorMessage(error) : undefined}>
+      <span role="button" tabIndex={0} aria-disabled={busy} className="btn-primary px-2 py-0.5 text-xs" onClick={() => !busy && approve.mutate()}><Check size={12} />{t("Duyệt")}</span>
+      <span role="button" tabIndex={0} aria-disabled={busy} className="btn-ghost px-2 py-0.5 text-xs text-danger" onClick={() => !busy && reject.mutate()}><X size={12} />{t("Từ chối")}</span>
+    </span>
+  );
+}
+
+function OffboardSheet({ user, onClose, onDone }: { user: UserSummary; onClose: () => void; onDone: () => void }) {
+  const owned = useQuery({ queryKey: ["owned-projects", user.userId], queryFn: () => api.identity.listOwnedProjects({ userId: user.userId }) });
+  const users = useQuery({ queryKey: ["users"], queryFn: () => api.identity.listUsers({}) });
+  const [perProject, setPerProject] = useState<Record<string, string>>({});
+  const [fallback, setFallback] = useState("");
+  const projects = owned.data?.projects ?? [];
+  const people = (users.data?.users ?? []).filter((x) => x.userId !== user.userId && (x.status || "active") === "active" && !x.disabledAt);
+  const ready = owned.isSuccess && projects.every((p) => !!perProject[p.projectId]);
+  const offboard = useMutation({
+    mutationFn: () => api.identity.offboardUser({
+      userId: user.userId, defaultToUserId: fallback,
+      perProject: projects.map((p) => ({ projectId: p.projectId, toUserId: perProject[p.projectId] })),
+    }),
+    onSuccess: onDone,
+  });
+  const pick = (value: string, onChange: (v: string) => void, label: string) => (
+    <select className="input" value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}>
+      <option value="">{t("Chọn người nhận")}</option>
+      {people.map((x) => <option key={x.userId} value={x.userId}>{x.name} · {x.email}</option>)}
+    </select>
+  );
+  return (
+    <Sheet title={t("Đánh dấu đã nghỉ: {name}", { name: user.name })} onClose={onClose}
+      footer={<><button className="btn-ghost" onClick={onClose}>{t("Huỷ")}</button><button className="btn-danger" disabled={!ready || offboard.isPending} onClick={() => offboard.mutate()}>{t("Đánh dấu đã nghỉ")}</button></>}>
+      <div className="space-y-4">
+        <ErrorBox error={owned.error ? errorMessage(owned.error) : offboard.error ? errorMessage(offboard.error) : null} />
+        <section className="space-y-2">
+          <h3 className="text-sm font-semibold">{t("Chủ sở hữu mới cho từng project")}</h3>
+          {owned.isLoading ? <Skeleton rows={2} /> : projects.length === 0 ? <div className="text-sm text-fg-subtle">{t("Người này không sở hữu project nào.")}</div> : projects.map((p) => (
+            <div key={p.projectId} className="grid grid-cols-[minmax(0,6rem)_minmax(0,1fr)] items-center gap-2 text-sm">
+              <span className="mono text-xs">{p.key}</span>
+              {pick(perProject[p.projectId] ?? "", (v) => setPerProject({ ...perProject, [p.projectId]: v }), p.key)}
+            </div>
+          ))}
+        </section>
+        <Field label={t("Người nhận mặc định (task đang mở)")}>{pick(fallback, setFallback, t("Người nhận mặc định (task đang mở)"))}</Field>
+      </div>
+    </Sheet>
+  );
+}
+
+function OrphanedWork() {
+  const work = useQuery({ queryKey: ["orphaned-work"], queryFn: () => api.tasksAccess.listOrphanedWork({ projectIds: [] }) });
+  const rows = work.data?.work ?? [];
+  const kinds: Record<string, string> = { item: t("Task đang mở"), invite: t("Lời mời còn hạn"), owner: t("Chủ sở hữu đã nghỉ") };
+  if (!work.isLoading && rows.length === 0 && !work.error) return null;
+  return (
+    <Card title={t("Việc treo")} className="mt-4">
+      <ErrorBox error={work.error ? errorMessage(work.error) : null} />
+      {work.isLoading ? <Skeleton rows={2} /> : (
+        <div className="divide-y divide-line">
+          {rows.map((w) => (
+            <div key={`${w.kind}-${w.refId}`} className="flex flex-wrap items-center gap-2 py-1.5 text-sm">
+              <span className="mono w-20 text-xs text-fg-subtle">{w.projectKey}</span>
+              <Badge>{kinds[w.kind] ?? w.kind}</Badge>
+              <span className="min-w-0 flex-1 truncate">{w.title}</span>
+              <span className="text-xs text-fg-muted">{w.userName}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </Card>
   );
 }

@@ -15,6 +15,8 @@ service TasksAccessService {
   rpc AcceptProjectInvite(AcceptProjectInviteRequest) returns (AcceptProjectInviteResponse);
   rpc ListMyInvites(ListMyInvitesRequest) returns (ListMyInvitesResponse);
   rpc RotateProjectJoinCode(RotateProjectJoinCodeRequest) returns (RotateProjectJoinCodeResponse);
+  // Owner role: the current join code, empty while join requests are off.
+  rpc GetProjectJoinCode(GetProjectJoinCodeRequest) returns (GetProjectJoinCodeResponse);
   rpc GetJoinTarget(GetJoinTargetRequest) returns (GetJoinTargetResponse);
   rpc RequestProjectJoin(RequestProjectJoinRequest) returns (RequestProjectJoinResponse);
   rpc ListProjectJoinRequests(ListProjectJoinRequestsRequest) returns (ListProjectJoinRequestsResponse);
@@ -27,6 +29,9 @@ service TasksAccessService {
   rpc ListOffboardedPeople(ListOffboardedPeopleRequest) returns (ListOffboardedPeopleResponse);
   rpc GetProjectPublish(GetProjectPublishRequest) returns (GetProjectPublishResponse);
   rpc SetProjectPublish(SetProjectPublishRequest) returns (SetProjectPublishResponse);
+  // Project admin role: fields whose values stay off the public page (plan 13 D26).
+  rpc ListPublicHiddenFields(ListPublicHiddenFieldsRequest) returns (ListPublicHiddenFieldsResponse);
+  rpc SetFieldPublicHidden(SetFieldPublicHiddenRequest) returns (SetFieldPublicHiddenResponse);
   rpc RequestProjectSync(RequestProjectSyncRequest) returns (RequestProjectSyncResponse);
   rpc GetProjectSyncState(GetProjectSyncStateRequest) returns (GetProjectSyncStateResponse);
 }
@@ -138,6 +143,14 @@ message RotateProjectJoinCodeRequest {
 
 message RotateProjectJoinCodeResponse {
   // 16 base32 characters; empty when disabled.
+  string join_code = 1;
+}
+
+message GetProjectJoinCodeRequest {
+  string project_id = 1;
+}
+
+message GetProjectJoinCodeResponse {
   string join_code = 1;
 }
 
@@ -269,6 +282,24 @@ message SetProjectPublishResponse {
   string slug = 2;
   bool show_comments = 3;
   google.protobuf.Timestamp published_at = 4;
+}
+
+message ListPublicHiddenFieldsRequest {
+  string project_id = 1;
+}
+
+message ListPublicHiddenFieldsResponse {
+  repeated string field_ids = 1;
+}
+
+message SetFieldPublicHiddenRequest {
+  string project_id = 1;
+  string field_id = 2;
+  bool hidden = 3;
+}
+
+message SetFieldPublicHiddenResponse {
+  repeated string field_ids = 1;
 }
 
 message RequestProjectSyncRequest {

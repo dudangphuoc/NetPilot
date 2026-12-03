@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/tasks_access.proto.
  */
 export const file_copilot_v1_tasks_access: GenFile = /*@__PURE__*/
-  fileDesc("Ch1jb3BpbG90L3YxL3Rhc2tzX2FjY2Vzcy5wcm90bxIKY29waWxvdC52MSL+AgoNUHJvamVjdEludml0ZRIKCgJpZBgBIAEoCRISCgpwcm9qZWN0X2lkGAIgASgJEhQKDHByb2plY3RfbmFtZRgDIAEoCRITCgtwcm9qZWN0X2tleRgEIAEoCRIMCgRuYW1lGAUgASgJEg0KBWVtYWlsGAYgASgJEgwKBHJvbGUYByABKAkSEgoKY3JlYXRlZF9ieRgIIAEoCRIuCgpjcmVhdGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpleHBpcmVzX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgthY2NlcHRlZF9hdBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEwoLYWNjZXB0ZWRfYnkYDCABKAkSLgoKcmV2b2tlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDQoFc3RhdGUYDiABKAki6QIKElByb2plY3RKb2luUmVxdWVzdBIKCgJpZBgBIAEoCRISCgpwcm9qZWN0X2lkGAIgASgJEhQKDHByb2plY3RfbmFtZRgDIAEoCRITCgtwcm9qZWN0X2tleRgEIAEoCRIPCgd1c2VyX2lkGAUgASgJEhEKCXVzZXJfbmFtZRgGIAEoCRISCgp1c2VyX2VtYWlsGAcgASgJEgwKBHJvbGUYCCABKAkSDwoHbWVzc2FnZRgJIAEoCRIuCgpjcmVhdGVkX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpleHBpcmVzX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpkZWNpZGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgpkZWNpZGVkX2J5GA0gASgJEg0KBXN0YXRlGA4gASgJItwBChdQcm9qZWN0QWNjZXNzQXVkaXRFbnRyeRIKCgJpZBgBIAEoCRIQCghhY3Rvcl9pZBgCIAEoCRISCgphY3Rvcl9uYW1lGAMgASgJEhYKDnRhcmdldF91c2VyX2lkGAQgASgJEhQKDHRhcmdldF9lbWFpbBgFIAEoCRITCgt0YXJnZXRfbmFtZRgGIAEoCRIOCgZhY3Rpb24YByABKAkSDAoEcm9sZRgIIAEoCRIuCgpjcmVhdGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJbChpJbnZpdGVQcm9qZWN0TWVtYmVyUmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEgwKBG5hbWUYAiABKAkSDQoFZW1haWwYAyABKAkSDAoEcm9sZRgEIAEoCSJOChtJbnZpdGVQcm9qZWN0TWVtYmVyUmVzcG9uc2USEQoJaW52aXRlX2lkGAEgASgJEgwKBGxpbmsYAiABKAkSDgoGbWFpbGVkGAMgASgIIi8KGUxpc3RQcm9qZWN0SW52aXRlc1JlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCSJIChpMaXN0UHJvamVjdEludml0ZXNSZXNwb25zZRIqCgdpbnZpdGVzGAEgAygLMhkuY29waWxvdC52MS5Qcm9qZWN0SW52aXRlIkMKGlJldm9rZVByb2plY3RJbnZpdGVSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSEQoJaW52aXRlX2lkGAIgASgJIh0KG1Jldm9rZVByb2plY3RJbnZpdGVSZXNwb25zZSIrChpBY2NlcHRQcm9qZWN0SW52aXRlUmVxdWVzdBINCgV0b2tlbhgBIAEoCSJVChtBY2NlcHRQcm9qZWN0SW52aXRlUmVzcG9uc2USEgoKcHJvamVjdF9pZBgBIAEoCRIUCgx3b3Jrc3BhY2VfaWQYAiABKAkSDAoEcm9sZRgDIAEoCSIWChRMaXN0TXlJbnZpdGVzUmVxdWVzdCJDChVMaXN0TXlJbnZpdGVzUmVzcG9uc2USKgoHaW52aXRlcxgBIAMoCzIZLmNvcGlsb3QudjEuUHJvamVjdEludml0ZSJDChxSb3RhdGVQcm9qZWN0Sm9pbkNvZGVSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSDwoHZW5hYmxlZBgCIAEoCCIyCh1Sb3RhdGVQcm9qZWN0Sm9pbkNvZGVSZXNwb25zZRIRCglqb2luX2NvZGUYASABKAkiKQoUR2V0Sm9pblRhcmdldFJlcXVlc3QSEQoJam9pbl9jb2RlGAEgASgJIkIKFUdldEpvaW5UYXJnZXRSZXNwb25zZRIUCgxwcm9qZWN0X25hbWUYASABKAkSEwoLcHJvamVjdF9rZXkYAiABKAkiTQoZUmVxdWVzdFByb2plY3RKb2luUmVxdWVzdBIRCglqb2luX2NvZGUYASABKAkSDAoEcm9sZRgCIAEoCRIPCgdtZXNzYWdlGAMgASgJIjAKGlJlcXVlc3RQcm9qZWN0Sm9pblJlc3BvbnNlEhIKCnJlcXVlc3RfaWQYASABKAkiNAoeTGlzdFByb2plY3RKb2luUmVxdWVzdHNSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkiUwofTGlzdFByb2plY3RKb2luUmVxdWVzdHNSZXNwb25zZRIwCghyZXF1ZXN0cxgBIAMoCzIeLmNvcGlsb3QudjEuUHJvamVjdEpvaW5SZXF1ZXN0IlQKH0RlY2lkZVByb2plY3RKb2luUmVxdWVzdFJlcXVlc3QSEgoKcmVxdWVzdF9pZBgBIAEoCRIPCgdhcHByb3ZlGAIgASgIEgwKBHJvbGUYAyABKAkiUwogRGVjaWRlUHJvamVjdEpvaW5SZXF1ZXN0UmVzcG9uc2USLwoHcmVxdWVzdBgBIAEoCzIeLmNvcGlsb3QudjEuUHJvamVjdEpvaW5SZXF1ZXN0IhsKGUxpc3RNeUpvaW5SZXF1ZXN0c1JlcXVlc3QiTgoaTGlzdE15Sm9pblJlcXVlc3RzUmVzcG9uc2USMAoIcmVxdWVzdHMYASADKAsyHi5jb3BpbG90LnYxLlByb2plY3RKb2luUmVxdWVzdCIwChpDYW5jZWxNeUpvaW5SZXF1ZXN0UmVxdWVzdBISCgpyZXF1ZXN0X2lkGAEgASgJIh0KG0NhbmNlbE15Sm9pblJlcXVlc3RSZXNwb25zZSJCCh1MaXN0UHJvamVjdEFjY2Vzc0F1ZGl0UmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEg0KBWxpbWl0GAIgASgFIlYKHkxpc3RQcm9qZWN0QWNjZXNzQXVkaXRSZXNwb25zZRI0CgdlbnRyaWVzGAEgAygLMiMuY29waWxvdC52MS5Qcm9qZWN0QWNjZXNzQXVkaXRFbnRyeSKAAQoXSGFuZG92ZXJVc2VyV29ya1JlcXVlc3QSFAoMZnJvbV91c2VyX2lkGAEgASgJEhIKCnRvX3VzZXJfaWQYAiABKAkSEwoLcHJvamVjdF9pZHMYAyADKAkSEgoKbW92ZV9pdGVtcxgEIAEoCBISCgptb3ZlX293bmVyGAUgASgIImYKGEhhbmRvdmVyVXNlcldvcmtSZXNwb25zZRIYChBkb25lX3Byb2plY3RfaWRzGAEgAygJEhsKE3NraXBwZWRfcHJvamVjdF9pZHMYAiADKAkSEwoLaXRlbXNfbW92ZWQYAyABKAUiLgoXTGlzdE9ycGhhbmVkV29ya1JlcXVlc3QSEwoLcHJvamVjdF9pZHMYASADKAkiiAEKDE9ycGhhbmVkV29yaxISCgpwcm9qZWN0X2lkGAEgASgJEhMKC3Byb2plY3Rfa2V5GAIgASgJEgwKBGtpbmQYAyABKAkSDgoGcmVmX2lkGAQgASgJEg0KBXRpdGxlGAUgASgJEg8KB3VzZXJfaWQYBiABKAkSEQoJdXNlcl9uYW1lGAcgASgJIkIKGExpc3RPcnBoYW5lZFdvcmtSZXNwb25zZRImCgR3b3JrGAEgAygLMhguY29waWxvdC52MS5PcnBoYW5lZFdvcmsiHQobTGlzdE9mZmJvYXJkZWRQZW9wbGVSZXF1ZXN0IjEKEE9mZmJvYXJkZWRQZXJzb24SDwoHdXNlcl9pZBgBIAEoCRIMCgRuYW1lGAIgASgJIkwKHExpc3RPZmZib2FyZGVkUGVvcGxlUmVzcG9uc2USLAoGcGVvcGxlGAEgAygLMhwuY29waWxvdC52MS5PZmZib2FyZGVkUGVyc29uIi4KGEdldFByb2plY3RQdWJsaXNoUmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJIoMBChlHZXRQcm9qZWN0UHVibGlzaFJlc3BvbnNlEg8KB2VuYWJsZWQYASABKAgSDAoEc2x1ZxgCIAEoCRIVCg1zaG93X2NvbW1lbnRzGAMgASgIEjAKDHB1Ymxpc2hlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiVgoYU2V0UHJvamVjdFB1Ymxpc2hSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSDwoHZW5hYmxlZBgCIAEoCBIVCg1zaG93X2NvbW1lbnRzGAMgASgIIoMBChlTZXRQcm9qZWN0UHVibGlzaFJlc3BvbnNlEg8KB2VuYWJsZWQYASABKAgSDAoEc2x1ZxgCIAEoCRIVCg1zaG93X2NvbW1lbnRzGAMgASgIEjAKDHB1Ymxpc2hlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiPwoZUmVxdWVzdFByb2plY3RTeW5jUmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEg4KBnNvdXJjZRgCIAEoCSI1ChpSZXF1ZXN0UHJvamVjdFN5bmNSZXNwb25zZRIXCg9hbHJlYWR5X3J1bm5pbmcYASABKAgiMAoaR2V0UHJvamVjdFN5bmNTdGF0ZVJlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCSK2AQoWUHJvamVjdFN5bmNTb3VyY2VTdGF0ZRIOCgZzb3VyY2UYASABKAkSDQoFc3RhdGUYAiABKAkSLgoKc3RhcnRlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLZmluaXNoZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg0KBWVycm9yGAUgASgJEg0KBWNvdW50GAYgASgFIlIKG0dldFByb2plY3RTeW5jU3RhdGVSZXNwb25zZRIzCgdzb3VyY2VzGAEgAygLMiIuY29waWxvdC52MS5Qcm9qZWN0U3luY1NvdXJjZVN0YXRlMpMQChJUYXNrc0FjY2Vzc1NlcnZpY2USZgoTSW52aXRlUHJvamVjdE1lbWJlchImLmNvcGlsb3QudjEuSW52aXRlUHJvamVjdE1lbWJlclJlcXVlc3QaJy5jb3BpbG90LnYxLkludml0ZVByb2plY3RNZW1iZXJSZXNwb25zZRJjChJMaXN0UHJvamVjdEludml0ZXMSJS5jb3BpbG90LnYxLkxpc3RQcm9qZWN0SW52aXRlc1JlcXVlc3QaJi5jb3BpbG90LnYxLkxpc3RQcm9qZWN0SW52aXRlc1Jlc3BvbnNlEmYKE1Jldm9rZVByb2plY3RJbnZpdGUSJi5jb3BpbG90LnYxLlJldm9rZVByb2plY3RJbnZpdGVSZXF1ZXN0GicuY29waWxvdC52MS5SZXZva2VQcm9qZWN0SW52aXRlUmVzcG9uc2USZgoTQWNjZXB0UHJvamVjdEludml0ZRImLmNvcGlsb3QudjEuQWNjZXB0UHJvamVjdEludml0ZVJlcXVlc3QaJy5jb3BpbG90LnYxLkFjY2VwdFByb2plY3RJbnZpdGVSZXNwb25zZRJUCg1MaXN0TXlJbnZpdGVzEiAuY29waWxvdC52MS5MaXN0TXlJbnZpdGVzUmVxdWVzdBohLmNvcGlsb3QudjEuTGlzdE15SW52aXRlc1Jlc3BvbnNlEmwKFVJvdGF0ZVByb2plY3RKb2luQ29kZRIoLmNvcGlsb3QudjEuUm90YXRlUHJvamVjdEpvaW5Db2RlUmVxdWVzdBopLmNvcGlsb3QudjEuUm90YXRlUHJvamVjdEpvaW5Db2RlUmVzcG9uc2USVAoNR2V0Sm9pblRhcmdldBIgLmNvcGlsb3QudjEuR2V0Sm9pblRhcmdldFJlcXVlc3QaIS5jb3BpbG90LnYxLkdldEpvaW5UYXJnZXRSZXNwb25zZRJjChJSZXF1ZXN0UHJvamVjdEpvaW4SJS5jb3BpbG90LnYxLlJlcXVlc3RQcm9qZWN0Sm9pblJlcXVlc3QaJi5jb3BpbG90LnYxLlJlcXVlc3RQcm9qZWN0Sm9pblJlc3BvbnNlEnIKF0xpc3RQcm9qZWN0Sm9pblJlcXVlc3RzEiouY29waWxvdC52MS5MaXN0UHJvamVjdEpvaW5SZXF1ZXN0c1JlcXVlc3QaKy5jb3BpbG90LnYxLkxpc3RQcm9qZWN0Sm9pblJlcXVlc3RzUmVzcG9uc2USdQoYRGVjaWRlUHJvamVjdEpvaW5SZXF1ZXN0EisuY29waWxvdC52MS5EZWNpZGVQcm9qZWN0Sm9pblJlcXVlc3RSZXF1ZXN0GiwuY29waWxvdC52MS5EZWNpZGVQcm9qZWN0Sm9pblJlcXVlc3RSZXNwb25zZRJjChJMaXN0TXlKb2luUmVxdWVzdHMSJS5jb3BpbG90LnYxLkxpc3RNeUpvaW5SZXF1ZXN0c1JlcXVlc3QaJi5jb3BpbG90LnYxLkxpc3RNeUpvaW5SZXF1ZXN0c1Jlc3BvbnNlEmYKE0NhbmNlbE15Sm9pblJlcXVlc3QSJi5jb3BpbG90LnYxLkNhbmNlbE15Sm9pblJlcXVlc3RSZXF1ZXN0GicuY29waWxvdC52MS5DYW5jZWxNeUpvaW5SZXF1ZXN0UmVzcG9uc2USbwoWTGlzdFByb2plY3RBY2Nlc3NBdWRpdBIpLmNvcGlsb3QudjEuTGlzdFByb2plY3RBY2Nlc3NBdWRpdFJlcXVlc3QaKi5jb3BpbG90LnYxLkxpc3RQcm9qZWN0QWNjZXNzQXVkaXRSZXNwb25zZRJdChBIYW5kb3ZlclVzZXJXb3JrEiMuY29waWxvdC52MS5IYW5kb3ZlclVzZXJXb3JrUmVxdWVzdBokLmNvcGlsb3QudjEuSGFuZG92ZXJVc2VyV29ya1Jlc3BvbnNlEl0KEExpc3RPcnBoYW5lZFdvcmsSIy5jb3BpbG90LnYxLkxpc3RPcnBoYW5lZFdvcmtSZXF1ZXN0GiQuY29waWxvdC52MS5MaXN0T3JwaGFuZWRXb3JrUmVzcG9uc2USaQoUTGlzdE9mZmJvYXJkZWRQZW9wbGUSJy5jb3BpbG90LnYxLkxpc3RPZmZib2FyZGVkUGVvcGxlUmVxdWVzdBooLmNvcGlsb3QudjEuTGlzdE9mZmJvYXJkZWRQZW9wbGVSZXNwb25zZRJgChFHZXRQcm9qZWN0UHVibGlzaBIkLmNvcGlsb3QudjEuR2V0UHJvamVjdFB1Ymxpc2hSZXF1ZXN0GiUuY29waWxvdC52MS5HZXRQcm9qZWN0UHVibGlzaFJlc3BvbnNlEmAKEVNldFByb2plY3RQdWJsaXNoEiQuY29waWxvdC52MS5TZXRQcm9qZWN0UHVibGlzaFJlcXVlc3QaJS5jb3BpbG90LnYxLlNldFByb2plY3RQdWJsaXNoUmVzcG9uc2USYwoSUmVxdWVzdFByb2plY3RTeW5jEiUuY29waWxvdC52MS5SZXF1ZXN0UHJvamVjdFN5bmNSZXF1ZXN0GiYuY29waWxvdC52MS5SZXF1ZXN0UHJvamVjdFN5bmNSZXNwb25zZRJmChNHZXRQcm9qZWN0U3luY1N0YXRlEiYuY29waWxvdC52MS5HZXRQcm9qZWN0U3luY1N0YXRlUmVxdWVzdBonLmNvcGlsb3QudjEuR2V0UHJvamVjdFN5bmNTdGF0ZVJlc3BvbnNlQheqAhRDb3BpbG90LkNvbnRyYWN0cy5WMWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Ch1jb3BpbG90L3YxL3Rhc2tzX2FjY2Vzcy5wcm90bxIKY29waWxvdC52MSL+AgoNUHJvamVjdEludml0ZRIKCgJpZBgBIAEoCRISCgpwcm9qZWN0X2lkGAIgASgJEhQKDHByb2plY3RfbmFtZRgDIAEoCRITCgtwcm9qZWN0X2tleRgEIAEoCRIMCgRuYW1lGAUgASgJEg0KBWVtYWlsGAYgASgJEgwKBHJvbGUYByABKAkSEgoKY3JlYXRlZF9ieRgIIAEoCRIuCgpjcmVhdGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpleHBpcmVzX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgthY2NlcHRlZF9hdBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEwoLYWNjZXB0ZWRfYnkYDCABKAkSLgoKcmV2b2tlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDQoFc3RhdGUYDiABKAki6QIKElByb2plY3RKb2luUmVxdWVzdBIKCgJpZBgBIAEoCRISCgpwcm9qZWN0X2lkGAIgASgJEhQKDHByb2plY3RfbmFtZRgDIAEoCRITCgtwcm9qZWN0X2tleRgEIAEoCRIPCgd1c2VyX2lkGAUgASgJEhEKCXVzZXJfbmFtZRgGIAEoCRISCgp1c2VyX2VtYWlsGAcgASgJEgwKBHJvbGUYCCABKAkSDwoHbWVzc2FnZRgJIAEoCRIuCgpjcmVhdGVkX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpleHBpcmVzX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpkZWNpZGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgpkZWNpZGVkX2J5GA0gASgJEg0KBXN0YXRlGA4gASgJItwBChdQcm9qZWN0QWNjZXNzQXVkaXRFbnRyeRIKCgJpZBgBIAEoCRIQCghhY3Rvcl9pZBgCIAEoCRISCgphY3Rvcl9uYW1lGAMgASgJEhYKDnRhcmdldF91c2VyX2lkGAQgASgJEhQKDHRhcmdldF9lbWFpbBgFIAEoCRITCgt0YXJnZXRfbmFtZRgGIAEoCRIOCgZhY3Rpb24YByABKAkSDAoEcm9sZRgIIAEoCRIuCgpjcmVhdGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJbChpJbnZpdGVQcm9qZWN0TWVtYmVyUmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEgwKBG5hbWUYAiABKAkSDQoFZW1haWwYAyABKAkSDAoEcm9sZRgEIAEoCSJOChtJbnZpdGVQcm9qZWN0TWVtYmVyUmVzcG9uc2USEQoJaW52aXRlX2lkGAEgASgJEgwKBGxpbmsYAiABKAkSDgoGbWFpbGVkGAMgASgIIi8KGUxpc3RQcm9qZWN0SW52aXRlc1JlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCSJIChpMaXN0UHJvamVjdEludml0ZXNSZXNwb25zZRIqCgdpbnZpdGVzGAEgAygLMhkuY29waWxvdC52MS5Qcm9qZWN0SW52aXRlIkMKGlJldm9rZVByb2plY3RJbnZpdGVSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSEQoJaW52aXRlX2lkGAIgASgJIh0KG1Jldm9rZVByb2plY3RJbnZpdGVSZXNwb25zZSIrChpBY2NlcHRQcm9qZWN0SW52aXRlUmVxdWVzdBINCgV0b2tlbhgBIAEoCSJVChtBY2NlcHRQcm9qZWN0SW52aXRlUmVzcG9uc2USEgoKcHJvamVjdF9pZBgBIAEoCRIUCgx3b3Jrc3BhY2VfaWQYAiABKAkSDAoEcm9sZRgDIAEoCSIWChRMaXN0TXlJbnZpdGVzUmVxdWVzdCJDChVMaXN0TXlJbnZpdGVzUmVzcG9uc2USKgoHaW52aXRlcxgBIAMoCzIZLmNvcGlsb3QudjEuUHJvamVjdEludml0ZSJDChxSb3RhdGVQcm9qZWN0Sm9pbkNvZGVSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSDwoHZW5hYmxlZBgCIAEoCCIyCh1Sb3RhdGVQcm9qZWN0Sm9pbkNvZGVSZXNwb25zZRIRCglqb2luX2NvZGUYASABKAkiLwoZR2V0UHJvamVjdEpvaW5Db2RlUmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJIi8KGkdldFByb2plY3RKb2luQ29kZVJlc3BvbnNlEhEKCWpvaW5fY29kZRgBIAEoCSIpChRHZXRKb2luVGFyZ2V0UmVxdWVzdBIRCglqb2luX2NvZGUYASABKAkiQgoVR2V0Sm9pblRhcmdldFJlc3BvbnNlEhQKDHByb2plY3RfbmFtZRgBIAEoCRITCgtwcm9qZWN0X2tleRgCIAEoCSJNChlSZXF1ZXN0UHJvamVjdEpvaW5SZXF1ZXN0EhEKCWpvaW5fY29kZRgBIAEoCRIMCgRyb2xlGAIgASgJEg8KB21lc3NhZ2UYAyABKAkiMAoaUmVxdWVzdFByb2plY3RKb2luUmVzcG9uc2USEgoKcmVxdWVzdF9pZBgBIAEoCSI0Ch5MaXN0UHJvamVjdEpvaW5SZXF1ZXN0c1JlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCSJTCh9MaXN0UHJvamVjdEpvaW5SZXF1ZXN0c1Jlc3BvbnNlEjAKCHJlcXVlc3RzGAEgAygLMh4uY29waWxvdC52MS5Qcm9qZWN0Sm9pblJlcXVlc3QiVAofRGVjaWRlUHJvamVjdEpvaW5SZXF1ZXN0UmVxdWVzdBISCgpyZXF1ZXN0X2lkGAEgASgJEg8KB2FwcHJvdmUYAiABKAgSDAoEcm9sZRgDIAEoCSJTCiBEZWNpZGVQcm9qZWN0Sm9pblJlcXVlc3RSZXNwb25zZRIvCgdyZXF1ZXN0GAEgASgLMh4uY29waWxvdC52MS5Qcm9qZWN0Sm9pblJlcXVlc3QiGwoZTGlzdE15Sm9pblJlcXVlc3RzUmVxdWVzdCJOChpMaXN0TXlKb2luUmVxdWVzdHNSZXNwb25zZRIwCghyZXF1ZXN0cxgBIAMoCzIeLmNvcGlsb3QudjEuUHJvamVjdEpvaW5SZXF1ZXN0IjAKGkNhbmNlbE15Sm9pblJlcXVlc3RSZXF1ZXN0EhIKCnJlcXVlc3RfaWQYASABKAkiHQobQ2FuY2VsTXlKb2luUmVxdWVzdFJlc3BvbnNlIkIKHUxpc3RQcm9qZWN0QWNjZXNzQXVkaXRSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSDQoFbGltaXQYAiABKAUiVgoeTGlzdFByb2plY3RBY2Nlc3NBdWRpdFJlc3BvbnNlEjQKB2VudHJpZXMYASADKAsyIy5jb3BpbG90LnYxLlByb2plY3RBY2Nlc3NBdWRpdEVudHJ5IoABChdIYW5kb3ZlclVzZXJXb3JrUmVxdWVzdBIUCgxmcm9tX3VzZXJfaWQYASABKAkSEgoKdG9fdXNlcl9pZBgCIAEoCRITCgtwcm9qZWN0X2lkcxgDIAMoCRISCgptb3ZlX2l0ZW1zGAQgASgIEhIKCm1vdmVfb3duZXIYBSABKAgiZgoYSGFuZG92ZXJVc2VyV29ya1Jlc3BvbnNlEhgKEGRvbmVfcHJvamVjdF9pZHMYASADKAkSGwoTc2tpcHBlZF9wcm9qZWN0X2lkcxgCIAMoCRITCgtpdGVtc19tb3ZlZBgDIAEoBSIuChdMaXN0T3JwaGFuZWRXb3JrUmVxdWVzdBITCgtwcm9qZWN0X2lkcxgBIAMoCSKIAQoMT3JwaGFuZWRXb3JrEhIKCnByb2plY3RfaWQYASABKAkSEwoLcHJvamVjdF9rZXkYAiABKAkSDAoEa2luZBgDIAEoCRIOCgZyZWZfaWQYBCABKAkSDQoFdGl0bGUYBSABKAkSDwoHdXNlcl9pZBgGIAEoCRIRCgl1c2VyX25hbWUYByABKAkiQgoYTGlzdE9ycGhhbmVkV29ya1Jlc3BvbnNlEiYKBHdvcmsYASADKAsyGC5jb3BpbG90LnYxLk9ycGhhbmVkV29yayIdChtMaXN0T2ZmYm9hcmRlZFBlb3BsZVJlcXVlc3QiMQoQT2ZmYm9hcmRlZFBlcnNvbhIPCgd1c2VyX2lkGAEgASgJEgwKBG5hbWUYAiABKAkiTAocTGlzdE9mZmJvYXJkZWRQZW9wbGVSZXNwb25zZRIsCgZwZW9wbGUYASADKAsyHC5jb3BpbG90LnYxLk9mZmJvYXJkZWRQZXJzb24iLgoYR2V0UHJvamVjdFB1Ymxpc2hSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkigwEKGUdldFByb2plY3RQdWJsaXNoUmVzcG9uc2USDwoHZW5hYmxlZBgBIAEoCBIMCgRzbHVnGAIgASgJEhUKDXNob3dfY29tbWVudHMYAyABKAgSMAoMcHVibGlzaGVkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJWChhTZXRQcm9qZWN0UHVibGlzaFJlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCRIPCgdlbmFibGVkGAIgASgIEhUKDXNob3dfY29tbWVudHMYAyABKAgigwEKGVNldFByb2plY3RQdWJsaXNoUmVzcG9uc2USDwoHZW5hYmxlZBgBIAEoCBIMCgRzbHVnGAIgASgJEhUKDXNob3dfY29tbWVudHMYAyABKAgSMAoMcHVibGlzaGVkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCIzCh1MaXN0UHVibGljSGlkZGVuRmllbGRzUmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJIjMKHkxpc3RQdWJsaWNIaWRkZW5GaWVsZHNSZXNwb25zZRIRCglmaWVsZF9pZHMYASADKAkiUwobU2V0RmllbGRQdWJsaWNIaWRkZW5SZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSEAoIZmllbGRfaWQYAiABKAkSDgoGaGlkZGVuGAMgASgIIjEKHFNldEZpZWxkUHVibGljSGlkZGVuUmVzcG9uc2USEQoJZmllbGRfaWRzGAEgAygJIj8KGVJlcXVlc3RQcm9qZWN0U3luY1JlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCRIOCgZzb3VyY2UYAiABKAkiNQoaUmVxdWVzdFByb2plY3RTeW5jUmVzcG9uc2USFwoPYWxyZWFkeV9ydW5uaW5nGAEgASgIIjAKGkdldFByb2plY3RTeW5jU3RhdGVSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkitgEKFlByb2plY3RTeW5jU291cmNlU3RhdGUSDgoGc291cmNlGAEgASgJEg0KBXN0YXRlGAIgASgJEi4KCnN0YXJ0ZWRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC2ZpbmlzaGVkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBINCgVlcnJvchgFIAEoCRINCgVjb3VudBgGIAEoBSJSChtHZXRQcm9qZWN0U3luY1N0YXRlUmVzcG9uc2USMwoHc291cmNlcxgBIAMoCzIiLmNvcGlsb3QudjEuUHJvamVjdFN5bmNTb3VyY2VTdGF0ZTLUEgoSVGFza3NBY2Nlc3NTZXJ2aWNlEmYKE0ludml0ZVByb2plY3RNZW1iZXISJi5jb3BpbG90LnYxLkludml0ZVByb2plY3RNZW1iZXJSZXF1ZXN0GicuY29waWxvdC52MS5JbnZpdGVQcm9qZWN0TWVtYmVyUmVzcG9uc2USYwoSTGlzdFByb2plY3RJbnZpdGVzEiUuY29waWxvdC52MS5MaXN0UHJvamVjdEludml0ZXNSZXF1ZXN0GiYuY29waWxvdC52MS5MaXN0UHJvamVjdEludml0ZXNSZXNwb25zZRJmChNSZXZva2VQcm9qZWN0SW52aXRlEiYuY29waWxvdC52MS5SZXZva2VQcm9qZWN0SW52aXRlUmVxdWVzdBonLmNvcGlsb3QudjEuUmV2b2tlUHJvamVjdEludml0ZVJlc3BvbnNlEmYKE0FjY2VwdFByb2plY3RJbnZpdGUSJi5jb3BpbG90LnYxLkFjY2VwdFByb2plY3RJbnZpdGVSZXF1ZXN0GicuY29waWxvdC52MS5BY2NlcHRQcm9qZWN0SW52aXRlUmVzcG9uc2USVAoNTGlzdE15SW52aXRlcxIgLmNvcGlsb3QudjEuTGlzdE15SW52aXRlc1JlcXVlc3QaIS5jb3BpbG90LnYxLkxpc3RNeUludml0ZXNSZXNwb25zZRJsChVSb3RhdGVQcm9qZWN0Sm9pbkNvZGUSKC5jb3BpbG90LnYxLlJvdGF0ZVByb2plY3RKb2luQ29kZVJlcXVlc3QaKS5jb3BpbG90LnYxLlJvdGF0ZVByb2plY3RKb2luQ29kZVJlc3BvbnNlEmMKEkdldFByb2plY3RKb2luQ29kZRIlLmNvcGlsb3QudjEuR2V0UHJvamVjdEpvaW5Db2RlUmVxdWVzdBomLmNvcGlsb3QudjEuR2V0UHJvamVjdEpvaW5Db2RlUmVzcG9uc2USVAoNR2V0Sm9pblRhcmdldBIgLmNvcGlsb3QudjEuR2V0Sm9pblRhcmdldFJlcXVlc3QaIS5jb3BpbG90LnYxLkdldEpvaW5UYXJnZXRSZXNwb25zZRJjChJSZXF1ZXN0UHJvamVjdEpvaW4SJS5jb3BpbG90LnYxLlJlcXVlc3RQcm9qZWN0Sm9pblJlcXVlc3QaJi5jb3BpbG90LnYxLlJlcXVlc3RQcm9qZWN0Sm9pblJlc3BvbnNlEnIKF0xpc3RQcm9qZWN0Sm9pblJlcXVlc3RzEiouY29waWxvdC52MS5MaXN0UHJvamVjdEpvaW5SZXF1ZXN0c1JlcXVlc3QaKy5jb3BpbG90LnYxLkxpc3RQcm9qZWN0Sm9pblJlcXVlc3RzUmVzcG9uc2USdQoYRGVjaWRlUHJvamVjdEpvaW5SZXF1ZXN0EisuY29waWxvdC52MS5EZWNpZGVQcm9qZWN0Sm9pblJlcXVlc3RSZXF1ZXN0GiwuY29waWxvdC52MS5EZWNpZGVQcm9qZWN0Sm9pblJlcXVlc3RSZXNwb25zZRJjChJMaXN0TXlKb2luUmVxdWVzdHMSJS5jb3BpbG90LnYxLkxpc3RNeUpvaW5SZXF1ZXN0c1JlcXVlc3QaJi5jb3BpbG90LnYxLkxpc3RNeUpvaW5SZXF1ZXN0c1Jlc3BvbnNlEmYKE0NhbmNlbE15Sm9pblJlcXVlc3QSJi5jb3BpbG90LnYxLkNhbmNlbE15Sm9pblJlcXVlc3RSZXF1ZXN0GicuY29waWxvdC52MS5DYW5jZWxNeUpvaW5SZXF1ZXN0UmVzcG9uc2USbwoWTGlzdFByb2plY3RBY2Nlc3NBdWRpdBIpLmNvcGlsb3QudjEuTGlzdFByb2plY3RBY2Nlc3NBdWRpdFJlcXVlc3QaKi5jb3BpbG90LnYxLkxpc3RQcm9qZWN0QWNjZXNzQXVkaXRSZXNwb25zZRJdChBIYW5kb3ZlclVzZXJXb3JrEiMuY29waWxvdC52MS5IYW5kb3ZlclVzZXJXb3JrUmVxdWVzdBokLmNvcGlsb3QudjEuSGFuZG92ZXJVc2VyV29ya1Jlc3BvbnNlEl0KEExpc3RPcnBoYW5lZFdvcmsSIy5jb3BpbG90LnYxLkxpc3RPcnBoYW5lZFdvcmtSZXF1ZXN0GiQuY29waWxvdC52MS5MaXN0T3JwaGFuZWRXb3JrUmVzcG9uc2USaQoUTGlzdE9mZmJvYXJkZWRQZW9wbGUSJy5jb3BpbG90LnYxLkxpc3RPZmZib2FyZGVkUGVvcGxlUmVxdWVzdBooLmNvcGlsb3QudjEuTGlzdE9mZmJvYXJkZWRQZW9wbGVSZXNwb25zZRJgChFHZXRQcm9qZWN0UHVibGlzaBIkLmNvcGlsb3QudjEuR2V0UHJvamVjdFB1Ymxpc2hSZXF1ZXN0GiUuY29waWxvdC52MS5HZXRQcm9qZWN0UHVibGlzaFJlc3BvbnNlEmAKEVNldFByb2plY3RQdWJsaXNoEiQuY29waWxvdC52MS5TZXRQcm9qZWN0UHVibGlzaFJlcXVlc3QaJS5jb3BpbG90LnYxLlNldFByb2plY3RQdWJsaXNoUmVzcG9uc2USbwoWTGlzdFB1YmxpY0hpZGRlbkZpZWxkcxIpLmNvcGlsb3QudjEuTGlzdFB1YmxpY0hpZGRlbkZpZWxkc1JlcXVlc3QaKi5jb3BpbG90LnYxLkxpc3RQdWJsaWNIaWRkZW5GaWVsZHNSZXNwb25zZRJpChRTZXRGaWVsZFB1YmxpY0hpZGRlbhInLmNvcGlsb3QudjEuU2V0RmllbGRQdWJsaWNIaWRkZW5SZXF1ZXN0GiguY29waWxvdC52MS5TZXRGaWVsZFB1YmxpY0hpZGRlblJlc3BvbnNlEmMKElJlcXVlc3RQcm9qZWN0U3luYxIlLmNvcGlsb3QudjEuUmVxdWVzdFByb2plY3RTeW5jUmVxdWVzdBomLmNvcGlsb3QudjEuUmVxdWVzdFByb2plY3RTeW5jUmVzcG9uc2USZgoTR2V0UHJvamVjdFN5bmNTdGF0ZRImLmNvcGlsb3QudjEuR2V0UHJvamVjdFN5bmNTdGF0ZVJlcXVlc3QaJy5jb3BpbG90LnYxLkdldFByb2plY3RTeW5jU3RhdGVSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message copilot.v1.ProjectInvite
@@ -498,6 +498,40 @@ export const RotateProjectJoinCodeResponseSchema: GenMessage<RotateProjectJoinCo
   messageDesc(file_copilot_v1_tasks_access, 14);
 
 /**
+ * @generated from message copilot.v1.GetProjectJoinCodeRequest
+ */
+export type GetProjectJoinCodeRequest = Message<"copilot.v1.GetProjectJoinCodeRequest"> & {
+  /**
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+};
+
+/**
+ * Describes the message copilot.v1.GetProjectJoinCodeRequest.
+ * Use `create(GetProjectJoinCodeRequestSchema)` to create a new message.
+ */
+export const GetProjectJoinCodeRequestSchema: GenMessage<GetProjectJoinCodeRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_access, 15);
+
+/**
+ * @generated from message copilot.v1.GetProjectJoinCodeResponse
+ */
+export type GetProjectJoinCodeResponse = Message<"copilot.v1.GetProjectJoinCodeResponse"> & {
+  /**
+   * @generated from field: string join_code = 1;
+   */
+  joinCode: string;
+};
+
+/**
+ * Describes the message copilot.v1.GetProjectJoinCodeResponse.
+ * Use `create(GetProjectJoinCodeResponseSchema)` to create a new message.
+ */
+export const GetProjectJoinCodeResponseSchema: GenMessage<GetProjectJoinCodeResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_access, 16);
+
+/**
  * @generated from message copilot.v1.GetJoinTargetRequest
  */
 export type GetJoinTargetRequest = Message<"copilot.v1.GetJoinTargetRequest"> & {
@@ -512,7 +546,7 @@ export type GetJoinTargetRequest = Message<"copilot.v1.GetJoinTargetRequest"> & 
  * Use `create(GetJoinTargetRequestSchema)` to create a new message.
  */
 export const GetJoinTargetRequestSchema: GenMessage<GetJoinTargetRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 15);
+  messageDesc(file_copilot_v1_tasks_access, 17);
 
 /**
  * @generated from message copilot.v1.GetJoinTargetResponse
@@ -534,7 +568,7 @@ export type GetJoinTargetResponse = Message<"copilot.v1.GetJoinTargetResponse"> 
  * Use `create(GetJoinTargetResponseSchema)` to create a new message.
  */
 export const GetJoinTargetResponseSchema: GenMessage<GetJoinTargetResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 16);
+  messageDesc(file_copilot_v1_tasks_access, 18);
 
 /**
  * @generated from message copilot.v1.RequestProjectJoinRequest
@@ -563,7 +597,7 @@ export type RequestProjectJoinRequest = Message<"copilot.v1.RequestProjectJoinRe
  * Use `create(RequestProjectJoinRequestSchema)` to create a new message.
  */
 export const RequestProjectJoinRequestSchema: GenMessage<RequestProjectJoinRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 17);
+  messageDesc(file_copilot_v1_tasks_access, 19);
 
 /**
  * @generated from message copilot.v1.RequestProjectJoinResponse
@@ -580,7 +614,7 @@ export type RequestProjectJoinResponse = Message<"copilot.v1.RequestProjectJoinR
  * Use `create(RequestProjectJoinResponseSchema)` to create a new message.
  */
 export const RequestProjectJoinResponseSchema: GenMessage<RequestProjectJoinResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 18);
+  messageDesc(file_copilot_v1_tasks_access, 20);
 
 /**
  * @generated from message copilot.v1.ListProjectJoinRequestsRequest
@@ -597,7 +631,7 @@ export type ListProjectJoinRequestsRequest = Message<"copilot.v1.ListProjectJoin
  * Use `create(ListProjectJoinRequestsRequestSchema)` to create a new message.
  */
 export const ListProjectJoinRequestsRequestSchema: GenMessage<ListProjectJoinRequestsRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 19);
+  messageDesc(file_copilot_v1_tasks_access, 21);
 
 /**
  * @generated from message copilot.v1.ListProjectJoinRequestsResponse
@@ -614,7 +648,7 @@ export type ListProjectJoinRequestsResponse = Message<"copilot.v1.ListProjectJoi
  * Use `create(ListProjectJoinRequestsResponseSchema)` to create a new message.
  */
 export const ListProjectJoinRequestsResponseSchema: GenMessage<ListProjectJoinRequestsResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 20);
+  messageDesc(file_copilot_v1_tasks_access, 22);
 
 /**
  * @generated from message copilot.v1.DecideProjectJoinRequestRequest
@@ -643,7 +677,7 @@ export type DecideProjectJoinRequestRequest = Message<"copilot.v1.DecideProjectJ
  * Use `create(DecideProjectJoinRequestRequestSchema)` to create a new message.
  */
 export const DecideProjectJoinRequestRequestSchema: GenMessage<DecideProjectJoinRequestRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 21);
+  messageDesc(file_copilot_v1_tasks_access, 23);
 
 /**
  * @generated from message copilot.v1.DecideProjectJoinRequestResponse
@@ -660,7 +694,7 @@ export type DecideProjectJoinRequestResponse = Message<"copilot.v1.DecideProject
  * Use `create(DecideProjectJoinRequestResponseSchema)` to create a new message.
  */
 export const DecideProjectJoinRequestResponseSchema: GenMessage<DecideProjectJoinRequestResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 22);
+  messageDesc(file_copilot_v1_tasks_access, 24);
 
 /**
  * @generated from message copilot.v1.ListMyJoinRequestsRequest
@@ -673,7 +707,7 @@ export type ListMyJoinRequestsRequest = Message<"copilot.v1.ListMyJoinRequestsRe
  * Use `create(ListMyJoinRequestsRequestSchema)` to create a new message.
  */
 export const ListMyJoinRequestsRequestSchema: GenMessage<ListMyJoinRequestsRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 23);
+  messageDesc(file_copilot_v1_tasks_access, 25);
 
 /**
  * @generated from message copilot.v1.ListMyJoinRequestsResponse
@@ -690,7 +724,7 @@ export type ListMyJoinRequestsResponse = Message<"copilot.v1.ListMyJoinRequestsR
  * Use `create(ListMyJoinRequestsResponseSchema)` to create a new message.
  */
 export const ListMyJoinRequestsResponseSchema: GenMessage<ListMyJoinRequestsResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 24);
+  messageDesc(file_copilot_v1_tasks_access, 26);
 
 /**
  * @generated from message copilot.v1.CancelMyJoinRequestRequest
@@ -707,7 +741,7 @@ export type CancelMyJoinRequestRequest = Message<"copilot.v1.CancelMyJoinRequest
  * Use `create(CancelMyJoinRequestRequestSchema)` to create a new message.
  */
 export const CancelMyJoinRequestRequestSchema: GenMessage<CancelMyJoinRequestRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 25);
+  messageDesc(file_copilot_v1_tasks_access, 27);
 
 /**
  * @generated from message copilot.v1.CancelMyJoinRequestResponse
@@ -720,7 +754,7 @@ export type CancelMyJoinRequestResponse = Message<"copilot.v1.CancelMyJoinReques
  * Use `create(CancelMyJoinRequestResponseSchema)` to create a new message.
  */
 export const CancelMyJoinRequestResponseSchema: GenMessage<CancelMyJoinRequestResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 26);
+  messageDesc(file_copilot_v1_tasks_access, 28);
 
 /**
  * @generated from message copilot.v1.ListProjectAccessAuditRequest
@@ -744,7 +778,7 @@ export type ListProjectAccessAuditRequest = Message<"copilot.v1.ListProjectAcces
  * Use `create(ListProjectAccessAuditRequestSchema)` to create a new message.
  */
 export const ListProjectAccessAuditRequestSchema: GenMessage<ListProjectAccessAuditRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 27);
+  messageDesc(file_copilot_v1_tasks_access, 29);
 
 /**
  * @generated from message copilot.v1.ListProjectAccessAuditResponse
@@ -761,7 +795,7 @@ export type ListProjectAccessAuditResponse = Message<"copilot.v1.ListProjectAcce
  * Use `create(ListProjectAccessAuditResponseSchema)` to create a new message.
  */
 export const ListProjectAccessAuditResponseSchema: GenMessage<ListProjectAccessAuditResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 28);
+  messageDesc(file_copilot_v1_tasks_access, 30);
 
 /**
  * @generated from message copilot.v1.HandoverUserWorkRequest
@@ -800,7 +834,7 @@ export type HandoverUserWorkRequest = Message<"copilot.v1.HandoverUserWorkReques
  * Use `create(HandoverUserWorkRequestSchema)` to create a new message.
  */
 export const HandoverUserWorkRequestSchema: GenMessage<HandoverUserWorkRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 29);
+  messageDesc(file_copilot_v1_tasks_access, 31);
 
 /**
  * @generated from message copilot.v1.HandoverUserWorkResponse
@@ -827,7 +861,7 @@ export type HandoverUserWorkResponse = Message<"copilot.v1.HandoverUserWorkRespo
  * Use `create(HandoverUserWorkResponseSchema)` to create a new message.
  */
 export const HandoverUserWorkResponseSchema: GenMessage<HandoverUserWorkResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 30);
+  messageDesc(file_copilot_v1_tasks_access, 32);
 
 /**
  * @generated from message copilot.v1.ListOrphanedWorkRequest
@@ -844,7 +878,7 @@ export type ListOrphanedWorkRequest = Message<"copilot.v1.ListOrphanedWorkReques
  * Use `create(ListOrphanedWorkRequestSchema)` to create a new message.
  */
 export const ListOrphanedWorkRequestSchema: GenMessage<ListOrphanedWorkRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 31);
+  messageDesc(file_copilot_v1_tasks_access, 33);
 
 /**
  * @generated from message copilot.v1.OrphanedWork
@@ -893,7 +927,7 @@ export type OrphanedWork = Message<"copilot.v1.OrphanedWork"> & {
  * Use `create(OrphanedWorkSchema)` to create a new message.
  */
 export const OrphanedWorkSchema: GenMessage<OrphanedWork> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 32);
+  messageDesc(file_copilot_v1_tasks_access, 34);
 
 /**
  * @generated from message copilot.v1.ListOrphanedWorkResponse
@@ -910,7 +944,7 @@ export type ListOrphanedWorkResponse = Message<"copilot.v1.ListOrphanedWorkRespo
  * Use `create(ListOrphanedWorkResponseSchema)` to create a new message.
  */
 export const ListOrphanedWorkResponseSchema: GenMessage<ListOrphanedWorkResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 33);
+  messageDesc(file_copilot_v1_tasks_access, 35);
 
 /**
  * @generated from message copilot.v1.ListOffboardedPeopleRequest
@@ -923,7 +957,7 @@ export type ListOffboardedPeopleRequest = Message<"copilot.v1.ListOffboardedPeop
  * Use `create(ListOffboardedPeopleRequestSchema)` to create a new message.
  */
 export const ListOffboardedPeopleRequestSchema: GenMessage<ListOffboardedPeopleRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 34);
+  messageDesc(file_copilot_v1_tasks_access, 36);
 
 /**
  * @generated from message copilot.v1.OffboardedPerson
@@ -945,7 +979,7 @@ export type OffboardedPerson = Message<"copilot.v1.OffboardedPerson"> & {
  * Use `create(OffboardedPersonSchema)` to create a new message.
  */
 export const OffboardedPersonSchema: GenMessage<OffboardedPerson> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 35);
+  messageDesc(file_copilot_v1_tasks_access, 37);
 
 /**
  * @generated from message copilot.v1.ListOffboardedPeopleResponse
@@ -962,7 +996,7 @@ export type ListOffboardedPeopleResponse = Message<"copilot.v1.ListOffboardedPeo
  * Use `create(ListOffboardedPeopleResponseSchema)` to create a new message.
  */
 export const ListOffboardedPeopleResponseSchema: GenMessage<ListOffboardedPeopleResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 36);
+  messageDesc(file_copilot_v1_tasks_access, 38);
 
 /**
  * @generated from message copilot.v1.GetProjectPublishRequest
@@ -979,7 +1013,7 @@ export type GetProjectPublishRequest = Message<"copilot.v1.GetProjectPublishRequ
  * Use `create(GetProjectPublishRequestSchema)` to create a new message.
  */
 export const GetProjectPublishRequestSchema: GenMessage<GetProjectPublishRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 37);
+  messageDesc(file_copilot_v1_tasks_access, 39);
 
 /**
  * @generated from message copilot.v1.GetProjectPublishResponse
@@ -1011,7 +1045,7 @@ export type GetProjectPublishResponse = Message<"copilot.v1.GetProjectPublishRes
  * Use `create(GetProjectPublishResponseSchema)` to create a new message.
  */
 export const GetProjectPublishResponseSchema: GenMessage<GetProjectPublishResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 38);
+  messageDesc(file_copilot_v1_tasks_access, 40);
 
 /**
  * @generated from message copilot.v1.SetProjectPublishRequest
@@ -1038,7 +1072,7 @@ export type SetProjectPublishRequest = Message<"copilot.v1.SetProjectPublishRequ
  * Use `create(SetProjectPublishRequestSchema)` to create a new message.
  */
 export const SetProjectPublishRequestSchema: GenMessage<SetProjectPublishRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 39);
+  messageDesc(file_copilot_v1_tasks_access, 41);
 
 /**
  * @generated from message copilot.v1.SetProjectPublishResponse
@@ -1070,7 +1104,85 @@ export type SetProjectPublishResponse = Message<"copilot.v1.SetProjectPublishRes
  * Use `create(SetProjectPublishResponseSchema)` to create a new message.
  */
 export const SetProjectPublishResponseSchema: GenMessage<SetProjectPublishResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 40);
+  messageDesc(file_copilot_v1_tasks_access, 42);
+
+/**
+ * @generated from message copilot.v1.ListPublicHiddenFieldsRequest
+ */
+export type ListPublicHiddenFieldsRequest = Message<"copilot.v1.ListPublicHiddenFieldsRequest"> & {
+  /**
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+};
+
+/**
+ * Describes the message copilot.v1.ListPublicHiddenFieldsRequest.
+ * Use `create(ListPublicHiddenFieldsRequestSchema)` to create a new message.
+ */
+export const ListPublicHiddenFieldsRequestSchema: GenMessage<ListPublicHiddenFieldsRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_access, 43);
+
+/**
+ * @generated from message copilot.v1.ListPublicHiddenFieldsResponse
+ */
+export type ListPublicHiddenFieldsResponse = Message<"copilot.v1.ListPublicHiddenFieldsResponse"> & {
+  /**
+   * @generated from field: repeated string field_ids = 1;
+   */
+  fieldIds: string[];
+};
+
+/**
+ * Describes the message copilot.v1.ListPublicHiddenFieldsResponse.
+ * Use `create(ListPublicHiddenFieldsResponseSchema)` to create a new message.
+ */
+export const ListPublicHiddenFieldsResponseSchema: GenMessage<ListPublicHiddenFieldsResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_access, 44);
+
+/**
+ * @generated from message copilot.v1.SetFieldPublicHiddenRequest
+ */
+export type SetFieldPublicHiddenRequest = Message<"copilot.v1.SetFieldPublicHiddenRequest"> & {
+  /**
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+
+  /**
+   * @generated from field: string field_id = 2;
+   */
+  fieldId: string;
+
+  /**
+   * @generated from field: bool hidden = 3;
+   */
+  hidden: boolean;
+};
+
+/**
+ * Describes the message copilot.v1.SetFieldPublicHiddenRequest.
+ * Use `create(SetFieldPublicHiddenRequestSchema)` to create a new message.
+ */
+export const SetFieldPublicHiddenRequestSchema: GenMessage<SetFieldPublicHiddenRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_access, 45);
+
+/**
+ * @generated from message copilot.v1.SetFieldPublicHiddenResponse
+ */
+export type SetFieldPublicHiddenResponse = Message<"copilot.v1.SetFieldPublicHiddenResponse"> & {
+  /**
+   * @generated from field: repeated string field_ids = 1;
+   */
+  fieldIds: string[];
+};
+
+/**
+ * Describes the message copilot.v1.SetFieldPublicHiddenResponse.
+ * Use `create(SetFieldPublicHiddenResponseSchema)` to create a new message.
+ */
+export const SetFieldPublicHiddenResponseSchema: GenMessage<SetFieldPublicHiddenResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_access, 46);
 
 /**
  * @generated from message copilot.v1.RequestProjectSyncRequest
@@ -1094,7 +1206,7 @@ export type RequestProjectSyncRequest = Message<"copilot.v1.RequestProjectSyncRe
  * Use `create(RequestProjectSyncRequestSchema)` to create a new message.
  */
 export const RequestProjectSyncRequestSchema: GenMessage<RequestProjectSyncRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 41);
+  messageDesc(file_copilot_v1_tasks_access, 47);
 
 /**
  * @generated from message copilot.v1.RequestProjectSyncResponse
@@ -1111,7 +1223,7 @@ export type RequestProjectSyncResponse = Message<"copilot.v1.RequestProjectSyncR
  * Use `create(RequestProjectSyncResponseSchema)` to create a new message.
  */
 export const RequestProjectSyncResponseSchema: GenMessage<RequestProjectSyncResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 42);
+  messageDesc(file_copilot_v1_tasks_access, 48);
 
 /**
  * @generated from message copilot.v1.GetProjectSyncStateRequest
@@ -1128,7 +1240,7 @@ export type GetProjectSyncStateRequest = Message<"copilot.v1.GetProjectSyncState
  * Use `create(GetProjectSyncStateRequestSchema)` to create a new message.
  */
 export const GetProjectSyncStateRequestSchema: GenMessage<GetProjectSyncStateRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 43);
+  messageDesc(file_copilot_v1_tasks_access, 49);
 
 /**
  * @generated from message copilot.v1.ProjectSyncSourceState
@@ -1174,7 +1286,7 @@ export type ProjectSyncSourceState = Message<"copilot.v1.ProjectSyncSourceState"
  * Use `create(ProjectSyncSourceStateSchema)` to create a new message.
  */
 export const ProjectSyncSourceStateSchema: GenMessage<ProjectSyncSourceState> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 44);
+  messageDesc(file_copilot_v1_tasks_access, 50);
 
 /**
  * @generated from message copilot.v1.GetProjectSyncStateResponse
@@ -1191,7 +1303,7 @@ export type GetProjectSyncStateResponse = Message<"copilot.v1.GetProjectSyncStat
  * Use `create(GetProjectSyncStateResponseSchema)` to create a new message.
  */
 export const GetProjectSyncStateResponseSchema: GenMessage<GetProjectSyncStateResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_access, 45);
+  messageDesc(file_copilot_v1_tasks_access, 51);
 
 /**
  * Who may enter a task project (plan 13 D7-D11, D49, D50): an invite accepted by the invited email, or a join request approved by an owner/admin.
@@ -1247,6 +1359,16 @@ export const TasksAccessService: GenService<{
     methodKind: "unary";
     input: typeof RotateProjectJoinCodeRequestSchema;
     output: typeof RotateProjectJoinCodeResponseSchema;
+  },
+  /**
+   * Owner role: the current join code, empty while join requests are off.
+   *
+   * @generated from rpc copilot.v1.TasksAccessService.GetProjectJoinCode
+   */
+  getProjectJoinCode: {
+    methodKind: "unary";
+    input: typeof GetProjectJoinCodeRequestSchema;
+    output: typeof GetProjectJoinCodeResponseSchema;
   },
   /**
    * @generated from rpc copilot.v1.TasksAccessService.GetJoinTarget
@@ -1343,6 +1465,24 @@ export const TasksAccessService: GenService<{
     methodKind: "unary";
     input: typeof SetProjectPublishRequestSchema;
     output: typeof SetProjectPublishResponseSchema;
+  },
+  /**
+   * Project admin role: fields whose values stay off the public page (plan 13 D26).
+   *
+   * @generated from rpc copilot.v1.TasksAccessService.ListPublicHiddenFields
+   */
+  listPublicHiddenFields: {
+    methodKind: "unary";
+    input: typeof ListPublicHiddenFieldsRequestSchema;
+    output: typeof ListPublicHiddenFieldsResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.TasksAccessService.SetFieldPublicHidden
+   */
+  setFieldPublicHidden: {
+    methodKind: "unary";
+    input: typeof SetFieldPublicHiddenRequestSchema;
+    output: typeof SetFieldPublicHiddenResponseSchema;
   },
   /**
    * @generated from rpc copilot.v1.TasksAccessService.RequestProjectSync

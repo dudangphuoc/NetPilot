@@ -11,28 +11,57 @@ export const mainSections: Section[] = [
 ];
 
 export const moreSections: Section[] = [
+  { to: "reports", label: "Layout báo cáo" },
   { to: "history", label: "Lịch sử" },
-  { to: "templates", label: "Template" },
-  { to: "stats", label: "Thống kê" },
 ];
 
 export const settings: Section = { to: "settings", label: "Cài đặt", admin: true };
 
-export const settingsSections = ["general", "access", "fields", "workflows", "integrations", "ai", "bot", "knowledge", "mcp"] as const;
+export const settingsSections = ["general", "members", "fields", "workflows", "jira", "github", "ai", "bot", "knowledge", "mcp"] as const;
 
 export type SettingsSection = (typeof settingsSections)[number];
 
 export const settingsLabels: Record<SettingsSection, string> = {
   general: "Thông tin chung",
-  access: "Quyền truy cập",
+  members: "Thành viên",
   fields: "Trường",
   workflows: "Workflow",
-  integrations: "Jira và GitHub",
+  jira: "Jira",
+  github: "GitHub",
   ai: "Provider AI",
   bot: "BOT",
   knowledge: "Tri thức",
   mcp: "MCP",
 };
+
+export const overviewSections = ["items", "members", "performance", "quality", "reports", "templates", "connections"] as const;
+
+export type OverviewSection = (typeof overviewSections)[number];
+
+export const overviewLabels: Record<OverviewSection, string> = {
+  items: "Task",
+  members: "Thành viên",
+  performance: "Hiệu suất",
+  quality: "Chất lượng",
+  reports: "Báo cáo hợp nhất",
+  templates: "Mẫu",
+  connections: "Kết nối",
+};
+
+export const meSections = ["appearance", "layout", "github", "invites"] as const;
+
+export type MeSection = (typeof meSections)[number];
+
+export const meLabels: Record<MeSection, string> = {
+  appearance: "Giao diện",
+  layout: "Bố cục",
+  github: "Tài khoản GitHub",
+  invites: "Lời mời",
+};
+
+export function isIntegrationsAdmin(me: { isInstanceAdmin: boolean; integrationsAdmin?: boolean }): boolean {
+  return me.isInstanceAdmin || !!me.integrationsAdmin;
+}
 
 const grants: Record<ProjectRole, string[]> = {
   owner: ["*"],

@@ -18,6 +18,7 @@ service ToolService {
   rpc DeleteGlobalMcpServer(DeleteGlobalMcpServerRequest) returns (DeleteGlobalMcpServerResponse);
   // Admin of the project that owns the workspace: the workspace uses exactly these global servers besides its own.
   rpc SetWorkspaceMcpLinks(SetWorkspaceMcpLinksRequest) returns (SetWorkspaceMcpLinksResponse);
+  rpc ListWorkspaceMcpLinks(ListWorkspaceMcpLinksRequest) returns (ListWorkspaceMcpLinksResponse);
 }
 
 message ToolInfo {
@@ -125,5 +126,13 @@ message SetWorkspaceMcpLinksRequest {
 }
 
 message SetWorkspaceMcpLinksResponse {
+  repeated string server_ids = 1;
+}
+
+message ListWorkspaceMcpLinksRequest {
+  string workspace_id = 1;
+}
+
+message ListWorkspaceMcpLinksResponse {
   repeated string server_ids = 1;
 }

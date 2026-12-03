@@ -30,4 +30,12 @@ public sealed partial class IdentityGrpcService
         }));
         return response;
     }
+
+    public override async Task<ListOwnedProjectsResponse> ListOwnedProjects(ListOwnedProjectsRequest r, ServerCallContext context)
+    {
+        var response = new ListOwnedProjectsResponse();
+        response.Projects.AddRange((await mediator.Query(new ListOwnedProjectsQuery(ProtoIds.Parse(r.UserId, "user_id")), context.CancellationToken))
+            .Select(p => new OwnedProject { ProjectId = p.ProjectId.ToString(), Key = p.Key }));
+        return response;
+    }
 }

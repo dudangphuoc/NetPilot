@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
-import { PageHeader, t } from "@copilot/ui";
+import { ErrorBox, PageHeader, t } from "@copilot/ui";
 import { isProjectAdmin, settingsLabels, settingsSections, type SettingsSection } from "./features";
 import { useProject } from "./ProjectScope";
 import { ProjectSettingsGeneral } from "./ProjectSettingsGeneral";
-import { ProjectSettingsAccess } from "./ProjectSettingsAccess";
+import { ProjectSettingsMembers } from "./ProjectSettingsMembers";
 import { ProjectSettingsFields } from "./ProjectSettingsFields";
 import { ProjectSettingsWorkflows } from "./ProjectSettingsWorkflows";
-import { ProjectSettingsIntegrations } from "./ProjectSettingsIntegrations";
+import { ProjectSettingsJira } from "./ProjectSettingsJira";
+import { ProjectSettingsGitHub } from "./ProjectSettingsGitHub";
 import { ProjectSettingsAi } from "./ProjectSettingsAi";
 import { ProjectSettingsBot } from "./ProjectSettingsBot";
 import { ProjectSettingsKnowledge } from "./ProjectSettingsKnowledge";
@@ -14,10 +15,11 @@ import { ProjectSettingsMcp } from "./ProjectSettingsMcp";
 
 const bodies: Record<SettingsSection, () => ReactNode> = {
   general: () => <ProjectSettingsGeneral />,
-  access: () => <ProjectSettingsAccess />,
+  members: () => <ProjectSettingsMembers />,
   fields: () => <ProjectSettingsFields />,
   workflows: () => <ProjectSettingsWorkflows />,
-  integrations: () => <ProjectSettingsIntegrations />,
+  jira: () => <ProjectSettingsJira />,
+  github: () => <ProjectSettingsGitHub />,
   ai: () => <ProjectSettingsAi />,
   bot: () => <ProjectSettingsBot />,
   knowledge: () => <ProjectSettingsKnowledge />,
@@ -27,17 +29,12 @@ const bodies: Record<SettingsSection, () => ReactNode> = {
 export function ProjectSettings({ section }: { section: string }) {
   const project = useProject();
   const current = (settingsSections as readonly string[]).includes(section) ? section as SettingsSection : "general";
-  if (!isProjectAdmin(project.myRole)) {
-    return (
-      <div className="grid flex-1 place-items-center p-6">
-        <div className="max-w-md rounded-xl border border-line bg-surface p-6 text-center text-sm text-fg-muted">{t("Chỉ quản trị hoặc chủ sở hữu project mở được Cài đặt.")}</div>
-      </div>
-    );
-  }
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-4">
-      <PageHeader title={t(settingsLabels[current])}>{project.name}</PageHeader>
-      <div className="space-y-4">{bodies[current]()}</div>
+      <div className="flex flex-col gap-4">
+        <PageHeader title={t(settingsLabels[current])}>{project.name}</PageHeader>
+        {isProjectAdmin(project.myRole) ? bodies[current]() : <ErrorBox error={t("Chỉ quản trị hoặc chủ sở hữu project mở được Cài đặt.")} />}
+      </div>
     </div>
   );
 }

@@ -21,6 +21,7 @@ public sealed partial class IdentityGrpcService(IMediator mediator) : IdentitySe
             Instructions = me.User.Instructions, AvatarUrl = me.User.AvatarFileId is { } a ? $"/files/{a}" : "", CreatedAt = Timestamp.FromDateTimeOffset(me.User.CreatedAt),
             AdminDashboard = me.User.AdminDashboard || me.User.IsInstanceAdmin,
             HostWorkspace = Hosts(context).SlugFor(context.GetHttpContext().Request.Host.Value ?? ""), BaseDomain = Hosts(context).BaseDomain,
+            IntegrationsAdmin = await mediator.Query(new Copilot.Modules.Identity.Users.GetMyIntegrationsAdminQuery(), context.CancellationToken),
         };
         foreach (var w in me.Workspaces)
         {

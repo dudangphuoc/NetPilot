@@ -1,10 +1,10 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { Link, Outlet, useLocation, useParams } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, BarChart3, Bot, ClipboardList, LineChart, FileText, FolderKanban, GitPullRequest, History, ListTodo, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Rocket, Settings } from "lucide-react";
+import { ArrowLeft, BarChart3, Bot, ClipboardList, LayoutTemplate, LineChart, FileText, FolderKanban, Gauge, GitPullRequest, History, ListTodo, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plug, Rocket, Settings, ShieldCheck, Users } from "lucide-react";
 import { api } from "@copilot/client";
-import { cx, LanguageSwitch, Logo, t, ThemeToggle, useSession } from "@copilot/ui";
-import { isProjectAdmin, mainSections, moreSections, settings, settingsLabels, settingsSections, type Section } from "./features";
+import { Avatar, cx, Logo, t, useSession } from "@copilot/ui";
+import { isIntegrationsAdmin, isProjectAdmin, mainSections, meLabels, meSections, moreSections, overviewLabels, overviewSections, settings, settingsLabels, settingsSections, type OverviewSection, type Section } from "./features";
 import { useProjectQuery } from "./ProjectScope";
 import { useViews } from "./taskData";
 import { ViewNav } from "./ViewTabs";
@@ -13,13 +13,18 @@ import { lastViewKey, readBool, readNumber, readString, sidebarCollapsedKey, sid
 const icons: Record<string, ReactNode> = {
   "": <ListTodo size={16} />, prs: <GitPullRequest size={16} />, history: <History size={16} />,
   releases: <Rocket size={16} />, templates: <FileText size={16} />, stats: <BarChart3 size={16} />, settings: <Settings size={16} />,
-  insights: <LineChart size={16} />, bot: <Bot size={16} />,
+  insights: <LineChart size={16} />, bot: <Bot size={16} />, reports: <LayoutTemplate size={16} />,
+};
+
+const overviewIcons: Record<OverviewSection, ReactNode> = {
+  items: <ListTodo size={16} />, members: <Users size={16} />, performance: <Gauge size={16} />, quality: <ShieldCheck size={16} />,
+  reports: <ClipboardList size={16} />, templates: <FileText size={16} />, connections: <Plug size={16} />,
 };
 
 const routes = {
   "": "/p/$projectId", prs: "/p/$projectId/prs", history: "/p/$projectId/history", releases: "/p/$projectId/releases",
   templates: "/p/$projectId/templates", stats: "/p/$projectId/stats", settings: "/p/$projectId/settings",
-  insights: "/p/$projectId/insights", bot: "/p/$projectId/bot",
+  insights: "/p/$projectId/insights", bot: "/p/$projectId/bot", reports: "/p/$projectId/reports",
 } as const;
 
 const linkClass = (on: boolean) => cx("flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-2 hover:text-fg", on ? "bg-surface-2 text-fg" : "text-fg-muted");
@@ -40,6 +45,8 @@ export function Shell() {
   const [width, setWidth] = useState(() => readNumber(sidebarWidthKey, sidebarWidth.def, sidebarWidth.min, sidebarWidth.max));
   const [collapsed, setCollapsed] = useState(() => readBool(sidebarCollapsedKey, false));
   const { projectId } = useParams({ strict: false });
+  const path = useLocation({ select: (l) => l.pathname });
+  const personal = path === "/me" || path.startsWith("/me/");
   const queries = useQueryClient();
   const logout = async () => { await api.auth.logout({}); await queries.invalidateQueries({ queryKey: ["me"] }); };
   const toggle = () => { const next = !collapsed; setCollapsed(next); writeBool(sidebarCollapsedKey, next); };
@@ -57,15 +64,17 @@ export function Shell() {
           </button>
         </div>
         <nav className="flex-1 overflow-y-auto px-2" onClick={() => setNav(false)}>
-          {projectId ? <ProjectNav projectId={projectId} collapsed={collapsed} /> : (
-            <Link to="/" className={linkClass(true)} title={t("Project")}><FolderKanban size={16} /><Label collapsed={collapsed}>{t("Project")}</Label></Link>
+          {personal ? <MeNav path={path} collapsed={collapsed} /> : projectId ? <ProjectNav projectId={projectId} collapsed={collapsed} /> : (
+            <OverviewNav path={path} collapsed={collapsed} />
           )}
         </nav>
         {projectId && <SettingsLink projectId={projectId} collapsed={collapsed} onPick={() => setNav(false)} />}
         <div className={cx("flex items-center gap-2 border-t border-line px-3 py-2 text-xs text-fg-muted", collapsed && "md:flex-col md:px-1")}>
-          <span className={cx("flex-1 truncate", collapsed && "md:hidden")} title={me.email}>{me.name}</span>
-          <ThemeToggle />
-          <LanguageSwitch />
+          <Link to="/me/$section" params={{ section: "appearance" }} onClick={() => setNav(false)} title={t("Cá nhân")}
+            className={cx("flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1 hover:bg-surface-2 hover:text-fg", personal && "bg-surface-2 text-fg")}>
+            <Avatar name={me.name} id={me.userId} size={20} />
+            <span className={cx("truncate", collapsed && "md:hidden")}>{me.name}</span>
+          </Link>
           <button className="btn-ghost px-2 py-1" onClick={logout} title={t("Đăng xuất")}><LogOut size={14} /></button>
         </div>
         {!collapsed && (
@@ -115,14 +124,14 @@ function ProjectNav({ projectId, collapsed }: { projectId: string; collapsed: bo
   if (reportRoutes.some((r) => startsWith(rest, r))) return <ReportNav projectId={projectId} rest={rest} collapsed={collapsed} />;
   const taskOn = rest === "" || rest.startsWith("i/") || rest.startsWith("v/");
   return <>
-    <Link to="/" className="mb-1 flex items-center gap-1 px-2 py-1 text-xs text-fg-muted hover:text-fg" title={t("Tất cả project")}><ArrowLeft size={12} /><Label collapsed={collapsed}>{t("Tất cả project")}</Label></Link>
+    <Link to="/" className="mb-1 flex items-center gap-1 px-2 py-1 text-xs text-fg-muted hover:text-fg" title={t("Về tổng quan")}><ArrowLeft size={12} /><Label collapsed={collapsed}>{t("Về tổng quan")}</Label></Link>
     <div className={cx("mb-2 truncate px-2 text-sm font-semibold", collapsed && "md:hidden")} title={project?.name}>
       {project ? <><span className="mono mr-1 text-xs text-fg-subtle">{project.key}</span>{project.name}</> : "…"}
     </div>
     {mainSections.map((s) => s.to === "" ? <TaskSection key="task" projectId={projectId} rest={rest} on={taskOn} collapsed={collapsed} admin={!!project && isProjectAdmin(project.myRole)} /> : (
       <SectionLink key={s.to} projectId={projectId} section={s} on={startsWith(rest, s.to)} collapsed={collapsed} />
     ))}
-    <Link to="/p/$projectId/history" params={{ projectId }} className={cx(linkClass(false), "mt-2")} title={t("Báo cáo")}>
+    <Link to="/p/$projectId/reports" params={{ projectId }} className={cx(linkClass(false), "mt-2")} title={t("Báo cáo")}>
       <ClipboardList size={16} /><Label collapsed={collapsed}>{t("Báo cáo")}</Label>
     </Link>
   </>;
@@ -160,6 +169,35 @@ function SettingsNav({ projectId, current, collapsed }: { projectId: string; cur
       <Link key={s} to="/p/$projectId/settings/$section" params={{ projectId, section: s }} className={linkClass(s === current)} title={t(settingsLabels[s])}>
         {collapsed ? <span className="hidden text-xs md:inline">{t(settingsLabels[s]).slice(0, 2)}</span> : null}
         <Label collapsed={collapsed}>{t(settingsLabels[s])}</Label>
+      </Link>
+    ))}
+  </>;
+}
+
+function OverviewNav({ path, collapsed }: { path: string; collapsed: boolean }) {
+  const { me } = useSession();
+  const sections = overviewSections.filter((s) => s !== "connections" || isIntegrationsAdmin(me));
+  const on = (s: string) => path === `/overview/${s}` || path.startsWith(`/overview/${s}/`);
+  return <>
+    <div className={cx("mb-2 px-2 text-sm font-semibold", collapsed && "md:hidden")}>{t("Tổng quan")}</div>
+    <Link to="/" className={linkClass(path === "/" || path === "")} title={t("Project")}><FolderKanban size={16} /><Label collapsed={collapsed}>{t("Project")}</Label></Link>
+    {sections.map((s) => (
+      <Link key={s} to="/overview/$section" params={{ section: s }} className={linkClass(on(s))} title={t(overviewLabels[s])}>
+        {overviewIcons[s]}<Label collapsed={collapsed}>{t(overviewLabels[s])}</Label>
+      </Link>
+    ))}
+  </>;
+}
+
+function MeNav({ path, collapsed }: { path: string; collapsed: boolean }) {
+  const current = path.split("/")[2] ?? "appearance";
+  return <>
+    <Link to="/" className="mb-1 flex items-center gap-1 px-2 py-1 text-xs text-fg-muted hover:text-fg" title={t("Quay lại")}><ArrowLeft size={12} /><Label collapsed={collapsed}>{t("Quay lại")}</Label></Link>
+    <div className={cx("mb-2 px-2 text-sm font-semibold", collapsed && "md:hidden")}>{t("Cá nhân")}</div>
+    {meSections.map((s) => (
+      <Link key={s} to="/me/$section" params={{ section: s }} className={linkClass(s === current)} title={t(meLabels[s])}>
+        {collapsed ? <span className="hidden text-xs md:inline">{t(meLabels[s]).slice(0, 2)}</span> : null}
+        <Label collapsed={collapsed}>{t(meLabels[s])}</Label>
       </Link>
     ))}
   </>;

@@ -72,4 +72,12 @@ public sealed class ToolsGrpcService(IMediator mediator, Copilot.Harness.ToolCat
         response.ServerIds.AddRange(ids.Select(id => id.ToString()));
         return response;
     }
+
+    public override async Task<V1.ListWorkspaceMcpLinksResponse> ListWorkspaceMcpLinks(V1.ListWorkspaceMcpLinksRequest r, ServerCallContext context)
+    {
+        var ids = await mediator.Query(new ListWorkspaceMcpLinksQuery(ProtoIds.Parse(r.WorkspaceId, "workspace_id")), context.CancellationToken);
+        var response = new V1.ListWorkspaceMcpLinksResponse();
+        response.ServerIds.AddRange(ids.Select(id => id.ToString()));
+        return response;
+    }
 }
