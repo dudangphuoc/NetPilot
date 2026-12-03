@@ -11,11 +11,9 @@ import { TaskPrs } from "./TaskPrs";
 import { TaskReleases } from "./TaskReleases";
 import { TaskConflicts } from "./TaskConflicts";
 import { TaskJira } from "./TaskJira";
-import { usePolicies } from "./features";
 
 export function TaskDetail({ itemId }: { itemId: string }) {
   const ws = useWorkspaceId();
-  const { on } = usePolicies();
   const item = useQuery({ queryKey: ["task-item", ws, itemId], queryFn: () => api.tasks.getTaskItem({ workspaceId: ws, id: itemId }), enabled: !!ws });
   const row = item.data?.item;
   return (
@@ -31,11 +29,11 @@ export function TaskDetail({ itemId }: { itemId: string }) {
               <div className="text-xs text-fg-subtle">{t("Cập nhật")} <RelTime at={row.updatedAt} /></div>
               {row.deletedRemoteAt && <div className="mt-2 rounded-md border border-line bg-surface-2 px-3 py-2 text-xs text-danger">{t("Issue gốc đã bị xoá ở hệ thống nguồn; task được giữ lại.")}</div>}
             </div>
-            {on("tasks-jira") && <TaskConflicts itemId={row.id} onResolved={() => void item.refetch()} />}
-            {on("tasks-jira") && <TaskJira itemId={row.id} boardStatus={row.status} boardCategory={row.statusCategory} onChanged={() => void item.refetch()} />}
+            <TaskConflicts itemId={row.id} onResolved={() => void item.refetch()} />
+            <TaskJira itemId={row.id} boardStatus={row.status} boardCategory={row.statusCategory} onChanged={() => void item.refetch()} />
             <TaskForm key={`${row.id}:${row.version}`} item={row} onReload={() => void item.refetch()} />
-            {on("tasks-github") && <TaskPrs itemId={row.id} />}
-            {on("tasks-history") && <TaskReleases itemId={row.id} />}
+            <TaskPrs itemId={row.id} />
+            <TaskReleases itemId={row.id} />
             <TaskJournal itemId={row.id} />
             <TaskEvents itemId={row.id} version={row.version} />
           </>

@@ -2,10 +2,10 @@ import { I18nRoot, Login, SessionProvider } from "@copilot/ui";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";
+import { createRootRoute, createRoute, createRouter, Outlet, redirect, RouterProvider } from "@tanstack/react-router";
 import "../../../packages/ui/src/index.css";
 import "./tasks.css";
-import { FeatureGate, Shell } from "./Shell";
+import { Shell } from "./Shell";
 import { TasksPage } from "./TasksPage";
 import { PrsPage } from "./PrsPage";
 import { HistoryPage } from "./HistoryPage";
@@ -13,22 +13,64 @@ import { ReleasesPage } from "./ReleasesPage";
 import { ReleasePage } from "./ReleasePage";
 import { TemplatesPage } from "./TemplatesPage";
 import { StatsPage } from "./StatsPage";
-import { SettingsPage } from "./SettingsPage";
+import { ProjectList } from "./ProjectList";
+import { ProjectScope } from "./ProjectScope";
+import { ProjectSettings } from "./ProjectSettings";
+import { lastProject } from "./features";
 
 const root = createRootRoute({ component: () => <SessionProvider preferHost signedOut={<Login title="Copilot Tasks" />}><Shell /></SessionProvider> });
-const list = createRoute({ getParentRoute: () => root, path: "/", component: () => <TasksPage /> });
-const item = createRoute({ getParentRoute: () => root, path: "/i/$itemId", component: () => <TasksPage itemId={item.useParams().itemId} /> });
-const prs = createRoute({ getParentRoute: () => root, path: "/prs", component: () => <FeatureGate feature="tasks-github"><PrsPage /></FeatureGate> });
-const history = createRoute({ getParentRoute: () => root, path: "/history", component: () => <FeatureGate feature="tasks-history"><HistoryPage /></FeatureGate> });
-const releases = createRoute({ getParentRoute: () => root, path: "/releases", component: () => <FeatureGate feature="tasks-history"><ReleasesPage /></FeatureGate> });
-const release = createRoute({
-  getParentRoute: () => root, path: "/releases/$releaseId",
-  component: () => <FeatureGate feature="tasks-history"><ReleasePage key={release.useParams().releaseId} releaseId={release.useParams().releaseId} /></FeatureGate>,
+const projects = createRoute({ getParentRoute: () => root, path: "/", component: () => <ProjectList /> });
+const project = createRoute({
+  getParentRoute: () => root, path: "/p/$projectId",
+  component: () => { const { projectId } = project.useParams(); return <ProjectScope key={projectId} projectId={projectId}><Outlet /></ProjectScope>; },
 });
-const templates = createRoute({ getParentRoute: () => root, path: "/templates", component: () => <FeatureGate feature="tasks-reports"><TemplatesPage /></FeatureGate> });
-const stats = createRoute({ getParentRoute: () => root, path: "/stats", component: () => <FeatureGate feature="tasks-quality"><StatsPage /></FeatureGate> });
-const settings = createRoute({ getParentRoute: () => root, path: "/settings", component: () => <SettingsPage /> });
-const router = createRouter({ routeTree: root.addChildren([list, item, prs, history, releases, release, templates, stats, settings]), basepath: "/tasks" });
+const items = createRoute({ getParentRoute: () => project, path: "/", component: () => <TasksPage /> });
+const item = createRoute({ getParentRoute: () => project, path: "/i/$itemId", component: () => <TasksPage itemId={item.useParams().itemId} /> });
+const prs = createRoute({ getParentRoute: () => project, path: "/prs", component: () => <PrsPage /> });
+const history = createRoute({ getParentRoute: () => project, path: "/history", component: () => <HistoryPage /> });
+const releases = createRoute({ getParentRoute: () => project, path: "/releases", component: () => <ReleasesPage /> });
+const release = createRoute({
+  getParentRoute: () => project, path: "/releases/$releaseId",
+  component: () => <ReleasePage key={release.useParams().releaseId} releaseId={release.useParams().releaseId} />,
+});
+const templates = createRoute({ getParentRoute: () => project, path: "/templates", component: () => <TemplatesPage /> });
+const stats = createRoute({ getParentRoute: () => project, path: "/stats", component: () => <StatsPage /> });
+const settingsHome = createRoute({
+  getParentRoute: () => project, path: "/settings",
+  beforeLoad: ({ params }) => { throw redirect({ to: "/p/$projectId/settings/$section", params: { projectId: params.projectId, section: "general" } }); },
+});
+const settings = createRoute({
+  getParentRoute: () => project, path: "/settings/$section",
+  component: () => <ProjectSettings key={settings.useParams().section} section={settings.useParams().section} />,
+});
+
+function toProject(): string {
+  const id = lastProject();
+  if (!id) throw redirect({ to: "/" });
+  return id;
+}
+
+const legacyItem = createRoute({
+  getParentRoute: () => root, path: "/i/$itemId",
+  beforeLoad: ({ params }) => { throw redirect({ to: "/p/$projectId/i/$itemId", params: { projectId: toProject(), itemId: params.itemId } }); },
+});
+const legacyReleases = createRoute({
+  getParentRoute: () => root, path: "/releases",
+  beforeLoad: () => { throw redirect({ to: "/p/$projectId/releases", params: { projectId: toProject() } }); },
+});
+const legacyRelease = createRoute({
+  getParentRoute: () => root, path: "/releases/$releaseId",
+  beforeLoad: ({ params }) => { throw redirect({ to: "/p/$projectId/releases/$releaseId", params: { projectId: toProject(), releaseId: params.releaseId } }); },
+});
+
+const router = createRouter({
+  routeTree: root.addChildren([
+    projects,
+    project.addChildren([items, item, prs, history, releases, release, templates, stats, settingsHome, settings]),
+    legacyItem, legacyReleases, legacyRelease,
+  ]),
+  basepath: "/tasks",
+});
 declare module "@tanstack/react-router" { interface Register { router: typeof router } }
 
 const queries = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });

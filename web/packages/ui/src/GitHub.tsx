@@ -6,7 +6,13 @@ import { t } from "./i18n";
 import { useWorkspaceId } from "./session";
 
 export function useGitHubStatus() {
-  return useQuery({ queryKey: ["task-github-status"], queryFn: () => api.tasksGitHub.getTaskGitHubStatus({}), staleTime: 30_000 });
+  const ws = useWorkspaceId();
+  return useQuery({
+    queryKey: ["task-github-status", ws],
+    queryFn: async () => (await api.tasksGitHub.getTaskGitHubProjectApp({ workspaceId: ws })).app,
+    enabled: !!ws,
+    staleTime: 30_000,
+  });
 }
 
 export function useGitHubSettings(on = true) {
@@ -20,13 +26,14 @@ export function useGitHubSettings(on = true) {
 }
 
 export function GitHubConnect({ label }: { label?: string }) {
+  const ws = useWorkspaceId();
   const queries = useQueryClient();
   const [flow, setFlow] = useState<StartTaskGitHubLoginResponse | null>(null);
   const [status, setStatus] = useState("");
   const [tick, setTick] = useState(0);
   const [error, setError] = useState("");
   const start = useMutation({
-    mutationFn: () => api.tasksGitHub.startTaskGitHubLogin({}),
+    mutationFn: () => api.tasksGitHub.startTaskGitHubLogin({ workspaceId: ws }),
     onSuccess: (r) => { setFlow(r); setStatus("pending"); setError(""); },
   });
   useEffect(() => {
@@ -35,11 +42,11 @@ export function GitHubConnect({ label }: { label?: string }) {
       api.tasksGitHub.pollTaskGitHubLogin({ loginId: flow.loginId }).then(async (r) => {
         if (r.status === "pending") { setTick((n) => n + 1); return; }
         setStatus(r.status);
-        if (r.status === "connected") await queries.invalidateQueries({ queryKey: ["task-github-status"] });
+        if (r.status === "connected") await queries.invalidateQueries({ queryKey: ["task-github-status", ws] });
       }, (e: unknown) => { setError(errorMessage(e)); setStatus("error"); });
     }, Math.max(flow.intervalSeconds, 2) * 1000);
     return () => clearTimeout(timer);
-  }, [flow, status, tick, queries]);
+  }, [flow, status, tick, queries, ws]);
   const busy = start.isPending || status === "pending";
   return (
     <div className="space-y-2 text-sm">

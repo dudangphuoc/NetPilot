@@ -32,13 +32,13 @@ export function SettingsGitHubMode() {
         <form className="space-y-3 text-sm" autoComplete="off" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
           <ModeChoice value={chosen} disabled={!admin || save.isPending} onChange={setMode} />
           {chosen === "token" && <TokenFields saved={s} token={token} secret={secret} disabled={!admin} setToken={setToken} setSecret={setSecret} />}
-          {save.isSuccess && <div className="text-xs text-success">{t("Đã lưu cấu hình GitHub của workspace.")}</div>}
+          {save.isSuccess && <div className="text-xs text-success">{t("Đã lưu cấu hình GitHub của project.")}</div>}
           {admin ? (
             <div className="flex flex-wrap items-center justify-end gap-2">
               <SettingsGitHubTest />
               <button className="btn-primary" disabled={needsToken || needsSecret || save.isPending}>{t("Lưu")}</button>
             </div>
-          ) : <div className="text-xs text-fg-subtle">{t("Chỉ quản trị task của workspace đổi được cách kết nối.")}</div>}
+          ) : <div className="text-xs text-fg-subtle">{t("Chỉ quản trị project đổi được cách kết nối.")}</div>}
         </form>
       )}
     </Card>
@@ -47,8 +47,8 @@ export function SettingsGitHubMode() {
 
 function ModeChoice({ value, disabled, onChange }: { value: string; disabled: boolean; onChange: (mode: string) => void }) {
   const options = [
-    { key: "app", label: t("GitHub App"), hint: t("Dùng GitHub App của máy chủ; mỗi người nối GitHub (device flow) để merge nhân danh mình.") },
-    { key: "token", label: t("Personal access token"), hint: t("Dùng token của workspace (ghp_… hoặc github_pat_…); merge và review chạy dưới tài khoản chủ token, không cần nối GitHub.") },
+    { key: "app", label: t("GitHub App"), hint: t("Dùng GitHub App riêng của project; mỗi người nối GitHub (device flow) để merge nhân danh mình.") },
+    { key: "token", label: t("Personal access token"), hint: t("Dùng token của project (ghp_… hoặc github_pat_…); merge và review chạy dưới tài khoản chủ token, không cần nối GitHub.") },
   ];
   return (
     <div className="space-y-2">

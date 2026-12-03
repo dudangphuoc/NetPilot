@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { languages, setLanguage, t, useLanguage, type Lang } from "./i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, errorReason, type GetMeResponse, type Membership } from "@copilot/client";
+import { create } from "@bufbuild/protobuf";
+import { api, errorReason, MembershipSchema, type GetMeResponse, type Membership } from "@copilot/client";
 
 let appliedFor: string | null = null;
 
@@ -38,6 +39,12 @@ export function useSession(): Session {
   const s = useContext(SessionContext);
   if (!s) throw new Error("useSession outside SessionProvider");
   return s;
+}
+
+export function WorkspaceScope({ workspaceId, name, role, permissions, children }: { workspaceId: string; name: string; role: string; permissions: string[]; children: ReactNode }) {
+  const outer = useSession();
+  const workspace = create(MembershipSchema, { workspaceId, slug: "", name, role, permissions });
+  return <SessionContext.Provider value={{ ...outer, workspace }}>{children}</SessionContext.Provider>;
 }
 
 export function useCan(): (permission: string) => boolean {
