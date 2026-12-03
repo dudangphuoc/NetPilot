@@ -466,3 +466,215 @@ def pdf_render(req: PdfReq):
     sheets = [CSS(string=BASE_CSS, url_fetcher=fetcher), CSS(string=req.css or "/* */", url_fetcher=fetcher)]
     pdf = HTML(string=req.html, url_fetcher=fetcher, base_url=None).write_pdf(stylesheets=sheets)
     return Result(files=[out((safe_name(req.title) or "report") + ".pdf", "application/pdf", pdf)])
+
+
+# ---------- report layout import (plan 13 D39 step 1) ----------
+
+MAX_LAYOUT_FILE = 20 * 1024 * 1024
+MAX_LAYOUT_ATTACHMENTS = 10
+MAX_LAYOUT_ATTACHMENT = 5 * 1024 * 1024
+MAX_LAYOUT_BLOCKS = 200
+MAX_LAYOUT_TEXT = 4000
+MAX_LAYOUT_ROWS = 50
+IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp"}
+IMAGE_EXT = {v: k for k, v in IMAGE_TYPES.items()}
+
+
+class LayoutExtractReq(BaseModel):
+    file: InFile
+
+
+class LayoutDraft:
+    def __init__(self):
+        self.blocks, self.files, self.warnings = [], [], []
+
+    def add(self, kind: str, text: str, **extra):
+        text = text.strip() if kind == "bullet_list" else " ".join(text.split())
+        if not text:
+            return
+        block = {"type": kind, "text": text[:MAX_LAYOUT_TEXT]}
+        block.update(extra)
+        self.blocks.append(block)
+
+    def table(self, rows):
+        cleaned = [[" ".join(str(c).split())[:500] for c in r] for r in rows if any(str(c).strip() for c in r)]
+        if cleaned:
+            self.blocks.append({"type": "table", "rows": cleaned[:MAX_LAYOUT_ROWS]})
+
+    def attach(self, name: str, media_type: str, data: bytes):
+        if len(self.files) >= MAX_LAYOUT_ATTACHMENTS:
+            self.warnings.append("attachment limit reached")
+            return
+        if len(data) > MAX_LAYOUT_ATTACHMENT:
+            self.warnings.append(f"{name} is larger than 5 MB")
+            return
+        self.blocks.append({"type": "image", "attachment": len(self.files)})
+        self.files.append(out(safe_name(name) or f"image{len(self.files) + 1}", media_type, data))
+
+
+@app.post("/ops/layout_extract", response_model=Result)
+def layout_extract(req: LayoutExtractReq):
+    """Any report file → ordered blocks (heading, paragraph, bullet_list, table, image) plus embedded images as files."""
+    data, e = raw(req.file), ext(req.file.name)
+    if len(data) > MAX_LAYOUT_FILE:
+        raise HTTPException(413, "file is larger than 20 MB")
+    draft = LayoutDraft()
+    if e == ".pdf":
+        layout_pdf(data, draft)
+    elif e == ".docx":
+        check_docx_archive(data)
+        layout_docx(data, draft)
+    elif e == ".pptx":
+        layout_pptx(data, draft)
+    elif e in (".xlsx", ".xls", ".csv"):
+        for name, df in read_tables(req.file).items():
+            draft.add("heading", str(name), level=2)
+            draft.table([[str(c) for c in df.columns]] + df.head(MAX_LAYOUT_ROWS).fillna("").astype(str).values.tolist())
+    elif e in (".html", ".htm", ".md", ".markdown", ".txt"):
+        text = data.decode("utf-8", errors="replace")
+        if e not in (".html", ".htm"):
+            import markdown
+            text = markdown.markdown(text, extensions=["tables"])
+        layout_html(text, draft)
+    elif e in IMAGE_TYPES:
+        draft.attach(req.file.name, IMAGE_TYPES[e], data)
+    else:
+        raise HTTPException(400, "unsupported file type")
+    if len(draft.blocks) > MAX_LAYOUT_BLOCKS:
+        draft.warnings.append(f"only the first {MAX_LAYOUT_BLOCKS} blocks are kept")
+    blocks = draft.blocks[:MAX_LAYOUT_BLOCKS]
+    return Result(text=f"{len(blocks)} blocks", data={"blocks": blocks, "warnings": draft.warnings[:20]}, files=draft.files)
+
+
+def layout_pdf(data: bytes, draft: LayoutDraft):
+    """Lines keep their font size; a size well above the median is a heading. Consecutive lines split into the same number of
+    columns (gaps wider than ~1.5 characters) form a table."""
+    from pypdf import PdfReader
+    lines = []
+    for page in PdfReader(io.BytesIO(data)).pages:
+        rows = {}
+
+        def visit(text, cm, tm, font, size):
+            if text.strip():
+                scale = abs(tm[3] * cm[3]) or 1
+                y = round((tm[5] * cm[3] + cm[5]) / 2)
+                rows.setdefault(y, []).append((tm[4] * cm[0] + cm[4], text.strip(), (size or 10) * scale))
+
+        page.extract_text(visitor_text=visit)
+        for y in sorted(rows, reverse=True):
+            lines.append(pdf_cells(sorted(rows[y])))
+    if not lines:
+        return
+    sizes = sorted(size for _, size in lines)
+    body = sizes[len(sizes) // 2]
+    table = []
+    for cells, size in lines:
+        if len(cells) >= 2 and (not table or len(table[-1]) == len(cells)):
+            table.append(cells)
+            continue
+        pdf_flush(table, draft)
+        text = " ".join(cells)
+        if size >= body * 1.15 and len(text) <= 200:
+            draft.add("heading", text, level=1 if size >= body * 1.6 else 2)
+        else:
+            draft.add("paragraph", text)
+    pdf_flush(table, draft)
+
+
+def pdf_cells(fragments):
+    cells, end = [], None
+    for x, text, size in fragments:
+        if end is not None and x - end < size * 1.5:
+            cells[-1] += " " + text
+        else:
+            cells.append(text)
+        end = x + len(text) * size * 0.5
+    return cells, max(f[2] for f in fragments)
+
+
+def pdf_flush(table: list, draft: LayoutDraft):
+    if len(table) >= 2:
+        draft.table(table)
+    elif table:
+        draft.add("paragraph", " ".join(table[0]))
+    table.clear()
+
+
+def layout_docx(data: bytes, draft: LayoutDraft):
+    import docx
+    from docx.table import Table
+    from docx.text.paragraph import Paragraph
+    document = docx.Document(io.BytesIO(data))
+    bullets = []
+    for child in document.element.body.iterchildren():
+        tag = child.tag.rsplit("}", 1)[-1]
+        if tag == "tbl":
+            docx_bullets(bullets, draft)
+            draft.table([[c.text for c in row.cells] for row in Table(child, document).rows])
+        elif tag == "p":
+            docx_paragraph(Paragraph(child, document), bullets, draft)
+            docx_images(child, document, draft)
+    docx_bullets(bullets, draft)
+
+
+def docx_paragraph(p, bullets: list, draft: LayoutDraft):
+    style = (p.style.name if p.style is not None else "").lower()
+    numbered = p._p.pPr is not None and p._p.pPr.numPr is not None
+    if numbered or "list" in style:
+        bullets.append(p.text)
+        return
+    docx_bullets(bullets, draft)
+    if style.startswith("heading") or style == "title":
+        digits = "".join(ch for ch in style if ch.isdigit())
+        draft.add("heading", p.text, level=max(1, min(4, int(digits))) if digits else 1)
+    else:
+        draft.add("paragraph", p.text)
+
+
+def docx_images(element, document, draft: LayoutDraft):
+    for blip in element.iter("{http://schemas.openxmlformats.org/drawingml/2006/main}blip"):
+        rid = blip.get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}embed")
+        part = document.part.related_parts.get(rid) if rid else None
+        if part is not None and part.content_type.startswith("image/"):
+            draft.attach(os.path.basename(str(part.partname)), part.content_type, part.blob)
+
+
+def docx_bullets(bullets: list, draft: LayoutDraft):
+    if bullets:
+        draft.add("bullet_list", "\n".join(b.strip() for b in bullets if b.strip()))
+        bullets.clear()
+
+
+def layout_pptx(data: bytes, draft: LayoutDraft):
+    from pptx import Presentation
+    for i, slide in enumerate(Presentation(io.BytesIO(data)).slides):
+        title = slide.shapes.title
+        draft.add("heading", title.text_frame.text if title is not None and title.has_text_frame else "", level=2)
+        if title is None:
+            draft.add("heading", f"Slide {i + 1}", level=2)
+        points = []
+        for shape in slide.shapes:
+            if shape.has_text_frame and (title is None or shape.shape_id != title.shape_id):
+                points += [p.text for p in shape.text_frame.paragraphs if p.text.strip()]
+        draft.add("bullet_list", "\n".join(points))
+
+
+def layout_html(text: str, draft: LayoutDraft):
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup(text, "html.parser")
+    for el in soup.find_all(["h1", "h2", "h3", "h4", "h5", "h6", "p", "ul", "ol", "table", "img"]):
+        if el.name != "img" and el.find_parent(["ul", "ol", "table"]) is not None:
+            continue
+        if el.name[0] == "h" and el.name[1:].isdigit():
+            draft.add("heading", el.get_text(" ", strip=True), level=min(4, int(el.name[1:])))
+        elif el.name == "p":
+            draft.add("paragraph", el.get_text(" ", strip=True))
+        elif el.name in ("ul", "ol"):
+            draft.add("bullet_list", "\n".join(li.get_text(" ", strip=True) for li in el.find_all("li")))
+        elif el.name == "table":
+            draft.table([[c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])] for tr in el.find_all("tr")])
+        else:
+            src = el.get("src") or ""
+            if src.startswith("data:image/") and ";base64," in src:
+                media, payload = src[5:].split(";base64,", 1)
+                draft.attach("image" + IMAGE_EXT.get(media, ".png"), media, base64.b64decode(payload))
