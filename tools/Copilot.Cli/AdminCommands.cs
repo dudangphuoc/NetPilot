@@ -31,6 +31,7 @@ public static class AdminCommands
         var pepper = o.Get("pepper") ?? Environment.GetEnvironmentVariable("COPILOT_TOKEN_PEPPER") ?? "";
         var config = new ConfigurationBuilder().AddInMemoryCollection([new("Security:TokenPepper", pepper)]).Build();
         var services = new ServiceCollection();
+        services.AddLogging();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IClock, SystemClock>();
         services.AddCopilotData(o.Connection);

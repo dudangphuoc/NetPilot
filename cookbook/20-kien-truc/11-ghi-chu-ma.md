@@ -152,3 +152,4 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
 - `SaveJiraConnection`: đổi `base_url` (đã chuẩn hoá) bị từ chối `TASKS_JIRA_SITE_CHANGE_HAS_LINKS` khi kết nối đã có
   `links` hoặc một lần đồng bộ đang giữ lease (< 10 phút) — link và cursor cũ trỏ issue của site cũ, `JiraPusher.UpdateAsync`
   sẽ ghi đè issue không liên quan ở site mới. Kết nối chưa có link đổi site được (vẫn phải nhập lại token).
+- CLI quản trị (`tools/Copilot.Cli/AdminCommands.cs`) dựng ServiceProvider riêng với `ValidateOnBuild`: thêm dịch vụ cần `ILogger<T>` vào module Identity thì CLI phải có `AddLogging()`, nếu không container node chết lúc bootstrap. Kịch bản không bắt được lỗi này; chỉ stack mới thấy.
