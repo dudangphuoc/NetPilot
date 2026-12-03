@@ -8,6 +8,7 @@ public static class ItemDiff
     public static List<TaskFieldChange> Compute(ItemRow? a, ItemRow b)
     {
         List<TaskFieldChange> changes = [];
+        Add(changes, "key", a?.Key, b.Key, TasksJson.Of);
         Add(changes, "project_id", a?.ProjectId, b.ProjectId, TasksJson.Of);
         Add(changes, "title", a?.Title, b.Title, TasksJson.Of);
         Add(changes, "description", a?.Description, b.Description, TasksJson.Of);

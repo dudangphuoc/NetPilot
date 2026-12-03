@@ -13,11 +13,13 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
         RequireSource(source);
         await RequireRefsAsync(d.WorkspaceId, d.ProjectId, d.AssigneePersonId, ct);
         var at = d.At ?? clock.UtcNow;
+        var id = Ids.New();
         var key = d.Key ?? await NextKeyAsync(d.WorkspaceId, d.ProjectId, ct);
-        var row = ItemRules.Normalize(new ItemRow(Ids.New(), d.WorkspaceId, d.ProjectId, key, d.Title, d.Description, d.Status, d.StatusCategory,
+        if (d.Key is not null) await ReserveKeyAsync(d.WorkspaceId, d.Key.Trim(), id, ct);
+        var row = ItemRules.Normalize(new ItemRow(id, d.WorkspaceId, d.ProjectId, key, d.Title, d.Description, d.Status, d.StatusCategory,
             d.AssigneePersonId, d.ReporterPersonId, d.Priority, d.DueAt, d.EstimateSeconds, d.StoryPoints, d.Labels, null, at, at, 1));
-        await db.InsertItemAsync(row.Id, row.WorkspaceId, row.ProjectId, row.Key, row.Title, row.Description, row.Status, row.StatusCategory,
-            row.AssigneePersonId, row.ReporterPersonId, row.Priority, row.DueAt, row.EstimateSeconds, row.StoryPoints, row.Labels, at, ct);
+        await KeyGuard.RunAsync(() => db.InsertItemAsync(row.Id, row.WorkspaceId, row.ProjectId, row.Key, row.Title, row.Description, row.Status, row.StatusCategory,
+            row.AssigneePersonId, row.ReporterPersonId, row.Priority, row.DueAt, row.EstimateSeconds, row.StoryPoints, row.Labels, at, ct));
         return await RecordAsync(ItemDiff.Compute(null, row), row, true, source, d.ActorPersonId, at, ct);
     }
 
@@ -31,10 +33,11 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
         if (fields.Count == 0) return null;
         if (next.ProjectId != current.ProjectId || next.AssigneePersonId != current.AssigneePersonId)
             await RequireRefsAsync(next.WorkspaceId, next.ProjectId, next.AssigneePersonId, ct);
+        if (next.Key != current.Key) await ReserveKeyAsync(next.WorkspaceId, next.Key, next.Id, ct);
         var at = patch.At ?? clock.UtcNow;
-        var updated = await db.UpdateItemAsync(next.WorkspaceId, next.Id, current.Version, next.ProjectId, next.Title, next.Description, next.Status,
+        var updated = await KeyGuard.RunAsync(() => db.UpdateItemAsync(next.WorkspaceId, next.Id, current.Version, next.Key, next.ProjectId, next.Title, next.Description, next.Status,
             next.StatusCategory, next.AssigneePersonId, next.Priority, next.DueAt, next.EstimateSeconds, next.StoryPoints, next.Labels, next.DeletedRemoteAt,
-            at, ct);
+            at, ct));
         if (updated == 0) throw new ConcurrencyConflictException();
         return await RecordAsync(fields, next with { Version = current.Version + 1, UpdatedAt = at }, false, source, patch.ActorPersonId, at, ct);
     }
@@ -59,6 +62,12 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
             ? await db.GetProjectKeyAsync(workspaceId, p, ct) ?? throw new NotFoundException("TASKS_PROJECT_NOT_FOUND", "No such project")
             : "T";
         return $"{prefix}-{await db.NextItemNumberAsync(workspaceId, prefix, ct)}";
+    }
+
+    private async Task ReserveKeyAsync(Guid workspaceId, string key, Guid itemId, CancellationToken ct)
+    {
+        if (await db.ItemKeyTakenAsync(workspaceId, key, itemId, ct)) throw KeyGuard.Taken(key);
+        if (KeyGuard.Split(key) is { } parts) await db.BumpKeyCounterAsync(workspaceId, parts.Prefix, parts.Number, ct);
     }
 
     private async Task RequireRefsAsync(Guid workspaceId, Guid? projectId, Guid? assigneePersonId, CancellationToken ct)

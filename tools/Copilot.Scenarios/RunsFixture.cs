@@ -26,7 +26,7 @@ public sealed class RunsFixture : IAsyncDisposable
     public RunsFixture(ScratchDatabase db)
     {
         _db = db;
-        var config = new ConfigurationBuilder().AddInMemoryCollection([new("Security:TokenPepper", "scenario-pepper-0123456789-0123456789"), new("Mcp:ApprovalWaitSeconds", "4"), new("Knowledge:AllowPrivateConnectorHosts", "true"), new("Sandbox:Url", Sandbox.BaseUri.ToString()),
+        var config = new ConfigurationBuilder().AddInMemoryCollection([new("Security:TokenPepper", "scenario-pepper-0123456789-0123456789"), new("Mcp:ApprovalWaitSeconds", "4"), new("Knowledge:AllowPrivateConnectorHosts", "true"), new("Sandbox:Url", Sandbox.BaseUri.ToString()), new("TasksJira:AllowAnyHost", "true"),
                 new("Security:SecretKeys", "1:" + Convert.ToBase64String("scenario-secretbox-key-32-bytes!"u8.ToArray()))])
             .AddInMemoryCollection(GitHub.Settings())
             .AddEnvironmentVariables().Build();
@@ -65,6 +65,7 @@ public sealed class RunsFixture : IAsyncDisposable
     private void RegisterTasks(ServiceCollection services, IConfiguration config)
     {
         Copilot.Modules.Tasks.TasksModule.Register(services, config);
+        Copilot.Modules.Tasks.Jira.TasksJiraModule.Register(services, config);
         Copilot.Modules.Tasks.History.HistoryModule.Register(services, config);
         Copilot.Modules.Tasks.Reports.ReportsModule.Register(services, config);
         Copilot.Modules.Tasks.GitHub.TasksGitHubModule.Register(services, config);

@@ -6,6 +6,7 @@ public static class ItemPatching
 {
     public static ItemRow Apply(ItemRow row, TaskItemFields f) => row with
     {
+        Key = f.Key ?? row.Key,
         ProjectId = f.ProjectId is { } project ? project.Value : row.ProjectId,
         Title = f.Title ?? row.Title,
         Description = f.Description ?? row.Description,
