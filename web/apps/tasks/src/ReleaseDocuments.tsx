@@ -5,7 +5,7 @@ import { Sparkles } from "lucide-react";
 import { api, errorMessage, type TaskRelease, type TaskReleaseDocument } from "@copilot/client";
 import { Card, ConfirmDialog, ErrorBox, Field, RelTime, Skeleton, Tabs, t, useWorkspaceId } from "@copilot/ui";
 import { Markdown } from "./Markdown";
-import { MarkdownEditor } from "./MarkdownEditor";
+import { RichTextEditor } from "./editor/RichTextEditor";
 import { useProject } from "./ProjectScope";
 import { useProjectCan } from "./projectCan";
 
@@ -119,7 +119,7 @@ function DraftDocs({ release, kinds, docs, tab }: { release: TaskRelease; kinds:
   return <>
     <ErrorBox error={error ? errorMessage(error) : null} />
     <fieldset disabled={!writable || busy} className="space-y-3">
-      <MarkdownEditor value={bodies[tab] ?? ""} onChange={(v) => setBodies((b) => ({ ...b, [tab]: v }))} tall />
+      <RichTextEditor value={bodies[tab] ?? ""} onChange={(v) => setBodies((b) => ({ ...b, [tab]: v }))} tall />
       {doc?.updatedAt && <div className="text-xs text-fg-subtle">{t("Cập nhật")} <RelTime at={doc.updatedAt} /></div>}
       <div className="flex flex-wrap items-end gap-2">
         <div className="min-w-48 flex-1"><Field label={t("Yêu cầu thêm cho Copilot (tuỳ chọn)")}><input className="input" value={instructions} onChange={(e) => setInstructions(e.target.value)} /></Field></div>

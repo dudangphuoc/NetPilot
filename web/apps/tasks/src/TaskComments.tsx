@@ -1,50 +1,84 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, errorMessage, type TaskComment } from "@copilot/client";
-import { Empty, ErrorBox, RelTime, Skeleton, t, useWorkspaceId } from "@copilot/ui";
+import { timestampDate } from "@bufbuild/protobuf/wkt";
+import { Pencil, Trash2 } from "lucide-react";
+import { api, errorMessage, type TaskCommentV2 } from "@copilot/client";
+import { Badge, Card, ErrorBox, RelTime, Skeleton, t, useWorkspaceId } from "@copilot/ui";
 import { Markdown } from "./Markdown";
-import { MarkdownEditor } from "./MarkdownEditor";
+import { RichTextEditor } from "./editor/RichTextEditor";
 import { SourceBadge } from "./SourceBadge";
-import { useProjectCan } from "./projectCan";
 
-export function TaskComments({ itemId }: { itemId: string }) {
+export function TaskComments({ itemId, canWrite }: { itemId: string; canWrite: boolean }) {
   const ws = useWorkspaceId();
-  const can = useProjectCan();
   const queries = useQueryClient();
   const key = ["task-comments", ws, itemId];
-  const comments = useQuery({ queryKey: key, queryFn: () => api.tasks.listTaskComments({ workspaceId: ws, itemId, limit: 500 }), enabled: !!ws });
+  const refresh = () => void queries.invalidateQueries({ queryKey: key });
+  const comments = useQuery({ queryKey: key, queryFn: () => api.tasksDetail.listTaskCommentsV2({ workspaceId: ws, itemId, limit: 500 }), enabled: !!ws });
   const [body, setBody] = useState("");
   const add = useMutation({
     mutationFn: () => api.tasks.addTaskComment({ workspaceId: ws, itemId, body }),
-    onSuccess: () => { setBody(""); void queries.invalidateQueries({ queryKey: key }); },
+    onSuccess: () => { setBody(""); refresh(); },
   });
   const rows = comments.data?.comments ?? [];
+  const submit = () => { if (body.trim() && !add.isPending) add.mutate(); };
   return (
-    <div>
-      <ErrorBox error={comments.error ? errorMessage(comments.error) : add.error ? errorMessage(add.error) : null} />
-      {comments.isLoading ? <Skeleton /> : rows.length === 0 ? <Empty>{t("Chưa có bình luận nào.")}</Empty> : (
-        <ol className="space-y-3">{rows.map((c) => <Comment key={c.id} comment={c} />)}</ol>
+    <Card title={rows.length > 0 ? t("Bình luận ({n})", { n: rows.length }) : t("Bình luận")}>
+      <ErrorBox error={comments.error ? errorMessage(comments.error) : null} />
+      {comments.isLoading ? <Skeleton /> : rows.length === 0 ? <p className="text-sm text-fg-subtle">{t("Chưa có bình luận nào.")}</p> : (
+        <ol className="space-y-3">{rows.map((c) => <Comment key={c.id} comment={c} onChanged={refresh} />)}</ol>
       )}
-      {can("tasks.write") && (
-        <form className="mt-3 space-y-2" onSubmit={(e) => { e.preventDefault(); if (body.trim()) add.mutate(); }}>
-          <MarkdownEditor value={body} onChange={setBody} placeholder={t("Viết bình luận (Markdown)…")} />
+      {canWrite && (
+        <form className="mt-4 space-y-2 border-t border-line pt-3" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+          <ErrorBox error={add.error ? errorMessage(add.error) : null} />
+          <RichTextEditor value={body} onChange={setBody} placeholder={t("Viết bình luận (Markdown)…")} upload={{ workspaceId: ws, itemId }} onSubmit={submit} />
           <div className="flex justify-end"><button className="btn-primary" disabled={!body.trim() || add.isPending}>{t("Gửi")}</button></div>
         </form>
       )}
-    </div>
+    </Card>
   );
 }
 
-function Comment({ comment }: { comment: TaskComment }) {
+function Comment({ comment, onChanged }: { comment: TaskCommentV2; onChanged: () => void }) {
+  const ws = useWorkspaceId();
+  const [draft, setDraft] = useState<string | null>(null);
+  const update = useMutation({
+    mutationFn: (body: string) => api.tasksDetail.updateTaskComment({ workspaceId: ws, commentId: comment.id, body }),
+    onSuccess: () => { setDraft(null); onChanged(); },
+  });
+  const remove = useMutation({
+    mutationFn: () => api.tasksDetail.deleteTaskComment({ workspaceId: ws, commentId: comment.id }),
+    onSuccess: onChanged,
+  });
+  const save = () => { if (draft !== null && draft.trim() && !update.isPending) update.mutate(draft); };
+  const error = update.error ?? remove.error;
   return (
-    <li className="border-t border-line pt-2 first:border-t-0 first:pt-0">
-      <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-fg-muted">
+    <li className="border-t border-line pt-3 first:border-t-0 first:pt-0">
+      <div className="mb-1 flex min-h-7 flex-wrap items-center gap-2 text-xs text-fg-muted">
         <span className="font-medium text-fg">{comment.authorName || t("Không rõ người viết")}</span>
-        <SourceBadge source={comment.source} externalId={comment.externalId} />
-        <span className="ml-auto"><RelTime at={comment.at} /></span>
+        {comment.source === "jira" ? <Badge tone="sky">{t("Jira")}</Badge> : <SourceBadge source={comment.source} externalId={comment.externalId} />}
+        <RelTime at={comment.at} />
+        {comment.editedAt && !comment.deleted && <span className="text-fg-subtle" title={timestampDate(comment.editedAt).toLocaleString()}>{t("đã sửa")}</span>}
+        {draft === null && !comment.deleted && (comment.canEdit || comment.canDelete) && (
+          <span className="ml-auto flex gap-0.5">
+            {comment.canEdit && <button type="button" className="btn-ghost h-7 px-1.5" title={t("Sửa bình luận")} aria-label={t("Sửa bình luận")}
+              onClick={() => { update.reset(); setDraft(comment.body); }}><Pencil size={13} /></button>}
+            {comment.canDelete && <button type="button" className="btn-ghost h-7 px-1.5" title={t("Xoá bình luận")} aria-label={t("Xoá bình luận")} disabled={remove.isPending}
+              onClick={() => { if (window.confirm(t("Xoá bình luận này?"))) remove.mutate(); }}><Trash2 size={13} /></button>}
+          </span>
+        )}
       </div>
-      <Markdown text={comment.body} />
-      <PushRefused error={comment.pushError} />
+      <ErrorBox error={error ? errorMessage(error) : null} />
+      {comment.deleted ? <p className="text-sm italic text-fg-subtle">{t("Bình luận đã xoá")}</p>
+        : draft !== null ? (
+          <div className="space-y-2">
+            <RichTextEditor value={draft} onChange={setDraft} autoFocus upload={{ workspaceId: ws, itemId: comment.itemId }} onSubmit={save} />
+            <div className="flex justify-end gap-2">
+              <button type="button" className="btn-ghost" disabled={update.isPending} onClick={() => setDraft(null)}>{t("Huỷ")}</button>
+              <button type="button" className="btn-primary" disabled={!draft.trim() || update.isPending} onClick={save}>{t("Lưu")}</button>
+            </div>
+          </div>
+        ) : <Markdown text={comment.body} />}
+      {!comment.deleted && <PushRefused error={comment.pushError} />}
     </li>
   );
 }

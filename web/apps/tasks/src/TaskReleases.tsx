@@ -11,8 +11,9 @@ export function TaskReleases({ itemId }: { itemId: string }) {
     enabled: !!ws,
   });
   const rows = releases.data?.releases ?? [];
+  if (!releases.error && rows.length === 0) return null;
   return (
-    <Card title={t("Release")} className="mt-4">
+    <Card title={t("Release")}>
       <ErrorBox error={releases.error ? errorMessage(releases.error) : null} />
       {releases.isLoading ? <Skeleton /> : releases.error ? null : rows.length === 0 ? <Empty>{t("Task chưa nằm trong release nào.")}</Empty> : (
         <div className="space-y-2">

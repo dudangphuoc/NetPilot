@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { api, errorMessage, errorReason, type ProjectItemGroup, type ProjectView, type TaskItem } from "@copilot/client";
 import { Empty, ErrorBox, Skeleton, t, useWorkspaceId } from "@copilot/ui";
@@ -14,6 +13,7 @@ import { ViewBoard } from "./ViewBoard";
 import { RoadmapView } from "./RoadmapView";
 import { JiraButtons } from "./JiraImport";
 import { useProjectCan } from "./projectCan";
+import { SyncNow } from "./task/SyncNow";
 
 export function useCurrentView(viewId?: string) {
   const project = useProject();
@@ -33,6 +33,7 @@ export function TaskList({ viewId, activeId }: { viewId?: string; activeId?: str
     <div className="flex min-h-0 flex-1 flex-col p-3">
       <div className="mb-2 flex flex-wrap items-center gap-2 border-b border-line pb-2">
         <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">{view?.name ?? ""}</h1>
+        {can("tasks.admin") && <SyncNow projectId={project.id} />}
         {can("tasks.admin") && <JiraButtons />}
       </div>
       <ErrorBox error={error ? errorMessage(error) : null} />
@@ -82,21 +83,18 @@ function NewTask() {
   const ws = useWorkspaceId();
   const project = useProject();
   const [title, setTitle] = useState("");
+  const box = useRef<HTMLInputElement>(null);
   const invalidate = useInvalidateItems();
-  const navigate = useNavigate();
   const create = useMutation({
-    mutationFn: () => api.tasks.createTaskItem({ workspaceId: ws, title: title.trim(), projectId: project.id }),
-    onSuccess: (r) => {
-      setTitle("");
-      invalidate();
-      if (r.item) void navigate({ to: "/p/$projectId/i/$itemId", params: { projectId: project.id, itemId: r.item.id } });
-    },
+    mutationFn: (value: string) => api.tasks.createTaskItem({ workspaceId: ws, title: value, projectId: project.id }),
+    onSuccess: () => { setTitle(""); invalidate(); },
+    onSettled: () => box.current?.focus(),
   });
   return (
-    <form className="mb-3" onSubmit={(e) => { e.preventDefault(); if (title.trim()) create.mutate(); }}>
+    <form className="mb-3" onSubmit={(e) => { e.preventDefault(); if (title.trim() && !create.isPending) create.mutate(title.trim()); }}>
       <ErrorBox error={create.error ? errorMessage(create.error) : null} />
       <div className="flex gap-2">
-        <input className="input flex-1" placeholder={t("Task mới…")} value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input ref={box} className="input flex-1" placeholder={t("Task mới… (Enter để tạo)")} aria-label={t("Tiêu đề task mới")} value={title} onChange={(e) => setTitle(e.target.value)} />
         <button className="btn-primary" disabled={!title.trim() || create.isPending}>{t("Tạo")}</button>
       </div>
     </form>

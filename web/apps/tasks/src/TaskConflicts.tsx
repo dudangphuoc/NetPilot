@@ -30,7 +30,7 @@ export function TaskConflicts({ itemId, onResolved }: { itemId: string; onResolv
   if (conflicts.error) return <ErrorBox error={errorMessage(conflicts.error)} />;
   if (mine.length === 0) return null;
   return (
-    <Card className="mb-4" title={<span className="inline-flex items-center gap-1"><AlertTriangle size={14} className="text-danger" />{t("Xung đột với Jira ({n})", { n: mine.length })}</span>}>
+    <Card title={<span className="inline-flex items-center gap-1"><AlertTriangle size={14} className="text-danger" />{t("Xung đột với Jira ({n})", { n: mine.length })}</span>}>
       <p className="mb-2 text-xs text-fg-muted">{t("Cả Copilot và Jira cùng sửa các trường này. Chọn giá trị bên nào được giữ cho cả hai phía.")}</p>
       <div className="space-y-3">{mine.map((c) => <Conflict key={c.field} conflict={c} onResolved={onResolved} />)}</div>
     </Card>

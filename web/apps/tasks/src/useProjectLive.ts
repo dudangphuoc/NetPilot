@@ -11,6 +11,9 @@ function flush(queries: QueryClient, projectId: string, kinds: Set<string>, item
       void queries.invalidateQueries({ predicate: (q) => (q.queryKey[0] === "task-item" || q.queryKey[0] === "task-events") && items.has(String(q.queryKey[2])) });
     }
   }
+  if (kinds.has("comment") && items.size > 0) {
+    void queries.invalidateQueries({ predicate: (q) => q.queryKey[0] === "task-comments" && items.has(String(q.queryKey[2])) });
+  }
   if (kinds.has("view")) { key(["task-project-views", projectId]); key(["task-view-items", projectId]); }
   if (kinds.has("field")) { key(["task-project-fields", projectId]); key(["task-view-items", projectId]); }
   if (kinds.has("workflow")) key(["task-project-workflows", projectId]);

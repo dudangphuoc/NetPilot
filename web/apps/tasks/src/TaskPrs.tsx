@@ -26,8 +26,9 @@ export function TaskPrs({ itemId }: { itemId: string }) {
   });
   const rows = prs.data?.prs ?? [];
   const valid = !!chosenRepo && /^\d+$/.test(number.trim()) && Number(number) > 0;
+  if (!prs.error && !link.error && !unlink.error && !prs.isLoading && rows.length === 0 && !(can("tasks.write") && repos.length > 0)) return null;
   return (
-    <Card title={t("Pull request")} className="mt-4">
+    <Card title={t("Pull request")}>
       <ErrorBox error={prs.error ? errorMessage(prs.error) : link.error ? errorMessage(link.error) : unlink.error ? errorMessage(unlink.error) : null} />
       <PrConnectNotice show={rows.some((p) => p.state === "open" && !p.draft)} />
       {prs.isLoading ? <Skeleton /> : rows.length === 0 ? <Empty>{t("Chưa có PR nào gắn với task này.")}</Empty> : (

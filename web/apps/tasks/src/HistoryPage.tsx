@@ -3,7 +3,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import { api, errorMessage, errorReason, type TaskHistoryEntry } from "@copilot/client";
 import { Badge, Empty, ErrorBox, PageHeader, RelTime, Skeleton, t, useWorkspaceId } from "@copilot/ui";
 import { Markdown } from "./Markdown";
-import { MarkdownEditor } from "./MarkdownEditor";
+import { RichTextEditor } from "./editor/RichTextEditor";
 import { usePeople, useProjects } from "./taskData";
 import { useProjectCan } from "./projectCan";
 
@@ -125,7 +125,7 @@ function AddEntry({ projectId, itemId }: { projectId: string; itemId: string }) 
         </select>
         <span className="text-xs text-fg-subtle">{itemId ? t("gắn với task đang chọn") : projectId ? t("gắn với dự án đang chọn") : t("cho cả workspace")}</span>
       </div>
-      <MarkdownEditor value={body} onChange={setBody} placeholder={t("Viết bằng Markdown…")} />
+      <RichTextEditor value={body} onChange={setBody} placeholder={t("Viết bằng Markdown…")} />
       <div className="flex justify-end">
         <button className="btn-primary" disabled={!body.trim() || add.isPending} onClick={() => add.mutate()}>{t("Lưu")}</button>
       </div>
@@ -159,7 +159,7 @@ function Entry({ entry, taskKey }: { entry: TaskHistoryEntry; taskKey: string })
       {editing ? (
         <div className="mt-2 space-y-2">
           {conflict ? <ErrorBox error={t("Mục vừa được sửa ở nơi khác. Tải lại để xem bản mới rồi sửa lại.")} /> : <ErrorBox error={edit.error ? errorMessage(edit.error) : null} />}
-          <MarkdownEditor value={body} onChange={setBody} />
+          <RichTextEditor value={body} onChange={setBody} />
           <div className="flex justify-end gap-2">
             <button className="btn-ghost" onClick={() => { setEditing(false); edit.reset(); }}>{t("Huỷ")}</button>
             <button className="btn-primary" disabled={!body.trim() || body === entry.body || edit.isPending} onClick={() => edit.mutate()}>{t("Lưu")}</button>

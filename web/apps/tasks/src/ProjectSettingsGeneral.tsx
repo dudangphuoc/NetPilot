@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { api, errorMessage, type TaskProject } from "@copilot/client";
 import { Card, ConfirmDialog, ErrorBox, Field, Skeleton, t } from "@copilot/ui";
-import { MarkdownEditor } from "./MarkdownEditor";
+import { RichTextEditor } from "./editor/RichTextEditor";
 import { useProject } from "./ProjectScope";
 import { splitRepo } from "./settingsRepo";
 import { DuplicateProjectDialog } from "./DuplicateProjectDialog";
@@ -51,7 +51,7 @@ function ProjectDetails({ project }: { project: TaskProject }) {
           <input className="input mono" value={repo} placeholder="owner/repo" onChange={(e) => setRepo(e.target.value)} />
         </Field>
         <Field label={t("Mô tả ngắn")}><input className="input" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={300} /></Field>
-        <Field label={t("README")}><MarkdownEditor value={readme} onChange={setReadme} tall placeholder={t("Mục tiêu, cách làm việc, liên kết quan trọng của project…")} /></Field>
+        <Field label={t("README")}><RichTextEditor value={readme} onChange={setReadme} tall placeholder={t("Mục tiêu, cách làm việc, liên kết quan trọng của project…")} /></Field>
         {save.isSuccess && <div className="text-xs text-success">{t("Đã lưu.")}</div>}
         <div className="flex justify-end"><button className="btn-primary" disabled={!name.trim() || !repoOk || save.isPending}>{t("Lưu")}</button></div>
       </form>

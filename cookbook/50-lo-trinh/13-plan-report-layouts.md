@@ -675,7 +675,7 @@ Tiêu chí: thứ dùng chung đặt một chỗ; thứ riêng đặt gần nơi
 ### Build và kiểm
 
 - **D46 Build.** Chỉ build trên máy build qua `tools/remote-build.sh` (`BUILD_SSH=admin@45.119.212.162 BUILD_SSH_OPTS="-p 2224"`). Không build local, không GPU; LLM và vision trong kịch bản là fake (`FakeHttpServer.cs`, `FakeResponse.cs`).
-- **D47 Không có wave viết test.** Kịch bản nghiệm thu `copilot-scenarios` mới (P13W1–P13W8, P13W14) và các kịch bản cũ được sửa; mọi kịch bản chạy trong **một** lượt stack ở W13.
+- **D47 Không có wave viết test.** Kịch bản nghiệm thu `copilot-scenarios` mới (P13W1–P13W8, P13W14, P13W15) và các kịch bản cũ được sửa; mọi kịch bản chạy trong **một** lượt stack ở W13.
 - **D48 Tài liệu.** C-65 (ghi cùng commit plan). W13 sửa `cookbook/30-ui/04-trang-task.md` và `cookbook/20-kien-truc/13-quan-ly-task.md`.
 
 ## Phụ thuộc với plan 12
@@ -1394,7 +1394,7 @@ Bảng kiểm từng page và section. Cột "Lỗi hiện có" đo tĩnh; W13 c
 
 ### Prompt sub-agent (phiên chính dựng và tắt stack)
 
-1. Merge W1–W12, W14, W15. Thêm 9 dòng `foreach (var s in TasksP13WnScenarios.All(f)) yield return s;` (n = 1..8 và 14) vào `TasksScenarios.cs` sau dòng `TasksP11W14Scenarios`. Chạy `RB "$BE"` và `RB "$WEB && node scripts/tasks-layout-check.mjs"`.
+1. Merge W1–W12, W14, W15. Thêm 10 dòng `foreach (var s in TasksP13WnScenarios.All(f)) yield return s;` (n = 1..8, 14 và 15) vào `TasksScenarios.cs` sau dòng `TasksP11W14Scenarios`. Chạy `RB "$BE"` và `RB "$WEB && node scripts/tasks-layout-check.mjs"`.
 2. Dựng stack trên máy build. Sandbox build lại vì `app.py` đổi; provider AI giả, không GPU.
    ```bash
    RB 'deploy/local/init.sh && docker compose -f compose.local.yaml up -d --build && sleep 60 && curl -fsS http://127.0.0.1:8090/ >/dev/null && echo STACK_OK'
@@ -1713,3 +1713,20 @@ Chưa làm (wave web W9): Login.tsx chưa hiện thông báo `pending_approval`/
 - DEVIATION: mọi RPC `TasksDetailService` nhận thêm `workspace_id` (như `tasks.proto`). Quyền theo vai trò project (`[Access(Authenticated)]` + `ProjectAccess`), workspace không phải `project` → `TASKS_PROJECT_NOT_FOUND`; `RequestProjectSync`/`GetProjectSyncState` cũng vậy (admin). Comment nguồn Jira/GitHub không sửa/xoá được (`TASKS_COMMENT_READ_ONLY`).
 - DEVIATION: `ListTaskComments` cũ, `ListPendingComments`, `PublicComments` bỏ comment đã xoá mềm. Body công khai và comment công khai viết lại `/files/<id>` → `/api/public/p/<slug>/files/<id>`; file chỉ xuất hiện trong comment chỉ lộ khi `public_show_comments`. Route công khai trả `Cache-Control: no-store` (tắt publish là 404 ngay).
 - DEVIATION: trạng thái sync: Jira `partial` → `succeeded` (kèm `error`), `count` = created + updated; GitHub `queued` = có repo đến hạn và không khoá, `count` = `prs` của lượt cuối. Jira resync: comment sửa ở Jira cập nhật khi `updated` mới hơn `external_updated_at`; lần resync đầu sau khi nhập chỉ ghi dấu thời gian, không đặt `edited_at` nếu body không đổi.
+
+### W15 — 2026-12-04, base 41ecc44 (feat/task-projects không có commit mới trước khi commit)
+
+- `RB "$WEB" 2>&1 | grep -c WEB_OK` → `1` PASS (i18n 2160 keys, 234 files ok; comments 0; tsc tasks + admin-dashboard)
+- `test ! -e web/apps/tasks/src/TaskForm.tsx && test ! -e web/apps/tasks/src/MarkdownEditor.tsx && echo GONE` → `GONE` PASS
+- `grep -rcE "fixed (bottom|right)-" web/apps/tasks/src | awk …` → `0` PASS
+- `grep -cE "\{t\(\"(Lưu|Huỷ)\"\)\}" web/apps/tasks/src/task/TaskProperties.tsx` → `0` PASS
+- `grep -c "<input" web/apps/tasks/src/TaskList.tsx` → `1` PASS
+- `grep -rnE "createTaskItem\(\{[^}]*(status|priority|assignee|description)" web/apps/tasks/src | wc -l` → `0` PASS
+- `RB "$BE"` (có kịch bản mới) → `0 Error(s)`, gate `0 enforced violations`, `BUF_OK`.
+- Kịch bản mới `TasksP13W15Scenarios` (`tasks_p13w15_comment_edit_delete_pushed_to_jira`, FakeJira): comment Copilot đẩy sang Jira; sửa → `PUT` đổi body ở Jira; xoá → `DELETE` gỡ ở Jira; sửa comment nguồn Jira bị `TASKS_COMMENT_READ_ONLY`. Lấp khoảng trống ghi ở W14; W13 đăng ký (bước 1 của W13 đã sửa thành 10 dòng). Chưa chạy trên stack.
+- DEVIATION: lưới hai cột của chi tiết task và xem trước cạnh bên của editor dùng container query (`@[40rem]:grid-cols-[minmax(0,1fr)_20rem]`, editor `@3xl:grid-cols-2`) thay `lg:`: chi tiết task nằm trong panel kéo rộng được (mặc định 704 px), breakpoint theo viewport làm cột chính quá hẹp. Khung dùng `min-h-0 flex-1 overflow-y-auto p-4` (class `page` do W12 thêm).
+- DEVIATION: Priority: project có trường `single_select` tên "Priority" thì select theo option, lưu vào `priority` của item qua `UpdateTaskItem`; trường đó không lặp ở hàng tuỳ chỉnh. Không có thì ô text.
+- DEVIATION: worklog gộp vào "Lịch sử hoạt động" (sự kiện + worklog theo thời gian, nút "Ghi giờ" mở form); xoá `TaskEvents.tsx`, `TaskJournal.tsx`. "Task cha" là một hàng thuộc tính; sub-issue thành thẻ ở cột phải, chỉ gắn task có sẵn (bỏ ô tạo sub-issue, D51). `TaskPrs`/`TaskReleases` không hiện thẻ khi rỗng (PR vẫn hiện cho người ghi khi có repo để gắn); `TaskJira` tóm tắt một cột.
+- DEVIATION: dán/kéo tệp trong editor chỉ bật trong task (mô tả, bình luận); README project, tài liệu release, lịch sử dùng cùng `RichTextEditor` nhưng không có item để gắn đính kèm.
+- DEVIATION: "Sync ngay" là một nút + chip cho mỗi nguồn `GetProjectSyncState` trả về (nguồn chưa kết nối không có dòng); poll 2 s khi nguồn `queued`/`running` hoặc sau khi bấm tới khi `finished_at` mới. Chip lỗi hiện chi tiết qua `title` (chưa có `InfoTip`, W12 thêm).
+- Chưa chạy trên stack (W13); chưa xem bằng trình duyệt.

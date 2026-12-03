@@ -26,7 +26,7 @@ export function TaskJira({ itemId, boardStatus, boardCategory, onChanged }: { it
     </button>
   );
   return (
-    <Card className="mb-4" title={t("Jira")} actions={actions}>
+    <Card title={t("Jira")} actions={actions}>
       <JiraSummary row={row} boardStatus={boardStatus} boardCategory={boardCategory} />
       <ErrorBox error={pull.error ? errorMessage(pull.error) : null} />
       {pull.data && pull.data.missing > 0 && <p className="mt-2 text-xs text-danger">{t("Jira không trả về issue này (đã xoá hoặc tài khoản dịch vụ không còn quyền xem).")}</p>}
@@ -37,7 +37,7 @@ export function TaskJira({ itemId, boardStatus, boardCategory, onChanged }: { it
 
 function JiraSummary({ row, boardStatus, boardCategory }: { row: TaskJiraLink; boardStatus: string; boardCategory: string }) {
   return (
-    <div className="grid gap-3 text-sm sm:grid-cols-2">
+    <div className="grid gap-3 text-sm">
       <div className="min-w-0">
         <div className="text-xs text-fg-subtle">{t("Issue")}</div>
         <a className="mono inline-flex items-center gap-1 hover:underline" href={row.url} target="_blank" rel="noopener noreferrer">{row.jiraKey}<ExternalLink size={12} /></a>
