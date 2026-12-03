@@ -1,5 +1,6 @@
 using Copilot.Cqrs;
 using Copilot.Data;
+using Copilot.Modules.Tasks.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.GitHub.Persistence;
 
@@ -8,10 +9,11 @@ namespace Copilot.Modules.Tasks.GitHub.Prs;
 [RequiresPermission("tasks.read")]
 public sealed record ResolveTaskKeyQuery(Guid WorkspaceId, string Task) : IQuery<Guid>;
 
-public sealed class ResolveTaskKeyQueryHandler(IReadSession db) : IQueryHandler<ResolveTaskKeyQuery, Guid>
+public sealed class ResolveTaskKeyQueryHandler(IReadSession db, ProjectAccess access) : IQueryHandler<ResolveTaskKeyQuery, Guid>
 {
     public async ValueTask<Guid> Handle(ResolveTaskKeyQuery q, CancellationToken ct)
     {
+        await access.RequireWorkspaceAsync(q.WorkspaceId, ProjectRole.Read, ct);
         var text = q.Task.Trim();
         var found = Guid.TryParse(text, out var id)
             ? await db.ListItemRefsAsync(q.WorkspaceId, [id], ct)

@@ -17,17 +17,14 @@ public sealed class ApplyGitHubDeliveryCommandHandler(IWriteSession db, IClock c
     public async ValueTask<int> Handle(ApplyGitHubDeliveryCommand c, CancellationToken ct)
     {
         var applied = 0;
-        if (DeliveryHandlers.Handles(c.Event))
+        if (DeliveryHandlers.Handles(c.Event) && c.WorkspaceId is { } ws)
         {
             using var doc = JsonDocument.Parse(c.Payload);
             var root = doc.RootElement;
             var repository = GitHubJson.Obj(root, "repository");
-            var installation = GitHubJson.Long(GitHubJson.Obj(root, "installation"), "id") ?? 0;
             var owner = GitHubJson.Str(GitHubJson.Obj(repository, "owner"), "login") ?? "";
             var name = GitHubJson.Str(repository, "name") ?? "";
-            var targets = c.WorkspaceId is { } ws ? await db.FindWorkspaceReposByNameAsync(ws, owner, name, ct)
-                : await db.FindReposByNameAsync(installation, owner, name, ct);
-            foreach (var target in targets)
+            foreach (var target in await db.FindWorkspaceReposByNameAsync(ws, owner, name, ct))
             {
                 await handlers.ApplyAsync(c.Event, root, target.WorkspaceId, target.Id, ct);
                 applied++;

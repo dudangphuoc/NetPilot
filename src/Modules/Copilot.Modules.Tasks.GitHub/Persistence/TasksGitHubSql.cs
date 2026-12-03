@@ -4,12 +4,12 @@ namespace Copilot.Modules.Tasks.GitHub.Persistence;
 
 public static partial class TasksGitHubSql
 {
-    [SqlQuery("Tasks_github/GetAppSettings.sql")]
-    public static partial Task<AppSettingsRow?> GetAppSettingsAsync(this IReadSession db, CancellationToken ct);
+    [SqlQuery("Tasks_github/GetWorkspaceApp.sql")]
+    public static partial Task<WorkspaceAppRow?> GetWorkspaceAppAsync(this IReadSession db, Guid workspaceId, CancellationToken ct);
 
-    [SqlQuery("Tasks_github/UpsertAppSettings.sql")]
-    public static partial Task UpsertAppSettingsAsync(this IWriteSession db, byte[] privateKey, byte[] webhookSecret, byte[]? clientSecret, int keyVersion,
-        Guid? updatedBy, DateTimeOffset now, string? appId, string? clientId, CancellationToken ct);
+    [SqlQuery("Tasks_github/UpsertWorkspaceApp.sql")]
+    public static partial Task UpsertWorkspaceAppAsync(this IWriteSession db, Guid workspaceId, string appId, string clientId, byte[] privateKey,
+        byte[] webhookSecret, byte[]? clientSecret, int keyVersion, Guid? updatedBy, DateTimeOffset now, CancellationToken ct);
 
     [SqlQuery("Tasks_github/GetWorkspaceSettings.sql")]
     public static partial Task<WorkspaceSettingsRow?> GetWorkspaceSettingsAsync(this IReadSession db, Guid workspaceId, CancellationToken ct);
@@ -44,9 +44,6 @@ public static partial class TasksGitHubSql
 
     [SqlQuery("Tasks_github/TrimSyncRuns.sql")]
     public static partial Task TrimSyncRunsAsync(this IWriteSession db, Guid workspaceId, Guid repoId, CancellationToken ct);
-
-    [SqlQuery("Tasks_github/FindReposByName.sql")]
-    public static partial Task<List<RepoRefRow>> FindReposByNameAsync(this IReadSession db, long installationId, string owner, string name, CancellationToken ct);
 
     [SqlQuery("Tasks_github/FindWorkspaceReposByName.sql")]
     public static partial Task<List<RepoRefRow>> FindWorkspaceReposByNameAsync(this IReadSession db, Guid workspaceId, string owner, string name,
@@ -131,18 +128,18 @@ public static partial class TasksGitHubSql
     public static partial Task DropMergeIntentAsync(this IWriteSession db, Guid workspaceId, Guid id, CancellationToken ct);
 
     [SqlQuery("Tasks_github/UpsertUserToken.sql")]
-    public static partial Task UpsertUserTokenAsync(this IWriteSession db, Guid userId, string login, byte[] tokens, int keyVersion, DateTimeOffset now,
-        CancellationToken ct);
+    public static partial Task UpsertUserTokenAsync(this IWriteSession db, Guid workspaceId, Guid userId, string login, byte[] tokens, int keyVersion,
+        DateTimeOffset now, CancellationToken ct);
 
     [SqlQuery("Tasks_github/GetUserToken.sql")]
-    public static partial Task<UserTokenRow?> GetUserTokenAsync(this IReadSession db, Guid userId, CancellationToken ct);
+    public static partial Task<UserTokenRow?> GetUserTokenAsync(this IReadSession db, Guid workspaceId, Guid userId, CancellationToken ct);
 
     [SqlQuery("Tasks_github/LockUserToken.sql")]
-    public static partial Task<UserTokenRow?> LockUserTokenAsync(this IWriteSession db, Guid userId, CancellationToken ct);
+    public static partial Task<UserTokenRow?> LockUserTokenAsync(this IWriteSession db, Guid workspaceId, Guid userId, CancellationToken ct);
 
     [SqlQuery("Tasks_github/InsertUserLogin.sql")]
     public static partial Task InsertUserLoginAsync(this IWriteSession db, Guid id, Guid userId, byte[] deviceCode, int keyVersion, int intervalSeconds,
-        DateTimeOffset nextPollAt, DateTimeOffset expiresAt, DateTimeOffset now, CancellationToken ct);
+        DateTimeOffset nextPollAt, DateTimeOffset expiresAt, DateTimeOffset now, Guid workspaceId, CancellationToken ct);
 
     [SqlQuery("Tasks_github/GetUserLogin.sql")]
     public static partial Task<UserLoginRow?> GetUserLoginAsync(this IReadSession db, Guid id, Guid userId, CancellationToken ct);
@@ -156,7 +153,7 @@ public static partial class TasksGitHubSql
 
     [SqlQuery("Tasks_github/InsertDelivery.sql")]
     public static partial Task InsertDeliveryAsync(this IWriteSession db, Guid id, string deliveryId, string eventName, string payload, DateTimeOffset now,
-        Guid? workspaceId, CancellationToken ct);
+        Guid workspaceId, CancellationToken ct);
 
     [SqlQuery("Tasks_github/ClaimDelivery.sql")]
     public static partial Task<DeliveryRow?> ClaimDeliveryAsync(this IWriteSession db, DateTimeOffset now, Guid lease, CancellationToken ct);
