@@ -35,6 +35,19 @@ function lost(e: unknown): boolean {
   return code === Code.NotFound || code === Code.PermissionDenied;
 }
 
+function useResumeRun(ws: string, threadId: string, follow: (runId: string) => void) {
+  const resumed = useRef("");
+  useEffect(() => {
+    if (!threadId || resumed.current === threadId) return;
+    resumed.current = threadId;
+    void api.runs.listRuns({ workspaceId: ws, limit: 50 }).then((r) => {
+      const open = r.runs.find((x) => x.threadId === threadId && (x.status === "running" || x.status === "suspended"));
+      if (open) follow(open.id);
+    }).catch(() => undefined);
+  }, [threadId, ws, follow]);
+  return resumed;
+}
+
 export function ChatWidget({ task }: { task: TaskRef }) {
   const ws = useWorkspaceId();
   const queries = useQueryClient();
@@ -42,8 +55,9 @@ export function ChatWidget({ task }: { task: TaskRef }) {
   const [threadId, setThreadId] = useState(() => readStored(threadKey(task.id)));
   const thread = useQuery({ queryKey: ["task-thread", threadId], queryFn: () => api.threads.getThread({ threadId }), enabled: !!threadId, retry: false });
   const settled = useCallback(() => void queries.invalidateQueries({ queryKey: ["task-thread"] }), [queries]);
-  const { live, start, stop, decide, clear } = useTaskChat(settled);
+  const { live, start, follow, stop, decide, clear } = useTaskChat(settled);
   const messages = useMemo(() => lineage(thread.data?.messages ?? []), [thread.data]);
+  const resumed = useResumeRun(ws, threadId, follow);
 
   useEffect(() => {
     if (thread.error && lost(thread.error)) { writeStored(threadKey(task.id), ""); setThreadId(""); }
@@ -60,7 +74,7 @@ export function ChatWidget({ task }: { task: TaskRef }) {
     await start(text, (signal) => api.chat.stream({ workspaceId: ws, threadId, messages: [{ role: "user", text: body }], contextJson }, { signal }),
       (turn) => {
         if (inject) writeStored(contextKey(task.id), `${turn.threadId}:${task.version}`);
-        if (turn.threadId !== threadId) { writeStored(threadKey(task.id), turn.threadId); setThreadId(turn.threadId); }
+        if (turn.threadId !== threadId) { resumed.current = turn.threadId; writeStored(threadKey(task.id), turn.threadId); setThreadId(turn.threadId); }
       });
   };
 
@@ -92,7 +106,7 @@ function Transcript({ messages, live, loading, onDecide }: { messages: ThreadMes
       {messages.map((m) => <Bubble key={m.id} role={m.role} text={m.text} />)}
       {live && (
         <>
-          <Bubble role="user" text={live.question} />
+          {live.question && <Bubble role="user" text={live.question} />}
           {live.tools.length > 0 && <div className="flex flex-wrap gap-1">{live.tools.map((x) => <span key={x.callId} className={cx("badge", x.isError ? "bg-rose-100 text-rose-700" : x.done ? "bg-emerald-100 text-emerald-700" : "bg-sky-100 text-sky-700")}>{x.tool}</span>)}</div>}
           {live.approvals.filter((a) => a.state === "pending").map((a) => <Approval key={a.approvalId} approval={a} onDecide={onDecide} />)}
           {live.text ? <Bubble role="assistant" text={live.text} /> : live.status === "streaming" && <div className="text-xs text-fg-subtle">{t("Đang trả lời…")}</div>}

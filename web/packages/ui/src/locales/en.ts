@@ -1501,4 +1501,10 @@ export const en: Record<string, string> = {
   "Số giờ": "Hours",
   "Ngày làm": "Date worked",
   "Ghi giờ": "Log time",
+  "tạo": "created",
+  "cập nhật": "updated",
+  "xuất PDF": "PDF exported",
+  "liên kết": "linked",
+  "gửi": "submitted",
+  "phát hành": "published",
 };

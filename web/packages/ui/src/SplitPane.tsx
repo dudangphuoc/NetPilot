@@ -4,7 +4,7 @@ import { t } from "./i18n";
 const read = (key: string, initial: number): number => {
   try { const v = Number(localStorage.getItem(key)); return v > 0 && v < 1 ? v : initial; } catch { return initial; }
 };
-const write = (key: string, v: number) => { try { localStorage.setItem(key, v.toFixed(3)); } catch { /* storage blocked */ } };
+const write = (key: string, v: number) => { try { localStorage.setItem(key, v.toFixed(3)); } catch { } };
 
 export function SplitPane({ id, left, right, min = 320, initial = 0.5 }: { id: string; left: ReactNode; right: ReactNode; min?: number; initial?: number }) {
   const key = `copilot.split.${id}`;

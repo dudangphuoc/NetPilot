@@ -131,15 +131,15 @@ function SectionEditor({ section, itemIds }: { section: TaskTemplateSection; ite
         <button className="btn-ghost" disabled={!dirty || save.isPending} onClick={() => { setTitle(section.title); setHtml(section.html); save.reset(); }}>{t("Huỷ")}</button>
         <button className="btn-primary" disabled={!dirty || save.isPending || !can("tasks.write")} onClick={() => save.mutate()}>{t("Lưu thành phiên bản {n}", { n: section.version + 1 })}</button>
       </div>
-      {preview && <Preview templateId={section.templateId} sectionKey={preview.whole ? "" : section.key} itemIds={itemIds} stale={dirty} />}
+      {preview && <Preview templateId={section.templateId} sectionKey={preview.whole ? "" : section.key} version={section.version} itemIds={itemIds} stale={dirty} />}
     </div>
   );
 }
 
-function Preview({ templateId, sectionKey, itemIds, stale }: { templateId: string; sectionKey: string; itemIds: string[]; stale: boolean }) {
+function Preview({ templateId, sectionKey, version, itemIds, stale }: { templateId: string; sectionKey: string; version: number; itemIds: string[]; stale: boolean }) {
   const ws = useWorkspaceId();
   const preview = useQuery({
-    queryKey: ["task-template-preview", ws, templateId, sectionKey, itemIds],
+    queryKey: ["task-template-preview", ws, templateId, sectionKey, version, itemIds],
     queryFn: () => api.tasksReports.previewTaskTemplateSection({ workspaceId: ws, templateId, key: sectionKey, itemIds }),
     enabled: !!ws,
   });

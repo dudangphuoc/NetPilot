@@ -29,7 +29,7 @@ export function SessionProvider({ children, signedOut, preferHost }: { children:
   const workspace = byHost ?? workspaces.find((w) => w.workspaceId === chosen) ?? workspaces[0];
   const setWorkspace = (id: string) => {
     setChosen(id);
-    try { localStorage.setItem("copilot.workspace", id); } catch { /* private mode */ }
+    try { localStorage.setItem("copilot.workspace", id); } catch { }
   };
   return <SessionContext.Provider value={{ me: me.data!, workspace, setWorkspace }}>{children}</SessionContext.Provider>;
 }

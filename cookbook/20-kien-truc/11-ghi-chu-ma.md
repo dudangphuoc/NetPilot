@@ -94,6 +94,11 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
   module `tasks`: gọi SQL của lõi (`FindPersonByUserAsync`, `GetItemAsync`) không bị `CPARCH002`.
 - `CPSQL020` đọc `FROM <x>.<y>` cả trong `IS NOT DISTINCT FROM alias.cột`, coi `alias` là schema. So hai cột có thể
   null bằng `(a = b OR (a IS NULL AND b IS NULL))`; so với tham số (`@p`) thì không sao.
+- `CPSLN001`: mọi `*.csproj` phải có trong `Copilot.slnx` và slnx không trỏ file không tồn tại (trừ `tools/prototypes/**`,
+  `.claude/**`). Danh sách lấy từ `git ls-files`; không có `.git` (CI rsync `--exclude .git`) thì quét thư mục, bỏ
+  `bin/`, `obj/`, `node_modules/` — khi đó csproj chưa track cũng bị tính.
+- `strip-comments.mjs` phải duyệt cả token (`getChildren`), không chỉ node (`forEachChild`): comment đứng trước `}` của
+  khối rỗng (`catch { /* … */ }`) nằm trong trivia của token đóng ngoặc, không thuộc node nào.
 
 ## Kịch bản nghiệm thu
 
@@ -109,6 +114,11 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
 
 - `Conversation` (Chat): run đã xong nhưng câu trả lời chưa vào thread thì ô soạn chờ (dưới một giây). Gửi ngay lúc
   đó, tin mới sẽ treo vào node cuối cũ và rơi sang nhánh phụ.
+- `ChatWidget` (Task): mở lại trang thì `ListRuns` tìm run `running`/`suspended` của thread đã lưu và `Resume` từ seq 0
+  như app Chat; câu hỏi đã nằm trong thread nên lượt nối lại không vẽ lại bong bóng người dùng. Thread mới tạo lúc gửi
+  được đánh dấu đã nối để không mở thêm một luồng `Resume` song song.
+- Markdown (Chat và Task): chỉ render `<img>` cho file nội bộ (`/files/<uuid>`); URL ngoài thành link chữ, để câu trả lời
+  không tự gửi dữ liệu ra ngoài qua URL ảnh.
 - `useLiveRun`: mất mạng thì gọi lại `Resume` từ seq cuối, tối đa 5 lần, chờ `500 ms × 2^n`. Hết 5 lần, lượt chuyển
   `failed` với mã `NETWORK`; run trên server vẫn chạy tiếp.
 - `vite.config.ts` (Chat, Admin): build ra thẳng `wwwroot` của server. Khi dev, `npm run dev:chat` / `dev:admin`

@@ -126,5 +126,6 @@ Thêm một kịch bản vào `tools/Copilot.Scenarios` cho hành vi mới (quy�
 | `CPSQL001` | tên tham số C# không khớp `@param` | đổi tên cho khớp (camelCase ↔ snake_case) |
 | `CPSQL010` | quên lọc `workspace_id` | thêm điều kiện, hoặc `-- copilot:no-workspace <lý do>` |
 | `CPCODE001/004` | có comment (C-52) / hàm > 40 dòng | bỏ comment, kiến thức ghi vào `cookbook/`; tách hàm |
+| `CPSLN001` | csproj không có trong `Copilot.slnx` / slnx trỏ file không tồn tại | `dotnet sln Copilot.slnx add …` hoặc bỏ dòng thừa |
 | `IL2026`, `IL3050` | dùng API không chạy được với AOT (reflection, JSON không source-gen) | dùng `JsonSerializerContext`, bỏ reflection |
 | `RS0030` | API bị cấm (`DateTime.UtcNow`, `NpgsqlBatch`, …) | `IClock`, file `.sql` + `[SqlQuery]` |

@@ -115,7 +115,7 @@ export function useLiveRun(onSettled: () => void) {
   const stop = useCallback(async () => {
     const runId = live?.runId;
     if (!runId) { abort.current?.abort(); return; }
-    try { await api.chat.cancel({ runId }); } catch { /* already ended */ }
+    try { await api.chat.cancel({ runId }); } catch { }
   }, [live?.runId]);
 
   const decide = useCallback(async (approval: LiveApproval, approve: boolean, argsOverride?: string) => {

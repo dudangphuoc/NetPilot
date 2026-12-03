@@ -14,7 +14,12 @@ export function kindLabel(kind: string): string {
   const base = kind.split(".")[0];
   const label = base === "plan" ? t("Kế hoạch") : base === "decision" ? t("Quyết định") : base === "note" ? t("Ghi chú") : base === "task" ? t("Task")
     : base === "pr" ? t("Pull request") : base === "review" ? t("Review") : base === "merge" ? t("Merge") : base === "release" ? t("Release") : base;
-  return kind.includes(".") ? `${label} · ${kind.slice(base.length + 1)}` : label;
+  return kind.includes(".") ? `${label} · ${suffixLabel(kind.slice(base.length + 1))}` : label;
+}
+
+function suffixLabel(suffix: string): string {
+  return suffix === "created" ? t("tạo") : suffix === "updated" ? t("cập nhật") : suffix === "pdf_exported" ? t("xuất PDF")
+    : suffix === "linked" ? t("liên kết") : suffix === "submitted" ? t("gửi") : suffix === "published" ? t("phát hành") : suffix;
 }
 
 function kindTone(kind: string): "slate" | "sky" | "amber" | "violet" | "emerald" {

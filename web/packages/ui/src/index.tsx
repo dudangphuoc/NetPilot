@@ -159,7 +159,7 @@ export function ConfirmDialog({ title, children, confirmText, action, busy, onCo
 
 export function Json({ value }: { value: string }) {
   let text = value;
-  try { text = JSON.stringify(JSON.parse(value), null, 2); } catch { /* not JSON: show as is */ }
+  try { text = JSON.stringify(JSON.parse(value), null, 2); } catch { }
   return <pre className="max-h-80 overflow-auto rounded-md bg-surface-2 p-2 text-xs mono">{text}</pre>;
 }
 

@@ -24,7 +24,7 @@ function stored(key: string, fallback = ""): string {
   try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
 }
 function store(key: string, value: string) {
-  try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch { /* private mode */ }
+  try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch { }
 }
 
 export function Conversation({ threadId, onMenu }: { threadId?: string; onMenu: () => void }) {

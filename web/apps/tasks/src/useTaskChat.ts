@@ -72,6 +72,13 @@ export function useTaskChat(onSettled: () => void) {
     }
   }, [pump, onSettled]);
 
+  const follow = useCallback((runId: string) => {
+    abort.current?.abort();
+    lastSeq.current = 0n;
+    setLive({ runId, question: "", text: "", tools: [], approvals: [], status: "streaming" });
+    void pump(runId, null);
+  }, [pump]);
+
   const stop = useCallback(async () => {
     const runId = live?.runId;
     if (!runId) { abort.current?.abort(); return; }
@@ -86,5 +93,5 @@ export function useTaskChat(onSettled: () => void) {
 
   const clear = useCallback(() => { abort.current?.abort(); setLive(null); }, []);
 
-  return { live, start, stop, decide, clear };
+  return { live, start, follow, stop, decide, clear };
 }

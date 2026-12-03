@@ -13,7 +13,7 @@ export function getTheme(): Theme {
 export function setTheme(next: Theme) {
   const apply = () => {
     document.documentElement.dataset.theme = next;
-    try { localStorage.setItem(KEY, next); } catch { /* storage blocked */ }
+    try { localStorage.setItem(KEY, next); } catch { }
     listeners.forEach((l) => l());
   };
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
