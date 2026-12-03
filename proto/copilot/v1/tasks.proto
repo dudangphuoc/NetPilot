@@ -50,6 +50,8 @@ service TasksService {
   rpc UpdateProjectView(UpdateProjectViewRequest) returns (UpdateProjectViewResponse);
   rpc DeleteProjectView(DeleteProjectViewRequest) returns (DeleteProjectViewResponse);
   rpc ListProjectItems(ListProjectItemsRequest) returns (ListProjectItemsResponse);
+  rpc ListProjectWorkflows(ListProjectWorkflowsRequest) returns (ListProjectWorkflowsResponse);
+  rpc SaveProjectWorkflow(SaveProjectWorkflowRequest) returns (SaveProjectWorkflowResponse);
 }
 
 message TaskProject {
@@ -696,4 +698,35 @@ message ListProjectItemsResponse {
   ProjectView view = 1;
   repeated ProjectItemGroup groups = 2;
   optional int32 next_page = 3;
+}
+
+message ProjectWorkflow {
+  string id = 1;
+  // item_added, item_reopened, item_closed, pr_linked, pr_merged, review_approved, changes_requested.
+  string trigger = 2;
+  // The action sets this field (status, single select or iteration) to option_id (an option or an iteration id).
+  string field_id = 3;
+  string option_id = 4;
+  bool enabled = 5;
+  google.protobuf.Timestamp updated_at = 6;
+}
+
+message ListProjectWorkflowsRequest {
+  string project_id = 1;
+}
+
+message ListProjectWorkflowsResponse {
+  repeated ProjectWorkflow workflows = 1;
+}
+
+message SaveProjectWorkflowRequest {
+  string project_id = 1;
+  string trigger = 2;
+  string field_id = 3;
+  string option_id = 4;
+  bool enabled = 5;
+}
+
+message SaveProjectWorkflowResponse {
+  ProjectWorkflow workflow = 1;
 }

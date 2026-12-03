@@ -8,6 +8,7 @@ using Copilot.Modules.Tasks.Persistence;
 using Copilot.Modules.Tasks.Projects;
 using Copilot.Modules.Tasks.Sprints;
 using Copilot.Modules.Tasks.Views;
+using Copilot.Modules.Tasks.Workflows;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using V1 = Copilot.Contracts.V1;
@@ -178,6 +179,26 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
         }));
         return response;
     }
+
+    public override async Task<V1.ListProjectWorkflowsResponse> ListProjectWorkflows(V1.ListProjectWorkflowsRequest r, ServerCallContext context)
+    {
+        var workflows = await mediator.Query(new ListProjectWorkflowsQuery(Project(r.ProjectId)), context.CancellationToken);
+        var response = new V1.ListProjectWorkflowsResponse();
+        response.Workflows.AddRange(workflows.Select(Workflow));
+        return response;
+    }
+
+    public override async Task<V1.SaveProjectWorkflowResponse> SaveProjectWorkflow(V1.SaveProjectWorkflowRequest r, ServerCallContext context) => new()
+    {
+        Workflow = Workflow(await mediator.Send(new SaveProjectWorkflowCommand(Project(r.ProjectId), r.Trigger, ProtoIds.Parse(r.FieldId, "field_id"),
+            ProtoIds.Parse(r.OptionId, "option_id"), r.Enabled), context.CancellationToken)),
+    };
+
+    private static V1.ProjectWorkflow Workflow(ProjectWorkflow w) => new()
+    {
+        Id = w.Id.ToString(), Trigger = w.Trigger, FieldId = w.FieldId.ToString(), OptionId = w.OptionId.ToString(), Enabled = w.Enabled,
+        UpdatedAt = Timestamp.FromDateTimeOffset(w.UpdatedAt),
+    };
 
     private async Task<V1.TaskItem> ItemAsync(ItemRow row, ServerCallContext context) =>
         (await ItemsAsync(row.WorkspaceId, [row], context.CancellationToken))[0];

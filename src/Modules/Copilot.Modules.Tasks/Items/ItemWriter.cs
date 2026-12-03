@@ -3,11 +3,13 @@ using Copilot.Data;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Fields;
 using Copilot.Modules.Tasks.Persistence;
+using Copilot.Modules.Tasks.Workflows;
 using Copilot.Security;
 
 namespace Copilot.Modules.Tasks.Items;
 
-public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITaskSyncTarget> targets, IEnumerable<ITaskTimelineSink> sinks)
+public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITaskSyncTarget> targets, IEnumerable<ITaskTimelineSink> sinks,
+    WorkflowEngine workflows)
 {
     public async Task<TaskItemChange> CreateAsync(TaskItemDraft d, string source, CancellationToken ct)
     {
@@ -23,10 +25,21 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
         row = await StatusOptionAsync(row, source, true, ct);
         await KeyGuard.RunAsync(() => db.InsertItemAsync(row.Id, row.WorkspaceId, row.ProjectId, row.Key, row.Title, row.Description, row.Status, row.StatusCategory,
             row.AssigneePersonId, row.ReporterPersonId, row.Priority, row.DueAt, row.EstimateSeconds, row.StoryPoints, row.Labels, row.SprintId, at, ct));
-        return await RecordAsync(ItemDiff.Compute(null, row), row, true, source, d.ActorPersonId, at, ct);
+        var change = await RecordAsync(ItemDiff.Compute(null, row), row, true, source, d.ActorPersonId, at, ct);
+        if (row.ProjectId is not null) await FireWorkflowAsync(row.WorkspaceId, row.Id, WorkflowTriggers.ItemAdded, ct);
+        return change;
     }
 
-    public async Task<TaskItemChange?> ApplyAsync(TaskItemPatch patch, string source, CancellationToken ct)
+    public Task<TaskItemChange?> ApplyAsync(TaskItemPatch patch, string source, CancellationToken ct) => ApplyAsync(patch, source, false, ct);
+
+    public async Task FireWorkflowAsync(Guid workspaceId, Guid itemId, string trigger, CancellationToken ct)
+    {
+        var step = await workflows.StepAsync(workspaceId, itemId, trigger, ct);
+        if (step?.Fields is { } fields) await ApplyAsync(new TaskItemPatch(workspaceId, itemId, fields), TaskSources.Copilot, true, ct);
+        if (step?.Value is { } value) await ApplyFieldValueAsync(workspaceId, itemId, value.FieldId, value, TaskSources.Copilot, null, ct);
+    }
+
+    private async Task<TaskItemChange?> ApplyAsync(TaskItemPatch patch, string source, bool fromWorkflow, CancellationToken ct)
     {
         RequireWritable(source);
         var current = await db.LockItemAsync(patch.WorkspaceId, patch.ItemId, ct) ?? throw new NotFoundException("TASKS_ITEM_NOT_FOUND", "No such task");
@@ -44,7 +57,10 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
             next.StatusCategory, next.AssigneePersonId, next.Priority, next.DueAt, next.EstimateSeconds, next.StoryPoints, next.Labels, next.DeletedRemoteAt,
             next.SprintId, at, ct));
         if (updated == 0) throw new ConcurrencyConflictException();
-        return await RecordAsync(fields, next with { Version = current.Version + 1, UpdatedAt = at }, false, source, patch.ActorPersonId, at, ct);
+        var change = await RecordAsync(fields, next with { Version = current.Version + 1, UpdatedAt = at }, false, source, patch.ActorPersonId, at, ct);
+        if (!fromWorkflow && next.ProjectId is not null && WorkflowTriggers.ForStatus(current.StatusCategory, next.StatusCategory) is { } trigger)
+            await FireWorkflowAsync(next.WorkspaceId, next.Id, trigger, ct);
+        return change;
     }
 
     public async Task ApplyFieldValueAsync(Guid workspaceId, Guid itemId, Guid fieldId, FieldValueRow? value, string source, Guid? actor, CancellationToken ct)

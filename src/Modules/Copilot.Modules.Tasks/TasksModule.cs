@@ -5,6 +5,7 @@ using Copilot.Modules.Tasks.Generated;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Journal;
 using Copilot.Modules.Tasks.Projects;
+using Copilot.Modules.Tasks.Workflows;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -20,7 +21,9 @@ public sealed class TasksModule : IHarnessModule
         services.AddScoped<ProjectAccess>();
         services.AddScoped<ProjectMembers>();
         services.AddScoped<TaskWorkspaces>();
+        services.AddScoped<WorkflowEngine>();
         services.AddScoped<ItemWriter>();
+        services.AddScoped<ITaskWorkflowTrigger, WorkflowTrigger>();
         services.AddScoped<TaskDirectory>();
         services.AddScoped<TaskJournal>();
         services.TryAddScoped<ITaskPrSource, EmptyTaskPrSource>();

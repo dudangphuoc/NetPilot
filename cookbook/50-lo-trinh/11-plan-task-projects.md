@@ -571,3 +571,11 @@ Mỗi wave một khối: `### Wn — <ngày>`, commit, output checklist, dòng `
 - DEVIATION: W3 filter: các giá trị trong một khoá cách nhau bằng dấu phẩy là OR, các khoá là AND; khoá ngoài `status|assignee|label|iteration|is` phải là tên trường của project; chữ tự do khớp title hoặc key. Lỗi trả `filter: "Position N: …"` (vị trí 1-based). Không hỗ trợ phủ định `-key:`.
 - DEVIATION: W3 `ListProjectItems` trang 200 item, `page` bắt đầu từ 0, `next_page` trống khi hết. Project mới chưa có view (mẫu view là W5).
 - DEVIATION: W3 máy build `192.168.1.85` không vào được từ LAN; chạy `remote-build.sh` với `BUILD_SSH=admin@45.119.212.162 BUILD_SSH_OPTS="-p 2224"`.
+
+### W4 — 2026-12-03
+- Kiểm chung (máy build qua `tools/remote-build.sh`): build `0 Error(s)`; CodeGate `0 enforced violations`; `buf lint` OK (chạy local, máy build không có `buf`); không có `DROP`/`ALTER COLUMN … TYPE` trong `202612100400_workflows.sql`.
+- Checklist: `ITaskWorkflowTrigger.cs` có; 2 rpc workflow trong `tasks.proto` = 2.
+- Kịch bản (Postgres tạm `copilot/postgres:age` `p11w4-pg`, đã xoá; `--only runs_seed,tasks_p11,db_migrations_applied`): `PASS db_migrations_applied` (63), 4 P11W1 + 5 P11W2 + 4 P11W3 PASS, `PASS tasks_p11w4_item_added_sets_todo`, `PASS tasks_p11w4_item_closed_sets_done`, `PASS tasks_p11w4_disabled_does_nothing`, `PASS tasks_p11w4_no_recursion` → 19/19.
+- DEVIATION: W4 `WorkflowEngine` chỉ đọc (tính bước cần làm); `ItemWriter.FireWorkflowAsync` áp bước với `fromWorkflow = true`; `ITaskWorkflowTrigger` hiện thực bởi `WorkflowTrigger` gọi `ItemWriter` (tránh vòng DI writer ↔ engine).
+- DEVIATION: W4 action đặt được trường status, single select (option) hoặc iteration (id sprint của trường); thay đổi do workflow ghi nguồn `copilot`, không actor. Trigger `item_closed`/`item_reopened` theo `status_category` vào/rời `done`; workflow chạy với mọi nguồn (cả item nhập từ Jira/GitHub). Lưu workflow luôn cần `field_id` + `option_id`; tắt bằng `enabled = false`; không có rpc xoá.
+- DEVIATION: W4 sửa `IdentityScenarios.cs` đếm migration 62 → 63 (ngoài Ownership, như W3).
