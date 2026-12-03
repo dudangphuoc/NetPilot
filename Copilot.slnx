@@ -30,6 +30,7 @@
     <Project Path="src/Modules/Copilot.Modules.Tasks/Copilot.Modules.Tasks.csproj" />
     <Project Path="src/Modules/Copilot.Modules.Tasks.History/Copilot.Modules.Tasks.History.csproj" />
     <Project Path="src/Modules/Copilot.Modules.Tasks.Reports/Copilot.Modules.Tasks.Reports.csproj" />
+    <Project Path="src/Modules/Copilot.Modules.Tasks.GitHub/Copilot.Modules.Tasks.GitHub.csproj" />
     <Project Path="src/Modules/Copilot.Modules.Knowledge/Copilot.Modules.Knowledge.csproj" />
     <Project Path="src/Modules/Copilot.Modules.Knowledge.Qdrant/Copilot.Modules.Knowledge.Qdrant.csproj" />
   </Folder>

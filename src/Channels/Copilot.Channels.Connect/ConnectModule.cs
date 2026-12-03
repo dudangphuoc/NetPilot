@@ -40,6 +40,7 @@ public sealed class ConnectModule : IHarnessModule
         app.MapGrpcService<TasksGrpcService>();
         app.MapGrpcService<TasksHistoryGrpcService>();
         app.MapGrpcService<TasksReportsGrpcService>();
+        app.MapGrpcService<TasksGitHubGrpcService>();
         app.MapGrpcService<KnowledgeGrpcService>();
         app.MapGrpcService<ContextGrpcService>();
         Mcp.McpEndpoint.MapMcp(app);

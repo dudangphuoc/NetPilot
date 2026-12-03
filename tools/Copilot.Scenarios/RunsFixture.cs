@@ -28,6 +28,7 @@ public sealed class RunsFixture : IAsyncDisposable
         _db = db;
         var config = new ConfigurationBuilder().AddInMemoryCollection([new("Security:TokenPepper", "scenario-pepper-0123456789-0123456789"), new("Mcp:ApprovalWaitSeconds", "4"), new("Knowledge:AllowPrivateConnectorHosts", "true"), new("Sandbox:Url", Sandbox.BaseUri.ToString()),
                 new("Security:SecretKeys", "1:" + Convert.ToBase64String("scenario-secretbox-key-32-bytes!"u8.ToArray()))])
+            .AddInMemoryCollection(GitHub.Settings())
             .AddEnvironmentVariables().Build();
         var services = new ServiceCollection();
         services.AddLogging();
@@ -51,6 +52,8 @@ public sealed class RunsFixture : IAsyncDisposable
         Copilot.Modules.Tasks.TasksModule.Register(services, config);
         Copilot.Modules.Tasks.History.HistoryModule.Register(services, config);
         Copilot.Modules.Tasks.Reports.ReportsModule.Register(services, config);
+        Copilot.Modules.Tasks.GitHub.TasksGitHubModule.Register(services, config);
+        services.AddSingleton(_ => GitHub);
         services.AddCopilotMafAgent("maf-ops", ctx => ctx.ChatClient.AsAIAgent(instructions: "Bạn là trợ lý MAF.", tools: [.. ctx.Tools]), ["ticket_*", "weather_*"]);
         Copilot.Modules.Maf.MafModule.Register(services, config);
         _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
@@ -65,6 +68,7 @@ public sealed class RunsFixture : IAsyncDisposable
 
     public FakeHttpServer Sandbox { get; } = new FakeHttpServer { Handler = TasksReportsScenarios.FakeSandbox }.Start();
 
+    public FakeGitHub GitHub { get; } = new FakeGitHub().Start();
     public ModelSlot Model { get; } = new();
     public Guid Gina { get; } = Guid.CreateVersion7();
     public Guid Erin { get; } = Guid.CreateVersion7();
@@ -141,5 +145,6 @@ public sealed class RunsFixture : IAsyncDisposable
     {
         await _services.DisposeAsync();
         await Sandbox.DisposeAsync();
+        await GitHub.DisposeAsync();
     }
 }
