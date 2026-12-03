@@ -212,6 +212,7 @@ public static class TasksP13W4Scenarios
         foreach (var id in users)
             await ExecAsync(f, """
                 UPDATE tasks.people SET user_id = NULL WHERE user_id = @id;
+                UPDATE tasks.item_comments SET author_user_id = NULL WHERE author_user_id = @id;
                 DELETE FROM tasks.project_members WHERE user_id = @id;
                 DELETE FROM tasks.project_access_audit WHERE actor_id = @id OR target_user_id = @id;
                 DELETE FROM tasks.project_join_requests WHERE user_id = @id;
