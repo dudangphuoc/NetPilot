@@ -1,6 +1,7 @@
 using Copilot.Cqrs;
 using Copilot.Modules.Tasks.Access;
 using Copilot.Modules.Tasks.Fields;
+using Copilot.Modules.Tasks.Insights;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Journal;
 using Copilot.Modules.Tasks.People;
@@ -333,6 +334,40 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
 
     public override async Task<V1.CloseTaskSprintResponse> CloseTaskSprint(V1.CloseTaskSprintRequest r, ServerCallContext context) =>
         new() { Sprint = ToProto(await mediator.Send(new CloseTaskSprintCommand(Ws(r.WorkspaceId), ProtoIds.Parse(r.Id, "id")), context.CancellationToken)) };
+
+    public override async Task<V1.GetProjectBurnupResponse> GetProjectBurnup(V1.GetProjectBurnupRequest r, ServerCallContext context)
+    {
+        var points = await mediator.Query(new GetProjectBurnupQuery(Project(r.ProjectId), TaskInsightProto.OptionalDay(r.From, "from"),
+            TaskInsightProto.OptionalDay(r.To, "to")), context.CancellationToken);
+        var response = new V1.GetProjectBurnupResponse { Svg = BurnupSvg.Render(points) };
+        response.Points.AddRange(points.Select(TaskInsightProto.From));
+        return response;
+    }
+
+    public override async Task<V1.GetIterationProgressResponse> GetIterationProgress(V1.GetIterationProgressRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new GetIterationProgressQuery(Project(r.ProjectId), TaskInsightProto.OptionalId(r.IterationId, "iteration_id")),
+            context.CancellationToken);
+        var response = new V1.GetIterationProgressResponse();
+        response.Iterations.AddRange(rows.Select(TaskInsightProto.From));
+        return response;
+    }
+
+    public override async Task<V1.GetProjectBreakdownResponse> GetProjectBreakdown(V1.GetProjectBreakdownRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new GetProjectBreakdownQuery(Project(r.ProjectId), r.GroupBy), context.CancellationToken);
+        var response = new V1.GetProjectBreakdownResponse();
+        response.Rows.AddRange(rows.Select(TaskInsightProto.From));
+        return response;
+    }
+
+    public override async Task<V1.ExportProjectInsightsCsvResponse> ExportProjectInsightsCsv(V1.ExportProjectInsightsCsvRequest r, ServerCallContext context)
+    {
+        var file = await mediator.Send(new ExportProjectInsightsCsvCommand(Project(r.ProjectId), r.Kind, r.GroupBy,
+            TaskInsightProto.OptionalId(r.IterationId, "iteration_id"), TaskInsightProto.OptionalDay(r.From, "from"), TaskInsightProto.OptionalDay(r.To, "to")),
+            context.CancellationToken);
+        return new() { FileId = file.FileId.ToString(), Name = file.Name, Content = Google.Protobuf.ByteString.CopyFrom(file.Content) };
+    }
 
     private static DateOnly Day(string value, string field) =>
         DateOnly.TryParseExact(value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var day)

@@ -54,6 +54,11 @@ service TasksService {
   rpc SaveProjectWorkflow(SaveProjectWorkflowRequest) returns (SaveProjectWorkflowResponse);
   // Templates are static (D20); CreateTaskProject.template picks one, empty means blank_table.
   rpc ListTaskProjectTemplates(ListTaskProjectTemplatesRequest) returns (ListTaskProjectTemplatesResponse);
+  // Insights (D24) need the read role in the project.
+  rpc GetProjectBurnup(GetProjectBurnupRequest) returns (GetProjectBurnupResponse);
+  rpc GetIterationProgress(GetIterationProgressRequest) returns (GetIterationProgressResponse);
+  rpc GetProjectBreakdown(GetProjectBreakdownRequest) returns (GetProjectBreakdownResponse);
+  rpc ExportProjectInsightsCsv(ExportProjectInsightsCsvRequest) returns (ExportProjectInsightsCsvResponse);
 }
 
 message TaskProject {
@@ -747,4 +752,82 @@ message ListTaskProjectTemplatesRequest {}
 
 message ListTaskProjectTemplatesResponse {
   repeated TaskProjectTemplate templates = 1;
+}
+
+message BurnupPoint {
+  // YYYY-MM-DD, UTC day.
+  string day = 1;
+  int32 scope = 2;
+  int32 done = 3;
+}
+
+message GetProjectBurnupRequest {
+  string project_id = 1;
+  // YYYY-MM-DD; empty from = project creation (at most 366 days back), empty to = today.
+  string from = 2;
+  string to = 3;
+}
+
+message GetProjectBurnupResponse {
+  repeated BurnupPoint points = 1;
+  string svg = 2;
+}
+
+message IterationProgress {
+  string id = 1;
+  string name = 2;
+  string starts_on = 3;
+  string ends_on = 4;
+  string state = 5;
+  int32 total = 6;
+  int32 todo = 7;
+  int32 in_progress = 8;
+  int32 done = 9;
+}
+
+message GetIterationProgressRequest {
+  string project_id = 1;
+  // Empty = every iteration of the project.
+  string iteration_id = 2;
+}
+
+message GetIterationProgressResponse {
+  repeated IterationProgress iterations = 1;
+}
+
+message BreakdownRow {
+  // Empty key = items without a value.
+  string key = 1;
+  string label = 2;
+  int32 total = 3;
+  int32 todo = 4;
+  int32 in_progress = 5;
+  int32 done = 6;
+}
+
+message GetProjectBreakdownRequest {
+  string project_id = 1;
+  // status, assignee, or the id of a status, single select, iteration or Assignees field; empty = status.
+  string group_by = 2;
+}
+
+message GetProjectBreakdownResponse {
+  repeated BreakdownRow rows = 1;
+}
+
+message ExportProjectInsightsCsvRequest {
+  string project_id = 1;
+  // burnup, iterations or breakdown.
+  string kind = 2;
+  string group_by = 3;
+  string iteration_id = 4;
+  string from = 5;
+  string to = 6;
+}
+
+message ExportProjectInsightsCsvResponse {
+  string file_id = 1;
+  string name = 2;
+  // UTF-8 with BOM.
+  bytes content = 3;
 }
