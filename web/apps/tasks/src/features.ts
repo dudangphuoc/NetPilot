@@ -12,7 +12,7 @@ export const sections: Section[] = [
   { to: "/history", label: "Lịch sử", feature: "tasks-history", built: true },
   { to: "/releases", label: "Release", feature: "tasks-history", built: true },
   { to: "/templates", label: "Template", feature: "tasks-reports", built: true },
-  { to: "/stats", label: "Thống kê", feature: "tasks-quality", built: false },
+  { to: "/stats", label: "Thống kê", feature: "tasks-quality", built: true },
 ];
 
 export function usePolicies() {

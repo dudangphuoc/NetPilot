@@ -36,6 +36,14 @@ public sealed class TasksQualityGrpcService(IMediator mediator) : V1.TasksQualit
         return new V1.DeleteTaskQualityResponse { Deleted = deleted };
     }
 
+    public override async Task<V1.ExportTaskQualityPdfResponse> ExportTaskQualityPdf(V1.ExportTaskQualityPdfRequest r, ServerCallContext context)
+    {
+        var file = await mediator.Send(new ExportTaskQualityPdfCommand(Ws(r.WorkspaceId), ProtoIds.ParseOptional(r.PersonId, "person_id"),
+            OptionalMonth(r.FromMonth, "from_month"), OptionalMonth(r.ToMonth, "to_month"), r.Labels.ToDictionary(StringComparer.Ordinal)),
+            context.CancellationToken);
+        return new V1.ExportTaskQualityPdfResponse { FileId = file.FileId.ToString(), FileName = file.FileName, ContentType = file.ContentType };
+    }
+
     private static Guid Ws(string value) => ProtoIds.Parse(value, "workspace_id");
 
     private static DateOnly? OptionalMonth(string value, string field) => string.IsNullOrEmpty(value) ? null : Month(value, field);

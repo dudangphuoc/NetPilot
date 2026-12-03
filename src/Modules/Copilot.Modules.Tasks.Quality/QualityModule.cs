@@ -2,6 +2,7 @@ using Copilot.Harness;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Quality.Generated;
 using Copilot.Modules.Tasks.Quality.Metrics;
+using Copilot.Modules.Tasks.Quality.Snapshots;
 using Copilot.Modules.Tasks.Quality.Sync;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +16,7 @@ public sealed class QualityModule : IHarnessModule
     public static void Register(IServiceCollection services, IConfiguration configuration)
     {
         services.AddScoped<DoneTaskFacts>();
+        services.AddScoped<QualityReader>();
         services.AddScoped<ITaskMetricProvider, DoneCountMetric>();
         services.AddScoped<ITaskMetricProvider, CycleTimeMedianMetric>();
         services.AddScoped<ITaskMetricProvider, OnTimeRateMetric>();

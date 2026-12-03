@@ -82,7 +82,7 @@ public static class TasksHistoryScenarios
         var first = await f.As(f.Gina, m => m.Send(new PublishTaskReleaseCommand(f.Workspace, draft.Id)).AsTask());
         var again = await Throws<PreconditionException>(() => f.As(f.Gina, m => m.Send(new PublishTaskReleaseCommand(f.Workspace, draft.Id)).AsTask()));
         var frozen = await DirectUpdateRefusedAsync(f, draft.Id);
-        var redraft = await f.As(f.Frank, m => m.Send(new SaveTaskReleaseDraftCommand(f.Workspace, null, "0.1.0", "", "# 0.1.0\n\nSửa lỗi chính tả", "", null, null)).AsTask());
+        var redraft = await f.As(f.Frank, m => m.Send(new SaveTaskReleaseDraftCommand(f.Workspace, null, "0.1.0", "", "# 0.1.0\n\nSửa lỗi chính tả", "", null, first.RangeTo)).AsTask());
         var second = await f.As(f.Gina, m => m.Send(new PublishTaskReleaseCommand(f.Workspace, redraft.Id)).AsTask());
         var versions = await f.As(f.Frank, m => m.Query(new ListTaskReleasesQuery(f.Workspace, null, "0.1.0", 10)).AsTask());
         var next = await f.As(f.Frank, m => m.Query(new CollectTaskReleaseQuery(f.Workspace, null, null, null)).AsTask());
@@ -95,7 +95,8 @@ public static class TasksHistoryScenarios
             ?? Expect(memberPublish?.Reason == "IAM_PERMISSION_DENIED", $"member publish: {memberPublish?.Reason ?? "allowed"}")
             ?? Expect(first is { Status: "published", Revision: 1 } && first.PublishedBy == f.Gina, $"publish: {first.Status} r{first.Revision}")
             ?? Expect(again?.Reason == "TASKS_RELEASE_PUBLISHED" && frozen, $"republish {again?.Reason ?? "allowed"}, db update refused {frozen}")
-            ?? Expect(redraft.Id != draft.Id && second is { Status: "published", Revision: 2 }, $"revision: {second.Status} r{second.Revision}")
+            ?? Expect(redraft.Id != draft.Id && redraft.RangeFrom == first.RangeFrom && redraft.RangeTo == first.RangeTo && second is { Status: "published", Revision: 2 },
+                $"revision: {second.Status} r{second.Revision} range {redraft.RangeFrom}..{redraft.RangeTo} vs {first.RangeFrom}..{first.RangeTo}")
             ?? Expect(versions.Count == 2 && versions.All(v => v.Status == "published") && versions.Any(v => v.Body.Contains("khởi đầu", StringComparison.Ordinal)),
                 $"versions: {string.Join(",", versions.Select(v => $"{v.Status}:{v.Revision}"))}")
             ?? Expect(next.SuggestedVersion == "0.2.0" && next.PreviousVersion == "0.1.0" && next.From == second.RangeTo, $"next: {next.SuggestedVersion} from {next.From}")

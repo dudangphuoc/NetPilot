@@ -1,3 +1,6 @@
+using System.Net;
+using System.Text;
+using System.Text.Json.Nodes;
 using Copilot.Cqrs;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Items;
@@ -16,7 +19,7 @@ public static class TasksQualityScenarios
 
     private static readonly (string Metric, decimal Value, int Sample)[] FrankJune =
     [
-        ("changes_requested_rounds_avg", 1m, 2), ("cycle_time_median_hours", 36m, 3), ("done_count", 4m, 4), ("on_time_rate", 0.6667m, 3), ("reopen_rate", 0.25m, 4),
+        ("changes_requested_rounds_avg", 1m, 2), ("cycle_time_median_hours", 36m, 3), ("done_count", 6m, 6), ("on_time_rate", 0.6m, 5), ("reopen_rate", 0.1667m, 6),
     ];
 
     private static readonly (string Metric, decimal Value, int Sample)[] QuinnJune =
@@ -26,6 +29,7 @@ public static class TasksQualityScenarios
     {
         yield return new("tasks_quality_off_denied_compute_admin_only", () => Gate(f));
         yield return new("tasks_quality_metrics_match_hand_counts_member_sees_own", () => Metrics(f));
+        yield return new("tasks_quality_pdf_through_reports_member_sees_own", () => Pdf(f));
         yield return new("tasks_quality_worker_refreshes_and_purges_after_24_months", () => Worker(f));
     }
 
@@ -64,6 +68,51 @@ public static class TasksQualityScenarios
             ?? Expect(other?.Reason == "TASKS_QUALITY_OWN_ONLY", $"member reads another person: {other?.Reason ?? "allowed"}");
     }
 
+    private static async Task<string?> Pdf(RunsFixture f)
+    {
+        await SetAsync(f, TaskFeatures.Core, true);
+        await SetAsync(f, TaskFeatures.Quality, true);
+        await SetAsync(f, TaskFeatures.Reports, false);
+        Dictionary<string, string> labels = new(StringComparer.Ordinal) { ["title"] = "Thống kê chất lượng", ["on_time_rate"] = "Đúng hạn" };
+        var off = await Throws<ForbiddenException>(() => f.As(f.Erin, m => m.Send(new ExportTaskQualityPdfCommand(f.Workspace, null, June, June, labels)).AsTask()));
+        await SetAsync(f, TaskFeatures.Reports, true);
+        var bad = await Throws<ValidationException>(() => f.As(f.Erin, m => m.Send(new ExportTaskQualityPdfCommand(f.Workspace, null, June, June,
+            new Dictionary<string, string> { ["<script>"] = "x" })).AsTask()));
+        var (adminHtml, admin) = await CapturePdfAsync(f, f.Erin, labels);
+        var (memberHtml, member) = await CapturePdfAsync(f, f.Frank, labels);
+        return Expect(off?.Reason == "TASKS_FEATURE_DISABLED", $"reports off: {off?.Reason ?? "allowed"}")
+            ?? Expect(bad is not null, "unknown label key accepted")
+            ?? Expect(admin.ContentType == "application/pdf" && admin.FileId != Guid.Empty, $"admin file: {admin.ContentType}")
+            ?? Expect(adminHtml.Contains(WebUtility.HtmlEncode("Thống kê chất lượng"), StringComparison.Ordinal)
+                && adminHtml.Contains(WebUtility.HtmlEncode("Đúng hạn"), StringComparison.Ordinal) && adminHtml.Contains("Quinn", StringComparison.Ordinal)
+                && adminHtml.Contains("60%", StringComparison.Ordinal) && adminHtml.Contains("2026-06", StringComparison.Ordinal), "admin table misses labels, Quinn or 60%")
+            ?? Expect(member.FileId != Guid.Empty && memberHtml.Contains("60%", StringComparison.Ordinal) && !memberHtml.Contains("Quinn", StringComparison.Ordinal),
+                "member table shows another person or misses own row");
+    }
+
+    private static async Task<(string Html, TaskExportResult File)> CapturePdfAsync(RunsFixture f, Guid user, Dictionary<string, string> labels)
+    {
+        var html = "";
+        var original = f.Sandbox.Handler;
+        f.Sandbox.Handler = request =>
+        {
+            using var reader = new StreamReader(request.InputStream, Encoding.UTF8);
+            html = JsonNode.Parse(reader.ReadToEnd())?["html"]?.GetValue<string>() ?? "";
+            var pdf = Convert.ToBase64String(Encoding.UTF8.GetBytes("%PDF-1.7\n%quality\n"));
+            return new FakeResponse(200, Encoding.UTF8.GetBytes($$"""{"files":[{"name":"quality.pdf","media_type":"application/pdf","content":"{{pdf}}"}]}"""),
+                "application/json");
+        };
+        try
+        {
+            var file = await f.As(user, m => m.Send(new ExportTaskQualityPdfCommand(f.Workspace, null, June, June, labels)).AsTask());
+            return (html, file);
+        }
+        finally
+        {
+            f.Sandbox.Handler = original;
+        }
+    }
+
     private static async Task<string?> Worker(RunsFixture f)
     {
         await SetAsync(f, TaskFeatures.Core, true);
@@ -98,6 +147,11 @@ public static class TasksQualityScenarios
         await TaskAsync(f, frank, At(6, 30), ("todo", "in_progress", At(6, 15)), ("in_progress", "done", At(6, 16, 12)), ("done", "in_progress", At(7, 2)));
         await TaskAsync(f, frank, At(6, 1), ("todo", "in_progress", At(5, 25)), ("in_progress", "done", At(5, 30)));
         await TaskAsync(f, frank, At(7, 5), ("todo", "done", At(7, 1)));
+        await TaskAsync(f, frank, At(6, 20), ("todo", "done", At(6, 20, 15)));
+        await TaskAsync(f, frank, At(6, 21, 9), ("todo", "done", At(6, 21, 10)));
+        var deleted = await TaskAsync(f, frank, At(6, 25), ("todo", "done", At(6, 22)));
+        await SqlAsync(f, "UPDATE tasks.items SET deleted_remote_at = @at WHERE workspace_id = @ws AND id = @id", ("at", At(6, 23)), ("ws", f.Workspace),
+            ("id", deleted));
         await TaskAsync(f, quinn, null, ("todo", "done", At(6, 12)));
         await PullRequestsAsync(f, [(frankLogin, At(6, 4), 2), (frankLogin.ToUpperInvariant(), At(6, 20), 0), (frankLogin, At(7, 1), 5), (quinnLogin, At(6, 9), 1),
             ($"nobody-{Guid.CreateVersion7():N}"[..30], At(6, 9), 3)]);
@@ -116,7 +170,7 @@ public static class TasksQualityScenarios
         return (frank, quinn, frankLogin, quinnLogin);
     }
 
-    private static async Task TaskAsync(RunsFixture f, Guid assignee, DateTimeOffset? due, params (string From, string To, DateTimeOffset At)[] moves)
+    private static async Task<Guid> TaskAsync(RunsFixture f, Guid assignee, DateTimeOffset? due, params (string From, string To, DateTimeOffset At)[] moves)
     {
         var item = await f.As(f.Gina, m => m.Send(new CreateTaskItemCommand(f.Workspace, "Chất lượng " + Guid.CreateVersion7().ToString("N")[^6..], "", null, null, null,
             assignee, null, due, null, null, [])).AsTask());
@@ -125,6 +179,7 @@ public static class TasksQualityScenarios
                 INSERT INTO tasks.item_events (id, item_id, workspace_id, field, old, new, source, at)
                 VALUES (@id, @item, @ws, 'status_category', to_jsonb(@old::text), to_jsonb(@new::text), 'copilot', @at)
                 """, ("id", Guid.CreateVersion7()), ("item", item.Id), ("ws", f.Workspace), ("old", from), ("new", to), ("at", at));
+        return item.Id;
     }
 
     private static async Task PullRequestsAsync(RunsFixture f, (string Author, DateTimeOffset MergedAt, int ChangesRounds)[] prs)

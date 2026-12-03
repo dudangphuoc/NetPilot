@@ -12,6 +12,6 @@ public sealed class CollectTaskReleaseQueryHandler(ReleaseCollector collector, T
     public async ValueTask<ReleaseCollection> Handle(CollectTaskReleaseQuery q, CancellationToken ct)
     {
         await policies.RequireEnabledAsync(q.WorkspaceId, TaskFeatures.History, ct);
-        return await collector.CollectAsync(q.WorkspaceId, q.ProjectId, q.From, q.To, ct);
+        return await collector.CollectAsync(q.WorkspaceId, q.ProjectId, q.From, q.To, null, ct);
     }
 }

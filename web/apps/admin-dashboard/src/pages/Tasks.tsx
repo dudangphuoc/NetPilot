@@ -5,6 +5,7 @@ import { api, errorMessage, type TaskFeaturePolicy } from "@copilot/client";
 import {
   Badge, Card, Empty, ErrorBox, Field, GitHubConnect, PageHeader, RelTime, Skeleton, StatusBadge, t, useCan, useGitHubStatus, useSession, useWorkspaceId,
 } from "@copilot/ui";
+import { TasksJira } from "./TasksJira";
 
 const FEATURES: { key: string; label: string; hint: string }[] = [
   { key: "tasks", label: "Quản lý task", hint: "Bật trang Task cho workspace; các tính năng dưới đây cần bật mục này." },
@@ -57,6 +58,7 @@ export function Tasks() {
           </div>
         )}
       </Card>
+      <TasksJira policy={byKey.get("tasks-jira")} enabled={coreOn && !!byKey.get("tasks-jira")?.enabled} />
       <TasksGitHub enabled={coreOn && !!byKey.get("tasks-github")?.enabled} />
     </>
   );

@@ -14,6 +14,9 @@ service TasksQualityService {
   rpc ListTaskQuality(ListTaskQualityRequest) returns (ListTaskQualityResponse);
   rpc ComputeTaskQuality(ComputeTaskQualityRequest) returns (ComputeTaskQualityResponse);
   rpc DeleteTaskQuality(DeleteTaskQualityRequest) returns (DeleteTaskQualityResponse);
+  // Renders the same person x month table as ListTaskQuality into a PDF file through the tasks-reports sandbox (Q8b);
+  // also needs the "tasks-reports" policy, otherwise TASKS_FEATURE_DISABLED.
+  rpc ExportTaskQualityPdf(ExportTaskQualityPdfRequest) returns (ExportTaskQualityPdfResponse);
 }
 
 // value: a count, hours, a ratio 0..1 or rounds, by metric. sample: tasks or merged PRs the value was computed from.
@@ -65,4 +68,20 @@ message DeleteTaskQualityRequest {
 
 message DeleteTaskQualityResponse {
   int32 deleted = 1;
+}
+
+// Same filters and visibility as ListTaskQualityRequest.
+message ExportTaskQualityPdfRequest {
+  string workspace_id = 1;
+  string person_id = 2;
+  string from_month = 3;
+  string to_month = 4;
+  // Localised texts for the document: title, person, month, empty and one per metric key; missing keys use English.
+  map<string, string> labels = 5;
+}
+
+message ExportTaskQualityPdfResponse {
+  string file_id = 1;
+  string file_name = 2;
+  string content_type = 3;
 }
