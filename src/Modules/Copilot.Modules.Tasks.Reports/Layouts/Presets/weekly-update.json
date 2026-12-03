@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "margin_mm": 16,
+    "header": [
+      {
+        "id": "wu-header",
+        "type": "paragraph",
+        "text": "{{project.name}} - weekly update"
+      }
+    ],
+    "footer": [
+      {
+        "id": "wu-footer",
+        "type": "paragraph",
+        "text": "{{project.key}} · {{period.start}} to {{period.end}}"
+      }
+    ],
+    "page_numbers": "page_x_of_y",
+    "accent": "#1f3a5f"
+  },
+  "blocks": [
+    {
+      "id": "wu-title",
+      "type": "heading",
+      "level": 1,
+      "text": "{{project.name}}: weekly update"
+    },
+    {
+      "id": "wu-period",
+      "type": "paragraph",
+      "text": "Period {{period.start}} to {{period.end}}"
+    },
+    {
+      "id": "wu-banner",
+      "type": "banner",
+      "tone": "warning",
+      "text": "{{counts.at_risk}} at risk, {{counts.late}} late, {{counts.decisions}} decisions needed"
+    },
+    {
+      "id": "wu-stats",
+      "type": "stat_line"
+    },
+    {
+      "id": "wu-summary",
+      "type": "summary"
+    },
+    {
+      "id": "wu-h-decisions",
+      "type": "heading",
+      "level": 2,
+      "numbered": true,
+      "text": "Decisions needed"
+    },
+    {
+      "id": "wu-decisions",
+      "type": "bullet_list",
+      "binding": {
+        "source": "decisions"
+      }
+    },
+    {
+      "id": "wu-h-commitments",
+      "type": "heading",
+      "level": 2,
+      "numbered": true,
+      "text": "Commitments at risk"
+    },
+    {
+      "id": "wu-commitments",
+      "type": "table",
+      "binding": {
+        "source": "commitments"
+      },
+      "columns": [
+        {
+          "header": "Item",
+          "field": "title"
+        },
+        {
+          "header": "Forecast",
+          "field": "forecast"
+        },
+        {
+          "header": "Reason",
+          "field": "forecast reason"
+        }
+      ]
+    },
+    {
+      "id": "wu-h-delivered",
+      "type": "heading",
+      "level": 2,
+      "numbered": true,
+      "text": "Delivered this period"
+    },
+    {
+      "id": "wu-delivered",
+      "type": "paragraph",
+      "binding": {
+        "source": "delivered"
+      }
+    },
+    {
+      "id": "wu-h-next",
+      "type": "heading",
+      "level": 2,
+      "numbered": true,
+      "text": "Next commitments"
+    },
+    {
+      "id": "wu-next",
+      "type": "bullet_list",
+      "binding": {
+        "source": "next_commitments"
+      }
+    }
+  ]
+}

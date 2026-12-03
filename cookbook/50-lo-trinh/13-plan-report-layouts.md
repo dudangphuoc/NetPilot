@@ -1535,3 +1535,39 @@ DEVIATION: duyệt yêu cầu tham gia chỉ hạ vai trò (≤ vai trò xin và
 DEVIATION: `RotateProjectJoinCode` cần owner (D8 "sinh khi owner bật"); mời lại cùng email thu hồi lời mời mở cũ; link trả về là đường dẫn tương đối `/tasks/invite/<token>`.
 DEVIATION: Login kiểm `pending`/`offboarded` ngay sau mật khẩu đúng, trước `IAM_EMAIL_UNVERIFIED`; `IAM_SIGNUP_DISABLED` nằm sau hai nhánh mời nên khi tắt sign-up lỗi validation/`IAM_EMAIL_TAKEN` báo trước.
 Chưa làm (wave web W9): Login.tsx chưa hiện thông báo `pending_approval`/`IAM_PENDING_APPROVAL`, chưa có trang `/tasks/invite/<token>`.
+### W0 — 2026-12-03, base 4374dc6
+
+- `RB "$BE" | grep -cE …` → `3` PASS (0 Error(s), 0 enforced violations, BUF_OK)
+- `RB "$WEB" | grep -c WEB_OK` → `1` PASS (i18n 1928 keys ok, comments 0)
+- `RB 'deploy/local/init.sh && docker compose -f compose.local.yaml --profile files config --services | grep -cx sandbox'` → `1` PASS
+- DEVIATION: build host thiếu `buf` — cài `buf` 1.47.2 vào `~/.local/bin` của WSL — môi trường, không sửa mã.
+- DEVIATION: `compose.local.yaml config` cần `deploy/local/.env` (rsync `--delete` xoá mỗi lượt) và `sandbox` nằm sau profile `files` — chạy `deploy/local/init.sh` trước và thêm `--profile files` — lệnh checklist gốc luôn ra `0` dù cấu hình đúng.
+
+### W2 — 2026-12-04, base 8a7d1f9
+
+- `RB "$BE" | grep -cE …` → `3` PASS (0 Error(s), 0 enforced violations, BUF_OK)
+- `grep -cE "rpc (SaveJiraConnection|TestJiraConnection)\(" …tasks_jira.proto` → `0` PASS
+- `grep -cE "rpc (GetTaskGitHubProjectApp|…)\(" …tasks_github.proto` → `0` PASS
+- `grep -rlE "workspace_apps|workspace_settings" …GitHub --include='*.sql' | grep -vc -i migrat` → `0` PASS
+- `grep -cE "/hooks/jira/global/|/api/webhooks/github/global/" …` → `2` PASS
+- `git diff --name-only HEAD~1 -- db | grep -cE …` → `4` PASS
+- `(stack)` scenario trên build host, Postgres tạm `copilot/postgres:age`, `--only agents_seed,runs_seed,tasks_,mcp_,provider` → `157/157 passed` (P13W2, P11W6, P11W7, P11W11, P11W14, Jira, GitHub) PASS
+- DEVIATION: W1 chưa merge — P11W6/P11W7 dùng `SetProjectMemberCommand` thay `ProjectJoin.cs`.
+- DEVIATION: workspace `integrations` seed trong migration `202612110130_integrations_workspace.sql` (constraint `workspaces_kind_check`), không do migrator; `integrations_admin` thêm bằng `ADD COLUMN IF NOT EXISTS` để không đụng W4.
+- DEVIATION: migrator Jira giữ webhook secret cũ (nếu có) thay vì luôn sinh mới, để webhook đang chạy không gãy.
+- DEVIATION: `IntegrationsAdmin` đặt ở `Tasks/Extensibility` (ngoài Ownership) để Jira và GitHub dùng chung.
+- DEVIATION: `ConnectionResolver.PinnedAsync` (Providers) nhận connection `INSTANCE` ghim — thiếu thì D17 làm bot/chat project hỏng.
+- DEVIATION: sửa scenario ngoài Ownership để build xanh: Jira, JiraSync, JiraFix, GitHub, W10GitHub, P11W11, P11W14 (connection AI đổi sang `INSTANCE`).
+- DEVIATION: web `SettingsGitHub*.tsx`, `SettingsJira*.tsx`, `packages/ui` GitHub còn gọi RPC đã xoá; `_pb.ts` đã sinh lại; UI sửa ở W9.
+
+### W3 — 2026-12-04, base 888ee90
+
+- `RB "$BE" | grep -cE …` → `3` PASS (0 Error(s), 0 enforced violations, BUF_OK)
+- `ls …/Layouts/Presets/*.json | wc -l` → `3` PASS
+- `grep -c "rpc " proto/copilot/v1/tasks_reports.proto` → `17` PASS
+- `grep -c "ImportReportLayout" …/TasksReportsGrpcService.cs` → `0` PASS
+- `(stack)` scenario trên build host (Postgres tạm `copilot/postgres:age` + sandbox thật dựng từ `deploy/infra/sandbox`, `COPILOT_SANDBOX_URL`), `--only agents_seed,runs_seed,tasks_p13,mcp_` → `26/26 passed`, gồm 6 ca P13W3 PASS; lượt rộng `tasks_,mcp_,provider` → `162/163`, ca hỏng duy nhất là PDF khi dùng ảnh `copilot/sandbox:infra` cũ (thiếu `pdf_render`), đã chạy lại bằng ảnh dựng mới → PASS. Container và ảnh tạm đã xoá.
+- DEVIATION: SQL layout/snapshot nằm ở `Sql/Tasks/Layout*.sql`, `Sql/Tasks/Snapshot*.sql` (bảng thuộc schema `tasks`, CPSQL020 cấm thư mục `Tasks_Reports` chạm `tasks`); lớp partial SQL ở `Layouts/LayoutSql.cs`, `Snapshots/SnapshotSql.cs`, không sửa `ReportsSql.cs`.
+- DEVIATION: `Block` thêm `rows` (bảng tĩnh cho preset `team-workflow`, `performance`); `ReportLayout` thêm `project_id = 9`; `GetReportLayout{project_id, layout_key}`.
+- DEVIATION: `delivered` = item `done` có `updated_at` trong kỳ (chưa có cột `closed_at`); `portfolio_overview` trả rỗng + cảnh báo `LAYOUT_PORTFOLIO_PENDING` (W8); snapshot từ bước BOT `weekly_report` chưa làm (không nằm trong prompt W3).
+- DEVIATION: ca sandbox cần biến `COPILOT_SANDBOX_URL`; ảnh sandbox dựng với `DOCKER_CONFIG` rỗng vì credential helper của build host lỗi. Đăng ký P13W2/P13W3 chỉ trong bản sao trên build host (W13 đăng ký thật).

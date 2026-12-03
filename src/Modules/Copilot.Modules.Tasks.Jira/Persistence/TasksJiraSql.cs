@@ -4,19 +4,6 @@ namespace Copilot.Modules.Tasks.Jira.Persistence;
 
 public static partial class TasksJiraSql
 {
-    [SqlQuery("Tasks_Jira/InsertConnection.sql")]
-    public static partial Task InsertConnectionAsync(this IWriteSession db, Guid id, Guid workspaceId, string name, string baseUrl, string authEmail,
-        byte[] secret, int keyVersion, string jql, string storyPointField, string issueType, string cron, string timezone, bool enabled,
-        DateTimeOffset? nextRunAt, byte[]? webhookSecret, int? webhookKeyVersion, Guid? createdBy, DateTimeOffset now, CancellationToken ct);
-
-    [SqlQuery("Tasks_Jira/UpdateConnection.sql")]
-    public static partial Task<int?> UpdateConnectionAsync(this IWriteSession db, Guid workspaceId, Guid id, string name, string baseUrl, string authEmail,
-        byte[]? secret, int? keyVersion, byte[]? webhookSecret, int? webhookKeyVersion, string jql, string storyPointField, string issueType, string cron, string timezone, bool enabled,
-        DateTimeOffset? nextRunAt, DateTimeOffset now, CancellationToken ct);
-
-    [SqlQuery("Tasks_Jira/ConnectionNameTaken.sql")]
-    public static partial Task<bool> ConnectionNameTakenAsync(this IReadSession db, Guid workspaceId, string name, Guid id, CancellationToken ct);
-
     [SqlQuery("Tasks_Jira/SiteChangeBlocked.sql")]
     public static partial Task<bool> SiteChangeBlockedAsync(this IReadSession db, Guid workspaceId, Guid id, DateTimeOffset now, CancellationToken ct);
 

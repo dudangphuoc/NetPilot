@@ -12,10 +12,10 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/tasks_jira.proto.
  */
 export const file_copilot_v1_tasks_jira: GenFile = /*@__PURE__*/
-  fileDesc("Chtjb3BpbG90L3YxL3Rhc2tzX2ppcmEucHJvdG8SCmNvcGlsb3QudjEi4QMKDkppcmFDb25uZWN0aW9uEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEAoIYmFzZV91cmwYAyABKAkSEgoKYXV0aF9lbWFpbBgEIAEoCRILCgNqcWwYBSABKAkSGQoRc3RvcnlfcG9pbnRfZmllbGQYBiABKAkSEgoKaXNzdWVfdHlwZRgHIAEoCRIMCgRjcm9uGAggASgJEhAKCHRpbWV6b25lGAkgASgJEg8KB2VuYWJsZWQYCiABKAgSKgoGY3Vyc29yGAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgtuZXh0X3J1bl9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNAoQcnVuX3JlcXVlc3RlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEwoLbGFzdF9ydW5faWQYDiABKAkSLgoKY3JlYXRlZF9hdBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgQIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGgoSaGFzX3dlYmhvb2tfc2VjcmV0GBEgASgIIoYCCgtKaXJhU3luY1J1bhIKCgJpZBgBIAEoCRIVCg1jb25uZWN0aW9uX2lkGAIgASgJEg8KB3RyaWdnZXIYAyABKAkSDgoGc3RhdHVzGAQgASgJEg8KB2NyZWF0ZWQYBSABKAUSDwoHdXBkYXRlZBgGIAEoBRIRCgl1bmNoYW5nZWQYByABKAUSDgoGZmFpbGVkGAggASgFEg0KBWVycm9yGAkgASgJEi4KCnN0YXJ0ZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC2ZpbmlzaGVkX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKJAgoZU2F2ZUppcmFDb25uZWN0aW9uUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSCgoCaWQYAiABKAkSDAoEbmFtZRgDIAEoCRIQCghiYXNlX3VybBgEIAEoCRISCgphdXRoX2VtYWlsGAUgASgJEhEKCWFwaV90b2tlbhgGIAEoCRILCgNqcWwYByABKAkSGQoRc3RvcnlfcG9pbnRfZmllbGQYCCABKAkSEgoKaXNzdWVfdHlwZRgJIAEoCRIMCgRjcm9uGAogASgJEhAKCHRpbWV6b25lGAsgASgJEg8KB2VuYWJsZWQYDCABKAgSFgoOd2ViaG9va19zZWNyZXQYDSABKAkiKAoaU2F2ZUppcmFDb25uZWN0aW9uUmVzcG9uc2USCgoCaWQYASABKAkiPQoZVGVzdEppcmFDb25uZWN0aW9uUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSCgoCaWQYAiABKAkiMgoaVGVzdEppcmFDb25uZWN0aW9uUmVzcG9uc2USFAoMYWNjb3VudF9uYW1lGAEgASgJIjIKGkxpc3RKaXJhQ29ubmVjdGlvbnNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSJOChtMaXN0SmlyYUNvbm5lY3Rpb25zUmVzcG9uc2USLwoLY29ubmVjdGlvbnMYASADKAsyGi5jb3BpbG90LnYxLkppcmFDb25uZWN0aW9uIjgKFFJ1bkppcmFJbXBvcnRSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIKCgJpZBgCIAEoCSIXChVSdW5KaXJhSW1wb3J0UmVzcG9uc2UiVQoXTGlzdEppcmFTeW5jUnVuc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhUKDWNvbm5lY3Rpb25faWQYAiABKAkSDQoFbGltaXQYAyABKAUiQQoYTGlzdEppcmFTeW5jUnVuc1Jlc3BvbnNlEiUKBHJ1bnMYASADKAsyFy5jb3BpbG90LnYxLkppcmFTeW5jUnVuIpUBCgxKaXJhQ29uZmxpY3QSDwoHaXRlbV9pZBgBIAEoCRIQCghqaXJhX2tleRgCIAEoCRINCgVmaWVsZBgDIAEoCRIMCgRiYXNlGAQgASgJEg0KBWxvY2FsGAUgASgJEg4KBnJlbW90ZRgGIAEoCRImCgJhdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiQQoYTGlzdEppcmFDb25mbGljdHNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIPCgdpdGVtX2lkGAIgASgJIkgKGUxpc3RKaXJhQ29uZmxpY3RzUmVzcG9uc2USKwoJY29uZmxpY3RzGAEgAygLMhguY29waWxvdC52MS5KaXJhQ29uZmxpY3QiYAoaUmVzb2x2ZUppcmFDb25mbGljdFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg8KB2l0ZW1faWQYAiABKAkSDQoFZmllbGQYAyABKAkSDAoEa2VlcBgEIAEoCSIdChtSZXNvbHZlSmlyYUNvbmZsaWN0UmVzcG9uc2UiUwoXSW1wb3J0SmlyYUlzc3Vlc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhUKDWNvbm5lY3Rpb25faWQYAiABKAkSCwoDanFsGAMgASgJIkAKGEltcG9ydEppcmFJc3N1ZXNSZXNwb25zZRIkCgNydW4YASABKAsyFy5jb3BpbG90LnYxLkppcmFTeW5jUnVuIlIKFVB1bGxKaXJhU3RhdHVzUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDwoHaXRlbV9pZBgCIAEoCRISCgpwcm9qZWN0X2lkGAMgASgJIn8KFlB1bGxKaXJhU3RhdHVzUmVzcG9uc2USEQoJcmVxdWVzdGVkGAEgASgFEg8KB3VwZGF0ZWQYAiABKAUSEQoJdW5jaGFuZ2VkGAMgASgFEg4KBmZhaWxlZBgEIAEoBRIPCgdtaXNzaW5nGAUgASgFEg0KBWVycm9yGAYgASgJIoQCCgxUYXNrSmlyYUxpbmsSDwoHaXRlbV9pZBgBIAEoCRIVCg1jb25uZWN0aW9uX2lkGAIgASgJEhcKD2Nvbm5lY3Rpb25fbmFtZRgDIAEoCRIQCghqaXJhX2tleRgEIAEoCRILCgN1cmwYBSABKAkSEwoLamlyYV9zdGF0dXMYBiABKAkSHAoUamlyYV9zdGF0dXNfY2F0ZWdvcnkYByABKAkSMgoOamlyYV9zdGF0dXNfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi0KCXN5bmNlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiPwoWR2V0VGFza0ppcmFMaW5rUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDwoHaXRlbV9pZBgCIAEoCSJBChdHZXRUYXNrSmlyYUxpbmtSZXNwb25zZRImCgRsaW5rGAEgASgLMhguY29waWxvdC52MS5UYXNrSmlyYUxpbmsiWAoUSmlyYVRyYW5zaXRpb25PcHRpb24SCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIRCgl0b19zdGF0dXMYAyABKAkSEwoLdG9fY2F0ZWdvcnkYBCABKAkiQwoaTGlzdEppcmFUcmFuc2l0aW9uc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg8KB2l0ZW1faWQYAiABKAkiVAobTGlzdEppcmFUcmFuc2l0aW9uc1Jlc3BvbnNlEjUKC3RyYW5zaXRpb25zGAEgAygLMiAuY29waWxvdC52MS5KaXJhVHJhbnNpdGlvbk9wdGlvbiJVChVQdXNoSmlyYVN0YXR1c1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg8KB2l0ZW1faWQYAiABKAkSFQoNdHJhbnNpdGlvbl9pZBgDIAEoCSJAChZQdXNoSmlyYVN0YXR1c1Jlc3BvbnNlEiYKBGxpbmsYASABKAsyGC5jb3BpbG90LnYxLlRhc2tKaXJhTGluazKYCQoQVGFza3NKaXJhU2VydmljZRJjChJTYXZlSmlyYUNvbm5lY3Rpb24SJS5jb3BpbG90LnYxLlNhdmVKaXJhQ29ubmVjdGlvblJlcXVlc3QaJi5jb3BpbG90LnYxLlNhdmVKaXJhQ29ubmVjdGlvblJlc3BvbnNlEmMKElRlc3RKaXJhQ29ubmVjdGlvbhIlLmNvcGlsb3QudjEuVGVzdEppcmFDb25uZWN0aW9uUmVxdWVzdBomLmNvcGlsb3QudjEuVGVzdEppcmFDb25uZWN0aW9uUmVzcG9uc2USZgoTTGlzdEppcmFDb25uZWN0aW9ucxImLmNvcGlsb3QudjEuTGlzdEppcmFDb25uZWN0aW9uc1JlcXVlc3QaJy5jb3BpbG90LnYxLkxpc3RKaXJhQ29ubmVjdGlvbnNSZXNwb25zZRJUCg1SdW5KaXJhSW1wb3J0EiAuY29waWxvdC52MS5SdW5KaXJhSW1wb3J0UmVxdWVzdBohLmNvcGlsb3QudjEuUnVuSmlyYUltcG9ydFJlc3BvbnNlEl0KEExpc3RKaXJhU3luY1J1bnMSIy5jb3BpbG90LnYxLkxpc3RKaXJhU3luY1J1bnNSZXF1ZXN0GiQuY29waWxvdC52MS5MaXN0SmlyYVN5bmNSdW5zUmVzcG9uc2USYAoRTGlzdEppcmFDb25mbGljdHMSJC5jb3BpbG90LnYxLkxpc3RKaXJhQ29uZmxpY3RzUmVxdWVzdBolLmNvcGlsb3QudjEuTGlzdEppcmFDb25mbGljdHNSZXNwb25zZRJmChNSZXNvbHZlSmlyYUNvbmZsaWN0EiYuY29waWxvdC52MS5SZXNvbHZlSmlyYUNvbmZsaWN0UmVxdWVzdBonLmNvcGlsb3QudjEuUmVzb2x2ZUppcmFDb25mbGljdFJlc3BvbnNlEl0KEEltcG9ydEppcmFJc3N1ZXMSIy5jb3BpbG90LnYxLkltcG9ydEppcmFJc3N1ZXNSZXF1ZXN0GiQuY29waWxvdC52MS5JbXBvcnRKaXJhSXNzdWVzUmVzcG9uc2USVwoOUHVsbEppcmFTdGF0dXMSIS5jb3BpbG90LnYxLlB1bGxKaXJhU3RhdHVzUmVxdWVzdBoiLmNvcGlsb3QudjEuUHVsbEppcmFTdGF0dXNSZXNwb25zZRJaCg9HZXRUYXNrSmlyYUxpbmsSIi5jb3BpbG90LnYxLkdldFRhc2tKaXJhTGlua1JlcXVlc3QaIy5jb3BpbG90LnYxLkdldFRhc2tKaXJhTGlua1Jlc3BvbnNlEmYKE0xpc3RKaXJhVHJhbnNpdGlvbnMSJi5jb3BpbG90LnYxLkxpc3RKaXJhVHJhbnNpdGlvbnNSZXF1ZXN0GicuY29waWxvdC52MS5MaXN0SmlyYVRyYW5zaXRpb25zUmVzcG9uc2USVwoOUHVzaEppcmFTdGF0dXMSIS5jb3BpbG90LnYxLlB1c2hKaXJhU3RhdHVzUmVxdWVzdBoiLmNvcGlsb3QudjEuUHVzaEppcmFTdGF0dXNSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("Chtjb3BpbG90L3YxL3Rhc2tzX2ppcmEucHJvdG8SCmNvcGlsb3QudjEikAQKDkppcmFDb25uZWN0aW9uEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEAoIYmFzZV91cmwYAyABKAkSCwoDanFsGAUgASgJEhkKEXN0b3J5X3BvaW50X2ZpZWxkGAYgASgJEhIKCmlzc3VlX3R5cGUYByABKAkSDAoEY3JvbhgIIAEoCRIQCgh0aW1lem9uZRgJIAEoCRIPCgdlbmFibGVkGAogASgIEioKBmN1cnNvchgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLbmV4dF9ydW5fYXQYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjQKEHJ1bl9yZXF1ZXN0ZWRfYXQYDSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhMKC2xhc3RfcnVuX2lkGA4gASgJEi4KCmNyZWF0ZWRfYXQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYECABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhwKFGdsb2JhbF9jb25uZWN0aW9uX2lkGBIgASgJEhMKC2dsb2JhbF9uYW1lGBMgASgJSgQIBBAFSgQIERASUgphdXRoX2VtYWlsUhJoYXNfd2ViaG9va19zZWNyZXQihgIKC0ppcmFTeW5jUnVuEgoKAmlkGAEgASgJEhUKDWNvbm5lY3Rpb25faWQYAiABKAkSDwoHdHJpZ2dlchgDIAEoCRIOCgZzdGF0dXMYBCABKAkSDwoHY3JlYXRlZBgFIAEoBRIPCgd1cGRhdGVkGAYgASgFEhEKCXVuY2hhbmdlZBgHIAEoBRIOCgZmYWlsZWQYCCABKAUSDQoFZXJyb3IYCSABKAkSLgoKc3RhcnRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLZmluaXNoZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIt4BChRHbG9iYWxKaXJhQ29ubmVjdGlvbhIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCGJhc2VfdXJsGAMgASgJEhIKCmF1dGhfZW1haWwYBCABKAkSFAoMd2ViaG9va19wYXRoGAUgASgJEhAKCHByb2plY3RzGAYgASgFEi4KCmNyZWF0ZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIiIKIExpc3RHbG9iYWxKaXJhQ29ubmVjdGlvbnNSZXF1ZXN0IloKIUxpc3RHbG9iYWxKaXJhQ29ubmVjdGlvbnNSZXNwb25zZRI1Cgtjb25uZWN0aW9ucxgBIAMoCzIgLmNvcGlsb3QudjEuR2xvYmFsSmlyYUNvbm5lY3Rpb24ijAEKH1NhdmVHbG9iYWxKaXJhQ29ubmVjdGlvblJlcXVlc3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIQCghiYXNlX3VybBgDIAEoCRISCgphdXRoX2VtYWlsGAQgASgJEhEKCWFwaV90b2tlbhgFIAEoCRIWCg53ZWJob29rX3NlY3JldBgGIAEoCSIuCiBTYXZlR2xvYmFsSmlyYUNvbm5lY3Rpb25SZXNwb25zZRIKCgJpZBgBIAEoCSIvCiFEZWxldGVHbG9iYWxKaXJhQ29ubmVjdGlvblJlcXVlc3QSCgoCaWQYASABKAkiJAoiRGVsZXRlR2xvYmFsSmlyYUNvbm5lY3Rpb25SZXNwb25zZSItCh9UZXN0R2xvYmFsSmlyYUNvbm5lY3Rpb25SZXF1ZXN0EgoKAmlkGAEgASgJIjgKIFRlc3RHbG9iYWxKaXJhQ29ubmVjdGlvblJlc3BvbnNlEhQKDGFjY291bnRfbmFtZRgBIAEoCSLwAQoLUHJvamVjdEppcmESFQoNY29ubmVjdGlvbl9pZBgBIAEoCRIcChRnbG9iYWxfY29ubmVjdGlvbl9pZBgCIAEoCRITCgtnbG9iYWxfbmFtZRgDIAEoCRIQCghiYXNlX3VybBgEIAEoCRIYChBqaXJhX3Byb2plY3Rfa2V5GAUgASgJEgsKA2pxbBgGIAEoCRIZChFzdG9yeV9wb2ludF9maWVsZBgHIAEoCRISCgppc3N1ZV90eXBlGAggASgJEgwKBGNyb24YCSABKAkSEAoIdGltZXpvbmUYCiABKAkSDwoHZW5hYmxlZBgLIAEoCCIrChVHZXRQcm9qZWN0SmlyYVJlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCSI/ChZHZXRQcm9qZWN0SmlyYVJlc3BvbnNlEiUKBGppcmEYASABKAsyFy5jb3BpbG90LnYxLlByb2plY3RKaXJhItABChVTZXRQcm9qZWN0SmlyYVJlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCRIcChRnbG9iYWxfY29ubmVjdGlvbl9pZBgCIAEoCRIYChBqaXJhX3Byb2plY3Rfa2V5GAMgASgJEgsKA2pxbBgEIAEoCRIZChFzdG9yeV9wb2ludF9maWVsZBgFIAEoCRISCgppc3N1ZV90eXBlGAYgASgJEgwKBGNyb24YByABKAkSEAoIdGltZXpvbmUYCCABKAkSDwoHZW5hYmxlZBgJIAEoCCIvChZTZXRQcm9qZWN0SmlyYVJlc3BvbnNlEhUKDWNvbm5lY3Rpb25faWQYASABKAkiMgoaTGlzdEppcmFDb25uZWN0aW9uc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIk4KG0xpc3RKaXJhQ29ubmVjdGlvbnNSZXNwb25zZRIvCgtjb25uZWN0aW9ucxgBIAMoCzIaLmNvcGlsb3QudjEuSmlyYUNvbm5lY3Rpb24iOAoUUnVuSmlyYUltcG9ydFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgoKAmlkGAIgASgJIhcKFVJ1bkppcmFJbXBvcnRSZXNwb25zZSJVChdMaXN0SmlyYVN5bmNSdW5zUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSFQoNY29ubmVjdGlvbl9pZBgCIAEoCRINCgVsaW1pdBgDIAEoBSJBChhMaXN0SmlyYVN5bmNSdW5zUmVzcG9uc2USJQoEcnVucxgBIAMoCzIXLmNvcGlsb3QudjEuSmlyYVN5bmNSdW4ilQEKDEppcmFDb25mbGljdBIPCgdpdGVtX2lkGAEgASgJEhAKCGppcmFfa2V5GAIgASgJEg0KBWZpZWxkGAMgASgJEgwKBGJhc2UYBCABKAkSDQoFbG9jYWwYBSABKAkSDgoGcmVtb3RlGAYgASgJEiYKAmF0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJBChhMaXN0SmlyYUNvbmZsaWN0c1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg8KB2l0ZW1faWQYAiABKAkiSAoZTGlzdEppcmFDb25mbGljdHNSZXNwb25zZRIrCgljb25mbGljdHMYASADKAsyGC5jb3BpbG90LnYxLkppcmFDb25mbGljdCJgChpSZXNvbHZlSmlyYUNvbmZsaWN0UmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDwoHaXRlbV9pZBgCIAEoCRINCgVmaWVsZBgDIAEoCRIMCgRrZWVwGAQgASgJIh0KG1Jlc29sdmVKaXJhQ29uZmxpY3RSZXNwb25zZSJTChdJbXBvcnRKaXJhSXNzdWVzUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSFQoNY29ubmVjdGlvbl9pZBgCIAEoCRILCgNqcWwYAyABKAkiQAoYSW1wb3J0SmlyYUlzc3Vlc1Jlc3BvbnNlEiQKA3J1bhgBIAEoCzIXLmNvcGlsb3QudjEuSmlyYVN5bmNSdW4iUgoVUHVsbEppcmFTdGF0dXNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIPCgdpdGVtX2lkGAIgASgJEhIKCnByb2plY3RfaWQYAyABKAkifwoWUHVsbEppcmFTdGF0dXNSZXNwb25zZRIRCglyZXF1ZXN0ZWQYASABKAUSDwoHdXBkYXRlZBgCIAEoBRIRCgl1bmNoYW5nZWQYAyABKAUSDgoGZmFpbGVkGAQgASgFEg8KB21pc3NpbmcYBSABKAUSDQoFZXJyb3IYBiABKAkihAIKDFRhc2tKaXJhTGluaxIPCgdpdGVtX2lkGAEgASgJEhUKDWNvbm5lY3Rpb25faWQYAiABKAkSFwoPY29ubmVjdGlvbl9uYW1lGAMgASgJEhAKCGppcmFfa2V5GAQgASgJEgsKA3VybBgFIAEoCRITCgtqaXJhX3N0YXR1cxgGIAEoCRIcChRqaXJhX3N0YXR1c19jYXRlZ29yeRgHIAEoCRIyCg5qaXJhX3N0YXR1c19hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLQoJc3luY2VkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCI/ChZHZXRUYXNrSmlyYUxpbmtSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIPCgdpdGVtX2lkGAIgASgJIkEKF0dldFRhc2tKaXJhTGlua1Jlc3BvbnNlEiYKBGxpbmsYASABKAsyGC5jb3BpbG90LnYxLlRhc2tKaXJhTGluayJYChRKaXJhVHJhbnNpdGlvbk9wdGlvbhIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhEKCXRvX3N0YXR1cxgDIAEoCRITCgt0b19jYXRlZ29yeRgEIAEoCSJDChpMaXN0SmlyYVRyYW5zaXRpb25zUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDwoHaXRlbV9pZBgCIAEoCSJUChtMaXN0SmlyYVRyYW5zaXRpb25zUmVzcG9uc2USNQoLdHJhbnNpdGlvbnMYASADKAsyIC5jb3BpbG90LnYxLkppcmFUcmFuc2l0aW9uT3B0aW9uIlUKFVB1c2hKaXJhU3RhdHVzUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDwoHaXRlbV9pZBgCIAEoCRIVCg10cmFuc2l0aW9uX2lkGAMgASgJIkAKFlB1c2hKaXJhU3RhdHVzUmVzcG9uc2USJgoEbGluaxgBIAEoCzIYLmNvcGlsb3QudjEuVGFza0ppcmFMaW5rMuUMChBUYXNrc0ppcmFTZXJ2aWNlEngKGUxpc3RHbG9iYWxKaXJhQ29ubmVjdGlvbnMSLC5jb3BpbG90LnYxLkxpc3RHbG9iYWxKaXJhQ29ubmVjdGlvbnNSZXF1ZXN0Gi0uY29waWxvdC52MS5MaXN0R2xvYmFsSmlyYUNvbm5lY3Rpb25zUmVzcG9uc2USdQoYU2F2ZUdsb2JhbEppcmFDb25uZWN0aW9uEisuY29waWxvdC52MS5TYXZlR2xvYmFsSmlyYUNvbm5lY3Rpb25SZXF1ZXN0GiwuY29waWxvdC52MS5TYXZlR2xvYmFsSmlyYUNvbm5lY3Rpb25SZXNwb25zZRJ7ChpEZWxldGVHbG9iYWxKaXJhQ29ubmVjdGlvbhItLmNvcGlsb3QudjEuRGVsZXRlR2xvYmFsSmlyYUNvbm5lY3Rpb25SZXF1ZXN0Gi4uY29waWxvdC52MS5EZWxldGVHbG9iYWxKaXJhQ29ubmVjdGlvblJlc3BvbnNlEnUKGFRlc3RHbG9iYWxKaXJhQ29ubmVjdGlvbhIrLmNvcGlsb3QudjEuVGVzdEdsb2JhbEppcmFDb25uZWN0aW9uUmVxdWVzdBosLmNvcGlsb3QudjEuVGVzdEdsb2JhbEppcmFDb25uZWN0aW9uUmVzcG9uc2USVwoOR2V0UHJvamVjdEppcmESIS5jb3BpbG90LnYxLkdldFByb2plY3RKaXJhUmVxdWVzdBoiLmNvcGlsb3QudjEuR2V0UHJvamVjdEppcmFSZXNwb25zZRJXCg5TZXRQcm9qZWN0SmlyYRIhLmNvcGlsb3QudjEuU2V0UHJvamVjdEppcmFSZXF1ZXN0GiIuY29waWxvdC52MS5TZXRQcm9qZWN0SmlyYVJlc3BvbnNlEmYKE0xpc3RKaXJhQ29ubmVjdGlvbnMSJi5jb3BpbG90LnYxLkxpc3RKaXJhQ29ubmVjdGlvbnNSZXF1ZXN0GicuY29waWxvdC52MS5MaXN0SmlyYUNvbm5lY3Rpb25zUmVzcG9uc2USVAoNUnVuSmlyYUltcG9ydBIgLmNvcGlsb3QudjEuUnVuSmlyYUltcG9ydFJlcXVlc3QaIS5jb3BpbG90LnYxLlJ1bkppcmFJbXBvcnRSZXNwb25zZRJdChBMaXN0SmlyYVN5bmNSdW5zEiMuY29waWxvdC52MS5MaXN0SmlyYVN5bmNSdW5zUmVxdWVzdBokLmNvcGlsb3QudjEuTGlzdEppcmFTeW5jUnVuc1Jlc3BvbnNlEmAKEUxpc3RKaXJhQ29uZmxpY3RzEiQuY29waWxvdC52MS5MaXN0SmlyYUNvbmZsaWN0c1JlcXVlc3QaJS5jb3BpbG90LnYxLkxpc3RKaXJhQ29uZmxpY3RzUmVzcG9uc2USZgoTUmVzb2x2ZUppcmFDb25mbGljdBImLmNvcGlsb3QudjEuUmVzb2x2ZUppcmFDb25mbGljdFJlcXVlc3QaJy5jb3BpbG90LnYxLlJlc29sdmVKaXJhQ29uZmxpY3RSZXNwb25zZRJdChBJbXBvcnRKaXJhSXNzdWVzEiMuY29waWxvdC52MS5JbXBvcnRKaXJhSXNzdWVzUmVxdWVzdBokLmNvcGlsb3QudjEuSW1wb3J0SmlyYUlzc3Vlc1Jlc3BvbnNlElcKDlB1bGxKaXJhU3RhdHVzEiEuY29waWxvdC52MS5QdWxsSmlyYVN0YXR1c1JlcXVlc3QaIi5jb3BpbG90LnYxLlB1bGxKaXJhU3RhdHVzUmVzcG9uc2USWgoPR2V0VGFza0ppcmFMaW5rEiIuY29waWxvdC52MS5HZXRUYXNrSmlyYUxpbmtSZXF1ZXN0GiMuY29waWxvdC52MS5HZXRUYXNrSmlyYUxpbmtSZXNwb25zZRJmChNMaXN0SmlyYVRyYW5zaXRpb25zEiYuY29waWxvdC52MS5MaXN0SmlyYVRyYW5zaXRpb25zUmVxdWVzdBonLmNvcGlsb3QudjEuTGlzdEppcmFUcmFuc2l0aW9uc1Jlc3BvbnNlElcKDlB1c2hKaXJhU3RhdHVzEiEuY29waWxvdC52MS5QdXNoSmlyYVN0YXR1c1JlcXVlc3QaIi5jb3BpbG90LnYxLlB1c2hKaXJhU3RhdHVzUmVzcG9uc2VCF6oCFENvcGlsb3QuQ29udHJhY3RzLlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
- * The API token is write-only: it is never returned.
+ * Sync settings of a project; credentials stay in the global connection.
  *
  * @generated from message copilot.v1.JiraConnection
  */
@@ -31,14 +31,11 @@ export type JiraConnection = Message<"copilot.v1.JiraConnection"> & {
   name: string;
 
   /**
+   * Site of the global connection.
+   *
    * @generated from field: string base_url = 3;
    */
   baseUrl: string;
-
-  /**
-   * @generated from field: string auth_email = 4;
-   */
-  authEmail: string;
 
   /**
    * @generated from field: string jql = 5;
@@ -107,11 +104,14 @@ export type JiraConnection = Message<"copilot.v1.JiraConnection"> & {
   updatedAt?: Timestamp | undefined;
 
   /**
-   * The webhook secret is write-only too; register POST /hooks/jira/<id> in Jira with it.
-   *
-   * @generated from field: bool has_webhook_secret = 17;
+   * @generated from field: string global_connection_id = 18;
    */
-  hasWebhookSecret: boolean;
+  globalConnectionId: string;
+
+  /**
+   * @generated from field: string global_name = 19;
+   */
+  globalName: string;
 };
 
 /**
@@ -193,96 +193,147 @@ export const JiraSyncRunSchema: GenMessage<JiraSyncRun> = /*@__PURE__*/
   messageDesc(file_copilot_v1_tasks_jira, 1);
 
 /**
- * @generated from message copilot.v1.SaveJiraConnectionRequest
+ * The API token and the webhook secret are write-only: they are never returned.
+ *
+ * @generated from message copilot.v1.GlobalJiraConnection
  */
-export type SaveJiraConnectionRequest = Message<"copilot.v1.SaveJiraConnectionRequest"> & {
+export type GlobalJiraConnection = Message<"copilot.v1.GlobalJiraConnection"> & {
   /**
-   * @generated from field: string workspace_id = 1;
-   */
-  workspaceId: string;
-
-  /**
-   * Empty = create.
-   *
-   * @generated from field: string id = 2;
+   * @generated from field: string id = 1;
    */
   id: string;
 
   /**
-   * @generated from field: string name = 3;
+   * @generated from field: string name = 2;
    */
   name: string;
 
   /**
    * https://<site>.atlassian.net
    *
-   * @generated from field: string base_url = 4;
+   * @generated from field: string base_url = 3;
    */
   baseUrl: string;
 
   /**
-   * @generated from field: string auth_email = 5;
+   * Empty for callers that are not instance or integrations administrators.
+   *
+   * @generated from field: string auth_email = 4;
    */
   authEmail: string;
 
   /**
-   * Required on create; empty on update keeps the stored token.
+   * Register this path in Jira with the webhook secret.
    *
-   * @generated from field: string api_token = 6;
+   * @generated from field: string webhook_path = 5;
+   */
+  webhookPath: string;
+
+  /**
+   * @generated from field: int32 projects = 6;
+   */
+  projects: number;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 7;
+   */
+  createdAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp updated_at = 8;
+   */
+  updatedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.GlobalJiraConnection.
+ * Use `create(GlobalJiraConnectionSchema)` to create a new message.
+ */
+export const GlobalJiraConnectionSchema: GenMessage<GlobalJiraConnection> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 2);
+
+/**
+ * @generated from message copilot.v1.ListGlobalJiraConnectionsRequest
+ */
+export type ListGlobalJiraConnectionsRequest = Message<"copilot.v1.ListGlobalJiraConnectionsRequest"> & {
+};
+
+/**
+ * Describes the message copilot.v1.ListGlobalJiraConnectionsRequest.
+ * Use `create(ListGlobalJiraConnectionsRequestSchema)` to create a new message.
+ */
+export const ListGlobalJiraConnectionsRequestSchema: GenMessage<ListGlobalJiraConnectionsRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 3);
+
+/**
+ * @generated from message copilot.v1.ListGlobalJiraConnectionsResponse
+ */
+export type ListGlobalJiraConnectionsResponse = Message<"copilot.v1.ListGlobalJiraConnectionsResponse"> & {
+  /**
+   * @generated from field: repeated copilot.v1.GlobalJiraConnection connections = 1;
+   */
+  connections: GlobalJiraConnection[];
+};
+
+/**
+ * Describes the message copilot.v1.ListGlobalJiraConnectionsResponse.
+ * Use `create(ListGlobalJiraConnectionsResponseSchema)` to create a new message.
+ */
+export const ListGlobalJiraConnectionsResponseSchema: GenMessage<ListGlobalJiraConnectionsResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 4);
+
+/**
+ * @generated from message copilot.v1.SaveGlobalJiraConnectionRequest
+ */
+export type SaveGlobalJiraConnectionRequest = Message<"copilot.v1.SaveGlobalJiraConnectionRequest"> & {
+  /**
+   * Empty = create.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string base_url = 3;
+   */
+  baseUrl: string;
+
+  /**
+   * @generated from field: string auth_email = 4;
+   */
+  authEmail: string;
+
+  /**
+   * Required on create.
+   *
+   * @generated from field: string api_token = 5;
    */
   apiToken: string;
 
   /**
-   * @generated from field: string jql = 7;
-   */
-  jql: string;
-
-  /**
-   * @generated from field: string story_point_field = 8;
-   */
-  storyPointField: string;
-
-  /**
-   * @generated from field: string issue_type = 9;
-   */
-  issueType: string;
-
-  /**
-   * Empty = every 5 minutes.
+   * 16–200 characters, required on create; Jira signs webhooks with it (X-Hub-Signature: sha256=…).
    *
-   * @generated from field: string cron = 10;
-   */
-  cron: string;
-
-  /**
-   * @generated from field: string timezone = 11;
-   */
-  timezone: string;
-
-  /**
-   * @generated from field: bool enabled = 12;
-   */
-  enabled: boolean;
-
-  /**
-   * Secret Jira signs webhooks with (X-Hub-Signature: sha256=…); empty on update keeps the stored one.
-   *
-   * @generated from field: string webhook_secret = 13;
+   * @generated from field: string webhook_secret = 6;
    */
   webhookSecret: string;
 };
 
 /**
- * Describes the message copilot.v1.SaveJiraConnectionRequest.
- * Use `create(SaveJiraConnectionRequestSchema)` to create a new message.
+ * Describes the message copilot.v1.SaveGlobalJiraConnectionRequest.
+ * Use `create(SaveGlobalJiraConnectionRequestSchema)` to create a new message.
  */
-export const SaveJiraConnectionRequestSchema: GenMessage<SaveJiraConnectionRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 2);
+export const SaveGlobalJiraConnectionRequestSchema: GenMessage<SaveGlobalJiraConnectionRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 5);
 
 /**
- * @generated from message copilot.v1.SaveJiraConnectionResponse
+ * @generated from message copilot.v1.SaveGlobalJiraConnectionResponse
  */
-export type SaveJiraConnectionResponse = Message<"copilot.v1.SaveJiraConnectionResponse"> & {
+export type SaveGlobalJiraConnectionResponse = Message<"copilot.v1.SaveGlobalJiraConnectionResponse"> & {
   /**
    * @generated from field: string id = 1;
    */
@@ -290,38 +341,63 @@ export type SaveJiraConnectionResponse = Message<"copilot.v1.SaveJiraConnectionR
 };
 
 /**
- * Describes the message copilot.v1.SaveJiraConnectionResponse.
- * Use `create(SaveJiraConnectionResponseSchema)` to create a new message.
+ * Describes the message copilot.v1.SaveGlobalJiraConnectionResponse.
+ * Use `create(SaveGlobalJiraConnectionResponseSchema)` to create a new message.
  */
-export const SaveJiraConnectionResponseSchema: GenMessage<SaveJiraConnectionResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 3);
+export const SaveGlobalJiraConnectionResponseSchema: GenMessage<SaveGlobalJiraConnectionResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 6);
 
 /**
- * @generated from message copilot.v1.TestJiraConnectionRequest
+ * @generated from message copilot.v1.DeleteGlobalJiraConnectionRequest
  */
-export type TestJiraConnectionRequest = Message<"copilot.v1.TestJiraConnectionRequest"> & {
+export type DeleteGlobalJiraConnectionRequest = Message<"copilot.v1.DeleteGlobalJiraConnectionRequest"> & {
   /**
-   * @generated from field: string workspace_id = 1;
-   */
-  workspaceId: string;
-
-  /**
-   * @generated from field: string id = 2;
+   * @generated from field: string id = 1;
    */
   id: string;
 };
 
 /**
- * Describes the message copilot.v1.TestJiraConnectionRequest.
- * Use `create(TestJiraConnectionRequestSchema)` to create a new message.
+ * Describes the message copilot.v1.DeleteGlobalJiraConnectionRequest.
+ * Use `create(DeleteGlobalJiraConnectionRequestSchema)` to create a new message.
  */
-export const TestJiraConnectionRequestSchema: GenMessage<TestJiraConnectionRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 4);
+export const DeleteGlobalJiraConnectionRequestSchema: GenMessage<DeleteGlobalJiraConnectionRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 7);
 
 /**
- * @generated from message copilot.v1.TestJiraConnectionResponse
+ * @generated from message copilot.v1.DeleteGlobalJiraConnectionResponse
  */
-export type TestJiraConnectionResponse = Message<"copilot.v1.TestJiraConnectionResponse"> & {
+export type DeleteGlobalJiraConnectionResponse = Message<"copilot.v1.DeleteGlobalJiraConnectionResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.DeleteGlobalJiraConnectionResponse.
+ * Use `create(DeleteGlobalJiraConnectionResponseSchema)` to create a new message.
+ */
+export const DeleteGlobalJiraConnectionResponseSchema: GenMessage<DeleteGlobalJiraConnectionResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 8);
+
+/**
+ * @generated from message copilot.v1.TestGlobalJiraConnectionRequest
+ */
+export type TestGlobalJiraConnectionRequest = Message<"copilot.v1.TestGlobalJiraConnectionRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message copilot.v1.TestGlobalJiraConnectionRequest.
+ * Use `create(TestGlobalJiraConnectionRequestSchema)` to create a new message.
+ */
+export const TestGlobalJiraConnectionRequestSchema: GenMessage<TestGlobalJiraConnectionRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 9);
+
+/**
+ * @generated from message copilot.v1.TestGlobalJiraConnectionResponse
+ */
+export type TestGlobalJiraConnectionResponse = Message<"copilot.v1.TestGlobalJiraConnectionResponse"> & {
   /**
    * Display name of the service account Jira authenticated.
    *
@@ -331,11 +407,198 @@ export type TestJiraConnectionResponse = Message<"copilot.v1.TestJiraConnectionR
 };
 
 /**
- * Describes the message copilot.v1.TestJiraConnectionResponse.
- * Use `create(TestJiraConnectionResponseSchema)` to create a new message.
+ * Describes the message copilot.v1.TestGlobalJiraConnectionResponse.
+ * Use `create(TestGlobalJiraConnectionResponseSchema)` to create a new message.
  */
-export const TestJiraConnectionResponseSchema: GenMessage<TestJiraConnectionResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 5);
+export const TestGlobalJiraConnectionResponseSchema: GenMessage<TestGlobalJiraConnectionResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 10);
+
+/**
+ * @generated from message copilot.v1.ProjectJira
+ */
+export type ProjectJira = Message<"copilot.v1.ProjectJira"> & {
+  /**
+   * Empty while the project has no Jira connection.
+   *
+   * @generated from field: string connection_id = 1;
+   */
+  connectionId: string;
+
+  /**
+   * @generated from field: string global_connection_id = 2;
+   */
+  globalConnectionId: string;
+
+  /**
+   * @generated from field: string global_name = 3;
+   */
+  globalName: string;
+
+  /**
+   * @generated from field: string base_url = 4;
+   */
+  baseUrl: string;
+
+  /**
+   * Global webhooks for issues of this Jira project reach this project.
+   *
+   * @generated from field: string jira_project_key = 5;
+   */
+  jiraProjectKey: string;
+
+  /**
+   * @generated from field: string jql = 6;
+   */
+  jql: string;
+
+  /**
+   * @generated from field: string story_point_field = 7;
+   */
+  storyPointField: string;
+
+  /**
+   * @generated from field: string issue_type = 8;
+   */
+  issueType: string;
+
+  /**
+   * @generated from field: string cron = 9;
+   */
+  cron: string;
+
+  /**
+   * @generated from field: string timezone = 10;
+   */
+  timezone: string;
+
+  /**
+   * @generated from field: bool enabled = 11;
+   */
+  enabled: boolean;
+};
+
+/**
+ * Describes the message copilot.v1.ProjectJira.
+ * Use `create(ProjectJiraSchema)` to create a new message.
+ */
+export const ProjectJiraSchema: GenMessage<ProjectJira> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 11);
+
+/**
+ * @generated from message copilot.v1.GetProjectJiraRequest
+ */
+export type GetProjectJiraRequest = Message<"copilot.v1.GetProjectJiraRequest"> & {
+  /**
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+};
+
+/**
+ * Describes the message copilot.v1.GetProjectJiraRequest.
+ * Use `create(GetProjectJiraRequestSchema)` to create a new message.
+ */
+export const GetProjectJiraRequestSchema: GenMessage<GetProjectJiraRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 12);
+
+/**
+ * @generated from message copilot.v1.GetProjectJiraResponse
+ */
+export type GetProjectJiraResponse = Message<"copilot.v1.GetProjectJiraResponse"> & {
+  /**
+   * @generated from field: copilot.v1.ProjectJira jira = 1;
+   */
+  jira?: ProjectJira | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.GetProjectJiraResponse.
+ * Use `create(GetProjectJiraResponseSchema)` to create a new message.
+ */
+export const GetProjectJiraResponseSchema: GenMessage<GetProjectJiraResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 13);
+
+/**
+ * @generated from message copilot.v1.SetProjectJiraRequest
+ */
+export type SetProjectJiraRequest = Message<"copilot.v1.SetProjectJiraRequest"> & {
+  /**
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+
+  /**
+   * @generated from field: string global_connection_id = 2;
+   */
+  globalConnectionId: string;
+
+  /**
+   * Empty keeps the key learnt from the first import.
+   *
+   * @generated from field: string jira_project_key = 3;
+   */
+  jiraProjectKey: string;
+
+  /**
+   * @generated from field: string jql = 4;
+   */
+  jql: string;
+
+  /**
+   * customfield_<n> holding story points; empty = not synchronised.
+   *
+   * @generated from field: string story_point_field = 5;
+   */
+  storyPointField: string;
+
+  /**
+   * @generated from field: string issue_type = 6;
+   */
+  issueType: string;
+
+  /**
+   * Empty = every 5 minutes.
+   *
+   * @generated from field: string cron = 7;
+   */
+  cron: string;
+
+  /**
+   * @generated from field: string timezone = 8;
+   */
+  timezone: string;
+
+  /**
+   * @generated from field: bool enabled = 9;
+   */
+  enabled: boolean;
+};
+
+/**
+ * Describes the message copilot.v1.SetProjectJiraRequest.
+ * Use `create(SetProjectJiraRequestSchema)` to create a new message.
+ */
+export const SetProjectJiraRequestSchema: GenMessage<SetProjectJiraRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 14);
+
+/**
+ * @generated from message copilot.v1.SetProjectJiraResponse
+ */
+export type SetProjectJiraResponse = Message<"copilot.v1.SetProjectJiraResponse"> & {
+  /**
+   * Id of the project's connection (tasks_jira.connections).
+   *
+   * @generated from field: string connection_id = 1;
+   */
+  connectionId: string;
+};
+
+/**
+ * Describes the message copilot.v1.SetProjectJiraResponse.
+ * Use `create(SetProjectJiraResponseSchema)` to create a new message.
+ */
+export const SetProjectJiraResponseSchema: GenMessage<SetProjectJiraResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 15);
 
 /**
  * @generated from message copilot.v1.ListJiraConnectionsRequest
@@ -352,7 +615,7 @@ export type ListJiraConnectionsRequest = Message<"copilot.v1.ListJiraConnections
  * Use `create(ListJiraConnectionsRequestSchema)` to create a new message.
  */
 export const ListJiraConnectionsRequestSchema: GenMessage<ListJiraConnectionsRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 6);
+  messageDesc(file_copilot_v1_tasks_jira, 16);
 
 /**
  * @generated from message copilot.v1.ListJiraConnectionsResponse
@@ -369,7 +632,7 @@ export type ListJiraConnectionsResponse = Message<"copilot.v1.ListJiraConnection
  * Use `create(ListJiraConnectionsResponseSchema)` to create a new message.
  */
 export const ListJiraConnectionsResponseSchema: GenMessage<ListJiraConnectionsResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 7);
+  messageDesc(file_copilot_v1_tasks_jira, 17);
 
 /**
  * @generated from message copilot.v1.RunJiraImportRequest
@@ -391,7 +654,7 @@ export type RunJiraImportRequest = Message<"copilot.v1.RunJiraImportRequest"> & 
  * Use `create(RunJiraImportRequestSchema)` to create a new message.
  */
 export const RunJiraImportRequestSchema: GenMessage<RunJiraImportRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 8);
+  messageDesc(file_copilot_v1_tasks_jira, 18);
 
 /**
  * @generated from message copilot.v1.RunJiraImportResponse
@@ -404,7 +667,7 @@ export type RunJiraImportResponse = Message<"copilot.v1.RunJiraImportResponse"> 
  * Use `create(RunJiraImportResponseSchema)` to create a new message.
  */
 export const RunJiraImportResponseSchema: GenMessage<RunJiraImportResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 9);
+  messageDesc(file_copilot_v1_tasks_jira, 19);
 
 /**
  * @generated from message copilot.v1.ListJiraSyncRunsRequest
@@ -431,7 +694,7 @@ export type ListJiraSyncRunsRequest = Message<"copilot.v1.ListJiraSyncRunsReques
  * Use `create(ListJiraSyncRunsRequestSchema)` to create a new message.
  */
 export const ListJiraSyncRunsRequestSchema: GenMessage<ListJiraSyncRunsRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 10);
+  messageDesc(file_copilot_v1_tasks_jira, 20);
 
 /**
  * @generated from message copilot.v1.ListJiraSyncRunsResponse
@@ -448,7 +711,7 @@ export type ListJiraSyncRunsResponse = Message<"copilot.v1.ListJiraSyncRunsRespo
  * Use `create(ListJiraSyncRunsResponseSchema)` to create a new message.
  */
 export const ListJiraSyncRunsResponseSchema: GenMessage<ListJiraSyncRunsResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 11);
+  messageDesc(file_copilot_v1_tasks_jira, 21);
 
 /**
  * @generated from message copilot.v1.JiraConflict
@@ -499,7 +762,7 @@ export type JiraConflict = Message<"copilot.v1.JiraConflict"> & {
  * Use `create(JiraConflictSchema)` to create a new message.
  */
 export const JiraConflictSchema: GenMessage<JiraConflict> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 12);
+  messageDesc(file_copilot_v1_tasks_jira, 22);
 
 /**
  * @generated from message copilot.v1.ListJiraConflictsRequest
@@ -523,7 +786,7 @@ export type ListJiraConflictsRequest = Message<"copilot.v1.ListJiraConflictsRequ
  * Use `create(ListJiraConflictsRequestSchema)` to create a new message.
  */
 export const ListJiraConflictsRequestSchema: GenMessage<ListJiraConflictsRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 13);
+  messageDesc(file_copilot_v1_tasks_jira, 23);
 
 /**
  * @generated from message copilot.v1.ListJiraConflictsResponse
@@ -540,7 +803,7 @@ export type ListJiraConflictsResponse = Message<"copilot.v1.ListJiraConflictsRes
  * Use `create(ListJiraConflictsResponseSchema)` to create a new message.
  */
 export const ListJiraConflictsResponseSchema: GenMessage<ListJiraConflictsResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 14);
+  messageDesc(file_copilot_v1_tasks_jira, 24);
 
 /**
  * @generated from message copilot.v1.ResolveJiraConflictRequest
@@ -574,7 +837,7 @@ export type ResolveJiraConflictRequest = Message<"copilot.v1.ResolveJiraConflict
  * Use `create(ResolveJiraConflictRequestSchema)` to create a new message.
  */
 export const ResolveJiraConflictRequestSchema: GenMessage<ResolveJiraConflictRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 15);
+  messageDesc(file_copilot_v1_tasks_jira, 25);
 
 /**
  * @generated from message copilot.v1.ResolveJiraConflictResponse
@@ -587,7 +850,7 @@ export type ResolveJiraConflictResponse = Message<"copilot.v1.ResolveJiraConflic
  * Use `create(ResolveJiraConflictResponseSchema)` to create a new message.
  */
 export const ResolveJiraConflictResponseSchema: GenMessage<ResolveJiraConflictResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 16);
+  messageDesc(file_copilot_v1_tasks_jira, 26);
 
 /**
  * @generated from message copilot.v1.ImportJiraIssuesRequest
@@ -616,7 +879,7 @@ export type ImportJiraIssuesRequest = Message<"copilot.v1.ImportJiraIssuesReques
  * Use `create(ImportJiraIssuesRequestSchema)` to create a new message.
  */
 export const ImportJiraIssuesRequestSchema: GenMessage<ImportJiraIssuesRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 17);
+  messageDesc(file_copilot_v1_tasks_jira, 27);
 
 /**
  * @generated from message copilot.v1.ImportJiraIssuesResponse
@@ -633,7 +896,7 @@ export type ImportJiraIssuesResponse = Message<"copilot.v1.ImportJiraIssuesRespo
  * Use `create(ImportJiraIssuesResponseSchema)` to create a new message.
  */
 export const ImportJiraIssuesResponseSchema: GenMessage<ImportJiraIssuesResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 18);
+  messageDesc(file_copilot_v1_tasks_jira, 28);
 
 /**
  * @generated from message copilot.v1.PullJiraStatusRequest
@@ -662,7 +925,7 @@ export type PullJiraStatusRequest = Message<"copilot.v1.PullJiraStatusRequest"> 
  * Use `create(PullJiraStatusRequestSchema)` to create a new message.
  */
 export const PullJiraStatusRequestSchema: GenMessage<PullJiraStatusRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 19);
+  messageDesc(file_copilot_v1_tasks_jira, 29);
 
 /**
  * @generated from message copilot.v1.PullJiraStatusResponse
@@ -710,7 +973,7 @@ export type PullJiraStatusResponse = Message<"copilot.v1.PullJiraStatusResponse"
  * Use `create(PullJiraStatusResponseSchema)` to create a new message.
  */
 export const PullJiraStatusResponseSchema: GenMessage<PullJiraStatusResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 20);
+  messageDesc(file_copilot_v1_tasks_jira, 30);
 
 /**
  * @generated from message copilot.v1.TaskJiraLink
@@ -777,7 +1040,7 @@ export type TaskJiraLink = Message<"copilot.v1.TaskJiraLink"> & {
  * Use `create(TaskJiraLinkSchema)` to create a new message.
  */
 export const TaskJiraLinkSchema: GenMessage<TaskJiraLink> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 21);
+  messageDesc(file_copilot_v1_tasks_jira, 31);
 
 /**
  * @generated from message copilot.v1.GetTaskJiraLinkRequest
@@ -799,7 +1062,7 @@ export type GetTaskJiraLinkRequest = Message<"copilot.v1.GetTaskJiraLinkRequest"
  * Use `create(GetTaskJiraLinkRequestSchema)` to create a new message.
  */
 export const GetTaskJiraLinkRequestSchema: GenMessage<GetTaskJiraLinkRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 22);
+  messageDesc(file_copilot_v1_tasks_jira, 32);
 
 /**
  * @generated from message copilot.v1.GetTaskJiraLinkResponse
@@ -818,7 +1081,7 @@ export type GetTaskJiraLinkResponse = Message<"copilot.v1.GetTaskJiraLinkRespons
  * Use `create(GetTaskJiraLinkResponseSchema)` to create a new message.
  */
 export const GetTaskJiraLinkResponseSchema: GenMessage<GetTaskJiraLinkResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 23);
+  messageDesc(file_copilot_v1_tasks_jira, 33);
 
 /**
  * @generated from message copilot.v1.JiraTransitionOption
@@ -852,7 +1115,7 @@ export type JiraTransitionOption = Message<"copilot.v1.JiraTransitionOption"> & 
  * Use `create(JiraTransitionOptionSchema)` to create a new message.
  */
 export const JiraTransitionOptionSchema: GenMessage<JiraTransitionOption> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 24);
+  messageDesc(file_copilot_v1_tasks_jira, 34);
 
 /**
  * @generated from message copilot.v1.ListJiraTransitionsRequest
@@ -874,7 +1137,7 @@ export type ListJiraTransitionsRequest = Message<"copilot.v1.ListJiraTransitions
  * Use `create(ListJiraTransitionsRequestSchema)` to create a new message.
  */
 export const ListJiraTransitionsRequestSchema: GenMessage<ListJiraTransitionsRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 25);
+  messageDesc(file_copilot_v1_tasks_jira, 35);
 
 /**
  * @generated from message copilot.v1.ListJiraTransitionsResponse
@@ -891,7 +1154,7 @@ export type ListJiraTransitionsResponse = Message<"copilot.v1.ListJiraTransition
  * Use `create(ListJiraTransitionsResponseSchema)` to create a new message.
  */
 export const ListJiraTransitionsResponseSchema: GenMessage<ListJiraTransitionsResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 26);
+  messageDesc(file_copilot_v1_tasks_jira, 36);
 
 /**
  * @generated from message copilot.v1.PushJiraStatusRequest
@@ -918,7 +1181,7 @@ export type PushJiraStatusRequest = Message<"copilot.v1.PushJiraStatusRequest"> 
  * Use `create(PushJiraStatusRequestSchema)` to create a new message.
  */
 export const PushJiraStatusRequestSchema: GenMessage<PushJiraStatusRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 27);
+  messageDesc(file_copilot_v1_tasks_jira, 37);
 
 /**
  * @generated from message copilot.v1.PushJiraStatusResponse
@@ -935,30 +1198,73 @@ export type PushJiraStatusResponse = Message<"copilot.v1.PushJiraStatusResponse"
  * Use `create(PushJiraStatusResponseSchema)` to create a new message.
  */
 export const PushJiraStatusResponseSchema: GenMessage<PushJiraStatusResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_jira, 28);
+  messageDesc(file_copilot_v1_tasks_jira, 38);
 
 /**
- * Jira Cloud connections of a workspace (C-57, feature tasks-jira): a service-account API token and a JQL decide which issues
- * become tasks. Every call fails with TASKS_FEATURE_DISABLED until both "tasks" and "tasks-jira" policies are enabled.
+ * Jira Cloud (C-57, plan 13 D12–D16): site, service account API token and webhook secret are entered once per instance as a global
+ * connection (instance or integrations administrators). A project only picks a global connection and keeps its own JQL, schedule and
+ * Jira project key. Global webhooks arrive on POST /hooks/jira/global/<global connection id>.
  *
  * @generated from service copilot.v1.TasksJiraService
  */
 export const TasksJiraService: GenService<{
   /**
-   * @generated from rpc copilot.v1.TasksJiraService.SaveJiraConnection
+   * Any signed-in user; only instance or integrations administrators see auth_email and the number of projects.
+   *
+   * @generated from rpc copilot.v1.TasksJiraService.ListGlobalJiraConnections
    */
-  saveJiraConnection: {
+  listGlobalJiraConnections: {
     methodKind: "unary";
-    input: typeof SaveJiraConnectionRequestSchema;
-    output: typeof SaveJiraConnectionResponseSchema;
+    input: typeof ListGlobalJiraConnectionsRequestSchema;
+    output: typeof ListGlobalJiraConnectionsResponseSchema;
   },
   /**
-   * @generated from rpc copilot.v1.TasksJiraService.TestJiraConnection
+   * Instance or integrations administrators (TASKS_INTEGRATIONS_ADMIN otherwise). Empty api_token or webhook_secret on update keeps the stored one.
+   *
+   * @generated from rpc copilot.v1.TasksJiraService.SaveGlobalJiraConnection
    */
-  testJiraConnection: {
+  saveGlobalJiraConnection: {
     methodKind: "unary";
-    input: typeof TestJiraConnectionRequestSchema;
-    output: typeof TestJiraConnectionResponseSchema;
+    input: typeof SaveGlobalJiraConnectionRequestSchema;
+    output: typeof SaveGlobalJiraConnectionResponseSchema;
+  },
+  /**
+   * TASKS_JIRA_CONNECTION_IN_USE while a project points at it.
+   *
+   * @generated from rpc copilot.v1.TasksJiraService.DeleteGlobalJiraConnection
+   */
+  deleteGlobalJiraConnection: {
+    methodKind: "unary";
+    input: typeof DeleteGlobalJiraConnectionRequestSchema;
+    output: typeof DeleteGlobalJiraConnectionResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.TasksJiraService.TestGlobalJiraConnection
+   */
+  testGlobalJiraConnection: {
+    methodKind: "unary";
+    input: typeof TestGlobalJiraConnectionRequestSchema;
+    output: typeof TestGlobalJiraConnectionResponseSchema;
+  },
+  /**
+   * Project read role.
+   *
+   * @generated from rpc copilot.v1.TasksJiraService.GetProjectJira
+   */
+  getProjectJira: {
+    methodKind: "unary";
+    input: typeof GetProjectJiraRequestSchema;
+    output: typeof GetProjectJiraResponseSchema;
+  },
+  /**
+   * Project admin role: pick the global connection and the sync settings of the project.
+   *
+   * @generated from rpc copilot.v1.TasksJiraService.SetProjectJira
+   */
+  setProjectJira: {
+    methodKind: "unary";
+    input: typeof SetProjectJiraRequestSchema;
+    output: typeof SetProjectJiraResponseSchema;
   },
   /**
    * @generated from rpc copilot.v1.TasksJiraService.ListJiraConnections

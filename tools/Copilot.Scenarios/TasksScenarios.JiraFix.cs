@@ -3,6 +3,7 @@ using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Jira.Conflicts;
 using Copilot.Modules.Tasks.Jira.Connections;
+using Copilot.Modules.Tasks.Jira.Global;
 using Copilot.Modules.Tasks.Jira.Sync;
 using Copilot.Modules.Tasks.Journal;
 using Npgsql;
@@ -28,15 +29,18 @@ public static class TasksJiraFixScenarios
 
     private static async Task<string?> SiteChange(RunsFixture f, JiraScenarioState s)
     {
-        var linked = await Throws<ConflictException>(() => f.As(f.Gina, m => m.Send(Connection(f, s, s.Jira, s.Connection) with
-            { BaseUrl = "https://other.atlassian.net" }).AsTask()));
-        var spare = await f.As(f.Gina, m => m.Send(Connection(f, s, s.Jira) with { Name = "Scenario Jira trống", Enabled = false }).AsTask());
-        await f.As(f.Gina, m => m.Send(Connection(f, s, s.Jira, spare) with { Name = "Scenario Jira trống", Enabled = false, BaseUrl = "https://other.atlassian.net" })
-            .AsTask());
+        var linked = await Throws<ConflictException>(() => JiraConnect.SaveAsync(f, f.Gina, Connection(f, s, s.Jira, s.Connection) with
+            { BaseUrl = "https://other.atlassian.net" }));
+        var spare = await f.As(f.Gina, m => m.Send(new SaveGlobalJiraConnectionCommand(null, "Scenario Jira trống " + s.Project.ToString("N")[^8..], s.Jira.BaseUrl,
+            s.Jira.Email, s.Jira.Token, JiraConnect.DefaultWebhookSecret)).AsTask(), instanceAdmin: true);
+        await f.As(f.Gina, m => m.Send(new SaveGlobalJiraConnectionCommand(spare, "Scenario Jira trống " + s.Project.ToString("N")[^8..],
+            "https://other.atlassian.net", s.Jira.Email, s.Jira.Token, null)).AsTask(), instanceAdmin: true);
         var listed = await f.As(f.Frank, m => m.Query(new ListJiraConnectionsQuery(s.Workspace)).AsTask());
+        var globals = await f.As(f.Gina, m => m.Query(new ListGlobalJiraConnectionsQuery()).AsTask(), instanceAdmin: true);
+        await f.As(f.Gina, m => m.Send(new DeleteGlobalJiraConnectionCommand(spare)).AsTask(), instanceAdmin: true);
         return Expect(linked?.Reason == "TASKS_JIRA_SITE_CHANGE_HAS_LINKS", $"site change with links: {linked?.Reason ?? "accepted"}")
             ?? Expect(listed.Single(c => c.Id == s.Connection).BaseUrl == s.Jira.BaseUrl, "linked connection moved to another site")
-            ?? Expect(listed.Single(c => c.Id == spare).BaseUrl == "https://other.atlassian.net", "a connection without links could not change site");
+            ?? Expect(globals.Single(c => c.Id == spare).BaseUrl == "https://other.atlassian.net", "a connection without links could not change site");
     }
 
     private static async Task<string?> Refusals(RunsFixture f, JiraScenarioState s)
@@ -148,8 +152,8 @@ public static class TasksJiraFixScenarios
         await DrainAsync(f);
         var stuck = await CountAsync(f, "SELECT count(*) FROM tasks_jira.inbox");
         await PolicyAsync(f, "manual");
-        var moved = await Throws<ValidationException>(() => f.As(f.Gina, m => m.Send(Connection(f, s, s.Jira, s.Connection) with
-            { ApiToken = null, BaseUrl = "https://other.atlassian.net" }).AsTask()));
+        var moved = await Throws<ValidationException>(() => JiraConnect.SaveAsync(f, f.Gina, Connection(f, s, s.Jira, s.Connection) with
+            { ApiToken = null, BaseUrl = "https://other.atlassian.net" }));
         var stored = (await f.As(f.Frank, m => m.Query(new ListJiraConnectionsQuery(s.Workspace)).AsTask())).Single(c => c.Id == s.Connection).BaseUrl;
         return Expect(stuck == 0, "a numeric conflict setting broke the webhook worker")
             ?? Expect(moved?.Metadata.ContainsKey("api_token") == true, "site changed while keeping the old token")

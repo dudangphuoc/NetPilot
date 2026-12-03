@@ -15,5 +15,6 @@
   </ItemGroup>
   <ItemGroup>
     <AdditionalFiles Include="Sql/**/*.sql" />
+    <EmbeddedResource Include="Layouts/Presets/*.json" LogicalName="presets/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/tools.proto.
  */
 export const file_copilot_v1_tools: GenFile = /*@__PURE__*/
-  fileDesc("ChZjb3BpbG90L3YxL3Rvb2xzLnByb3RvEgpjb3BpbG90LnYxImcKCFRvb2xJbmZvEgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSEwoLanNvbl9zY2hlbWEYAyABKAkSEwoLc2lkZV9lZmZlY3QYBCABKAgSDgoGc291cmNlGAUgASgJIigKEExpc3RUb29sc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJImEKEUxpc3RUb29sc1Jlc3BvbnNlEiMKBXRvb2xzGAEgAygLMhQuY29waWxvdC52MS5Ub29sSW5mbxInCgdwbHVnaW5zGAIgAygLMhYuY29waWxvdC52MS5QbHVnaW5JbmZvIl0KClBsdWdpbkluZm8SCwoDa2V5GAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSDQoFdG9vbHMYBCADKAkSEAoIa2V5d29yZHMYBSADKAkiagoPVGVzdFRvb2xSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIMCgRuYW1lGAIgASgJEhYKDmFyZ3VtZW50c19qc29uGAMgASgJEhsKE2NvbmZpcm1fc2lkZV9lZmZlY3QYBCABKAgiTQoQVGVzdFRvb2xSZXNwb25zZRITCgtyZXN1bHRfanNvbhgBIAEoCRIQCghpc19lcnJvchgCIAEoCBISCgpsYXRlbmN5X21zGAMgASgDIl0KE0FkZE1jcFNlcnZlclJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgwKBG5hbWUYAiABKAkSCwoDdXJsGAMgASgJEhUKDWF1dGhvcml6YXRpb24YBCABKAkiKQoUQWRkTWNwU2VydmVyUmVzcG9uc2USEQoJc2VydmVyX2lkGAEgASgJIkUKCU1jcFNlcnZlchIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEgsKA3VybBgDIAEoCRIRCglhdXRoX2hpbnQYBCABKAkiLQoVTGlzdE1jcFNlcnZlcnNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSJAChZMaXN0TWNwU2VydmVyc1Jlc3BvbnNlEiYKB3NlcnZlcnMYASADKAsyFS5jb3BpbG90LnYxLk1jcFNlcnZlciJBChZSZW1vdmVNY3BTZXJ2ZXJSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglzZXJ2ZXJfaWQYAiABKAkiGQoXUmVtb3ZlTWNwU2VydmVyUmVzcG9uc2UypgMKC1Rvb2xTZXJ2aWNlEkgKCUxpc3RUb29scxIcLmNvcGlsb3QudjEuTGlzdFRvb2xzUmVxdWVzdBodLmNvcGlsb3QudjEuTGlzdFRvb2xzUmVzcG9uc2USRQoIVGVzdFRvb2wSGy5jb3BpbG90LnYxLlRlc3RUb29sUmVxdWVzdBocLmNvcGlsb3QudjEuVGVzdFRvb2xSZXNwb25zZRJRCgxBZGRNY3BTZXJ2ZXISHy5jb3BpbG90LnYxLkFkZE1jcFNlcnZlclJlcXVlc3QaIC5jb3BpbG90LnYxLkFkZE1jcFNlcnZlclJlc3BvbnNlElcKDkxpc3RNY3BTZXJ2ZXJzEiEuY29waWxvdC52MS5MaXN0TWNwU2VydmVyc1JlcXVlc3QaIi5jb3BpbG90LnYxLkxpc3RNY3BTZXJ2ZXJzUmVzcG9uc2USWgoPUmVtb3ZlTWNwU2VydmVyEiIuY29waWxvdC52MS5SZW1vdmVNY3BTZXJ2ZXJSZXF1ZXN0GiMuY29waWxvdC52MS5SZW1vdmVNY3BTZXJ2ZXJSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw");
+  fileDesc("ChZjb3BpbG90L3YxL3Rvb2xzLnByb3RvEgpjb3BpbG90LnYxImcKCFRvb2xJbmZvEgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSEwoLanNvbl9zY2hlbWEYAyABKAkSEwoLc2lkZV9lZmZlY3QYBCABKAgSDgoGc291cmNlGAUgASgJIigKEExpc3RUb29sc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJImEKEUxpc3RUb29sc1Jlc3BvbnNlEiMKBXRvb2xzGAEgAygLMhQuY29waWxvdC52MS5Ub29sSW5mbxInCgdwbHVnaW5zGAIgAygLMhYuY29waWxvdC52MS5QbHVnaW5JbmZvIl0KClBsdWdpbkluZm8SCwoDa2V5GAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSDQoFdG9vbHMYBCADKAkSEAoIa2V5d29yZHMYBSADKAkiagoPVGVzdFRvb2xSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIMCgRuYW1lGAIgASgJEhYKDmFyZ3VtZW50c19qc29uGAMgASgJEhsKE2NvbmZpcm1fc2lkZV9lZmZlY3QYBCABKAgiTQoQVGVzdFRvb2xSZXNwb25zZRITCgtyZXN1bHRfanNvbhgBIAEoCRIQCghpc19lcnJvchgCIAEoCBISCgpsYXRlbmN5X21zGAMgASgDIl0KE0FkZE1jcFNlcnZlclJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgwKBG5hbWUYAiABKAkSCwoDdXJsGAMgASgJEhUKDWF1dGhvcml6YXRpb24YBCABKAkiKQoUQWRkTWNwU2VydmVyUmVzcG9uc2USEQoJc2VydmVyX2lkGAEgASgJIkUKCU1jcFNlcnZlchIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEgsKA3VybBgDIAEoCRIRCglhdXRoX2hpbnQYBCABKAkiLQoVTGlzdE1jcFNlcnZlcnNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSJAChZMaXN0TWNwU2VydmVyc1Jlc3BvbnNlEiYKB3NlcnZlcnMYASADKAsyFS5jb3BpbG90LnYxLk1jcFNlcnZlciJBChZSZW1vdmVNY3BTZXJ2ZXJSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglzZXJ2ZXJfaWQYAiABKAkiGQoXUmVtb3ZlTWNwU2VydmVyUmVzcG9uc2UiHQobTGlzdEdsb2JhbE1jcFNlcnZlcnNSZXF1ZXN0IkYKHExpc3RHbG9iYWxNY3BTZXJ2ZXJzUmVzcG9uc2USJgoHc2VydmVycxgBIAMoCzIVLmNvcGlsb3QudjEuTWNwU2VydmVyIloKGlNhdmVHbG9iYWxNY3BTZXJ2ZXJSZXF1ZXN0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSCwoDdXJsGAMgASgJEhUKDWF1dGhvcml6YXRpb24YBCABKAkiMAobU2F2ZUdsb2JhbE1jcFNlcnZlclJlc3BvbnNlEhEKCXNlcnZlcl9pZBgBIAEoCSIxChxEZWxldGVHbG9iYWxNY3BTZXJ2ZXJSZXF1ZXN0EhEKCXNlcnZlcl9pZBgBIAEoCSIfCh1EZWxldGVHbG9iYWxNY3BTZXJ2ZXJSZXNwb25zZSJHChtTZXRXb3Jrc3BhY2VNY3BMaW5rc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhIKCnNlcnZlcl9pZHMYAiADKAkiMgocU2V0V29ya3NwYWNlTWNwTGlua3NSZXNwb25zZRISCgpzZXJ2ZXJfaWRzGAEgAygJMtIGCgtUb29sU2VydmljZRJICglMaXN0VG9vbHMSHC5jb3BpbG90LnYxLkxpc3RUb29sc1JlcXVlc3QaHS5jb3BpbG90LnYxLkxpc3RUb29sc1Jlc3BvbnNlEkUKCFRlc3RUb29sEhsuY29waWxvdC52MS5UZXN0VG9vbFJlcXVlc3QaHC5jb3BpbG90LnYxLlRlc3RUb29sUmVzcG9uc2USUQoMQWRkTWNwU2VydmVyEh8uY29waWxvdC52MS5BZGRNY3BTZXJ2ZXJSZXF1ZXN0GiAuY29waWxvdC52MS5BZGRNY3BTZXJ2ZXJSZXNwb25zZRJXCg5MaXN0TWNwU2VydmVycxIhLmNvcGlsb3QudjEuTGlzdE1jcFNlcnZlcnNSZXF1ZXN0GiIuY29waWxvdC52MS5MaXN0TWNwU2VydmVyc1Jlc3BvbnNlEloKD1JlbW92ZU1jcFNlcnZlchIiLmNvcGlsb3QudjEuUmVtb3ZlTWNwU2VydmVyUmVxdWVzdBojLmNvcGlsb3QudjEuUmVtb3ZlTWNwU2VydmVyUmVzcG9uc2USaQoUTGlzdEdsb2JhbE1jcFNlcnZlcnMSJy5jb3BpbG90LnYxLkxpc3RHbG9iYWxNY3BTZXJ2ZXJzUmVxdWVzdBooLmNvcGlsb3QudjEuTGlzdEdsb2JhbE1jcFNlcnZlcnNSZXNwb25zZRJmChNTYXZlR2xvYmFsTWNwU2VydmVyEiYuY29waWxvdC52MS5TYXZlR2xvYmFsTWNwU2VydmVyUmVxdWVzdBonLmNvcGlsb3QudjEuU2F2ZUdsb2JhbE1jcFNlcnZlclJlc3BvbnNlEmwKFURlbGV0ZUdsb2JhbE1jcFNlcnZlchIoLmNvcGlsb3QudjEuRGVsZXRlR2xvYmFsTWNwU2VydmVyUmVxdWVzdBopLmNvcGlsb3QudjEuRGVsZXRlR2xvYmFsTWNwU2VydmVyUmVzcG9uc2USaQoUU2V0V29ya3NwYWNlTWNwTGlua3MSJy5jb3BpbG90LnYxLlNldFdvcmtzcGFjZU1jcExpbmtzUmVxdWVzdBooLmNvcGlsb3QudjEuU2V0V29ya3NwYWNlTWNwTGlua3NSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw");
 
 /**
  * @generated from message copilot.v1.ToolInfo
@@ -341,6 +341,158 @@ export const RemoveMcpServerResponseSchema: GenMessage<RemoveMcpServerResponse> 
   messageDesc(file_copilot_v1_tools, 12);
 
 /**
+ * @generated from message copilot.v1.ListGlobalMcpServersRequest
+ */
+export type ListGlobalMcpServersRequest = Message<"copilot.v1.ListGlobalMcpServersRequest"> & {
+};
+
+/**
+ * Describes the message copilot.v1.ListGlobalMcpServersRequest.
+ * Use `create(ListGlobalMcpServersRequestSchema)` to create a new message.
+ */
+export const ListGlobalMcpServersRequestSchema: GenMessage<ListGlobalMcpServersRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tools, 13);
+
+/**
+ * @generated from message copilot.v1.ListGlobalMcpServersResponse
+ */
+export type ListGlobalMcpServersResponse = Message<"copilot.v1.ListGlobalMcpServersResponse"> & {
+  /**
+   * @generated from field: repeated copilot.v1.McpServer servers = 1;
+   */
+  servers: McpServer[];
+};
+
+/**
+ * Describes the message copilot.v1.ListGlobalMcpServersResponse.
+ * Use `create(ListGlobalMcpServersResponseSchema)` to create a new message.
+ */
+export const ListGlobalMcpServersResponseSchema: GenMessage<ListGlobalMcpServersResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tools, 14);
+
+/**
+ * @generated from message copilot.v1.SaveGlobalMcpServerRequest
+ */
+export type SaveGlobalMcpServerRequest = Message<"copilot.v1.SaveGlobalMcpServerRequest"> & {
+  /**
+   * Empty = create.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string url = 3;
+   */
+  url: string;
+
+  /**
+   * Authorization header value; empty on update keeps the stored one.
+   *
+   * @generated from field: string authorization = 4;
+   */
+  authorization: string;
+};
+
+/**
+ * Describes the message copilot.v1.SaveGlobalMcpServerRequest.
+ * Use `create(SaveGlobalMcpServerRequestSchema)` to create a new message.
+ */
+export const SaveGlobalMcpServerRequestSchema: GenMessage<SaveGlobalMcpServerRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tools, 15);
+
+/**
+ * @generated from message copilot.v1.SaveGlobalMcpServerResponse
+ */
+export type SaveGlobalMcpServerResponse = Message<"copilot.v1.SaveGlobalMcpServerResponse"> & {
+  /**
+   * @generated from field: string server_id = 1;
+   */
+  serverId: string;
+};
+
+/**
+ * Describes the message copilot.v1.SaveGlobalMcpServerResponse.
+ * Use `create(SaveGlobalMcpServerResponseSchema)` to create a new message.
+ */
+export const SaveGlobalMcpServerResponseSchema: GenMessage<SaveGlobalMcpServerResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tools, 16);
+
+/**
+ * @generated from message copilot.v1.DeleteGlobalMcpServerRequest
+ */
+export type DeleteGlobalMcpServerRequest = Message<"copilot.v1.DeleteGlobalMcpServerRequest"> & {
+  /**
+   * @generated from field: string server_id = 1;
+   */
+  serverId: string;
+};
+
+/**
+ * Describes the message copilot.v1.DeleteGlobalMcpServerRequest.
+ * Use `create(DeleteGlobalMcpServerRequestSchema)` to create a new message.
+ */
+export const DeleteGlobalMcpServerRequestSchema: GenMessage<DeleteGlobalMcpServerRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tools, 17);
+
+/**
+ * @generated from message copilot.v1.DeleteGlobalMcpServerResponse
+ */
+export type DeleteGlobalMcpServerResponse = Message<"copilot.v1.DeleteGlobalMcpServerResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.DeleteGlobalMcpServerResponse.
+ * Use `create(DeleteGlobalMcpServerResponseSchema)` to create a new message.
+ */
+export const DeleteGlobalMcpServerResponseSchema: GenMessage<DeleteGlobalMcpServerResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tools, 18);
+
+/**
+ * @generated from message copilot.v1.SetWorkspaceMcpLinksRequest
+ */
+export type SetWorkspaceMcpLinksRequest = Message<"copilot.v1.SetWorkspaceMcpLinksRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: repeated string server_ids = 2;
+   */
+  serverIds: string[];
+};
+
+/**
+ * Describes the message copilot.v1.SetWorkspaceMcpLinksRequest.
+ * Use `create(SetWorkspaceMcpLinksRequestSchema)` to create a new message.
+ */
+export const SetWorkspaceMcpLinksRequestSchema: GenMessage<SetWorkspaceMcpLinksRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tools, 19);
+
+/**
+ * @generated from message copilot.v1.SetWorkspaceMcpLinksResponse
+ */
+export type SetWorkspaceMcpLinksResponse = Message<"copilot.v1.SetWorkspaceMcpLinksResponse"> & {
+  /**
+   * @generated from field: repeated string server_ids = 1;
+   */
+  serverIds: string[];
+};
+
+/**
+ * Describes the message copilot.v1.SetWorkspaceMcpLinksResponse.
+ * Use `create(SetWorkspaceMcpLinksResponseSchema)` to create a new message.
+ */
+export const SetWorkspaceMcpLinksResponseSchema: GenMessage<SetWorkspaceMcpLinksResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tools, 20);
+
+/**
  * Tool catalog per workspace (H04): built-in tools + MCP servers over HTTP (tools named server__tool), test a tool.
  *
  * @generated from service copilot.v1.ToolService
@@ -385,6 +537,43 @@ export const ToolService: GenService<{
     methodKind: "unary";
     input: typeof RemoveMcpServerRequestSchema;
     output: typeof RemoveMcpServerResponseSchema;
+  },
+  /**
+   * Global MCP servers (plan 13 D17) live in the hidden integrations workspace. Any signed-in user lists them; instance or integrations
+   * administrators save and delete them (TASKS_INTEGRATIONS_ADMIN otherwise).
+   *
+   * @generated from rpc copilot.v1.ToolService.ListGlobalMcpServers
+   */
+  listGlobalMcpServers: {
+    methodKind: "unary";
+    input: typeof ListGlobalMcpServersRequestSchema;
+    output: typeof ListGlobalMcpServersResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.ToolService.SaveGlobalMcpServer
+   */
+  saveGlobalMcpServer: {
+    methodKind: "unary";
+    input: typeof SaveGlobalMcpServerRequestSchema;
+    output: typeof SaveGlobalMcpServerResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.ToolService.DeleteGlobalMcpServer
+   */
+  deleteGlobalMcpServer: {
+    methodKind: "unary";
+    input: typeof DeleteGlobalMcpServerRequestSchema;
+    output: typeof DeleteGlobalMcpServerResponseSchema;
+  },
+  /**
+   * Admin of the project that owns the workspace: the workspace uses exactly these global servers besides its own.
+   *
+   * @generated from rpc copilot.v1.ToolService.SetWorkspaceMcpLinks
+   */
+  setWorkspaceMcpLinks: {
+    methodKind: "unary";
+    input: typeof SetWorkspaceMcpLinksRequestSchema;
+    output: typeof SetWorkspaceMcpLinksResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_copilot_v1_tools, 0);

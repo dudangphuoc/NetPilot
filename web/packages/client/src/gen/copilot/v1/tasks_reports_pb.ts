@@ -12,7 +12,614 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/tasks_reports.proto.
  */
 export const file_copilot_v1_tasks_reports: GenFile = /*@__PURE__*/
-  fileDesc("Ch5jb3BpbG90L3YxL3Rhc2tzX3JlcG9ydHMucHJvdG8SCmNvcGlsb3QudjEiywEKDFRhc2tUZW1wbGF0ZRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhYKDnNvdXJjZV9maWxlX2lkGAMgASgJEhUKDXNlY3Rpb25fY291bnQYBCABKAUSEgoKY3JlYXRlZF9ieRgFIAEoCRIuCgpjcmVhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCLVAQoTVGFza1RlbXBsYXRlU2VjdGlvbhIKCgJpZBgBIAEoCRITCgt0ZW1wbGF0ZV9pZBgCIAEoCRILCgNrZXkYAyABKAkSDwoHdmVyc2lvbhgEIAEoBRIQCghwb3NpdGlvbhgFIAEoBRIMCgRraW5kGAYgASgJEg0KBXRpdGxlGAcgASgJEgwKBGh0bWwYCCABKAkSEgoKY3JlYXRlZF9ieRgJIAEoCRIuCgpjcmVhdGVkX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJQChlVcGxvYWRUYXNrVGVtcGxhdGVSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIMCgRuYW1lGAIgASgJEg8KB2ZpbGVfaWQYAyABKAkiewoaVXBsb2FkVGFza1RlbXBsYXRlUmVzcG9uc2USKgoIdGVtcGxhdGUYASABKAsyGC5jb3BpbG90LnYxLlRhc2tUZW1wbGF0ZRIxCghzZWN0aW9ucxgCIAMoCzIfLmNvcGlsb3QudjEuVGFza1RlbXBsYXRlU2VjdGlvbiIwChhMaXN0VGFza1RlbXBsYXRlc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIkgKGUxpc3RUYXNrVGVtcGxhdGVzUmVzcG9uc2USKwoJdGVtcGxhdGVzGAEgAygLMhguY29waWxvdC52MS5UYXNrVGVtcGxhdGUiTAofTGlzdFRhc2tUZW1wbGF0ZVNlY3Rpb25zUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEwoLdGVtcGxhdGVfaWQYAiABKAkiVQogTGlzdFRhc2tUZW1wbGF0ZVNlY3Rpb25zUmVzcG9uc2USMQoIc2VjdGlvbnMYASADKAsyHy5jb3BpbG90LnYxLlRhc2tUZW1wbGF0ZVNlY3Rpb24ikQEKIFVwZGF0ZVRhc2tUZW1wbGF0ZVNlY3Rpb25SZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRITCgt0ZW1wbGF0ZV9pZBgCIAEoCRILCgNrZXkYAyABKAkSDQoFdGl0bGUYBCABKAkSDAoEaHRtbBgFIAEoCRIYChBleHBlY3RlZF92ZXJzaW9uGAYgASgFIlUKIVVwZGF0ZVRhc2tUZW1wbGF0ZVNlY3Rpb25SZXNwb25zZRIwCgdzZWN0aW9uGAEgASgLMh8uY29waWxvdC52MS5UYXNrVGVtcGxhdGVTZWN0aW9uIm0KIVByZXZpZXdUYXNrVGVtcGxhdGVTZWN0aW9uUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEwoLdGVtcGxhdGVfaWQYAiABKAkSCwoDa2V5GAMgASgJEhAKCGl0ZW1faWRzGAQgAygJIjIKIlByZXZpZXdUYXNrVGVtcGxhdGVTZWN0aW9uUmVzcG9uc2USDAoEaHRtbBgBIAEoCSJTChRFeHBvcnRUYXNrUGRmUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEwoLdGVtcGxhdGVfaWQYAiABKAkSEAoIaXRlbV9pZHMYAyADKAkiUQoVRXhwb3J0VGFza1BkZlJlc3BvbnNlEg8KB2ZpbGVfaWQYASABKAkSEQoJZmlsZV9uYW1lGAIgASgJEhQKDGNvbnRlbnRfdHlwZRgDIAEoCSKOAQoeRXhwb3J0VGFza1Byb2plY3RSZXBvcnRSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSDAoEa2luZBgCIAEoCRIUCgxpdGVyYXRpb25faWQYAyABKAkSDwoHdmlld19pZBgEIAEoCRITCgt0ZW1wbGF0ZV9pZBgFIAEoCRIOCgZsYWJlbHMYBiADKAkiWwofRXhwb3J0VGFza1Byb2plY3RSZXBvcnRSZXNwb25zZRIPCgdmaWxlX2lkGAEgASgJEhEKCWZpbGVfbmFtZRgCIAEoCRIUCgxjb250ZW50X3R5cGUYAyABKAkylAYKE1Rhc2tzUmVwb3J0c1NlcnZpY2USYwoSVXBsb2FkVGFza1RlbXBsYXRlEiUuY29waWxvdC52MS5VcGxvYWRUYXNrVGVtcGxhdGVSZXF1ZXN0GiYuY29waWxvdC52MS5VcGxvYWRUYXNrVGVtcGxhdGVSZXNwb25zZRJgChFMaXN0VGFza1RlbXBsYXRlcxIkLmNvcGlsb3QudjEuTGlzdFRhc2tUZW1wbGF0ZXNSZXF1ZXN0GiUuY29waWxvdC52MS5MaXN0VGFza1RlbXBsYXRlc1Jlc3BvbnNlEnUKGExpc3RUYXNrVGVtcGxhdGVTZWN0aW9ucxIrLmNvcGlsb3QudjEuTGlzdFRhc2tUZW1wbGF0ZVNlY3Rpb25zUmVxdWVzdBosLmNvcGlsb3QudjEuTGlzdFRhc2tUZW1wbGF0ZVNlY3Rpb25zUmVzcG9uc2USeAoZVXBkYXRlVGFza1RlbXBsYXRlU2VjdGlvbhIsLmNvcGlsb3QudjEuVXBkYXRlVGFza1RlbXBsYXRlU2VjdGlvblJlcXVlc3QaLS5jb3BpbG90LnYxLlVwZGF0ZVRhc2tUZW1wbGF0ZVNlY3Rpb25SZXNwb25zZRJ7ChpQcmV2aWV3VGFza1RlbXBsYXRlU2VjdGlvbhItLmNvcGlsb3QudjEuUHJldmlld1Rhc2tUZW1wbGF0ZVNlY3Rpb25SZXF1ZXN0Gi4uY29waWxvdC52MS5QcmV2aWV3VGFza1RlbXBsYXRlU2VjdGlvblJlc3BvbnNlElQKDUV4cG9ydFRhc2tQZGYSIC5jb3BpbG90LnYxLkV4cG9ydFRhc2tQZGZSZXF1ZXN0GiEuY29waWxvdC52MS5FeHBvcnRUYXNrUGRmUmVzcG9uc2UScgoXRXhwb3J0VGFza1Byb2plY3RSZXBvcnQSKi5jb3BpbG90LnYxLkV4cG9ydFRhc2tQcm9qZWN0UmVwb3J0UmVxdWVzdBorLmNvcGlsb3QudjEuRXhwb3J0VGFza1Byb2plY3RSZXBvcnRSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("Ch5jb3BpbG90L3YxL3Rhc2tzX3JlcG9ydHMucHJvdG8SCmNvcGlsb3QudjEiyAEKDFJlcG9ydExheW91dBIKCgJpZBgBIAEoCRISCgpsYXlvdXRfa2V5GAIgASgJEg8KB3ZlcnNpb24YAyABKAUSDAoEbmFtZRgEIAEoCRIRCglib2R5X2pzb24YBSABKAkSEwoLaXNfdGVtcGxhdGUYBiABKAgSDQoFc2NvcGUYByABKAkSLgoKY3JlYXRlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEgoKcHJvamVjdF9pZBgJIAEoCSJCChJSZXBvcnRMYXlvdXRQcmVzZXQSCwoDa2V5GAEgASgJEgwKBG5hbWUYAiABKAkSEQoJYm9keV9qc29uGAMgASgJIs8BCg5SZXBvcnRTbmFwc2hvdBIKCgJpZBgBIAEoCRISCgpsYXlvdXRfa2V5GAIgASgJEhQKDHBlcmlvZF9zdGFydBgDIAEoCRISCgpwZXJpb2RfZW5kGAQgASgJEhEKCXB1Ymxpc2hlZBgFIAEoCBIwCgxwdWJsaXNoZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmNyZWF0ZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkYKGExpc3RSZXBvcnRMYXlvdXRzUmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEhYKDnRlbXBsYXRlc19vbmx5GAIgASgIIkYKGUxpc3RSZXBvcnRMYXlvdXRzUmVzcG9uc2USKQoHbGF5b3V0cxgBIAMoCzIYLmNvcGlsb3QudjEuUmVwb3J0TGF5b3V0IkAKFkdldFJlcG9ydExheW91dFJlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCRISCgpsYXlvdXRfa2V5GAIgASgJIkMKF0dldFJlcG9ydExheW91dFJlc3BvbnNlEigKBmxheW91dBgBIAEoCzIYLmNvcGlsb3QudjEuUmVwb3J0TGF5b3V0IncKF1NhdmVSZXBvcnRMYXlvdXRSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSEgoKbGF5b3V0X2tleRgCIAEoCRIMCgRuYW1lGAMgASgJEhEKCWJvZHlfanNvbhgEIAEoCRITCgtpc190ZW1wbGF0ZRgFIAEoCCJEChhTYXZlUmVwb3J0TGF5b3V0UmVzcG9uc2USKAoGbGF5b3V0GAEgASgLMhguY29waWxvdC52MS5SZXBvcnRMYXlvdXQiQwoZRGVsZXRlUmVwb3J0TGF5b3V0UmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEhIKCmxheW91dF9rZXkYAiABKAkiHAoaRGVsZXRlUmVwb3J0TGF5b3V0UmVzcG9uc2UiIAoeTGlzdFJlcG9ydExheW91dFByZXNldHNSZXF1ZXN0IlIKH0xpc3RSZXBvcnRMYXlvdXRQcmVzZXRzUmVzcG9uc2USLwoHcHJlc2V0cxgBIAMoCzIeLmNvcGlsb3QudjEuUmVwb3J0TGF5b3V0UHJlc2V0InwKGVJlbmRlclJlcG9ydExheW91dFJlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCRIRCglib2R5X2pzb24YAiABKAkSEgoKcGVyaW9kX2VuZBgDIAEoCRITCgtwZXJpb2RfZGF5cxgEIAEoBRIPCgdwcmV2aWV3GAUgASgIIkkKGlJlbmRlclJlcG9ydExheW91dFJlc3BvbnNlEgwKBGh0bWwYASABKAkSCwoDY3NzGAIgASgJEhAKCHdhcm5pbmdzGAMgAygJIoEBChxFeHBvcnRSZXBvcnRMYXlvdXRQZGZSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSEgoKbGF5b3V0X2tleRgCIAEoCRISCgpwZXJpb2RfZW5kGAMgASgJEhMKC3BlcmlvZF9kYXlzGAQgASgFEhAKCHNuYXBzaG90GAUgASgIImsKHUV4cG9ydFJlcG9ydExheW91dFBkZlJlc3BvbnNlEg8KB2ZpbGVfaWQYASABKAkSEQoJZmlsZV9uYW1lGAIgASgJEhQKDGNvbnRlbnRfdHlwZRgDIAEoCRIQCgh3YXJuaW5ncxgEIAMoCSIwChpMaXN0UmVwb3J0U25hcHNob3RzUmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJIkwKG0xpc3RSZXBvcnRTbmFwc2hvdHNSZXNwb25zZRItCglzbmFwc2hvdHMYASADKAsyGi5jb3BpbG90LnYxLlJlcG9ydFNuYXBzaG90IksKIVNldFJlcG9ydFNuYXBzaG90UHVibGlzaGVkUmVxdWVzdBITCgtzbmFwc2hvdF9pZBgBIAEoCRIRCglwdWJsaXNoZWQYAiABKAgiUgoiU2V0UmVwb3J0U25hcHNob3RQdWJsaXNoZWRSZXNwb25zZRIsCghzbmFwc2hvdBgBIAEoCzIaLmNvcGlsb3QudjEuUmVwb3J0U25hcHNob3QiQAoZSW1wb3J0UmVwb3J0TGF5b3V0UmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEg8KB2ZpbGVfaWQYAiABKAkiQQoaSW1wb3J0UmVwb3J0TGF5b3V0UmVzcG9uc2USEQoJYm9keV9qc29uGAEgASgJEhAKCHdhcm5pbmdzGAIgAygJIssBCgxUYXNrVGVtcGxhdGUSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIWCg5zb3VyY2VfZmlsZV9pZBgDIAEoCRIVCg1zZWN0aW9uX2NvdW50GAQgASgFEhIKCmNyZWF0ZWRfYnkYBSABKAkSLgoKY3JlYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAi1QEKE1Rhc2tUZW1wbGF0ZVNlY3Rpb24SCgoCaWQYASABKAkSEwoLdGVtcGxhdGVfaWQYAiABKAkSCwoDa2V5GAMgASgJEg8KB3ZlcnNpb24YBCABKAUSEAoIcG9zaXRpb24YBSABKAUSDAoEa2luZBgGIAEoCRINCgV0aXRsZRgHIAEoCRIMCgRodG1sGAggASgJEhIKCmNyZWF0ZWRfYnkYCSABKAkSLgoKY3JlYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiUAoZVXBsb2FkVGFza1RlbXBsYXRlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDAoEbmFtZRgCIAEoCRIPCgdmaWxlX2lkGAMgASgJInsKGlVwbG9hZFRhc2tUZW1wbGF0ZVJlc3BvbnNlEioKCHRlbXBsYXRlGAEgASgLMhguY29waWxvdC52MS5UYXNrVGVtcGxhdGUSMQoIc2VjdGlvbnMYAiADKAsyHy5jb3BpbG90LnYxLlRhc2tUZW1wbGF0ZVNlY3Rpb24iMAoYTGlzdFRhc2tUZW1wbGF0ZXNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSJIChlMaXN0VGFza1RlbXBsYXRlc1Jlc3BvbnNlEisKCXRlbXBsYXRlcxgBIAMoCzIYLmNvcGlsb3QudjEuVGFza1RlbXBsYXRlIkwKH0xpc3RUYXNrVGVtcGxhdGVTZWN0aW9uc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhMKC3RlbXBsYXRlX2lkGAIgASgJIlUKIExpc3RUYXNrVGVtcGxhdGVTZWN0aW9uc1Jlc3BvbnNlEjEKCHNlY3Rpb25zGAEgAygLMh8uY29waWxvdC52MS5UYXNrVGVtcGxhdGVTZWN0aW9uIpEBCiBVcGRhdGVUYXNrVGVtcGxhdGVTZWN0aW9uUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEwoLdGVtcGxhdGVfaWQYAiABKAkSCwoDa2V5GAMgASgJEg0KBXRpdGxlGAQgASgJEgwKBGh0bWwYBSABKAkSGAoQZXhwZWN0ZWRfdmVyc2lvbhgGIAEoBSJVCiFVcGRhdGVUYXNrVGVtcGxhdGVTZWN0aW9uUmVzcG9uc2USMAoHc2VjdGlvbhgBIAEoCzIfLmNvcGlsb3QudjEuVGFza1RlbXBsYXRlU2VjdGlvbiJtCiFQcmV2aWV3VGFza1RlbXBsYXRlU2VjdGlvblJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhMKC3RlbXBsYXRlX2lkGAIgASgJEgsKA2tleRgDIAEoCRIQCghpdGVtX2lkcxgEIAMoCSIyCiJQcmV2aWV3VGFza1RlbXBsYXRlU2VjdGlvblJlc3BvbnNlEgwKBGh0bWwYASABKAkiUwoURXhwb3J0VGFza1BkZlJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhMKC3RlbXBsYXRlX2lkGAIgASgJEhAKCGl0ZW1faWRzGAMgAygJIlEKFUV4cG9ydFRhc2tQZGZSZXNwb25zZRIPCgdmaWxlX2lkGAEgASgJEhEKCWZpbGVfbmFtZRgCIAEoCRIUCgxjb250ZW50X3R5cGUYAyABKAkijgEKHkV4cG9ydFRhc2tQcm9qZWN0UmVwb3J0UmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEgwKBGtpbmQYAiABKAkSFAoMaXRlcmF0aW9uX2lkGAMgASgJEg8KB3ZpZXdfaWQYBCABKAkSEwoLdGVtcGxhdGVfaWQYBSABKAkSDgoGbGFiZWxzGAYgAygJIlsKH0V4cG9ydFRhc2tQcm9qZWN0UmVwb3J0UmVzcG9uc2USDwoHZmlsZV9pZBgBIAEoCRIRCglmaWxlX25hbWUYAiABKAkSFAoMY29udGVudF90eXBlGAMgASgJMqcOChNUYXNrc1JlcG9ydHNTZXJ2aWNlEmMKElVwbG9hZFRhc2tUZW1wbGF0ZRIlLmNvcGlsb3QudjEuVXBsb2FkVGFza1RlbXBsYXRlUmVxdWVzdBomLmNvcGlsb3QudjEuVXBsb2FkVGFza1RlbXBsYXRlUmVzcG9uc2USYAoRTGlzdFRhc2tUZW1wbGF0ZXMSJC5jb3BpbG90LnYxLkxpc3RUYXNrVGVtcGxhdGVzUmVxdWVzdBolLmNvcGlsb3QudjEuTGlzdFRhc2tUZW1wbGF0ZXNSZXNwb25zZRJ1ChhMaXN0VGFza1RlbXBsYXRlU2VjdGlvbnMSKy5jb3BpbG90LnYxLkxpc3RUYXNrVGVtcGxhdGVTZWN0aW9uc1JlcXVlc3QaLC5jb3BpbG90LnYxLkxpc3RUYXNrVGVtcGxhdGVTZWN0aW9uc1Jlc3BvbnNlEngKGVVwZGF0ZVRhc2tUZW1wbGF0ZVNlY3Rpb24SLC5jb3BpbG90LnYxLlVwZGF0ZVRhc2tUZW1wbGF0ZVNlY3Rpb25SZXF1ZXN0Gi0uY29waWxvdC52MS5VcGRhdGVUYXNrVGVtcGxhdGVTZWN0aW9uUmVzcG9uc2USewoaUHJldmlld1Rhc2tUZW1wbGF0ZVNlY3Rpb24SLS5jb3BpbG90LnYxLlByZXZpZXdUYXNrVGVtcGxhdGVTZWN0aW9uUmVxdWVzdBouLmNvcGlsb3QudjEuUHJldmlld1Rhc2tUZW1wbGF0ZVNlY3Rpb25SZXNwb25zZRJUCg1FeHBvcnRUYXNrUGRmEiAuY29waWxvdC52MS5FeHBvcnRUYXNrUGRmUmVxdWVzdBohLmNvcGlsb3QudjEuRXhwb3J0VGFza1BkZlJlc3BvbnNlEnIKF0V4cG9ydFRhc2tQcm9qZWN0UmVwb3J0EiouY29waWxvdC52MS5FeHBvcnRUYXNrUHJvamVjdFJlcG9ydFJlcXVlc3QaKy5jb3BpbG90LnYxLkV4cG9ydFRhc2tQcm9qZWN0UmVwb3J0UmVzcG9uc2USYAoRTGlzdFJlcG9ydExheW91dHMSJC5jb3BpbG90LnYxLkxpc3RSZXBvcnRMYXlvdXRzUmVxdWVzdBolLmNvcGlsb3QudjEuTGlzdFJlcG9ydExheW91dHNSZXNwb25zZRJaCg9HZXRSZXBvcnRMYXlvdXQSIi5jb3BpbG90LnYxLkdldFJlcG9ydExheW91dFJlcXVlc3QaIy5jb3BpbG90LnYxLkdldFJlcG9ydExheW91dFJlc3BvbnNlEl0KEFNhdmVSZXBvcnRMYXlvdXQSIy5jb3BpbG90LnYxLlNhdmVSZXBvcnRMYXlvdXRSZXF1ZXN0GiQuY29waWxvdC52MS5TYXZlUmVwb3J0TGF5b3V0UmVzcG9uc2USYwoSRGVsZXRlUmVwb3J0TGF5b3V0EiUuY29waWxvdC52MS5EZWxldGVSZXBvcnRMYXlvdXRSZXF1ZXN0GiYuY29waWxvdC52MS5EZWxldGVSZXBvcnRMYXlvdXRSZXNwb25zZRJyChdMaXN0UmVwb3J0TGF5b3V0UHJlc2V0cxIqLmNvcGlsb3QudjEuTGlzdFJlcG9ydExheW91dFByZXNldHNSZXF1ZXN0GisuY29waWxvdC52MS5MaXN0UmVwb3J0TGF5b3V0UHJlc2V0c1Jlc3BvbnNlEmMKElJlbmRlclJlcG9ydExheW91dBIlLmNvcGlsb3QudjEuUmVuZGVyUmVwb3J0TGF5b3V0UmVxdWVzdBomLmNvcGlsb3QudjEuUmVuZGVyUmVwb3J0TGF5b3V0UmVzcG9uc2USbAoVRXhwb3J0UmVwb3J0TGF5b3V0UGRmEiguY29waWxvdC52MS5FeHBvcnRSZXBvcnRMYXlvdXRQZGZSZXF1ZXN0GikuY29waWxvdC52MS5FeHBvcnRSZXBvcnRMYXlvdXRQZGZSZXNwb25zZRJmChNMaXN0UmVwb3J0U25hcHNob3RzEiYuY29waWxvdC52MS5MaXN0UmVwb3J0U25hcHNob3RzUmVxdWVzdBonLmNvcGlsb3QudjEuTGlzdFJlcG9ydFNuYXBzaG90c1Jlc3BvbnNlEnsKGlNldFJlcG9ydFNuYXBzaG90UHVibGlzaGVkEi0uY29waWxvdC52MS5TZXRSZXBvcnRTbmFwc2hvdFB1Ymxpc2hlZFJlcXVlc3QaLi5jb3BpbG90LnYxLlNldFJlcG9ydFNuYXBzaG90UHVibGlzaGVkUmVzcG9uc2USYwoSSW1wb3J0UmVwb3J0TGF5b3V0EiUuY29waWxvdC52MS5JbXBvcnRSZXBvcnRMYXlvdXRSZXF1ZXN0GiYuY29waWxvdC52MS5JbXBvcnRSZXBvcnRMYXlvdXRSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+
+/**
+ * Plan 13 D33: a declarative report layout. Every save is a new version of layout_key; reads return the latest version.
+ * scope: project | overview. An empty project_id in requests means the caller's own overview layouts.
+ *
+ * @generated from message copilot.v1.ReportLayout
+ */
+export type ReportLayout = Message<"copilot.v1.ReportLayout"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string layout_key = 2;
+   */
+  layoutKey: string;
+
+  /**
+   * @generated from field: int32 version = 3;
+   */
+  version: number;
+
+  /**
+   * @generated from field: string name = 4;
+   */
+  name: string;
+
+  /**
+   * JSON of schema 1 (D34).
+   *
+   * @generated from field: string body_json = 5;
+   */
+  bodyJson: string;
+
+  /**
+   * @generated from field: bool is_template = 6;
+   */
+  isTemplate: boolean;
+
+  /**
+   * @generated from field: string scope = 7;
+   */
+  scope: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 8;
+   */
+  createdAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: string project_id = 9;
+   */
+  projectId: string;
+};
+
+/**
+ * Describes the message copilot.v1.ReportLayout.
+ * Use `create(ReportLayoutSchema)` to create a new message.
+ */
+export const ReportLayoutSchema: GenMessage<ReportLayout> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 0);
+
+/**
+ * @generated from message copilot.v1.ReportLayoutPreset
+ */
+export type ReportLayoutPreset = Message<"copilot.v1.ReportLayoutPreset"> & {
+  /**
+   * @generated from field: string key = 1;
+   */
+  key: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string body_json = 3;
+   */
+  bodyJson: string;
+};
+
+/**
+ * Describes the message copilot.v1.ReportLayoutPreset.
+ * Use `create(ReportLayoutPresetSchema)` to create a new message.
+ */
+export const ReportLayoutPresetSchema: GenMessage<ReportLayoutPreset> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 1);
+
+/**
+ * Plan 13 D38: the item state of one exported period, used by the "changes" source of the next period.
+ *
+ * @generated from message copilot.v1.ReportSnapshot
+ */
+export type ReportSnapshot = Message<"copilot.v1.ReportSnapshot"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string layout_key = 2;
+   */
+  layoutKey: string;
+
+  /**
+   * YYYY-MM-DD
+   *
+   * @generated from field: string period_start = 3;
+   */
+  periodStart: string;
+
+  /**
+   * YYYY-MM-DD
+   *
+   * @generated from field: string period_end = 4;
+   */
+  periodEnd: string;
+
+  /**
+   * @generated from field: bool published = 5;
+   */
+  published: boolean;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp published_at = 6;
+   */
+  publishedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 7;
+   */
+  createdAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.ReportSnapshot.
+ * Use `create(ReportSnapshotSchema)` to create a new message.
+ */
+export const ReportSnapshotSchema: GenMessage<ReportSnapshot> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 2);
+
+/**
+ * @generated from message copilot.v1.ListReportLayoutsRequest
+ */
+export type ListReportLayoutsRequest = Message<"copilot.v1.ListReportLayoutsRequest"> & {
+  /**
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+
+  /**
+   * Shared templates of every project the caller belongs to plus the caller's own.
+   *
+   * @generated from field: bool templates_only = 2;
+   */
+  templatesOnly: boolean;
+};
+
+/**
+ * Describes the message copilot.v1.ListReportLayoutsRequest.
+ * Use `create(ListReportLayoutsRequestSchema)` to create a new message.
+ */
+export const ListReportLayoutsRequestSchema: GenMessage<ListReportLayoutsRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 3);
+
+/**
+ * @generated from message copilot.v1.ListReportLayoutsResponse
+ */
+export type ListReportLayoutsResponse = Message<"copilot.v1.ListReportLayoutsResponse"> & {
+  /**
+   * @generated from field: repeated copilot.v1.ReportLayout layouts = 1;
+   */
+  layouts: ReportLayout[];
+};
+
+/**
+ * Describes the message copilot.v1.ListReportLayoutsResponse.
+ * Use `create(ListReportLayoutsResponseSchema)` to create a new message.
+ */
+export const ListReportLayoutsResponseSchema: GenMessage<ListReportLayoutsResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 4);
+
+/**
+ * @generated from message copilot.v1.GetReportLayoutRequest
+ */
+export type GetReportLayoutRequest = Message<"copilot.v1.GetReportLayoutRequest"> & {
+  /**
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+
+  /**
+   * @generated from field: string layout_key = 2;
+   */
+  layoutKey: string;
+};
+
+/**
+ * Describes the message copilot.v1.GetReportLayoutRequest.
+ * Use `create(GetReportLayoutRequestSchema)` to create a new message.
+ */
+export const GetReportLayoutRequestSchema: GenMessage<GetReportLayoutRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 5);
+
+/**
+ * @generated from message copilot.v1.GetReportLayoutResponse
+ */
+export type GetReportLayoutResponse = Message<"copilot.v1.GetReportLayoutResponse"> & {
+  /**
+   * @generated from field: copilot.v1.ReportLayout layout = 1;
+   */
+  layout?: ReportLayout | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.GetReportLayoutResponse.
+ * Use `create(GetReportLayoutResponseSchema)` to create a new message.
+ */
+export const GetReportLayoutResponseSchema: GenMessage<GetReportLayoutResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 6);
+
+/**
+ * Needs the write role. Empty layout_key creates a new layout.
+ *
+ * @generated from message copilot.v1.SaveReportLayoutRequest
+ */
+export type SaveReportLayoutRequest = Message<"copilot.v1.SaveReportLayoutRequest"> & {
+  /**
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+
+  /**
+   * @generated from field: string layout_key = 2;
+   */
+  layoutKey: string;
+
+  /**
+   * @generated from field: string name = 3;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string body_json = 4;
+   */
+  bodyJson: string;
+
+  /**
+   * @generated from field: bool is_template = 5;
+   */
+  isTemplate: boolean;
+};
+
+/**
+ * Describes the message copilot.v1.SaveReportLayoutRequest.
+ * Use `create(SaveReportLayoutRequestSchema)` to create a new message.
+ */
+export const SaveReportLayoutRequestSchema: GenMessage<SaveReportLayoutRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 7);
+
+/**
+ * @generated from message copilot.v1.SaveReportLayoutResponse
+ */
+export type SaveReportLayoutResponse = Message<"copilot.v1.SaveReportLayoutResponse"> & {
+  /**
+   * @generated from field: copilot.v1.ReportLayout layout = 1;
+   */
+  layout?: ReportLayout | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.SaveReportLayoutResponse.
+ * Use `create(SaveReportLayoutResponseSchema)` to create a new message.
+ */
+export const SaveReportLayoutResponseSchema: GenMessage<SaveReportLayoutResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 8);
+
+/**
+ * Deletes every version. Needs the write role.
+ *
+ * @generated from message copilot.v1.DeleteReportLayoutRequest
+ */
+export type DeleteReportLayoutRequest = Message<"copilot.v1.DeleteReportLayoutRequest"> & {
+  /**
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+
+  /**
+   * @generated from field: string layout_key = 2;
+   */
+  layoutKey: string;
+};
+
+/**
+ * Describes the message copilot.v1.DeleteReportLayoutRequest.
+ * Use `create(DeleteReportLayoutRequestSchema)` to create a new message.
+ */
+export const DeleteReportLayoutRequestSchema: GenMessage<DeleteReportLayoutRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 9);
+
+/**
+ * @generated from message copilot.v1.DeleteReportLayoutResponse
+ */
+export type DeleteReportLayoutResponse = Message<"copilot.v1.DeleteReportLayoutResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.DeleteReportLayoutResponse.
+ * Use `create(DeleteReportLayoutResponseSchema)` to create a new message.
+ */
+export const DeleteReportLayoutResponseSchema: GenMessage<DeleteReportLayoutResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 10);
+
+/**
+ * @generated from message copilot.v1.ListReportLayoutPresetsRequest
+ */
+export type ListReportLayoutPresetsRequest = Message<"copilot.v1.ListReportLayoutPresetsRequest"> & {
+};
+
+/**
+ * Describes the message copilot.v1.ListReportLayoutPresetsRequest.
+ * Use `create(ListReportLayoutPresetsRequestSchema)` to create a new message.
+ */
+export const ListReportLayoutPresetsRequestSchema: GenMessage<ListReportLayoutPresetsRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 11);
+
+/**
+ * @generated from message copilot.v1.ListReportLayoutPresetsResponse
+ */
+export type ListReportLayoutPresetsResponse = Message<"copilot.v1.ListReportLayoutPresetsResponse"> & {
+  /**
+   * @generated from field: repeated copilot.v1.ReportLayoutPreset presets = 1;
+   */
+  presets: ReportLayoutPreset[];
+};
+
+/**
+ * Describes the message copilot.v1.ListReportLayoutPresetsResponse.
+ * Use `create(ListReportLayoutPresetsResponseSchema)` to create a new message.
+ */
+export const ListReportLayoutPresetsResponseSchema: GenMessage<ListReportLayoutPresetsResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 12);
+
+/**
+ * @generated from message copilot.v1.RenderReportLayoutRequest
+ */
+export type RenderReportLayoutRequest = Message<"copilot.v1.RenderReportLayoutRequest"> & {
+  /**
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+
+  /**
+   * @generated from field: string body_json = 2;
+   */
+  bodyJson: string;
+
+  /**
+   * YYYY-MM-DD; empty: the latest Sunday (UTC).
+   *
+   * @generated from field: string period_end = 3;
+   */
+  periodEnd: string;
+
+  /**
+   * 7 or 14; 0 means 7.
+   *
+   * @generated from field: int32 period_days = 4;
+   */
+  periodDays: number;
+
+  /**
+   * Adds the click script that posts {blockId} to the parent frame.
+   *
+   * @generated from field: bool preview = 5;
+   */
+  preview: boolean;
+};
+
+/**
+ * Describes the message copilot.v1.RenderReportLayoutRequest.
+ * Use `create(RenderReportLayoutRequestSchema)` to create a new message.
+ */
+export const RenderReportLayoutRequestSchema: GenMessage<RenderReportLayoutRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 13);
+
+/**
+ * @generated from message copilot.v1.RenderReportLayoutResponse
+ */
+export type RenderReportLayoutResponse = Message<"copilot.v1.RenderReportLayoutResponse"> & {
+  /**
+   * @generated from field: string html = 1;
+   */
+  html: string;
+
+  /**
+   * @generated from field: string css = 2;
+   */
+  css: string;
+
+  /**
+   * @generated from field: repeated string warnings = 3;
+   */
+  warnings: string[];
+};
+
+/**
+ * Describes the message copilot.v1.RenderReportLayoutResponse.
+ * Use `create(RenderReportLayoutResponseSchema)` to create a new message.
+ */
+export const RenderReportLayoutResponseSchema: GenMessage<RenderReportLayoutResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 14);
+
+/**
+ * Needs the write role. snapshot = true also stores the period snapshot.
+ *
+ * @generated from message copilot.v1.ExportReportLayoutPdfRequest
+ */
+export type ExportReportLayoutPdfRequest = Message<"copilot.v1.ExportReportLayoutPdfRequest"> & {
+  /**
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+
+  /**
+   * @generated from field: string layout_key = 2;
+   */
+  layoutKey: string;
+
+  /**
+   * @generated from field: string period_end = 3;
+   */
+  periodEnd: string;
+
+  /**
+   * @generated from field: int32 period_days = 4;
+   */
+  periodDays: number;
+
+  /**
+   * @generated from field: bool snapshot = 5;
+   */
+  snapshot: boolean;
+};
+
+/**
+ * Describes the message copilot.v1.ExportReportLayoutPdfRequest.
+ * Use `create(ExportReportLayoutPdfRequestSchema)` to create a new message.
+ */
+export const ExportReportLayoutPdfRequestSchema: GenMessage<ExportReportLayoutPdfRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 15);
+
+/**
+ * @generated from message copilot.v1.ExportReportLayoutPdfResponse
+ */
+export type ExportReportLayoutPdfResponse = Message<"copilot.v1.ExportReportLayoutPdfResponse"> & {
+  /**
+   * @generated from field: string file_id = 1;
+   */
+  fileId: string;
+
+  /**
+   * @generated from field: string file_name = 2;
+   */
+  fileName: string;
+
+  /**
+   * @generated from field: string content_type = 3;
+   */
+  contentType: string;
+
+  /**
+   * @generated from field: repeated string warnings = 4;
+   */
+  warnings: string[];
+};
+
+/**
+ * Describes the message copilot.v1.ExportReportLayoutPdfResponse.
+ * Use `create(ExportReportLayoutPdfResponseSchema)` to create a new message.
+ */
+export const ExportReportLayoutPdfResponseSchema: GenMessage<ExportReportLayoutPdfResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 16);
+
+/**
+ * @generated from message copilot.v1.ListReportSnapshotsRequest
+ */
+export type ListReportSnapshotsRequest = Message<"copilot.v1.ListReportSnapshotsRequest"> & {
+  /**
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+};
+
+/**
+ * Describes the message copilot.v1.ListReportSnapshotsRequest.
+ * Use `create(ListReportSnapshotsRequestSchema)` to create a new message.
+ */
+export const ListReportSnapshotsRequestSchema: GenMessage<ListReportSnapshotsRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 17);
+
+/**
+ * @generated from message copilot.v1.ListReportSnapshotsResponse
+ */
+export type ListReportSnapshotsResponse = Message<"copilot.v1.ListReportSnapshotsResponse"> & {
+  /**
+   * @generated from field: repeated copilot.v1.ReportSnapshot snapshots = 1;
+   */
+  snapshots: ReportSnapshot[];
+};
+
+/**
+ * Describes the message copilot.v1.ListReportSnapshotsResponse.
+ * Use `create(ListReportSnapshotsResponseSchema)` to create a new message.
+ */
+export const ListReportSnapshotsResponseSchema: GenMessage<ListReportSnapshotsResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 18);
+
+/**
+ * Needs the write role in the snapshot's project.
+ *
+ * @generated from message copilot.v1.SetReportSnapshotPublishedRequest
+ */
+export type SetReportSnapshotPublishedRequest = Message<"copilot.v1.SetReportSnapshotPublishedRequest"> & {
+  /**
+   * @generated from field: string snapshot_id = 1;
+   */
+  snapshotId: string;
+
+  /**
+   * @generated from field: bool published = 2;
+   */
+  published: boolean;
+};
+
+/**
+ * Describes the message copilot.v1.SetReportSnapshotPublishedRequest.
+ * Use `create(SetReportSnapshotPublishedRequestSchema)` to create a new message.
+ */
+export const SetReportSnapshotPublishedRequestSchema: GenMessage<SetReportSnapshotPublishedRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 19);
+
+/**
+ * @generated from message copilot.v1.SetReportSnapshotPublishedResponse
+ */
+export type SetReportSnapshotPublishedResponse = Message<"copilot.v1.SetReportSnapshotPublishedResponse"> & {
+  /**
+   * @generated from field: copilot.v1.ReportSnapshot snapshot = 1;
+   */
+  snapshot?: ReportSnapshot | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.SetReportSnapshotPublishedResponse.
+ * Use `create(SetReportSnapshotPublishedResponseSchema)` to create a new message.
+ */
+export const SetReportSnapshotPublishedResponseSchema: GenMessage<SetReportSnapshotPublishedResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 20);
+
+/**
+ * Plan 13 D39: turns an uploaded file into a proposed layout; nothing is saved.
+ *
+ * @generated from message copilot.v1.ImportReportLayoutRequest
+ */
+export type ImportReportLayoutRequest = Message<"copilot.v1.ImportReportLayoutRequest"> & {
+  /**
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+
+  /**
+   * @generated from field: string file_id = 2;
+   */
+  fileId: string;
+};
+
+/**
+ * Describes the message copilot.v1.ImportReportLayoutRequest.
+ * Use `create(ImportReportLayoutRequestSchema)` to create a new message.
+ */
+export const ImportReportLayoutRequestSchema: GenMessage<ImportReportLayoutRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 21);
+
+/**
+ * @generated from message copilot.v1.ImportReportLayoutResponse
+ */
+export type ImportReportLayoutResponse = Message<"copilot.v1.ImportReportLayoutResponse"> & {
+  /**
+   * @generated from field: string body_json = 1;
+   */
+  bodyJson: string;
+
+  /**
+   * @generated from field: repeated string warnings = 2;
+   */
+  warnings: string[];
+};
+
+/**
+ * Describes the message copilot.v1.ImportReportLayoutResponse.
+ * Use `create(ImportReportLayoutResponseSchema)` to create a new message.
+ */
+export const ImportReportLayoutResponseSchema: GenMessage<ImportReportLayoutResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 22);
 
 /**
  * @generated from message copilot.v1.TaskTemplate
@@ -59,7 +666,7 @@ export type TaskTemplate = Message<"copilot.v1.TaskTemplate"> & {
  * Use `create(TaskTemplateSchema)` to create a new message.
  */
 export const TaskTemplateSchema: GenMessage<TaskTemplate> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_reports, 0);
+  messageDesc(file_copilot_v1_tasks_reports, 23);
 
 /**
  * kind: header | footer | block | table | signature. key is stable across versions (s1, s2, …).
@@ -123,7 +730,7 @@ export type TaskTemplateSection = Message<"copilot.v1.TaskTemplateSection"> & {
  * Use `create(TaskTemplateSectionSchema)` to create a new message.
  */
 export const TaskTemplateSectionSchema: GenMessage<TaskTemplateSection> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_reports, 1);
+  messageDesc(file_copilot_v1_tasks_reports, 24);
 
 /**
  * @generated from message copilot.v1.UploadTaskTemplateRequest
@@ -154,7 +761,7 @@ export type UploadTaskTemplateRequest = Message<"copilot.v1.UploadTaskTemplateRe
  * Use `create(UploadTaskTemplateRequestSchema)` to create a new message.
  */
 export const UploadTaskTemplateRequestSchema: GenMessage<UploadTaskTemplateRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_reports, 2);
+  messageDesc(file_copilot_v1_tasks_reports, 25);
 
 /**
  * @generated from message copilot.v1.UploadTaskTemplateResponse
@@ -176,7 +783,7 @@ export type UploadTaskTemplateResponse = Message<"copilot.v1.UploadTaskTemplateR
  * Use `create(UploadTaskTemplateResponseSchema)` to create a new message.
  */
 export const UploadTaskTemplateResponseSchema: GenMessage<UploadTaskTemplateResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_reports, 3);
+  messageDesc(file_copilot_v1_tasks_reports, 26);
 
 /**
  * @generated from message copilot.v1.ListTaskTemplatesRequest
@@ -193,7 +800,7 @@ export type ListTaskTemplatesRequest = Message<"copilot.v1.ListTaskTemplatesRequ
  * Use `create(ListTaskTemplatesRequestSchema)` to create a new message.
  */
 export const ListTaskTemplatesRequestSchema: GenMessage<ListTaskTemplatesRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_reports, 4);
+  messageDesc(file_copilot_v1_tasks_reports, 27);
 
 /**
  * @generated from message copilot.v1.ListTaskTemplatesResponse
@@ -210,7 +817,7 @@ export type ListTaskTemplatesResponse = Message<"copilot.v1.ListTaskTemplatesRes
  * Use `create(ListTaskTemplatesResponseSchema)` to create a new message.
  */
 export const ListTaskTemplatesResponseSchema: GenMessage<ListTaskTemplatesResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_reports, 5);
+  messageDesc(file_copilot_v1_tasks_reports, 28);
 
 /**
  * @generated from message copilot.v1.ListTaskTemplateSectionsRequest
@@ -232,7 +839,7 @@ export type ListTaskTemplateSectionsRequest = Message<"copilot.v1.ListTaskTempla
  * Use `create(ListTaskTemplateSectionsRequestSchema)` to create a new message.
  */
 export const ListTaskTemplateSectionsRequestSchema: GenMessage<ListTaskTemplateSectionsRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_reports, 6);
+  messageDesc(file_copilot_v1_tasks_reports, 29);
 
 /**
  * Latest version of every section, in document order.
@@ -251,7 +858,7 @@ export type ListTaskTemplateSectionsResponse = Message<"copilot.v1.ListTaskTempl
  * Use `create(ListTaskTemplateSectionsResponseSchema)` to create a new message.
  */
 export const ListTaskTemplateSectionsResponseSchema: GenMessage<ListTaskTemplateSectionsResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_reports, 7);
+  messageDesc(file_copilot_v1_tasks_reports, 30);
 
 /**
  * @generated from message copilot.v1.UpdateTaskTemplateSectionRequest
@@ -297,7 +904,7 @@ export type UpdateTaskTemplateSectionRequest = Message<"copilot.v1.UpdateTaskTem
  * Use `create(UpdateTaskTemplateSectionRequestSchema)` to create a new message.
  */
 export const UpdateTaskTemplateSectionRequestSchema: GenMessage<UpdateTaskTemplateSectionRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_reports, 8);
+  messageDesc(file_copilot_v1_tasks_reports, 31);
 
 /**
  * @generated from message copilot.v1.UpdateTaskTemplateSectionResponse
@@ -314,7 +921,7 @@ export type UpdateTaskTemplateSectionResponse = Message<"copilot.v1.UpdateTaskTe
  * Use `create(UpdateTaskTemplateSectionResponseSchema)` to create a new message.
  */
 export const UpdateTaskTemplateSectionResponseSchema: GenMessage<UpdateTaskTemplateSectionResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_reports, 9);
+  messageDesc(file_copilot_v1_tasks_reports, 32);
 
 /**
  * @generated from message copilot.v1.PreviewTaskTemplateSectionRequest
@@ -348,7 +955,7 @@ export type PreviewTaskTemplateSectionRequest = Message<"copilot.v1.PreviewTaskT
  * Use `create(PreviewTaskTemplateSectionRequestSchema)` to create a new message.
  */
 export const PreviewTaskTemplateSectionRequestSchema: GenMessage<PreviewTaskTemplateSectionRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_reports, 10);
+  messageDesc(file_copilot_v1_tasks_reports, 33);
 
 /**
  * @generated from message copilot.v1.PreviewTaskTemplateSectionResponse
@@ -365,7 +972,7 @@ export type PreviewTaskTemplateSectionResponse = Message<"copilot.v1.PreviewTask
  * Use `create(PreviewTaskTemplateSectionResponseSchema)` to create a new message.
  */
 export const PreviewTaskTemplateSectionResponseSchema: GenMessage<PreviewTaskTemplateSectionResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_reports, 11);
+  messageDesc(file_copilot_v1_tasks_reports, 34);
 
 /**
  * @generated from message copilot.v1.ExportTaskPdfRequest
@@ -392,7 +999,7 @@ export type ExportTaskPdfRequest = Message<"copilot.v1.ExportTaskPdfRequest"> & 
  * Use `create(ExportTaskPdfRequestSchema)` to create a new message.
  */
 export const ExportTaskPdfRequestSchema: GenMessage<ExportTaskPdfRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_reports, 12);
+  messageDesc(file_copilot_v1_tasks_reports, 35);
 
 /**
  * @generated from message copilot.v1.ExportTaskPdfResponse
@@ -419,7 +1026,7 @@ export type ExportTaskPdfResponse = Message<"copilot.v1.ExportTaskPdfResponse"> 
  * Use `create(ExportTaskPdfResponseSchema)` to create a new message.
  */
 export const ExportTaskPdfResponseSchema: GenMessage<ExportTaskPdfResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_reports, 13);
+  messageDesc(file_copilot_v1_tasks_reports, 36);
 
 /**
  * Plan 11 D26: a project report rendered with a template of the project's hidden workspace. Needs the read role in the
@@ -473,7 +1080,7 @@ export type ExportTaskProjectReportRequest = Message<"copilot.v1.ExportTaskProje
  * Use `create(ExportTaskProjectReportRequestSchema)` to create a new message.
  */
 export const ExportTaskProjectReportRequestSchema: GenMessage<ExportTaskProjectReportRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_reports, 14);
+  messageDesc(file_copilot_v1_tasks_reports, 37);
 
 /**
  * @generated from message copilot.v1.ExportTaskProjectReportResponse
@@ -500,7 +1107,7 @@ export type ExportTaskProjectReportResponse = Message<"copilot.v1.ExportTaskProj
  * Use `create(ExportTaskProjectReportResponseSchema)` to create a new message.
  */
 export const ExportTaskProjectReportResponseSchema: GenMessage<ExportTaskProjectReportResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_reports, 15);
+  messageDesc(file_copilot_v1_tasks_reports, 38);
 
 /**
  * Task reports (C-57, W4): a DOCX template (uploaded first with FilesService.Upload) is cut into sections; every section
@@ -565,6 +1172,86 @@ export const TasksReportsService: GenService<{
     methodKind: "unary";
     input: typeof ExportTaskProjectReportRequestSchema;
     output: typeof ExportTaskProjectReportResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.TasksReportsService.ListReportLayouts
+   */
+  listReportLayouts: {
+    methodKind: "unary";
+    input: typeof ListReportLayoutsRequestSchema;
+    output: typeof ListReportLayoutsResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.TasksReportsService.GetReportLayout
+   */
+  getReportLayout: {
+    methodKind: "unary";
+    input: typeof GetReportLayoutRequestSchema;
+    output: typeof GetReportLayoutResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.TasksReportsService.SaveReportLayout
+   */
+  saveReportLayout: {
+    methodKind: "unary";
+    input: typeof SaveReportLayoutRequestSchema;
+    output: typeof SaveReportLayoutResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.TasksReportsService.DeleteReportLayout
+   */
+  deleteReportLayout: {
+    methodKind: "unary";
+    input: typeof DeleteReportLayoutRequestSchema;
+    output: typeof DeleteReportLayoutResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.TasksReportsService.ListReportLayoutPresets
+   */
+  listReportLayoutPresets: {
+    methodKind: "unary";
+    input: typeof ListReportLayoutPresetsRequestSchema;
+    output: typeof ListReportLayoutPresetsResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.TasksReportsService.RenderReportLayout
+   */
+  renderReportLayout: {
+    methodKind: "unary";
+    input: typeof RenderReportLayoutRequestSchema;
+    output: typeof RenderReportLayoutResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.TasksReportsService.ExportReportLayoutPdf
+   */
+  exportReportLayoutPdf: {
+    methodKind: "unary";
+    input: typeof ExportReportLayoutPdfRequestSchema;
+    output: typeof ExportReportLayoutPdfResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.TasksReportsService.ListReportSnapshots
+   */
+  listReportSnapshots: {
+    methodKind: "unary";
+    input: typeof ListReportSnapshotsRequestSchema;
+    output: typeof ListReportSnapshotsResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.TasksReportsService.SetReportSnapshotPublished
+   */
+  setReportSnapshotPublished: {
+    methodKind: "unary";
+    input: typeof SetReportSnapshotPublishedRequestSchema;
+    output: typeof SetReportSnapshotPublishedResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.TasksReportsService.ImportReportLayout
+   */
+  importReportLayout: {
+    methodKind: "unary";
+    input: typeof ImportReportLayoutRequestSchema;
+    output: typeof ImportReportLayoutResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_copilot_v1_tasks_reports, 0);

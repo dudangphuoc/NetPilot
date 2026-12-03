@@ -1,12 +1,11 @@
 using Copilot.Cqrs;
-using Copilot.Modules.Tasks.GitHub.App;
+using Copilot.Modules.Tasks.GitHub.Global;
 using Copilot.Modules.Tasks.GitHub.Login;
 using Copilot.Modules.Tasks.GitHub.Merge;
 using Copilot.Modules.Tasks.GitHub.Persistence;
 using Copilot.Modules.Tasks.GitHub.Prs;
 using Copilot.Modules.Tasks.GitHub.Repos;
 using Copilot.Modules.Tasks.GitHub.Reviews;
-using Copilot.Modules.Tasks.GitHub.Settings;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using V1 = Copilot.Contracts.V1;
@@ -17,32 +16,62 @@ public sealed class TasksGitHubGrpcService(IMediator mediator) : V1.TasksGitHubS
 {
     public const string WebClient = "web";
 
-    public override async Task<V1.GetTaskGitHubProjectAppResponse> GetTaskGitHubProjectApp(V1.GetTaskGitHubProjectAppRequest r, ServerCallContext context) =>
-        new() { App = ToProto(await mediator.Query(new GetTaskGitHubProjectAppQuery(Ws(r.WorkspaceId)), context.CancellationToken)) };
-
-    public override async Task<V1.SaveTaskGitHubProjectAppResponse> SaveTaskGitHubProjectApp(V1.SaveTaskGitHubProjectAppRequest r, ServerCallContext context) =>
-        new()
-        {
-            App = ToProto(await mediator.Send(new SaveTaskGitHubProjectAppCommand(Ws(r.WorkspaceId), r.AppId, r.ClientId, r.PrivateKeyPem, r.WebhookSecret,
-                r.ClientSecret), context.CancellationToken)),
-        };
-
-    public override async Task<V1.GetTaskGitHubSettingsResponse> GetTaskGitHubSettings(V1.GetTaskGitHubSettingsRequest r, ServerCallContext context) =>
-        new() { Settings = ToProto(await mediator.Query(new GetTaskGitHubSettingsQuery(Ws(r.WorkspaceId)), context.CancellationToken)) };
-
-    public override async Task<V1.SaveTaskGitHubSettingsResponse> SaveTaskGitHubSettings(V1.SaveTaskGitHubSettingsRequest r, ServerCallContext context) =>
-        new()
-        {
-            Settings = ToProto(await mediator.Send(new SaveTaskGitHubSettingsCommand(Ws(r.WorkspaceId), r.Mode, r.Token, r.WebhookSecret),
-                context.CancellationToken)),
-        };
-
-    public override async Task<V1.TestTaskGitHubConnectionResponse> TestTaskGitHubConnection(V1.TestTaskGitHubConnectionRequest r, ServerCallContext context)
+    public override async Task<V1.ListGlobalGitHubConnectionsResponse> ListGlobalGitHubConnections(V1.ListGlobalGitHubConnectionsRequest r,
+        ServerCallContext context)
     {
-        var t = await mediator.Query(new TestTaskGitHubConnectionQuery(Ws(r.WorkspaceId)), context.CancellationToken);
-        var response = new V1.TestTaskGitHubConnectionResponse { Ok = t.Ok, Mode = t.Mode, Account = t.Account };
+        var rows = await mediator.Query(new ListGlobalGitHubConnectionsQuery(), context.CancellationToken);
+        var response = new V1.ListGlobalGitHubConnectionsResponse();
+        response.Connections.AddRange(rows.Select(g => new V1.GlobalGitHubConnection
+        {
+            Id = g.Id.ToString(), Name = g.Name, Kind = g.Kind, AppId = g.AppId, ClientId = g.ClientId, TokenLogin = g.TokenLogin,
+            ClientSecretSaved = g.ClientSecretSaved, WebhookPath = $"/api/webhooks/github/global/{g.Id}", Projects = g.Projects,
+            UpdatedAt = Timestamp.FromDateTimeOffset(g.UpdatedAt),
+        }));
+        return response;
+    }
+
+    public override async Task<V1.SaveGlobalGitHubConnectionResponse> SaveGlobalGitHubConnection(V1.SaveGlobalGitHubConnectionRequest r,
+        ServerCallContext context)
+    {
+        var id = await mediator.Send(new SaveGlobalGitHubConnectionCommand(ProtoIds.ParseOptional(r.Id, "id"), r.Name, r.Kind, r.AppId, r.ClientId,
+            r.PrivateKeyPem, r.ClientSecret, r.Token, r.WebhookSecret), context.CancellationToken);
+        return new V1.SaveGlobalGitHubConnectionResponse { Id = id.ToString() };
+    }
+
+    public override async Task<V1.DeleteGlobalGitHubConnectionResponse> DeleteGlobalGitHubConnection(V1.DeleteGlobalGitHubConnectionRequest r,
+        ServerCallContext context)
+    {
+        await mediator.Send(new DeleteGlobalGitHubConnectionCommand(ProtoIds.Parse(r.Id, "id")), context.CancellationToken);
+        return new V1.DeleteGlobalGitHubConnectionResponse();
+    }
+
+    public override async Task<V1.TestGlobalGitHubConnectionResponse> TestGlobalGitHubConnection(V1.TestGlobalGitHubConnectionRequest r,
+        ServerCallContext context)
+    {
+        var t = await mediator.Query(new TestGlobalGitHubConnectionQuery(ProtoIds.Parse(r.Id, "id")), context.CancellationToken);
+        var response = new V1.TestGlobalGitHubConnectionResponse { Ok = t.Ok, Kind = t.Kind, Account = t.Account };
         response.Problems.AddRange(t.Problems);
         return response;
+    }
+
+    public override async Task<V1.GetProjectGitHubResponse> GetProjectGitHub(V1.GetProjectGitHubRequest r, ServerCallContext context)
+    {
+        var g = await mediator.Query(new GetProjectGitHubQuery(ProtoIds.Parse(r.ProjectId, "project_id")), context.CancellationToken);
+        return new V1.GetProjectGitHubResponse
+        {
+            Github = new V1.ProjectGitHub
+            {
+                GlobalConnectionId = g.GlobalConnectionId?.ToString() ?? "", Name = g.Name, Kind = g.Kind, UserLogin = g.UserLogin,
+                UpdatedAt = g.UpdatedAt is { } at ? Timestamp.FromDateTimeOffset(at) : null,
+            },
+        };
+    }
+
+    public override async Task<V1.SetProjectGitHubResponse> SetProjectGitHub(V1.SetProjectGitHubRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new SetProjectGitHubCommand(ProtoIds.Parse(r.ProjectId, "project_id"), ProtoIds.Parse(r.GlobalConnectionId, "global_connection_id")),
+            context.CancellationToken);
+        return new V1.SetProjectGitHubResponse();
     }
 
     public override async Task<V1.StartTaskGitHubLoginResponse> StartTaskGitHubLogin(V1.StartTaskGitHubLoginRequest r, ServerCallContext context)
@@ -143,19 +172,6 @@ public sealed class TasksGitHubGrpcService(IMediator mediator) : V1.TasksGitHubS
         repo.AllowedMethods.AddRange(r.AllowedMethods);
         return repo;
     }
-
-    private static V1.TaskGitHubProjectApp ToProto(TaskGitHubProjectApp a) => new()
-    {
-        Configured = a.Configured, AppId = a.AppId, ClientId = a.ClientId, PrivateKeySaved = a.PrivateKeySaved, WebhookSecretSaved = a.WebhookSecretSaved,
-        ClientSecretSaved = a.ClientSecretSaved, UpdatedAt = a.UpdatedAt is { } at ? Timestamp.FromDateTimeOffset(at) : null, UserLogin = a.UserLogin,
-        WebhookPath = a.WebhookPath,
-    };
-
-    private static V1.TaskGitHubSettings ToProto(TaskGitHubSettings s) => new()
-    {
-        Mode = s.Mode, TokenSaved = s.TokenSaved, TokenLogin = s.TokenLogin, WebhookSecretSaved = s.WebhookSecretSaved,
-        UpdatedAt = s.UpdatedAt is { } at ? Timestamp.FromDateTimeOffset(at) : null,
-    };
 
     private static V1.TaskPr ToProto(TaskPrRow p)
     {
