@@ -11,8 +11,8 @@ public sealed class ProjectChatClients(IReadSession db, IChatClient chat, Projec
     public async Task<IChatClient> ForProjectAsync(Guid workspaceId, Guid projectId, Guid? userId, CancellationToken ct)
     {
         var ai = await db.ProjectAiGetAsync(workspaceId, projectId, ct) ?? throw ProjectAccess.NotFound();
-        if (ai.BotConnectionId is not null && ai.BotModel is { Length: > 0 } model)
-            return new ProjectChatClient(chat, new ProviderScope(workspaceId, userId, Model: model));
+        if (ai.BotConnectionId is { } connection && ai.BotModel is { Length: > 0 } model)
+            return new ProjectChatClient(chat, new ProviderScope(workspaceId, userId, Model: model, ConnectionId: connection));
         if (userId is null || !await choices.UserHasChatAsync(workspaceId, ct)) throw ProjectAiMissing();
         return new ProjectChatClient(chat, new ProviderScope(workspaceId, userId));
     }

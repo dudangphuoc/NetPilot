@@ -21,6 +21,7 @@ public static class TasksP11W11Scenarios
         yield return new("tasks_p11w11_write_cannot_change", () => WriteDenied(f));
         yield return new("tasks_p11w11_connection_of_other_project_rejected", () => OtherProject(f));
         yield return new("tasks_p11w11_bot_without_provider_missing", () => Missing(f));
+        yield return new("tasks_p11w11_chat_pinned_to_chosen_connection", () => Pinned(f));
     }
 
     private static async Task<string?> Chat(RunsFixture f)
@@ -40,6 +41,29 @@ public static class TasksP11W11Scenarios
             return Expect(ai.BotConnectionId == connection && ai.BotModel == "m", $"saved {ai.BotConnectionId} {ai.BotModel}")
                 ?? Expect(read == ai, "get differs from set")
                 ?? Expect(answer == "key=a111", $"answer {answer}");
+        }
+        finally
+        {
+            f.Model.Current = previous;
+            await DeleteAsync(f, f.Frank, p);
+        }
+    }
+
+    private static async Task<string?> Pinned(RunsFixture f)
+    {
+        var p = await CreateAsync(f, f.Frank, "Dự án hai kết nối");
+        var previous = f.Model.Current;
+        try
+        {
+            await ConnectAsync(f, f.Frank, p, "sk-proj-b444");
+            var chosen = await ConnectAsync(f, f.Frank, p, "sk-proj-a555");
+            await f.As(f.Frank, m => m.Send(new SetProjectAiCommand(p.Id, chosen, "m")).AsTask());
+            f.Model.Current = new ByokChatClient(f.Get<ConnectionResolver>(), f.Get<ChatClientFactory>(), f.Get<CircuitBreaker>(), f.Get<RateGate>(),
+                f.Get<UsageRecorder>(), null);
+            var answer = await f.InScope(f.Frank, async sp =>
+                (await (await sp.GetRequiredService<ProjectChatClients>().ForProjectAsync(p.WorkspaceId, p.Id, null, default))
+                    .GetResponseAsync([new ChatMessage(ChatRole.User, "xin chào")])).Text);
+            return Expect(answer == "key=a555", $"answer {answer}");
         }
         finally
         {
