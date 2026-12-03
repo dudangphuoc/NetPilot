@@ -84,6 +84,27 @@ Mặc định tắt (`connector.enabled: false`): thẻ "GitHub Copilot" trong C
 
 Ảnh `connector` nặng ~400 MB (runtime Copilot) nhưng lớp native chỉ đổi khi nâng `Microsoft.Copilot.SDK`.
 
+## 7. Bật GitHub App cho quản lý task (C-57)
+
+Khác App của connector Copilot ở §6: App này đọc PR, nhận webhook và merge. Thiếu cấu hình thì gắn repo báo
+`TASKS_GITHUB_APP_NOT_CONFIGURED`.
+
+1. **Tạo App** (người dùng tự làm trên github.com → Settings → Developer settings → GitHub Apps → New, của tổ chức hoặc cá nhân):
+   - Webhook: Active, URL `https://copilot.<domain>/hooks/github`, secret ngẫu nhiên ≥ 16 ký tự.
+   - Quyền repository: Pull requests đọc/ghi, Contents đọc/ghi, Checks chỉ đọc, Metadata chỉ đọc.
+   - Sự kiện: Pull request, Pull request review, Check suite. Bật **Enable Device Flow**.
+   - Ghi **App ID** và **Client ID**; sinh **private key (.pem)**; tạo **client secret** (làm mới token người dùng).
+2. **Cấu hình server**: env `TasksGitHub__AppId` và `TasksGitHub__ClientId` (không phải bí mật).
+   - Prod: thêm hai biến vào env server trong gitops-org `apps/copilot/values.yaml`, đẩy lên để ArgoCD áp.
+   - Node/laptop: `COPILOT_TASKS_GITHUB_APP_ID`, `COPILOT_TASKS_GITHUB_CLIENT_ID` trong `deploy/node/.env` hoặc
+     `deploy/local/.env`, rồi `docker compose up -d`.
+3. **Bí mật** (private key, webhook secret, client secret): nhập ở Admin Dashboard → Task → GitHub App, chỉ quản trị viên
+   hệ thống; lưu mã hoá bằng `SecretBox`, không đặt trong env hay gitops.
+4. **Install App** vào tổ chức, chọn repo được phép. Trong Admin → Task: bật `tasks-github`, nối GitHub, chọn installation,
+   gắn từng `owner/repo`.
+5. **Kiểm**: mở một PR ở repo đã gắn → trang `/tasks/prs` hiện PR trong vài giây (webhook) hoặc ≤ 5 phút (đồng bộ định kỳ).
+   Log: `kubectl -n copilot logs deploy/copilot -c copilot | grep -i github`.
+
 ## 5. Landing ở `example.com` (C-47)
 
 Server đã hỗ trợ; bật bằng gitops (`apps/copilot`):
