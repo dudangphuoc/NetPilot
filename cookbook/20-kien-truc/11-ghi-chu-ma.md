@@ -163,3 +163,5 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
 - App Task: section chi tiết phải luôn là `flex` (kể cả khi đang mở task) thì chỉ cột chi tiết cuộn; widget chat chỉ là cột cố định từ `xl`, dưới đó là ngăn kéo nổi.
 - App Task, board sprint (W10a): khi mở task, board thu về `lg:w-80 xl:w-96` (ba cột xếp chồng) để chi tiết còn 480px ở 1024px; khi không mở task board là `flex-1` ba cột ngang. Ngăn kéo chat mặc định **mở** (`copilot.tasks.chat.open` khác `"0"`), nên dưới `xl` nó phủ lên chi tiết ngay lần đầu mở task.
 - `ItemRow` thêm `SprintId = null` ở cuối: generator SQL đọc cột theo **tên** (`GetOrdinal("sprint_id")`) với constructor dài nhất, nên mọi `.sql` trả `ItemRow` (`GetItem`, `LockItem`, `ListItems`, `ListItemsByIds`) phải SELECT `sprint_id`, thiếu là lỗi lúc chạy, build không bắt.
+
+- Build từ xa: `tools/remote-build.sh '<script>'` đóng gói file git theo dõi (kể cả chưa commit) gửi sang WSL máy build (`INFRA_SSH`/`INFRA_KEY` trong `deploy/ops.env`), rsync vào `~/w/<tên worktree>` giữ `bin/obj` để build tăng dần. Trên macOS phải tắt metadata (`COPYFILE_DISABLE=1`, `--no-mac-metadata`) nếu không file `._*` làm hỏng build.
