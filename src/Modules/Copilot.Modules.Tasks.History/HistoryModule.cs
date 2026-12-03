@@ -22,6 +22,7 @@ public sealed class HistoryModule : IHarnessModule
         services.AddHostedService<TimelineKnowledgeWorker>();
         services.AddScoped<ReleaseCollector>();
         services.AddScoped<ReleaseDrafts>();
+        services.AddScoped<ReleaseDocuments>();
         services.AddSingleton(sp => ActivatorUtilities.CreateInstance<ReleaseComposer>(sp, configuration["Tasks:ReleaseDraftSuffix"] ?? "/no_think"));
         services.AddSingleton(HistoryTools.Plugin);
         services.AddSingleton<AITool>(sp => HistoryTools.Search(sp.GetRequiredService<IServiceScopeFactory>()));

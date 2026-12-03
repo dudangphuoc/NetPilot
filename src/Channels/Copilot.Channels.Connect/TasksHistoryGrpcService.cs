@@ -79,7 +79,7 @@ public sealed class TasksHistoryGrpcService(IMediator mediator) : V1.TasksHistor
         new()
         {
             Release = ToProto(await mediator.Send(new DraftTaskReleaseCommand(Ws(r.WorkspaceId), ProtoIds.ParseOptional(r.ProjectId, "project_id"), r.Version,
-                r.ManualNotes, r.Instructions, r.From?.ToDateTimeOffset(), r.To?.ToDateTimeOffset()), context.CancellationToken)),
+                r.ManualNotes, r.Instructions, r.From?.ToDateTimeOffset(), r.To?.ToDateTimeOffset(), r.Kind), context.CancellationToken)),
         };
 
     public override async Task<V1.PublishTaskReleaseResponse> PublishTaskRelease(V1.PublishTaskReleaseRequest r, ServerCallContext context) =>
@@ -108,6 +108,27 @@ public sealed class TasksHistoryGrpcService(IMediator mediator) : V1.TasksHistor
         }));
         return response;
     }
+
+    public override async Task<V1.ListTaskReleaseDocumentsResponse> ListTaskReleaseDocuments(V1.ListTaskReleaseDocumentsRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListTaskReleaseDocumentsQuery(Ws(r.WorkspaceId), ProtoIds.Parse(r.ReleaseId, "release_id")), context.CancellationToken);
+        var response = new V1.ListTaskReleaseDocumentsResponse();
+        response.Documents.AddRange(rows.Select(ToProto));
+        return response;
+    }
+
+    public override async Task<V1.SaveTaskReleaseDocumentResponse> SaveTaskReleaseDocument(V1.SaveTaskReleaseDocumentRequest r, ServerCallContext context) =>
+        new()
+        {
+            Document = ToProto(await mediator.Send(new SaveTaskReleaseDocumentCommand(Ws(r.WorkspaceId), ProtoIds.Parse(r.ReleaseId, "release_id"), r.Kind, r.Body),
+                context.CancellationToken)),
+        };
+
+    private static V1.TaskReleaseDocument ToProto(ReleaseDocumentRow d) => new()
+    {
+        Id = d.Id.ToString(), ReleaseId = d.ReleaseId.ToString(), Kind = d.Kind, Body = d.Body, DraftSource = d.DraftSource,
+        UpdatedBy = d.UpdatedBy?.ToString() ?? "", UpdatedAt = Timestamp.FromDateTimeOffset(d.UpdatedAt),
+    };
 
     private static Guid Ws(string value) => ProtoIds.Parse(value, "workspace_id");
 
