@@ -1,6 +1,7 @@
 using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Tasks.Extensibility;
+using Copilot.Modules.Tasks.Fields;
 using Copilot.Modules.Tasks.Persistence;
 using Copilot.Security;
 
@@ -19,6 +20,7 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
         if (d.Key is not null) await ReserveKeyAsync(d.WorkspaceId, d.Key.Trim(), id, ct);
         var row = ItemRules.Normalize(new ItemRow(id, d.WorkspaceId, d.ProjectId, key, d.Title, d.Description, d.Status, d.StatusCategory,
             d.AssigneePersonId, d.ReporterPersonId, d.Priority, d.DueAt, d.EstimateSeconds, d.StoryPoints, d.Labels, null, at, at, 1, d.SprintId));
+        row = await StatusOptionAsync(row, source, true, ct);
         await KeyGuard.RunAsync(() => db.InsertItemAsync(row.Id, row.WorkspaceId, row.ProjectId, row.Key, row.Title, row.Description, row.Status, row.StatusCategory,
             row.AssigneePersonId, row.ReporterPersonId, row.Priority, row.DueAt, row.EstimateSeconds, row.StoryPoints, row.Labels, row.SprintId, at, ct));
         return await RecordAsync(ItemDiff.Compute(null, row), row, true, source, d.ActorPersonId, at, ct);
@@ -30,6 +32,7 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
         var current = await db.LockItemAsync(patch.WorkspaceId, patch.ItemId, ct) ?? throw new NotFoundException("TASKS_ITEM_NOT_FOUND", "No such task");
         if (patch.ExpectedVersion is { } expected && expected != current.Version) throw new ConcurrencyConflictException();
         var next = await DetachForeignSprintAsync(current, ItemRules.NormalizePatch(current, patch.Fields), ct);
+        if (next.Status != current.Status || next.ProjectId != current.ProjectId) next = await StatusOptionAsync(next, source, false, ct);
         var fields = ItemDiff.Compute(current, next);
         if (fields.Count == 0) return null;
         if (next.ProjectId != current.ProjectId || next.AssigneePersonId != current.AssigneePersonId)
@@ -42,6 +45,41 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
             next.SprintId, at, ct));
         if (updated == 0) throw new ConcurrencyConflictException();
         return await RecordAsync(fields, next with { Version = current.Version + 1, UpdatedAt = at }, false, source, patch.ActorPersonId, at, ct);
+    }
+
+    public async Task ApplyFieldValueAsync(Guid workspaceId, Guid itemId, Guid fieldId, FieldValueRow? value, string source, Guid? actor, CancellationToken ct)
+    {
+        RequireWritable(source);
+        _ = await db.LockItemAsync(workspaceId, itemId, ct) ?? throw new NotFoundException("TASKS_ITEM_NOT_FOUND", "No such task");
+        var old = await db.FieldValueGetAsync(workspaceId, itemId, fieldId, ct);
+        var (oldJson, newJson) = (FieldValueJson.Of(old), FieldValueJson.Of(value));
+        if (oldJson == newJson) return;
+        var at = clock.UtcNow;
+        if (value is null) await db.FieldValueDeleteAsync(workspaceId, itemId, fieldId, ct);
+        else await db.FieldValueUpsertAsync(workspaceId, itemId, fieldId, value.TextValue, value.NumberValue, value.DateValue, value.OptionId, at, ct);
+        await db.InsertItemEventsAsync(workspaceId, itemId, [Ids.New()], [$"field:{fieldId}"], [oldJson], [newJson], source, actor, at, ct);
+    }
+
+    public async Task SetParentAsync(Guid workspaceId, Guid itemId, Guid? parentId, string source, Guid? actor, CancellationToken ct)
+    {
+        RequireWritable(source);
+        _ = await db.LockItemAsync(workspaceId, itemId, ct) ?? throw new NotFoundException("TASKS_ITEM_NOT_FOUND", "No such task");
+        var old = await db.FieldItemParentAsync(workspaceId, itemId, ct);
+        if (old == parentId) return;
+        var at = clock.UtcNow;
+        await db.FieldSetParentAsync(workspaceId, itemId, parentId, at, ct);
+        await db.InsertItemEventsAsync(workspaceId, itemId, [Ids.New()], ["parent_id"], [TasksJson.Of(old)], [TasksJson.Of(parentId)], source, actor, at, ct);
+    }
+
+    private async Task<ItemRow> StatusOptionAsync(ItemRow row, string source, bool created, CancellationToken ct)
+    {
+        if (source != TaskSources.Copilot || row.ProjectId is not { } project) return row;
+        var s = await db.FieldStatusOptionAsync(row.WorkspaceId, project, row.Status, ct);
+        if (s is not { HasOptions: true }) return row;
+        if (s.Name is { } name) return row with { Status = name, StatusCategory = s.Category ?? row.StatusCategory };
+        if (created && row.Status == ItemRules.DefaultStatus && s.FirstName is { } first)
+            return row with { Status = first, StatusCategory = s.FirstCategory ?? row.StatusCategory };
+        throw new ValidationException(new Dictionary<string, string> { ["status"] = "Not an option of the project's Status field" });
     }
 
     private async Task<TaskItemChange> RecordAsync(List<TaskFieldChange> fields, ItemRow row, bool created, string source, Guid? actor, DateTimeOffset at,

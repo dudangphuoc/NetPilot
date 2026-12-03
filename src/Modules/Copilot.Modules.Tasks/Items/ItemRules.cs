@@ -5,6 +5,8 @@ namespace Copilot.Modules.Tasks.Items;
 
 public static class ItemRules
 {
+    public const string DefaultStatus = "To Do";
+
     private static readonly string[] Categories = ["todo", "in_progress", "done"];
 
     public static ItemRow Normalize(ItemRow row)

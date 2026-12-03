@@ -37,6 +37,14 @@ service TasksService {
   rpc SetProjectMember(SetProjectMemberRequest) returns (SetProjectMemberResponse);
   rpc RemoveProjectMember(RemoveProjectMemberRequest) returns (RemoveProjectMemberResponse);
   rpc TransferProjectOwner(TransferProjectOwnerRequest) returns (TransferProjectOwnerResponse);
+  rpc ListProjectFields(ListProjectFieldsRequest) returns (ListProjectFieldsResponse);
+  rpc CreateProjectField(CreateProjectFieldRequest) returns (CreateProjectFieldResponse);
+  rpc UpdateProjectField(UpdateProjectFieldRequest) returns (UpdateProjectFieldResponse);
+  rpc DeleteProjectField(DeleteProjectFieldRequest) returns (DeleteProjectFieldResponse);
+  rpc SetFieldOptions(SetFieldOptionsRequest) returns (SetFieldOptionsResponse);
+  rpc AddIteration(AddIterationRequest) returns (AddIterationResponse);
+  rpc SetItemFieldValue(SetItemFieldValueRequest) returns (SetItemFieldValueResponse);
+  rpc SetItemParent(SetItemParentRequest) returns (SetItemParentResponse);
 }
 
 message TaskProject {
@@ -90,6 +98,11 @@ message TaskItem {
   int32 version = 18;
   // Empty = backlog.
   string sprint_id = 19;
+  // Values of number, date, text and single select fields; status and iteration live in status and sprint_id.
+  repeated TaskItemFieldValue field_values = 20;
+  // Empty = no parent task.
+  string parent_id = 21;
+  TaskSubIssues sub_issues = 22;
 }
 
 message TaskItemEvent {
@@ -324,6 +337,9 @@ message TaskSprint {
   google.protobuf.Timestamp closed_at = 7;
   google.protobuf.Timestamp created_at = 8;
   google.protobuf.Timestamp updated_at = 9;
+  // Iteration field this sprint belongs to; empty for a plain sprint.
+  string field_id = 10;
+  int32 duration_days = 11;
 }
 
 message ListTaskSprintsRequest {
@@ -346,6 +362,8 @@ message CreateTaskSprintRequest {
   string ends_on = 5;
   // planned (default) | active
   string state = 6;
+  // Optional iteration field of the same project.
+  string field_id = 7;
 }
 
 message CreateTaskSprintResponse {
@@ -458,3 +476,121 @@ message TransferProjectOwnerRequest {
 }
 
 message TransferProjectOwnerResponse {}
+
+message TaskItemFieldValue {
+  string field_id = 1;
+  optional string text_value = 2;
+  optional double number_value = 3;
+  // YYYY-MM-DD.
+  optional string date_value = 4;
+  optional string option_id = 5;
+}
+
+message TaskSubIssues {
+  // Direct children only.
+  int32 done = 1;
+  int32 total = 2;
+}
+
+message ProjectFieldOption {
+  string id = 1;
+  string name = 2;
+  string color = 3;
+  // todo | in_progress | done; set only on status options.
+  string category = 4;
+  int32 position = 5;
+}
+
+message ProjectField {
+  string id = 1;
+  string project_id = 2;
+  string name = 3;
+  // status | iteration | number | date | text | single_select | sub_issues_progress | builtin
+  string kind = 4;
+  int32 position = 5;
+  string settings_json = 6;
+  repeated ProjectFieldOption options = 7;
+}
+
+message ListProjectFieldsRequest {
+  string project_id = 1;
+}
+
+message ListProjectFieldsResponse {
+  repeated ProjectField fields = 1;
+}
+
+message CreateProjectFieldRequest {
+  string project_id = 1;
+  string name = 2;
+  // status | iteration | number | date | text | single_select | sub_issues_progress (at most one status, iteration, sub_issues_progress).
+  string kind = 3;
+}
+
+message CreateProjectFieldResponse {
+  ProjectField field = 1;
+}
+
+message UpdateProjectFieldRequest {
+  string project_id = 1;
+  string field_id = 2;
+  optional string name = 3;
+  optional int32 position = 4;
+}
+
+message UpdateProjectFieldResponse {
+  ProjectField field = 1;
+}
+
+message DeleteProjectFieldRequest {
+  string project_id = 1;
+  // status, builtin and sub_issues_progress fields cannot be deleted.
+  string field_id = 2;
+}
+
+message DeleteProjectFieldResponse {}
+
+message SetFieldOptionsRequest {
+  string project_id = 1;
+  string field_id = 2;
+  // Replaces the options; keep an id to keep the option and its values. Options left out are removed.
+  repeated ProjectFieldOption options = 3;
+}
+
+message SetFieldOptionsResponse {
+  ProjectField field = 1;
+}
+
+message AddIterationRequest {
+  string project_id = 1;
+  string field_id = 2;
+  // Default: the previous iteration's length, else 14. Starts the day after the last iteration, else on Monday of this week.
+  optional int32 duration_days = 3;
+}
+
+message AddIterationResponse {
+  TaskSprint iteration = 1;
+}
+
+message SetItemFieldValueRequest {
+  string project_id = 1;
+  string item_id = 2;
+  string field_id = 3;
+  // Status and single select: option_id; iteration: option_id = sprint id. All empty clears the value.
+  TaskItemFieldValue value = 4;
+}
+
+message SetItemFieldValueResponse {
+  TaskItem item = 1;
+}
+
+message SetItemParentRequest {
+  string project_id = 1;
+  string item_id = 2;
+  // Empty removes the parent.
+  string parent_id = 3;
+}
+
+message SetItemParentResponse {
+  TaskItem item = 1;
+}

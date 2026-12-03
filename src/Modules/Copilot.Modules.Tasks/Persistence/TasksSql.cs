@@ -126,7 +126,7 @@ public static partial class TasksSql
 
     [SqlQuery("Tasks/InsertSprint.sql")]
     public static partial Task InsertSprintAsync(this IWriteSession db, Guid id, Guid workspaceId, Guid? projectId, string name, DateOnly startsOn,
-        DateOnly endsOn, string state, DateTimeOffset now, CancellationToken ct);
+        DateOnly endsOn, string state, DateTimeOffset now, Guid? fieldId, int durationDays, CancellationToken ct);
 
     [SqlQuery("Tasks/UpdateSprint.sql")]
     public static partial Task<int> UpdateSprintAsync(this IWriteSession db, Guid workspaceId, Guid id, string name, DateOnly startsOn, DateOnly endsOn,

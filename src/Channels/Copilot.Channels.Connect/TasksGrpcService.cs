@@ -1,5 +1,6 @@
 using Copilot.Cqrs;
 using Copilot.Modules.Tasks.Access;
+using Copilot.Modules.Tasks.Fields;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Journal;
 using Copilot.Modules.Tasks.People;
@@ -74,12 +75,70 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
             ProtoIds.ParseOptional(r.AssigneePersonId, "assignee_person_id"), ProtoIds.ParseOptional(r.AfterId, "after_id"), r.Limit,
             ProtoIds.ParseOptional(r.SprintId, "sprint_id"), r.Backlog), context.CancellationToken);
         var response = new V1.ListTaskItemsResponse();
-        response.Items.AddRange(rows.Select(ToProto));
+        response.Items.AddRange(await ItemsAsync(Ws(r.WorkspaceId), rows, context.CancellationToken));
         return response;
     }
 
     public override async Task<V1.GetTaskItemResponse> GetTaskItem(V1.GetTaskItemRequest r, ServerCallContext context) =>
-        new() { Item = ToProto(await mediator.Query(new GetTaskItemQuery(Ws(r.WorkspaceId), ProtoIds.Parse(r.Id, "id")), context.CancellationToken)) };
+        new() { Item = await ItemAsync(await mediator.Query(new GetTaskItemQuery(Ws(r.WorkspaceId), ProtoIds.Parse(r.Id, "id")), context.CancellationToken), context) };
+
+    public override async Task<V1.ListProjectFieldsResponse> ListProjectFields(V1.ListProjectFieldsRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListProjectFieldsQuery(Project(r.ProjectId)), context.CancellationToken);
+        var response = new V1.ListProjectFieldsResponse();
+        response.Fields.AddRange(rows.Select(TaskFieldProto.From));
+        return response;
+    }
+
+    public override async Task<V1.CreateProjectFieldResponse> CreateProjectField(V1.CreateProjectFieldRequest r, ServerCallContext context) =>
+        new() { Field = TaskFieldProto.From(await mediator.Send(new CreateProjectFieldCommand(Project(r.ProjectId), r.Name, r.Kind), context.CancellationToken)) };
+
+    public override async Task<V1.UpdateProjectFieldResponse> UpdateProjectField(V1.UpdateProjectFieldRequest r, ServerCallContext context) => new()
+    {
+        Field = TaskFieldProto.From(await mediator.Send(new UpdateProjectFieldCommand(Project(r.ProjectId), ProtoIds.Parse(r.FieldId, "field_id"),
+            r.HasName ? r.Name : null, r.HasPosition ? r.Position : null), context.CancellationToken)),
+    };
+
+    public override async Task<V1.DeleteProjectFieldResponse> DeleteProjectField(V1.DeleteProjectFieldRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new DeleteProjectFieldCommand(Project(r.ProjectId), ProtoIds.Parse(r.FieldId, "field_id")), context.CancellationToken);
+        return new V1.DeleteProjectFieldResponse();
+    }
+
+    public override async Task<V1.SetFieldOptionsResponse> SetFieldOptions(V1.SetFieldOptionsRequest r, ServerCallContext context) => new()
+    {
+        Field = TaskFieldProto.From(await mediator.Send(new SetFieldOptionsCommand(Project(r.ProjectId), ProtoIds.Parse(r.FieldId, "field_id"),
+            [.. r.Options.Select(o => new FieldOptionInput(ProtoIds.ParseOptional(o.Id, "options.id"), o.Name, o.Color, o.Category))]), context.CancellationToken)),
+    };
+
+    public override async Task<V1.AddIterationResponse> AddIteration(V1.AddIterationRequest r, ServerCallContext context) => new()
+    {
+        Iteration = ToProto(await mediator.Send(new AddIterationCommand(Project(r.ProjectId), ProtoIds.Parse(r.FieldId, "field_id"),
+            r.HasDurationDays ? r.DurationDays : null), context.CancellationToken)),
+    };
+
+    public override async Task<V1.SetItemFieldValueResponse> SetItemFieldValue(V1.SetItemFieldValueRequest r, ServerCallContext context)
+    {
+        var row = await mediator.Send(new SetItemFieldValueCommand(Project(r.ProjectId), ProtoIds.Parse(r.ItemId, "item_id"),
+            ProtoIds.Parse(r.FieldId, "field_id"), TaskFieldProto.Input(r.Value)), context.CancellationToken);
+        return new V1.SetItemFieldValueResponse { Item = await ItemAsync(row, context) };
+    }
+
+    public override async Task<V1.SetItemParentResponse> SetItemParent(V1.SetItemParentRequest r, ServerCallContext context)
+    {
+        var row = await mediator.Send(new SetItemParentCommand(Project(r.ProjectId), ProtoIds.Parse(r.ItemId, "item_id"),
+            ProtoIds.ParseOptional(r.ParentId, "parent_id")), context.CancellationToken);
+        return new V1.SetItemParentResponse { Item = await ItemAsync(row, context) };
+    }
+
+    private async Task<V1.TaskItem> ItemAsync(ItemRow row, ServerCallContext context) =>
+        (await ItemsAsync(row.WorkspaceId, [row], context.CancellationToken))[0];
+
+    private async Task<List<V1.TaskItem>> ItemsAsync(Guid workspaceId, List<ItemRow> rows, CancellationToken ct)
+    {
+        var data = await mediator.Query(new ListItemFieldDataQuery(workspaceId, [.. rows.Select(i => i.Id)]), ct);
+        return [.. rows.Select(i => TaskFieldProto.Enrich(ToProto(i), i.Id, data))];
+    }
 
     public override async Task<V1.CreateTaskItemResponse> CreateTaskItem(V1.CreateTaskItemRequest r, ServerCallContext context)
     {
@@ -88,14 +147,14 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
             r.DueAt?.ToDateTimeOffset(), r.HasEstimateSeconds ? r.EstimateSeconds : null, r.HasStoryPoints ? (decimal)r.StoryPoints : null, [.. r.Labels],
             ProtoIds.ParseOptional(r.SprintId, "sprint_id")),
             context.CancellationToken);
-        return new V1.CreateTaskItemResponse { Item = ToProto(row) };
+        return new V1.CreateTaskItemResponse { Item = await ItemAsync(row, context) };
     }
 
     public override async Task<V1.UpdateTaskItemResponse> UpdateTaskItem(V1.UpdateTaskItemRequest r, ServerCallContext context)
     {
         var row = await mediator.Send(new UpdateTaskItemCommand(Ws(r.WorkspaceId), ProtoIds.Parse(r.Id, "id"), r.ExpectedVersion > 0 ? r.ExpectedVersion : null,
             ToFields(r)), context.CancellationToken);
-        return new V1.UpdateTaskItemResponse { Item = ToProto(row) };
+        return new V1.UpdateTaskItemResponse { Item = await ItemAsync(row, context) };
     }
 
     public override async Task<V1.ListTaskItemEventsResponse> ListTaskItemEvents(V1.ListTaskItemEventsRequest r, ServerCallContext context)
@@ -180,7 +239,7 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
     public override async Task<V1.CreateTaskSprintResponse> CreateTaskSprint(V1.CreateTaskSprintRequest r, ServerCallContext context) => new()
     {
         Sprint = ToProto(await mediator.Send(new CreateTaskSprintCommand(Ws(r.WorkspaceId), ProtoIds.ParseOptional(r.ProjectId, "project_id"), r.Name,
-            Day(r.StartsOn, "starts_on"), Day(r.EndsOn, "ends_on"), r.State), context.CancellationToken)),
+            Day(r.StartsOn, "starts_on"), Day(r.EndsOn, "ends_on"), r.State, ProtoIds.ParseOptional(r.FieldId, "field_id")), context.CancellationToken)),
     };
 
     public override async Task<V1.UpdateTaskSprintResponse> UpdateTaskSprint(V1.UpdateTaskSprintRequest r, ServerCallContext context) => new()
@@ -202,7 +261,7 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
         Id = s.Id.ToString(), ProjectId = s.ProjectId?.ToString() ?? "", Name = s.Name, StartsOn = s.StartsOn.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
         EndsOn = s.EndsOn.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), State = s.State,
         ClosedAt = s.ClosedAt is { } closed ? Timestamp.FromDateTimeOffset(closed) : null, CreatedAt = Timestamp.FromDateTimeOffset(s.CreatedAt),
-        UpdatedAt = Timestamp.FromDateTimeOffset(s.UpdatedAt),
+        UpdatedAt = Timestamp.FromDateTimeOffset(s.UpdatedAt), FieldId = s.FieldId?.ToString() ?? "", DurationDays = s.DurationDays,
     };
 
     private static Guid Ws(string value) => ProtoIds.Parse(value, "workspace_id");

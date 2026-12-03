@@ -551,3 +551,12 @@ Mỗi wave một khối: `### Wn — <ngày>`, commit, output checklist, dòng `
 - DEVIATION: W1 xoá `TasksScenarios.W11Settings.cs`, `TasksScenarios.W12Defaults.cs` (không còn biên dịch được khi bỏ `Policies/**`), bỏ kịch bản `tasks_disabled_when_admin_switches_policy_off`; các khẳng định "tắt tính năng" ở Reports/History/Quality/Releases đổi thành "luôn bật" (D8); `PolicyAsync` của Jira thành no-op (xung đột Jira luôn `manual` vì cài đặt policy không còn được đọc).
 - DEVIATION: W1 không chạy `npm run gen` (web là W15): client sinh vẫn còn `listTaskPolicies`; riêng `web/apps/chat/src/Sidebar.tsx` bỏ gọi rpc đã gỡ và luôn hiện link Task.
 - DEVIATION: W1 worker History/Quality đọc mọi workspace còn sống qua `Projects/TaskWorkspaces` (thay `TaskPolicies.ListEnabledWorkspacesAsync`).
+
+### W2 — 2026-12-03
+- Kiểm chung: build `0 Error(s)`; CodeGate `0 enforced violations`; `buf lint` OK; không có `DROP`/`ALTER COLUMN … TYPE` trong `202612100200_fields.sql`.
+- Checklist: 8 rpc trường/iteration/sub-issues trong `tasks.proto` = 8.
+- Kịch bản (Postgres tạm `copilot/postgres:age` `p11w2-pg`, đã xoá; `--only runs_seed,tasks_,db_migrations_applied`): `PASS db_migrations_applied` (61), 4 P11W1 PASS, `PASS tasks_p11w2_field_kinds_and_values`, `PASS tasks_p11w2_status_outside_options_rejected`, `PASS tasks_p11w2_delete_status_rejected`, `PASS tasks_p11w2_add_iteration_14_days`, `PASS tasks_p11w2_sub_issues_progress` → P11W2 FAIL = 0. Tổng 70 PASS / 29 FAIL, cả 29 là `tasks_jira_*`/`tasks_w10_jira_*` như W1 (việc W6).
+- DEVIATION: W2 rpc theo project dùng `[Access(AccessKind.Authenticated)]` + `ProjectAccess.RequireAsync` (như rpc project của W1), vì `[RequiresPermission]` đòi `workspace_id` trong lệnh.
+- DEVIATION: W2 tạo item với status mặc định "To Do" trong project đã có lựa chọn Status thì lấy lựa chọn đầu tiên; status gõ tay khớp lựa chọn không phân biệt hoa thường, category lấy theo lựa chọn. Project chưa có lựa chọn Status nhận mọi status như cũ.
+- DEVIATION: W2 `field_values`, `parent_id`, `sub_issues` gắn vào `TaskItem` ở tầng gRPC qua `ListItemFieldDataQuery` (một query cho cả trang); `ItemRow` không đổi để không chạm Jira/GitHub/History.
+- DEVIATION: W2 kind `builtin` không tạo được qua rpc (để mẫu W5 sinh); `sub_issues_progress` tối đa một mỗi project; iteration mới tên `Iteration N`, mặc định độ dài của iteration trước, không có thì 14 ngày từ thứ Hai tuần này.

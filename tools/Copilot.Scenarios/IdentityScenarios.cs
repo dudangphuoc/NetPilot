@@ -15,7 +15,7 @@ public static partial class IdentityScenarios
     {
         var f = new IdentityFixture(db);
         var s = new IdentityState();
-        yield return new("db_migrations_applied", () => Task.FromResult(db.Applied == 60 ? null : $"applied {db.Applied}"));
+        yield return new("db_migrations_applied", () => Task.FromResult(db.Applied == 61 ? null : $"applied {db.Applied}"));
         yield return new("bootstrap_creates_admin_workspace_key", () => Bootstrap(f, s));
         yield return new("token_stored_only_as_hash", () => TokenHashed(db, s));
         yield return new("anonymous_call_is_unauthenticated", () => Anonymous(f));
