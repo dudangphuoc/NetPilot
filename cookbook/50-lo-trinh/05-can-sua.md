@@ -122,11 +122,11 @@ Mục đã sửa trong các vòng fix không ghi ở đây.
 | **TASK-07** | Web | Widget Chat không nối lại run đang chạy khi tải lại trang | `web/apps/tasks/src/ChatWidget.tsx` | Dùng `ListRuns` như app Chat |
 | **TASK-08** | Web, gác | `strip-comments.mjs --assert` không thấy comment trong khối rỗng (`catch { /* … */ }`) | `apps/chat/src/useLiveRun.ts`, `packages/ui/src/session.tsx`, `packages/ui/src/index.tsx` | Sửa script và xoá các comment đó |
 | **TASK-09** | Web, bảo mật | App Chat render `<img>` từ URL ngoài (lộ dữ liệu qua URL ảnh); app Task đã chặn | `web/apps/chat/src/Markdown.tsx:22` | Làm như `web/apps/tasks/src/Markdown.tsx`: chỉ ảnh file nội bộ |
-| **TASK-10** | Web | Nhiều thẻ PR cùng hiện nút nối GitHub ⇒ có thể mở nhiều device flow song song | `web/apps/tasks/src/PrCard.tsx:137` | Một nút nối chung cho trang |
+| **TASK-10** | Web | Nhiều thẻ PR cùng hiện nút nối GitHub ⇒ có thể mở nhiều device flow song song ✅ đã sửa (e1967dc) | `web/apps/tasks/src/PrCard.tsx:137` | Một nút nối chung cho trang |
 | **TASK-11** | Web | Khoá xem trước template thiếu version (xem bản cũ sau khi lưu) | `web/apps/tasks/src/TemplatesPage.tsx:153` | Thêm version vào key |
-| **TASK-12** | Web, Admin | Private key PEM hiện rõ khi nhập | `web/apps/admin-dashboard/src/pages/Tasks.tsx:104` | Ô nhập kiểu ẩn hoặc tải file |
+| **TASK-12** | Web, Admin | Private key PEM hiện rõ khi nhập ✅ đã sửa (e1967dc) | `web/apps/admin-dashboard/src/pages/Tasks.tsx:104` | Ô nhập kiểu ẩn hoặc tải file |
 | **TASK-13** | Web | Hậu tố loại mục dòng thời gian không qua `t()` | `web/apps/tasks/src/HistoryPage.tsx:17` | Bọc `t()` + bản EN |
-| **TASK-14** | GitHub, Admin | Installation id nhập tay | `SaveTaskGitHubRepo` | Thêm RPC liệt kê installation của người dùng |
+| **TASK-14** | GitHub, Admin | Installation id nhập tay ✅ đã sửa (e1967dc) | `SaveTaskGitHubRepo` | Thêm RPC liệt kê installation của người dùng |
 | **TASK-15** | History | `HistorySink` ném lỗi với kind lạ hoặc `refJson` hỏng ⇒ rollback giao dịch của bên gọi | `HistorySink.cs:15-17` | Kiểm ở bên gửi; sink ghi log và bỏ qua thay vì rollback |
 | **TASK-16** | History | `ListTouchedTasks` tính cả `task.pdf_exported` là task được động tới | `ListTouchedTasks.sql:9` | Loại kind này |
 | **TASK-17** | History | Nghĩa `project_id` null lệch nhau | `ListReleases.sql:7`, `LastPublishedRelease.sql:6` | Thống nhất: null = cả workspace |
@@ -136,13 +136,13 @@ Mục đã sửa trong các vòng fix không ghi ở đây.
 | **TASK-21** | Reports | Tên template/file không escape trong Markdown của mục dòng thời gian | `PdfTaskExporter.cs:46` | Escape Markdown |
 | **TASK-22** | Reports | `RequireEnabledAsync` gọi hai lần | `ExportTaskPdf.cs:13` | Bỏ một lần |
 | **TASK-23** | Reports | `status_category` không HTML-escape | `ReportData.cs:22` | Escape như các trường khác |
-| **TASK-24** | GitHub | Webhook đọc cả body vào RAM trước khi kiểm chữ ký (giới hạn Kestrel 30 MB) | `GitHubWebhookEndpoints.cs:12` | Giới hạn kích thước body trước khi đọc |
-| **TASK-25** | GitHub | Delivery id không nằm trong phần ký; `SetChecksByHead` không kiểm thứ tự (phát lại `check_suite` cũ ghi đè) | `ReceiveGitHubWebhook.cs:29`, `SetChecksByHead.sql` | Chống phát lại theo thời điểm sự kiện |
-| **TASK-26** | GitHub | Merge giữ khoá dòng PR khi gọi GitHub; merge thành công mà commit DB lỗi thì webhook ghi `via=github` | `MergeTaskPr.cs:26-36` | Ghi ý định merge trước, gọi GitHub ngoài khoá |
-| **TASK-27** | GitHub | `pr_get` trả mô tả/diff thô, chưa bọc nhãn nội dung không tin cậy | `PrTools.cs:51-55` | Bọc nhãn như nội dung ngoài khác |
-| **TASK-28** | GitHub | `FilesAsync` chỉ lấy 100 file đầu, không báo bị cắt | `GitHubClient.cs:39` | Phân trang hoặc báo `truncated` |
-| **TASK-29** | GitHub | `SetUserLoginPoll.sql` thiếu `AND user_id` (phòng thủ) | `SetUserLoginPoll.sql:2` | Thêm điều kiện |
-| **TASK-30** | GitHub | Gắn được repo public nằm ngoài installation | `SaveTaskGitHubRepo.cs:31` | Kiểm repo thuộc installation |
+| **TASK-24** | GitHub | Webhook đọc cả body vào RAM trước khi kiểm chữ ký (giới hạn Kestrel 30 MB) ✅ đã sửa (e1967dc) | `GitHubWebhookEndpoints.cs:12` | Giới hạn kích thước body trước khi đọc |
+| **TASK-25** | GitHub | Delivery id không nằm trong phần ký; `SetChecksByHead` không kiểm thứ tự (phát lại `check_suite` cũ ghi đè) ✅ đã sửa (e1967dc) | `ReceiveGitHubWebhook.cs:29`, `SetChecksByHead.sql` | Chống phát lại theo thời điểm sự kiện |
+| **TASK-26** | GitHub | Merge giữ khoá dòng PR khi gọi GitHub; merge thành công mà commit DB lỗi thì webhook ghi `via=github` ✅ đã sửa (e1967dc) | `MergeTaskPr.cs:26-36` | Ghi ý định merge trước, gọi GitHub ngoài khoá |
+| **TASK-27** | GitHub | `pr_get` trả mô tả/diff thô, chưa bọc nhãn nội dung không tin cậy ✅ đã sửa (e1967dc) | `PrTools.cs:51-55` | Bọc nhãn như nội dung ngoài khác |
+| **TASK-28** | GitHub | `FilesAsync` chỉ lấy 100 file đầu, không báo bị cắt ✅ đã sửa (e1967dc) | `GitHubClient.cs:39` | Phân trang hoặc báo `truncated` |
+| **TASK-29** | GitHub | `SetUserLoginPoll.sql` thiếu `AND user_id` (phòng thủ) ✅ đã sửa (e1967dc) | `SetUserLoginPoll.sql:2` | Thêm điều kiện |
+| **TASK-30** | GitHub | Gắn được repo public nằm ngoài installation ✅ đã sửa (e1967dc) | `SaveTaskGitHubRepo.cs:31` | Kiểm repo thuộc installation |
 | **TASK-31** | Jira | Webhook áp dụng với `force: true`, không bỏ qua webhook có `updated` ≤ mốc (GET dư; chưa ghi DEVIATION) | `JiraInbox.cs:50` | So mốc trước khi đọc lại issue |
 | **TASK-32** | Jira | Body chunked chép hết vào RAM trước khi so giới hạn 1 MB | `JiraWebhookEndpoints.cs:13` | Đọc có giới hạn |
 | **TASK-33** | Jira | Ước lượng dưới 60 giây thành `0m` | `JiraRemoteFields.cs:21` | Làm tròn lên 1 phút |
