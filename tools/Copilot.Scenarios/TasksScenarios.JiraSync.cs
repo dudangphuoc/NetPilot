@@ -6,7 +6,6 @@ using Copilot.Modules.Tasks.Jira.Conflicts;
 using Copilot.Modules.Tasks.Jira.Sync;
 using Copilot.Modules.Tasks.Jira.Webhooks;
 using Copilot.Modules.Tasks.Persistence;
-using Copilot.Modules.Tasks.Policies;
 using Npgsql;
 using static Copilot.Scenarios.TasksJiraScenarios;
 
@@ -29,9 +28,9 @@ public static class TasksJiraSyncScenarios
 
     private static async Task<string?> CreatesIssue(RunsFixture f, JiraScenarioState s)
     {
-        await f.As(f.Gina, m => m.Send(Connection(f, s.Jira, s.Connection) with { ApiToken = null, WebhookSecret = Secret }).AsTask());
+        await f.As(f.Gina, m => m.Send(Connection(f, s, s.Jira, s.Connection) with { ApiToken = null, WebhookSecret = Secret }).AsTask());
         await DrainAsync(f);
-        var item = await ItemAsync(f, s.LocalItem);
+        var item = await ItemAsync(f, s, s.LocalItem);
         var remote = s.Jira.Issues.Values.SingleOrDefault(i => i.Summary == "Việc tạo ở Copilot");
         return Expect(remote is { Key: "JRA-4", Status: "To Do" }, $"remote issue: {remote?.Key} {remote?.Status}")
             ?? Expect(item.Key == "JRA-4", $"local key: {item.Key}")
@@ -42,15 +41,15 @@ public static class TasksJiraSyncScenarios
     {
         var item = await ByKeyAsync(f, s, "JRA-1");
         var writes = s.Jira.Writes.Count;
-        await f.As(f.Frank, m => m.Send(new UpdateTaskItemCommand(f.Workspace, item.Id, null,
+        await f.As(f.Frank, m => m.Send(new UpdateTaskItemCommand(s.Workspace, item.Id, null,
             new TaskItemFields { Title = "Đăng nhập SSO v2", Status = "In Progress", StatusCategory = "in_progress" })).AsTask());
         await DrainAsync(f);
         var remote = s.Jira.Get("JRA-1");
-        var events = await EventsAsync(f, item.Id);
+        var events = await EventsAsync(f, s, item.Id);
         await WebhookAsync(f, s, remote.Id);
         await DrainAsync(f);
-        var rerun = await RunAsync(f, s.Connection);
-        var after = await EventsAsync(f, item.Id);
+        var rerun = await RunAsync(f, s, s.Connection);
+        var after = await EventsAsync(f, s, item.Id);
         var sent = s.Jira.Writes.Skip(writes).ToList();
         return Expect(remote is { Summary: "Đăng nhập SSO v2", Status: "To Do" }, $"remote: {remote.Summary} / {remote.Status}")
             ?? Expect(sent.Any(w => w.StartsWith("PUT", StringComparison.Ordinal)) && !sent.Any(w => w.Contains("/transitions", StringComparison.Ordinal)),
@@ -62,12 +61,12 @@ public static class TasksJiraSyncScenarios
 
     private static async Task<string?> Pulled(RunsFixture f, JiraScenarioState s)
     {
-        var before = (await EventsAsync(f, (await ByKeyAsync(f, s, "JRA-2")).Id)).Select(e => e.Id).ToHashSet();
+        var before = (await EventsAsync(f, s, (await ByKeyAsync(f, s, "JRA-2")).Id)).Select(e => e.Id).ToHashSet();
         s.Jira.Edit("JRA-2", i => { i.Summary = "Sửa ở Jira"; i.Priority = "High"; });
         await WebhookAsync(f, s, s.Jira.Get("JRA-2").Id);
         await DrainAsync(f);
         var item = await ByKeyAsync(f, s, "JRA-2");
-        var latest = (await EventsAsync(f, item.Id)).Where(e => !before.Contains(e.Id)).ToList();
+        var latest = (await EventsAsync(f, s, item.Id)).Where(e => !before.Contains(e.Id)).ToList();
         return Expect(item is { Title: "Sửa ở Jira", Priority: "High" }, $"local: {item.Title} / {item.Priority}")
             ?? Expect(latest.All(e => e.Source == "jira") && latest.Select(e => e.Field).Order().SequenceEqual(["priority", "title"]),
                 $"events: {string.Join(",", latest.Select(e => $"{e.Field}:{e.Source}"))}")
@@ -77,15 +76,19 @@ public static class TasksJiraSyncScenarios
     private static async Task<string?> Conflicts(RunsFixture f, JiraScenarioState s)
     {
         var manual = await BothEditAsync(f, s, "JRA-3", "manual", new TaskItemFields { Title = "Copilot đổi" }, i => i.Summary = "Jira đổi");
-        var listed = await f.As(f.Frank, m => m.Query(new ListJiraConflictsQuery(f.Workspace)).AsTask());
+        var listed = await f.As(f.Frank, m => m.Query(new ListJiraConflictsQuery(s.Workspace)).AsTask());
         var held = (await ByKeyAsync(f, s, "JRA-3")).Title == "Copilot đổi" && s.Jira.Get("JRA-3").Summary == "Jira đổi";
-        await f.As(f.Frank, m => m.Send(new ResolveJiraConflictCommand(f.Workspace, manual, JiraField.Title, "copilot")).AsTask());
+        await f.As(f.Frank, m => m.Send(new ResolveJiraConflictCommand(s.Workspace, manual, JiraField.Title, "copilot")).AsTask());
         await DrainAsync(f);
         var resolved = s.Jira.Get("JRA-3").Summary;
-        var left = await f.As(f.Frank, m => m.Query(new ListJiraConflictsQuery(f.Workspace)).AsTask());
-        await BothEditAsync(f, s, "JRA-1", "jira_wins", new TaskItemFields { Priority = new("Low") }, i => i.Priority = "Highest");
+        var left = await f.As(f.Frank, m => m.Query(new ListJiraConflictsQuery(s.Workspace)).AsTask());
+        var first = await BothEditAsync(f, s, "JRA-1", "manual", new TaskItemFields { Priority = new("Low") }, i => i.Priority = "Highest");
+        await f.As(f.Frank, m => m.Send(new ResolveJiraConflictCommand(s.Workspace, first, JiraField.Priority, "jira")).AsTask());
+        await DrainAsync(f);
         var jiraWins = ((await ByKeyAsync(f, s, "JRA-1")).Priority, s.Jira.Get("JRA-1").Priority);
-        await BothEditAsync(f, s, "JRA-2", "copilot_wins", new TaskItemFields { Priority = new("Low") }, i => i.Priority = "Lowest");
+        var second = await BothEditAsync(f, s, "JRA-2", "manual", new TaskItemFields { Priority = new("Low") }, i => i.Priority = "Lowest");
+        await f.As(f.Frank, m => m.Send(new ResolveJiraConflictCommand(s.Workspace, second, JiraField.Priority, "copilot")).AsTask());
+        await DrainAsync(f);
         var copilotWins = ((await ByKeyAsync(f, s, "JRA-2")).Priority, s.Jira.Get("JRA-2").Priority);
         await PolicyAsync(f, "manual");
         return Expect(listed.Any(c => c.ItemId == manual && c is { Field: "title", Local: "Copilot đổi", Remote: "Jira đổi" }),
@@ -124,15 +127,14 @@ public static class TasksJiraSyncScenarios
     {
         await PolicyAsync(f, policy);
         var item = await ByKeyAsync(f, s, key);
-        await f.As(f.Frank, m => m.Send(new UpdateTaskItemCommand(f.Workspace, item.Id, null, local)).AsTask());
+        await f.As(f.Frank, m => m.Send(new UpdateTaskItemCommand(s.Workspace, item.Id, null, local)).AsTask());
         s.Jira.Edit(key, remote);
         await WebhookAsync(f, s, s.Jira.Get(key).Id);
         await DrainAsync(f);
         return item.Id;
     }
 
-    public static Task PolicyAsync(RunsFixture f, string conflict) =>
-        f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Jira, true, $$"""{"conflict":"{{conflict}}"}""")).AsTask());
+    public static Task PolicyAsync(RunsFixture f, string conflict) => Task.CompletedTask;
 
     public static async Task DrainAsync(RunsFixture f)
     {
@@ -150,12 +152,12 @@ public static class TasksJiraSyncScenarios
     private static byte[] Body(string name, string issueId) =>
         Encoding.UTF8.GetBytes($$$"""{"timestamp":1,"webhookEvent":"{{{name}}}","issue":{"id":"{{{issueId}}}","key":"x"}}""");
 
-    public static async Task<ItemRow> ItemAsync(RunsFixture f, Guid id) => await f.As(f.Frank, m => m.Query(new GetTaskItemQuery(f.Workspace, id)).AsTask());
+    public static async Task<ItemRow> ItemAsync(RunsFixture f, JiraScenarioState s, Guid id) => await f.As(f.Frank, m => m.Query(new GetTaskItemQuery(s.Workspace, id)).AsTask());
 
-    public static async Task<ItemRow> ByKeyAsync(RunsFixture f, JiraScenarioState s, string key) => (await ItemsAsync(f, s.Project)).Single(i => i.Key == key);
+    public static async Task<ItemRow> ByKeyAsync(RunsFixture f, JiraScenarioState s, string key) => (await ItemsAsync(f, s, s.Project)).Single(i => i.Key == key);
 
-    private static async Task<List<ItemEventRow>> EventsAsync(RunsFixture f, Guid id) =>
-        await f.As(f.Frank, m => m.Query(new ListTaskItemEventsQuery(f.Workspace, id, 500)).AsTask());
+    private static async Task<List<ItemEventRow>> EventsAsync(RunsFixture f, JiraScenarioState s, Guid id) =>
+        await f.As(f.Frank, m => m.Query(new ListTaskItemEventsQuery(s.Workspace, id, 500)).AsTask());
 
     public static Task<long> OutboxAsync(RunsFixture f) => CountAsync(f, "SELECT count(*) FROM tasks_jira.outbox");
 

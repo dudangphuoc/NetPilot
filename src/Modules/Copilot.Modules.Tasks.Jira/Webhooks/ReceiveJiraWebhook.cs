@@ -5,7 +5,6 @@ using Copilot.Data;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Jira.Persistence;
 using Copilot.Modules.Tasks.Jira.Sync;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
 
 namespace Copilot.Modules.Tasks.Jira.Webhooks;
@@ -20,7 +19,7 @@ public sealed record ReceiveJiraWebhookCommand(Guid ConnectionId, byte[] Body, s
     }
 }
 
-public sealed class ReceiveJiraWebhookCommandHandler(IWriteSession db, TaskPolicies policies, SecretBox box, IClock clock)
+public sealed class ReceiveJiraWebhookCommandHandler(IWriteSession db, SecretBox box, IClock clock)
     : ICommandHandler<ReceiveJiraWebhookCommand, bool>
 {
     public const int MaxBytes = 1024 * 1024;
@@ -31,7 +30,6 @@ public sealed class ReceiveJiraWebhookCommandHandler(IWriteSession db, TaskPolic
         if (connection is not { WebhookSecret: { } secret, WebhookKeyVersion: { } version } || c.Body.Length > MaxBytes
             || !JiraSignature.Verify(box.Open(secret, version, connection.Id), c.Body, c.Signature))
             throw new UnauthenticatedException("TASKS_JIRA_WEBHOOK_SIGNATURE", "The webhook signature does not match");
-        await policies.RequireEnabledAsync(connection.WorkspaceId, TaskFeatures.Jira, ct);
         if (Parse(c.Body) is not { } e) return false;
         await db.EnqueueInboxAsync(Ids.New(), connection.WorkspaceId, connection.Id, e.IssueId, e.Event, clock.UtcNow, e.Updated, ct);
         return true;

@@ -6,8 +6,8 @@ import "google/protobuf/timestamp.proto";
 
 option csharp_namespace = "Copilot.Contracts.V1";
 
-// Task management core (C-57): projects, tasks, field history, people and per-workspace feature policies.
-// Every call except the policy ones fails with TASKS_FEATURE_DISABLED until the "tasks" policy is enabled.
+// Task management core (C-57, C-63): projects shared per user, each owning a hidden workspace; tasks, field history, people.
+// Calls that take a workspace_id use the hidden workspace of the project (TaskProject.workspace_id).
 service TasksService {
   rpc ListTaskProjects(ListTaskProjectsRequest) returns (ListTaskProjectsResponse);
   rpc ListTaskItems(ListTaskItemsRequest) returns (ListTaskItemsResponse);
@@ -17,8 +17,6 @@ service TasksService {
   rpc ListTaskItemEvents(ListTaskItemEventsRequest) returns (ListTaskItemEventsResponse);
   rpc ListTaskPeople(ListTaskPeopleRequest) returns (ListTaskPeopleResponse);
   rpc LinkTaskPerson(LinkTaskPersonRequest) returns (LinkTaskPersonResponse);
-  rpc ListTaskPolicies(ListTaskPoliciesRequest) returns (ListTaskPoliciesResponse);
-  rpc SetTaskPolicy(SetTaskPolicyRequest) returns (SetTaskPolicyResponse);
   // Comments and worklogs are append-only; entries written here are pushed to linked systems (Jira) by their sync.
   rpc ListTaskComments(ListTaskCommentsRequest) returns (ListTaskCommentsResponse);
   rpc AddTaskComment(AddTaskCommentRequest) returns (AddTaskCommentResponse);
@@ -29,6 +27,46 @@ service TasksService {
   rpc CreateTaskSprint(CreateTaskSprintRequest) returns (CreateTaskSprintResponse);
   rpc UpdateTaskSprint(UpdateTaskSprintRequest) returns (UpdateTaskSprintResponse);
   rpc CloseTaskSprint(CloseTaskSprintRequest) returns (CloseTaskSprintResponse);
+  // Projects (C-63, D4, D6): any signed-in user creates one and becomes its owner; access comes from project members only.
+  rpc CreateTaskProject(CreateTaskProjectRequest) returns (CreateTaskProjectResponse);
+  rpc GetTaskProject(GetTaskProjectRequest) returns (GetTaskProjectResponse);
+  rpc UpdateTaskProject(UpdateTaskProjectRequest) returns (UpdateTaskProjectResponse);
+  rpc CloseTaskProject(CloseTaskProjectRequest) returns (CloseTaskProjectResponse);
+  rpc DeleteTaskProject(DeleteTaskProjectRequest) returns (DeleteTaskProjectResponse);
+  rpc ListProjectMembers(ListProjectMembersRequest) returns (ListProjectMembersResponse);
+  rpc SetProjectMember(SetProjectMemberRequest) returns (SetProjectMemberResponse);
+  rpc RemoveProjectMember(RemoveProjectMemberRequest) returns (RemoveProjectMemberResponse);
+  rpc TransferProjectOwner(TransferProjectOwnerRequest) returns (TransferProjectOwnerResponse);
+  rpc ListProjectFields(ListProjectFieldsRequest) returns (ListProjectFieldsResponse);
+  rpc CreateProjectField(CreateProjectFieldRequest) returns (CreateProjectFieldResponse);
+  rpc UpdateProjectField(UpdateProjectFieldRequest) returns (UpdateProjectFieldResponse);
+  rpc DeleteProjectField(DeleteProjectFieldRequest) returns (DeleteProjectFieldResponse);
+  rpc SetFieldOptions(SetFieldOptionsRequest) returns (SetFieldOptionsResponse);
+  rpc AddIteration(AddIterationRequest) returns (AddIterationResponse);
+  rpc SetItemFieldValue(SetItemFieldValueRequest) returns (SetItemFieldValueResponse);
+  rpc SetItemParent(SetItemParentRequest) returns (SetItemParentResponse);
+  rpc ListProjectViews(ListProjectViewsRequest) returns (ListProjectViewsResponse);
+  rpc CreateProjectView(CreateProjectViewRequest) returns (CreateProjectViewResponse);
+  rpc UpdateProjectView(UpdateProjectViewRequest) returns (UpdateProjectViewResponse);
+  rpc DeleteProjectView(DeleteProjectViewRequest) returns (DeleteProjectViewResponse);
+  rpc ListProjectItems(ListProjectItemsRequest) returns (ListProjectItemsResponse);
+  rpc ListProjectWorkflows(ListProjectWorkflowsRequest) returns (ListProjectWorkflowsResponse);
+  rpc SaveProjectWorkflow(SaveProjectWorkflowRequest) returns (SaveProjectWorkflowResponse);
+  // Templates are static (D20); CreateTaskProject.template picks one, empty means blank_table.
+  rpc ListTaskProjectTemplates(ListTaskProjectTemplatesRequest) returns (ListTaskProjectTemplatesResponse);
+  // Insights (D24) need the read role in the project.
+  rpc GetProjectBurnup(GetProjectBurnupRequest) returns (GetProjectBurnupResponse);
+  rpc GetIterationProgress(GetIterationProgressRequest) returns (GetIterationProgressResponse);
+  rpc GetProjectBreakdown(GetProjectBreakdownRequest) returns (GetProjectBreakdownResponse);
+  rpc ExportProjectInsightsCsv(ExportProjectInsightsCsvRequest) returns (ExportProjectInsightsCsvResponse);
+  // AI provider of the project (D27), admin role. Connections are created with ProvidersService using the hidden workspace_id.
+  rpc GetProjectAi(GetProjectAiRequest) returns (GetProjectAiResponse);
+  rpc SetProjectAi(SetProjectAiRequest) returns (SetProjectAiResponse);
+  // Project bot (D28): jobs are admin, a manual run is write, the run list is read. Runs post into the fixed BOT thread.
+  rpc ListProjectBotJobs(ListProjectBotJobsRequest) returns (ListProjectBotJobsResponse);
+  rpc SaveProjectBotJob(SaveProjectBotJobRequest) returns (SaveProjectBotJobResponse);
+  rpc RunProjectBot(RunProjectBotRequest) returns (RunProjectBotResponse);
+  rpc ListProjectBotRuns(ListProjectBotRunsRequest) returns (ListProjectBotRunsResponse);
 }
 
 message TaskProject {
@@ -36,6 +74,27 @@ message TaskProject {
   string key = 2;
   string name = 3;
   google.protobuf.Timestamp updated_at = 4;
+  // The hidden workspace the project owns (D3).
+  string workspace_id = 5;
+  string short_description = 6;
+  string readme = 7;
+  string default_repo_owner = 8;
+  string default_repo_name = 9;
+  string template = 10;
+  string created_by = 11;
+  google.protobuf.Timestamp closed_at = 12;
+  google.protobuf.Timestamp created_at = 13;
+  // Role of the caller: owner | admin | write | read.
+  string my_role = 14;
+}
+
+message TaskProjectMember {
+  string user_id = 1;
+  string email = 2;
+  string name = 3;
+  // owner | admin | write | read
+  string role = 4;
+  google.protobuf.Timestamp added_at = 5;
 }
 
 message TaskItem {
@@ -61,6 +120,11 @@ message TaskItem {
   int32 version = 18;
   // Empty = backlog.
   string sprint_id = 19;
+  // Values of number, date, text and single select fields; status and iteration live in status and sprint_id.
+  repeated TaskItemFieldValue field_values = 20;
+  // Empty = no parent task.
+  string parent_id = 21;
+  TaskSubIssues sub_issues = 22;
 }
 
 message TaskItemEvent {
@@ -86,20 +150,12 @@ message TaskPerson {
   google.protobuf.Timestamp updated_at = 7;
 }
 
-message TaskFeaturePolicy {
-  // tasks | tasks-jira | tasks-github | tasks-history | tasks-reports | tasks-quality
-  string feature = 1;
-  bool enabled = 2;
-  string settings_json = 3;
-  string updated_by = 4;
-  google.protobuf.Timestamp updated_at = 5;
-}
-
 message TaskLabels {
   repeated string values = 1;
 }
 
 message ListTaskProjectsRequest {
+  // Ignored: projects are listed per user (U1).
   string workspace_id = 1;
 }
 
@@ -212,24 +268,6 @@ message LinkTaskPersonResponse {
   string person_id = 1;
 }
 
-message ListTaskPoliciesRequest {
-  string workspace_id = 1;
-}
-
-message ListTaskPoliciesResponse {
-  repeated TaskFeaturePolicy policies = 1;
-}
-
-message SetTaskPolicyRequest {
-  string workspace_id = 1;
-  string feature = 2;
-  bool enabled = 3;
-  // JSON object; empty = {}.
-  string settings_json = 4;
-}
-
-message SetTaskPolicyResponse {}
-
 message TaskComment {
   string id = 1;
   string item_id = 2;
@@ -321,6 +359,9 @@ message TaskSprint {
   google.protobuf.Timestamp closed_at = 7;
   google.protobuf.Timestamp created_at = 8;
   google.protobuf.Timestamp updated_at = 9;
+  // Iteration field this sprint belongs to; empty for a plain sprint.
+  string field_id = 10;
+  int32 duration_days = 11;
 }
 
 message ListTaskSprintsRequest {
@@ -343,6 +384,8 @@ message CreateTaskSprintRequest {
   string ends_on = 5;
   // planned (default) | active
   string state = 6;
+  // Optional iteration field of the same project.
+  string field_id = 7;
 }
 
 message CreateTaskSprintResponse {
@@ -371,4 +414,527 @@ message CloseTaskSprintRequest {
 message CloseTaskSprintResponse {
   // Tasks stay in the closed sprint; move open ones with UpdateTaskItem.sprint_id.
   TaskSprint sprint = 1;
+}
+
+message CreateTaskProjectRequest {
+  string key = 1;
+  string name = 2;
+  string short_description = 3;
+  string template = 4;
+}
+
+message CreateTaskProjectResponse {
+  TaskProject project = 1;
+}
+
+message GetTaskProjectRequest {
+  string project_id = 1;
+}
+
+message GetTaskProjectResponse {
+  TaskProject project = 1;
+}
+
+message UpdateTaskProjectRequest {
+  string project_id = 1;
+  optional string name = 2;
+  optional string short_description = 3;
+  optional string readme = 4;
+  // Both or neither; clear_default_repo removes the default repository.
+  optional string default_repo_owner = 5;
+  optional string default_repo_name = 6;
+  bool clear_default_repo = 7;
+}
+
+message UpdateTaskProjectResponse {
+  TaskProject project = 1;
+}
+
+message CloseTaskProjectRequest {
+  string project_id = 1;
+  // false reopens the project.
+  bool closed = 2;
+}
+
+message CloseTaskProjectResponse {
+  TaskProject project = 1;
+}
+
+message DeleteTaskProjectRequest {
+  string project_id = 1;
+}
+
+message DeleteTaskProjectResponse {}
+
+message ListProjectMembersRequest {
+  string project_id = 1;
+}
+
+message ListProjectMembersResponse {
+  repeated TaskProjectMember members = 1;
+}
+
+message SetProjectMemberRequest {
+  string project_id = 1;
+  // Email of an existing account.
+  string email = 2;
+  // admin | write | read
+  string role = 3;
+}
+
+message SetProjectMemberResponse {
+  TaskProjectMember member = 1;
+}
+
+message RemoveProjectMemberRequest {
+  string project_id = 1;
+  string user_id = 2;
+}
+
+message RemoveProjectMemberResponse {}
+
+message TransferProjectOwnerRequest {
+  string project_id = 1;
+  string user_id = 2;
+}
+
+message TransferProjectOwnerResponse {}
+
+message TaskItemFieldValue {
+  string field_id = 1;
+  optional string text_value = 2;
+  optional double number_value = 3;
+  // YYYY-MM-DD.
+  optional string date_value = 4;
+  optional string option_id = 5;
+}
+
+message TaskSubIssues {
+  // Direct children only.
+  int32 done = 1;
+  int32 total = 2;
+}
+
+message ProjectFieldOption {
+  string id = 1;
+  string name = 2;
+  string color = 3;
+  // todo | in_progress | done; set only on status options.
+  string category = 4;
+  int32 position = 5;
+}
+
+message ProjectField {
+  string id = 1;
+  string project_id = 2;
+  string name = 3;
+  // status | iteration | number | date | text | single_select | sub_issues_progress | builtin
+  string kind = 4;
+  int32 position = 5;
+  string settings_json = 6;
+  repeated ProjectFieldOption options = 7;
+}
+
+message ListProjectFieldsRequest {
+  string project_id = 1;
+}
+
+message ListProjectFieldsResponse {
+  repeated ProjectField fields = 1;
+}
+
+message CreateProjectFieldRequest {
+  string project_id = 1;
+  string name = 2;
+  // status | iteration | number | date | text | single_select | sub_issues_progress (at most one status, iteration, sub_issues_progress).
+  string kind = 3;
+}
+
+message CreateProjectFieldResponse {
+  ProjectField field = 1;
+}
+
+message UpdateProjectFieldRequest {
+  string project_id = 1;
+  string field_id = 2;
+  optional string name = 3;
+  optional int32 position = 4;
+}
+
+message UpdateProjectFieldResponse {
+  ProjectField field = 1;
+}
+
+message DeleteProjectFieldRequest {
+  string project_id = 1;
+  // status, builtin and sub_issues_progress fields cannot be deleted.
+  string field_id = 2;
+}
+
+message DeleteProjectFieldResponse {}
+
+message SetFieldOptionsRequest {
+  string project_id = 1;
+  string field_id = 2;
+  // Replaces the options; keep an id to keep the option and its values. Options left out are removed.
+  repeated ProjectFieldOption options = 3;
+}
+
+message SetFieldOptionsResponse {
+  ProjectField field = 1;
+}
+
+message AddIterationRequest {
+  string project_id = 1;
+  string field_id = 2;
+  // Default: the previous iteration's length, else 14. Starts the day after the last iteration, else on Monday of this week.
+  optional int32 duration_days = 3;
+}
+
+message AddIterationResponse {
+  TaskSprint iteration = 1;
+}
+
+message SetItemFieldValueRequest {
+  string project_id = 1;
+  string item_id = 2;
+  string field_id = 3;
+  // Status and single select: option_id; iteration: option_id = sprint id. All empty clears the value.
+  TaskItemFieldValue value = 4;
+}
+
+message SetItemFieldValueResponse {
+  TaskItem item = 1;
+}
+
+message SetItemParentRequest {
+  string project_id = 1;
+  string item_id = 2;
+  // Empty removes the parent.
+  string parent_id = 3;
+}
+
+message SetItemParentResponse {
+  TaskItem item = 1;
+}
+
+message ProjectViewConfig {
+  // GitHub-style query: status:, assignee:@me, label:, iteration:@current, is:open|closed, <field name>:<value>, free text; at most 500 characters.
+  string filter = 1;
+  // created | updated | title | key, leading - for descending.
+  string sort = 2;
+  // Table and roadmap: a status, single select or iteration field id, or "assignee".
+  string group_by = 3;
+  // Board columns: same choices as group_by; empty = the status field.
+  string column_field = 4;
+  repeated string visible_fields = 5;
+  // Roadmap: two date field ids, or start_field = the iteration field; empty = the iteration field.
+  string start_field = 6;
+  string target_field = 7;
+  // month | quarter | year
+  string zoom = 8;
+}
+
+message ProjectView {
+  string id = 1;
+  string project_id = 2;
+  string name = 3;
+  // table | board | roadmap
+  string layout = 4;
+  int32 position = 5;
+  ProjectViewConfig config = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+message ListProjectViewsRequest {
+  string project_id = 1;
+}
+
+message ListProjectViewsResponse {
+  repeated ProjectView views = 1;
+}
+
+message CreateProjectViewRequest {
+  string project_id = 1;
+  string name = 2;
+  string layout = 3;
+  ProjectViewConfig config = 4;
+}
+
+message CreateProjectViewResponse {
+  ProjectView view = 1;
+}
+
+message UpdateProjectViewRequest {
+  string project_id = 1;
+  string view_id = 2;
+  optional string name = 3;
+  optional string layout = 4;
+  optional int32 position = 5;
+  // Unset keeps the saved config.
+  ProjectViewConfig config = 6;
+}
+
+message UpdateProjectViewResponse {
+  ProjectView view = 1;
+}
+
+message DeleteProjectViewRequest {
+  string project_id = 1;
+  // The last view of a project cannot be deleted.
+  string view_id = 2;
+}
+
+message DeleteProjectViewResponse {}
+
+message ListProjectItemsRequest {
+  string project_id = 1;
+  string view_id = 2;
+  // 0-based; 200 items per page.
+  int32 page = 3;
+}
+
+message ProjectViewItem {
+  TaskItem item = 1;
+  // Roadmap only, YYYY-MM-DD; empty when unknown.
+  string start = 2;
+  string target = 3;
+}
+
+message ProjectItemGroup {
+  // Option, sprint or person id; empty = no value (or the only group of an ungrouped view).
+  string key = 1;
+  string name = 2;
+  string color = 3;
+  repeated ProjectViewItem items = 4;
+}
+
+message ListProjectItemsResponse {
+  ProjectView view = 1;
+  repeated ProjectItemGroup groups = 2;
+  optional int32 next_page = 3;
+}
+
+message ProjectWorkflow {
+  string id = 1;
+  // item_added, item_reopened, item_closed, pr_linked, pr_merged, review_approved, changes_requested.
+  string trigger = 2;
+  // The action sets this field (status, single select or iteration) to option_id (an option or an iteration id).
+  string field_id = 3;
+  string option_id = 4;
+  bool enabled = 5;
+  google.protobuf.Timestamp updated_at = 6;
+}
+
+message ListProjectWorkflowsRequest {
+  string project_id = 1;
+}
+
+message ListProjectWorkflowsResponse {
+  repeated ProjectWorkflow workflows = 1;
+}
+
+message SaveProjectWorkflowRequest {
+  string project_id = 1;
+  string trigger = 2;
+  string field_id = 3;
+  string option_id = 4;
+  bool enabled = 5;
+}
+
+message SaveProjectWorkflowResponse {
+  ProjectWorkflow workflow = 1;
+}
+
+message TaskProjectTemplate {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  repeated string fields = 4;
+  repeated string views = 5;
+  int32 workflow_count = 6;
+}
+
+message ListTaskProjectTemplatesRequest {}
+
+message ListTaskProjectTemplatesResponse {
+  repeated TaskProjectTemplate templates = 1;
+}
+
+message BurnupPoint {
+  // YYYY-MM-DD, UTC day.
+  string day = 1;
+  int32 scope = 2;
+  int32 done = 3;
+}
+
+message GetProjectBurnupRequest {
+  string project_id = 1;
+  // YYYY-MM-DD; empty from = project creation (at most 366 days back), empty to = today.
+  string from = 2;
+  string to = 3;
+}
+
+message GetProjectBurnupResponse {
+  repeated BurnupPoint points = 1;
+  string svg = 2;
+}
+
+message IterationProgress {
+  string id = 1;
+  string name = 2;
+  string starts_on = 3;
+  string ends_on = 4;
+  string state = 5;
+  int32 total = 6;
+  int32 todo = 7;
+  int32 in_progress = 8;
+  int32 done = 9;
+}
+
+message GetIterationProgressRequest {
+  string project_id = 1;
+  // Empty = every iteration of the project.
+  string iteration_id = 2;
+}
+
+message GetIterationProgressResponse {
+  repeated IterationProgress iterations = 1;
+}
+
+message BreakdownRow {
+  // Empty key = items without a value.
+  string key = 1;
+  string label = 2;
+  int32 total = 3;
+  int32 todo = 4;
+  int32 in_progress = 5;
+  int32 done = 6;
+}
+
+message GetProjectBreakdownRequest {
+  string project_id = 1;
+  // status, assignee, or the id of a status, single select, iteration or Assignees field; empty = status.
+  string group_by = 2;
+}
+
+message GetProjectBreakdownResponse {
+  repeated BreakdownRow rows = 1;
+}
+
+message ExportProjectInsightsCsvRequest {
+  string project_id = 1;
+  // burnup, iterations or breakdown.
+  string kind = 2;
+  string group_by = 3;
+  string iteration_id = 4;
+  string from = 5;
+  string to = 6;
+}
+
+message ExportProjectInsightsCsvResponse {
+  string file_id = 1;
+  string name = 2;
+  // UTF-8 with BOM.
+  bytes content = 3;
+}
+
+message ProjectAi {
+  string project_id = 1;
+  // Empty = no connection picked; calls fall back to the caller's own key, the project bot reports a missing provider.
+  string connection_id = 2;
+  string model = 3;
+}
+
+message GetProjectAiRequest {
+  string project_id = 1;
+}
+
+message GetProjectAiResponse {
+  ProjectAi ai = 1;
+}
+
+message SetProjectAiRequest {
+  string project_id = 1;
+  // A chat connection owned by the project's hidden workspace; empty clears the choice.
+  string connection_id = 2;
+  // Empty = the connection's default model.
+  string model = 3;
+}
+
+message SetProjectAiResponse {
+  ProjectAi ai = 1;
+}
+
+message ProjectBotJob {
+  string id = 1;
+  string project_id = 2;
+  // daily_digest, triage, pr_review, release_draft, sprint_report.
+  string kind = 3;
+  // Five-field cron, runs at least 15 minutes apart.
+  string cron = 4;
+  // IANA time zone of the cron.
+  string timezone = 5;
+  bool enabled = 6;
+  // JSON object: release_draft reads version, instructions; sprint_report reads template_id, iteration_id.
+  string settings_json = 7;
+  google.protobuf.Timestamp next_run_at = 8;
+  string last_run_id = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+message ProjectBotRun {
+  string id = 1;
+  string kind = 2;
+  // schedule or manual.
+  string trigger = 3;
+  // pending, missing_provider, failed, or the agent run status (running, suspended, completed, failed, cancelled, interrupted).
+  string status = 4;
+  string run_id = 5;
+  // The bot answer posted in the BOT thread.
+  string answer = 6;
+  string error = 7;
+  string thread_id = 8;
+  google.protobuf.Timestamp created_at = 9;
+}
+
+message ListProjectBotJobsRequest {
+  string project_id = 1;
+}
+
+message ListProjectBotJobsResponse {
+  repeated ProjectBotJob jobs = 1;
+}
+
+message SaveProjectBotJobRequest {
+  string project_id = 1;
+  string kind = 2;
+  string cron = 3;
+  // Empty = UTC.
+  string timezone = 4;
+  bool enabled = 5;
+  string settings_json = 6;
+}
+
+message SaveProjectBotJobResponse {
+  ProjectBotJob job = 1;
+}
+
+message RunProjectBotRequest {
+  string project_id = 1;
+  string kind = 2;
+}
+
+message RunProjectBotResponse {
+  ProjectBotRun run = 1;
+}
+
+message ListProjectBotRunsRequest {
+  string project_id = 1;
+}
+
+message ListProjectBotRunsResponse {
+  // The 50 newest runs, newest first.
+  repeated ProjectBotRun runs = 1;
 }

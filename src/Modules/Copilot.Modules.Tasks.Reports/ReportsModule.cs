@@ -3,6 +3,7 @@ using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Reports.Exports;
 using Copilot.Modules.Tasks.Reports.Generated;
 using Copilot.Modules.Tasks.Reports.Plugin;
+using Copilot.Modules.Tasks.Reports.Projects;
 using Copilot.Modules.Tasks.Reports.Rendering;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
@@ -21,6 +22,9 @@ public sealed class ReportsModule : IHarnessModule
         services.AddSingleton<ReportComposer>();
         services.AddScoped<ITaskExporter, PdfTaskExporter>();
         services.AddScoped<ITaskDocumentExporter, HtmlDocumentExporter>();
+        services.AddScoped<ProjectReportData>();
+        services.AddSingleton<Copilot.Modules.Tasks.Bot.IBotJobStep, BotSprintReportStep>();
+        services.AddScoped<ProjectReportExporter>();
         services.AddSingleton<ReportToolRunner>();
         services.AddSingleton(TaskReportTools.Plugin);
         services.AddSingleton<AITool>(sp => TaskReportTools.SectionGet(sp.GetRequiredService<ReportToolRunner>()));

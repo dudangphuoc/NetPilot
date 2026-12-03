@@ -5,14 +5,13 @@ using Copilot.Modules.Files.Storage;
 using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Persistence;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Modules.Tasks.Reports.Persistence;
 using Copilot.Modules.Tasks.Reports.Rendering;
 using Copilot.Security;
 
 namespace Copilot.Modules.Tasks.Reports.Exports;
 
-public sealed class PdfTaskExporter(IWriteSession db, ICurrentUser user, TaskPolicies policies, ReportComposer composer, ReportSandbox sandbox, FileStore files,
+public sealed class PdfTaskExporter(IWriteSession db, ICurrentUser user, ReportComposer composer, ReportSandbox sandbox, FileStore files,
     IEnumerable<ITaskTimelineSink> sinks, IClock clock, IAfterRollback afterRollback) : ITaskExporter
 {
     public const string TimelineKind = "task.pdf_exported";
@@ -21,7 +20,6 @@ public sealed class PdfTaskExporter(IWriteSession db, ICurrentUser user, TaskPol
     {
         if (!string.Equals(request.Format, "pdf", StringComparison.OrdinalIgnoreCase)) throw TemplateRules.Invalid("format", "Only pdf is supported");
         var templateId = request.TemplateId ?? throw TemplateRules.Invalid("template_id", "A report template is required");
-        await policies.RequireEnabledAsync(request.WorkspaceId, TaskFeatures.Reports, ct);
         var userId = user.RequireUser();
         var source = await composer.LoadAsync(db, request.WorkspaceId, templateId, request.ItemIds, ct);
         var (html, css) = composer.RenderDocument(source);

@@ -3,7 +3,6 @@ using Copilot.Data;
 using Copilot.Modules.Files.Storage;
 using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.Extensibility;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Modules.Tasks.Reports.Persistence;
 using Copilot.Modules.Tasks.Reports.Rendering;
 using Copilot.Security;
@@ -13,12 +12,11 @@ namespace Copilot.Modules.Tasks.Reports.Templates;
 [RequiresPermission("tasks.write")]
 public sealed record UploadTaskTemplateCommand(Guid WorkspaceId, string? Name, Guid FileId) : ICommand<TemplateRow>;
 
-public sealed class UploadTaskTemplateCommandHandler(IWriteSession db, ICurrentUser user, TaskPolicies policies, FileStore files, ReportSandbox sandbox,
+public sealed class UploadTaskTemplateCommandHandler(IWriteSession db, ICurrentUser user, FileStore files, ReportSandbox sandbox,
     ReportComposer composer, IClock clock) : ICommandHandler<UploadTaskTemplateCommand, TemplateRow>
 {
     public async ValueTask<TemplateRow> Handle(UploadTaskTemplateCommand c, CancellationToken ct)
     {
-        await policies.RequireEnabledAsync(c.WorkspaceId, TaskFeatures.Reports, ct);
         var userId = user.RequireUser();
         var file = await files.GetAsync(userId, c.FileId, ct);
         if (file.WorkspaceId is { } ws && ws != c.WorkspaceId) throw new NotFoundException("FILE_NOT_FOUND", $"No file {c.FileId}");

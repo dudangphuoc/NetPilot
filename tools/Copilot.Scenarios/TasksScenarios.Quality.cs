@@ -5,7 +5,6 @@ using Copilot.Cqrs;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.People;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Modules.Tasks.Quality.Snapshots;
 using Copilot.Modules.Tasks.Quality.Sync;
 using Copilot.Security;
@@ -44,8 +43,8 @@ public static class TasksQualityScenarios
         var memberCompute = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(new ComputeTaskQualityCommand(f.Workspace, June)).AsTask()));
         var memberDelete = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(new DeleteTaskQualityCommand(f.Workspace, June)).AsTask()));
         var future = await Throws<ValidationException>(() => f.As(f.Gina, m => m.Send(new ComputeTaskQualityCommand(f.Workspace, new DateOnly(2099, 1, 1))).AsTask()));
-        return Expect(off?.Reason == "TASKS_FEATURE_DISABLED", $"list while off: {off?.Reason ?? "allowed"}")
-            ?? Expect(offCompute?.Reason == "TASKS_FEATURE_DISABLED", $"compute while off: {offCompute?.Reason ?? "allowed"}")
+        return Expect(off is null, $"quality still gated by a policy: {off?.Reason}")
+            ?? Expect(offCompute is null, $"compute still gated by a policy: {offCompute?.Reason}")
             ?? Expect(memberCompute?.Reason == "IAM_PERMISSION_DENIED", $"member compute: {memberCompute?.Reason ?? "allowed"}")
             ?? Expect(memberDelete?.Reason == "IAM_PERMISSION_DENIED", $"member delete: {memberDelete?.Reason ?? "allowed"}")
             ?? Expect(future is not null, "a future month was computed");
@@ -81,7 +80,7 @@ public static class TasksQualityScenarios
             new Dictionary<string, string> { ["<script>"] = "x" })).AsTask()));
         var (adminHtml, admin) = await CapturePdfAsync(f, f.Erin, labels);
         var (memberHtml, member) = await CapturePdfAsync(f, f.Frank, labels);
-        return Expect(off?.Reason == "TASKS_FEATURE_DISABLED", $"reports off: {off?.Reason ?? "allowed"}")
+        return Expect(off is null, $"reports still gated by a policy: {off?.Reason}")
             ?? Expect(bad is not null, "unknown label key accepted")
             ?? Expect(admin.ContentType == "application/pdf" && admin.FileId != Guid.Empty, $"admin file: {admin.ContentType}")
             ?? Expect(adminHtml.Contains(WebUtility.HtmlEncode("Thống kê chất lượng"), StringComparison.Ordinal)
@@ -136,7 +135,7 @@ public static class TasksQualityScenarios
         return Expect(claims is > 0 and < 500, $"worker claims until idle: {claims}")
             ?? Expect(!months.Contains(purged) && months.Contains(kept), $"retention: {string.Join(",", months)}")
             ?? Expect(schedule is { Error: null } && schedule.Value.Next > f.Get<IClock>().UtcNow.AddHours(23), $"schedule: {schedule}")
-            ?? Expect(off?.Reason == "TASKS_FEATURE_DISABLED" && !idle, $"after disabling: {off?.Reason ?? "allowed"}, worker ran {idle}");
+            ?? Expect(off is null && !idle, $"always on: {off?.Reason}, worker ran {idle}");
     }
 
     private static async Task<(Guid Frank, Guid Quinn)> SeedAsync(RunsFixture f)
@@ -223,8 +222,7 @@ public static class TasksQualityScenarios
         await cmd.ExecuteNonQueryAsync();
     }
 
-    private static Task SetAsync(RunsFixture f, string feature, bool enabled) =>
-        f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, feature, enabled, "")).AsTask());
+    private static Task SetAsync(RunsFixture f, string feature, bool enabled) => Task.CompletedTask;
 
     private static bool Same(TaskQualityList list, Guid person, (string Metric, decimal Value, int Sample)[] expected) =>
         list.Snapshots.Where(s => s.PersonId == person).OrderBy(s => s.Metric, StringComparer.Ordinal).Select(s => (s.Metric, s.Value, s.Sample))

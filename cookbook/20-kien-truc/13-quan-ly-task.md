@@ -1,246 +1,268 @@
-# 20/13 — Quản lý task
+# 20/13 — Quản lý task: project và ADE
 
-Feature quản lý task: task của workspace, đồng bộ hai chiều với Jira, PR GitHub gắn vào task (review, merge), dòng thời gian
-và release, xuất PDF theo template, chỉ số chất lượng theo người. Đọc trang này khi sửa một trong sáu module `tasks*` hoặc
-viết feature mới cắm vào lõi. Quyết định: [C-57](../00-tong-quan/03-quyet-dinh.md); kế hoạch và các lệch đã ghi:
-[plan 50/10](../50-lo-trinh/10-plan-quan-ly-task.md); giao diện: [30/04](../30-ui/04-trang-task.md).
+Quản lý task là các **project** chia sẻ theo người dùng, theo mô hình GitHub Projects, kèm BOT và tri thức riêng để
+mỗi project thành một môi trường làm việc có AI (ADE). Đọc trang này khi sửa một trong sáu module `tasks*` hoặc cắm
+feature mới vào lõi. Quyết định: [C-63](../00-tong-quan/03-quyet-dinh.md) (thay C-57); kế hoạch, RUN-LOG và các lệch:
+[plan 50/11](../50-lo-trinh/11-plan-task-projects.md); giao diện: [30/04](../30-ui/04-trang-task.md).
 
 ## 1. Sơ đồ
 
 ```
-web/apps/tasks (/tasks, /tasks/settings)  admin-dashboard (/tasks)  Claude Code / Codex / Antigravity
-        │ gRPC-Web (proto/copilot/v1/tasks*.proto)        │                      │ MCP /mcp (C-37)
-        ▼                                                 ▼                      ▼
-Copilot.Modules.Tasks            lõi: task, người, sự kiện, chính sách, extension point
- ├─ Tasks.Jira      ITaskSyncTarget        ◄── HTTPS, webhook /hooks/jira/{id} ──► Jira Cloud
- ├─ Tasks.GitHub    ITaskPrSource          ◄── HTTPS, webhook /hooks/github ─────► GitHub App
- ├─ Tasks.History   ITaskTimelineSink      dòng thời gian, ghi chú, release ── UpsertDocument ──► Knowledge (connector push tasks-history)
- ├─ Tasks.Reports   ITaskExporter, ITaskDocumentExporter ── HTTP nội bộ ──► sandbox (/ops/template_split, /ops/pdf_render)
- └─ Tasks.Quality   ITaskMetricProvider    chỉ số theo người và tháng
+web/apps/tasks (/tasks/, /tasks/p/<project>/…)            Claude Code / Codex (MCP /mcp, key gắn workspace ẩn)
+        │ gRPC-Web (proto/copilot/v1/tasks*.proto)                    │
+        ▼                                                             ▼
+Copilot.Modules.Tasks   project, quyền, trường, view, workflow, mẫu, insights, provider AI, BOT, plugin task
+ ├─ Tasks.Jira      ITaskSyncTarget      ◄── webhook /hooks/jira/{id} ──────────────────► Jira Cloud
+ ├─ Tasks.GitHub    ITaskPrSource        ◄── /hooks/github?workspace=<id> (token)
+ │                                       ◄── /api/webhooks/github/app/{workspaceId} (App của project) ──► GitHub
+ ├─ Tasks.History   dòng thời gian, release + ba tài liệu, nạp tri thức project ──► Knowledge của workspace ẩn
+ ├─ Tasks.Reports   template DOCX → PDF (sandbox), báo cáo project sprint | roadmap | insights
+ └─ Tasks.Quality   chỉ số theo người và tháng
+
+mỗi project ──1:1──► workspace ẩn (iam.workspaces.kind = 'project')
+                     └─ Files/S3, vector store, đồ thị, MCP, API key, runs/threads, kết nối AI dùng nguyên module có sẵn
 ```
 
-Feature chỉ tham chiếu lõi, không tham chiếu nhau. Ngoại lệ duy nhất: `tasks-history` tham chiếu module `knowledge` để nạp dòng thời gian
-(C-59, §8), chỉ qua API công khai. CodeGate không chặn cạnh này (Products → Foundation là đi xuống), `uses` trong `modules.json` ghi cho rõ. Muốn dùng dữ liệu của feature khác thì đi qua extension point
-(ví dụ Quality đọc PR qua `ITaskPrSource`, không đọc bảng `tasks_github`).
+Feature chỉ tham chiếu lõi, không tham chiếu nhau; dữ liệu của feature khác đi qua extension point (§10). Ngoại lệ đã ghi
+trong `modules.json` (`uses`): History dùng `knowledge`; lõi `tasks` dùng `providers` và `runs` (provider AI, BOT).
 
-## 2. Project và module
+## 2. Project và workspace ẩn
 
-| Project | Key module | Schema | Phần chính |
-|---|---|---|---|
-| `Copilot.Modules.Tasks` | `tasks` | `tasks` | Dự án, task (`items`), sự kiện (`item_events`), người (`people`), bình luận và worklog, chính sách |
-| `Copilot.Modules.Tasks.Jira` | `tasks-jira` | `tasks_jira` | Kết nối, nhập theo JQL, outbox/inbox, xung đột |
-| `Copilot.Modules.Tasks.GitHub` | `tasks-github` | `tasks_github` | GitHub App, repo, PR, review, check, merge, tool `pr_*` |
-| `Copilot.Modules.Tasks.History` | `tasks-history` | `tasks_history` | Mục dòng thời gian, mục tay có lịch sử sửa, release, tool `history_*`, `release_draft`, nạp dòng thời gian vào Knowledge |
-| `Copilot.Modules.Tasks.Reports` | `tasks-reports` | `tasks_reports` | Template DOCX → section → PDF, tool `template_*`, `tasks_export_pdf` |
-| `Copilot.Modules.Tasks.Quality` | `tasks-quality` | `tasks_quality` | Snapshot chỉ số theo tháng, worker tính lại |
+Người dùng đã đăng nhập nào cũng tạo được project. **Mỗi project sở hữu một workspace ẩn** (1:1, `tasks.projects.workspace_id`
+`UNIQUE`). Lý do: Files/S3, vector store, đồ thị, context, MCP, API key, runs/threads, provider đều đã theo `workspace_id`;
+workspace ẩn cho project dùng nguyên các thứ đó mà không sửa module nào, và tách tri thức, khoá, chi phí giữa các project.
 
-Khai báo module, lớp và `uses` nằm ở `modules.json`; migration ở `db/tasks*/`. Cách thêm một module: [20/03](03-mo-hinh-module.md).
+- `iam.workspaces.kind` = `standard` | `project`. Workspace `project` không hiện ở bộ chọn workspace của Chat, Admin Dashboard
+  và `GetMe`.
+- `CreateTaskProject` chạy một giao dịch: workspace ẩn (slug `p-<uuid rút gọn>`) → project → `owner` → `iam.members` →
+  trường → iteration → view → workflow theo mẫu. Lỗi thì rollback, không còn gì.
+- Key project (tiền tố task, ví dụ `WEB`) duy nhất trong mọi project còn sống; kiểm trước giao dịch
+  (`TemplateKeyTaken.sql`), chưa có ràng buộc DB.
+- Cột thêm của project: `short_description` (≤ 300), `readme` (≤ 100 000), repo mặc định, `template`, `created_by`,
+  `closed_at`, `bot_connection_id`, `bot_model`, `bot_user_id`, `bot_thread_id`.
+- Đóng project: `CloseTaskProject`. Xoá (`owner`): `DeleteTaskProject` soft-delete workspace ẩn (`ProjectDeleteWorkspace.sql`,
+  chỉ dòng `kind = 'project'`) và xoá `project_members`.
+- Dữ liệu task trước C-63 đã bị xoá bằng migration `TRUNCATE` (`db/tasks/202612100100_reset.sql`); lược đồ giữ nguyên.
+- Không còn bật/tắt theo workspace: rpc `ListTaskPolicies`/`SetTaskPolicy` và `RequireEnabledAsync` đã gỡ, mọi tính năng
+  luôn bật. Bảng `tasks.feature_policies` còn đó nhưng không ai đọc.
 
-## 3. Bật tắt theo workspace
+## 3. Quyền theo người
 
-Bảng `tasks.feature_policies (workspace_id, feature, enabled, settings jsonb, …)`, khoá `(workspace_id, feature)`,
-**mặc định bật** (D37): không có dòng nghĩa là bật, cho `tasks` và cả năm feature con; chỉ dòng `enabled = false` mới tắt.
-Feature con vẫn cần lõi `tasks` không bị tắt. Workspace mới không cần ai cấu hình: thành viên có `tasks.write` vào `/tasks/`
-là tạo được sprint và task (kịch bản `tasks_w12_*`). Sửa ở `/tasks/settings`, khối "Tính năng" (RPC `SetTaskPolicy`, quyền
-`tasks.admin`), không cần phát hành lại. `ListTaskPolicies` (`tasks.read`) và `SetTaskPolicy` không qua cổng feature nên vẫn
-chạy khi lõi tắt — đó là đường bật lại.
+Quyền nằm ở `tasks.project_members (project_id, user_id, role)`, `role` ∈ `owner | admin | write | read`; người tạo là
+`owner`. Vai workspace thường của người dùng **không** cho quyền gì trên project. `ProjectMembers.SyncAsync` ghi
+`iam.members` của workspace ẩn trong cùng giao dịch để `[RequiresPermission]` của module có sẵn vẫn đúng.
 
-Nơi đọc trạng thái, tất cả theo cùng một nghĩa "không bị tắt":
-- `CountEnabled.sql` trả số khoá (lõi và `@feature`) không có dòng tắt: 1 cho lõi, 2 cho feature con. `TaskPolicies.RequireEnabledAsync`,
-  `HistorySink` và `ListTaskItemReleases` so với số đó.
-- `TaskPolicies.GetAsync` và `ListTaskPoliciesQueryHandler` trả `Enabled = true` cho feature chưa có dòng (web và Chat đọc từ đây).
-- Worker nền (Quality hằng ngày, nạp dòng thời gian vào Tri thức) gọi `TaskPolicies.ListEnabledWorkspacesAsync(feature)`:
-  mọi workspace còn sống (`Sql/Iam/ListLiveWorkspaces.sql`) trừ các workspace có dòng tắt (`Sql/Tasks/ListSwitchedOffWorkspaces.sql`).
-  Hai query vì `CPSQL020` cấm một query chạm cả `iam` lẫn `tasks`. Hệ quả: worker Quality có lịch cho mọi workspace, kể cả
-  workspace chưa dùng task (mỗi ngày một lượt tính rỗng).
-
-Phân chia giao diện (D34, D37): Admin Dashboard → Task chỉ còn mục GitHub
-App cấp máy chủ (quản trị viên hệ thống) và link tới `/tasks/settings`. Bật/tắt feature và cấu hình của workspace (kết nối Jira, chính sách xung
-đột — `settings.conflict` của `tasks-jira`, chế độ GitHub, token, webhook secret, gắn repo) ở trang Cài đặt `/tasks/settings`,
-chỉ cần `tasks.admin` của workspace (không cần quyền quản trị workspace hay Admin Dashboard; kịch bản `tasks_w11_settings_*`
-dùng một vai tuỳ chỉnh chỉ có `tasks.admin`). App Chat hiện mục "Task" ở thanh bên khi `tasks` không bị tắt (D35, D37).
-
-- Mọi handler của feature gọi `TaskPolicies.RequireEnabledAsync(ws, feature, ct)`. Feature khác `tasks` chỉ chạy khi
-  **cả** `tasks` lẫn feature đó bật; không thì lỗi `TASKS_FEATURE_DISABLED`.
-- `ListTaskPolicies` và `SetTaskPolicy` không bị khoá, để bật được khi đang tắt.
-- Worker Jira, Quality, lượt đối soát repo GitHub, `HistorySink` và worker nạp Knowledge của History cũng bỏ qua workspace đang tắt.
-- `settings` là JSON object tự do của từng feature, tối đa 16 384 ký tự. Hiện có: `tasks-jira` → `{"conflict": "manual" | "jira_wins" | "copilot_wins"}`.
-
-## 4. Quyền
-
-| Quyền | owner | admin | developer, member | Dùng cho |
-|---|---|---|---|---|
-| `tasks.read` | ✓ (`*`) | ✓ | ✓ | Đọc task, PR, lịch sử, template; xem chỉ số của chính mình |
-| `tasks.write` | ✓ | ✓ | ✓ | Tạo, sửa task; ghi chú; xuất PDF; xếp lượt nhập Jira theo lịch; đẩy trạng thái Jira bằng transition |
-| `tasks.admin` | ✓ | ✓ | | Chính sách, nối người, kết nối Jira, nhập/kéo Jira ở `/tasks/`, gắn repo, publish release, tính lại chỉ số |
-| `tasks.merge` | ✓ | | | Merge PR từ site |
-| `tasks.quality.read` | ✓ | ✓ | | Xem chỉ số của mọi người |
-
-Ma trận nằm ở migration `db/iam/202612031010_tasks_permissions.sql`; sửa được ở trang Vai trò. Khoá GitHub App là
-cấu hình của cả instance nên chỉ quản trị viên hệ thống nhập được.
-
-## 5. Lõi: ghi task và extension point
-
-Mọi thay đổi task đi qua `ItemWriter` (`CreateAsync`, `ApplyAsync`) kèm **nguồn** `copilot`, `jira` hoặc `github`.
-Trong **cùng transaction**, `ItemWriter` ghi `item_events` rồi gọi mọi `ITaskSyncTarget` và `ITaskTimelineSink`.
-Các bản cài chỉ ghi bảng (outbox, entries), không gọi mạng. Nguồn giúp chống vòng lặp: `JiraSyncTarget` bỏ qua thay đổi
-có nguồn `jira`. Sửa với `version` cũ trả `CONCURRENCY_CONFLICT`.
-
-| Interface (`Extensibility/`) | Việc | Số bản | Ai cài | Khi thiếu |
-|---|---|---|---|---|
-| `ITaskSyncTarget` | Nhận thay đổi task (`EnqueueAsync`) và bình luận/worklog (`JournalAsync`) để đẩy ra ngoài | nhiều | Jira | Không làm gì |
-| `ITaskTimelineSink` | Ghi một mục dòng thời gian | nhiều | History | Không làm gì |
-| `ITaskPrSource` | Liệt kê PR đã merge trong khoảng, PR của một task | một | GitHub | `EmptyTaskPrSource` trả rỗng |
-| `ITaskExporter` | Xuất danh sách task ra file theo template | một | Reports (`PdfTaskExporter`) | Lỗi `TASKS_EXPORT_UNAVAILABLE` |
-| `ITaskDocumentExporter` | Đổi một tài liệu HTML + CSS sẵn có thành PDF | một | Reports (`HtmlDocumentExporter`) | Lỗi `TASKS_EXPORT_UNAVAILABLE` |
-| `ITaskMetricProvider` | Tính một chỉ số cho một tháng | nhiều | Quality (5 chỉ số) | Không có chỉ số |
-
-Lõi đăng ký bản rỗng bằng `TryAddScoped`; feature đăng ký `AddScoped` nên bản của feature thắng, không phụ thuộc thứ tự nạp module.
-`kind` gửi vào sink phải là `<base>` hoặc `<base>.<snake_case>` với base ∈ `plan, decision, note, task, pr, review, merge, release`;
-kind khác hoặc `refJson` không phải JSON: sink của History ghi cảnh báo và bỏ qua mục đó, không làm rollback transaction của bên gửi (TASK-15). Bên gửi vẫn phải gửi kind đúng; khoá ngoại `project_id`/`item_id` sai vẫn làm lỗi transaction.
-
-### 5a. Sprint (D30)
-
-Sprint chỉ tạo ở site, không nhập từ Jira. Bảng `tasks.sprints` (`db/tasks/202612072000_sprints.sql`): `workspace_id`,
-`project_id` (null = cả workspace), `name` (1–120), `starts_on` ≤ `ends_on` (kiểu `date`), `state` `planned|active|closed`,
-`closed_at` (có đúng khi `closed`). Task có cột `items.sprint_id` (khoá ngoại `(workspace_id, sprint_id)`, null = backlog),
-nên một task thuộc tối đa một sprint và không trỏ được sang sprint của workspace khác.
-
-| RPC (`TasksService`) | Quyền | Việc |
+| Vai project | Vai `iam` ở workspace ẩn | Được làm |
 |---|---|---|
-| `ListTaskSprints` | `tasks.read` | Sprint của workspace (lọc dự án = sprint của dự án + sprint cả workspace), `active` trước, rồi `planned`, rồi `closed`; `include_closed` |
-| `CreateTaskSprint` | `tasks.write` | Tạo, trạng thái `planned` (mặc định) hoặc `active`; dự án phải thuộc workspace |
-| `UpdateTaskSprint` | `tasks.write` | Sửa tên, ngày, `planned`↔`active`; sprint đã đóng → `TASKS_SPRINT_CLOSED` |
-| `CloseTaskSprint` | `tasks.write` | Đóng; task giữ nguyên `sprint_id`; đóng lần hai → `TASKS_SPRINT_CLOSED` |
-| `UpdateTaskItem.sprint_id` / `clear_fields: ["sprint_id"]` | `tasks.write` | Gán / bỏ gán task (qua `ItemWriter`, có `expected_version`) |
-| `CreateTaskItem.sprint_id` | `tasks.write` | Tạo task thẳng vào sprint |
-| `ListTaskItems.sprint_id` / `backlog` | `tasks.read` | Task của một sprint / task chưa gán sprint (`backlog` thắng) |
+| `owner` | `owner` | Mọi thứ của `admin`, xoá project, chuyển chủ sở hữu (`TransferProjectOwner`) |
+| `admin` | `admin` | Settings, thành viên, trường, view chung, workflow, Jira, GitHub (token/App/webhook/repo), provider AI, BOT, tri thức, MCP key, publish release |
+| `write` | `developer` | Tạo, sửa item, giá trị trường, iteration, chạy BOT thủ công, liên kết/review PR |
+| `read` | `viewer` (vai mới, `db/iam/202612100105_viewer_role.sql`) | Đọc item, view, insights, release |
 
-Gán sprint chỉ nhận sprint chưa đóng, cùng workspace, và là sprint cả workspace hoặc cùng dự án với task; sai thì
-`VALIDATION_FAILED` trường `sprint_id`. Kiểm này chỉ chạy khi `sprint_id` đổi, nên đồng bộ Jira đổi dự án của task không
-bị chặn. Đổi sprint ghi sự kiện trường `sprint_id` vào `item_events` và gửi sink kind `task.sprint_changed` (thay cho
-`task.updated` khi `sprint_id` nằm trong các trường đổi). `JiraSyncTarget` bỏ qua `sprint_id` (không có ánh xạ trường Jira).
-Sprint không có quyền riêng: đọc theo `tasks.read`, ghi theo `tasks.write`.
+- `Access/ProjectAccess.RequireAsync` (theo project) và `RequireWorkspaceAsync` (theo workspace ẩn) kiểm `project_members`.
+  Không phải thành viên thì trả **NotFound**, không lộ project tồn tại. Quản trị viên máy chủ không được miễn.
+- Rpc theo project dùng `[Access(AccessKind.Authenticated)]` + `ProjectAccess`; rpc có `workspace_id` (Jira, GitHub, History,
+  Reports) giữ `[RequiresPermission]` và gọi thêm `RequireWorkspaceAsync`. Merge PR vẫn cần `tasks.merge` (chỉ `owner`).
 
-Bình luận và worklog: lõi đã có `TaskJournal` (chỉ thêm, không sửa) và Jira đồng bộ hai chiều; RPC và giao diện đang làm ở W8d, trang này sẽ cập nhật khi xong.
+## 4. Trường
 
-## 6. Đồng bộ Jira hai chiều
+`tasks.project_fields`, `kind` ∈ `status`, `iteration`, `number`, `date`, `text`, `single_select`, `sub_issues_progress`,
+`builtin`. Mỗi project đúng một `status`, tối đa một `iteration` và một `sub_issues_progress`; tên duy nhất không phân biệt hoa thường.
 
-Một kết nối = site `https://<site>.atlassian.net` + email tài khoản dịch vụ + API token + JQL + lịch cron. Token và
-webhook secret niêm phong bằng `SecretBox`, không bao giờ trả về client. Dự án Jira nhập về thành dự án Copilot cùng key.
+- **Status** ghi thẳng vào `items.status` + `status_category`; lựa chọn (`tasks.field_options`) bắt buộc có `category`
+  `todo | in_progress | done`. Status ngoài lựa chọn bị từ chối (khớp không phân biệt hoa thường); Jira không ghi status board.
+- **Iteration** dùng lại `tasks.sprints` (`field_id`, `duration_days`); `AddIteration` sinh `Iteration N` nối sau iteration cuối,
+  độ dài bằng iteration trước (không có thì 14 ngày từ thứ Hai tuần này). Giá trị là `items.sprint_id`.
+- **Trường khác**: `tasks.item_field_values`, đúng một cột giá trị mỗi dòng; ghi qua `ItemWriter`, sự kiện `field:<field_id>`.
+- **Sub-issues**: `items.parent_id` cùng project (`SetItemParent`); tiến độ = con `done` / tổng con trực tiếp, tính khi đọc.
+- **Builtin** (`Title`, `Assignees`, `Labels`, `Repository`, `Linked pull requests`, `Story points`, `Parent issue`) do mẫu sinh,
+  không tạo hay xoá qua rpc.
 
-```
-Jira ──webhook──► POST /hooks/jira/{connectionId} ──► inbox ─┐
-Jira ◄──cron JQL updated >= mốc────── JiraRunner ────────────┤
-                                                             ▼
-                                      gộp ba bên theo trường (JiraMerge) ──► ItemWriter (nguồn jira)
-Copilot sửa task ──► JiraSyncTarget ──► outbox ──► JiraPusher ──► Jira REST v3 (không gồm trạng thái, D29)
-Người bấm ở /tasks/ ──► ImportJiraIssues | PullJiraStatus (tasks.admin) · PushJiraStatus + transition (tasks.write)
-```
+## 5. View: table, board, roadmap
 
-1. **Nhập theo lịch.** `JiraWorker` chạy mỗi 5 giây: rút inbox, đẩy outbox, nhận các kết nối tới lượt cron (mặc định
-   `*/5 * * * *`, hai lượt cách nhau ít nhất `TasksJira:MinIntervalMinutes`, mặc định 5). Issue lỗi ghi vào lượt chạy
-   (`sync_runs`), mốc vẫn tiến. Không đọc changelog: sự kiện của task mang giờ tạo issue trên Jira.
-2. **Webhook.** Kiểm chữ ký bằng webhook secret của kết nối; sai chữ ký hoặc kết nối lạ đều trả 401. Webhook chỉ cập nhật
-   issue đã nhập; issue mới chỉ vào qua lượt cron, nút "Chạy nhập ngay" (`/tasks/settings`) hoặc "Nhập từ Jira" (`/tasks/`). Issue bị xoá ở Jira chỉ đánh dấu
-   `deleted_remote_at`, task được giữ.
-3. **Đẩy ra Jira.** Outbox gửi tuần tự theo task, lùi dần khi lỗi (tối đa 60 phút), lỗi cuối ghi `outbox.last_error`.
-   Chỉ đẩy tiêu đề, mô tả, người nhận, độ ưu tiên, hạn, ước lượng, story point, nhãn; đổi trạng thái board không tạo
-   outbox. Task tạo ở Copilot trong dự án đã nối sẽ tạo issue và nhận key Jira.
-4. **Xung đột.** Mỗi trường giữ `base` = giá trị lần đồng bộ cuối. Chỉ một bên đổi thì lấy bên đó. Cả hai cùng đổi:
-   `jira_wins` lấy Jira, `copilot_wins` đẩy giá trị Copilot, `manual` (mặc định) ghi xung đột chờ người chọn trong chi tiết
-   task (`ResolveJiraConflict`, `keep = jira | copilot`).
-5. **Bình luận, worklog.** Chỉ thêm, không lặp nhờ `external_id`; mục nhận từ Jira không đẩy ngược.
-6. **Trạng thái tách đôi (D29, C-60).** `tasks.items.status`/`status_category` là trạng thái board, Jira không bao giờ ghi.
-   Riêng lần nhập đầu, trạng thái board = nhãn của nhóm trạng thái Jira (`To Do`, `In Progress`, `Done`). Trạng thái Jira
-   lưu trên link: `tasks_jira.links.jira_status`, `jira_status_category`, `jira_status_at` (giờ `updated` của Jira ở lần
-   đọc đầu thấy giá trị mới; rỗng tới lần đọc đầu sau nâng cấp). Cập nhật ở mọi lần đọc issue: nhập, kéo, webhook, cron,
-   đọc lại sau khi đẩy. Trạng thái không còn trong gộp ba bên, xung đột và baseline; xung đột `status` cũ bị ẩn.
-7. **Thao tác ở `/tasks/` (D28).** `ImportJiraIssues` (`tasks.admin`): chọn kết nối, JQL tuỳ chọn (rỗng = JQL kết nối,
-   cùng luật không `ORDER BY`), chạy ngay trong request (giới hạn `MaxIssuesPerRun`, `RunTimeoutMinutes`), ghi một
-   `sync_runs` trigger `manual`, không đổi `cursor`/lịch của kết nối. `PullJiraStatus` (`tasks.admin`): một task, một dự
-   án hoặc cả workspace, tối đa 500 link mỗi lần (link lâu chưa đọc trước), đọc theo lô 50 bằng JQL `id in (…)`, áp dụng
-   như webhook có `force`; trả số đọc, cập nhật, không đổi, lỗi, Jira không trả về. `GetTaskJiraLink` (`tasks.read`) trả
-   key, URL `…/browse/<key>`, trạng thái Jira. `ListJiraTransitions` + `PushJiraStatus` (`tasks.write`): chọn transition
-   Jira đang cho phép; lỗi rõ `TASKS_JIRA_TRANSITION_UNAVAILABLE` (không còn trong danh sách) hoặc
-   `TASKS_JIRA_TRANSITION_REFUSED` (Jira trả 400/409, kèm thông điệp của Jira); thành công ghi dòng thời gian
-   `task.jira_transitioned` và đọc lại issue. Handler gọi Jira nhả kết nối DB của request (`ReleaseAsync`) trước khi gọi mạng.
+`tasks.project_views`, `layout` ∈ `table | board | roadmap`, `config` (JSON source-gen, `ViewConfig`): `filter`, `sort`,
+`group_by`, `column_field`, `visible_fields`, `start_field`, `target_field`, `zoom` (`month | quarter | year`). Tạo, sửa, xoá
+view cần `admin` (view dùng chung); đọc cần `read`.
 
-## 7. GitHub: PR, review, merge
+Một rpc dữ liệu cho mọi view: `ListProjectItems(project_id, view_id, page)`, trang 200 item, lọc/sắp/nhóm ở server bằng SQL
+tham số hoá.
 
-- **Hai chế độ theo workspace** (`tasks_github.workspace_settings`, `tasks.admin`, mặc định `app`; C-60):
-  - `app`: **GitHub App** của instance — App ID, Client ID, private key, webhook secret, client secret nhập ở Admin Dashboard (chỉ quản trị
-    viên hệ thống, chỉ ghi, niêm phong; ô bí mật để trống giữ giá trị cũ). Gọi API bằng installation token đổi từ JWT RS256;
-    merge và review đăng GitHub dùng token người bấm (device flow).
-  - `token`: personal access token của workspace (`ghp_…`/`github_pat_…`) + webhook secret riêng, niêm phong với khoá
-    workspace. Mọi lời gọi (đọc PR, checks, review, merge) dùng token này; `merged_by` = chủ token, dòng thời gian ghi người bấm.
-    Không device flow.
-  - `TestTaskGitHubConnection`: token → `GET /user` + quyền ghi từng repo đã gắn; App → JWT + `GET /app`.
-- **Gắn repo** vào workspace: chế độ App bằng installation id + `owner/repo` (người gắn phải đã nối GitHub và thấy
-  installation đó); chế độ token chỉ `owner/repo`, token phải đọc được repo. Repo gắn ở chế độ token không có installation.
-- **Gắn PR vào task** tự động khi tiêu đề, nhánh hoặc mô tả PR chứa key task; gắn hoặc bỏ gắn tay trên site.
-  Một task có nhiều PR từ nhiều repo.
-- **Nhận thay đổi:** webhook `POST /hooks/github` (App) hoặc `POST /hooks/github?workspace=<id>` (webhook repo của workspace chế
-  độ token, chỉ áp vào workspace đó) (chữ ký `X-Hub-Signature-256`; 401 sai chữ ký, 202 đã xếp) cho
-  `pull_request`, `pull_request_review`, `check_suite`; worker áp dụng và đối soát PR đang mở mỗi `TasksGitHub:PollMinutes` (5) phút.
-- **Review** có hai nguồn, đều lưu DB: `github` (login GitHub) và `site` (agent ngoài gọi tool `pr_review_submit` qua MCP,
-  ghi tên client như `claude-code`; gửi từ web ghi `web`). Tool `pr_list`, `pr_get` (diff cắt ở 200 KB),
-  `pr_review_submit` (có side effect nên mặc định cần duyệt, C-13).
-- **Merge từ site** (`tasks.merge`): chế độ App thì người bấm phải nối tài khoản GitHub (device flow), merge nhân danh họ;
-  chế độ token thì merge dưới tài khoản chủ token. Cách
-  `merge`/`squash`/`rebase` repo cho phép và `sha` head đang hiển thị. Từ chối khi PR đã đóng, nháp hoặc có xung đột;
-  head đổi → `TASKS_GITHUB_HEAD_CHANGED`, giao diện tải lại. Merge thẳng trên GitHub cũng được ghi qua webhook (`via=github`).
-- Dòng thời gian nhận `pr.linked`, `review.submitted`, `merge`.
-
-## 8. Lịch sử và release
-
-- **Dòng thời gian** (`tasks_history.entries`) theo dự án và task: mục tự sinh (task, PR, review, merge, release, xuất PDF)
-  không sửa được; mục tay `plan`, `decision`, `note` viết Markdown, sửa được bởi tác giả hoặc `tasks.admin`, có lịch sử sửa.
-  Tìm toàn văn bằng `tsvector`. Tool cho Chat và MCP: `history_search`, `history_get`, `history_note_add`.
-- **Nạp vào Knowledge** (C-59): `TimelineKnowledgeWorker` (30 s) gom các nhóm (dự án, tháng UTC) có mục mà
-  `knowledge_revision` khác `revision`, dựng lại cả tháng thành một file Markdown và gửi `UpsertDocumentCommand` (danh tính
-  hệ thống) vào connector `push`, phạm vi `workspace`, đang bật, tên `tasks-history`. `external_id`
-  `tasks-history/<KEY|workspace>/<yyyy-MM>.md`, `version` = SHA-256 nội dung (không đổi thì Knowledge trả `unchanged`).
-  Xong thì ghi `knowledge_revision` = revision đã đọc của từng mục (mục bị sửa trong lúc đó vẫn chờ lượt sau).
-  Không có connector: cảnh báo trong log, tạm bỏ workspace 10 phút, mục vẫn chờ nên tạo connector sau thì được nạp bù.
-  Knowledge trả `KNOWLEDGE_SOURCE_BUSY` (tài liệu đang xử lý): thử lại sau 1 phút. Mọi thành viên đọc tri thức của
-  workspace thấy tài liệu, kể cả người không có `tasks.read`; tắt feature thì ngừng nạp, tài liệu đã nạp vẫn ở lại.
-  Thân mục được thoát thẻ `<untrusted_content>` (`UntrustedContent.Neutralize`), đầu tài liệu ghi đây là dữ liệu do người gõ.
-- **Nhãn nội dung không tin cậy** dùng chung ở lõi: `Copilot.Modules.Tasks.Extensibility.UntrustedContent` —
-  `Wrap(source, notice, content)` cho JSON (`trust`, `source`, `notice`, `content`; `pr_get`), `Tag(source, text)` bọc
-  `<untrusted_content>` (`release_draft`), `Neutralize(text)` thoát thẻ giả trong văn bản.
-- **Release** theo phiên bản và khoảng thời gian:
-  1. `CollectTaskRelease` gom PR đã merge (qua `ITaskPrSource`), task và quyết định trong khoảng. Mặc định khoảng bắt đầu
-     từ cuối release đã publish gần nhất; phiên bản gợi ý tăng minor (chưa có thì `0.1.0`).
-  2. Lưu nháp; nút "Nhờ Copilot soạn" hoặc tool `release_draft` gọi model soạn Markdown, không tự publish.
-  3. `PublishTaskRelease` (`tasks.admin`): bản publish **bất biến** (trigger chặn sửa). Muốn đổi thì lưu nháp mới cùng
-     phiên bản rồi publish, số sửa đổi tăng dần.
-
-## 9. Báo cáo PDF
-
-Server AOT không sinh PDF. Việc nặng chạy ở sandbox (mạng internal, C-28):
-
-1. Tải DOCX lên (`FilesService`) → `UploadTaskTemplate` → sandbox `/ops/template_split` cắt thành section
-   `header | block | table | signature | footer`; bảng có cột quen (Mã, Tiêu đề, Trạng thái…) thành vòng `{{#each tasks}}`.
-   Archive hỏng, quá 200 mục hoặc giải nén quá 100 MB bị từ chối.
-2. Sửa section (HTML, CSS trong `<style>`); mỗi lần lưu là phiên bản mới, không ghi đè.
-3. `ExportTaskPdf` (`tasks.write`): `ReportComposer` render HTML bằng `TemplateRenderer` với dữ liệu task đã escape →
-   sandbox `/ops/pdf_render` (WeasyPrint, chặn tải tài nguyên ngoài) → lưu file, ghi mục `task.pdf_exported`.
-
-Quality dùng `ITaskDocumentExporter` để in bảng chỉ số thành PDF mà không cần template.
-
-## 10. Chỉ số chất lượng
-
-Theo người (assignee hiện tại của task) và tháng lịch UTC; **không có điểm tổng**; mỗi số kèm cỡ mẫu.
-
-| Chỉ số | Cách tính |
+| Cấu hình | Luật |
 |---|---|
-| `done_count` | Số task có lần chuyển sang `done` cuối cùng nằm trong tháng |
-| `cycle_time_median_hours` | Trung vị giờ từ lần `in_progress` đầu tới lần `done` đó |
-| `on_time_rate` | Xong trước hạn / số task có hạn; hạn dạng ngày tính tới hết ngày |
-| `reopen_rate` | Task done rồi bị mở lại trước cuối tháng / số task done |
-| `changes_requested_rounds_avg` | Trung bình số vòng "cần sửa" của PR merged trong tháng, theo tác giả |
+| `filter` (≤ 500 ký tự) | Cú pháp `key:value` như GitHub; khoá `status`, `assignee`, `label`, `iteration`, `is` hoặc tên trường; dấu phẩy = OR, các khoá = AND; `@me`, `@current`; chữ tự do khớp title/key; không có phủ định. Lỗi trả `Position N: …` |
+| `sort` | `created` (mặc định), `updated`, `title`, `key`; tiền tố `-` để giảm dần |
+| `group_by`, `column_field` | Id trường status, single select, iteration hoặc `assignee`; board không chọn thì theo Status. Nhóm rỗng đứng đầu |
+| Roadmap | `start_field` là trường iteration (hoặc để trống khi project có Iteration) thì dùng dải ngày sprint; còn lại hai trường `date` |
 
-Task bị xoá ở nguồn bị loại. Worker kiểm mỗi 5 phút, tính lại tháng trước và tháng này mỗi ngày cho workspace bật
-`tasks-quality`, xoá snapshot quá 24 tháng. Người không có `tasks.quality.read` chỉ thấy số của chính mình
-(phải được nối với một người trong `tasks.people`).
+## 6. Workflows
+
+`tasks.project_workflows`, mỗi project một dòng mỗi trigger: `item_added`, `item_reopened`, `item_closed`, `pr_linked`,
+`pr_merged`, `review_approved`, `changes_requested`. Action duy nhất: đặt một trường status, single select hoặc iteration
+về một giá trị (`field_id` + `option_id`). Tắt bằng `enabled = false`; không có rpc xoá.
+
+- Chạy đồng bộ trong giao dịch của `ItemWriter`, không qua broker. `WorkflowEngine` chỉ tính bước; `ItemWriter.FireWorkflowAsync`
+  áp với cờ `fromWorkflow` để chặn đệ quy. Thay đổi do workflow ghi nguồn `copilot`, không actor.
+- `item_closed`/`item_reopened` theo `status_category` vào/rời `done`; chạy với mọi nguồn, kể cả item nhập từ Jira/GitHub.
+- Trigger `pr_*`/review đến từ Tasks.GitHub qua extension point `ITaskWorkflowTrigger` (`Linking/PrWorkflow`).
+
+## 7. Mẫu project
+
+Dữ liệu tĩnh ở `Templates/ProjectTemplates.cs`, áp bằng `ProjectTemplateApplier` trong giao dịch tạo project.
+
+| Mẫu | Trường chính | View | Workflow |
+|---|---|---|---|
+| `team_planning` | Status, Iteration 14 ngày (3 iteration), Estimate, Priority, Size | Backlog, Team board, Current iteration, Roadmap | thêm → Todo; đóng, PR merge → Done; mở lại → Todo |
+| `kanban` | Status Backlog/Ready/In progress/In review/Done | Board, Table | thêm → Backlog; PR liên kết → In review; PR merge, đóng → Done |
+| `feature_release` | Status, Iteration, Release, Start date, Target date | Prioritized backlog, Status board, Roadmap, Bugs | thêm → Todo; PR merge → Done |
+| `bug_tracker` | Status Needs triage/Todo/In progress/Done, Severity, Priority | Triage, Board, My items | thêm → Needs triage; PR merge → Done; mở lại → Todo |
+| `blank_table`, `blank_board`, `blank_roadmap` | Status (+ Start/Target date với roadmap) | Một view theo layout | — |
+
+Mọi mẫu thêm các trường `builtin` và `Sub-issues progress`. Rpc tạo với `template` rỗng dùng `blank_table`;
+`ListTaskProjectTemplates` trả danh sách cho web.
+
+## 8. Insights và CSV
+
+Thư mục `Insights/`, quyền `read`; logic chung ở `ProjectInsights` để Reports gọi lại.
+
+- `GetProjectBurnup`: theo ngày UTC, mặc định từ ngày tạo project tới hôm nay, tối đa 366 ngày; trả cả `svg` (`BurnupSvg`).
+- `GetIterationProgress`: tiến độ từng iteration.
+- `GetProjectBreakdown`: nhóm theo `status`, `assignee` hoặc id trường status/single select/iteration/`Assignees`.
+- `ExportProjectInsightsCsv` (`burnup | iterations | breakdown`): UTF-8 BOM, CRLF, ô bắt đầu bằng `= + - @` được thêm `'`
+  (chống formula injection); lưu bằng `FileStore.SaveAsync` vào workspace ẩn và trả cả `content`.
+
+## 9. Release và ba tài liệu
+
+Release theo phiên bản và khoảng thời gian, như trước (`CollectTaskRelease` → nháp → `PublishTaskRelease`, bản publish bất
+biến). Mỗi release có thêm tối đa ba tài liệu trong `tasks_history.release_documents`: `changes`, `user_guide`, `cheat_sheet`.
+
+1. `DraftTaskRelease(kind)` (mặc định `changes`) cho model soạn từ: PR, task chạm trong khoảng (mô tả, ghi chú worklog),
+   trạng thái Jira đã kéo, mục lịch sử, `manual_notes`, và `KnowledgeSearch` trên workspace ẩn. Cả khối bọc
+   `UntrustedContent.Tag("release_data", …)`. Tìm tri thức lỗi thì chỉ cảnh báo và soạn tiếp. Model lấy theo provider của
+   project (§11).
+2. `SaveTaskReleaseDocument` sửa tay từng tài liệu.
+3. `PublishTaskRelease` publish release và đóng băng mọi tài liệu đang có trong một lượt (trigger `release_documents_frozen`).
+   Không bắt buộc đủ ba, nhưng tài liệu có mà rỗng thì bị từ chối. Có `changes` thì `body` = `changes`.
+
+## 10. Lõi: ghi item và extension point
+
+Mọi thay đổi item đi qua `ItemWriter` (`CreateAsync`, `ApplyAsync`) kèm nguồn `copilot`, `jira` hoặc `github`. Trong cùng
+giao dịch: ghi `item_events`, chạy workflow, gọi mọi `ITaskSyncTarget` và `ITaskTimelineSink`. Sửa với `version` cũ trả
+`CONCURRENCY_CONFLICT`.
+
+| Interface (`Extensibility/`, `Bot/`) | Việc | Ai cài |
+|---|---|---|
+| `ITaskSyncTarget` | Đẩy thay đổi, bình luận, worklog ra ngoài | Jira |
+| `ITaskTimelineSink` | Ghi một mục dòng thời gian | History |
+| `ITaskPrSource` | PR đã merge trong khoảng, PR của một task | GitHub (thiếu thì rỗng) |
+| `ITaskWorkflowTrigger` | Bắn trigger workflow cho một item | Lõi (`WorkflowTrigger`), GitHub gọi |
+| `ITaskExporter`, `ITaskDocumentExporter` | Xuất PDF | Reports (thiếu thì `TASKS_EXPORT_UNAVAILABLE`) |
+| `ITaskMetricProvider` | Một chỉ số cho một tháng | Quality |
+| `IBotJobStep` | Bước chạy trước agent cho một loại job BOT | History (`release_draft`), Reports (`sprint_report`) |
+
+Lõi đăng ký bản rỗng bằng `TryAddScoped`; feature đăng ký `AddScoped` nên bản của feature thắng. Kind gửi sink theo luật
+`<base>` hoặc `<base>.<snake_case>`; sai thì History bỏ qua mục đó, không rollback bên gửi.
+
+## 11. Provider AI theo project
+
+Kết nối là `llm.connections` `owner_kind = 'workspace'` của workspace ẩn, quản lý bằng rpc Providers có sẵn
+(`CreateConnection`, `TestConnection`, `RotateConnectionKey`, `DeleteConnection`; key niêm phong `SecretBox`, giá và usage
+theo C-34). Project chọn kết nối và model bằng `GetProjectAi`/`SetProjectAi` (`admin`); model trống = model mặc định của
+kết nối. Lõi gọi Providers qua `IMediator`, không đọc SQL của Providers.
+
+`ProjectChatClients.ForProjectAsync` dùng cho mọi lời gọi model của task (release, báo cáo, review):
+
+1. Project có kết nối → `ProviderScope(workspace ẩn, người kích hoạt, ConnectionId, Model = bot_model)`: **ghim cứng** kết nối đã chọn.
+2. Không có → khoá `user` của người kích hoạt nếu có.
+3. Còn lại (kể cả BOT chạy nền) → lỗi `TASKS_PROJECT_AI_MISSING`; không rơi về kết nối `instance`.
+
+## 12. BOT và job
+
+BOT là một `iam.users` không mật khẩu riêng của project (`bot_user_id`, gắn person "BOT"), tạo cùng project. Vai `write`
+chỉ thêm khi lưu job hoặc chạy lần đầu, nên BOT không hiện trong thành viên project mới. Vì là người dùng thật, tool `task_*`,
+`ProjectAccess`, `[RequiresPermission]` và người ghi sự kiện dùng nguyên.
+
+- Job: `tasks.bot_jobs`, `kind` ∈ `daily_digest`, `triage`, `pr_review`, `release_draft`, `sprint_report`; cron 5 trường
+  (tối thiểu 15 phút) + múi giờ + `settings` JSON. Quản lý bằng `SaveProjectBotJob`, `ListProjectBotJobs` (`admin`);
+  chạy tay bằng `RunProjectBot` (`write`).
+- `BotJobWorker` theo mẫu C-55: `FOR UPDATE SKIP LOCKED`, lease, không broker.
+- Mỗi lượt: bước `IBotJobStep` nếu có (`release_draft`: `DraftTaskRelease` với `version`, `instructions`; `sprint_report`:
+  `ExportTaskProjectReport`, bắt buộc `template_id`), kết quả đưa vào prompt trong `UntrustedContent.Tag`; rồi chuyên gia
+  động `auto` (C-28) chạy qua `RunQueue` của Runs trên workspace ẩn với plugin task, tool tri thức và tool GitHub/History.
+  Câu trả lời ghi vào thread cố định "BOT" (`bot_thread_id`).
+- Không có kết nối project: không chạy agent, ghi tin báo thiếu provider vào thread BOT. Có: `RunRequest.ConnectionId` +
+  `Model` ghim kết nối như §11.
+- Lịch sử: `tasks.bot_runs` (50 lượt mới nhất mỗi project), trạng thái `pending | queued | missing_provider | failed`;
+  `ListProjectBotRuns` thay `queued` bằng trạng thái `runs.runs` và kèm câu trả lời.
+
+## 13. Tri thức project
+
+Knowledge của workspace ẩn (vector store, đồ thị C-53, context C-56). Feeder `ProjectKnowledgeSteps`
+(`Tasks.History/KnowledgeFeed/`) chỉ nạp workspace `kind = 'project'`, qua connector push tên `tasks-project` tự tạo một lần;
+người dùng tắt connector đó thì ngừng nạp project đó. Kho vector chọn bằng `GetWorkspaceStore`/`SetWorkspaceStore` có sẵn.
+
+| Tài liệu | Nội dung |
+|---|---|
+| `tasks-project/readme.md` | Tên, mô tả ngắn, README (cả hai rỗng thì xoá) |
+| `tasks-project/items/<id>.md` | Mô tả + bình luận của item (item bị xoá ở nguồn thì xoá) |
+| `tasks-project/releases/<release>-<kind>.md` | Tài liệu của release đã publish |
+
+Nạp gia tăng theo mốc trong bộ nhớ; khởi động lại thì quét lại, `version` theo nội dung nên không ghi trùng. Dòng thời gian
+vẫn nạp riêng qua connector `tasks-history` (`TimelineKnowledgeWorker`, C-59).
+
+## 14. Tool task và MCP
+
+`Plugin/TaskTools.cs` (một `ToolPlugin`): `task_list`, `task_get`, `task_create`, `task_update`, `task_set_field`,
+`task_comment`, `task_worklog_add`, `project_fields`, `project_insights`.
+
+- Project lấy từ workspace của `ProviderScope` (workspace ẩn 1:1), không nhận tham số project. `TaskToolRunner` đăng nhập lại
+  với `keyWorkspaceId` = workspace đó nên không gọi chéo project; tool kiểm `read`, handler ghi tự kiểm `write`.
+- `task_set_field` nhận tên hoặc id trường; giá trị là tên lựa chọn, id iteration, số, `yyyy-MM-dd` hoặc text.
+  `task_worklog_add` nhận `minutes`, kết thúc lúc hiện tại.
+- **MCP vào**: `/mcp` có sẵn; API key tạo trong Settings → MCP gắn workspace ẩn nên `tools/list` trả plugin task + tri thức
+  của project. Cấu hình client: [20/10 §5a](10-connector-tai-khoan.md#5a-đã-làm-mcp-0102-2026-11-27).
+- **MCP ra**: MCP server ngoài cho BOT thêm bằng `AddMcpServer`/`RemoveMcpServer` của workspace ẩn.
+- Tool cũ vẫn có: `pr_list`, `pr_get`, `pr_review_submit` (GitHub), `history_*`, `release_draft` (History), `template_*`,
+  `tasks_export_pdf` (Reports).
+
+## 15. Jira
+
+Kết nối Jira theo workspace có sẵn chính là theo project (workspace ẩn); không thêm cột. Issue nhập vào project của workspace
+ẩn; key trùng item local thì lấy key kế tiếp theo tiền tố Jira. Lưu/thử kết nối cần `admin`; nhập (`ImportJiraIssues`) và kéo
+trạng thái (`PullJiraStatus`) cần `write`. Xung đột luôn `manual` (cài đặt policy không còn được đọc).
+
+Phần còn lại giữ nguyên: webhook `POST /hooks/jira/{connectionId}`, `JiraWorker` (cron, inbox/outbox), gộp ba bên theo trường,
+trạng thái tách đôi (Jira không ghi status board; trạng thái Jira lưu trên `tasks_jira.links`), transition bằng `PushJiraStatus`.
+
+## 16. GitHub
+
+Hai chế độ theo workspace ẩn (`tasks_github.workspace_settings`):
+
+| | Token | App |
+|---|---|---|
+| Lưu ở | `workspace_settings` (token + webhook secret) | `tasks_github.workspace_apps` (App ID, Client ID, private key, webhook secret, client secret) |
+| Ai nhập | `admin` của project | `admin` của project (không còn App cấp máy chủ) |
+| Webhook | `POST /hooks/github?workspace=<id>` (thiếu/hỏng `workspace` → 400) | `POST /api/webhooks/github/app/{workspaceId}`, chỉ nhận chữ ký bằng `webhook_secret` của App đó |
+| Merge | Dưới tài khoản chủ token | Nhân danh người bấm (device flow, token người dùng lưu theo workspace ở `workspace_user_tokens`) |
+
+Bí mật niêm phong `SecretBox` với owner = workspace, chỉ ghi. `GetTaskGitHubProjectApp` trả cờ đã lưu, `user_login` của
+người gọi và `webhook_path`. Route App toàn máy `POST /hooks/github`, rpc `GetTaskGitHubStatus`/`SaveTaskGitHubApp` và bảng
+`app_settings` không còn dùng. Đọc PR cần `read`; liên kết, review, merge cần `write` (merge thêm `tasks.merge`); App, token,
+repo, installation, thử kết nối cần `admin`. Gắn PR tự động theo key trong tiêu đề, nhánh, mô tả; liên kết, merge, review bắn
+trigger workflow (§6). Cách dựng App và webhook trên prod: [60/02 §7](../60-van-hanh/02-k3s-prod.md).
+
+## 17. Báo cáo PDF
+
+Server AOT không sinh PDF; sandbox (mạng internal, C-28) cắt DOCX thành section (`/ops/template_split`) và render PDF
+(`/ops/pdf_render`). Template là template DOCX của workspace ẩn.
+
+- `ExportTaskPdf`: danh sách task theo template, như trước.
+- `ExportTaskProjectReport(project_id, kind, iteration_id, view_id, template_id, labels)` (`read`), `kind` ∈ `sprint | roadmap | insights`.
+  Dữ liệu lấy qua `IMediator` (view, `ListProjectItems` tối đa 1000 item, người) và `ProjectInsights`; mẫu nhận `project`,
+  `iteration`, `items`, `burnup_svg`, `breakdown`. `sprint` với `iteration_id` trống chọn iteration chứa hôm nay, rồi
+  iteration đã bắt đầu gần nhất, rồi iteration đầu; project không có iteration thì lỗi validation. `view_id` trống = view đầu.
+
+## 18. Chỉ số chất lượng
+
+Không đổi: theo người và tháng UTC, không có điểm tổng, mỗi số kèm cỡ mẫu (`done_count`, `cycle_time_median_hours`,
+`on_time_rate`, `reopen_rate`, `changes_requested_rounds_avg`). Worker đọc mọi workspace còn sống qua `Projects/TaskWorkspaces`.
+Người không có `tasks.quality.read` chỉ thấy số của chính mình.

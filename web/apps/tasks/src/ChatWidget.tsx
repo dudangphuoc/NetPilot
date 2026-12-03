@@ -102,13 +102,55 @@ export function ChatWidget({ task }: { task: TaskRef }) {
   );
 }
 
-function Transcript({ messages, live, loading, onDecide }: { messages: ThreadMessage[]; live: ChatLive | null; loading: boolean; onDecide: (a: ChatLive["approvals"][number], approve: boolean) => Promise<void> }) {
+export type BotProject = { id: string; key: string; name: string };
+
+function botKey(projectId: string): string {
+  return `copilot.tasks.bot.${projectId}`;
+}
+
+export function BotChat({ project }: { project: BotProject }) {
+  const ws = useWorkspaceId();
+  const queries = useQueryClient();
+  const [threadId, setThreadId] = useState(() => readStored(botKey(project.id)));
+  const thread = useQuery({ queryKey: ["task-thread", threadId], queryFn: () => api.threads.getThread({ threadId }), enabled: !!threadId, retry: false });
+  const settled = useCallback(() => void queries.invalidateQueries({ queryKey: ["task-thread"] }), [queries]);
+  const { live, start, follow, stop, decide, clear } = useTaskChat(settled);
+  const messages = useMemo(() => lineage(thread.data?.messages ?? []), [thread.data]);
+  const resumed = useResumeRun(ws, threadId, follow);
+  useEffect(() => {
+    if (thread.error && lost(thread.error)) { writeStored(botKey(project.id), ""); setThreadId(""); }
+  }, [thread.error, project.id]);
+  const landed = !!live && (live.status === "done" || live.status === "stopped") && messages.some((m) => m.runId === live.runId);
+  useEffect(() => { if (landed) clear(); }, [landed, clear]);
+  const send = async (text: string) => {
+    const contextJson = JSON.stringify({ project: { id: project.id, key: project.key, name: project.name } });
+    await start(text, (signal) => api.chat.stream({ workspaceId: ws, threadId, messages: [{ role: "user", text }], contextJson }, { signal }),
+      (turn) => {
+        if (turn.threadId !== threadId) { resumed.current = turn.threadId; writeStored(botKey(project.id), turn.threadId); setThreadId(turn.threadId); }
+      });
+  };
+  const reset = () => { clear(); writeStored(botKey(project.id), ""); setThreadId(""); };
+  return (
+    <section className="flex h-[36rem] flex-col rounded-xl border border-line bg-surface" aria-label={t("Chat với BOT")}>
+      <div className="flex items-center gap-2 border-b border-line px-3 py-2">
+        <MessageSquare size={16} className="text-primary" />
+        <div className="min-w-0 flex-1 truncate text-sm font-medium">{t("Chat với BOT của {key}", { key: project.key })}</div>
+        {threadId && <button className="btn-ghost px-2 text-xs" onClick={reset}>{t("Cuộc trò chuyện mới")}</button>}
+      </div>
+      <Transcript messages={messages} live={live} loading={thread.isLoading && !!threadId} onDecide={decide}
+        hint={t("Giao việc cho BOT, ví dụ: liệt kê task quá hạn và đề xuất người làm.")} />
+      <Composer busy={live?.status === "streaming" || live?.status === "waiting"} onSend={send} onStop={stop} />
+    </section>
+  );
+}
+
+function Transcript({ messages, live, loading, onDecide, hint }: { messages: ThreadMessage[]; live: ChatLive | null; loading: boolean; onDecide: (a: ChatLive["approvals"][number], approve: boolean) => Promise<void>; hint?: string }) {
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [messages.length, live?.text.length]);
   return (
     <div className="flex-1 space-y-3 overflow-y-auto p-3">
       {loading && <div className="text-xs text-fg-subtle">{t("Đang tải…")}</div>}
-      {!loading && messages.length === 0 && !live && <div className="text-sm text-fg-subtle">{t("Hỏi về task này, ví dụ: tóm tắt task này.")}</div>}
+      {!loading && messages.length === 0 && !live && <div className="text-sm text-fg-subtle">{hint ?? t("Hỏi về task này, ví dụ: tóm tắt task này.")}</div>}
       {messages.map((m) => <Bubble key={m.id} role={m.role} text={m.text} />)}
       {live && (
         <>

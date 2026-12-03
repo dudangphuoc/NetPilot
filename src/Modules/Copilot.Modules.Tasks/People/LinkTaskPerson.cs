@@ -2,7 +2,6 @@ using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Persistence;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
 
 namespace Copilot.Modules.Tasks.People;
@@ -11,11 +10,10 @@ namespace Copilot.Modules.Tasks.People;
 public sealed record LinkTaskPersonCommand(Guid WorkspaceId, Guid? PersonId, string DisplayName, string? Email, Guid? UserId, string? JiraAccountId,
     string? GithubLogin) : ICommand<Guid>;
 
-public sealed class LinkTaskPersonCommandHandler(IWriteSession db, IClock clock, TaskPolicies policies) : ICommandHandler<LinkTaskPersonCommand, Guid>
+public sealed class LinkTaskPersonCommandHandler(IWriteSession db, IClock clock) : ICommandHandler<LinkTaskPersonCommand, Guid>
 {
     public async ValueTask<Guid> Handle(LinkTaskPersonCommand c, CancellationToken ct)
     {
-        await policies.RequireEnabledAsync(c.WorkspaceId, TaskFeatures.Core, ct);
         var (name, email, jira, github) = (c.DisplayName.Trim(), Blank(c.Email), Blank(c.JiraAccountId), Blank(c.GithubLogin));
         if (name.Length is 0 or > 200 || email?.Length > 254 || jira?.Length > 128 || github?.Length > 64)
             throw new ValidationException(new Dictionary<string, string>

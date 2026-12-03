@@ -2,7 +2,6 @@ using Copilot.Cqrs;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.People;
-using Copilot.Modules.Tasks.Policies;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
@@ -12,36 +11,23 @@ public static class TasksScenarios
 {
     public static IEnumerable<Scenario> All(RunsFixture f)
     {
-        yield return new("tasks_disabled_when_admin_switches_policy_off", () => Gate(f));
         yield return new("tasks_member_creates_updates_reads_with_history", () => MemberFlow(f));
         yield return new("tasks_outsider_denied", () => Outsider(f));
         foreach (var s in TasksCoreFixScenarios.All(f)) yield return s;
         foreach (var s in TasksReportsFixScenarios.All(f)) yield return s;
         foreach (var s in TasksW10SprintsScenarios.All(f)) yield return s;
-        foreach (var s in TasksW11SettingsScenarios.All(f)) yield return s;
-        foreach (var s in TasksW12DefaultsScenarios.All(f)) yield return s;
-    }
-
-    private static async Task<string?> Gate(RunsFixture f)
-    {
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Core, false, "")).AsTask());
-        var disabled = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Query(new ListTaskItemsQuery(f.Workspace, null, null, null, null, 10)).AsTask()));
-        var memberSet = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Core, true, "")).AsTask()));
-        var badFeature = await Throws<ValidationException>(() => f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, "tasks-nope", true, "")).AsTask()));
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Core, true, """{"note":"scenario"}""")).AsTask());
-        var policies = await f.As(f.Frank, m => m.Query(new ListTaskPoliciesQuery(f.Workspace)).AsTask());
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Jira, false, "")).AsTask());
-        var jiraOff = await Throws<ForbiddenException>(() => f.InScope(f.Gina, async sp =>
-        {
-            await sp.GetRequiredService<TaskPolicies>().RequireEnabledAsync(f.Workspace, TaskFeatures.Jira, CancellationToken.None);
-            return true;
-        }));
-        return Expect(disabled?.Reason == "TASKS_FEATURE_DISABLED", $"disabled core: {disabled?.Reason ?? "allowed"}")
-            ?? Expect(memberSet?.Reason == "IAM_PERMISSION_DENIED", $"member SetTaskPolicy: {memberSet?.Reason ?? "allowed"}")
-            ?? Expect(badFeature is not null, "unknown feature accepted")
-            ?? Expect(policies.Count == TaskFeatures.All.Length && policies.Single(p => p.Feature == TaskFeatures.Core) is { Enabled: true, Settings: var s }
-                && s.Contains("scenario", StringComparison.Ordinal), $"policies: {string.Join(",", policies.Select(p => $"{p.Feature}={p.Enabled}"))}")
-            ?? Expect(jiraOff?.Reason == "TASKS_FEATURE_DISABLED", $"feature switched off: {jiraOff?.Reason ?? "allowed"}");
+        foreach (var s in TasksP11W1Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP11W2Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP11W3Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP11W4Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP11W5Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP11W8Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP11W10Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP11W9Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP11W11Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP11W12Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP11W13Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP11W14Scenarios.All(f)) yield return s;
     }
 
     private static async Task<string?> MemberFlow(RunsFixture f)

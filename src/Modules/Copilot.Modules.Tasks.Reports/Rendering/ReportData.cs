@@ -16,7 +16,7 @@ public static class ReportData
         };
     }
 
-    private static JsonObject Task(ItemRow i, IReadOnlyDictionary<Guid, string> people) => new()
+    public static JsonObject Task(ItemRow i, IReadOnlyDictionary<Guid, string> people) => new()
     {
         ["key"] = HtmlText.Escape(i.Key), ["title"] = HtmlText.Escape(i.Title), ["description"] = HtmlText.Escape(i.Description),
         ["status"] = HtmlText.Escape(i.Status), ["status_category"] = HtmlText.Escape(i.StatusCategory), ["priority"] = HtmlText.Escape(i.Priority),

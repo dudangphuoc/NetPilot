@@ -16,6 +16,7 @@ service TasksReportsService {
   rpc UpdateTaskTemplateSection(UpdateTaskTemplateSectionRequest) returns (UpdateTaskTemplateSectionResponse);
   rpc PreviewTaskTemplateSection(PreviewTaskTemplateSectionRequest) returns (PreviewTaskTemplateSectionResponse);
   rpc ExportTaskPdf(ExportTaskPdfRequest) returns (ExportTaskPdfResponse);
+  rpc ExportTaskProjectReport(ExportTaskProjectReportRequest) returns (ExportTaskProjectReportResponse);
 }
 
 message TaskTemplate {
@@ -107,6 +108,28 @@ message ExportTaskPdfRequest {
 }
 
 message ExportTaskPdfResponse {
+  string file_id = 1;
+  string file_name = 2;
+  string content_type = 3;
+}
+
+// Plan 11 D26: a project report rendered with a template of the project's hidden workspace. Needs the read role in the
+// project; a project the caller cannot see is NOT_FOUND. Template data: kind, title, generated_at, project, iteration
+// (sprint only), items (alias tasks, each with start/target from the view), count, burnup_svg, breakdown (by status), labels.
+message ExportTaskProjectReportRequest {
+  string project_id = 1;
+  // sprint | roadmap | insights
+  string kind = 2;
+  // Sprint only. Empty: the iteration covering today, else the latest started, else the first.
+  string iteration_id = 3;
+  // Empty: the project's first view.
+  string view_id = 4;
+  string template_id = 5;
+  // Keep only items carrying one of these labels; empty keeps all.
+  repeated string labels = 6;
+}
+
+message ExportTaskProjectReportResponse {
   string file_id = 1;
   string file_name = 2;
   string content_type = 3;

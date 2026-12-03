@@ -5,7 +5,7 @@ using Copilot.Security;
 
 namespace Copilot.Modules.Tasks.GitHub.Linking;
 
-public sealed class PrStore(IWriteSession db, IClock clock, PrTimeline timeline)
+public sealed class PrStore(IWriteSession db, IClock clock, PrTimeline timeline, PrWorkflow workflow)
 {
     public async Task<List<PrRow>> UpsertAsync(Guid workspaceId, Guid repoId, IReadOnlyList<GitHubPull> pulls, CancellationToken ct)
     {
@@ -35,12 +35,15 @@ public sealed class PrStore(IWriteSession db, IClock clock, PrTimeline timeline)
         var byId = rows.ToDictionary(r => r.Id);
         await timeline.AppendAsync(workspaceId, [.. added.Select(a => new TimelineEntry(a.ItemId, PrTimeline.Linked, PrTimeline.RefOf(byId[a.PrId]),
             $"PR {byId[a.PrId].Owner}/{byId[a.PrId].Name}#{byId[a.PrId].Number} linked: {byId[a.PrId].Title}", null, now))], ct);
+        await workflow.FireAsync(workspaceId, added.Select(a => a.ItemId), PrWorkflow.PrLinked, ct);
     }
 
     private async Task RecordGitHubMergeAsync(Guid workspaceId, PrRow row, GitHubPull pull, CancellationToken ct)
     {
         var merge = await db.InsertMergeAsync(Ids.New(), workspaceId, row.Id, row.HeadSha, pull.MergedBy ?? "github", pull.MergedAt!.Value, ct);
-        if (merge is not null) await timeline.MergedAsync(workspaceId, row, merge, pull.MergedAt.Value, ct);
+        if (merge is null) return;
+        await timeline.MergedAsync(workspaceId, row, merge, pull.MergedAt.Value, ct);
+        await workflow.FireAsync(workspaceId, row.Id, PrWorkflow.PrMerged, ct);
     }
 
     private static string Cut(string value, int max) => value.Length > max ? value[..max] : value;

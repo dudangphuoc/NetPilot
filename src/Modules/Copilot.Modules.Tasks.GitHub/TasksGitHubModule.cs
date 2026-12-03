@@ -35,6 +35,7 @@ public sealed class TasksGitHubModule : IHarnessModule
         services.AddSingleton<WorkspaceSettingsStore>();
         services.AddScoped<GitHubAccess>();
         services.AddScoped<PrTimeline>();
+        services.AddScoped<PrWorkflow>();
         services.AddScoped<PrStore>();
         services.AddScoped<ReviewStore>();
         services.AddScoped<RepoSync>();

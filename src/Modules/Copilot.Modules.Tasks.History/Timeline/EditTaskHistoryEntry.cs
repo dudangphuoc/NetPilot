@@ -3,7 +3,6 @@ using Copilot.Data;
 using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.History.Persistence;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
 
 namespace Copilot.Modules.Tasks.History.Timeline;
@@ -11,12 +10,11 @@ namespace Copilot.Modules.Tasks.History.Timeline;
 [RequiresPermission("tasks.write")]
 public sealed record EditTaskHistoryEntryCommand(Guid WorkspaceId, Guid Id, string Body, int? ExpectedRevision) : ICommand<EntryRow>;
 
-public sealed class EditTaskHistoryEntryCommandHandler(IWriteSession db, ICurrentUser user, WorkspaceAuthorizer auth, TaskPolicies policies, IClock clock)
+public sealed class EditTaskHistoryEntryCommandHandler(IWriteSession db, ICurrentUser user, WorkspaceAuthorizer auth, IClock clock)
     : ICommandHandler<EditTaskHistoryEntryCommand, EntryRow>
 {
     public async ValueTask<EntryRow> Handle(EditTaskHistoryEntryCommand c, CancellationToken ct)
     {
-        await policies.RequireEnabledAsync(c.WorkspaceId, TaskFeatures.History, ct);
         var body = HistoryKinds.RequireBody(c.Body);
         var entry = await db.LockEntryAsync(c.WorkspaceId, c.Id, ct) ?? throw new NotFoundException("TASKS_HISTORY_ENTRY_NOT_FOUND", "No such history entry");
         if (!entry.Editable)

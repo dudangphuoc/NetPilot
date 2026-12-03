@@ -3,7 +3,6 @@ using Copilot.Data;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Jira.Client;
 using Copilot.Modules.Tasks.Jira.Persistence;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -36,7 +35,6 @@ public sealed class JiraRunner(JiraTransactions tx, JiraClientFactory clients, I
         {
             connection = await tx.ReadAsync(db => db.GetConnectionAsync(claim.WorkspaceId, claim.ConnectionId, deadline.Token))
                 ?? throw new NotFoundException("TASKS_JIRA_CONNECTION_NOT_FOUND", "The connection was deleted");
-            await tx.ScopeAsync(async sp => { await sp.GetRequiredService<TaskPolicies>().RequireEnabledAsync(claim.WorkspaceId, TaskFeatures.Jira, deadline.Token); return 0; });
             cursor = await ImportAsync(connection, claim, tally, deadline.Token);
             (status, error) = (tally.Status, tally.Error());
         }

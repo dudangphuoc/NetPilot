@@ -19,9 +19,10 @@ public sealed class PollTaskGitHubLoginCommandHandler(IWriteSession db, IClock c
         var userId = user.RequireUser();
         var login = await db.GetUserLoginAsync(c.LoginId, userId, ct) ?? throw new NotFoundException("TASKS_GITHUB_LOGIN_NOT_FOUND", "No such sign-in");
         var now = clock.UtcNow;
-        if (login.ExpiresAt <= now) return await EndAsync(userId, login.Id, TaskGitHubLoginPolled.Expired, ct);
+        if (login.ExpiresAt <= now || login.WorkspaceId is null) return await EndAsync(userId, login.Id, TaskGitHubLoginPolled.Expired, ct);
         if (login.NextPollAt > now) return new(TaskGitHubLoginPolled.Pending, "");
-        var app = await secrets.RequireAsync(db, ct);
+        var workspaceId = login.WorkspaceId.Value;
+        var app = await secrets.RequireAsync(db, workspaceId, ct);
         var result = await GitHubCall.RunAsync(() => flow.PollAsync(app.ClientId, box.Open(login.DeviceCode, login.KeyVersion, login.Id), now, ct));
         switch (result.Outcome)
         {
@@ -34,7 +35,7 @@ public sealed class PollTaskGitHubLoginCommandHandler(IWriteSession db, IClock c
             case "Expired": return await EndAsync(userId, login.Id, TaskGitHubLoginPolled.Expired, ct);
         }
         var account = await GitHubCall.RunAsync(() => client.UserLoginAsync(result.Tokens!.AccessToken, ct));
-        await tokens.SaveAsync(db, userId, account, result.Tokens!, ct);
+        await tokens.SaveAsync(db, workspaceId, userId, account, result.Tokens!, ct);
         await db.DeleteUserLoginsAsync(userId, login.Id, now, ct);
         return new(TaskGitHubLoginPolled.Connected, account);
     }

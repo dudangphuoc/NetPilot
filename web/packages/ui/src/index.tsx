@@ -188,7 +188,7 @@ export function OnceSecret({ value, onDone }: { value: string; onDone: () => voi
   );
 }
 
-export { SessionProvider, useCan, useSession, useWorkspaceId, LanguageSwitch } from "./session";
+export { SessionProvider, WorkspaceScope, useCan, useSession, useWorkspaceId, LanguageSwitch } from "./session";
 export { Login } from "./Login";
 export { Avatar } from "./Avatar";
 export { SplitPane } from "./SplitPane";

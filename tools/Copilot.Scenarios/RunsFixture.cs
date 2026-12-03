@@ -34,12 +34,14 @@ public sealed class RunsFixture : IAsyncDisposable
         services.AddLogging();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IClock, SystemClock>();
+        services.AddSingleton(new Copilot.Modules.Providers.Runtime.ProviderHttp(ProviderStub));
+        Copilot.Modules.Providers.ProvidersModule.Register(services, config);
         services.AddSingleton(Model);
         services.AddSingleton<IChatClient>(Model);
         services.AddSingleton<IAgentCatalog>(new InMemoryAgentCatalog([
             new AgentDefinition("ops", 1, "ops", "Bạn là {{agent}}.", new JsonObject(), ["ticket_*", "weather_*", "slow_*"], false, new AgentLimits(MaxSteps: 6, ToolTimeoutSeconds: 30)),
-            new AgentDefinition("client", 1, "client", "Bạn là {{agent}}.", new JsonObject(), [], true, new AgentLimits(MaxSteps: 6))]));
-        services.AddSingleton(sp => new ToolCatalog([.. SampleTools.All(), .. sp.GetServices<AITool>().Where(t => t.Name.StartsWith("context_", StringComparison.Ordinal))]));
+            new AgentDefinition("client", 1, "client", "Bạn là {{agent}}.", new JsonObject(), [], true, new AgentLimits(MaxSteps: 6)), new AgentDefinition("auto", 1, "auto", "Bạn là {{agent}}.", new JsonObject(), ["task_*", "project_*"], false, new AgentLimits(MaxSteps: 6))]));
+        services.AddSingleton(sp => new ToolCatalog([.. SampleTools.All(), .. sp.GetServices<AITool>().Where(t => t.Name.StartsWith("context_", StringComparison.Ordinal) || t.Name.StartsWith("task_", StringComparison.Ordinal) || t.Name.StartsWith("project_", StringComparison.Ordinal))]));
         services.AddSingleton<ITemplateRenderer, TemplateRenderer>();
         services.AddSingleton<AgentLoop>();
         services.AddSingleton<IAgentEngine>(sp => sp.GetRequiredService<AgentLoop>());
@@ -47,7 +49,7 @@ public sealed class RunsFixture : IAsyncDisposable
         IdentityModule.Register(services, config);
         GovernanceModule.Register(services, config);
         Copilot.Modules.Files.FilesModule.Register(services, config);
-        Copilot.Modules.Knowledge.KnowledgeModule.Register(services, config);
+        FakeEmbeddings.RegisterKnowledge(services, config);
         RunsModule.Register(services, config);
         RegisterTasks(services, config);
         services.AddCopilotMafAgent("maf-ops", ctx => ctx.ChatClient.AsAIAgent(instructions: "Bạn là trợ lý MAF.", tools: [.. ctx.Tools]), ["ticket_*", "weather_*"]);
@@ -77,6 +79,7 @@ public sealed class RunsFixture : IAsyncDisposable
 
     public FakeGitHub GitHub { get; } = new FakeGitHub().Start();
     public ModelSlot Model { get; } = new();
+    public StubProviders ProviderStub { get; } = new();
     public Guid Gina { get; } = Guid.CreateVersion7();
     public Guid Erin { get; } = Guid.CreateVersion7();
     public Guid Frank { get; } = Guid.CreateVersion7();

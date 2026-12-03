@@ -3,14 +3,14 @@ using Copilot.Data;
 using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Persistence;
-using Copilot.Modules.Tasks.Policies;
+using Copilot.Modules.Tasks.Access;
 
 namespace Copilot.Modules.Tasks.Journal;
 
 [RequiresPermission("tasks.write")]
 public sealed record AddTaskWorklogCommand(Guid WorkspaceId, Guid ItemId, int Seconds, DateTimeOffset StartedAt, string Note) : ICommand<Guid>;
 
-public sealed class AddTaskWorklogCommandHandler(IWriteSession db, ICurrentUser user, TaskPolicies policies, TaskJournal journal)
+public sealed class AddTaskWorklogCommandHandler(IWriteSession db, ICurrentUser user, ProjectAccess access, TaskJournal journal)
     : ICommandHandler<AddTaskWorklogCommand, Guid>
 {
     public const int MinSeconds = 60;
@@ -18,7 +18,7 @@ public sealed class AddTaskWorklogCommandHandler(IWriteSession db, ICurrentUser 
 
     public async ValueTask<Guid> Handle(AddTaskWorklogCommand c, CancellationToken ct)
     {
-        await policies.RequireEnabledAsync(c.WorkspaceId, TaskFeatures.Core, ct);
+        await access.RequireWorkspaceAsync(c.WorkspaceId, ProjectRole.Write, ct);
         var note = c.Note.Trim();
         if (c.Seconds is < MinSeconds or > MaxSeconds)
             throw new ValidationException(new Dictionary<string, string> { ["seconds"] = $"{MinSeconds}–{MaxSeconds} seconds" });

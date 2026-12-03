@@ -3,7 +3,6 @@ using Copilot.Modules.Tasks.History.Persistence;
 using Copilot.Modules.Tasks.History.Releases;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Persistence;
-using Copilot.Modules.Tasks.Policies;
 using Npgsql;
 
 namespace Copilot.Scenarios;
@@ -38,14 +37,13 @@ public static class TasksW10ReleasesScenarios
         var crossed = await ListAsync(f, other, included.Id);
         var crossedBack = await ListAsync(f, ws, otherTask.Id);
         var before = await ListAsync(f, ws, included.Id);
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(ws, TaskFeatures.History, false, "")).AsTask());
         Exception? error = null;
         List<ItemReleaseRow> off = [];
         try { off = await ListAsync(f, ws, included.Id); }
         catch (Exception e) { error = e; }
         return Expect(crossed.Count == 0 && crossedBack.Count == 0, $"other workspace sees {crossed.Count}, back {crossedBack.Count}")
             ?? Expect(before.Count == 2, $"before turning history off: {before.Count}")
-            ?? Expect(error is null && off.Count == 0, $"history off: {error?.Message ?? $"{off.Count} releases"}");
+            ?? Expect(error is null && off.Count == 2, $"history always on: {error?.Message ?? $"{off.Count} releases"}");
     }
 
     private static async Task<(ItemRow Task, ReleaseRow First, ReleaseRow Draft)>
@@ -76,8 +74,6 @@ public static class TasksW10ReleasesScenarios
         cmd.Parameters.AddWithValue("gina", f.Gina);
         cmd.Parameters.AddWithValue("frank", f.Frank);
         await cmd.ExecuteNonQueryAsync();
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(id, TaskFeatures.Core, true, "")).AsTask());
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(id, TaskFeatures.History, true, "")).AsTask());
         return id;
     }
 

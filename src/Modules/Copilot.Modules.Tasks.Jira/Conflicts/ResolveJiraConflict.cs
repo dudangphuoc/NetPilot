@@ -1,9 +1,9 @@
 using Copilot.Cqrs;
 using Copilot.Data;
+using Copilot.Modules.Tasks.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Jira.Persistence;
 using Copilot.Modules.Tasks.Jira.Sync;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
 
 namespace Copilot.Modules.Tasks.Jira.Conflicts;
@@ -11,14 +11,14 @@ namespace Copilot.Modules.Tasks.Jira.Conflicts;
 [RequiresPermission("tasks.write")]
 public sealed record ResolveJiraConflictCommand(Guid WorkspaceId, Guid ItemId, string Field, string Keep) : ICommand<bool>;
 
-public sealed class ResolveJiraConflictCommandHandler(IWriteSession db, TaskPolicies policies, IClock clock) : ICommandHandler<ResolveJiraConflictCommand, bool>
+public sealed class ResolveJiraConflictCommandHandler(ProjectAccess access, IWriteSession db, IClock clock) : ICommandHandler<ResolveJiraConflictCommand, bool>
 {
     public const string KeepJira = "jira";
     public const string KeepCopilot = "copilot";
 
     public async ValueTask<bool> Handle(ResolveJiraConflictCommand c, CancellationToken ct)
     {
-        await policies.RequireEnabledAsync(c.WorkspaceId, TaskFeatures.Jira, ct);
+        await access.RequireWorkspaceAsync(c.WorkspaceId, ProjectRole.Write, ct);
         if (c.Keep is not (KeepJira or KeepCopilot))
             throw new ValidationException(new Dictionary<string, string> { ["keep"] = $"One of {KeepJira}, {KeepCopilot}" });
         var link = await db.LockLinkByItemAsync(c.WorkspaceId, c.ItemId, ct) ?? throw new NotFoundException("TASKS_JIRA_LINK_NOT_FOUND", "This task has no Jira issue");

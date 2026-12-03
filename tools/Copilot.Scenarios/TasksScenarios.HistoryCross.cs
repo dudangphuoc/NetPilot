@@ -2,7 +2,6 @@ using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.History.Releases;
 using Copilot.Modules.Tasks.History.Timeline;
 using Copilot.Modules.Tasks.Items;
-using Copilot.Modules.Tasks.Policies;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Copilot.Scenarios;
@@ -16,8 +15,6 @@ public static class TasksHistoryCrossScenarios
 
     private static async Task<string?> MergeFlow(RunsFixture f, Func<Guid, Task<(string Repo, int Number)>> mergeOnFakeGitHub)
     {
-        foreach (var feature in new[] { TaskFeatures.Core, TaskFeatures.History, TaskFeatures.GitHub })
-            await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, feature, true, "")).AsTask());
         var source = await f.InScope(f.Gina, sp => Task.FromResult(sp.GetRequiredService<ITaskPrSource>().GetType().Name));
         if (source == nameof(EmptyTaskPrSource)) return "ITaskPrSource is still the empty core default: register the tasks-github module first";
         var item = await f.As(f.Frank, m => m.Send(new CreateTaskItemCommand(f.Workspace, "Gắn PR và merge", "", null, null, null, null, null, null, null, null, []))

@@ -1,6 +1,7 @@
 using Copilot.Cqrs;
 using Copilot.Modules.Tasks.Reports.Exports;
 using Copilot.Modules.Tasks.Reports.Persistence;
+using Copilot.Modules.Tasks.Reports.Projects;
 using Copilot.Modules.Tasks.Reports.Templates;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
@@ -57,6 +58,15 @@ public sealed class TasksReportsGrpcService(IMediator mediator) : V1.TasksReport
             [.. r.ItemIds.Select(id => ProtoIds.Parse(id, "item_ids"))]), context.CancellationToken);
         return new V1.ExportTaskPdfResponse { FileId = file.FileId.ToString(), FileName = file.FileName, ContentType = file.ContentType };
     }
+
+    public override async Task<V1.ExportTaskProjectReportResponse> ExportTaskProjectReport(V1.ExportTaskProjectReportRequest r, ServerCallContext context)
+    {
+        var file = await mediator.Send(new ExportTaskProjectReportCommand(ProtoIds.Parse(r.ProjectId, "project_id"), r.Kind, Optional(r.IterationId, "iteration_id"),
+            Optional(r.ViewId, "view_id"), ProtoIds.Parse(r.TemplateId, "template_id"), [.. r.Labels]), context.CancellationToken);
+        return new V1.ExportTaskProjectReportResponse { FileId = file.FileId.ToString(), FileName = file.FileName, ContentType = file.ContentType };
+    }
+
+    private static Guid? Optional(string value, string field) => string.IsNullOrWhiteSpace(value) ? null : ProtoIds.Parse(value, field);
 
     private static Guid Ws(string value) => ProtoIds.Parse(value, "workspace_id");
 

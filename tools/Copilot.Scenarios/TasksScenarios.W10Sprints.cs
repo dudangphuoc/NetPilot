@@ -3,7 +3,6 @@ using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Persistence;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Modules.Tasks.Sprints;
 using Npgsql;
 
@@ -77,7 +76,6 @@ public static class TasksW10SprintsScenarios
     private static async Task<string?> Isolation(RunsFixture f)
     {
         var (ws, outsider, _) = await SeedAsync(f, TaskFeatures.Core);
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Core, true, "")).AsTask());
         var sprint = await f.As(f.Gina, m => m.Send(new CreateTaskSprintCommand(ws, null, "Riêng", Start, End, "active")).AsTask());
         var item = await CreateAsync(f, ws, "Riêng", sprint.Id);
         var outList = await Throws<ForbiddenException>(() => f.As(outsider, m => m.Query(new ListTaskSprintsQuery(ws, null, true)).AsTask()));
@@ -142,7 +140,6 @@ public static class TasksW10SprintsScenarios
             await cmd.ExecuteNonQueryAsync();
         }
         f.Get<RoleMatrix>().Invalidate();
-        foreach (var feature in features) await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(ws, feature, true, "")).AsTask());
         return (ws, outsider, project);
     }
 
@@ -150,7 +147,7 @@ public static class TasksW10SprintsScenarios
         INSERT INTO iam.users (id, email, name, is_instance_admin, created_at) VALUES (@outsider, 'otto-' || @tag || '@copilot.local', 'Otto', false, now());
         INSERT INTO iam.workspaces (id, slug, name, created_at) VALUES (@ws, 'sprints-' || @tag, 'Sprints', now());
         INSERT INTO iam.members (workspace_id, user_id, role, created_at) VALUES (@ws, @gina, 'admin', now()), (@ws, @frank, 'member', now());
-        INSERT INTO tasks.projects (id, workspace_id, key, name, created_at, updated_at) VALUES (@project, @ws, 'SPR', 'Sprint project', now(), now());
+        INSERT INTO tasks.projects (id, workspace_id, key, name, created_by, created_at, updated_at) VALUES (@project, @ws, 'SPR', 'Sprint project', (SELECT id FROM iam.users ORDER BY created_at, id LIMIT 1), now(), now());
         """;
 
     private static async Task<long> ScalarAsync(RunsFixture f, string sql, Guid ws, Guid id)

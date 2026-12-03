@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/tasks_reports.proto.
  */
 export const file_copilot_v1_tasks_reports: GenFile = /*@__PURE__*/
-  fileDesc("Ch5jb3BpbG90L3YxL3Rhc2tzX3JlcG9ydHMucHJvdG8SCmNvcGlsb3QudjEiywEKDFRhc2tUZW1wbGF0ZRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhYKDnNvdXJjZV9maWxlX2lkGAMgASgJEhUKDXNlY3Rpb25fY291bnQYBCABKAUSEgoKY3JlYXRlZF9ieRgFIAEoCRIuCgpjcmVhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCLVAQoTVGFza1RlbXBsYXRlU2VjdGlvbhIKCgJpZBgBIAEoCRITCgt0ZW1wbGF0ZV9pZBgCIAEoCRILCgNrZXkYAyABKAkSDwoHdmVyc2lvbhgEIAEoBRIQCghwb3NpdGlvbhgFIAEoBRIMCgRraW5kGAYgASgJEg0KBXRpdGxlGAcgASgJEgwKBGh0bWwYCCABKAkSEgoKY3JlYXRlZF9ieRgJIAEoCRIuCgpjcmVhdGVkX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJQChlVcGxvYWRUYXNrVGVtcGxhdGVSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIMCgRuYW1lGAIgASgJEg8KB2ZpbGVfaWQYAyABKAkiewoaVXBsb2FkVGFza1RlbXBsYXRlUmVzcG9uc2USKgoIdGVtcGxhdGUYASABKAsyGC5jb3BpbG90LnYxLlRhc2tUZW1wbGF0ZRIxCghzZWN0aW9ucxgCIAMoCzIfLmNvcGlsb3QudjEuVGFza1RlbXBsYXRlU2VjdGlvbiIwChhMaXN0VGFza1RlbXBsYXRlc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIkgKGUxpc3RUYXNrVGVtcGxhdGVzUmVzcG9uc2USKwoJdGVtcGxhdGVzGAEgAygLMhguY29waWxvdC52MS5UYXNrVGVtcGxhdGUiTAofTGlzdFRhc2tUZW1wbGF0ZVNlY3Rpb25zUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEwoLdGVtcGxhdGVfaWQYAiABKAkiVQogTGlzdFRhc2tUZW1wbGF0ZVNlY3Rpb25zUmVzcG9uc2USMQoIc2VjdGlvbnMYASADKAsyHy5jb3BpbG90LnYxLlRhc2tUZW1wbGF0ZVNlY3Rpb24ikQEKIFVwZGF0ZVRhc2tUZW1wbGF0ZVNlY3Rpb25SZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRITCgt0ZW1wbGF0ZV9pZBgCIAEoCRILCgNrZXkYAyABKAkSDQoFdGl0bGUYBCABKAkSDAoEaHRtbBgFIAEoCRIYChBleHBlY3RlZF92ZXJzaW9uGAYgASgFIlUKIVVwZGF0ZVRhc2tUZW1wbGF0ZVNlY3Rpb25SZXNwb25zZRIwCgdzZWN0aW9uGAEgASgLMh8uY29waWxvdC52MS5UYXNrVGVtcGxhdGVTZWN0aW9uIm0KIVByZXZpZXdUYXNrVGVtcGxhdGVTZWN0aW9uUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEwoLdGVtcGxhdGVfaWQYAiABKAkSCwoDa2V5GAMgASgJEhAKCGl0ZW1faWRzGAQgAygJIjIKIlByZXZpZXdUYXNrVGVtcGxhdGVTZWN0aW9uUmVzcG9uc2USDAoEaHRtbBgBIAEoCSJTChRFeHBvcnRUYXNrUGRmUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEwoLdGVtcGxhdGVfaWQYAiABKAkSEAoIaXRlbV9pZHMYAyADKAkiUQoVRXhwb3J0VGFza1BkZlJlc3BvbnNlEg8KB2ZpbGVfaWQYASABKAkSEQoJZmlsZV9uYW1lGAIgASgJEhQKDGNvbnRlbnRfdHlwZRgDIAEoCTKgBQoTVGFza3NSZXBvcnRzU2VydmljZRJjChJVcGxvYWRUYXNrVGVtcGxhdGUSJS5jb3BpbG90LnYxLlVwbG9hZFRhc2tUZW1wbGF0ZVJlcXVlc3QaJi5jb3BpbG90LnYxLlVwbG9hZFRhc2tUZW1wbGF0ZVJlc3BvbnNlEmAKEUxpc3RUYXNrVGVtcGxhdGVzEiQuY29waWxvdC52MS5MaXN0VGFza1RlbXBsYXRlc1JlcXVlc3QaJS5jb3BpbG90LnYxLkxpc3RUYXNrVGVtcGxhdGVzUmVzcG9uc2USdQoYTGlzdFRhc2tUZW1wbGF0ZVNlY3Rpb25zEisuY29waWxvdC52MS5MaXN0VGFza1RlbXBsYXRlU2VjdGlvbnNSZXF1ZXN0GiwuY29waWxvdC52MS5MaXN0VGFza1RlbXBsYXRlU2VjdGlvbnNSZXNwb25zZRJ4ChlVcGRhdGVUYXNrVGVtcGxhdGVTZWN0aW9uEiwuY29waWxvdC52MS5VcGRhdGVUYXNrVGVtcGxhdGVTZWN0aW9uUmVxdWVzdBotLmNvcGlsb3QudjEuVXBkYXRlVGFza1RlbXBsYXRlU2VjdGlvblJlc3BvbnNlEnsKGlByZXZpZXdUYXNrVGVtcGxhdGVTZWN0aW9uEi0uY29waWxvdC52MS5QcmV2aWV3VGFza1RlbXBsYXRlU2VjdGlvblJlcXVlc3QaLi5jb3BpbG90LnYxLlByZXZpZXdUYXNrVGVtcGxhdGVTZWN0aW9uUmVzcG9uc2USVAoNRXhwb3J0VGFza1BkZhIgLmNvcGlsb3QudjEuRXhwb3J0VGFza1BkZlJlcXVlc3QaIS5jb3BpbG90LnYxLkV4cG9ydFRhc2tQZGZSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("Ch5jb3BpbG90L3YxL3Rhc2tzX3JlcG9ydHMucHJvdG8SCmNvcGlsb3QudjEiywEKDFRhc2tUZW1wbGF0ZRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhYKDnNvdXJjZV9maWxlX2lkGAMgASgJEhUKDXNlY3Rpb25fY291bnQYBCABKAUSEgoKY3JlYXRlZF9ieRgFIAEoCRIuCgpjcmVhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCLVAQoTVGFza1RlbXBsYXRlU2VjdGlvbhIKCgJpZBgBIAEoCRITCgt0ZW1wbGF0ZV9pZBgCIAEoCRILCgNrZXkYAyABKAkSDwoHdmVyc2lvbhgEIAEoBRIQCghwb3NpdGlvbhgFIAEoBRIMCgRraW5kGAYgASgJEg0KBXRpdGxlGAcgASgJEgwKBGh0bWwYCCABKAkSEgoKY3JlYXRlZF9ieRgJIAEoCRIuCgpjcmVhdGVkX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJQChlVcGxvYWRUYXNrVGVtcGxhdGVSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIMCgRuYW1lGAIgASgJEg8KB2ZpbGVfaWQYAyABKAkiewoaVXBsb2FkVGFza1RlbXBsYXRlUmVzcG9uc2USKgoIdGVtcGxhdGUYASABKAsyGC5jb3BpbG90LnYxLlRhc2tUZW1wbGF0ZRIxCghzZWN0aW9ucxgCIAMoCzIfLmNvcGlsb3QudjEuVGFza1RlbXBsYXRlU2VjdGlvbiIwChhMaXN0VGFza1RlbXBsYXRlc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIkgKGUxpc3RUYXNrVGVtcGxhdGVzUmVzcG9uc2USKwoJdGVtcGxhdGVzGAEgAygLMhguY29waWxvdC52MS5UYXNrVGVtcGxhdGUiTAofTGlzdFRhc2tUZW1wbGF0ZVNlY3Rpb25zUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEwoLdGVtcGxhdGVfaWQYAiABKAkiVQogTGlzdFRhc2tUZW1wbGF0ZVNlY3Rpb25zUmVzcG9uc2USMQoIc2VjdGlvbnMYASADKAsyHy5jb3BpbG90LnYxLlRhc2tUZW1wbGF0ZVNlY3Rpb24ikQEKIFVwZGF0ZVRhc2tUZW1wbGF0ZVNlY3Rpb25SZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRITCgt0ZW1wbGF0ZV9pZBgCIAEoCRILCgNrZXkYAyABKAkSDQoFdGl0bGUYBCABKAkSDAoEaHRtbBgFIAEoCRIYChBleHBlY3RlZF92ZXJzaW9uGAYgASgFIlUKIVVwZGF0ZVRhc2tUZW1wbGF0ZVNlY3Rpb25SZXNwb25zZRIwCgdzZWN0aW9uGAEgASgLMh8uY29waWxvdC52MS5UYXNrVGVtcGxhdGVTZWN0aW9uIm0KIVByZXZpZXdUYXNrVGVtcGxhdGVTZWN0aW9uUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEwoLdGVtcGxhdGVfaWQYAiABKAkSCwoDa2V5GAMgASgJEhAKCGl0ZW1faWRzGAQgAygJIjIKIlByZXZpZXdUYXNrVGVtcGxhdGVTZWN0aW9uUmVzcG9uc2USDAoEaHRtbBgBIAEoCSJTChRFeHBvcnRUYXNrUGRmUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEwoLdGVtcGxhdGVfaWQYAiABKAkSEAoIaXRlbV9pZHMYAyADKAkiUQoVRXhwb3J0VGFza1BkZlJlc3BvbnNlEg8KB2ZpbGVfaWQYASABKAkSEQoJZmlsZV9uYW1lGAIgASgJEhQKDGNvbnRlbnRfdHlwZRgDIAEoCSKOAQoeRXhwb3J0VGFza1Byb2plY3RSZXBvcnRSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSDAoEa2luZBgCIAEoCRIUCgxpdGVyYXRpb25faWQYAyABKAkSDwoHdmlld19pZBgEIAEoCRITCgt0ZW1wbGF0ZV9pZBgFIAEoCRIOCgZsYWJlbHMYBiADKAkiWwofRXhwb3J0VGFza1Byb2plY3RSZXBvcnRSZXNwb25zZRIPCgdmaWxlX2lkGAEgASgJEhEKCWZpbGVfbmFtZRgCIAEoCRIUCgxjb250ZW50X3R5cGUYAyABKAkylAYKE1Rhc2tzUmVwb3J0c1NlcnZpY2USYwoSVXBsb2FkVGFza1RlbXBsYXRlEiUuY29waWxvdC52MS5VcGxvYWRUYXNrVGVtcGxhdGVSZXF1ZXN0GiYuY29waWxvdC52MS5VcGxvYWRUYXNrVGVtcGxhdGVSZXNwb25zZRJgChFMaXN0VGFza1RlbXBsYXRlcxIkLmNvcGlsb3QudjEuTGlzdFRhc2tUZW1wbGF0ZXNSZXF1ZXN0GiUuY29waWxvdC52MS5MaXN0VGFza1RlbXBsYXRlc1Jlc3BvbnNlEnUKGExpc3RUYXNrVGVtcGxhdGVTZWN0aW9ucxIrLmNvcGlsb3QudjEuTGlzdFRhc2tUZW1wbGF0ZVNlY3Rpb25zUmVxdWVzdBosLmNvcGlsb3QudjEuTGlzdFRhc2tUZW1wbGF0ZVNlY3Rpb25zUmVzcG9uc2USeAoZVXBkYXRlVGFza1RlbXBsYXRlU2VjdGlvbhIsLmNvcGlsb3QudjEuVXBkYXRlVGFza1RlbXBsYXRlU2VjdGlvblJlcXVlc3QaLS5jb3BpbG90LnYxLlVwZGF0ZVRhc2tUZW1wbGF0ZVNlY3Rpb25SZXNwb25zZRJ7ChpQcmV2aWV3VGFza1RlbXBsYXRlU2VjdGlvbhItLmNvcGlsb3QudjEuUHJldmlld1Rhc2tUZW1wbGF0ZVNlY3Rpb25SZXF1ZXN0Gi4uY29waWxvdC52MS5QcmV2aWV3VGFza1RlbXBsYXRlU2VjdGlvblJlc3BvbnNlElQKDUV4cG9ydFRhc2tQZGYSIC5jb3BpbG90LnYxLkV4cG9ydFRhc2tQZGZSZXF1ZXN0GiEuY29waWxvdC52MS5FeHBvcnRUYXNrUGRmUmVzcG9uc2UScgoXRXhwb3J0VGFza1Byb2plY3RSZXBvcnQSKi5jb3BpbG90LnYxLkV4cG9ydFRhc2tQcm9qZWN0UmVwb3J0UmVxdWVzdBorLmNvcGlsb3QudjEuRXhwb3J0VGFza1Byb2plY3RSZXBvcnRSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message copilot.v1.TaskTemplate
@@ -422,6 +422,87 @@ export const ExportTaskPdfResponseSchema: GenMessage<ExportTaskPdfResponse> = /*
   messageDesc(file_copilot_v1_tasks_reports, 13);
 
 /**
+ * Plan 11 D26: a project report rendered with a template of the project's hidden workspace. Needs the read role in the
+ * project; a project the caller cannot see is NOT_FOUND. Template data: kind, title, generated_at, project, iteration
+ * (sprint only), items (alias tasks, each with start/target from the view), count, burnup_svg, breakdown (by status), labels.
+ *
+ * @generated from message copilot.v1.ExportTaskProjectReportRequest
+ */
+export type ExportTaskProjectReportRequest = Message<"copilot.v1.ExportTaskProjectReportRequest"> & {
+  /**
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+
+  /**
+   * sprint | roadmap | insights
+   *
+   * @generated from field: string kind = 2;
+   */
+  kind: string;
+
+  /**
+   * Sprint only. Empty: the iteration covering today, else the latest started, else the first.
+   *
+   * @generated from field: string iteration_id = 3;
+   */
+  iterationId: string;
+
+  /**
+   * Empty: the project's first view.
+   *
+   * @generated from field: string view_id = 4;
+   */
+  viewId: string;
+
+  /**
+   * @generated from field: string template_id = 5;
+   */
+  templateId: string;
+
+  /**
+   * Keep only items carrying one of these labels; empty keeps all.
+   *
+   * @generated from field: repeated string labels = 6;
+   */
+  labels: string[];
+};
+
+/**
+ * Describes the message copilot.v1.ExportTaskProjectReportRequest.
+ * Use `create(ExportTaskProjectReportRequestSchema)` to create a new message.
+ */
+export const ExportTaskProjectReportRequestSchema: GenMessage<ExportTaskProjectReportRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 14);
+
+/**
+ * @generated from message copilot.v1.ExportTaskProjectReportResponse
+ */
+export type ExportTaskProjectReportResponse = Message<"copilot.v1.ExportTaskProjectReportResponse"> & {
+  /**
+   * @generated from field: string file_id = 1;
+   */
+  fileId: string;
+
+  /**
+   * @generated from field: string file_name = 2;
+   */
+  fileName: string;
+
+  /**
+   * @generated from field: string content_type = 3;
+   */
+  contentType: string;
+};
+
+/**
+ * Describes the message copilot.v1.ExportTaskProjectReportResponse.
+ * Use `create(ExportTaskProjectReportResponseSchema)` to create a new message.
+ */
+export const ExportTaskProjectReportResponseSchema: GenMessage<ExportTaskProjectReportResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 15);
+
+/**
  * Task reports (C-57, W4): a DOCX template (uploaded first with FilesService.Upload) is cut into sections; every section
  * edit is a new immutable version; an export renders the latest versions with the chosen tasks and returns a PDF file.
  * Every call fails with TASKS_FEATURE_DISABLED until both the "tasks" and "tasks-reports" policies are enabled.
@@ -476,6 +557,14 @@ export const TasksReportsService: GenService<{
     methodKind: "unary";
     input: typeof ExportTaskPdfRequestSchema;
     output: typeof ExportTaskPdfResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.TasksReportsService.ExportTaskProjectReport
+   */
+  exportTaskProjectReport: {
+    methodKind: "unary";
+    input: typeof ExportTaskProjectReportRequestSchema;
+    output: typeof ExportTaskProjectReportResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_copilot_v1_tasks_reports, 0);

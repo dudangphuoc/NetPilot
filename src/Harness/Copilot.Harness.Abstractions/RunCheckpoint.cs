@@ -16,6 +16,8 @@ public sealed class RunCheckpoint
 
     public string? Model { get; set; }
 
+    public Guid? ConnectionId { get; init; }
+
     public string Environment { get; init; } = RunEnvironment.Prod;
 
     public int AgentVersion { get; set; }

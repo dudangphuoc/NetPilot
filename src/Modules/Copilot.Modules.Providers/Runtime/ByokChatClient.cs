@@ -18,7 +18,7 @@ public sealed class ByokChatClient(ConnectionResolver resolver, ChatClientFactor
         var (candidates, instanceAllowed) = await resolver.ResolveAsync(scope, ProviderProtocol.Chat, null, cancellationToken);
         if (candidates.Count == 0)
         {
-            if (fallbackDefault is null || !instanceAllowed) throw new ProviderException(ProviderCodes.NoEligibleModel, "No provider key is available for this user/workspace");
+            if (fallbackDefault is null || !instanceAllowed || scope.ConnectionId is not null) throw new ProviderException(ProviderCodes.NoEligibleModel, "No provider key is available for this user/workspace");
             await foreach (var u in fallbackDefault.GetStreamingResponseAsync(messages, options, cancellationToken)) yield return u;
             yield break;
         }

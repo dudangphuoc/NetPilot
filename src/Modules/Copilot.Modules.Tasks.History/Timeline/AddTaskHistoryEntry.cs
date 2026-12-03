@@ -4,7 +4,6 @@ using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.History.Persistence;
 using Copilot.Modules.Tasks.Persistence;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
 
 namespace Copilot.Modules.Tasks.History.Timeline;
@@ -12,12 +11,11 @@ namespace Copilot.Modules.Tasks.History.Timeline;
 [RequiresPermission("tasks.write")]
 public sealed record AddTaskHistoryEntryCommand(Guid WorkspaceId, string Kind, string Body, Guid? ProjectId, Guid? ItemId) : ICommand<EntryRow>;
 
-public sealed class AddTaskHistoryEntryCommandHandler(IWriteSession db, ICurrentUser user, TaskPolicies policies, IClock clock)
+public sealed class AddTaskHistoryEntryCommandHandler(IWriteSession db, ICurrentUser user, IClock clock)
     : ICommandHandler<AddTaskHistoryEntryCommand, EntryRow>
 {
     public async ValueTask<EntryRow> Handle(AddTaskHistoryEntryCommand c, CancellationToken ct)
     {
-        await policies.RequireEnabledAsync(c.WorkspaceId, TaskFeatures.History, ct);
         var (kind, body) = (HistoryKinds.RequireManual(c.Kind), HistoryKinds.RequireBody(c.Body));
         var projectId = await ResolveProjectAsync(c, ct);
         var userId = user.RequireUser();

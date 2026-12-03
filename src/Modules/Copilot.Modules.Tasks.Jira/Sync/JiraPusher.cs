@@ -4,7 +4,6 @@ using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Jira.Client;
 using Copilot.Modules.Tasks.Jira.Persistence;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -46,7 +45,6 @@ public sealed class JiraPusher(JiraTransactions tx, JiraClientFactory clients, J
     private Task<JiraPushTarget?> TargetAsync(JiraOutboxClaimRow claim, CancellationToken ct) => tx.WriteAsync(async sp =>
     {
         var db = sp.GetRequiredService<IWriteSession>();
-        await sp.GetRequiredService<TaskPolicies>().RequireEnabledAsync(claim.WorkspaceId, TaskFeatures.Jira, ct);
         if (await sp.GetRequiredService<TaskDirectory>().GetItemAsync(claim.WorkspaceId, claim.ItemId, ct) is not { DeletedRemoteAt: null } item) return null;
         var link = await db.LockLinkByItemAsync(claim.WorkspaceId, claim.ItemId, ct);
         var project = link is null && item.ProjectId is { } p ? await db.GetProjectLinkAsync(claim.WorkspaceId, p, ct) : null;

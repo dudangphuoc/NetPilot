@@ -4,12 +4,12 @@ using Copilot.Data;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Jira.Persistence;
-using Copilot.Modules.Tasks.Policies;
+using Copilot.Modules.Tasks.Persistence;
 using Copilot.Security;
 
 namespace Copilot.Modules.Tasks.Jira.Sync;
 
-public sealed partial class JiraIssueSync(IWriteSession db, ItemWriter writer, TaskDirectory directory, TaskPolicies policies, JiraFieldMap map,
+public sealed partial class JiraIssueSync(IWriteSession db, ItemWriter writer, TaskDirectory directory, JiraFieldMap map,
     JiraJournalSync journal, IClock clock)
 {
     public async Task<JiraOutcome> ApplyAsync(JiraConnectionRow connection, JiraIssue issue, bool force, CancellationToken ct)
@@ -25,7 +25,7 @@ public sealed partial class JiraIssueSync(IWriteSession db, ItemWriter writer, T
         var ws = connection.WorkspaceId;
         var item = await directory.GetItemAsync(ws, link.ItemId, ct) ?? throw new NotFoundException("TASKS_ITEM_NOT_FOUND", "No such task");
         var local = await map.LocalAsync(item, connection.StoryPointField.Length > 0, ct);
-        var policy = JiraConflictPolicy.Parse((await policies.GetAsync(ws, TaskFeatures.Jira, ct)).Settings);
+        var policy = JiraConflictPolicy.Parse("");
         var merge = JiraMerge.Merge(Baseline(link.Base, issue), local, issue.Fields, policy, JiraJson.Conflicts(link.Conflict));
         var rename = issue.Key != link.JiraKey && item.Key == link.JiraKey && !await directory.KeyTakenAsync(ws, issue.Key, item.Id, ct);
         TaskItemChange? change = null;
@@ -52,14 +52,11 @@ public sealed partial class JiraIssueSync(IWriteSession db, ItemWriter writer, T
 
     private async Task<JiraOutcome> CreateAsync(JiraConnectionRow connection, JiraIssue issue, CancellationToken ct)
     {
-        Guid? projectId = null;
-        if (ProjectKey().IsMatch(issue.ProjectKey))
-        {
-            projectId = await directory.EnsureProjectAsync(connection.WorkspaceId, issue.ProjectKey, issue.ProjectName, ct);
-            await db.LinkProjectAsync(connection.WorkspaceId, connection.Id, projectId.Value, issue.ProjectKey, clock.UtcNow, ct);
-        }
+        var projectId = (await db.ProjectOfWorkspaceAsync(connection.WorkspaceId, ct))?.Id;
+        if (projectId is { } project && ProjectKey().IsMatch(issue.ProjectKey))
+            await db.LinkProjectAsync(connection.WorkspaceId, connection.Id, project, issue.ProjectKey, clock.UtcNow, ct);
         var draft = await map.DraftAsync(connection.WorkspaceId, projectId, issue, ct);
-        if (await directory.KeyTakenAsync(connection.WorkspaceId, issue.Key, Guid.Empty, ct)) draft = draft with { Key = null };
+        draft = draft with { Key = await FreeKeyAsync(connection.WorkspaceId, issue.Key, ct) };
         var change = await writer.CreateAsync(draft, TaskSources.Jira, ct);
         var linkId = Ids.New();
         await db.InsertLinkAsync(linkId, connection.WorkspaceId, connection.Id, issue.Id, issue.Key, change.ItemId, issue.Updated, JiraJson.Of(issue.Fields),
@@ -67,6 +64,15 @@ public sealed partial class JiraIssueSync(IWriteSession db, ItemWriter writer, T
         await RememberStatusAsync(connection.WorkspaceId, linkId, issue, ct);
         await journal.PullAsync(connection.WorkspaceId, change.ItemId, issue.Journal, ct);
         return JiraOutcome.Created;
+    }
+
+    private async Task<string?> FreeKeyAsync(Guid workspaceId, string key, CancellationToken ct)
+    {
+        if (!await directory.KeyTakenAsync(workspaceId, key, Guid.Empty, ct)) return key;
+        var dash = key.LastIndexOf('-');
+        if (dash <= 0) return null;
+        var next = $"{key[..dash]}-{await db.NextItemNumberAsync(workspaceId, key[..dash], ct)}";
+        return await directory.KeyTakenAsync(workspaceId, next, Guid.Empty, ct) ? null : next;
     }
 
     private Task RememberStatusAsync(Guid workspaceId, Guid linkId, JiraIssue issue, CancellationToken ct) =>

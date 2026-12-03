@@ -1,19 +1,18 @@
 using Copilot.Cqrs;
 using Copilot.Data;
-using Copilot.Modules.Tasks.Extensibility;
+using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.Persistence;
-using Copilot.Modules.Tasks.Policies;
 
 namespace Copilot.Modules.Tasks.Projects;
 
-[RequiresPermission("tasks.read")]
-public sealed record ListTaskProjectsQuery(Guid WorkspaceId) : IQuery<List<ProjectRow>>;
+[Access(AccessKind.Authenticated)]
+public sealed record ListTaskProjectsQuery : IQuery<List<ProjectDetailRow>>;
 
-public sealed class ListTaskProjectsQueryHandler(IReadSession db, TaskPolicies policies) : IQueryHandler<ListTaskProjectsQuery, List<ProjectRow>>
+public sealed class ListTaskProjectsQueryHandler(IReadSession db, ICurrentUser user) : IQueryHandler<ListTaskProjectsQuery, List<ProjectDetailRow>>
 {
-    public async ValueTask<List<ProjectRow>> Handle(ListTaskProjectsQuery q, CancellationToken ct)
+    public async ValueTask<List<ProjectDetailRow>> Handle(ListTaskProjectsQuery q, CancellationToken ct)
     {
-        await policies.RequireEnabledAsync(q.WorkspaceId, TaskFeatures.Core, ct);
-        return await db.ListProjectsAsync(q.WorkspaceId, ct);
+        var projects = await db.ProjectListForUserAsync(user.RequireUser(), ct);
+        return user.KeyWorkspaceId is { } key ? [.. projects.Where(p => p.WorkspaceId == key)] : projects;
     }
 }

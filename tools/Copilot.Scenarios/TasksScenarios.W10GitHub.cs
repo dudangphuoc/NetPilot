@@ -11,7 +11,6 @@ using Copilot.Modules.Tasks.GitHub.Settings;
 using Copilot.Modules.Tasks.GitHub.Sync;
 using Copilot.Modules.Tasks.GitHub.Webhooks;
 using Copilot.Modules.Tasks.Items;
-using Copilot.Modules.Tasks.Policies;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using static Copilot.Scenarios.TasksGitHubScenarios;
@@ -29,39 +28,40 @@ public static class TasksGitHubModeScenarios
     public static IEnumerable<Scenario> All(RunsFixture f)
     {
         var s = new TasksGitHubModeState();
-        yield return new("tasks_github_w10_app_ids_saved_in_admin", () => AppFromAdmin(f));
+        yield return new("tasks_github_w10_project_app_ids_saved", () => ProjectApp(f));
         yield return new("tasks_github_w10_token_settings_admin_only_secret_hidden", () => TokenSettings(f, s));
         yield return new("tasks_github_w10_token_repo_and_connection_test", () => TokenRepo(f, s));
         yield return new("tasks_github_w10_token_mode_reads_reviews_merges_as_owner", () => TokenMerge(f, s));
         yield return new("tasks_github_w10_token_webhook_scoped_to_workspace", () => TokenWebhook(f, s));
     }
 
-    private static async Task<string?> AppFromAdmin(RunsFixture f)
+    private static async Task<string?> ProjectApp(RunsFixture f)
     {
-        Task<bool> Save(Guid user, string appId, bool admin) =>
-            f.As(user, m => m.Send(new SaveTaskGitHubAppCommand(appId, FakeGitHub.ClientId, "", "", null)).AsTask(), instanceAdmin: admin);
-        var member = await Throws<ForbiddenException>(() => Save(f.Frank, FakeGitHub.AppId, false));
-        var badId = await Throws<ValidationException>(() => Save(f.Gina, "app-x", true));
-        await Save(f.Gina, FakeGitHub.AppId, true);
-        var status = await f.As(f.Frank, m => m.Query(new GetTaskGitHubStatusQuery()).AsTask());
+        Task<TaskGitHubProjectApp> Save(Guid user, string appId) =>
+            f.As(user, m => m.Send(new SaveTaskGitHubProjectAppCommand(f.Workspace, appId, FakeGitHub.ClientId, "", "", null)).AsTask());
+        var member = await Throws<ForbiddenException>(() => Save(f.Frank, FakeGitHub.AppId));
+        var badId = await Throws<ValidationException>(() => Save(f.Gina, "app-x"));
+        var saved = await Save(f.Gina, FakeGitHub.AppId);
+        var status = await f.As(f.Gina, m => m.Query(new GetTaskGitHubProjectAppQuery(f.Workspace)).AsTask());
+        var memberRead = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Query(new GetTaskGitHubProjectAppQuery(f.Workspace)).AsTask()));
         var test = await f.As(f.Gina, m => m.Query(new TestTaskGitHubConnectionQuery(f.Workspace)).AsTask());
         var login = await ConnectAsync(f, f.Erin, "erin-gh");
-        var shown = status.ToString();
-        return Expect(member?.Reason == "IAM_INSTANCE_ADMIN_ONLY", $"member saved the App: {member?.Reason ?? "allowed"}")
+        var shown = status.ToString() + saved;
+        return Expect(member?.Reason == "IAM_PERMISSION_DENIED" && memberRead?.Reason == "IAM_PERMISSION_DENIED",
+                $"member saved or read the App: {member?.Reason ?? "allowed"}, {memberRead?.Reason ?? "allowed"}")
             ?? Expect(badId?.Metadata.ContainsKey("app_id") == true, "a non-numeric App ID was accepted")
-            ?? Expect(status is { AppConfigured: true, KeysSaved: true, AppId: FakeGitHub.AppId, ClientId: FakeGitHub.ClientId, ClientSecretSaved: true },
+            ?? Expect(status is { Configured: true, PrivateKeySaved: true, WebhookSecretSaved: true, AppId: FakeGitHub.AppId, ClientId: FakeGitHub.ClientId,
+                ClientSecretSaved: true } && status.WebhookPath == $"/api/webhooks/github/app/{f.Workspace}",
                 $"status after saving ids with blank secrets: {status}")
             ?? Expect(!shown.Contains(WebhookSecret, StringComparison.Ordinal) && !shown.Contains(FakeGitHub.ClientSecret, StringComparison.Ordinal)
                 && !shown.Contains("PRIVATE KEY", StringComparison.Ordinal), $"status leaks a secret: {shown}")
             ?? Expect(test is { Ok: true, Mode: "app", Account: FakeGitHub.AppSlug }, $"App test: {test.Ok} {test.Account} {string.Join(";", test.Problems)}")
-            ?? Expect(login == "erin-gh", $"device flow with the Client ID from Admin: {login}");
+            ?? Expect(login == "erin-gh", $"device flow with the Client ID of the project App: {login}");
     }
 
     private static async Task<string?> TokenSettings(RunsFixture f, TasksGitHubModeState s)
     {
         await SeedWorkspaceAsync(f, s.Workspace);
-        foreach (var feature in new[] { TaskFeatures.Core, TaskFeatures.GitHub })
-            await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(s.Workspace, feature, true, "")).AsTask());
         Task<TaskGitHubSettings> Save(Guid user, string mode, string token, string secret) =>
             f.As(user, m => m.Send(new SaveTaskGitHubSettingsCommand(s.Workspace, mode, token, secret)).AsTask());
         var before = await f.As(f.Frank, m => m.Query(new GetTaskGitHubSettingsQuery(s.Workspace)).AsTask());
@@ -131,17 +131,17 @@ public static class TasksGitHubModeScenarios
         payload["action"] = "opened";
         payload["pull_request"] = f.GitHub.PullJson(71);
         var body = Encoding.UTF8.GetBytes(payload.ToJsonString());
-        Task<bool> Send(string delivery, string secret, Guid? ws) =>
-            f.Anonymous(m => m.Send(new ReceiveGitHubWebhookCommand("pull_request", delivery, WebhookSignature.Sign(secret, body), body, ws)).AsTask());
+        Task<bool> Send(string delivery, string secret, Guid ws, bool app = false) =>
+            f.Anonymous(m => m.Send(new ReceiveGitHubWebhookCommand("pull_request", delivery, WebhookSignature.Sign(secret, body), body, ws, app)).AsTask());
         var appSecret = await Throws<UnauthenticatedException>(() => Send("w10-app-secret", WebhookSecret, s.Workspace));
-        var noWorkspace = await Throws<UnauthenticatedException>(() => Send("w10-no-ws", Secret, null));
+        var noWorkspace = await Throws<UnauthenticatedException>(() => Send("w10-no-app", Secret, s.Workspace, true));
         var appWorkspace = await Throws<UnauthenticatedException>(() => Send("w10-app-ws", Secret, f.Workspace));
         await Send("w10-token-71", Secret, s.Workspace);
         while (await f.Get<GitHubWorkerSteps>().ApplyNextDeliveryAsync(CancellationToken.None)) { }
         var mine = await f.As(f.Frank, m => m.Query(new ListTaskPrsQuery(s.Workspace, s.ItemId)).AsTask());
         var other = await f.As(f.Frank, m => m.Query(new ListWorkspaceTaskPrsQuery(f.Workspace, "", 500)).AsTask());
         return Expect(appSecret is not null && noWorkspace is not null && appWorkspace is not null,
-                $"wrong secret accepted: app {appSecret is null}, no workspace {noWorkspace is null}, app-mode workspace {appWorkspace is null}")
+                $"wrong secret accepted: app {appSecret is null}, App route without an App {noWorkspace is null}, app-mode workspace {appWorkspace is null}")
             ?? Expect(mine.Any(p => p is { Number: 71, LinkedBy: "auto", State: "open" }), $"token workspace: {string.Join(";", mine.Select(p => $"#{p.Number}"))}")
             ?? Expect(other.All(p => p.Number != 71), "a token-mode webhook reached the App workspace");
     }

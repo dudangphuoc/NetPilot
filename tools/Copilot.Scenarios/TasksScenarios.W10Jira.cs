@@ -4,7 +4,6 @@ using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Jira.Connections;
 using Copilot.Modules.Tasks.Jira.Persistence;
 using Copilot.Modules.Tasks.Jira.Status;
-using Copilot.Modules.Tasks.Policies;
 using Npgsql;
 using static Copilot.Scenarios.TasksJiraScenarios;
 using static Copilot.Scenarios.TasksJiraSyncScenarios;
@@ -19,7 +18,7 @@ public static class TasksW10JiraScenarios
         yield return new("tasks_w10_jira_board_change_sends_nothing", () => BoardMoveSendsNothing(f, s));
         yield return new("tasks_w10_jira_push_transition", () => PushTransition(f, s));
         yield return new("tasks_w10_jira_push_refused_reported", () => PushRefused(f, s));
-        yield return new("tasks_w10_jira_import_and_pull_admin_only", () => AdminOnly(f, s));
+        yield return new("tasks_w10_jira_import_and_pull_need_write", () => NeedWrite(f, s));
         yield return new("tasks_w10_jira_import_now_with_jql", () => ImportNow(f, s));
         yield return new("tasks_w10_jira_pull_updates_jira_status", () => Pull(f, s));
         yield return new("tasks_w10_jira_other_workspace_blind", () => OtherWorkspace(f, s));
@@ -33,7 +32,7 @@ public static class TasksW10JiraScenarios
         await WebhookAsync(f, s, remote.Id);
         await DrainAsync(f);
         var after = await ByKeyAsync(f, s, "JRA-2");
-        var link = await LinkAsync(f, f.Workspace, after.Id);
+        var link = await LinkAsync(f, s.Workspace, after.Id);
         return Expect(after.Status == before.Status && after.StatusCategory == before.StatusCategory && after.Version == before.Version,
                 $"board moved: {before.Status}/{before.StatusCategory} v{before.Version} -> {after.Status}/{after.StatusCategory} v{after.Version}")
             ?? Expect(link is { JiraStatus: "Done", JiraStatusCategory: "done" } && link.JiraStatusAt == remote.Updated,
@@ -44,11 +43,11 @@ public static class TasksW10JiraScenarios
     {
         var item = await ByKeyAsync(f, s, "JRA-2");
         var (writes, requests) = (s.Jira.Writes.Count, s.Jira.Requests.Count);
-        await f.As(f.Frank, m => m.Send(new UpdateTaskItemCommand(f.Workspace, item.Id, null,
+        await f.As(f.Frank, m => m.Send(new UpdateTaskItemCommand(s.Workspace, item.Id, null,
             new TaskItemFields { Status = "Review", StatusCategory = "in_progress" })).AsTask());
         await DrainAsync(f);
         var sent = s.Jira.Writes.Skip(writes).ToList();
-        var link = await LinkAsync(f, f.Workspace, item.Id);
+        var link = await LinkAsync(f, s.Workspace, item.Id);
         return Expect(sent.Count == 0, $"board move wrote to Jira: {string.Join(" | ", sent.Select(w => w[..Math.Min(80, w.Length)]))}")
             ?? Expect(s.Jira.Requests.Count == requests, $"board move called Jira {s.Jira.Requests.Count - requests} times")
             ?? Expect(await OutboxAsync(f) == 0, "board move queued a push")
@@ -59,11 +58,11 @@ public static class TasksW10JiraScenarios
     {
         var item = await ByKeyAsync(f, s, "JRA-2");
         var remote = s.Jira.Get("JRA-2");
-        var options = await f.As(f.Frank, m => m.Query(new ListJiraTransitionsQuery(f.Workspace, item.Id)).AsTask());
+        var options = await f.As(f.Frank, m => m.Query(new ListJiraTransitionsQuery(s.Workspace, item.Id)).AsTask());
         var writes = s.Jira.Writes.Count;
-        var link = await f.As(f.Frank, m => m.Send(new PushJiraStatusCommand(f.Workspace, item.Id, "21")).AsTask());
+        var link = await f.As(f.Frank, m => m.Send(new PushJiraStatusCommand(s.Workspace, item.Id, "21")).AsTask());
         var sent = s.Jira.Writes.Skip(writes).ToList();
-        var after = await ItemAsync(f, item.Id);
+        var after = await ItemAsync(f, s, item.Id);
         var timeline = await CountAsync(f, $"SELECT count(*) FROM tasks_history.entries WHERE item_id = '{item.Id}' AND kind = 'task.jira_transitioned'");
         return Expect(options.Select(o => o.ToStatus).Order().SequenceEqual(["In Progress", "To Do"]) && options.Single(o => o.Id == "21").ToCategory == "in_progress",
                 $"transitions: {string.Join(", ", options.Select(o => $"{o.Id}:{o.Name}->{o.ToStatus}/{o.ToCategory}"))}")
@@ -79,10 +78,10 @@ public static class TasksW10JiraScenarios
     {
         var item = await ByKeyAsync(f, s, "JRA-2");
         s.Jira.RefuseTransition = "Resolution is required.";
-        var refused = await Throws<PreconditionException>(() => f.As(f.Frank, m => m.Send(new PushJiraStatusCommand(f.Workspace, item.Id, "31")).AsTask()));
+        var refused = await Throws<PreconditionException>(() => f.As(f.Frank, m => m.Send(new PushJiraStatusCommand(s.Workspace, item.Id, "31")).AsTask()));
         s.Jira.RefuseTransition = null;
-        var unknown = await Throws<PreconditionException>(() => f.As(f.Frank, m => m.Send(new PushJiraStatusCommand(f.Workspace, item.Id, "99")).AsTask()));
-        var bad = await Throws<ValidationException>(() => f.As(f.Frank, m => m.Send(new PushJiraStatusCommand(f.Workspace, item.Id, "x; drop")).AsTask()));
+        var unknown = await Throws<PreconditionException>(() => f.As(f.Frank, m => m.Send(new PushJiraStatusCommand(s.Workspace, item.Id, "99")).AsTask()));
+        var bad = await Throws<ValidationException>(() => f.As(f.Frank, m => m.Send(new PushJiraStatusCommand(s.Workspace, item.Id, "x; drop")).AsTask()));
         return Expect(refused?.Reason == "TASKS_JIRA_TRANSITION_REFUSED" && refused.Message.Contains("Resolution is required.", StringComparison.Ordinal),
                 $"refused: {refused?.Reason} {refused?.Message}")
             ?? Expect(unknown?.Reason == "TASKS_JIRA_TRANSITION_UNAVAILABLE", $"unknown transition: {unknown?.Reason ?? "accepted"}")
@@ -90,14 +89,14 @@ public static class TasksW10JiraScenarios
             ?? Expect(s.Jira.Get("JRA-2").Status == "In Progress", $"Jira status after refusals: {s.Jira.Get("JRA-2").Status}");
     }
 
-    private static async Task<string?> AdminOnly(RunsFixture f, JiraScenarioState s)
+    private static async Task<string?> NeedWrite(RunsFixture f, JiraScenarioState s)
     {
         var item = await ByKeyAsync(f, s, "JRA-1");
-        var import = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(new ImportJiraIssuesCommand(f.Workspace, s.Connection, null)).AsTask()));
-        var one = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(new PullJiraStatusCommand(f.Workspace, item.Id, null)).AsTask()));
-        var all = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(new PullJiraStatusCommand(f.Workspace, null, null)).AsTask()));
-        return Expect(import?.Reason == "IAM_PERMISSION_DENIED", $"member import: {import?.Reason ?? "allowed"}")
-            ?? Expect(one?.Reason == "IAM_PERMISSION_DENIED" && all?.Reason == "IAM_PERMISSION_DENIED", $"member pull: {one?.Reason ?? "allowed"}, {all?.Reason ?? "allowed"}");
+        var import = await Throws<ForbiddenException>(() => f.As(f.Erin, m => m.Send(new ImportJiraIssuesCommand(s.Workspace, s.Connection, null)).AsTask()));
+        var one = await Throws<ForbiddenException>(() => f.As(f.Erin, m => m.Send(new PullJiraStatusCommand(s.Workspace, item.Id, null)).AsTask()));
+        var all = await Throws<ForbiddenException>(() => f.As(f.Erin, m => m.Send(new PullJiraStatusCommand(s.Workspace, null, null)).AsTask()));
+        return Expect(import?.Reason == "IAM_PERMISSION_DENIED", $"read member import: {import?.Reason ?? "allowed"}")
+            ?? Expect(one?.Reason == "IAM_PERMISSION_DENIED" && all?.Reason == "IAM_PERMISSION_DENIED", $"read member pull: {one?.Reason ?? "allowed"}, {all?.Reason ?? "allowed"}");
     }
 
     private static async Task<string?> ImportNow(RunsFixture f, JiraScenarioState s)
@@ -106,9 +105,9 @@ public static class TasksW10JiraScenarios
         var cursor = await CursorAsync(f, s);
         var run = await ImportAsync(f, s, "project = JRA AND labels is EMPTY");
         var again = await ImportAsync(f, s, null);
-        var bad = await Throws<ValidationException>(() => f.As(f.Gina, m => m.Send(new ImportJiraIssuesCommand(f.Workspace, s.Connection, "project = JRA ORDER BY key")).AsTask()));
+        var bad = await Throws<ValidationException>(() => f.As(f.Gina, m => m.Send(new ImportJiraIssuesCommand(s.Workspace, s.Connection, "project = JRA ORDER BY key")).AsTask()));
         var item = await ByKeyAsync(f, s, added.Key);
-        var link = await LinkAsync(f, f.Workspace, item.Id);
+        var link = await LinkAsync(f, s.Workspace, item.Id);
         return Expect(run.Run is { Trigger: "manual", Status: "succeeded", Created: 1 }, $"import: {run.Run.Trigger} {run.Run.Status} c={run.Run.Created} {run.Run.Error}")
             ?? Expect(run.Search?.Contains("(project = JRA AND labels is EMPTY)", StringComparison.Ordinal) == true, $"search: {run.Search}")
             ?? Expect(again.Run is { Created: 0, Status: "succeeded" } && again.Search?.Contains("(project = JRA)", StringComparison.Ordinal) == true,
@@ -123,14 +122,14 @@ public static class TasksW10JiraScenarios
         var item = await ByKeyAsync(f, s, "JRA-1");
         s.Jira.Move("JRA-1", "Review");
         s.Jira.Edit("JRA-1", i => i.Summary = "Kéo về bằng nút");
-        var one = await PullAsync(f, item.Id, null);
-        var after = await ItemAsync(f, item.Id);
-        var link = await LinkAsync(f, f.Workspace, item.Id);
-        var project = await PullAsync(f, null, s.Project);
-        var all = await PullAsync(f, null, null);
-        var links = await CountAsync(f, $"SELECT count(*) FROM tasks_jira.links WHERE workspace_id = '{f.Workspace}'");
+        var one = await PullAsync(f, s, item.Id, null);
+        var after = await ItemAsync(f, s, item.Id);
+        var link = await LinkAsync(f, s.Workspace, item.Id);
+        var project = await PullAsync(f, s, null, s.Project);
+        var all = await PullAsync(f, s, null, null);
+        var links = await CountAsync(f, $"SELECT count(*) FROM tasks_jira.links WHERE workspace_id = '{s.Workspace}'");
         var inProject = await CountAsync(f, $"SELECT count(*) FROM tasks_jira.links l JOIN tasks.items i ON i.workspace_id = l.workspace_id AND i.id = l.item_id "
-            + $"WHERE l.workspace_id = '{f.Workspace}' AND i.project_id = '{s.Project}'");
+            + $"WHERE l.workspace_id = '{s.Workspace}' AND i.project_id = '{s.Project}'");
         return Expect(one is { Requested: 1, Updated: 1, Failed: 0, Missing: 0 }, $"pull one: {one}")
             ?? Expect(after.Title == "Kéo về bằng nút" && after.Status == item.Status && after.StatusCategory == item.StatusCategory,
                 $"after pull: {after.Title} {after.Status}/{after.StatusCategory}")
@@ -160,18 +159,18 @@ public static class TasksW10JiraScenarios
     private static Task<JiraItemLinkRow?> LinkAsync(RunsFixture f, Guid workspace, Guid itemId) =>
         f.As(f.Frank, m => m.Query(new GetTaskJiraLinkQuery(workspace, itemId)).AsTask());
 
-    private static Task<Copilot.Modules.Tasks.Jira.Sync.JiraPullResult> PullAsync(RunsFixture f, Guid? item, Guid? project) =>
-        f.As(f.Gina, m => m.Send(new PullJiraStatusCommand(f.Workspace, item, project)).AsTask());
+    private static Task<Copilot.Modules.Tasks.Jira.Sync.JiraPullResult> PullAsync(RunsFixture f, JiraScenarioState s, Guid? item, Guid? project) =>
+        f.As(f.Gina, m => m.Send(new PullJiraStatusCommand(s.Workspace, item, project)).AsTask());
 
     private static async Task<(JiraSyncRunRow Run, string? Search)> ImportAsync(RunsFixture f, JiraScenarioState s, string? jql)
     {
         var writes = s.Jira.Writes.Count;
-        var run = await f.As(f.Gina, m => m.Send(new ImportJiraIssuesCommand(f.Workspace, s.Connection, jql)).AsTask());
+        var run = await f.As(f.Gina, m => m.Send(new ImportJiraIssuesCommand(s.Workspace, s.Connection, jql)).AsTask());
         return (run, s.Jira.Writes.Skip(writes).FirstOrDefault(w => w.Contains("/search/jql", StringComparison.Ordinal)));
     }
 
     private static async Task<DateTimeOffset?> CursorAsync(RunsFixture f, JiraScenarioState s) =>
-        (await f.As(f.Frank, m => m.Query(new ListJiraConnectionsQuery(f.Workspace)).AsTask())).Single(c => c.Id == s.Connection).Cursor;
+        (await f.As(f.Frank, m => m.Query(new ListJiraConnectionsQuery(s.Workspace)).AsTask())).Single(c => c.Id == s.Connection).Cursor;
 
     private static async Task<Guid> WorkspaceAsync(RunsFixture f)
     {
@@ -189,8 +188,6 @@ public static class TasksW10JiraScenarios
             cmd.Parameters.AddWithValue("frank", f.Frank);
             await cmd.ExecuteNonQueryAsync();
         }
-        foreach (var feature in new[] { TaskFeatures.Core, TaskFeatures.Jira })
-            await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(id, feature, true, "")).AsTask());
         return id;
     }
 }

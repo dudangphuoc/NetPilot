@@ -3,19 +3,19 @@ using Copilot.Data;
 using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Persistence;
-using Copilot.Modules.Tasks.Policies;
+using Copilot.Modules.Tasks.Access;
 
 namespace Copilot.Modules.Tasks.Items;
 
 [RequiresPermission("tasks.write")]
 public sealed record UpdateTaskItemCommand(Guid WorkspaceId, Guid ItemId, int? ExpectedVersion, TaskItemFields Fields) : ICommand<ItemRow>;
 
-public sealed class UpdateTaskItemCommandHandler(IWriteSession db, ICurrentUser user, TaskPolicies policies, ItemWriter writer)
+public sealed class UpdateTaskItemCommandHandler(IWriteSession db, ICurrentUser user, ProjectAccess access, ItemWriter writer)
     : ICommandHandler<UpdateTaskItemCommand, ItemRow>
 {
     public async ValueTask<ItemRow> Handle(UpdateTaskItemCommand c, CancellationToken ct)
     {
-        await policies.RequireEnabledAsync(c.WorkspaceId, TaskFeatures.Core, ct);
+        await access.RequireWorkspaceAsync(c.WorkspaceId, ProjectRole.Write, ct);
         if (c.Fields.DeletedRemoteAt is not null || c.Fields.Key is not null)
             throw new ValidationException(new Dictionary<string, string> { [c.Fields.Key is null ? "deleted_remote_at" : "key"] = "Set only by synchronisation" });
         var actor = user.UserId is { } u ? await db.FindPersonByUserAsync(c.WorkspaceId, u, ct) : null;

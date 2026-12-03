@@ -6,7 +6,6 @@ using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Persistence;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Modules.Tasks.Reports.Exports;
 using Copilot.Modules.Tasks.Reports.Rendering;
 using Copilot.Modules.Tasks.Reports.Templates;
@@ -38,14 +37,13 @@ public static class TasksReportsFixScenarios
         await ExportWithAsync(f, sink, template, [a]);
         var data = ReportData.Build("t", [new ItemRow(a, f.Workspace, null, "T-1", "x", "", "s", "<b>done</b>", null, null, null, null, null, null, [], null,
             DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch, 1)], new Dictionary<Guid, string>(), DateTimeOffset.UnixEpoch);
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Reports, false, "")).AsTask());
         var off = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(new ExportTaskPdfCommand(f.Workspace, template, [a])).AsTask()));
         var body = sink.Bodies.SingleOrDefault() ?? "";
         return Expect(result.ContentType == "application/pdf", $"batch export: {result.FileName}")
             ?? Expect(missing?.Reason == "TASKS_ITEM_NOT_FOUND", $"missing item: {missing?.Reason ?? "exported"}")
             ?? Expect(body.Contains(@"Mẫu \*đậm\* \[x\]\(y\)", StringComparison.Ordinal), $"timeline body: {body}")
             ?? Expect(data["task"]?["status_category"]?.GetValue<string>() == "&lt;b&gt;done&lt;/b&gt;", $"status_category: {data["task"]?["status_category"]}")
-            ?? Expect(off?.Reason == "TASKS_FEATURE_DISABLED", $"reports off: {off?.Reason ?? "exported"}");
+            ?? Expect(off is null, $"reports still gated by a policy: {off?.Reason}");
     }
 
     private static async Task<string?> Cleanup(RunsFixture f)
@@ -55,7 +53,6 @@ public static class TasksReportsFixScenarios
         var before = await LiveFilesAsync(f);
         var failed = await Throws<InvalidOperationException>(() => ExportWithAsync(f, new ScenarioTimelineSink(true), template, [item]));
         var after = await LiveFilesAsync(f);
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Reports, false, "")).AsTask());
         return Expect(failed?.Message == "scenario sink failure", $"export error: {failed?.Message ?? "none"}")
             ?? Expect(after == before, $"live generated files {before} -> {after}");
     }
@@ -72,7 +69,6 @@ public static class TasksReportsFixScenarios
         try { failed = await Throws<PostgresException>(() => f.As(f.Frank, m => m.Send(new ExportTaskPdfCommand(f.Workspace, template, [item])).AsTask())); }
         finally { await ExecAsync(f, "DROP TRIGGER scenario_commit_trap ON tasks_reports.exports; DROP FUNCTION scenario_commit_trap()"); }
         var after = await LiveFilesAsync(f);
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Reports, false, "")).AsTask());
         return Expect(failed?.MessageText == "scenario commit failure", $"commit error: {failed?.MessageText ?? "none"}")
             ?? Expect(after == before, $"live generated files after a failed commit {before} -> {after}");
     }
@@ -89,7 +85,7 @@ public static class TasksReportsFixScenarios
     {
         var db = sp.GetRequiredService<IWriteSession>();
         await db.BeginAsync(CancellationToken.None);
-        var exporter = new PdfTaskExporter(db, sp.GetRequiredService<ICurrentUser>(), sp.GetRequiredService<TaskPolicies>(), sp.GetRequiredService<ReportComposer>(),
+        var exporter = new PdfTaskExporter(db, sp.GetRequiredService<ICurrentUser>(), sp.GetRequiredService<ReportComposer>(),
             sp.GetRequiredService<ReportSandbox>(), sp.GetRequiredService<FileStore>(), [sink], sp.GetRequiredService<IClock>(),
             sp.GetRequiredService<IAfterRollback>());
         try
@@ -105,8 +101,6 @@ public static class TasksReportsFixScenarios
 
     private static async Task<Guid> TemplateAsync(RunsFixture f, string name)
     {
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Core, true, "")).AsTask());
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Reports, true, "")).AsTask());
         var bytes = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "task-template.docx"));
         var file = await f.As(f.Frank, m => m.Send(new UploadFileCommand(f.Workspace, "task-template.docx", DocxType, bytes)).AsTask());
         return (await f.As(f.Frank, m => m.Send(new UploadTaskTemplateCommand(f.Workspace, name, file.Id)).AsTask())).Id;

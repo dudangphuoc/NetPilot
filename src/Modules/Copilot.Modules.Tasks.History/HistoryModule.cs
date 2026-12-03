@@ -20,8 +20,12 @@ public sealed class HistoryModule : IHarnessModule
         services.AddSingleton<ITaskTimelineSink, HistorySink>();
         services.AddSingleton<TimelineKnowledgeSteps>();
         services.AddHostedService<TimelineKnowledgeWorker>();
+        services.AddSingleton<ProjectKnowledgeSteps>();
+        services.AddHostedService<ProjectKnowledgeFeed>();
         services.AddScoped<ReleaseCollector>();
         services.AddScoped<ReleaseDrafts>();
+        services.AddSingleton<Copilot.Modules.Tasks.Bot.IBotJobStep, BotReleaseDraftStep>();
+        services.AddScoped<ReleaseDocuments>();
         services.AddSingleton(sp => ActivatorUtilities.CreateInstance<ReleaseComposer>(sp, configuration["Tasks:ReleaseDraftSuffix"] ?? "/no_think"));
         services.AddSingleton(HistoryTools.Plugin);
         services.AddSingleton<AITool>(sp => HistoryTools.Search(sp.GetRequiredService<IServiceScopeFactory>()));

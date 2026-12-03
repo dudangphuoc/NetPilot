@@ -1,13 +1,13 @@
-using System.Text;
 using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Identity.Access;
+using Copilot.Modules.Tasks.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Jira.Client;
 using Copilot.Modules.Tasks.Jira.Persistence;
 using Copilot.Modules.Tasks.Jira.Sync;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
+using System.Text;
 
 namespace Copilot.Modules.Tasks.Jira.Connections;
 
@@ -22,12 +22,12 @@ public sealed record SaveJiraConnectionCommand(Guid WorkspaceId, Guid? Id, strin
     }
 }
 
-public sealed class SaveJiraConnectionCommandHandler(IWriteSession db, ICurrentUser user, TaskPolicies policies, SecretBox box, JiraOptions options, IClock clock)
+public sealed class SaveJiraConnectionCommandHandler(ProjectAccess access, IWriteSession db, ICurrentUser user, SecretBox box, JiraOptions options, IClock clock)
     : ICommandHandler<SaveJiraConnectionCommand, Guid>
 {
     public async ValueTask<Guid> Handle(SaveJiraConnectionCommand command, CancellationToken ct)
     {
-        await policies.RequireEnabledAsync(command.WorkspaceId, TaskFeatures.Jira, ct);
+        await access.RequireWorkspaceAsync(command.WorkspaceId, ProjectRole.Admin, ct);
         var now = clock.UtcNow;
         var c = JiraConnectionRules.Normalize(command, options, now);
         var id = c.Id ?? Ids.New();

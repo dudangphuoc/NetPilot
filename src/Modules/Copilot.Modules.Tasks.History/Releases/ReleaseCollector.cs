@@ -1,17 +1,20 @@
 using Copilot.Cqrs;
 using Copilot.Data;
+using Copilot.Modules.Knowledge.Ingestion;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.History.Persistence;
 using Copilot.Modules.Tasks.History.Timeline;
 using Copilot.Modules.Tasks.Persistence;
 using Copilot.Security;
+using Microsoft.Extensions.Logging;
 
 namespace Copilot.Modules.Tasks.History.Releases;
 
-public sealed class ReleaseCollector(IReadSession db, ITaskPrSource prs, IClock clock)
+public sealed class ReleaseCollector(IReadSession db, ITaskPrSource prs, IClock clock, KnowledgeSearch knowledge, ILogger<ReleaseCollector> log)
 {
     public const int MaxTasks = 500;
     public const int MaxDecisions = 200;
+    public const int MaxKnowledge = 6;
 
     public async Task<ReleaseCollection> CollectAsync(Guid workspaceId, Guid? projectId, DateTimeOffset? from, DateTimeOffset? to, string? version,
         CancellationToken ct)
@@ -34,5 +37,28 @@ public sealed class ReleaseCollector(IReadSession db, ITaskPrSource prs, IClock 
         if (string.IsNullOrWhiteSpace(version)) return last?.RangeTo;
         var same = await db.LatestPublishedVersionAsync(workspaceId, projectId, version.Trim(), ct);
         return same is null ? last?.RangeTo : same.RangeFrom;
+    }
+
+    public async Task<ReleaseSources> SourcesAsync(Guid workspaceId, Guid userId, ReleaseCollection collected, string version, CancellationToken ct)
+    {
+        Guid[] ids = [.. collected.Tasks.Select(t => t.ItemId)];
+        List<ReleaseItemDetailRow> items = ids.Length == 0 ? [] : await db.ListReleaseItemDetailsAsync(workspaceId, ids, ct);
+        List<ReleaseJiraLinkRow> jira = ids.Length == 0 ? [] : await db.ListReleaseJiraLinksAsync(workspaceId, ids, ct);
+        var query = string.Join(' ', [$"release {version}", .. items.Take(20).Select(i => i.Title)]);
+        return new ReleaseSources(items, jira.ToDictionary(j => j.ItemId), await KnowledgeAsync(workspaceId, userId, query, ct));
+    }
+
+    private async Task<List<string>> KnowledgeAsync(Guid workspaceId, Guid userId, string query, CancellationToken ct)
+    {
+        try
+        {
+            var (hits, related) = await knowledge.SearchAsync(workspaceId, userId, null, query, MaxKnowledge, ct);
+            return [.. hits.Select(h => $"{h.SourceName}: {h.Text}"), .. related.Select(r => $"{r[0]} —{r[1]}→ {r[2]}")];
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            log.LogWarning(e, "release draft of workspace {Workspace} goes on without project knowledge", workspaceId);
+            return [];
+        }
     }
 }

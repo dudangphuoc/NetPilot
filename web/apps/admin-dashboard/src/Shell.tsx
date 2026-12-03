@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, Building2, ClipboardList, IdCard, KeySquare, Bot, CheckCheck, FileText, FlaskConical, Gauge, ListChecks, BarChart3, BookOpen, Workflow, Network, KeyRound, Layers, LogOut, Menu, Search, Plug, Power, Scale, ScrollText, Shield, Sparkles, UserCog, Users, Wrench } from "lucide-react";
+import { Activity, Building2, IdCard, KeySquare, Bot, CheckCheck, FileText, FlaskConical, Gauge, ListChecks, BarChart3, BookOpen, Workflow, Network, KeyRound, Layers, LogOut, Menu, Search, Plug, Power, Scale, ScrollText, Shield, Sparkles, UserCog, Users, Wrench } from "lucide-react";
 import { api } from "@copilot/client";
 import { Empty, Logo, useCan, useSession, useWorkspaceId, t, LanguageSwitch } from "@copilot/ui";
 import { CommandPalette } from "./CommandPalette";
@@ -25,7 +25,6 @@ export const groups: { title: string; items: Item[] }[] = [
     { to: "/policies", label: "Policies", icon: <Shield size={16} />, perm: "gov.write" },
     { to: "/members", label: "Thành viên & key", icon: <Users size={16} />, perm: "member.manage" },
     { to: "/profile", label: "Hồ sơ trợ lý", icon: <IdCard size={16} />, perm: "workspace.read" },
-    { to: "/tasks", label: "Task", icon: <ClipboardList size={16} />, perm: "tasks.admin" },
   ] },
   { title: "Quản trị hệ thống", items: [
     { to: "/workspaces", label: "Workspace", icon: <Building2 size={16} />, perm: "instance" },
