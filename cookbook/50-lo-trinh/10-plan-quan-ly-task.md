@@ -558,3 +558,11 @@ Review chỉ trả lỗi chặn; nit vào BACKLOG. Một vòng sửa ở commit 
 - DEVIATION: TASK-15 chỉ sửa phía sink; "kiểm ở bên gửi" nằm ở Reports/GitHub/lõi (ngoài phạm vi). Khoá ngoại `project_id`/`item_id` sai vẫn làm lỗi transaction bên gửi.
 - DEVIATION: TASK-37 chưa làm (lý do ở 50/05 §7): cần chốt nghiệp vụ trước khi cho `tasks-history` tham chiếu `knowledge`.
 - Chưa kiểm: phản chứng TASK-35 (chạy song song khi bỏ khoá); bấm UI tab Thống kê trên trình duyệt; `release_draft` với model thật.
+### Sửa backlog lõi + Reports — 2026-12-03 (TASK-01…06, 20…23)
+- Kiểm chung: build `0 Error(s)`; CodeGate `gate: 0 enforced violations (0 new, 0 in baseline, 0 fixed)`; `buf lint` OK; không sửa web, không thêm migration (48).
+- Kịch bản (Postgres `copilot/postgres:age` tạm `tasks-fix-core-pg`, đã xoá): `PASS db_migrations_applied`, 6 kịch bản mới `tasks_fix_*` (writer ngoài transaction ⇒ `InvalidOperationException`, không ghi; hai transaction cùng key ⇒ bên sau `TASKS_ITEM_KEY_TAKEN`, 1 dòng; sửa tiêu đề task có 60 nhãn cũ được, patch 51 nhãn/tiêu đề rỗng chỉ báo trường đó; sự kiện tạo có `reporter_person_id`; nối user ngoài workspace ⇒ lỗi `user_id`, sửa người giữ user đã rời vẫn được; xuất PDF đọc task một query, id lạ ⇒ `TASKS_ITEM_NOT_FOUND`, tên template escape Markdown, `status_category` escape HTML, Reports tắt ⇒ `TASKS_FEATURE_DISABLED`; bước ghi sau khi lưu PDF lỗi ⇒ file bị xoá mềm); mọi `tasks_*` PASS (46); 235/253, 18 FAIL môi trường (`../policies`, model `bge-m3`).
+- TASK-02: đường `KeyGuard` đã có; kịch bản đua hai transaction chứng minh 23505 ra `TASKS_ITEM_KEY_TAKEN`, không đổi mã.
+- TASK-03: `ItemRules.NormalizePatch` chỉ kiểm và chuẩn hoá trường có trong patch; trường không đổi giữ nguyên giá trị cũ (không sinh sự kiện giả).
+- TASK-20: không chung transaction được (`FileStore` ghi ở scope riêng) ⇒ lỗi sau khi lưu thì `FileStore.DeleteAsync` rồi ném lại. Commit của UnitOfWork lỗi sau khi exporter trả về vẫn để lại file (chưa xử lý).
+- DEVIATION: kiểm membership bằng query riêng `Copilot.Modules.Tasks/Sql/Iam/IsWorkspaceMember.sql` (gọi `GetMemberRoleAsync` của Identity bị `CPARCH002`); ghi bẫy vào `20/11`.
+- Chưa kiểm: lượt `(stack)`; thân dòng thời gian `task.created/updated` của `ItemWriter` vẫn chưa escape Markdown tiêu đề (ngoài backlog).

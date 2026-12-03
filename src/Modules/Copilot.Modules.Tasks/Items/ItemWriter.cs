@@ -10,7 +10,7 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
 {
     public async Task<TaskItemChange> CreateAsync(TaskItemDraft d, string source, CancellationToken ct)
     {
-        RequireSource(source);
+        RequireWritable(source);
         await RequireRefsAsync(d.WorkspaceId, d.ProjectId, d.AssigneePersonId, ct);
         var at = d.At ?? clock.UtcNow;
         var id = Ids.New();
@@ -25,10 +25,10 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
 
     public async Task<TaskItemChange?> ApplyAsync(TaskItemPatch patch, string source, CancellationToken ct)
     {
-        RequireSource(source);
+        RequireWritable(source);
         var current = await db.LockItemAsync(patch.WorkspaceId, patch.ItemId, ct) ?? throw new NotFoundException("TASKS_ITEM_NOT_FOUND", "No such task");
         if (patch.ExpectedVersion is { } expected && expected != current.Version) throw new ConcurrencyConflictException();
-        var next = ItemRules.Normalize(ItemPatching.Apply(current, patch.Fields));
+        var next = ItemRules.NormalizePatch(current, patch.Fields);
         var fields = ItemDiff.Compute(current, next);
         if (fields.Count == 0) return null;
         if (next.ProjectId != current.ProjectId || next.AssigneePersonId != current.AssigneePersonId)
@@ -76,8 +76,9 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
             throw new ValidationException(new Dictionary<string, string> { ["refs"] = "Project or assignee does not belong to this workspace" });
     }
 
-    private static void RequireSource(string source)
+    private void RequireWritable(string source)
     {
         if (!TaskSources.IsKnown(source)) throw new ArgumentOutOfRangeException(nameof(source), source, "Unknown task source");
+        if (!db.InTransaction) throw new InvalidOperationException("ItemWriter must run inside an open write transaction");
     }
 }

@@ -19,7 +19,7 @@ public static class ReportData
     private static JsonObject Task(ItemRow i, IReadOnlyDictionary<Guid, string> people) => new()
     {
         ["key"] = HtmlText.Escape(i.Key), ["title"] = HtmlText.Escape(i.Title), ["description"] = HtmlText.Escape(i.Description),
-        ["status"] = HtmlText.Escape(i.Status), ["status_category"] = i.StatusCategory, ["priority"] = HtmlText.Escape(i.Priority),
+        ["status"] = HtmlText.Escape(i.Status), ["status_category"] = HtmlText.Escape(i.StatusCategory), ["priority"] = HtmlText.Escape(i.Priority),
         ["assignee"] = HtmlText.Escape(Person(i.AssigneePersonId, people)), ["reporter"] = HtmlText.Escape(Person(i.ReporterPersonId, people)),
         ["due_at"] = i.DueAt?.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "",
         ["story_points"] = i.StoryPoints?.ToString("0.##", CultureInfo.InvariantCulture) ?? "",

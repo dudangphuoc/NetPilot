@@ -99,6 +99,9 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
   `bin/`, `obj/`, `node_modules/` — khi đó csproj chưa track cũng bị tính.
 - `strip-comments.mjs` phải duyệt cả token (`getChildren`), không chỉ node (`forEachChild`): comment đứng trước `}` của
   khối rỗng (`catch { /* … */ }`) nằm trong trivia của token đóng ngoặc, không thuộc node nào.
+- Module cần đọc bảng của module khác: gọi hàm SQL sinh của module đó (vd. `GetMemberRoleAsync` của Identity) bị
+  `CPARCH002`; viết query riêng trong thư mục mang tên schema đích (`Tasks/Sql/Iam/IsWorkspaceMember.sql`) thì qua
+  `CPSQL020`. Một query chỉ được chạm một schema ngoài schema của thư mục: tách phần đọc `tasks.*` ra file khác.
 
 ## Kịch bản nghiệm thu
 
