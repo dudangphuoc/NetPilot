@@ -229,6 +229,8 @@ message TaskComment {
   // Id in the source system; for a Copilot entry pushed to system S: "S:<id>".
   string external_id = 7;
   google.protobuf.Timestamp at = 8;
+  // Why the target system refused this Copilot entry for good ("<system> <status>: <detail>"); empty when not refused.
+  string push_error = 9;
 }
 
 message TaskWorklog {
@@ -242,6 +244,8 @@ message TaskWorklog {
   string source = 7;
   string external_id = 8;
   string note = 9;
+  // Same as TaskComment.push_error.
+  string push_error = 10;
 }
 
 message ListTaskCommentsRequest {

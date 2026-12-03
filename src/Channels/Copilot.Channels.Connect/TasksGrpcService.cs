@@ -105,7 +105,7 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
         response.Comments.AddRange(rows.Select(c => new V1.TaskComment
         {
             Id = c.Id.ToString(), ItemId = c.ItemId.ToString(), AuthorPersonId = c.AuthorPersonId?.ToString() ?? "", AuthorName = c.AuthorName ?? "",
-            Body = c.Body, Source = c.Source, ExternalId = c.ExternalId ?? "", At = Timestamp.FromDateTimeOffset(c.At),
+            Body = c.Body, Source = c.Source, ExternalId = c.ExternalId ?? "", At = Timestamp.FromDateTimeOffset(c.At), PushError = c.PushError ?? "",
         }));
         return response;
     }
@@ -123,7 +123,7 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
         response.Worklogs.AddRange(rows.Select(w => new V1.TaskWorklog
         {
             Id = w.Id.ToString(), ItemId = w.ItemId.ToString(), PersonId = w.PersonId?.ToString() ?? "", PersonName = w.PersonName ?? "", Seconds = w.Seconds,
-            StartedAt = Timestamp.FromDateTimeOffset(w.StartedAt), Source = w.Source, ExternalId = w.ExternalId ?? "", Note = w.Note,
+            StartedAt = Timestamp.FromDateTimeOffset(w.StartedAt), Source = w.Source, ExternalId = w.ExternalId ?? "", Note = w.Note, PushError = w.PushError ?? "",
         }));
         return response;
     }

@@ -11,12 +11,20 @@ public sealed class JiraHistoryFetch(JiraClient client)
         var changes = await client.StatusChangesAsync(issue.Id, ct);
         if (changes.Count == 0) return issue;
         categories ??= await client.StatusCategoriesAsync(ct);
-        var ordered = changes.OrderBy(c => c.At).Select(c => c with { FromCategory = Category(issue, c.From), ToCategory = Category(issue, c.To) });
-        return issue with { History = [.. ordered] };
+        List<JiraStatusChange> ordered = [with(capacity: changes.Count)];
+        string? previous = null;
+        foreach (var change in changes.OrderBy(c => c.At))
+        {
+            var from = Category(issue, change.From) ?? previous ?? "todo";
+            var to = Category(issue, change.To) ?? from;
+            ordered.Add(change with { FromCategory = from, ToCategory = to });
+            previous = to;
+        }
+        return issue with { History = ordered };
     }
 
-    private string Category(JiraIssue issue, string? status) =>
-        status is null ? "todo"
+    private string? Category(JiraIssue issue, string? status) =>
+        status is null ? null
         : string.Equals(status, issue.Fields[JiraField.Status], StringComparison.OrdinalIgnoreCase) ? issue.StatusCategory
-        : categories!.GetValueOrDefault(status, "todo");
+        : categories!.GetValueOrDefault(status);
 }

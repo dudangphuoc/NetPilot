@@ -65,11 +65,11 @@ public sealed class FakeJira : IAsyncDisposable
             ["id"] = (nextId++).ToString(CultureInfo.InvariantCulture), ["author"] = Person(account), ["body"] = Issue.Adf(text), ["created"] = Issue.Stamp(clock),
         }));
 
-    public void Worklog(string key, string account, int seconds) =>
+    public void Worklog(string key, string account, int seconds, string? note = null) =>
         Edit(key, i => i.Worklogs.Add(new JsonObject
         {
             ["id"] = (nextId++).ToString(CultureInfo.InvariantCulture), ["author"] = Person(account), ["timeSpentSeconds"] = seconds,
-            ["started"] = Issue.Stamp(clock),
+            ["started"] = Issue.Stamp(clock), ["comment"] = note is null ? null : Issue.Adf(note),
         }));
 
     public void Move(string key, string to)

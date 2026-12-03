@@ -24,6 +24,7 @@ public static class TasksJiraFixScenarios
         yield return new("tasks_jira_fix_site_change_refused_with_links", () => SiteChange(f, s));
         yield return new("tasks_jira_fix_journal_refusals_do_not_block_outbox", () => Refusals(f, s));
         yield return new("tasks_jira_fix_conflicts_filtered_by_item", () => ConflictFilter(f, s));
+        foreach (var review in TasksJiraReviewScenarios.All(f, s)) yield return review;
     }
 
     private static async Task<string?> SiteChange(RunsFixture f, JiraScenarioState s)

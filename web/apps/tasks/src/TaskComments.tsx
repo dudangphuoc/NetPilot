@@ -43,6 +43,18 @@ function Comment({ comment }: { comment: TaskComment }) {
         <span className="ml-auto"><RelTime at={comment.at} /></span>
       </div>
       <Markdown text={comment.body} />
+      <PushRefused error={comment.pushError} />
     </li>
+  );
+}
+
+export function PushRefused({ error }: { error: string }) {
+  if (!error) return null;
+  const reason = error.startsWith("jira ") ? error.slice(5) : error;
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+      <span className="badge bg-red-100 text-red-700">{t("Jira từ chối")}</span>
+      <span className="text-fg-muted">{reason}</span>
+    </div>
   );
 }

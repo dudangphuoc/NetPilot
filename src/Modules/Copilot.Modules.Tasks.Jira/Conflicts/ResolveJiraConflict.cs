@@ -28,7 +28,7 @@ public sealed class ResolveJiraConflictCommandHandler(IWriteSession db, TaskPoli
         baseline[c.Field] = c.Keep == KeepJira ? value.Local : value.Remote;
         var now = clock.UtcNow;
         await db.UpdateLinkAsync(c.WorkspaceId, link.Id, link.JiraKey, link.JiraUpdated, JiraJson.Of(baseline), JiraJson.Of(conflicts), now, ct);
-        if (c.Keep == KeepJira) await db.EnqueueInboxAsync(Ids.New(), c.WorkspaceId, link.ConnectionId, link.JiraId, "resolve", now, ct);
+        if (c.Keep == KeepJira) await db.EnqueueInboxAsync(Ids.New(), c.WorkspaceId, link.ConnectionId, link.JiraId, "resolve", now, null, ct);
         else await db.EnqueueOutboxAsync(Ids.New(), c.WorkspaceId, c.ItemId, null, [c.Field], now, ct);
         return true;
     }

@@ -1,4 +1,3 @@
-using Copilot.Data;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Jira.Client;
 using Copilot.Modules.Tasks.Journal;
@@ -41,17 +40,19 @@ public sealed class JiraJournalPush(JiraTransactions tx, ILogger<JiraJournalPush
         if (posted.Id is { } id)
             await MarkAsync(sp => sp.GetRequiredService<TaskJournal>().MarkCommentPushedAsync(workspaceId, c.Id, TaskSources.Jira, id, CancellationToken.None));
         else
-            await SkipAsync(sp => sp.GetRequiredService<IWriteSession>().MarkCommentSkippedAsync(workspaceId, c.Id, Error(posted), CancellationToken.None),
+            await SkipAsync(sp => sp.GetRequiredService<TaskJournal>().MarkCommentRefusedAsync(workspaceId, c.Id, TaskSources.Jira, Reason(posted),
+                    CancellationToken.None),
                 TaskJournal.Comment, c.Id, posted);
     }
 
     private async Task WorklogAsync(JiraClient client, Guid workspaceId, string jiraId, WorklogRow w, CancellationToken ct)
     {
-        var posted = await client.AddWorklogAsync(jiraId, w.Seconds, w.StartedAt, ct);
+        var posted = await client.AddWorklogAsync(jiraId, w.Seconds, w.StartedAt, w.Note, ct);
         if (posted.Id is { } id)
             await MarkAsync(sp => sp.GetRequiredService<TaskJournal>().MarkWorklogPushedAsync(workspaceId, w.Id, TaskSources.Jira, id, CancellationToken.None));
         else
-            await SkipAsync(sp => sp.GetRequiredService<IWriteSession>().MarkWorklogSkippedAsync(workspaceId, w.Id, Error(posted), CancellationToken.None),
+            await SkipAsync(sp => sp.GetRequiredService<TaskJournal>().MarkWorklogRefusedAsync(workspaceId, w.Id, TaskSources.Jira, Reason(posted),
+                    CancellationToken.None),
                 TaskJournal.Worklog, w.Id, posted);
     }
 
@@ -61,7 +62,7 @@ public sealed class JiraJournalPush(JiraTransactions tx, ILogger<JiraJournalPush
         return MarkAsync(mark);
     }
 
-    private static string Error(JiraPosted posted) => JiraErrors.Cut($"{TaskSources.Jira} {posted.Status}: {posted.Error}".TrimEnd(' ', ':'));
+    private static string Reason(JiraPosted posted) => JiraErrors.Cut($"{posted.Status}: {posted.Error}".TrimEnd(' ', ':'));
 
     private Task MarkAsync(Func<IServiceProvider, Task> mark) =>
         tx.WriteAsync(async sp => { await mark(sp); return 0; }, CancellationToken.None);

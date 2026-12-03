@@ -73,12 +73,16 @@ public sealed class JiraClient(HttpClient http, string baseUrl, string authoriza
     public Task<JiraPosted> AddCommentAsync(string id, JsonObject adf, CancellationToken ct) =>
         PostedAsync($"/rest/api/3/issue/{Uri.EscapeDataString(id)}/comment", new JsonObject { ["body"] = adf }, ct);
 
-    public Task<JiraPosted> AddWorklogAsync(string id, int seconds, DateTimeOffset startedAt, CancellationToken ct) =>
-        PostedAsync($"/rest/api/3/issue/{Uri.EscapeDataString(id)}/worklog", new JsonObject
+    public Task<JiraPosted> AddWorklogAsync(string id, int seconds, DateTimeOffset startedAt, string note, CancellationToken ct)
+    {
+        var body = new JsonObject
         {
             ["timeSpentSeconds"] = seconds,
             ["started"] = startedAt.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff", CultureInfo.InvariantCulture) + "+0000",
-        }, ct);
+        };
+        if (note.Trim().Length > 0) body["comment"] = JiraAdf.FromMarkdown(note);
+        return PostedAsync($"/rest/api/3/issue/{Uri.EscapeDataString(id)}/worklog", body, ct);
+    }
 
     private async Task<JiraPosted> PostedAsync(string path, JsonObject body, CancellationToken ct)
     {
