@@ -1418,6 +1418,7 @@ export const en: Record<string, string> = {
   "API token (để trống: giữ token đã lưu)": "API token (empty: keep the stored token)",
   "API token": "API token",
   "Bạn chỉ xem được số liệu của chính mình.": "You can only see your own metrics.",
+  "Chỉ hiện các tháng mới nhất; chọn ít tháng hơn hoặc một người để xem phần còn lại.": "Only the newest months are shown; pick fewer months or one person to see the rest.",
   "Bật tính năng Jira ở trên để thêm kết nối.": "Enable the Jira feature above to add connections.",
   "Bật đồng bộ theo lịch": "Sync on schedule",
   "Bắt đầu": "Started",

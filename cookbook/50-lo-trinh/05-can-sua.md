@@ -127,11 +127,11 @@ Mục đã sửa trong các vòng fix không ghi ở đây.
 | **TASK-12** | Web, Admin | Private key PEM hiện rõ khi nhập | `web/apps/admin-dashboard/src/pages/Tasks.tsx:104` | Ô nhập kiểu ẩn hoặc tải file |
 | **TASK-13** | Web | Hậu tố loại mục dòng thời gian không qua `t()` ✅ đã sửa (1ef4295) | `web/apps/tasks/src/HistoryPage.tsx:17` | Bọc `t()` + bản EN |
 | **TASK-14** | GitHub, Admin | Installation id nhập tay | `SaveTaskGitHubRepo` | Thêm RPC liệt kê installation của người dùng |
-| **TASK-15** | History | `HistorySink` ném lỗi với kind lạ hoặc `refJson` hỏng ⇒ rollback giao dịch của bên gọi | `HistorySink.cs:15-17` | Kiểm ở bên gửi; sink ghi log và bỏ qua thay vì rollback |
-| **TASK-16** | History | `ListTouchedTasks` tính cả `task.pdf_exported` là task được động tới | `ListTouchedTasks.sql:9` | Loại kind này |
-| **TASK-17** | History | Nghĩa `project_id` null lệch nhau | `ListReleases.sql:7`, `LastPublishedRelease.sql:6` | Thống nhất: null = cả workspace |
-| **TASK-18** | History | `release_draft` gọi `IChatClient` thẳng thay vì chuyên gia `auto` (chưa ghi DEVIATION) | `ReleaseComposer` | Gọi qua chuyên gia `auto` hoặc ghi quyết định |
-| **TASK-19** | History | `release_draft` trả nội dung do LLM viết vào ngữ cảnh agent (rủi ro injection; đã cần duyệt) | `HistoryTools` | Bọc nhãn nội dung không tin cậy |
+| **TASK-15** | History | `HistorySink` ném lỗi với kind lạ hoặc `refJson` hỏng ⇒ rollback giao dịch của bên gọi ✅ đã sửa (ed65843) | `HistorySink.cs:15-17` | Kiểm ở bên gửi; sink ghi log và bỏ qua thay vì rollback |
+| **TASK-16** | History | `ListTouchedTasks` tính cả `task.pdf_exported` là task được động tới ✅ đã sửa (ed65843) | `ListTouchedTasks.sql:9` | Loại kind này |
+| **TASK-17** | History | Nghĩa `project_id` null lệch nhau ✅ đã sửa (ed65843) | `ListReleases.sql:7`, `LastPublishedRelease.sql:6` | Thống nhất: null = cả workspace |
+| **TASK-18** | History | `release_draft` gọi `IChatClient` thẳng thay vì chuyên gia `auto` (chưa ghi DEVIATION) ✅ đã sửa (ed65843) | `ReleaseComposer` | Gọi qua chuyên gia `auto` hoặc ghi quyết định |
+| **TASK-19** | History | `release_draft` trả nội dung do LLM viết vào ngữ cảnh agent (rủi ro injection; đã cần duyệt) ✅ đã sửa (ed65843) | `HistoryTools` | Bọc nhãn nội dung không tin cậy |
 | **TASK-20** | Reports | File PDF mồ côi nếu bước sau khi lưu file lỗi | `PdfTaskExporter.cs:28` | Lưu file và dòng `exports` cùng transaction hoặc dọn khi lỗi |
 | **TASK-21** | Reports | Tên template/file không escape trong Markdown của mục dòng thời gian | `PdfTaskExporter.cs:46` | Escape Markdown |
 | **TASK-22** | Reports | `RequireEnabledAsync` gọi hai lần | `ExportTaskPdf.cs:13` | Bỏ một lần |
@@ -150,6 +150,10 @@ Mục đã sửa trong các vòng fix không ghi ở đây.
 | **TASK-35** | Quality | Tính tay song song với worker có thể vi phạm khoá chính (chạy lại được) | `ComputeTaskQuality.cs:360-362` | Khoá theo workspace + tháng |
 | **TASK-36** | Gác | CodeGate chưa kiểm mọi csproj có trong `Copilot.slnx` (D14) ✅ đã sửa (1ef4295) | `tools/Copilot.CodeGate` | Thêm luật slnx |
 | **TASK-37** | History | Dòng thời gian chưa nạp vào Knowledge | — | Làm khi có plan tri thức tiếp theo |
+| **TASK-34** | Quality | `LIMIT 5000` cắt dữ liệu không báo ✅ đã sửa (ed65843) | `ListTaskQuality.cs:424` | Phân trang hoặc báo cắt |
+| **TASK-35** | Quality | Tính tay song song với worker có thể vi phạm khoá chính (chạy lại được) ✅ đã sửa (ed65843) | `ComputeTaskQuality.cs:360-362` | Khoá theo workspace + tháng |
+| **TASK-36** | Gác | CodeGate chưa kiểm mọi csproj có trong `Copilot.slnx` (D14) | `tools/Copilot.CodeGate` | Thêm luật slnx |
+| **TASK-37** | History | Dòng thời gian chưa nạp vào Knowledge | — | Chưa làm, chờ chốt nghiệp vụ: Knowledge có API công khai dùng được (`ListConnectorsQuery` + `UpsertDocumentCommand` vào connector `push` phạm vi workspace) nhưng cần (1) cho `tasks-history` tham chiếu module `knowledge` (C-57 hiện chỉ cho feature tham chiếu lõi), (2) chọn connector đích (quy ước tên hay cấu hình mới + RPC/Admin), (3) chọn đơn vị tài liệu (Markdown theo dự án × tháng?), (4) chấp nhận nguồn tri thức workspace hiện cho mọi thành viên đọc tri thức kể cả người không có `tasks.read`, và tài liệu ở lại khi tắt feature |
 | **TASK-38** | Jira | Trạng thái cũ không có trong `/status` bị gán `todo` khi phát lại changelog, có thể sinh done→todo giả | `JiraHistoryFetch.cs` | Giữ nguyên trạng thái trước khi không ánh xạ được |
 | **TASK-39** | Jira | Đổi key sau khi tạo issue, lỗi khác `KEY_TAKEN` thì không thử lại | `JiraPusher.cs` | Cho nhánh cập nhật thử lại đổi key |
 | **TASK-40** | Jira | Baseline sau khi tạo lấy giá trị local, không lấy giá trị Jira trả về (nhãn có dấu cách, ước lượng lẻ giây) | `JiraLinker.cs` | Đọc lại issue sau khi tạo |

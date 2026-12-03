@@ -28,12 +28,14 @@ public static class QualityReportHtml
     public static readonly IReadOnlyDictionary<string, string> DefaultLabels = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["title"] = "Task quality", ["person"] = "Person", ["month"] = "Month", ["empty"] = "No data",
+        ["truncated"] = "Only the newest values are shown; pick fewer months or one person to see the rest.",
         [QualityMetrics.DoneCount] = "Tasks done", [QualityMetrics.CycleTimeMedianHours] = "Median cycle time (h)",
         [QualityMetrics.OnTimeRate] = "On time", [QualityMetrics.ReopenRate] = "Reopened",
         [QualityMetrics.ChangesRequestedRoundsAvg] = "Changes requested (avg rounds)",
     };
 
-    public static string Render(IReadOnlyList<SnapshotRow> rows, IReadOnlyDictionary<Guid, string> names, Func<string, string> label, DateOnly from, DateOnly to)
+    public static string Render(IReadOnlyList<SnapshotRow> rows, IReadOnlyDictionary<Guid, string> names, Func<string, string> label, DateOnly from, DateOnly to,
+        bool truncated = false)
     {
         var html = new StringBuilder();
         html.Append("<h1>").Append(Text(label("title"))).Append("</h1><p class=\"range\">")
@@ -46,7 +48,9 @@ public static class QualityReportHtml
         var groups = rows.GroupBy(r => (r.PersonId, r.Month))
             .OrderBy(g => Name(names, g.Key.PersonId), StringComparer.OrdinalIgnoreCase).ThenBy(g => g.Key.PersonId).ThenByDescending(g => g.Key.Month);
         foreach (var g in groups) AppendRow(html, Name(names, g.Key.PersonId), g.Key.Month, g.ToDictionary(r => r.Metric, StringComparer.Ordinal));
-        return html.Append("</tbody></table>").ToString();
+        html.Append("</tbody></table>");
+        if (truncated) html.Append("<p class=\"range\">").Append(Text(label("truncated"))).Append("</p>");
+        return html.ToString();
     }
 
     private static void AppendRow(StringBuilder html, string person, DateOnly month, Dictionary<string, SnapshotRow> values)

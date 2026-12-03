@@ -45,6 +45,8 @@ message ListTaskQualityResponse {
   bool all_people = 2;
   // The person linked to the caller in this workspace; empty when none.
   string own_person_id = 3;
+  // True when more than 5000 snapshots matched: only the newest months are returned; narrow the months or pick a person.
+  bool truncated = 4;
 }
 
 // Recomputes one month for every person and replaces its snapshots (tasks.admin).
@@ -76,7 +78,7 @@ message ExportTaskQualityPdfRequest {
   string person_id = 2;
   string from_month = 3;
   string to_month = 4;
-  // Localised texts for the document: title, person, month, empty and one per metric key; missing keys use English.
+  // Localised texts for the document: title, person, month, empty, truncated and one per metric key; missing keys use English.
   map<string, string> labels = 5;
 }
 

@@ -31,6 +31,7 @@ public static class TasksQualityScenarios
         yield return new("tasks_quality_metrics_match_hand_counts_member_sees_own", () => Metrics(f));
         yield return new("tasks_quality_pdf_through_reports_member_sees_own", () => Pdf(f));
         yield return new("tasks_quality_worker_refreshes_and_purges_after_24_months", () => Worker(f));
+        foreach (var fix in TasksHistoryQualityFixScenarios.All(f)) yield return fix;
     }
 
     private static async Task<string?> Gate(RunsFixture f)

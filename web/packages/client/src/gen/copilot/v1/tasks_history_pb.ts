@@ -828,12 +828,15 @@ export type ListTaskReleasesRequest = Message<"copilot.v1.ListTaskReleasesReques
   workspaceId: string;
 
   /**
+   * Without version: empty lists every release of the workspace. With version: empty means the workspace-wide release
+   * (a release without a project covers the whole workspace), a project id that project's release.
+   *
    * @generated from field: string project_id = 2;
    */
   projectId: string;
 
   /**
-   * Narrows to the draft and the published revisions of one version.
+   * Narrows to the draft and the published revisions of one version of exactly that project (or of the workspace).
    *
    * @generated from field: string version = 3;
    */

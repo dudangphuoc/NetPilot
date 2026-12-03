@@ -26,7 +26,10 @@ public sealed class QualityReader(IReadSession db, ICurrentUser user, WorkspaceA
             person = own;
         }
         var (from, to) = Months(fromMonth, toMonth);
-        return new(all, own, await db.ListSnapshotsAsync(workspaceId, person, from, to, MaxSnapshots, ct));
+        var rows = await db.ListSnapshotsAsync(workspaceId, person, from, to, MaxSnapshots + 1, ct);
+        var truncated = rows.Count > MaxSnapshots;
+        if (truncated) rows.RemoveRange(MaxSnapshots, rows.Count - MaxSnapshots);
+        return new(all, own, rows, truncated);
     }
 
     public (DateOnly From, DateOnly To) Months(DateOnly? fromMonth, DateOnly? toMonth)

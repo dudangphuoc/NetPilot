@@ -30,7 +30,7 @@ function monthOf(date: Date, offset = 0): string {
 }
 
 function pdfLabels(): Record<string, string> {
-  const labels: Record<string, string> = { title: t("Thống kê chất lượng task"), person: t("Người"), month: t("Tháng"), empty: t("Chưa có số liệu.") };
+  const labels: Record<string, string> = { title: t("Thống kê chất lượng task"), person: t("Người"), month: t("Tháng"), empty: t("Chưa có số liệu."), truncated: t("Chỉ hiện các tháng mới nhất; chọn ít tháng hơn hoặc một người để xem phần còn lại.") };
   for (const m of METRICS) labels[m] = metricLabel(m);
   return labels;
 }
@@ -78,6 +78,7 @@ export function StatsPage() {
       </div>
       <ErrorBox error={list.error ? errorMessage(list.error) : null} />
       {data && !data.allPeople && <p className="mb-2 text-xs text-fg-muted">{t("Bạn chỉ xem được số liệu của chính mình.")}</p>}
+      {data?.truncated && <p className="mb-2 text-xs text-warning">{t("Chỉ hiện các tháng mới nhất; chọn ít tháng hơn hoặc một người để xem phần còn lại.")}</p>}
       {list.isLoading ? <Skeleton rows={6} />
         : data && !data.allPeople && !data.ownPersonId ? <Empty>{t("Tài khoản của bạn chưa được nối với người nào trong Task. Quản trị viên nối ở trang người.")}</Empty>
         : rows.length === 0 ? <Empty>{t("Chưa có số liệu.")}</Empty>

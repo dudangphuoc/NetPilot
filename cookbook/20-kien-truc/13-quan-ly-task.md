@@ -77,7 +77,7 @@ có nguồn `jira`. Sửa với `version` cũ trả `CONCURRENCY_CONFLICT`.
 
 Lõi đăng ký bản rỗng bằng `TryAddScoped`; feature đăng ký `AddScoped` nên bản của feature thắng, không phụ thuộc thứ tự nạp module.
 `kind` gửi vào sink phải là `<base>` hoặc `<base>.<snake_case>` với base ∈ `plan, decision, note, task, pr, review, merge, release`;
-kind khác là lỗi lập trình và làm rollback cả transaction.
+kind khác hoặc `refJson` không phải JSON: sink của History ghi cảnh báo và bỏ qua mục đó, không làm rollback transaction của bên gửi (TASK-15). Bên gửi vẫn phải gửi kind đúng; khoá ngoại `project_id`/`item_id` sai vẫn làm lỗi transaction.
 
 Bình luận và worklog: lõi đã có `TaskJournal` (chỉ thêm, không sửa) và Jira đồng bộ hai chiều; RPC và giao diện đang làm ở W8d, trang này sẽ cập nhật khi xong.
 
