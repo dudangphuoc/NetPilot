@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Task quality (C-57, W7): per-person metrics for one UTC calendar month, no overall score (Q7). Months are "YYYY-MM".
+// Metrics: done_count, cycle_time_median_hours, on_time_rate, reopen_rate (ratio 0..1), changes_requested_rounds_avg.
+// A caller holding tasks.quality.read sees everyone; any other member sees only the person linked to their account (Q8a).
+// Every call fails with TASKS_FEATURE_DISABLED until both the "tasks" and "tasks-quality" policies are enabled.
+service TasksQualityService {
+  rpc ListTaskQuality(ListTaskQualityRequest) returns (ListTaskQualityResponse);
+  rpc ComputeTaskQuality(ComputeTaskQualityRequest) returns (ComputeTaskQualityResponse);
+  rpc DeleteTaskQuality(DeleteTaskQualityRequest) returns (DeleteTaskQualityResponse);
+}
+
+// value: a count, hours, a ratio 0..1 or rounds, by metric. sample: tasks or merged PRs the value was computed from.
+message TaskQualitySnapshot {
+  string person_id = 1;
+  string month = 2;
+  string metric = 3;
+  double value = 4;
+  int32 sample = 5;
+  google.protobuf.Timestamp computed_at = 6;
+}
+
+message ListTaskQualityRequest {
+  string workspace_id = 1;
+  // Empty: everyone (tasks.quality.read) or the caller's own person.
+  string person_id = 2;
+  // Empty: 24 months before to_month.
+  string from_month = 3;
+  // Empty: the current month.
+  string to_month = 4;
+}
+
+message ListTaskQualityResponse {
+  repeated TaskQualitySnapshot snapshots = 1;
+  // True when the caller may read every person's metrics.
+  bool all_people = 2;
+  // The person linked to the caller in this workspace; empty when none.
+  string own_person_id = 3;
+}
+
+// Recomputes one month for every person and replaces its snapshots (tasks.admin).
+message ComputeTaskQualityRequest {
+  string workspace_id = 1;
+  string month = 2;
+}
+
+message ComputeTaskQualityResponse {
+  string month = 1;
+  int32 snapshots = 2;
+  int32 people = 3;
+  google.protobuf.Timestamp computed_at = 4;
+}
+
+// Deletes every snapshot of a month before before_month (tasks.admin).
+message DeleteTaskQualityRequest {
+  string workspace_id = 1;
+  string before_month = 2;
+}
+
+message DeleteTaskQualityResponse {
+  int32 deleted = 1;
+}

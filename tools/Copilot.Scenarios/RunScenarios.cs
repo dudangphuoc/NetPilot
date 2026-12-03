@@ -70,6 +70,7 @@ public static partial class RunScenarios
         foreach (var scenario in TasksHistoryScenarios.All(f)) yield return scenario;
         foreach (var scenario in TasksReportsScenarios.All(f)) yield return scenario;
         foreach (var scenario in TasksGitHubScenarios.All(f)) yield return scenario;
+        foreach (var scenario in TasksQualityScenarios.All(f)) yield return scenario;
     }
 
     private static Dictionary<string, object?> Args(params (string K, object? V)[] kv) => kv.ToDictionary(x => x.K, x => x.V);

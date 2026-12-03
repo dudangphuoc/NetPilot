@@ -68,6 +68,7 @@ public sealed class RunsFixture : IAsyncDisposable
         Copilot.Modules.Tasks.History.HistoryModule.Register(services, config);
         Copilot.Modules.Tasks.Reports.ReportsModule.Register(services, config);
         Copilot.Modules.Tasks.GitHub.TasksGitHubModule.Register(services, config);
+        Copilot.Modules.Tasks.Quality.QualityModule.Register(services, config);
         services.AddSingleton(_ => GitHub);
     }
 

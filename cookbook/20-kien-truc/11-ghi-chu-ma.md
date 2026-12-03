@@ -45,6 +45,8 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
 - `UsageRecorder`: ghi `llm.usage` cũng theo kiểu cố gắng hết sức; ghi usage lỗi không làm hỏng lời gọi model.
 - `[SqlQuery]`: tham số C# là từ khoá viết `@event` làm `SqlGenerator` sinh mã hỏng (hàng chục lỗi CS ở file `.g.cs`);
   đặt tên khác (`eventName` ↔ `@event_name`). Tên chứa `GitHub` thành `git_hub`: viết `github…`.
+- `[SqlQuery]` `:many`/`:one` luôn dựng record qua constructor dài nhất; `Task<List<Guid>>` không sinh được. Danh sách
+  id cần record một trường (`QualityWorkspaceRow(Guid WorkspaceId)`); một giá trị thì dùng `:scalar`.
 
 ## Danh tính
 

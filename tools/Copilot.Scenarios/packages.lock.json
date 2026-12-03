@@ -327,6 +327,7 @@
           "Copilot.Modules.Tasks": "[1.0.0, )",
           "Copilot.Modules.Tasks.GitHub": "[1.0.0, )",
           "Copilot.Modules.Tasks.History": "[1.0.0, )",
+          "Copilot.Modules.Tasks.Quality": "[1.0.0, )",
           "Copilot.Modules.Tasks.Reports": "[1.0.0, )",
           "Copilot.Modules.Tools": "[1.0.0, )",
           "Grpc.AspNetCore": "[2.85.0, )",
@@ -512,6 +513,17 @@
         }
       },
       "copilot.modules.tasks.history": {
+        "type": "Project",
+        "dependencies": {
+          "Copilot.Cqrs": "[1.0.0, )",
+          "Copilot.Data": "[1.0.0, )",
+          "Copilot.Harness.Abstractions": "[1.0.0, )",
+          "Copilot.Modules.Identity": "[1.0.0, )",
+          "Copilot.Modules.Tasks": "[1.0.0, )",
+          "Copilot.Security": "[1.0.0, )"
+        }
+      },
+      "copilot.modules.tasks.quality": {
         "type": "Project",
         "dependencies": {
           "Copilot.Cqrs": "[1.0.0, )",
