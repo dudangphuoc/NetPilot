@@ -38,7 +38,7 @@ public sealed class StartBotRunCommandHandler(IWriteSession db, IClock clock, Ru
         var runId = Ids.New().ToString();
         await db.BotInsertThreadRunAsync(runId, thread, question, clock.UtcNow, ct);
         await queue.EnqueueAsync(new RunRequest(BotPrompts.Agent, thread.ToString(), [new ChatMessage(ChatRole.User, prompt)], [], bot.ToString(),
-            project.WorkspaceId.ToString(), runId, project.BotModel), ct);
+            project.WorkspaceId.ToString(), runId, project.BotModel, ConnectionId: project.BotConnectionId), ct);
         await db.BotRunUpdateAsync(project.WorkspaceId, run.Id, "queued", runId, question, null, ct);
         if (run.JobId is { } job) await db.BotJobSetLastRunAsync(project.WorkspaceId, job, runId, ct);
     }

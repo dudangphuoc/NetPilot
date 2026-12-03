@@ -2,6 +2,7 @@ using Copilot.Cqrs;
 using Copilot.Harness.Testing;
 using Copilot.Modules.Providers.Connections;
 using Copilot.Modules.Providers.Persistence;
+using Copilot.Modules.Providers.Runtime;
 using Copilot.Modules.Tasks.Access;
 using Copilot.Modules.Tasks.Ai;
 using Copilot.Modules.Tasks.Bot;
@@ -20,6 +21,7 @@ public static class TasksP11W14Scenarios
         yield return new("tasks_p11w14_daily_digest_runs_in_bot_thread", () => Digest(f));
         yield return new("tasks_p11w14_without_provider_posts_notice", () => Missing(f));
         yield return new("tasks_p11w14_jobs_admin_and_schedule", () => Schedule(f));
+        yield return new("tasks_p11w14_bot_run_pinned_to_chosen_connection", () => Pinned(f));
     }
 
     private static async Task<string?> Digest(RunsFixture f)
@@ -56,6 +58,35 @@ public static class TasksP11W14Scenarios
             await DeleteAsync(f, p);
         }
     }
+
+    private static async Task<string?> Pinned(RunsFixture f)
+    {
+        var p = await CreateAsync(f, "Dự án BOT hai kết nối");
+        var previous = f.Model.Current;
+        try
+        {
+            await ConnectAsync(f, p, "sk-proj-b777");
+            var chosen = await ConnectAsync(f, p, "sk-proj-a888");
+            await f.As(f.Frank, m => m.Send(new SetProjectAiCommand(p.Id, chosen, "m")).AsTask());
+            f.Model.Current = new ByokChatClient(f.Get<ConnectionResolver>(), f.Get<ChatClientFactory>(), f.Get<CircuitBreaker>(), f.Get<RateGate>(),
+                f.Get<UsageRecorder>(), null);
+            var started = await f.As(f.Frank, m => m.Send(new RunProjectBotCommand(p.Id, BotKinds.DailyDigest)).AsTask());
+            var queued = (await RunsAsync(f, p)).FirstOrDefault(r => r.Id == started.Id);
+            if (queued?.RunId is { } runId) await f.WaitAsync(runId);
+            var done = (await RunsAsync(f, p)).FirstOrDefault(r => r.Id == started.Id);
+            return Expect(done is { Status: "completed" } && done.Answer.Contains("key=a888", StringComparison.Ordinal),
+                $"run {done?.Status} answer '{done?.Answer}' error {done?.Error}");
+        }
+        finally
+        {
+            f.Model.Current = previous;
+            await DeleteAsync(f, p);
+        }
+    }
+
+    private static Task<Guid> ConnectAsync(RunsFixture f, ProjectDetailRow p, string key) =>
+        f.As(f.Frank, m => m.Send(new CreateConnectionCommand(OwnerKind.Workspace, p.WorkspaceId, "Project " + key[^4..], ProviderProtocol.Chat,
+            ProviderType.OpenAiCompatible, "https://openai.test/v1", key, "m")).AsTask());
 
     private static async Task<string?> Missing(RunsFixture f)
     {

@@ -17,7 +17,7 @@ public sealed partial class AgentLoop(IChatClient chat, IAgentCatalog agents, To
         var run = new RunCheckpoint
         {
             RunId = request.RunId ?? Guid.CreateVersion7().ToString(), ThreadId = request.ThreadId, Agent = request.Agent, UserId = request.UserId, WorkspaceId = request.WorkspaceId,
-            Model = request.Model, ClientTools = [.. request.ClientTools],
+            Model = request.Model, ConnectionId = request.ConnectionId, ClientTools = [.. request.ClientTools],
             Environment = request.Environment is { } name && RunEnvironment.IsKnown(name) ? name : RunEnvironment.Prod,
         };
         yield return new RunStarted(run.RunId, ++run.Seq, clock.UtcNow, run.ThreadId, run.Agent);
