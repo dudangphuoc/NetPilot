@@ -4,7 +4,6 @@ using Copilot.Harness;
 using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.History.Persistence;
-using Copilot.Modules.Tasks.Policies;
 
 namespace Copilot.Modules.Tasks.History.Releases;
 
@@ -13,11 +12,10 @@ public sealed record DraftTaskReleaseCommand(Guid WorkspaceId, Guid? ProjectId, 
     DateTimeOffset? From, DateTimeOffset? To) : ICommand<ReleaseRow>;
 
 public sealed class DraftTaskReleaseCommandHandler(IReadSession read, IWriteSession write, ICurrentUser user, ReleaseCollector collector,
-    ReleaseComposer composer, ReleaseDrafts drafts, TaskPolicies policies) : ICommandHandler<DraftTaskReleaseCommand, ReleaseRow>
+    ReleaseComposer composer, ReleaseDrafts drafts) : ICommandHandler<DraftTaskReleaseCommand, ReleaseRow>
 {
     public async ValueTask<ReleaseRow> Handle(DraftTaskReleaseCommand c, CancellationToken ct)
     {
-        await policies.RequireEnabledAsync(c.WorkspaceId, TaskFeatures.History, ct);
         var collected = await collector.CollectAsync(c.WorkspaceId, c.ProjectId, c.From, c.To, c.Version, ct);
         var version = ReleaseVersions.Require(string.IsNullOrWhiteSpace(c.Version) ? collected.SuggestedVersion : c.Version);
         var (notes, instructions) = (c.ManualNotes.Trim(), c.Instructions.Trim());

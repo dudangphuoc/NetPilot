@@ -3,7 +3,7 @@ using Copilot.Data;
 using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Persistence;
-using Copilot.Modules.Tasks.Policies;
+using Copilot.Modules.Tasks.Access;
 
 namespace Copilot.Modules.Tasks.Items;
 
@@ -12,12 +12,12 @@ public sealed record CreateTaskItemCommand(Guid WorkspaceId, string Title, strin
     Guid? AssigneePersonId, string? Priority, DateTimeOffset? DueAt, int? EstimateSeconds, decimal? StoryPoints, string[] Labels,
     Guid? SprintId = null) : ICommand<ItemRow>;
 
-public sealed class CreateTaskItemCommandHandler(IWriteSession db, ICurrentUser user, TaskPolicies policies, ItemWriter writer)
+public sealed class CreateTaskItemCommandHandler(IWriteSession db, ICurrentUser user, ProjectAccess access, ItemWriter writer)
     : ICommandHandler<CreateTaskItemCommand, ItemRow>
 {
     public async ValueTask<ItemRow> Handle(CreateTaskItemCommand c, CancellationToken ct)
     {
-        await policies.RequireEnabledAsync(c.WorkspaceId, TaskFeatures.Core, ct);
+        await access.RequireWorkspaceAsync(c.WorkspaceId, ProjectRole.Write, ct);
         var actor = user.UserId is { } u ? await db.FindPersonByUserAsync(c.WorkspaceId, u, ct) : null;
         var draft = new TaskItemDraft(c.WorkspaceId, c.Title)
         {

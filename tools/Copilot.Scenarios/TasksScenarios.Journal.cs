@@ -3,7 +3,6 @@ using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Journal;
-using Copilot.Modules.Tasks.Policies;
 using Npgsql;
 
 namespace Copilot.Scenarios;
@@ -41,7 +40,6 @@ public static class TasksJournalScenarios
         var (reader, outsider, other) = await SeedAsync(f);
         var item = await f.As(f.Frank, m => m.Send(new CreateTaskItemCommand(f.Workspace, "Nhật ký riêng", "", null, null, null, null, null, null, null, null, [])).AsTask());
         await f.As(f.Frank, m => m.Send(new AddTaskCommentCommand(f.Workspace, item.Id, "Bình luận nội bộ")).AsTask());
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(other, TaskFeatures.Core, true, "")).AsTask());
         var readerSees = await f.As(reader, m => m.Query(new ListTaskCommentsQuery(f.Workspace, item.Id, 0)).AsTask());
         var readerComment = await Throws<ForbiddenException>(() => f.As(reader, m => m.Send(new AddTaskCommentCommand(f.Workspace, item.Id, "x")).AsTask()));
         var readerLog = await Throws<ForbiddenException>(() => f.As(reader, m => m.Send(new AddTaskWorklogCommand(f.Workspace, item.Id, 600, DateTimeOffset.UnixEpoch, "")).AsTask()));

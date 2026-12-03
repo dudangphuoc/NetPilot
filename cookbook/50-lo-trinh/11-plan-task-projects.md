@@ -539,3 +539,15 @@ Wave commit ngay khi kiểm chung PASS; review chạy trong lúc wave kế đư�
 ## RUN-LOG
 
 Mỗi wave một khối: `### Wn — <ngày>`, commit, output checklist, dòng `DEVIATION` nếu có.
+
+### W1 — 2026-12-03
+- Kiểm chung: build `0 Error(s)`; CodeGate `0 enforced violations`; `buf lint` OK; csproj đủ trong slnx; không có `DROP`/`ALTER COLUMN … TYPE` trong 4 migration mới.
+- Checklist: `RequireEnabledAsync` trong `src/Modules` = 0; 9 rpc project/member trong `tasks.proto` = 9; `TRUNCATE` trong `202612100100_reset.sql` = 1.
+- Kịch bản (Postgres tạm `copilot/postgres:age` `p11w1-pg`, đã xoá): `PASS db_migrations_applied` (60), `PASS tasks_p11w1_owner_project_hidden_workspace`, `PASS tasks_p11w1_member_roles_read_then_write`, `PASS tasks_p11w1_workspace_role_grants_nothing`, `PASS tasks_p11w1_owner_rules_and_delete` → P11W1 FAIL = 0. Tổng 252/300: 29 FAIL `tasks_jira_*`/`tasks_w10_jira_*` (nhập Jira còn gọi `EnsureProject`, nay vướng `created_by NOT NULL` + `UNIQUE (workspace_id)` — việc của W6, D22), 19 FAIL môi trường (`bge-m3`, `../policies` ngoài worktree).
+- Web: `npm run typecheck` OK, `build:chat` OK, `strip-comments --assert` OK, `i18n-check` OK.
+- DEVIATION: W1 SQL chạm `iam.*` đặt ở `Sql/Iam/Project*.sql` (CodeGate CPSQL020 cấm folder `Tasks` chạm schema `iam`, và cấm query trộn hai schema); truy vấn project tách khỏi `iam.workspaces`, độ "kind" kiểm bằng `ProjectWorkspaceKind.sql` riêng.
+- DEVIATION: W1 DeleteTaskProject không gửi `DeleteWorkspaceCommand` (chỉ `InstanceAdmin` gọi được) mà soft-delete workspace ẩn bằng `ProjectDeleteWorkspace.sql` (cùng câu `UPDATE … deleted_at`, chỉ dòng `kind = 'project'`) và xoá `project_members`.
+- DEVIATION: W1 `ProjectAccess.RequireWorkspaceAsync` chỉ áp lên workspace `kind = 'project'`; workspace thường giữ nguyên kiểm `[RequiresPermission]` để luồng cũ (GitHub, History, Reports, Quality) chạy tới khi W6/W7 chuyển sang project. Quản trị viên máy chủ không được miễn: thiếu `project_members` là NotFound.
+- DEVIATION: W1 xoá `TasksScenarios.W11Settings.cs`, `TasksScenarios.W12Defaults.cs` (không còn biên dịch được khi bỏ `Policies/**`), bỏ kịch bản `tasks_disabled_when_admin_switches_policy_off`; các khẳng định "tắt tính năng" ở Reports/History/Quality/Releases đổi thành "luôn bật" (D8); `PolicyAsync` của Jira thành no-op (xung đột Jira luôn `manual` vì cài đặt policy không còn được đọc).
+- DEVIATION: W1 không chạy `npm run gen` (web là W15): client sinh vẫn còn `listTaskPolicies`; riêng `web/apps/chat/src/Sidebar.tsx` bỏ gọi rpc đã gỡ và luôn hiện link Task.
+- DEVIATION: W1 worker History/Quality đọc mọi workspace còn sống qua `Projects/TaskWorkspaces` (thay `TaskPolicies.ListEnabledWorkspacesAsync`).

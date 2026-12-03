@@ -2,7 +2,6 @@ using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.Extensibility;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Modules.Tasks.Reports.Persistence;
 using Copilot.Modules.Tasks.Reports.Rendering;
 using Copilot.Security;
@@ -13,12 +12,11 @@ namespace Copilot.Modules.Tasks.Reports.Templates;
 public sealed record UpdateTaskTemplateSectionCommand(Guid WorkspaceId, Guid TemplateId, string SectionKey, string? Title, string Html, int? ExpectedVersion)
     : ICommand<SectionRow>;
 
-public sealed class UpdateTaskTemplateSectionCommandHandler(IWriteSession db, ICurrentUser user, TaskPolicies policies, ReportComposer composer, IClock clock)
+public sealed class UpdateTaskTemplateSectionCommandHandler(IWriteSession db, ICurrentUser user, ReportComposer composer, IClock clock)
     : ICommandHandler<UpdateTaskTemplateSectionCommand, SectionRow>
 {
     public async ValueTask<SectionRow> Handle(UpdateTaskTemplateSectionCommand c, CancellationToken ct)
     {
-        await policies.RequireEnabledAsync(c.WorkspaceId, TaskFeatures.Reports, ct);
         var userId = user.RequireUser();
         _ = await db.LockTemplateAsync(c.WorkspaceId, c.TemplateId, ct)
             ?? throw new NotFoundException("TASKS_REPORTS_TEMPLATE_NOT_FOUND", "No such report template");

@@ -8,7 +8,6 @@ using Copilot.Modules.Tasks.History.Releases;
 using Copilot.Modules.Tasks.History.Timeline;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.People;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Modules.Tasks.Quality.Snapshots;
 using Copilot.Security;
 using Microsoft.Extensions.AI;
@@ -60,7 +59,7 @@ public static class TasksHistoryQualityFixScenarios
     {
         await SetAsync(f, TaskFeatures.History, true);
         var project = Guid.CreateVersion7();
-        await SqlAsync(f, "INSERT INTO tasks.projects (id, workspace_id, key, name, created_at, updated_at) VALUES (@id, @ws, @key, 'Scoped', now(), now())",
+        await SqlAsync(f, "INSERT INTO tasks.projects (id, workspace_id, key, name, created_by, created_at, updated_at) VALUES (@id, @ws, @key, 'Scoped', (SELECT id FROM iam.users ORDER BY created_at, id LIMIT 1), now(), now())",
             ("id", project), ("ws", f.Workspace), ("key", "S" + project.ToString("N")[^8..].ToUpperInvariant()));
         var version = $"7.{Random.Shared.Next(1000, 9999)}.0";
         var inProject = await f.As(f.Frank, m => m.Send(new SaveTaskReleaseDraftCommand(f.Workspace, project, version, "", "# dự án", "", null, null)).AsTask());
@@ -124,8 +123,6 @@ public static class TasksHistoryQualityFixScenarios
 
     private static async Task SetAsync(RunsFixture f, string feature, bool enabled)
     {
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Core, true, "")).AsTask());
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, feature, enabled, "")).AsTask());
     }
 
     private static Task<Copilot.Modules.Tasks.Persistence.ItemRow> NewTaskAsync(RunsFixture f, string title) =>

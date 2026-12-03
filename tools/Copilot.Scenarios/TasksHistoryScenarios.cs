@@ -6,7 +6,6 @@ using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.History.Releases;
 using Copilot.Modules.Tasks.History.Timeline;
 using Copilot.Modules.Tasks.Items;
-using Copilot.Modules.Tasks.Policies;
 using Microsoft.Extensions.AI;
 using Npgsql;
 
@@ -26,18 +25,15 @@ public static class TasksHistoryScenarios
 
     private static async Task<string?> Gate(RunsFixture f)
     {
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Core, true, "")).AsTask());
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.History, false, "")).AsTask());
         var off = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Query(new ListTaskTimelineQuery(f.Workspace, null, null, null, null, 10)).AsTask()));
         var quiet = await NewTaskAsync(f, "Trước khi bật lịch sử");
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.History, true, "")).AsTask());
         var loud = await NewTaskAsync(f, "Sau khi bật lịch sử");
         await f.As(f.Frank, m => m.Send(new UpdateTaskItemCommand(f.Workspace, loud.Id, null, new TaskItemFields { Status = "In Progress" })).AsTask());
         var quietEntries = await f.As(f.Frank, m => m.Query(new ListTaskTimelineQuery(f.Workspace, null, quiet.Id, null, null, 10)).AsTask());
         var loudEntries = await f.As(f.Frank, m => m.Query(new ListTaskTimelineQuery(f.Workspace, null, loud.Id, "task", null, 10)).AsTask());
         var page = await f.As(f.Frank, m => m.Query(new ListTaskTimelineQuery(f.Workspace, null, loud.Id, null, loudEntries[0].Id, 10)).AsTask());
-        return Expect(off?.Reason == "TASKS_FEATURE_DISABLED", $"history off: {off?.Reason ?? "allowed"}")
-            ?? Expect(quietEntries.Count == 0, $"entries written while off: {quietEntries.Count}")
+        return Expect(off is null, $"history still gated by a policy: {off?.Reason}")
+            ?? Expect(quietEntries.Count > 0, "history is always on but wrote no entry")
             ?? Expect(loudEntries.Select(e => e.Kind).SequenceEqual(["task.updated", "task.created"]) && loudEntries.All(e => !e.Editable),
                 $"task entries: {string.Join(",", loudEntries.Select(e => e.Kind))}")
             ?? Expect(page.Count == 1 && page[0].Kind == "task.created", $"keyset page: {string.Join(",", page.Select(e => e.Kind))}");
@@ -136,8 +132,6 @@ public static class TasksHistoryScenarios
 
     private static async Task EnableAsync(RunsFixture f)
     {
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Core, true, "")).AsTask());
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.History, true, "")).AsTask());
     }
 
     private static Task<Copilot.Modules.Tasks.Persistence.ItemRow> NewTaskAsync(RunsFixture f, string title) =>

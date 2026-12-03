@@ -7,7 +7,6 @@ using Copilot.Modules.Tasks.GitHub.Api;
 using Copilot.Modules.Tasks.GitHub.Linking;
 using Copilot.Modules.Tasks.GitHub.Persistence;
 using Copilot.Modules.Tasks.GitHub.Settings;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
 
 namespace Copilot.Modules.Tasks.GitHub.Merge;
@@ -15,14 +14,13 @@ namespace Copilot.Modules.Tasks.GitHub.Merge;
 [RequiresPermission("tasks.merge")]
 public sealed record MergeTaskPrCommand(Guid WorkspaceId, Guid PrId, string Method, string ExpectedHeadSha) : ICommand<TaskPrMerged>;
 
-public sealed class MergeTaskPrCommandHandler(IWriteSession db, ICurrentUser user, IClock clock, TaskPolicies policies, GitHubAccess access, GitHubClient client,
+public sealed class MergeTaskPrCommandHandler(IWriteSession db, ICurrentUser user, IClock clock, GitHubAccess access, GitHubClient client,
     PrTimeline timeline) : ICommandHandler<MergeTaskPrCommand, TaskPrMerged>
 {
     public static readonly TimeSpan IntentLifetime = TimeSpan.FromMinutes(5);
 
     public async ValueTask<TaskPrMerged> Handle(MergeTaskPrCommand c, CancellationToken ct)
     {
-        await policies.RequireEnabledAsync(c.WorkspaceId, TaskFeatures.GitHub, ct);
         var userId = user.RequireUser();
         var pr = await db.GetPrAsync(c.WorkspaceId, c.PrId, ct) ?? throw new NotFoundException("TASKS_GITHUB_PR_NOT_FOUND", "No such pull request");
         var repo = await db.GetRepoAsync(c.WorkspaceId, pr.RepoId, ct) ?? throw new NotFoundException("TASKS_GITHUB_REPO_NOT_FOUND", "No such repo");

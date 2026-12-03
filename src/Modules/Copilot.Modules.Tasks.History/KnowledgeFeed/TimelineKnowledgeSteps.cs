@@ -7,8 +7,8 @@ using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Knowledge.Commands;
 using Copilot.Modules.Knowledge.Connectors;
 using Copilot.Modules.Tasks.Extensibility;
+using Copilot.Modules.Tasks.Projects;
 using Copilot.Modules.Tasks.History.Persistence;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -95,7 +95,7 @@ public sealed class TimelineKnowledgeSteps(IServiceScopeFactory scopes, IClock c
     private async Task<Guid[]> EnabledWorkspacesAsync(CancellationToken ct)
     {
         await using var scope = scopes.CreateAsyncScope();
-        return await scope.ServiceProvider.GetRequiredService<TaskPolicies>().ListEnabledWorkspacesAsync(TaskFeatures.History, ct);
+        return await scope.ServiceProvider.GetRequiredService<TaskWorkspaces>().ListLiveAsync(ct);
     }
 
     private async Task<T> ReadAsync<T>(Func<IReadSession, Task<T>> body)

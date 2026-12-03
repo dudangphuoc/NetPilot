@@ -4,12 +4,11 @@ using Copilot.Data;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Jira.Persistence;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
 
 namespace Copilot.Modules.Tasks.Jira.Sync;
 
-public sealed partial class JiraIssueSync(IWriteSession db, ItemWriter writer, TaskDirectory directory, TaskPolicies policies, JiraFieldMap map,
+public sealed partial class JiraIssueSync(IWriteSession db, ItemWriter writer, TaskDirectory directory, JiraFieldMap map,
     JiraJournalSync journal, IClock clock)
 {
     public async Task<JiraOutcome> ApplyAsync(JiraConnectionRow connection, JiraIssue issue, bool force, CancellationToken ct)
@@ -25,7 +24,7 @@ public sealed partial class JiraIssueSync(IWriteSession db, ItemWriter writer, T
         var ws = connection.WorkspaceId;
         var item = await directory.GetItemAsync(ws, link.ItemId, ct) ?? throw new NotFoundException("TASKS_ITEM_NOT_FOUND", "No such task");
         var local = await map.LocalAsync(item, connection.StoryPointField.Length > 0, ct);
-        var policy = JiraConflictPolicy.Parse((await policies.GetAsync(ws, TaskFeatures.Jira, ct)).Settings);
+        var policy = JiraConflictPolicy.Parse("");
         var merge = JiraMerge.Merge(Baseline(link.Base, issue), local, issue.Fields, policy, JiraJson.Conflicts(link.Conflict));
         var rename = issue.Key != link.JiraKey && item.Key == link.JiraKey && !await directory.KeyTakenAsync(ws, issue.Key, item.Id, ct);
         TaskItemChange? change = null;

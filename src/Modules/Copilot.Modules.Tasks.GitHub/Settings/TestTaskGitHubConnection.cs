@@ -1,5 +1,4 @@
 using Copilot.Modules.Tasks.Extensibility;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Tasks.GitHub.Api;
@@ -10,12 +9,11 @@ namespace Copilot.Modules.Tasks.GitHub.Settings;
 [RequiresPermission("tasks.admin")]
 public sealed record TestTaskGitHubConnectionQuery(Guid WorkspaceId) : IQuery<TaskGitHubConnectionTest>;
 
-public sealed class TestTaskGitHubConnectionQueryHandler(IReadSession db, TaskPolicies policies, WorkspaceSettingsStore settings, GitHubClient client, GitHubAppAuth auth)
+public sealed class TestTaskGitHubConnectionQueryHandler(IReadSession db, WorkspaceSettingsStore settings, GitHubClient client, GitHubAppAuth auth)
     : IQueryHandler<TestTaskGitHubConnectionQuery, TaskGitHubConnectionTest>
 {
     public async ValueTask<TaskGitHubConnectionTest> Handle(TestTaskGitHubConnectionQuery q, CancellationToken ct)
     {
-        await policies.RequireEnabledAsync(q.WorkspaceId, TaskFeatures.GitHub, ct);
         var s = await settings.GetAsync(db, q.WorkspaceId, ct);
         List<string> problems = [];
         var account = "";

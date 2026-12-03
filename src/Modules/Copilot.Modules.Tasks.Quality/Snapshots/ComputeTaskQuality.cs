@@ -1,7 +1,6 @@
 using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Tasks.Extensibility;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Modules.Tasks.Quality.Metrics;
 using Copilot.Modules.Tasks.Quality.Persistence;
 using Copilot.Security;
@@ -11,12 +10,11 @@ namespace Copilot.Modules.Tasks.Quality.Snapshots;
 [RequiresPermission("tasks.admin")]
 public sealed record ComputeTaskQualityCommand(Guid WorkspaceId, DateOnly Month) : ICommand<TaskQualityComputed>;
 
-public sealed class ComputeTaskQualityCommandHandler(IWriteSession db, TaskPolicies policies, IEnumerable<ITaskMetricProvider> providers, IClock clock)
+public sealed class ComputeTaskQualityCommandHandler(IWriteSession db, IEnumerable<ITaskMetricProvider> providers, IClock clock)
     : ICommandHandler<ComputeTaskQualityCommand, TaskQualityComputed>
 {
     public async ValueTask<TaskQualityComputed> Handle(ComputeTaskQualityCommand c, CancellationToken ct)
     {
-        await policies.RequireEnabledAsync(c.WorkspaceId, TaskFeatures.Quality, ct);
         var now = clock.UtcNow;
         var month = QualityMonths.Of(c.Month);
         if (month > QualityMonths.Of(now))

@@ -5,7 +5,6 @@ using Copilot.Modules.Tasks.Jira.Conflicts;
 using Copilot.Modules.Tasks.Jira.Connections;
 using Copilot.Modules.Tasks.Jira.Sync;
 using Copilot.Modules.Tasks.Journal;
-using Copilot.Modules.Tasks.Policies;
 using Npgsql;
 using static Copilot.Scenarios.TasksJiraScenarios;
 using static Copilot.Scenarios.TasksJiraSyncScenarios;
@@ -145,7 +144,6 @@ public static class TasksJiraFixScenarios
 
     private static async Task<string?> Guards(RunsFixture f, JiraScenarioState s)
     {
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Jira, true, """{"conflict":5}""")).AsTask());
         await WebhookAsync(f, s, s.Jira.Get("JRA-1").Id);
         await DrainAsync(f);
         var stuck = await CountAsync(f, "SELECT count(*) FROM tasks_jira.inbox");

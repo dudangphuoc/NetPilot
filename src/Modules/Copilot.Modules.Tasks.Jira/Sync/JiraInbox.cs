@@ -3,7 +3,6 @@ using Copilot.Data;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Jira.Client;
 using Copilot.Modules.Tasks.Jira.Persistence;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -38,8 +37,6 @@ public sealed class JiraInbox(JiraTransactions tx, JiraClientFactory clients, IC
     {
         var connection = await tx.ReadAsync(db => db.GetConnectionAsync(claim.WorkspaceId, claim.ConnectionId, ct));
         if (connection is null) return;
-        try { await tx.ScopeAsync(async sp => { await sp.GetRequiredService<TaskPolicies>().RequireEnabledAsync(claim.WorkspaceId, TaskFeatures.Jira, ct); return 0; }); }
-        catch (ForbiddenException) { return; }
         if (await StaleAsync(claim, ct)) return;
         var fields = JiraField.RequestedWith(connection.StoryPointField);
         var client = clients.Open(connection);

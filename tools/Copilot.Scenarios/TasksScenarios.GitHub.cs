@@ -16,7 +16,6 @@ using Copilot.Modules.Tasks.GitHub.Reviews;
 using Copilot.Modules.Tasks.GitHub.Sync;
 using Copilot.Modules.Tasks.GitHub.Webhooks;
 using Copilot.Modules.Tasks.Items;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
@@ -43,8 +42,6 @@ public static class TasksGitHubScenarios
 
     private static async Task<string?> Setup(RunsFixture f, TasksGitHubState s)
     {
-        foreach (var feature in new[] { TaskFeatures.Core, TaskFeatures.GitHub })
-            await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, feature, true, "")).AsTask());
         var pem = f.GitHub.AppKey.ExportRSAPrivateKeyPem();
         var memberApp = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(new SaveTaskGitHubAppCommand(FakeGitHub.AppId, FakeGitHub.ClientId, pem, WebhookSecret, null)).AsTask()));
         await f.As(f.Gina, m => m.Send(new SaveTaskGitHubAppCommand(FakeGitHub.AppId, FakeGitHub.ClientId, pem, WebhookSecret, null)).AsTask(), instanceAdmin: true);

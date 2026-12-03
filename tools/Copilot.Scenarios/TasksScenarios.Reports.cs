@@ -5,7 +5,6 @@ using Copilot.Cqrs;
 using Copilot.Modules.Files.Commands;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Items;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Modules.Tasks.Reports.Exports;
 using Copilot.Modules.Tasks.Reports.Templates;
 using Npgsql;
@@ -23,10 +22,7 @@ public static class TasksReportsScenarios
 
     private static async Task<string?> Flow(RunsFixture f)
     {
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Core, true, "")).AsTask());
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Reports, false, "")).AsTask());
         var disabled = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Query(new ListTaskTemplatesQuery(f.Workspace)).AsTask()));
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Reports, true, "")).AsTask());
         var bytes = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "task-template.docx"));
         var file = await f.As(f.Frank, m => m.Send(new UploadFileCommand(f.Workspace, "task-template.docx", DocxType, bytes)).AsTask());
         var template = await f.As(f.Frank, m => m.Send(new UploadTaskTemplateCommand(f.Workspace, null, file.Id)).AsTask());
@@ -41,7 +37,7 @@ public static class TasksReportsScenarios
             block.SectionKey, null, "{{#each tasks}}<p>", 2)).AsTask()));
         var rows = await CountAsync(f, "SELECT count(*) FROM tasks_reports.template_sections WHERE template_id = @id AND section_key = @key",
             ("id", template.Id), ("key", block.SectionKey));
-        return Expect(disabled?.Reason == "TASKS_FEATURE_DISABLED", $"disabled reports: {disabled?.Reason ?? "allowed"}")
+        return Expect(disabled is null, $"reports still gated by a policy: {disabled?.Reason}")
             ?? Expect(template.SectionCount >= 3 && sections.Count >= 3 && sections.Any(s => s.Kind == "header") && sections.Any(s => s.Kind == "footer")
                 && table is not null && table.Html.Contains("{{#each tasks}}", StringComparison.Ordinal),
                 $"sections: {string.Join(", ", sections.Select(s => $"{s.SectionKey}:{s.Kind}"))}")

@@ -3,7 +3,6 @@ using Copilot.Data;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.People;
-using Copilot.Modules.Tasks.Policies;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
@@ -62,7 +61,6 @@ public static class TasksCoreFixScenarios
 
     private static async Task<string?> PatchOnly(RunsFixture f)
     {
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Core, true, "")).AsTask());
         var item = await f.As(f.Frank, m => m.Send(new CreateTaskItemCommand(f.Workspace, "Nhãn cũ", "", null, null, null, null, null, null, null, null, [])).AsTask());
         await ExecAsync(f, "UPDATE tasks.items SET labels = ARRAY(SELECT 'l' || g FROM generate_series(1, 60) g) WHERE id = @id", item.Id);
         var renamed = await f.As(f.Frank, m => m.Send(new UpdateTaskItemCommand(f.Workspace, item.Id, null, new TaskItemFields { Title = "Nhãn cũ đã đổi" })).AsTask());
@@ -77,7 +75,6 @@ public static class TasksCoreFixScenarios
 
     private static async Task<string?> Reporter(RunsFixture f)
     {
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Core, true, "")).AsTask());
         var person = await f.As(f.Gina, m => m.Send(new LinkTaskPersonCommand(f.Workspace, null, "Rita Reporter", null, null, null, null)).AsTask());
         var itemId = await f.InScope(f.Gina, async sp =>
         {
@@ -96,7 +93,6 @@ public static class TasksCoreFixScenarios
 
     private static async Task<string?> Membership(RunsFixture f)
     {
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Core, true, "")).AsTask());
         var outsider = Guid.CreateVersion7();
         await ExecAsync(f, "INSERT INTO iam.users (id, email, name, is_instance_admin, created_at) VALUES (@id, 'out-' || @id::text || '@copilot.local', 'Otto', false, now())", outsider);
         var refused = await Throws<ValidationException>(() => f.As(f.Gina, m => m.Send(new LinkTaskPersonCommand(f.Workspace, null, "Otto", null, outsider, null, null)).AsTask()));

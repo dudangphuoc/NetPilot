@@ -1,9 +1,10 @@
 using Copilot.Harness;
+using Copilot.Modules.Tasks.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Generated;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Journal;
-using Copilot.Modules.Tasks.Policies;
+using Copilot.Modules.Tasks.Projects;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -16,7 +17,9 @@ public sealed class TasksModule : IHarnessModule
 {
     public static void Register(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddScoped<TaskPolicies>();
+        services.AddScoped<ProjectAccess>();
+        services.AddScoped<ProjectMembers>();
+        services.AddScoped<TaskWorkspaces>();
         services.AddScoped<ItemWriter>();
         services.AddScoped<TaskDirectory>();
         services.AddScoped<TaskJournal>();

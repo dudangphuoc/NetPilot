@@ -6,7 +6,6 @@ using Copilot.Modules.Tasks.GitHub.Api;
 using Copilot.Modules.Tasks.GitHub.Login;
 using Copilot.Modules.Tasks.GitHub.Persistence;
 using Copilot.Modules.Tasks.GitHub.Settings;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
 
 namespace Copilot.Modules.Tasks.GitHub.Repos;
@@ -14,12 +13,11 @@ namespace Copilot.Modules.Tasks.GitHub.Repos;
 [RequiresPermission("tasks.admin")]
 public sealed record SaveTaskGitHubRepoCommand(Guid WorkspaceId, long InstallationId, string Owner, string Name) : ICommand<RepoRow>;
 
-public sealed class SaveTaskGitHubRepoCommandHandler(IWriteSession db, ICurrentUser user, IClock clock, TaskPolicies policies, UserTokens tokens,
+public sealed class SaveTaskGitHubRepoCommandHandler(IWriteSession db, ICurrentUser user, IClock clock, UserTokens tokens,
     GitHubClient client, GitHubAppAuth auth, WorkspaceSettingsStore settings) : ICommandHandler<SaveTaskGitHubRepoCommand, RepoRow>
 {
     public async ValueTask<RepoRow> Handle(SaveTaskGitHubRepoCommand c, CancellationToken ct)
     {
-        await policies.RequireEnabledAsync(c.WorkspaceId, TaskFeatures.GitHub, ct);
         var (owner, name) = (c.Owner.Trim(), c.Name.Trim());
         var mode = await settings.GetAsync(db, c.WorkspaceId, ct);
         if ((!mode.UsesToken && c.InstallationId <= 0) || owner.Length is 0 or > 100 || name.Length is 0 or > 100)

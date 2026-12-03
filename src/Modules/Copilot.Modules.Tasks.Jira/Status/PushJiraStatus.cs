@@ -6,19 +6,17 @@ using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Jira.Persistence;
 using Copilot.Modules.Tasks.Jira.Sync;
 using Copilot.Modules.Tasks.Persistence;
-using Copilot.Modules.Tasks.Policies;
 
 namespace Copilot.Modules.Tasks.Jira.Status;
 
 [RequiresPermission("tasks.write")]
 public sealed record PushJiraStatusCommand(Guid WorkspaceId, Guid ItemId, string TransitionId) : ICommand<JiraItemLinkRow>;
 
-public sealed partial class PushJiraStatusCommandHandler(IWriteSession db, ICurrentUser user, TaskPolicies policies, JiraStatusPush push)
+public sealed partial class PushJiraStatusCommandHandler(IWriteSession db, ICurrentUser user, JiraStatusPush push)
     : ICommandHandler<PushJiraStatusCommand, JiraItemLinkRow>
 {
     public async ValueTask<JiraItemLinkRow> Handle(PushJiraStatusCommand c, CancellationToken ct)
     {
-        await policies.RequireEnabledAsync(c.WorkspaceId, TaskFeatures.Jira, ct);
         var userId = user.RequireUser();
         var transition = c.TransitionId.Trim();
         if (!TransitionId().IsMatch(transition)) throw new ValidationException(new Dictionary<string, string> { ["transition_id"] = "A transition id listed by Jira" });

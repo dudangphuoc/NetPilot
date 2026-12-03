@@ -7,7 +7,6 @@ using Copilot.Modules.Tasks.GitHub.Linking;
 using Copilot.Modules.Tasks.GitHub.Persistence;
 using Copilot.Modules.Tasks.GitHub.Settings;
 using Copilot.Modules.Tasks.Persistence;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
 
 namespace Copilot.Modules.Tasks.GitHub.Reviews;
@@ -16,12 +15,11 @@ namespace Copilot.Modules.Tasks.GitHub.Reviews;
 public sealed record SubmitTaskPrReviewCommand(Guid WorkspaceId, Guid PrId, string Verdict, string Body, string Findings, bool PostToGitHub, string Client)
     : ICommand<ReviewRow>;
 
-public sealed class SubmitTaskPrReviewCommandHandler(IWriteSession db, ICurrentUser user, IClock clock, TaskPolicies policies, GitHubAccess access,
+public sealed class SubmitTaskPrReviewCommandHandler(IWriteSession db, ICurrentUser user, IClock clock, GitHubAccess access,
     GitHubClient client, PrTimeline timeline) : ICommandHandler<SubmitTaskPrReviewCommand, ReviewRow>
 {
     public async ValueTask<ReviewRow> Handle(SubmitTaskPrReviewCommand c, CancellationToken ct)
     {
-        await policies.RequireEnabledAsync(c.WorkspaceId, TaskFeatures.GitHub, ct);
         var userId = user.RequireUser();
         var (verdict, body, findings, author) = ReviewInput.Normalize(c.Verdict, c.Body, c.Findings, c.Client);
         var pr = await db.GetPrAsync(c.WorkspaceId, c.PrId, ct) ?? throw new NotFoundException("TASKS_GITHUB_PR_NOT_FOUND", "No such pull request");

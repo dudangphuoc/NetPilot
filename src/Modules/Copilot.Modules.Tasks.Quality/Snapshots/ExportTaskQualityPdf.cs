@@ -2,7 +2,6 @@ using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Persistence;
-using Copilot.Modules.Tasks.Policies;
 
 namespace Copilot.Modules.Tasks.Quality.Snapshots;
 
@@ -10,14 +9,13 @@ namespace Copilot.Modules.Tasks.Quality.Snapshots;
 public sealed record ExportTaskQualityPdfCommand(Guid WorkspaceId, Guid? PersonId, DateOnly? FromMonth, DateOnly? ToMonth,
     IReadOnlyDictionary<string, string> Labels) : ICommand<TaskExportResult>;
 
-public sealed class ExportTaskQualityPdfCommandHandler(IReadSession db, QualityReader reader, TaskPolicies policies, ITaskDocumentExporter exporter)
+public sealed class ExportTaskQualityPdfCommandHandler(IReadSession db, QualityReader reader, ITaskDocumentExporter exporter)
     : ICommandHandler<ExportTaskQualityPdfCommand, TaskExportResult>
 {
     public const int MaxLabel = 200;
 
     public async ValueTask<TaskExportResult> Handle(ExportTaskQualityPdfCommand c, CancellationToken ct)
     {
-        await policies.RequireEnabledAsync(c.WorkspaceId, TaskFeatures.Quality, ct);
         var bad = c.Labels.Where(l => l.Value.Length > MaxLabel || !QualityReportHtml.DefaultLabels.ContainsKey(l.Key)).Select(l => l.Key).ToList();
         if (bad.Count > 0) throw new ValidationException(bad.ToDictionary(k => $"labels.{k}", _ => $"Known label key, at most {MaxLabel} characters"));
         var list = await reader.ReadAsync(c.WorkspaceId, c.PersonId, c.FromMonth, c.ToMonth, ct);

@@ -13,7 +13,6 @@ public sealed class HistorySink(ILogger<HistorySink> log) : ITaskTimelineSink
     public async ValueTask AppendAsync(IWriteSession db, Guid workspaceId, Guid? projectId, Guid? itemId, string kind, string refJson, string bodyMarkdown,
         Guid? actorPersonId, DateTimeOffset at, CancellationToken ct)
     {
-        if (await db.CountEnabledAsync(workspaceId, TaskFeatures.History, ct) < 2) return;
         var reference = string.IsNullOrWhiteSpace(refJson) ? "{}" : refJson;
         var (known, json) = (HistoryKinds.IsKnown(kind), IsJson(reference));
         if (!known || !json)

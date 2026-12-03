@@ -6,7 +6,6 @@ using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.History.KnowledgeFeed;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Persistence;
-using Copilot.Modules.Tasks.Policies;
 using Npgsql;
 
 namespace Copilot.Scenarios;
@@ -23,7 +22,7 @@ public static class TasksHistoryKnowledgeScenarios
     {
         var ws = await WorkspaceAsync(f, "history-kn");
         var key = "K" + Guid.CreateVersion7().ToString("N")[^6..].ToUpperInvariant();
-        await ExecAsync(f, "INSERT INTO tasks.projects (id, workspace_id, key, name, created_at, updated_at) VALUES (@id, @ws, @key, 'Tri thức', now(), now())",
+        await ExecAsync(f, "INSERT INTO tasks.projects (id, workspace_id, key, name, created_by, created_at, updated_at) VALUES (@id, @ws, @key, 'Tri thức', (SELECT id FROM iam.users ORDER BY created_at, id LIMIT 1), now(), now())",
             ("id", Guid.CreateVersion7()), ("ws", ws), ("key", key));
         var project = await ScalarAsync<Guid>(f, "SELECT id FROM tasks.projects WHERE workspace_id = @ws AND key = @key", ("ws", ws), ("key", key));
         await f.As(f.Gina, m => m.Send(new SaveConnectorCommand(ws, Draft(TimelineKnowledgeSteps.ConnectorName))).AsTask());
@@ -102,8 +101,6 @@ public static class TasksHistoryKnowledgeScenarios
             INSERT INTO iam.workspaces (id, slug, name, created_at) VALUES (@id, @slug, @slug, now());
             INSERT INTO iam.members (workspace_id, user_id, role, created_at) VALUES (@id, @gina, 'admin', now()), (@id, @frank, 'member', now());
             """, ("id", id), ("slug", slug + "-" + id.ToString("N")[..8]), ("gina", f.Gina), ("frank", f.Frank));
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(id, TaskFeatures.Core, true, "")).AsTask());
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(id, TaskFeatures.History, true, "")).AsTask());
         return id;
     }
 

@@ -11,7 +11,6 @@ using Copilot.Modules.Tasks.GitHub.Settings;
 using Copilot.Modules.Tasks.GitHub.Sync;
 using Copilot.Modules.Tasks.GitHub.Webhooks;
 using Copilot.Modules.Tasks.Items;
-using Copilot.Modules.Tasks.Policies;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using static Copilot.Scenarios.TasksGitHubScenarios;
@@ -60,8 +59,6 @@ public static class TasksGitHubModeScenarios
     private static async Task<string?> TokenSettings(RunsFixture f, TasksGitHubModeState s)
     {
         await SeedWorkspaceAsync(f, s.Workspace);
-        foreach (var feature in new[] { TaskFeatures.Core, TaskFeatures.GitHub })
-            await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(s.Workspace, feature, true, "")).AsTask());
         Task<TaskGitHubSettings> Save(Guid user, string mode, string token, string secret) =>
             f.As(user, m => m.Send(new SaveTaskGitHubSettingsCommand(s.Workspace, mode, token, secret)).AsTask());
         var before = await f.As(f.Frank, m => m.Query(new GetTaskGitHubSettingsQuery(s.Workspace)).AsTask());

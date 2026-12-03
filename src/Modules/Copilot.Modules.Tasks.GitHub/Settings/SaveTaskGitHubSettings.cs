@@ -1,5 +1,4 @@
 using Copilot.Modules.Tasks.Extensibility;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Identity.Access;
@@ -14,12 +13,11 @@ public sealed record SaveTaskGitHubSettingsCommand(Guid WorkspaceId, string Mode
     public override string ToString() => $"SaveTaskGitHubSettingsCommand({WorkspaceId}, {Mode}, sealed)";
 }
 
-public sealed class SaveTaskGitHubSettingsCommandHandler(IWriteSession db, TaskPolicies policies, ICurrentUser user, IClock clock, WorkspaceSettingsStore settings, GitHubClient client)
+public sealed class SaveTaskGitHubSettingsCommandHandler(IWriteSession db, ICurrentUser user, IClock clock, WorkspaceSettingsStore settings, GitHubClient client)
     : ICommandHandler<SaveTaskGitHubSettingsCommand, TaskGitHubSettings>
 {
     public async ValueTask<TaskGitHubSettings> Handle(SaveTaskGitHubSettingsCommand c, CancellationToken ct)
     {
-        await policies.RequireEnabledAsync(c.WorkspaceId, TaskFeatures.GitHub, ct);
         var old = await settings.GetAsync(db, c.WorkspaceId, ct);
         var mode = c.Mode.Trim().ToLowerInvariant();
         var token = c.Token.Trim() is { Length: > 0 } t ? t : null;

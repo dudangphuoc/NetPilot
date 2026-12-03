@@ -6,7 +6,6 @@ using Copilot.Modules.Tasks.Jira.Conflicts;
 using Copilot.Modules.Tasks.Jira.Sync;
 using Copilot.Modules.Tasks.Jira.Webhooks;
 using Copilot.Modules.Tasks.Persistence;
-using Copilot.Modules.Tasks.Policies;
 using Npgsql;
 using static Copilot.Scenarios.TasksJiraScenarios;
 
@@ -131,8 +130,7 @@ public static class TasksJiraSyncScenarios
         return item.Id;
     }
 
-    public static Task PolicyAsync(RunsFixture f, string conflict) =>
-        f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Jira, true, $$"""{"conflict":"{{conflict}}"}""")).AsTask());
+    public static Task PolicyAsync(RunsFixture f, string conflict) => Task.CompletedTask;
 
     public static async Task DrainAsync(RunsFixture f)
     {

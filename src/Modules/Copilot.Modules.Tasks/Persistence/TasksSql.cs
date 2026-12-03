@@ -60,13 +60,6 @@ public static partial class TasksSql
     public static partial Task UpsertPersonAsync(this IWriteSession db, Guid id, Guid workspaceId, Guid? userId, string displayName, string? email,
         string? jiraAccountId, string? githubLogin, DateTimeOffset now, CancellationToken ct);
 
-    [SqlQuery("Tasks/ListPolicies.sql")]
-    public static partial Task<List<FeaturePolicyRow>> ListPoliciesAsync(this IReadSession db, Guid workspaceId, CancellationToken ct);
-
-    [SqlQuery("Tasks/UpsertPolicy.sql")]
-    public static partial Task UpsertPolicyAsync(this IWriteSession db, Guid workspaceId, string feature, bool enabled, string settings, Guid? updatedBy,
-        DateTimeOffset now, CancellationToken ct);
-
     [SqlQuery("Tasks/ItemKeyTaken.sql")]
     public static partial Task<bool> ItemKeyTakenAsync(this IReadSession db, Guid workspaceId, string key, Guid id, CancellationToken ct);
 
@@ -119,17 +112,11 @@ public static partial class TasksSql
     [SqlQuery("Tasks/ListJournalRefs.sql")]
     public static partial Task<List<JournalRefRow>> ListJournalRefsAsync(this IReadSession db, Guid workspaceId, Guid itemId, string source, CancellationToken ct);
 
-    [SqlQuery("Tasks/CountEnabled.sql")]
-    public static partial Task<int> CountEnabledAsync(this IReadSession db, Guid workspaceId, string feature, CancellationToken ct);
-
     [SqlQuery("Tasks/PersonUserAllowed.sql")]
     public static partial Task<bool> PersonUserAllowedAsync(this IReadSession db, Guid workspaceId, Guid id, Guid userId, CancellationToken ct);
 
     [SqlQuery("Iam/ListLiveWorkspaces.sql")]
     public static partial Task<List<WorkspaceIdRow>> ListLiveWorkspacesAsync(this IReadSession db, CancellationToken ct);
-
-    [SqlQuery("Tasks/ListSwitchedOffWorkspaces.sql")]
-    public static partial Task<List<WorkspaceIdRow>> ListSwitchedOffWorkspacesAsync(this IReadSession db, string feature, CancellationToken ct);
 
     [SqlQuery("Iam/IsWorkspaceMember.sql")]
     public static partial Task<bool> IsWorkspaceMemberAsync(this IReadSession db, Guid workspaceId, Guid userId, CancellationToken ct);

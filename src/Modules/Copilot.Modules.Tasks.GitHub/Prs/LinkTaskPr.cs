@@ -7,7 +7,6 @@ using Copilot.Modules.Tasks.GitHub.Linking;
 using Copilot.Modules.Tasks.GitHub.Persistence;
 using Copilot.Modules.Tasks.GitHub.Settings;
 using Copilot.Modules.Tasks.Persistence;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
 
 namespace Copilot.Modules.Tasks.GitHub.Prs;
@@ -15,12 +14,11 @@ namespace Copilot.Modules.Tasks.GitHub.Prs;
 [RequiresPermission("tasks.write")]
 public sealed record LinkTaskPrCommand(Guid WorkspaceId, Guid ItemId, Guid RepoId, int Number) : ICommand<List<TaskPrRow>>;
 
-public sealed class LinkTaskPrCommandHandler(IWriteSession db, ICurrentUser user, IClock clock, TaskPolicies policies, GitHubClient client, GitHubAccess access,
+public sealed class LinkTaskPrCommandHandler(IWriteSession db, ICurrentUser user, IClock clock, GitHubClient client, GitHubAccess access,
     PrStore prs, PrTimeline timeline) : ICommandHandler<LinkTaskPrCommand, List<TaskPrRow>>
 {
     public async ValueTask<List<TaskPrRow>> Handle(LinkTaskPrCommand c, CancellationToken ct)
     {
-        await policies.RequireEnabledAsync(c.WorkspaceId, TaskFeatures.GitHub, ct);
         var userId = user.RequireUser();
         if (c.Number <= 0) throw new ValidationException(new Dictionary<string, string> { ["number"] = "A pull request number > 0" });
         var item = await db.GetItemAsync(c.WorkspaceId, c.ItemId, ct) ?? throw new NotFoundException("TASKS_ITEM_NOT_FOUND", "No such task");

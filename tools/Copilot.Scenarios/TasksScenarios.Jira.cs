@@ -1,4 +1,6 @@
 using Copilot.Cqrs;
+using Copilot.Data;
+using Microsoft.Extensions.DependencyInjection;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Persistence;
@@ -6,7 +8,6 @@ using Copilot.Modules.Tasks.Jira.Connections;
 using Copilot.Modules.Tasks.Jira.Persistence;
 using Copilot.Modules.Tasks.Jira.Sync;
 using Copilot.Modules.Tasks.People;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Modules.Tasks.Projects;
 using Npgsql;
 
@@ -42,18 +43,14 @@ public static class TasksJiraScenarios
         await f.As(f.Frank, m => m.Query(new ListTaskItemsQuery(f.Workspace, project, null, null, null, 200)).AsTask());
 
     public static async Task<Guid> ProjectAsync(RunsFixture f, string key) =>
-        (await f.As(f.Frank, m => m.Query(new ListTaskProjectsQuery(f.Workspace)).AsTask())).Single(p => p.Key == key).Id;
+        (await f.InScope(f.Frank, sp => sp.GetRequiredService<IReadSession>().ListProjectsAsync(f.Workspace, CancellationToken.None))).Single(p => p.Key == key).Id;
 
     private static async Task<string?> Gate(RunsFixture f, JiraScenarioState s)
     {
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Jira, false, "")).AsTask());
-        var off = await Throws<ForbiddenException>(() => f.As(f.Gina, m => m.Send(Connection(f, s.Jira)).AsTask()));
-        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Jira, true, """{"conflict":"manual"}""")).AsTask());
         var member = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(Connection(f, s.Jira)).AsTask()));
         var order = await Throws<ValidationException>(() => f.As(f.Gina, m => m.Send(Connection(f, s.Jira) with { Jql = "project = JRA ORDER BY key" }).AsTask()));
         var noToken = await Throws<ValidationException>(() => f.As(f.Gina, m => m.Send(Connection(f, s.Jira) with { ApiToken = null }).AsTask()));
-        return Expect(off?.Reason == "TASKS_FEATURE_DISABLED", $"disabled feature: {off?.Reason ?? "allowed"}")
-            ?? Expect(member?.Reason == "IAM_PERMISSION_DENIED", $"member saved a connection: {member?.Reason ?? "allowed"}")
+        return Expect(member?.Reason == "IAM_PERMISSION_DENIED", $"member saved a connection: {member?.Reason ?? "allowed"}")
             ?? Expect(order?.Metadata.ContainsKey("jql") == true, "JQL with ORDER BY accepted")
             ?? Expect(noToken?.Metadata.ContainsKey("api_token") == true, "new connection without token accepted");
     }

@@ -4,7 +4,6 @@ using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Jira.Connections;
 using Copilot.Modules.Tasks.Jira.Persistence;
 using Copilot.Modules.Tasks.Jira.Status;
-using Copilot.Modules.Tasks.Policies;
 using Npgsql;
 using static Copilot.Scenarios.TasksJiraScenarios;
 using static Copilot.Scenarios.TasksJiraSyncScenarios;
@@ -189,8 +188,6 @@ public static class TasksW10JiraScenarios
             cmd.Parameters.AddWithValue("frank", f.Frank);
             await cmd.ExecuteNonQueryAsync();
         }
-        foreach (var feature in new[] { TaskFeatures.Core, TaskFeatures.Jira })
-            await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(id, feature, true, "")).AsTask());
         return id;
     }
 }

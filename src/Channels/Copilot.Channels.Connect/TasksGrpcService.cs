@@ -1,9 +1,9 @@
 using Copilot.Cqrs;
+using Copilot.Modules.Tasks.Access;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Journal;
 using Copilot.Modules.Tasks.People;
 using Copilot.Modules.Tasks.Persistence;
-using Copilot.Modules.Tasks.Policies;
 using Copilot.Modules.Tasks.Projects;
 using Copilot.Modules.Tasks.Sprints;
 using Google.Protobuf.WellKnownTypes;
@@ -14,11 +14,57 @@ namespace Copilot.Channels.Connect;
 
 public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.TasksServiceBase
 {
+    public override async Task<V1.CreateTaskProjectResponse> CreateTaskProject(V1.CreateTaskProjectRequest r, ServerCallContext context) =>
+        new() { Project = TaskProjectProto.From(await mediator.Send(new CreateTaskProjectCommand(r.Key, r.Name, r.ShortDescription), context.CancellationToken)) };
+
+    public override async Task<V1.GetTaskProjectResponse> GetTaskProject(V1.GetTaskProjectRequest r, ServerCallContext context) =>
+        new() { Project = TaskProjectProto.From(await mediator.Query(new GetTaskProjectQuery(Project(r.ProjectId)), context.CancellationToken)) };
+
+    public override async Task<V1.UpdateTaskProjectResponse> UpdateTaskProject(V1.UpdateTaskProjectRequest r, ServerCallContext context) =>
+        new()
+        {
+            Project = TaskProjectProto.From(await mediator.Send(new UpdateTaskProjectCommand(Project(r.ProjectId), r.HasName ? r.Name : null,
+                r.HasShortDescription ? r.ShortDescription : null, r.HasReadme ? r.Readme : null, r.HasDefaultRepoOwner ? r.DefaultRepoOwner : null,
+                r.HasDefaultRepoName ? r.DefaultRepoName : null, r.ClearDefaultRepo), context.CancellationToken)),
+        };
+
+    public override async Task<V1.CloseTaskProjectResponse> CloseTaskProject(V1.CloseTaskProjectRequest r, ServerCallContext context) =>
+        new() { Project = TaskProjectProto.From(await mediator.Send(new CloseTaskProjectCommand(Project(r.ProjectId), r.Closed), context.CancellationToken)) };
+
+    public override async Task<V1.DeleteTaskProjectResponse> DeleteTaskProject(V1.DeleteTaskProjectRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new DeleteTaskProjectCommand(Project(r.ProjectId)), context.CancellationToken);
+        return new V1.DeleteTaskProjectResponse();
+    }
+
+    public override async Task<V1.ListProjectMembersResponse> ListProjectMembers(V1.ListProjectMembersRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListProjectMembersQuery(Project(r.ProjectId)), context.CancellationToken);
+        var response = new V1.ListProjectMembersResponse();
+        response.Members.AddRange(rows.Select(TaskProjectProto.From));
+        return response;
+    }
+
+    public override async Task<V1.SetProjectMemberResponse> SetProjectMember(V1.SetProjectMemberRequest r, ServerCallContext context) =>
+        new() { Member = TaskProjectProto.From(await mediator.Send(new SetProjectMemberCommand(Project(r.ProjectId), r.Email, r.Role), context.CancellationToken)) };
+
+    public override async Task<V1.RemoveProjectMemberResponse> RemoveProjectMember(V1.RemoveProjectMemberRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new RemoveProjectMemberCommand(Project(r.ProjectId), ProtoIds.Parse(r.UserId, "user_id")), context.CancellationToken);
+        return new V1.RemoveProjectMemberResponse();
+    }
+
+    public override async Task<V1.TransferProjectOwnerResponse> TransferProjectOwner(V1.TransferProjectOwnerRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new TransferProjectOwnerCommand(Project(r.ProjectId), ProtoIds.Parse(r.UserId, "user_id")), context.CancellationToken);
+        return new V1.TransferProjectOwnerResponse();
+    }
+
     public override async Task<V1.ListTaskProjectsResponse> ListTaskProjects(V1.ListTaskProjectsRequest r, ServerCallContext context)
     {
-        var rows = await mediator.Query(new ListTaskProjectsQuery(Ws(r.WorkspaceId)), context.CancellationToken);
+        var rows = await mediator.Query(new ListTaskProjectsQuery(), context.CancellationToken);
         var response = new V1.ListTaskProjectsResponse();
-        response.Projects.AddRange(rows.Select(p => new V1.TaskProject { Id = p.Id.ToString(), Key = p.Key, Name = p.Name, UpdatedAt = Timestamp.FromDateTimeOffset(p.UpdatedAt) }));
+        response.Projects.AddRange(rows.Select(TaskProjectProto.From));
         return response;
     }
 
@@ -81,24 +127,6 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
         var id = await mediator.Send(new LinkTaskPersonCommand(Ws(r.WorkspaceId), ProtoIds.ParseOptional(r.PersonId, "person_id"), r.DisplayName, r.Email,
             ProtoIds.ParseOptional(r.UserId, "user_id"), r.JiraAccountId, r.GithubLogin), context.CancellationToken);
         return new V1.LinkTaskPersonResponse { PersonId = id.ToString() };
-    }
-
-    public override async Task<V1.ListTaskPoliciesResponse> ListTaskPolicies(V1.ListTaskPoliciesRequest r, ServerCallContext context)
-    {
-        var rows = await mediator.Query(new ListTaskPoliciesQuery(Ws(r.WorkspaceId)), context.CancellationToken);
-        var response = new V1.ListTaskPoliciesResponse();
-        response.Policies.AddRange(rows.Select(p => new V1.TaskFeaturePolicy
-        {
-            Feature = p.Feature, Enabled = p.Enabled, SettingsJson = p.Settings, UpdatedBy = p.UpdatedBy?.ToString() ?? "",
-            UpdatedAt = p.UpdatedAt == DateTimeOffset.MinValue ? null : Timestamp.FromDateTimeOffset(p.UpdatedAt),
-        }));
-        return response;
-    }
-
-    public override async Task<V1.SetTaskPolicyResponse> SetTaskPolicy(V1.SetTaskPolicyRequest r, ServerCallContext context)
-    {
-        await mediator.Send(new SetTaskPolicyCommand(Ws(r.WorkspaceId), r.Feature, r.Enabled, r.SettingsJson), context.CancellationToken);
-        return new V1.SetTaskPolicyResponse();
     }
 
     public override async Task<V1.ListTaskCommentsResponse> ListTaskComments(V1.ListTaskCommentsRequest r, ServerCallContext context)
@@ -178,6 +206,8 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
     };
 
     private static Guid Ws(string value) => ProtoIds.Parse(value, "workspace_id");
+
+    private static Guid Project(string value) => ProtoIds.Parse(value, "project_id");
 
     private static TaskItemFields ToFields(V1.UpdateTaskItemRequest r)
     {
