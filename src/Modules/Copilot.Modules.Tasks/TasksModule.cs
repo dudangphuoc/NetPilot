@@ -6,7 +6,10 @@ using Copilot.Modules.Tasks.Generated;
 using Copilot.Modules.Tasks.Insights;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Journal;
+using Copilot.Modules.Tasks.Plugin;
 using Copilot.Modules.Tasks.Projects;
+using Copilot.Security;
+using Microsoft.Extensions.AI;
 using Copilot.Modules.Tasks.Templates;
 using Copilot.Modules.Tasks.Workflows;
 using Microsoft.Extensions.Configuration;
@@ -36,6 +39,17 @@ public sealed class TasksModule : IHarnessModule
         services.TryAddScoped<ITaskPrSource, EmptyTaskPrSource>();
         services.TryAddScoped<ITaskExporter, EmptyTaskExporter>();
         services.TryAddScoped<ITaskDocumentExporter, EmptyTaskDocumentExporter>();
+        services.AddSingleton<TaskToolRunner>();
+        services.AddSingleton(TaskTools.Plugin);
+        services.AddSingleton<AITool>(sp => TaskTools.List(sp.GetRequiredService<TaskToolRunner>()));
+        services.AddSingleton<AITool>(sp => TaskTools.Get(sp.GetRequiredService<TaskToolRunner>()));
+        services.AddSingleton<AITool>(sp => TaskTools.Create(sp.GetRequiredService<TaskToolRunner>()));
+        services.AddSingleton<AITool>(sp => TaskTools.Update(sp.GetRequiredService<TaskToolRunner>()));
+        services.AddSingleton<AITool>(sp => TaskTools.SetField(sp.GetRequiredService<TaskToolRunner>()));
+        services.AddSingleton<AITool>(sp => TaskTools.Comment(sp.GetRequiredService<TaskToolRunner>()));
+        services.AddSingleton<AITool>(sp => TaskTools.WorklogAdd(sp.GetRequiredService<TaskToolRunner>(), sp.GetRequiredService<IClock>()));
+        services.AddSingleton<AITool>(sp => TaskTools.Fields(sp.GetRequiredService<TaskToolRunner>()));
+        services.AddSingleton<AITool>(sp => TaskTools.Insights(sp.GetRequiredService<TaskToolRunner>()));
         services.AddGeneratedHandlers();
     }
 }
