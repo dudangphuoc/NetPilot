@@ -16,7 +16,8 @@ public sealed class TasksQualityGrpcService(IMediator mediator) : V1.TasksQualit
     {
         var list = await mediator.Query(new ListTaskQualityQuery(Ws(r.WorkspaceId), ProtoIds.ParseOptional(r.PersonId, "person_id"),
             OptionalMonth(r.FromMonth, "from_month"), OptionalMonth(r.ToMonth, "to_month")), context.CancellationToken);
-        var response = new V1.ListTaskQualityResponse { AllPeople = list.AllPeople, OwnPersonId = list.OwnPersonId?.ToString() ?? "" };
+        var response = new V1.ListTaskQualityResponse { AllPeople = list.AllPeople, OwnPersonId = list.OwnPersonId?.ToString() ?? "",
+            Truncated = list.Truncated };
         response.Snapshots.AddRange(list.Snapshots.Select(ToProto));
         return response;
     }

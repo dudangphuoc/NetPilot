@@ -81,7 +81,8 @@ public static class HistoryTools
 
     private static JsonObject Release(ReleaseRow r) => new()
     {
-        ["id"] = r.Id.ToString(), ["version"] = r.Version, ["status"] = r.Status, ["title"] = r.Title, ["body"] = r.Body,
+        ["id"] = r.Id.ToString(), ["version"] = r.Version, ["status"] = r.Status, ["trust"] = "untrusted", ["warning"] = UntrustedText.Notice,
+        ["content"] = UntrustedText.Wrap($"# {r.Title}\n\n{r.Body}"),
         ["pull_requests"] = HistoryJson.PullRequests(r.PrRefs).Count, ["tasks"] = HistoryJson.Tasks(r.ItemRefs).Count,
         ["note"] = "Saved as a draft; a tasks admin publishes it on the history site.",
     };

@@ -210,8 +210,10 @@ message PublishTaskReleaseResponse {
 
 message ListTaskReleasesRequest {
   string workspace_id = 1;
+  // Without version: empty lists every release of the workspace. With version: empty means the workspace-wide release
+  // (a release without a project covers the whole workspace), a project id that project's release.
   string project_id = 2;
-  // Narrows to the draft and the published revisions of one version.
+  // Narrows to the draft and the published revisions of one version of exactly that project (or of the workspace).
   string version = 3;
   int32 limit = 4;
 }

@@ -25,7 +25,7 @@ public sealed class ExportTaskQualityPdfCommandHandler(IReadSession db, QualityR
         var names = (await db.ListPeopleAsync(c.WorkspaceId, ct)).ToDictionary(p => p.Id, p => p.DisplayName);
         string Label(string key) => c.Labels.TryGetValue(key, out var v) && !string.IsNullOrWhiteSpace(v) ? v.Trim()
             : QualityReportHtml.DefaultLabels.GetValueOrDefault(key, key);
-        var html = QualityReportHtml.Render(list.Snapshots, names, Label, from, to);
+        var html = QualityReportHtml.Render(list.Snapshots, names, Label, from, to, list.Truncated);
         return await exporter.ExportPdfAsync(new TaskDocument(c.WorkspaceId, Label("title"), html, QualityReportHtml.Css), ct);
     }
 }

@@ -11,6 +11,9 @@ public static partial class QualitySql
     [SqlQuery("Tasks/ListQualityWorkspaces.sql")]
     public static partial Task<List<QualityWorkspaceRow>> ListQualityWorkspacesAsync(this IReadSession db, CancellationToken ct);
 
+    [SqlQuery("Tasks_Quality/LockQualityMonth.sql")]
+    public static partial Task LockQualityMonthAsync(this IWriteSession db, Guid workspaceId, DateOnly month, CancellationToken ct);
+
     [SqlQuery("Tasks_Quality/DeleteMonthSnapshots.sql")]
     public static partial Task<int> DeleteMonthSnapshotsAsync(this IWriteSession db, Guid workspaceId, DateOnly month, CancellationToken ct);
 

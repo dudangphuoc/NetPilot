@@ -21,6 +21,7 @@ public sealed class ComputeTaskQualityCommandHandler(IWriteSession db, TaskPolic
         var month = QualityMonths.Of(c.Month);
         if (month > QualityMonths.Of(now))
             throw new ValidationException(new Dictionary<string, string> { ["month"] = "Cannot compute a month that has not started" });
+        await db.LockQualityMonthAsync(c.WorkspaceId, month, ct);
         List<TaskMetricValue> values = [];
         foreach (var provider in providers)
             values.AddRange((await provider.ComputeAsync(c.WorkspaceId, null, month, ct)).Where(v => v.Sample > 0 && v.Month == month));
