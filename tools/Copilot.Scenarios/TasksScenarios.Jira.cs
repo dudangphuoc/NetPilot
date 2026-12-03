@@ -1,7 +1,6 @@
 using Copilot.Cqrs;
 using Copilot.Data;
 using Microsoft.Extensions.DependencyInjection;
-using Copilot.Modules.Tasks.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Persistence;
@@ -34,8 +33,8 @@ public static class TasksJiraScenarios
     private static async Task<string?> SetupAsync(RunsFixture f, JiraScenarioState s)
     {
         var project = await f.As(f.Gina, m => m.Send(new CreateTaskProjectCommand("JRA", "Jira", "")).AsTask());
-        await f.As(f.Gina, m => m.Send(new SetProjectMemberCommand(project.Id, "frank@copilot.local", "write")).AsTask());
-        await f.As(f.Gina, m => m.Send(new SetProjectMemberCommand(project.Id, "erin@copilot.local", "read")).AsTask());
+        await ProjectJoin.AddMemberAsync(f, f.Gina, f.Frank, project.Id, "frank@copilot.local", "write");
+        await ProjectJoin.AddMemberAsync(f, f.Gina, f.Erin, project.Id, "erin@copilot.local", "read");
         s.Workspace = project.WorkspaceId;
         s.Project = project.Id;
         return null;

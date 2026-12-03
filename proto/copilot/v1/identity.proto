@@ -42,6 +42,16 @@ service IdentityService {
   rpc ResetUserPassword(ResetUserPasswordRequest) returns (ResetUserPasswordResponse);
   // Only for users without conversations, runs or files (IAM_USER_HAS_DATA otherwise: disable them).
   rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);
+  // Self sign-ups wait as 'pending' until approved; approving creates the personal workspace, rejecting deletes the account (plan 13 D6).
+  rpc ListPendingUsers(ListPendingUsersRequest) returns (ListPendingUsersResponse);
+  rpc ApproveUser(ApproveUserRequest) returns (ApproveUserResponse);
+  rpc RejectUser(RejectUserRequest) returns (RejectUserResponse);
+  // Lets a user manage the global Jira, GitHub and MCP connections (plan 13 D14).
+  rpc SetIntegrationsAdmin(SetIntegrationsAdminRequest) returns (SetIntegrationsAdminResponse);
+  // Marks a leaver 'offboarded' and hands their projects and work over (plan 13 D18, served from W4).
+  rpc OffboardUser(OffboardUserRequest) returns (OffboardUserResponse);
+  // Accounts without a session for N days; a warning only, nothing is locked (plan 13 D21, served from W4).
+  rpc ListInactiveUsers(ListInactiveUsersRequest) returns (ListInactiveUsersResponse);
   rpc GetMcpClient(GetMcpClientRequest) returns (GetMcpClientResponse);
   rpc AuthorizeMcpClient(AuthorizeMcpClientRequest) returns (AuthorizeMcpClientResponse);
   rpc CreateEmbedKey(CreateEmbedKeyRequest) returns (CreateEmbedKeyResponse);
@@ -279,6 +289,9 @@ message UserSummary {
   // Last activity of any sign-in session; unset when never signed in.
   google.protobuf.Timestamp last_seen_at = 8;
   int32 workspaces = 9;
+  // pending | active | offboarded
+  string status = 10;
+  bool integrations_admin = 11;
 }
 message SetUserAdminDashboardRequest {
   string user_id = 1;
@@ -315,6 +328,51 @@ message DeleteUserRequest {
   string user_id = 1;
 }
 message DeleteUserResponse {}
+message ListPendingUsersRequest {}
+message ListPendingUsersResponse {
+  repeated UserSummary users = 1;
+}
+message ApproveUserRequest {
+  string user_id = 1;
+}
+message ApproveUserResponse {
+  string workspace_id = 1;
+}
+message RejectUserRequest {
+  string user_id = 1;
+}
+message RejectUserResponse {}
+message SetIntegrationsAdminRequest {
+  string user_id = 1;
+  bool value = 2;
+}
+message SetIntegrationsAdminResponse {}
+message OffboardProjectTarget {
+  string project_id = 1;
+  string to_user_id = 2;
+}
+message OffboardUserRequest {
+  string user_id = 1;
+  string default_to_user_id = 2;
+  repeated OffboardProjectTarget per_project = 3;
+}
+message OffboardUserResponse {}
+message ListInactiveUsersRequest {
+  // Default 30.
+  int32 days = 1;
+}
+message InactiveUser {
+  string user_id = 1;
+  string email = 2;
+  string name = 3;
+  // Unset when never signed in; created_at counts instead.
+  google.protobuf.Timestamp last_seen_at = 4;
+  google.protobuf.Timestamp created_at = 5;
+  int32 inactive_days = 6;
+}
+message ListInactiveUsersResponse {
+  repeated InactiveUser users = 1;
+}
 
 message ListWorkspacesRequest {}
 message ListWorkspacesResponse {

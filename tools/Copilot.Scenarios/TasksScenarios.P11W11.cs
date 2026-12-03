@@ -2,7 +2,6 @@ using Copilot.Cqrs;
 using Copilot.Modules.Providers.Connections;
 using Copilot.Modules.Providers.Persistence;
 using Copilot.Modules.Providers.Runtime;
-using Copilot.Modules.Tasks.Access;
 using Copilot.Modules.Tasks.Ai;
 using Copilot.Modules.Tasks.Persistence;
 using Copilot.Modules.Tasks.Projects;
@@ -78,7 +77,7 @@ public static class TasksP11W11Scenarios
         try
         {
             var connection = await ConnectAsync(f, f.Frank, p, "sk-proj-b222");
-            await f.As(f.Frank, m => m.Send(new SetProjectMemberCommand(p.Id, "erin@copilot.local", "write")).AsTask());
+            await ProjectJoin.AddMemberAsync(f, f.Frank, f.Erin, p.Id, "erin@copilot.local", "write");
             var denied = await Throws<ForbiddenException>(() => f.As(f.Erin, m => m.Send(new SetProjectAiCommand(p.Id, connection, "m")).AsTask()));
             var badModel = await Throws<InvalidArgumentException>(() => f.As(f.Frank, m => m.Send(new SetProjectAiCommand(p.Id, connection, "other")).AsTask()));
             var after = await f.As(f.Frank, m => m.Query(new GetProjectAiQuery(p.Id)).AsTask());

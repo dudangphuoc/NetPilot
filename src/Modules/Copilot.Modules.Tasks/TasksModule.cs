@@ -31,6 +31,7 @@ public sealed class TasksModule : IHarnessModule
         services.AddHostedService<TaskNotifications>();
         services.AddScoped<ProjectAccess>();
         services.AddScoped<ProjectMembers>();
+        services.AddScoped<Copilot.Modules.Identity.Sessions.IProjectInviteSignup, ProjectInviteSignup>();
         services.AddScoped<TaskWorkspaces>();
         services.AddScoped<WorkflowEngine>();
         services.AddScoped<ProjectTemplateApplier>();

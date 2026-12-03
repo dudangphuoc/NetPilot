@@ -1510,3 +1510,28 @@ Reviewer đọc diff theo commit range, không build lại. Chỉ trả **lỗi 
 ## RUN-LOG
 
 (mỗi wave thêm một khối: ngày, commit, output checklist, DEVIATION)
+
+### W1 — 2026-12-03 (worktree agent-a22f08df4a5b2f846, sau merge feat/task-projects fc61a54)
+
+Checklist:
+- `RB "$BE" | grep -cE "0 Error\(s\)|0 enforced violations|BUF_OK"` → `3` PASS (build `0 Error(s)`, `--no-incremental` 0 Warning(s); `gate: 0 enforced violations`; `BUF_OK`). `RB "$WEB"` → `WEB_OK`.
+- `grep -c "rpc " proto/copilot/v1/tasks_access.proto` → `20` PASS
+- `grep -cE "IsName|IsEmail" …/Access/InviteProjectMember.cs` → `2` PASS
+- `grep -c "project_invite" …/Mail/MailTemplates.cs` → `1` PASS
+- Lời gọi `SetProjectMemberCommand(` còn lại trong P11W1/Jira/P11W11/P11W14 → `1` PASS (chỉ đổi vai trò, nằm sau AddMemberAsync cho cùng user):
+  `48: await ProjectJoin.AddMemberAsync(f, f.Frank, f.Erin, project.Id, "erin@copilot.local", "read");`
+  `54: await f.As(f.Frank, m => m.Send(new SetProjectMemberCommand(project.Id, "ERIN@copilot.local", "write")).AsTask());`
+- `grep -c "IAM_SIGNUP_DISABLED" Register.cs` → `1`; `grep -nE "IAM_SIGNUP_DISABLED|InviteCode is"` → `29: if (c.InviteCode is …` rồi `41: … IAM_SIGNUP_DISABLED` PASS
+- `partial class` IdentityGrpcService + TasksAccessGrpcService → `2` PASS
+- `(stack)` P13W1 → bỏ qua theo lệnh (chưa chạy; đăng ký kịch bản ở W13)
+
+DEVIATION: Register cần token lời mời project — thêm `project_invite_token`, `pending_approval`, RPC `AuthService.GetProjectInvite` (điền sẵn tên/email, D49/D50) vào `auth.proto` + `auth_pb.ts` + `AuthGrpcService.cs` — ngoài Ownership nhưng không có chỗ khác (tasks_access phải đúng 20 RPC).
+DEVIATION: Identity gọi Tasks qua `Sessions/IProjectInviteSignup.cs`; đăng ký bằng một dòng trong `TasksModule.cs` — `HarnessModule` có `AllowMultiple = false`.
+DEVIATION: file Identity mới ngoài danh sách: `Sessions/PersonalWorkspace.cs` (tách khỏi Register cho ApproveUser), `UserStatuses.cs`, `Persistence/UserStatusSql.cs`; `RegisterResult` thêm `PendingApproval`; `ListUsers.sql`, `GetUserAdmin.sql` thêm `status`, `integrations_admin` (map theo tên cột).
+DEVIATION: đọc `iam.users` từ Tasks bằng `Tasks/Sql/Iam/ProjectInviteUser.sql` — CPSQL020 cấm thư mục Tasks chạm schema iam.
+DEVIATION: `IdentityScenarios.Email.cs` (VerifySignup, MailOff) duyệt tài khoản trước khi login — sign-up không mời giờ là `pending` (D6).
+DEVIATION: CHECK `project_access_audit.action` có sẵn `published`, `unpublished` cho W5 (D24) — tránh W5 phải sửa constraint.
+DEVIATION: duyệt yêu cầu tham gia chỉ hạ vai trò (≤ vai trò xin và ≤ vai trò người duyệt) — an toàn hơn cách hiểu "nâng tới vai trò mình".
+DEVIATION: `RotateProjectJoinCode` cần owner (D8 "sinh khi owner bật"); mời lại cùng email thu hồi lời mời mở cũ; link trả về là đường dẫn tương đối `/tasks/invite/<token>`.
+DEVIATION: Login kiểm `pending`/`offboarded` ngay sau mật khẩu đúng, trước `IAM_EMAIL_UNVERIFIED`; `IAM_SIGNUP_DISABLED` nằm sau hai nhánh mời nên khi tắt sign-up lỗi validation/`IAM_EMAIL_TAKEN` báo trước.
+Chưa làm (wave web W9): Login.tsx chưa hiện thông báo `pending_approval`/`IAM_PENDING_APPROVAL`, chưa có trang `/tasks/invite/<token>`.

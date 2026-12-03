@@ -45,11 +45,11 @@ public static class TasksP11W1Scenarios
         try
         {
             var item = await f.As(f.Frank, m => m.Send(Item(project, "Một")).AsTask());
-            await f.As(f.Frank, m => m.Send(new SetProjectMemberCommand(project.Id, "erin@copilot.local", "read")).AsTask());
+            await ProjectJoin.AddMemberAsync(f, f.Frank, f.Erin, project.Id, "erin@copilot.local", "read");
             var read = await f.As(f.Erin, m => m.Query(new GetTaskItemQuery(project.WorkspaceId, item.Id)).AsTask());
             var seen = await f.As(f.Erin, m => m.Query(new GetTaskProjectQuery(project.Id)).AsTask());
             var denied = await Throws<ForbiddenException>(() => f.As(f.Erin, m => m.Send(Item(project, "Hai")).AsTask()));
-            var invite = await Throws<ForbiddenException>(() => f.As(f.Erin, m => m.Send(new SetProjectMemberCommand(project.Id, "gina@copilot.local", "read")).AsTask()));
+            var invite = await Throws<ForbiddenException>(() => f.As(f.Erin, m => m.Send(new InviteProjectMemberCommand(project.Id, "Gina", "gina@copilot.local", "read")).AsTask()));
             var wsRead = await ScalarAsync<string>(f, $"SELECT role FROM iam.members WHERE workspace_id = @id AND user_id = '{f.Erin}'", project.WorkspaceId);
             await f.As(f.Frank, m => m.Send(new SetProjectMemberCommand(project.Id, "ERIN@copilot.local", "write")).AsTask());
             var written = await f.As(f.Erin, m => m.Send(Item(project, "Ba")).AsTask());
@@ -76,7 +76,7 @@ public static class TasksP11W1Scenarios
             var items = await Throws<ForbiddenException>(() => f.As(f.Gina, m => m.Query(new GetTaskItemQuery(project.WorkspaceId, item.Id)).AsTask()));
             var admin = await Throws<NotFoundException>(() => f.As(f.Gina, m => m.Query(new GetTaskItemQuery(project.WorkspaceId, item.Id)).AsTask(), true));
             var adminProject = await Throws<NotFoundException>(() => f.As(f.Gina, m => m.Query(new GetTaskProjectQuery(project.Id)).AsTask(), true));
-            var invite = await Throws<NotFoundException>(() => f.As(f.Gina, m => m.Send(new SetProjectMemberCommand(project.Id, "gina@copilot.local", "admin")).AsTask()));
+            var invite = await Throws<NotFoundException>(() => f.As(f.Gina, m => m.Send(new InviteProjectMemberCommand(project.Id, "Gina", "gina@copilot.local", "admin")).AsTask()));
             return Expect(get?.Reason == "TASKS_PROJECT_NOT_FOUND", $"workspace admin read the project: {get?.Reason ?? "allowed"}")
                 ?? Expect(list.All(p => p.Id != project.Id), "workspace admin lists the project")
                 ?? Expect(items?.Reason == "IAM_PERMISSION_DENIED", $"workspace admin read an item: {items?.Reason ?? "allowed"}")
@@ -89,7 +89,7 @@ public static class TasksP11W1Scenarios
     private static async Task<string?> OwnerRules(RunsFixture f)
     {
         var project = await CreateAsync(f, f.Frank);
-        await f.As(f.Frank, m => m.Send(new SetProjectMemberCommand(project.Id, "erin@copilot.local", "admin")).AsTask());
+        await ProjectJoin.AddMemberAsync(f, f.Frank, f.Erin, project.Id, "erin@copilot.local", "admin");
         var updated = await f.As(f.Erin, m => m.Send(new UpdateTaskProjectCommand(project.Id, "Đổi tên", "Mô tả ngắn", "# README", "acme", "web")).AsTask());
         var removeOwner = await Throws<ForbiddenException>(() => f.As(f.Erin, m => m.Send(new RemoveProjectMemberCommand(project.Id, f.Frank)).AsTask()));
         var adminDelete = await Throws<ForbiddenException>(() => f.As(f.Erin, m => m.Send(new DeleteTaskProjectCommand(project.Id)).AsTask()));

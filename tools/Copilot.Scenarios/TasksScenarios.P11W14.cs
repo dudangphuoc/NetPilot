@@ -3,7 +3,6 @@ using Copilot.Harness.Testing;
 using Copilot.Modules.Providers.Connections;
 using Copilot.Modules.Providers.Persistence;
 using Copilot.Modules.Providers.Runtime;
-using Copilot.Modules.Tasks.Access;
 using Copilot.Modules.Tasks.Ai;
 using Copilot.Modules.Tasks.Bot;
 using Copilot.Modules.Tasks.Items;
@@ -106,7 +105,7 @@ public static class TasksP11W14Scenarios
         var p = await CreateAsync(f, "Dự án BOT lịch");
         try
         {
-            await f.As(f.Frank, m => m.Send(new SetProjectMemberCommand(p.Id, "erin@copilot.local", "write")).AsTask());
+            await ProjectJoin.AddMemberAsync(f, f.Frank, f.Erin, p.Id, "erin@copilot.local", "write");
             var job = await f.As(f.Frank, m => m.Send(new SaveProjectBotJobCommand(p.Id, "daily_digest", "0 8 * * *", "Asia/Ho_Chi_Minh", true, null)).AsTask());
             var denied = await Throws<ForbiddenException>(() => f.As(f.Erin, m => m.Send(new SaveProjectBotJobCommand(p.Id, "triage", "0 8 * * *", null, true, null)).AsTask()));
             var tooOften = await Throws<ValidationException>(() => f.As(f.Frank, m => m.Send(new SaveProjectBotJobCommand(p.Id, "triage", "* * * * *", null, true, null)).AsTask()));

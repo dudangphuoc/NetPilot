@@ -26,6 +26,11 @@ public sealed class LoginCommandHandler(IWriteSession db, IClock clock, TokenSer
             await db.RecordLoginFailureAsync(user.Id, SessionPolicy.MaxFailures, now + SessionPolicy.Lockout, ct);
             return LoginOutcome.Failed("IAM_INVALID_CREDENTIALS");
         }
+        switch (await db.UserStatusGetAsync(user.Id, ct))
+        {
+            case UserStatuses.Pending: throw new ForbiddenException("IAM_PENDING_APPROVAL", "This account is waiting for an administrator to approve it");
+            case UserStatuses.Offboarded: throw new ForbiddenException("IAM_ACCOUNT_OFFBOARDED", "This account has been offboarded");
+        }
         if (mail.VerificationRequired && !user.EmailVerified) return LoginOutcome.Failed("IAM_EMAIL_UNVERIFIED");
         await db.ResetLoginFailuresAsync(user.Id, ct);
         var token = TokenService.New("cps_");
