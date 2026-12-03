@@ -1,5 +1,7 @@
 using Copilot.Cqrs;
 using Copilot.Modules.Tasks.Reports.Exports;
+using Copilot.Modules.Tasks.Reports.Layouts;
+using Copilot.Modules.Tasks.Reports.Snapshots;
 using Copilot.Modules.Tasks.Reports.Persistence;
 using Copilot.Modules.Tasks.Reports.Projects;
 using Copilot.Modules.Tasks.Reports.Templates;
@@ -65,6 +67,85 @@ public sealed class TasksReportsGrpcService(IMediator mediator) : V1.TasksReport
             Optional(r.ViewId, "view_id"), ProtoIds.Parse(r.TemplateId, "template_id"), [.. r.Labels]), context.CancellationToken);
         return new V1.ExportTaskProjectReportResponse { FileId = file.FileId.ToString(), FileName = file.FileName, ContentType = file.ContentType };
     }
+
+    public override async Task<V1.ListReportLayoutsResponse> ListReportLayouts(V1.ListReportLayoutsRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListReportLayoutsQuery(Optional(r.ProjectId, "project_id"), r.TemplatesOnly), context.CancellationToken);
+        var response = new V1.ListReportLayoutsResponse();
+        response.Layouts.AddRange(rows.Select(ToProto));
+        return response;
+    }
+
+    public override async Task<V1.GetReportLayoutResponse> GetReportLayout(V1.GetReportLayoutRequest r, ServerCallContext context) =>
+        new() { Layout = ToProto(await mediator.Query(new GetReportLayoutQuery(Optional(r.ProjectId, "project_id"), r.LayoutKey), context.CancellationToken)) };
+
+    public override async Task<V1.SaveReportLayoutResponse> SaveReportLayout(V1.SaveReportLayoutRequest r, ServerCallContext context) =>
+        new()
+        {
+            Layout = ToProto(await mediator.Send(new SaveReportLayoutCommand(Optional(r.ProjectId, "project_id"), r.LayoutKey, r.Name, r.BodyJson, r.IsTemplate),
+                context.CancellationToken)),
+        };
+
+    public override async Task<V1.DeleteReportLayoutResponse> DeleteReportLayout(V1.DeleteReportLayoutRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new DeleteReportLayoutCommand(Optional(r.ProjectId, "project_id"), r.LayoutKey), context.CancellationToken);
+        return new V1.DeleteReportLayoutResponse();
+    }
+
+    public override async Task<V1.ListReportLayoutPresetsResponse> ListReportLayoutPresets(V1.ListReportLayoutPresetsRequest r, ServerCallContext context)
+    {
+        var presets = await mediator.Query(new ListReportLayoutPresetsQuery(), context.CancellationToken);
+        var response = new V1.ListReportLayoutPresetsResponse();
+        response.Presets.AddRange(presets.Select(p => new V1.ReportLayoutPreset { Key = p.Key, Name = p.Name, BodyJson = p.BodyJson }));
+        return response;
+    }
+
+    public override async Task<V1.RenderReportLayoutResponse> RenderReportLayout(V1.RenderReportLayoutRequest r, ServerCallContext context)
+    {
+        var rendered = await mediator.Query(new RenderReportLayoutQuery(Optional(r.ProjectId, "project_id"), r.BodyJson, LayoutPeriod.Parse(r.PeriodEnd), r.PeriodDays,
+            r.Preview), context.CancellationToken);
+        var response = new V1.RenderReportLayoutResponse { Html = rendered.Html, Css = rendered.Css };
+        response.Warnings.AddRange(rendered.Warnings);
+        return response;
+    }
+
+    public override async Task<V1.ExportReportLayoutPdfResponse> ExportReportLayoutPdf(V1.ExportReportLayoutPdfRequest r, ServerCallContext context)
+    {
+        var file = await mediator.Send(new ExportReportLayoutPdfCommand(Optional(r.ProjectId, "project_id"), r.LayoutKey, LayoutPeriod.Parse(r.PeriodEnd),
+            r.PeriodDays, r.Snapshot), context.CancellationToken);
+        var response = new V1.ExportReportLayoutPdfResponse { FileId = file.FileId.ToString(), FileName = file.FileName, ContentType = file.ContentType };
+        response.Warnings.AddRange(file.Warnings);
+        return response;
+    }
+
+    public override async Task<V1.ListReportSnapshotsResponse> ListReportSnapshots(V1.ListReportSnapshotsRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListReportSnapshotsQuery(Optional(r.ProjectId, "project_id")), context.CancellationToken);
+        var response = new V1.ListReportSnapshotsResponse();
+        response.Snapshots.AddRange(rows.Select(ToProto));
+        return response;
+    }
+
+    public override async Task<V1.SetReportSnapshotPublishedResponse> SetReportSnapshotPublished(V1.SetReportSnapshotPublishedRequest r,
+        ServerCallContext context) =>
+        new()
+        {
+            Snapshot = ToProto(await mediator.Send(new SetReportSnapshotPublishedCommand(ProtoIds.Parse(r.SnapshotId, "snapshot_id"), r.Published),
+                context.CancellationToken)),
+        };
+
+    private static V1.ReportLayout ToProto(LayoutRow l) => new()
+    {
+        Id = l.Id.ToString(), LayoutKey = l.LayoutKey, Version = l.Version, Name = l.Name, BodyJson = l.Body, IsTemplate = l.IsTemplate,
+        Scope = l.ProjectId is null ? "overview" : "project", CreatedAt = Timestamp.FromDateTimeOffset(l.CreatedAt), ProjectId = l.ProjectId?.ToString() ?? "",
+    };
+
+    private static V1.ReportSnapshot ToProto(SnapshotRow s) => new()
+    {
+        Id = s.Id.ToString(), LayoutKey = s.LayoutKey, PeriodStart = LayoutPeriod.Day(s.PeriodStart), PeriodEnd = LayoutPeriod.Day(s.PeriodEnd),
+        Published = s.PublishedAt is not null, PublishedAt = s.PublishedAt is { } at ? Timestamp.FromDateTimeOffset(at) : null,
+        CreatedAt = Timestamp.FromDateTimeOffset(s.CreatedAt),
+    };
 
     private static Guid? Optional(string value, string field) => string.IsNullOrWhiteSpace(value) ? null : ProtoIds.Parse(value, field);
 

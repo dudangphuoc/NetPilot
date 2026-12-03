@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "margin_mm": 16,
+    "header": [
+      {
+        "id": "pf-header",
+        "type": "paragraph",
+        "text": "Performance · {{period.start}} to {{period.end}}"
+      }
+    ],
+    "footer": [
+      {
+        "id": "pf-footer",
+        "type": "paragraph",
+        "text": "Performance report"
+      }
+    ],
+    "page_numbers": "page_x_of_y",
+    "accent": "#312e81"
+  },
+  "blocks": [
+    {
+      "id": "pf-title",
+      "type": "heading",
+      "level": 1,
+      "text": "Performance"
+    },
+    {
+      "id": "pf-period",
+      "type": "paragraph",
+      "text": "Period {{period.start}} to {{period.end}}"
+    },
+    {
+      "id": "pf-h-metrics",
+      "type": "heading",
+      "level": 2,
+      "numbered": true,
+      "text": "Metrics"
+    },
+    {
+      "id": "pf-metrics",
+      "type": "table",
+      "columns": [
+        {
+          "header": "Metric"
+        },
+        {
+          "header": "How it is measured"
+        }
+      ],
+      "rows": [
+        [
+          "Throughput",
+          "Items closed in the period"
+        ],
+        [
+          "Cycle time (median)",
+          "From first leaving Todo or Backlog to closed"
+        ],
+        [
+          "On time",
+          "Closed on or before the original Commitment"
+        ],
+        [
+          "Blocker age (median)",
+          "Days since the last Health change of open At risk or Late items"
+        ],
+        [
+          "QA rework",
+          "Reopened items plus changes requested on pull requests"
+        ]
+      ]
+    },
+    {
+      "id": "pf-h-status",
+      "type": "heading",
+      "level": 2,
+      "numbered": true,
+      "text": "Items by status"
+    },
+    {
+      "id": "pf-status",
+      "type": "table",
+      "binding": {
+        "source": "insights"
+      }
+    },
+    {
+      "id": "pf-h-delivered",
+      "type": "heading",
+      "level": 2,
+      "numbered": true,
+      "text": "Delivered"
+    },
+    {
+      "id": "pf-delivered",
+      "type": "table",
+      "binding": {
+        "source": "delivered"
+      }
+    }
+  ]
+}

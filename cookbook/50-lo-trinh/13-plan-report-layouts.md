@@ -1535,3 +1535,15 @@ Reviewer đọc diff theo commit range, không build lại. Chỉ trả **lỗi 
 - DEVIATION: `ConnectionResolver.PinnedAsync` (Providers) nhận connection `INSTANCE` ghim — thiếu thì D17 làm bot/chat project hỏng.
 - DEVIATION: sửa scenario ngoài Ownership để build xanh: Jira, JiraSync, JiraFix, GitHub, W10GitHub, P11W11, P11W14 (connection AI đổi sang `INSTANCE`).
 - DEVIATION: web `SettingsGitHub*.tsx`, `SettingsJira*.tsx`, `packages/ui` GitHub còn gọi RPC đã xoá; `_pb.ts` đã sinh lại; UI sửa ở W9.
+
+### W3 — 2026-12-04, base 888ee90
+
+- `RB "$BE" | grep -cE …` → `3` PASS (0 Error(s), 0 enforced violations, BUF_OK)
+- `ls …/Layouts/Presets/*.json | wc -l` → `3` PASS
+- `grep -c "rpc " proto/copilot/v1/tasks_reports.proto` → `17` PASS
+- `grep -c "ImportReportLayout" …/TasksReportsGrpcService.cs` → `0` PASS
+- `(stack)` scenario trên build host (Postgres tạm `copilot/postgres:age` + sandbox thật dựng từ `deploy/infra/sandbox`, `COPILOT_SANDBOX_URL`), `--only agents_seed,runs_seed,tasks_p13,mcp_` → `26/26 passed`, gồm 6 ca P13W3 PASS; lượt rộng `tasks_,mcp_,provider` → `162/163`, ca hỏng duy nhất là PDF khi dùng ảnh `copilot/sandbox:infra` cũ (thiếu `pdf_render`), đã chạy lại bằng ảnh dựng mới → PASS. Container và ảnh tạm đã xoá.
+- DEVIATION: SQL layout/snapshot nằm ở `Sql/Tasks/Layout*.sql`, `Sql/Tasks/Snapshot*.sql` (bảng thuộc schema `tasks`, CPSQL020 cấm thư mục `Tasks_Reports` chạm `tasks`); lớp partial SQL ở `Layouts/LayoutSql.cs`, `Snapshots/SnapshotSql.cs`, không sửa `ReportsSql.cs`.
+- DEVIATION: `Block` thêm `rows` (bảng tĩnh cho preset `team-workflow`, `performance`); `ReportLayout` thêm `project_id = 9`; `GetReportLayout{project_id, layout_key}`.
+- DEVIATION: `delivered` = item `done` có `updated_at` trong kỳ (chưa có cột `closed_at`); `portfolio_overview` trả rỗng + cảnh báo `LAYOUT_PORTFOLIO_PENDING` (W8); snapshot từ bước BOT `weekly_report` chưa làm (không nằm trong prompt W3).
+- DEVIATION: ca sandbox cần biến `COPILOT_SANDBOX_URL`; ảnh sandbox dựng với `DOCKER_CONFIG` rỗng vì credential helper của build host lỗi. Đăng ký P13W2/P13W3 chỉ trong bản sao trên build host (W13 đăng ký thật).
