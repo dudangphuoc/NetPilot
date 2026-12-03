@@ -684,3 +684,12 @@ Mỗi wave một khối: `### Wn — <ngày>`, commit, output checklist, dòng `
 - DEVIATION: W15 Settings gồm general, access, fields, workflows, integrations (Jira, cách nối GitHub, App theo project, repo, hướng dẫn webhook), ai, bot; chưa làm mục Knowledge và MCP của D32 (ngoài danh sách việc của lệnh W15). Workflow cho trường iteration lấy iteration từ `ListTaskSprints` (`field_id`).
 - DEVIATION: W15 sửa ngoài Ownership: `packages/ui/src/GitHub.tsx` (`useGitHubStatus` đọc `GetTaskGitHubProjectApp` của workspace, device flow gửi `workspace_id`), `session.tsx`/`index.tsx` (`WorkspaceScope`), `TaskDetail.tsx`/`JiraImport.tsx` (bỏ `usePolicies`, luôn bật theo D8). Xoá thêm `SettingsJiraConflict.tsx` (policy xung đột đã bỏ) và `SettingsPage.tsx` (thay bằng `ProjectSettings*.tsx`).
 - Commit: `feat(tasks-web): ✨ projects, templates, project settings; remove tasks from admin dashboard`
+
+### W16 — 2026-12-03
+- Khối kiểm web (máy build qua `tools/remote-build.sh`): `npm ci` OK; `i18n: 1846 keys, 187 files, ok`; `comments: 0 (--assert)`; `tsc --noEmit` tasks/chat/admin-dashboard exit 0; `vite build` tasks `✓ built`.
+- Checklist: `ls ViewTable.tsx ViewBoard.tsx RoadmapView.tsx TaskFields.tsx | wc -l` = 4. `(stack)` chưa chạy (D34: lượt stack của phiên chính ở W18).
+- DEVIATION: W16 sửa ngoài Ownership một dòng mỗi file: `main.tsx` (route `/p/$projectId/v/$viewId`), `Shell.tsx` (mục Task sáng khi ở `v/…`); `SprintData.ts` (cùng nhóm `Sprint*`) bỏ `BACKLOG`/`useSelectedSprint`/`categoryPatch`, `useSprints(projectId)`.
+- DEVIATION: W16 `/p/$projectId` mở view nhớ gần nhất (localStorage `copilot.tasks.view.<project>`), không có thì view đầu; `/i/$itemId` giữ view đó bên trái và mở task ở khung phải (dưới `xl` chỉ hiện task).
+- DEVIATION: W16 bộ lọc server chỉ lưu vào view (rpc không nhận filter tạm): `admin` sửa và lưu bộ lọc, tuỳ chọn view (kiểu hiển thị, nhóm/cột, sắp xếp, trường hiện, trường ngày, zoom); vai khác tìm cục bộ theo key/tiêu đề trong dữ liệu đã tải.
+- DEVIATION: W16 kéo thả board ghi `SetItemFieldValue` trên trường cột (cột rỗng = xoá giá trị); cột `assignee` ghi `UpdateTaskItem.assignee_person_id`. Roadmap kéo đầu thanh chỉ khi cả hai trường là `date`; roadmap theo iteration chỉ đọc.
+- DEVIATION: W16 task cha/con trong `TaskFields.tsx` chọn từ 200 task đầu của project (`ListTaskItems`); con đếm ở client từ cùng danh sách. Iteration: thanh iteration mở (thêm qua `AddIteration`, sửa/đóng qua rpc sprint có sẵn); `SprintSelect` trong `TaskForm` chỉ liệt kê iteration của trường Iteration.

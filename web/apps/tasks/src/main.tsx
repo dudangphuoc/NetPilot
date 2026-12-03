@@ -25,6 +25,7 @@ const project = createRoute({
   component: () => { const { projectId } = project.useParams(); return <ProjectScope key={projectId} projectId={projectId}><Outlet /></ProjectScope>; },
 });
 const items = createRoute({ getParentRoute: () => project, path: "/", component: () => <TasksPage /> });
+const view = createRoute({ getParentRoute: () => project, path: "/v/$viewId", component: () => <TasksPage viewId={view.useParams().viewId} /> });
 const item = createRoute({ getParentRoute: () => project, path: "/i/$itemId", component: () => <TasksPage itemId={item.useParams().itemId} /> });
 const prs = createRoute({ getParentRoute: () => project, path: "/prs", component: () => <PrsPage /> });
 const history = createRoute({ getParentRoute: () => project, path: "/history", component: () => <HistoryPage /> });
@@ -66,7 +67,7 @@ const legacyRelease = createRoute({
 const router = createRouter({
   routeTree: root.addChildren([
     projects,
-    project.addChildren([items, item, prs, history, releases, release, templates, stats, settingsHome, settings]),
+    project.addChildren([items, view, item, prs, history, releases, release, templates, stats, settingsHome, settings]),
     legacyItem, legacyReleases, legacyRelease,
   ]),
   basepath: "/tasks",

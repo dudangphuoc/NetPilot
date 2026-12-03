@@ -1,96 +1,91 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { api, errorMessage, errorReason } from "@copilot/client";
-import { cx, ErrorBox, Skeleton, t, useCan, useWorkspaceId } from "@copilot/ui";
-import { usePeople, useProjects } from "./taskData";
-import { BACKLOG, usePatchItem, useSelectedSprint, useSprints } from "./SprintData";
+import { useMutation } from "@tanstack/react-query";
+import { api, errorMessage, errorReason, type ProjectItemGroup, type ProjectView, type TaskItem } from "@copilot/client";
+import { Empty, ErrorBox, Skeleton, t, useCan, useWorkspaceId } from "@copilot/ui";
+import { useProject } from "./ProjectScope";
+import { isProjectAdmin } from "./features";
+import { readStored, useFields, useInvalidateItems, usePeople, useSetFieldValue, useViewItems, useViews, viewKey, writeStored, type FieldInput } from "./taskData";
+import { iterationField, iterationsOf, usePatchItem, useSprints, type ItemPatch } from "./SprintData";
 import { SprintBar } from "./SprintBar";
-import { BoardColumn } from "./BoardColumn";
+import { ViewTabs } from "./ViewTabs";
+import { ViewFilterBar } from "./ViewFilterBar";
+import { ViewTable } from "./ViewTable";
+import { ViewBoard } from "./ViewBoard";
+import { RoadmapView } from "./RoadmapView";
 
-const PAGE = 200;
-const COLUMNS = ["todo", "in_progress", "done"] as const;
+export function useCurrentView(viewId?: string) {
+  const project = useProject();
+  const { views, loading, error } = useViews(project.id);
+  const stored = readStored(viewKey(project.id));
+  const view = views.find((v) => v.id === viewId) ?? views.find((v) => v.id === stored) ?? views[0];
+  useEffect(() => { if (view && viewId === view.id) writeStored(viewKey(project.id), view.id); }, [project.id, view, viewId]);
+  return { views, view, loading, error };
+}
 
-export function TaskList({ activeId, compact }: { activeId?: string; compact?: boolean }) {
+export function TaskList({ viewId, activeId }: { viewId?: string; activeId?: string }) {
+  const project = useProject();
   const can = useCan();
-  const [projectId, setProjectId] = useState("");
-  const [assignee, setAssignee] = useState("");
-  const [search, setSearch] = useState("");
-  const { name } = usePeople();
-  const { sprints, byId, loading, error: sprintError } = useSprints();
-  const [sprint, setSprint] = useSelectedSprint(sprints, loading);
-  const items = useBoardItems(projectId, assignee, sprint);
-  const patch = usePatchItem();
-  const all = useMemo(() => (items.data?.pages ?? []).flatMap((p) => p.items), [items.data]);
-  const needle = search.trim().toLowerCase();
-  const shown = all.filter((i) => !needle || `${i.key} ${i.title} ${i.status}`.toLowerCase().includes(needle));
-  const conflict = patch.error && errorReason(patch.error) === "CONCURRENCY_CONFLICT";
+  const admin = isProjectAdmin(project.myRole);
+  const { views, view, loading, error } = useCurrentView(viewId);
   return (
-    <div className="p-3">
-      <SprintBar sprints={sprints} value={sprint} onChange={setSprint} />
-      {can("tasks.write") && <NewTask projectId={projectId || (byId.get(sprint)?.projectId ?? "")} sprintId={sprint === BACKLOG ? "" : sprint} />}
-      <Filters compact={compact} search={search} onSearch={setSearch} projectId={projectId} onProject={setProjectId} assignee={assignee} onAssignee={setAssignee} />
-      <ErrorBox error={sprintError ? errorMessage(sprintError) : items.error ? errorMessage(items.error) : null} />
-      <ErrorBox error={conflict ? t("Task vừa được sửa ở nơi khác; bảng đã tải lại, thử lại.") : patch.error ? errorMessage(patch.error) : null} />
-      {items.isLoading || !sprint ? <Skeleton rows={6} /> : (
-        <div className={cx("grid gap-3", !compact && "md:grid-cols-3")}>
-          {COLUMNS.map((c) => (
-            <BoardColumn key={c} category={c} items={shown.filter((i) => i.statusCategory === c)} all={all} activeId={activeId} sprints={sprints}
-              canWrite={can("tasks.write")} name={name} onPatch={(item, p) => patch.mutate({ item, patch: p })} />
-          ))}
-        </div>
+    <div className="flex min-h-0 flex-1 flex-col p-3">
+      <ViewTabs projectId={project.id} views={views} current={view?.id ?? ""} admin={admin} />
+      <ErrorBox error={error ? errorMessage(error) : null} />
+      {loading ? <Skeleton rows={6} /> : !view ? <Empty>{admin ? t("Project chưa có view. Tạo view mới ở trên.") : t("Project chưa có view.")}</Empty> : (
+        <ViewBody key={view.id} view={view} admin={admin} canWrite={can("tasks.write")} activeId={activeId} />
       )}
-      {items.hasNextPage && <button className="btn-ghost mt-2 w-full" disabled={items.isFetchingNextPage} onClick={() => void items.fetchNextPage()}>{t("Tải thêm")}</button>}
     </div>
   );
 }
 
-function useBoardItems(projectId: string, assignee: string, sprint: string) {
-  const ws = useWorkspaceId();
-  return useInfiniteQuery({
-    queryKey: ["task-items", ws, projectId, assignee, sprint],
-    queryFn: ({ pageParam }) => api.tasks.listTaskItems({
-      workspaceId: ws, projectId, assigneePersonId: assignee, afterId: pageParam, limit: PAGE, backlog: sprint === BACKLOG, sprintId: sprint === BACKLOG ? "" : sprint,
-    }),
-    initialPageParam: "",
-    getNextPageParam: (last) => (last.items.length < PAGE ? undefined : last.items.at(-1)?.id),
-    enabled: !!ws && !!sprint,
-  });
-}
-
-type FilterProps = {
-  compact?: boolean; search: string; onSearch: (v: string) => void; projectId: string; onProject: (v: string) => void; assignee: string; onAssignee: (v: string) => void;
-};
-
-function Filters({ compact, search, onSearch, projectId, onProject, assignee, onAssignee }: FilterProps) {
-  const projects = useProjects();
-  const { people, name } = usePeople();
+function ViewBody({ view, admin, canWrite, activeId }: { view: ProjectView; admin: boolean; canWrite: boolean; activeId?: string }) {
+  const project = useProject();
+  const [search, setSearch] = useState("");
+  const { fields, error: fieldError } = useFields(project.id);
+  const { sprints } = useSprints(project.id);
+  const { name } = usePeople();
+  const { query, groups } = useViewItems(project.id, view.id);
+  const set = useSetFieldValue(project.id);
+  const patch = usePatchItem();
+  const iteration = iterationField(fields);
+  const shown = filterGroups(groups, search);
+  const onSet = (item: TaskItem, fieldId: string, value: FieldInput) => set.mutate({ itemId: item.id, fieldId, value });
+  const onPatch = (item: TaskItem, p: ItemPatch) => patch.mutate({ item, patch: p });
+  const writeError = set.error ?? patch.error;
+  const common = { projectId: project.id, view, groups: shown, fields, activeId, canWrite, name, onSet };
   return (
-    <div className={cx("mb-3 grid grid-cols-2 gap-2", !compact && "lg:grid-cols-4")}>
-      <input className="input col-span-2" placeholder={t("Tìm theo key, tiêu đề, trạng thái")} value={search} onChange={(e) => onSearch(e.target.value)} />
-      <select className="input" value={projectId} onChange={(e) => onProject(e.target.value)} aria-label={t("Dự án")}>
-        <option value="">{t("Mọi dự án")}</option>
-        {projects.map((p) => <option key={p.id} value={p.id}>{p.key} · {p.name}</option>)}
-      </select>
-      <select className="input" value={assignee} onChange={(e) => onAssignee(e.target.value)} aria-label={t("Người làm")}>
-        <option value="">{t("Mọi người")}</option>
-        {people.map((p) => <option key={p.id} value={p.id}>{name(p.id)}</option>)}
-      </select>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <ViewFilterBar projectId={project.id} view={view} fields={fields} admin={admin} search={search} onSearch={setSearch} />
+      {iteration && <SprintBar projectId={project.id} field={iteration} iterations={iterationsOf(sprints, iteration)} />}
+      {canWrite && <NewTask />}
+      <ErrorBox error={query.error ? errorMessage(query.error) : fieldError ? errorMessage(fieldError) : null} />
+      <ErrorBox error={writeError && errorReason(writeError) === "CONCURRENCY_CONFLICT" ? t("Task vừa được sửa ở nơi khác; bảng đã tải lại, thử lại.") : writeError ? errorMessage(writeError) : null} />
+      {query.isLoading ? <Skeleton rows={6} /> : view.layout === "board" ? <ViewBoard {...common} onPatch={onPatch} />
+        : view.layout === "roadmap" ? <RoadmapView {...common} /> : <ViewTable {...common} sprints={sprints} />}
+      {query.hasNextPage && <button className="btn-ghost mt-2 w-full" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>{t("Tải thêm")}</button>}
     </div>
   );
 }
 
-function NewTask({ projectId, sprintId }: { projectId: string; sprintId: string }) {
+function filterGroups(groups: ProjectItemGroup[], search: string): ProjectItemGroup[] {
+  const needle = search.trim().toLowerCase();
+  if (!needle) return groups;
+  return groups.map((g) => ({ ...g, items: g.items.filter((v) => v.item && `${v.item.key} ${v.item.title}`.toLowerCase().includes(needle)) }));
+}
+
+function NewTask() {
   const ws = useWorkspaceId();
+  const project = useProject();
   const [title, setTitle] = useState("");
-  const queries = useQueryClient();
+  const invalidate = useInvalidateItems();
   const navigate = useNavigate();
   const create = useMutation({
-    mutationFn: () => api.tasks.createTaskItem({ workspaceId: ws, title: title.trim(), projectId, sprintId, statusCategory: "todo" }),
+    mutationFn: () => api.tasks.createTaskItem({ workspaceId: ws, title: title.trim(), projectId: project.id }),
     onSuccess: (r) => {
       setTitle("");
-      void queries.invalidateQueries({ queryKey: ["task-items", ws] });
-      if (r.item) void navigate({ to: "/i/$itemId", params: { itemId: r.item.id } });
+      invalidate();
+      if (r.item) void navigate({ to: "/p/$projectId/i/$itemId", params: { projectId: project.id, itemId: r.item.id } });
     },
   });
   return (

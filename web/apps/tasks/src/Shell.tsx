@@ -55,7 +55,7 @@ function ProjectNav({ projectId }: { projectId: string }) {
   const path = useLocation({ select: (l) => l.pathname });
   const base = `/p/${projectId}`;
   const rest = path.startsWith(base) ? path.slice(base.length).replace(/^\//, "") : "";
-  const active = (to: string) => to === "" ? rest === "" || rest.startsWith("i/") : rest === to || rest.startsWith(to + "/");
+  const active = (to: string) => to === "" ? rest === "" || rest.startsWith("i/") || rest.startsWith("v/") : rest === to || rest.startsWith(to + "/");
   const visible = sections.filter((s) => s.to !== "settings" || (project && isProjectAdmin(project.myRole)));
   return <>
     <Link to="/" className="mb-1 flex items-center gap-1 px-2 py-1 text-xs text-fg-muted hover:text-fg"><ArrowLeft size={12} />{t("Tất cả project")}</Link>

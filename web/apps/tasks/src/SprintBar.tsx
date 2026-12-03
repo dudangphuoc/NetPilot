@@ -1,49 +1,27 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus } from "lucide-react";
-import { api, errorMessage, type TaskSprint } from "@copilot/client";
-import { ConfirmDialog, ErrorBox, t, useCan, useWorkspaceId } from "@copilot/ui";
-import { BACKLOG, sprintRange, sprintStateLabel } from "./SprintData";
+import { Plus } from "lucide-react";
+import type { ProjectField, TaskSprint } from "@copilot/client";
+import { cx, t, useCan } from "@copilot/ui";
+import { sprintRange, sprintStateLabel } from "./SprintData";
 import { SprintSheet } from "./SprintSheet";
 
-export function SprintBar({ sprints, value, onChange }: { sprints: TaskSprint[]; value: string; onChange: (id: string) => void }) {
+export function SprintBar({ projectId, field, iterations }: { projectId: string; field: ProjectField; iterations: TaskSprint[] }) {
   const can = useCan();
-  const [editing, setEditing] = useState<"new" | "edit" | null>(null);
-  const [closing, setClosing] = useState(false);
-  const current = sprints.find((s) => s.id === value);
-  const close = useClose(() => setClosing(false));
   const write = can("tasks.write");
+  const [editing, setEditing] = useState<TaskSprint | "new" | null>(null);
+  const open = iterations.filter((s) => s.state !== "closed").sort((a, b) => a.startsOn.localeCompare(b.startsOn));
   return (
-    <div className="mb-3 space-y-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <select className="input min-w-0 flex-1" value={value} onChange={(e) => onChange(e.target.value)} aria-label={t("Sprint")}>
-          <option value={BACKLOG}>{t("Backlog")}</option>
-          {sprints.map((s) => <option key={s.id} value={s.id}>{s.name} · {sprintStateLabel(s.state)}</option>)}
-        </select>
-        {write && <button className="btn-ghost px-2" onClick={() => setEditing("new")} aria-label={t("Sprint mới")} title={t("Sprint mới")}><Plus size={16} /></button>}
-        {write && current && current.state !== "closed" && <>
-          <button className="btn-ghost px-2" onClick={() => setEditing("edit")} aria-label={t("Sửa sprint")} title={t("Sửa sprint")}><Pencil size={14} /></button>
-          <button className="btn-ghost" onClick={() => setClosing(true)}>{t("Đóng sprint")}</button>
-        </>}
-      </div>
-      {current && <div className="px-1 text-xs text-fg-subtle">{sprintRange(current)} · {sprintStateLabel(current.state)}</div>}
-      <ErrorBox error={close.error ? errorMessage(close.error) : null} />
-      {editing && <SprintSheet sprint={editing === "edit" ? current : undefined} onClose={() => setEditing(null)} onSaved={onChange} />}
-      {closing && current && (
-        <ConfirmDialog title={t("Đóng sprint {name}?", { name: current.name })} action={t("Đóng sprint")} busy={close.isPending}
-          onConfirm={() => close.mutate(current.id)} onClose={() => setClosing(false)}>
-          {t("Task chưa xong vẫn nằm trong sprint đã đóng; chuyển chúng sang sprint khác hoặc Backlog từ thẻ task.")}
-        </ConfirmDialog>
-      )}
+    <div className="mb-3 flex flex-wrap items-center gap-1.5 text-xs">
+      <span className="font-semibold text-fg-subtle">{field.name}</span>
+      {open.map((s) => (
+        <button key={s.id} disabled={!write} onClick={() => setEditing(s)} title={`${sprintRange(s)} · ${sprintStateLabel(s.state)}`}
+          className={cx("rounded-full border px-2 py-0.5", s.state === "active" ? "border-primary text-fg" : "border-line text-fg-muted", write && "hover:bg-surface-2")}>
+          {s.name} <span className="text-fg-subtle">{s.startsOn.slice(5)}–{s.endsOn.slice(5)}</span>
+        </button>
+      ))}
+      {open.length === 0 && <span className="text-fg-subtle">{t("Chưa có iteration đang mở")}</span>}
+      {write && <button className="btn-ghost px-1.5 py-0.5 text-xs" onClick={() => setEditing("new")}><Plus size={12} />{t("Thêm iteration")}</button>}
+      {editing && <SprintSheet sprint={editing === "new" ? undefined : editing} projectId={projectId} fieldId={field.id} onClose={() => setEditing(null)} />}
     </div>
   );
-}
-
-function useClose(done: () => void) {
-  const ws = useWorkspaceId();
-  const queries = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => api.tasks.closeTaskSprint({ workspaceId: ws, id }),
-    onSuccess: () => { void queries.invalidateQueries({ queryKey: ["task-sprints", ws] }); done(); },
-  });
 }
