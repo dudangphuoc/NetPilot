@@ -62,8 +62,10 @@ public sealed class TasksGitHubGrpcService(IMediator mediator) : V1.TasksGitHubS
     public override async Task<V1.ListTaskPrsResponse> ListTaskPrs(V1.ListTaskPrsRequest r, ServerCallContext context)
     {
         var response = new V1.ListTaskPrsResponse();
-        response.Prs.AddRange((await mediator.Query(new ListTaskPrsQuery(Ws(r.WorkspaceId), ProtoIds.Parse(r.ItemId, "item_id")), context.CancellationToken))
-            .Select(ToProto));
+        var rows = ProtoIds.ParseOptional(r.ItemId, "item_id") is { } itemId
+            ? await mediator.Query(new ListTaskPrsQuery(Ws(r.WorkspaceId), itemId), context.CancellationToken)
+            : await mediator.Query(new ListWorkspaceTaskPrsQuery(Ws(r.WorkspaceId), r.State, r.Limit), context.CancellationToken);
+        response.Prs.AddRange(rows.Select(ToProto));
         return response;
     }
 

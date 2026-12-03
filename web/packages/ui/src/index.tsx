@@ -196,3 +196,4 @@ export { t, setLanguage, getLanguage, languages, locale, I18nRoot, useLanguage, 
 export { Logo, LogoMark } from "./Logo";
 export { DotField } from "./DotField";
 export { ThemeToggle, getTheme, setTheme, useTheme, type Theme } from "./theme";
+export { GitHubConnect, useGitHubStatus } from "./GitHub";

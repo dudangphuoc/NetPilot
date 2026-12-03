@@ -5,13 +5,26 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";
 import "../../../packages/ui/src/index.css";
 import "./tasks.css";
-import { Shell } from "./Shell";
+import { FeatureGate, Shell } from "./Shell";
 import { TasksPage } from "./TasksPage";
+import { PrsPage } from "./PrsPage";
+import { HistoryPage } from "./HistoryPage";
+import { ReleasesPage } from "./ReleasesPage";
+import { ReleasePage } from "./ReleasePage";
+import { TemplatesPage } from "./TemplatesPage";
 
 const root = createRootRoute({ component: () => <SessionProvider preferHost signedOut={<Login title="Copilot Tasks" />}><Shell /></SessionProvider> });
 const list = createRoute({ getParentRoute: () => root, path: "/", component: () => <TasksPage /> });
 const item = createRoute({ getParentRoute: () => root, path: "/i/$itemId", component: () => <TasksPage itemId={item.useParams().itemId} /> });
-const router = createRouter({ routeTree: root.addChildren([list, item]), basepath: "/tasks" });
+const prs = createRoute({ getParentRoute: () => root, path: "/prs", component: () => <FeatureGate feature="tasks-github"><PrsPage /></FeatureGate> });
+const history = createRoute({ getParentRoute: () => root, path: "/history", component: () => <FeatureGate feature="tasks-history"><HistoryPage /></FeatureGate> });
+const releases = createRoute({ getParentRoute: () => root, path: "/releases", component: () => <FeatureGate feature="tasks-history"><ReleasesPage /></FeatureGate> });
+const release = createRoute({
+  getParentRoute: () => root, path: "/releases/$releaseId",
+  component: () => <FeatureGate feature="tasks-history"><ReleasePage key={release.useParams().releaseId} releaseId={release.useParams().releaseId} /></FeatureGate>,
+});
+const templates = createRoute({ getParentRoute: () => root, path: "/templates", component: () => <FeatureGate feature="tasks-reports"><TemplatesPage /></FeatureGate> });
+const router = createRouter({ routeTree: root.addChildren([list, item, prs, history, releases, release, templates]), basepath: "/tasks" });
 declare module "@tanstack/react-router" { interface Register { router: typeof router } }
 
 const queries = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });
