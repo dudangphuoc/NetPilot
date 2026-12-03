@@ -49,6 +49,7 @@ public sealed class RunsFixture : IAsyncDisposable
         Copilot.Modules.Knowledge.KnowledgeModule.Register(services, config);
         RunsModule.Register(services, config);
         Copilot.Modules.Tasks.TasksModule.Register(services, config);
+        Copilot.Modules.Tasks.History.HistoryModule.Register(services, config);
         services.AddCopilotMafAgent("maf-ops", ctx => ctx.ChatClient.AsAIAgent(instructions: "Bạn là trợ lý MAF.", tools: [.. ctx.Tools]), ["ticket_*", "weather_*"]);
         Copilot.Modules.Maf.MafModule.Register(services, config);
         _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });

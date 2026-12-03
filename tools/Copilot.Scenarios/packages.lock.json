@@ -325,6 +325,7 @@
           "Copilot.Modules.Providers": "[1.0.0, )",
           "Copilot.Modules.Runs": "[1.0.0, )",
           "Copilot.Modules.Tasks": "[1.0.0, )",
+          "Copilot.Modules.Tasks.History": "[1.0.0, )",
           "Copilot.Modules.Tools": "[1.0.0, )",
           "Grpc.AspNetCore": "[2.85.0, )",
           "Grpc.AspNetCore.Web": "[2.85.0, )"
@@ -494,6 +495,17 @@
           "Copilot.Harness.Abstractions": "[1.0.0, )",
           "Copilot.Modules.Files": "[1.0.0, )",
           "Copilot.Modules.Identity": "[1.0.0, )",
+          "Copilot.Security": "[1.0.0, )"
+        }
+      },
+      "copilot.modules.tasks.history": {
+        "type": "Project",
+        "dependencies": {
+          "Copilot.Cqrs": "[1.0.0, )",
+          "Copilot.Data": "[1.0.0, )",
+          "Copilot.Harness.Abstractions": "[1.0.0, )",
+          "Copilot.Modules.Identity": "[1.0.0, )",
+          "Copilot.Modules.Tasks": "[1.0.0, )",
           "Copilot.Security": "[1.0.0, )"
         }
       },
