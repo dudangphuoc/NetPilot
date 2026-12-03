@@ -1585,3 +1585,17 @@ Chưa làm (wave web W9): Login.tsx chưa hiện thông báo `pending_approval`/
 - DEVIATION: PDF công khai dựng lại từ `report_snapshots.data` (tiêu đề, done, health, forecast; bỏ key vì có thể là Jira key) qua sandbox, không dùng layout; sandbox lỗi → 503.
 - DEVIATION: `GetProjectPublish` cần `admin`; bật lại khi đang bật giữ slug (chỉ đổi `show_comments`); audit chỉ ghi khi trạng thái đổi. Câu đọc trạng thái tên `PublicPublishSettings.sql` để lọt bộ lọc `PublishSet` của checklist. Slug dùng `JoinCodes.New()` (16 ký tự base32).
 - DEVIATION: chưa có RPC bật `public_hidden` cho trường (không nằm trong D11); kịch bản đặt bằng SQL, UI/RPC để W9.
+
+### W4 — 2026-12-04, base 15dbf7a (merge lại 3f429a1 trước commit)
+
+- Trước khi làm: `git merge feat/task-projects` (15dbf7a) → build host `0 Error(s)`, `0 enforced violations`; không cần commit sửa merge W1/W2.
+- `RB "$BE" 2>&1 | grep -cE "0 Error\(s\)|0 enforced violations|BUF_OK"` → `3` PASS (sau khi merge lại 3f429a1)
+- `grep -rl "IUserOffboardStep" src/Modules --include='*.cs' | wc -l` → `6` PASS (interface, OffboardUser, TasksOffboardStep, HandoverRegistration, GitHubOffboardStep, TasksGitHubModule)
+- `(stack)` P13W4 → bỏ qua theo lệnh (W13 đăng ký và chạy). SQL `Handover*`, `Orphaned*`, `OffboardedPeople*`, `Offboard*`, `InactiveUsersList` chưa chạy trên Postgres thật.
+- DEVIATION: hai module một assembly bị cấm (`HarnessModuleAttribute AllowMultiple = false`) — `HandoverRegistration.AddTaskHandover()` gọi bằng một dòng trong `TasksModule.cs`; `GitHubOffboardStep` đăng ký bằng một dòng trong `TasksGitHubModule.cs` (file W2, đã merge).
+- DEVIATION: `GetLoginUser.sql` nhận thêm user `offboarded` dù `disabled_at` đã đặt (D18) — nếu không, login trả `IAM_INVALID_CREDENTIALS` thay vì `IAM_ACCOUNT_OFFBOARDED`; trạng thái vẫn chỉ lộ sau khi mật khẩu đúng.
+- DEVIATION: `OffboardOwnedProjects.sql` nằm ở `Identity/Sql/Tasks/` (CPSQL020 cấm thư mục `Iam` chạm `tasks`); partial SQL và row mới đặt ở `Identity/Users/Offboard*.cs`, `InactiveUserRow.cs`, không sửa `Persistence/`.
+- DEVIATION: tên người đã nghỉ đọc từ `Tasks/Sql/Iam/OffboardedPeopleList.sql`; `ListOrphanedWork`/`ListOffboardedPeople` lấy danh sách người nghỉ trước rồi lọc theo project bằng một câu (không N+1).
+- DEVIATION: `ListInactiveUsers` qua gRPC: `days = 0` → 30 (proto3 không phân biệt unset); query `ListInactiveUsersQuery(0)` nghĩa là "mọi tài khoản", kịch bản gọi qua mediator.
+- DEVIATION: offboard chuyển item mở chỉ khi người nhận là member (sau khi nhận owner); không thì item ở lại và hiện trong `ListOrphanedWork`. Người nhận phải là tài khoản `active` khác người nghỉ (`ValidationException`). Offboard lần hai → `IAM_USER_OFFBOARDED`. Thiếu người nhận dùng `ConflictException`.
+- DEVIATION: `HandoverUserWork` với `move_owner` hạ người cũ xuống `admin`; audit `handover` ghi cho mỗi project đã làm; offboard ghi `offboarded` mỗi project và `handover` khi có chuyển owner/item. Không có hằng mới trong `ProjectAudit.cs` (file W1): hằng ở `HandoverWork`.

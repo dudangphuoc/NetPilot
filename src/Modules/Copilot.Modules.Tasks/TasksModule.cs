@@ -4,6 +4,7 @@ using Copilot.Modules.Tasks.Ai;
 using Copilot.Modules.Tasks.Bot;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Generated;
+using Copilot.Modules.Tasks.Handover;
 using Copilot.Modules.Tasks.Insights;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Journal;
@@ -61,6 +62,7 @@ public sealed class TasksModule : IHarnessModule
         services.AddSingleton<AITool>(sp => TaskTools.WorklogAdd(sp.GetRequiredService<TaskToolRunner>(), sp.GetRequiredService<IClock>()));
         services.AddSingleton<AITool>(sp => TaskTools.Fields(sp.GetRequiredService<TaskToolRunner>()));
         services.AddSingleton<AITool>(sp => TaskTools.Insights(sp.GetRequiredService<TaskToolRunner>()));
+        services.AddTaskHandover();
         services.AddGeneratedHandlers();
     }
 }
