@@ -110,6 +110,12 @@ public static partial class TasksSql
     [SqlQuery("Tasks/MarkWorklogPushed.sql")]
     public static partial Task MarkWorklogPushedAsync(this IWriteSession db, Guid workspaceId, Guid id, string externalId, CancellationToken ct);
 
+    [SqlQuery("Tasks/MarkCommentSkipped.sql")]
+    public static partial Task MarkCommentSkippedAsync(this IWriteSession db, Guid workspaceId, Guid id, string pushError, CancellationToken ct);
+
+    [SqlQuery("Tasks/MarkWorklogSkipped.sql")]
+    public static partial Task MarkWorklogSkippedAsync(this IWriteSession db, Guid workspaceId, Guid id, string pushError, CancellationToken ct);
+
     [SqlQuery("Tasks/ListJournalRefs.sql")]
     public static partial Task<List<JournalRefRow>> ListJournalRefsAsync(this IReadSession db, Guid workspaceId, Guid itemId, string source, CancellationToken ct);
 

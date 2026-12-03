@@ -21,8 +21,12 @@ function fieldLabel(field: string): string {
 
 export function TaskConflicts({ itemId, onResolved }: { itemId: string; onResolved: () => void }) {
   const ws = useWorkspaceId();
-  const conflicts = useQuery({ queryKey: ["jira-conflicts", ws], queryFn: () => api.tasksJira.listJiraConflicts({ workspaceId: ws }), enabled: !!ws });
-  const mine = (conflicts.data?.conflicts ?? []).filter((c) => c.itemId === itemId);
+  const conflicts = useQuery({
+    queryKey: ["jira-conflicts", ws, itemId],
+    queryFn: () => api.tasksJira.listJiraConflicts({ workspaceId: ws, itemId }),
+    enabled: !!ws && !!itemId,
+  });
+  const mine = conflicts.data?.conflicts ?? [];
   if (conflicts.error) return <ErrorBox error={errorMessage(conflicts.error)} />;
   if (mine.length === 0) return null;
   return (

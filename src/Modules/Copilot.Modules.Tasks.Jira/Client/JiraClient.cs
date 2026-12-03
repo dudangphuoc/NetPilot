@@ -70,21 +70,24 @@ public sealed class JiraClient(HttpClient http, string baseUrl, string authoriza
     public async Task<Dictionary<string, string>> StatusCategoriesAsync(CancellationToken ct) =>
         JiraChangelogParser.Categories(await SendAsync(HttpMethod.Get, "/rest/api/3/status", null, ct) ?? throw Http(HttpStatusCode.NotFound, "GET /status", ""));
 
-    public Task<string> AddCommentAsync(string id, JsonObject adf, CancellationToken ct) =>
-        CreatedIdAsync($"/rest/api/3/issue/{Uri.EscapeDataString(id)}/comment", new JsonObject { ["body"] = adf }, ct);
+    public Task<JiraPosted> AddCommentAsync(string id, JsonObject adf, CancellationToken ct) =>
+        PostedAsync($"/rest/api/3/issue/{Uri.EscapeDataString(id)}/comment", new JsonObject { ["body"] = adf }, ct);
 
-    public Task<string> AddWorklogAsync(string id, int seconds, DateTimeOffset startedAt, CancellationToken ct) =>
-        CreatedIdAsync($"/rest/api/3/issue/{Uri.EscapeDataString(id)}/worklog", new JsonObject
+    public Task<JiraPosted> AddWorklogAsync(string id, int seconds, DateTimeOffset startedAt, CancellationToken ct) =>
+        PostedAsync($"/rest/api/3/issue/{Uri.EscapeDataString(id)}/worklog", new JsonObject
         {
             ["timeSpentSeconds"] = seconds,
             ["started"] = startedAt.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff", CultureInfo.InvariantCulture) + "+0000",
         }, ct);
 
-    private async Task<string> CreatedIdAsync(string path, JsonObject body, CancellationToken ct)
+    private async Task<JiraPosted> PostedAsync(string path, JsonObject body, CancellationToken ct)
     {
-        var created = await SendAsync(HttpMethod.Post, path, body, ct) ?? throw Http(HttpStatusCode.NotFound, "POST " + path, "");
+        using var response = await RespondAsync(HttpMethod.Post, path, body, ct);
+        if (JiraPosted.IsPermanent(response.StatusCode))
+            return JiraPosted.Rejected((int)response.StatusCode, JiraErrors.Summary(await response.Content.ReadAsStringAsync(ct)));
+        var created = await ReadAsync(response, "POST " + path, ct) ?? throw Http(HttpStatusCode.NotFound, "POST " + path, "");
         return created.TryGetProperty("id", out var id) && id.GetString() is { Length: > 0 } value
-            ? value
+            ? JiraPosted.Created(value)
             : throw new UnavailableException("TASKS_JIRA_PAYLOAD", $"Jira did not return the id of what POST {path} created");
     }
 
@@ -103,19 +106,23 @@ public sealed class JiraClient(HttpClient http, string baseUrl, string authoriza
 
     private async Task<JsonElement?> SendAsync(HttpMethod method, string path, JsonObject? body, CancellationToken ct)
     {
+        using var response = await RespondAsync(method, path, body, ct);
+        return await ReadAsync(response, $"{method} {path.Split('?')[0]}", ct);
+    }
+
+    private async Task<HttpResponseMessage> RespondAsync(HttpMethod method, string path, JsonObject? body, CancellationToken ct)
+    {
         for (var attempt = 1; ; attempt++)
         {
             using var request = new HttpRequestMessage(method, baseUrl + path);
             request.Headers.Authorization = AuthenticationHeaderValue.Parse(authorization);
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
             if (body is not null) request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
-            using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
-            if (response.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.ServiceUnavailable && attempt < Attempts)
-            {
-                await Task.Delay(Wait(response, attempt), ct);
-                continue;
-            }
-            return await ReadAsync(response, $"{method} {path.Split('?')[0]}", ct);
+            var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            if (response.StatusCode is not (HttpStatusCode.TooManyRequests or HttpStatusCode.ServiceUnavailable) || attempt >= Attempts) return response;
+            var wait = Wait(response, attempt);
+            response.Dispose();
+            await Task.Delay(wait, ct);
         }
     }
 

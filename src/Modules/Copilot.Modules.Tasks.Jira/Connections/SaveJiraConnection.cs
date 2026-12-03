@@ -33,8 +33,9 @@ public sealed class SaveJiraConnectionCommandHandler(IWriteSession db, ICurrentU
         var id = c.Id ?? Ids.New();
         if (await db.ConnectionNameTakenAsync(c.WorkspaceId, c.Name, id, ct))
             throw new ConflictException("TASKS_JIRA_CONNECTION_NAME_TAKEN", $"Another Jira connection is already called {c.Name}");
-        if (c.Id is { } existing && c.ApiToken is null && await db.GetConnectionAsync(c.WorkspaceId, existing, ct) is { } stored && stored.BaseUrl != c.BaseUrl)
-            throw new ValidationException(new Dictionary<string, string> { ["api_token"] = "Enter the API token again when the site changes" });
+        if (c.Id is { } existing && await db.GetConnectionAsync(c.WorkspaceId, existing, ct) is { } stored
+            && !string.Equals(stored.BaseUrl, c.BaseUrl, StringComparison.OrdinalIgnoreCase))
+            await GuardSiteChangeAsync(c, existing, now, ct);
         var secret = c.ApiToken is { } token ? box.Seal(token, id) : null;
         var hook = c.WebhookSecret is { } webhook ? box.Seal(webhook, id) : null;
         var next = c.Enabled ? c.Id is null ? now : JiraSchedule.Next(c.Cron, c.Timezone, now) : null;
@@ -46,5 +47,14 @@ public sealed class SaveJiraConnectionCommandHandler(IWriteSession db, ICurrentU
                      c.StoryPointField, c.IssueType, c.Cron, c.Timezone, c.Enabled, next, now, ct) is null)
             throw new NotFoundException("TASKS_JIRA_CONNECTION_NOT_FOUND", "No such Jira connection");
         return id;
+    }
+
+    private async Task GuardSiteChangeAsync(SaveJiraConnectionCommand c, Guid id, DateTimeOffset now, CancellationToken ct)
+    {
+        if (c.ApiToken is null)
+            throw new ValidationException(new Dictionary<string, string> { ["api_token"] = "Enter the API token again when the site changes" });
+        if (await db.SiteChangeBlockedAsync(c.WorkspaceId, id, now, ct))
+            throw new ConflictException("TASKS_JIRA_SITE_CHANGE_HAS_LINKS",
+                "This connection already mirrors Jira issues of its site (or a sync is running); create a new connection for the other site");
     }
 }

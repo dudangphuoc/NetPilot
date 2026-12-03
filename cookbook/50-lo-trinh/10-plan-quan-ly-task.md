@@ -534,3 +534,11 @@ Review chỉ trả lỗi chặn; nit vào BACKLOG. Một vòng sửa ở commit 
 - DEVIATION: W8d thêm migration `db/tasks/202612060900_worklog_note.sql` (cột `item_worklogs.note text NOT NULL DEFAULT ''`, ≤ 10 000 ký tự) vì lõi chưa có chỗ lưu ghi chú worklog; `AddTaskWorklogCommand` thêm tham số `Note`. Worklog nhập từ Jira ghi `note = ''` và ghi chú Copilot chưa đẩy sang Jira (không sửa module Jira) — BACKLOG.
 - DEVIATION: W8d ngày worklog gửi lúc 12:00 giờ máy người dùng của ngày chọn (giữ đúng ngày khi hiển thị theo giờ địa phương); hiển thị giờ làm theo số giờ thập phân (`1.5 giờ`).
 - Chưa kiểm: bấm UI trên trình duyệt; lượt `(stack)` do phiên chính.
+### Sửa sau review Jira — 2026-12-03 (đổi site, journal 4xx, lọc xung đột)
+- Đổi `base_url` khi kết nối có link hoặc đang chạy ⇒ `ConflictException TASKS_JIRA_SITE_CHANGE_HAS_LINKS` (SQL `SiteChangeBlocked.sql`); Admin Jira hiện thông báo tiếng Việt (+ EN).
+- Journal đẩy lên Jira: comment cắt ≤ 32 000 ký tự + `…`; 400/403/404/413 ⇒ ghi `push_error` (migration `db/tasks/202612041910_journal_push_error.sql`, chỉ thêm cột), `ListPendingComments/Worklogs` bỏ qua; 401/429/5xx vẫn thử lại. `JiraClient.AddCommentAsync/AddWorklogAsync` trả `JiraPosted`.
+- `ListJiraConflicts` thêm `item_id` (rỗng = cả workspace); SQL lọc; `TaskConflicts.tsx` gửi `itemId`; `npm run gen` chỉ đổi `tasks_jira_pb.ts`.
+- Kiểm: build `0 Error(s)`; CodeGate `gate: 0 enforced violations`; `buf lint` OK; `i18n: 1488 keys, 142 files, ok` / `comments: 0 (--assert)` / 4 × `✓ built`.
+- Kịch bản (Postgres `copilot/postgres:age` tạm `tasks-jira-fix-pg`, đã xoá): `PASS db_migrations_applied` (48), `PASS tasks_jira_fix_site_change_refused_with_links`, `PASS tasks_jira_fix_journal_refusals_do_not_block_outbox`, `PASS tasks_jira_fix_conflicts_filtered_by_item`, mọi `tasks_*` PASS (38); tổng 233/246, 13 FAIL môi trường (model `bge-m3`, `knowledge_context_*`), không thuộc Tasks.
+- DEVIATION: sửa journal mà không chạm `Journal/` của lõi (agent khác đang sửa): thêm `MarkCommentSkipped.sql`/`MarkWorklogSkipped.sql` + 2 hàm trong `TasksSql.cs`, Jira gọi thẳng qua `IWriteSession`; nên chuyển vào `TaskJournal` sau. `push_error` chưa hiện trên UI.
+- Chưa kiểm: Jira Cloud thật (mã lỗi thật khi tắt time tracking), lượt `(stack)`.

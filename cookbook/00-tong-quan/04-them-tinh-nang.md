@@ -36,6 +36,7 @@ WHERE … c.workspace_id = @workspace_id … c.user_id = @user_id
 - Bảng có `workspace_id` mà câu không lọc theo nó → CodeGate `CPSQL010`; có lý do chính đáng thì thêm
   `-- copilot:no-workspace <lý do>`. Chỉ được đụng schema của module mình (`CPSQL020`).
 - Schema mới / cột mới → migration `db/<schema>/<yyyyMMddHHmm>_<tên>.sql`; **không** `DROP TABLE/COLUMN` (`CPMIG001`).
+  Timestamp phải duy nhất trên **mọi** thư mục `db/*` (trùng giờ với schema khác cũng là `CPMIG001`); xem `ls db/*/` trước khi đặt tên.
 
 ## 3. Hàm truy vấn: `Persistence/<Schema>Sql.cs` + record kết quả
 

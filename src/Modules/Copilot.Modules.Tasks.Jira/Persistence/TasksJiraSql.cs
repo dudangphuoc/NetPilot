@@ -17,6 +17,9 @@ public static partial class TasksJiraSql
     [SqlQuery("Tasks_Jira/ConnectionNameTaken.sql")]
     public static partial Task<bool> ConnectionNameTakenAsync(this IReadSession db, Guid workspaceId, string name, Guid id, CancellationToken ct);
 
+    [SqlQuery("Tasks_Jira/SiteChangeBlocked.sql")]
+    public static partial Task<bool> SiteChangeBlockedAsync(this IReadSession db, Guid workspaceId, Guid id, DateTimeOffset now, CancellationToken ct);
+
     [SqlQuery("Tasks_Jira/GetConnection.sql")]
     public static partial Task<JiraConnectionRow?> GetConnectionAsync(this IReadSession db, Guid workspaceId, Guid id, CancellationToken ct);
 
@@ -99,7 +102,7 @@ public static partial class TasksJiraSql
         CancellationToken ct);
 
     [SqlQuery("Tasks_Jira/ListConflicts.sql")]
-    public static partial Task<List<JiraConflictRow>> ListConflictsAsync(this IReadSession db, Guid workspaceId, CancellationToken ct);
+    public static partial Task<List<JiraConflictRow>> ListConflictsAsync(this IReadSession db, Guid workspaceId, Guid? itemId, CancellationToken ct);
 
     [SqlQuery("Tasks_Jira/LinkProject.sql")]
     public static partial Task LinkProjectAsync(this IWriteSession db, Guid workspaceId, Guid connectionId, Guid projectId, string jiraProjectKey,

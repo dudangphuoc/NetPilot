@@ -128,3 +128,10 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
   ảnh theo dõi (`![](https://x/?d=…)`) làm lộ IP/dữ liệu. `apps/chat` còn lỗi này (BACKLOG).
 - `QualityReportHtml` (Quality): `WebUtility.HtmlEncode` đổi ký tự U+00A0–U+00FF thành thực thể số (`ê` → `&#234;`),
   chữ Việt khác giữ nguyên; kịch bản so HTML phải mã hoá chuỗi mong đợi cùng cách.
+- `JiraJournalPush` (Jira): body comment gửi Jira cắt còn ≤ 32 000 ký tự kèm `…` (Jira từ chối > 32 767). POST comment/worklog
+  nhận 400/403/404/413 là từ chối vĩnh viễn (`JiraPosted.IsPermanent`): ghi `push_error` (`jira <status>: <chi tiết>`) vào
+  `tasks.item_comments`/`item_worklogs`, `ListPending*` bỏ qua dòng đó nên outbox không hoãn vô hạn; 401, 429, 5xx vẫn ném
+  để outbox thử lại. Ghi `push_error` đi thẳng qua `TasksSql.Mark*SkippedAsync` (chưa có hàm trên `TaskJournal`).
+- `SaveJiraConnection`: đổi `base_url` (đã chuẩn hoá) bị từ chối `TASKS_JIRA_SITE_CHANGE_HAS_LINKS` khi kết nối đã có
+  `links` hoặc một lần đồng bộ đang giữ lease (< 10 phút) — link và cursor cũ trỏ issue của site cũ, `JiraPusher.UpdateAsync`
+  sẽ ghi đè issue không liên quan ở site mới. Kết nối chưa có link đổi site được (vẫn phải nhập lại token).
