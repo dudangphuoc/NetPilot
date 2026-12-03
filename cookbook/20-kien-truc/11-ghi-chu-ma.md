@@ -101,6 +101,9 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
   `ts-long`, `ts-overload` cho TypeSafe. Câu trả lời nêu key đã dùng, để kịch bản kiểm thứ tự chọn key.
 - `StubProviders` (GitHub): lần poll đầu trả pending, lần sau duyệt. Token sống 60 s nên lời gọi đầu tiên buộc phải làm
   mới (grant `refresh_token` trả `ghu_refreshed`).
+- `RoleMatrix` giữ bảng quyền theo vai trò 30 giây: kịch bản thêm vai trò/quyền bằng SQL phải gọi
+  `f.Get<RoleMatrix>().Invalidate()`, không thì vai trò mới bị coi là không có quyền nào.
+- Thêm migration thì tăng số trong `db_migrations_applied` (`IdentityScenarios.cs`).
 
 ## Web
 

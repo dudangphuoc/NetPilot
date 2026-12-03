@@ -67,6 +67,7 @@ public static partial class RunScenarios
         foreach (var scenario in KnowledgeScenarios.All(f)) yield return scenario;
         foreach (var scenario in ProfileScenarios.All(f)) yield return scenario;
         foreach (var scenario in TasksScenarios.All(f)) yield return scenario;
+        foreach (var scenario in TasksJournalScenarios.All(f)) yield return scenario;
         foreach (var scenario in TasksHistoryScenarios.All(f)) yield return scenario;
         foreach (var scenario in TasksReportsScenarios.All(f)) yield return scenario;
         foreach (var scenario in TasksGitHubScenarios.All(f)) yield return scenario;

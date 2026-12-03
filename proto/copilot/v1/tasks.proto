@@ -19,6 +19,11 @@ service TasksService {
   rpc LinkTaskPerson(LinkTaskPersonRequest) returns (LinkTaskPersonResponse);
   rpc ListTaskPolicies(ListTaskPoliciesRequest) returns (ListTaskPoliciesResponse);
   rpc SetTaskPolicy(SetTaskPolicyRequest) returns (SetTaskPolicyResponse);
+  // Comments and worklogs are append-only; entries written here are pushed to linked systems (Jira) by their sync.
+  rpc ListTaskComments(ListTaskCommentsRequest) returns (ListTaskCommentsResponse);
+  rpc AddTaskComment(AddTaskCommentRequest) returns (AddTaskCommentResponse);
+  rpc ListTaskWorklogs(ListTaskWorklogsRequest) returns (ListTaskWorklogsResponse);
+  rpc AddTaskWorklog(AddTaskWorklogRequest) returns (AddTaskWorklogResponse);
 }
 
 message TaskProject {
@@ -211,3 +216,77 @@ message SetTaskPolicyRequest {
 }
 
 message SetTaskPolicyResponse {}
+
+message TaskComment {
+  string id = 1;
+  string item_id = 2;
+  string author_person_id = 3;
+  string author_name = 4;
+  // Markdown.
+  string body = 5;
+  // copilot | jira | github
+  string source = 6;
+  // Id in the source system; for a Copilot entry pushed to system S: "S:<id>".
+  string external_id = 7;
+  google.protobuf.Timestamp at = 8;
+}
+
+message TaskWorklog {
+  string id = 1;
+  string item_id = 2;
+  string person_id = 3;
+  string person_name = 4;
+  int32 seconds = 5;
+  google.protobuf.Timestamp started_at = 6;
+  // copilot | jira | github
+  string source = 7;
+  string external_id = 8;
+  string note = 9;
+}
+
+message ListTaskCommentsRequest {
+  string workspace_id = 1;
+  string item_id = 2;
+  // Oldest first; 0 = 200, at most 1000.
+  int32 limit = 3;
+}
+
+message ListTaskCommentsResponse {
+  repeated TaskComment comments = 1;
+}
+
+message AddTaskCommentRequest {
+  string workspace_id = 1;
+  string item_id = 2;
+  // Markdown, 1–100000 characters after trimming.
+  string body = 3;
+}
+
+message AddTaskCommentResponse {
+  string id = 1;
+}
+
+message ListTaskWorklogsRequest {
+  string workspace_id = 1;
+  string item_id = 2;
+  // Oldest first; 0 = 200, at most 1000.
+  int32 limit = 3;
+}
+
+message ListTaskWorklogsResponse {
+  repeated TaskWorklog worklogs = 1;
+}
+
+message AddTaskWorklogRequest {
+  string workspace_id = 1;
+  string item_id = 2;
+  // 60 seconds to 30 days.
+  int32 seconds = 3;
+  google.protobuf.Timestamp started_at = 4;
+  // At most 10000 characters.
+  string note = 5;
+}
+
+message AddTaskWorklogResponse {
+  string id = 1;
+}

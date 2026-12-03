@@ -109,7 +109,7 @@ public static class TasksJiraFixScenarios
         var pulled = await f.As(f.Frank, m => m.Query(new ListTaskCommentsQuery(f.Workspace, item.Id, 0)).AsTask());
         var pulledLogs = await f.As(f.Frank, m => m.Query(new ListTaskWorklogsQuery(f.Workspace, item.Id, 0)).AsTask());
         await f.As(f.Frank, m => m.Send(new AddTaskCommentCommand(f.Workspace, item.Id, "Bình luận từ Copilot")).AsTask());
-        await f.As(f.Frank, m => m.Send(new AddTaskWorklogCommand(f.Workspace, item.Id, 3600, new DateTimeOffset(2026, 11, 20, 9, 0, 0, TimeSpan.Zero))).AsTask());
+        await f.As(f.Frank, m => m.Send(new AddTaskWorklogCommand(f.Workspace, item.Id, 3600, new DateTimeOffset(2026, 11, 20, 9, 0, 0, TimeSpan.Zero), "")).AsTask());
         await DrainAsync(f);
         await WebhookAsync(f, s, s.Jira.Get("JRA-2").Id);
         await DrainAsync(f);

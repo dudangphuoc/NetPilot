@@ -10,6 +10,7 @@ public sealed class TaskJournal(IWriteSession db, IClock clock, IEnumerable<ITas
     public const string Comment = "comment";
     public const string Worklog = "worklog";
     public const int MaxBody = 100_000;
+    public const int MaxNote = 10_000;
 
     public async Task<Guid> AddCommentAsync(ItemRow item, Guid? author, string body, CancellationToken ct)
     {
@@ -19,10 +20,10 @@ public sealed class TaskJournal(IWriteSession db, IClock clock, IEnumerable<ITas
         return id;
     }
 
-    public async Task<Guid> AddWorklogAsync(ItemRow item, Guid? person, int seconds, DateTimeOffset startedAt, CancellationToken ct)
+    public async Task<Guid> AddWorklogAsync(ItemRow item, Guid? person, int seconds, DateTimeOffset startedAt, string note, CancellationToken ct)
     {
         var id = Ids.New();
-        await db.InsertWorklogAsync(id, item.WorkspaceId, item.Id, person, seconds, startedAt, TaskSources.Copilot, null, ct);
+        await db.InsertWorklogAsync(id, item.WorkspaceId, item.Id, person, seconds, startedAt, TaskSources.Copilot, null, note, ct);
         await NotifyAsync(new TaskJournalChange(item.WorkspaceId, item.Id, item.ProjectId, Worklog, id, clock.UtcNow), ct);
         return id;
     }
@@ -33,7 +34,7 @@ public sealed class TaskJournal(IWriteSession db, IClock clock, IEnumerable<ITas
 
     public async Task<bool> ImportWorklogAsync(Guid workspaceId, Guid itemId, Guid? person, int seconds, DateTimeOffset startedAt, string source,
         string externalId, CancellationToken ct) =>
-        await db.InsertWorklogAsync(Ids.New(), workspaceId, itemId, person, Math.Max(0, seconds), startedAt, source, externalId, ct) > 0;
+        await db.InsertWorklogAsync(Ids.New(), workspaceId, itemId, person, Math.Max(0, seconds), startedAt, source, externalId, "", ct) > 0;
 
     public async Task<(HashSet<string> Comments, HashSet<string> Worklogs)> RefsAsync(Guid workspaceId, Guid itemId, string source, CancellationToken ct)
     {

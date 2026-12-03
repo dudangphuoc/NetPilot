@@ -1,5 +1,6 @@
 using Copilot.Cqrs;
 using Copilot.Modules.Tasks.Items;
+using Copilot.Modules.Tasks.Journal;
 using Copilot.Modules.Tasks.People;
 using Copilot.Modules.Tasks.Persistence;
 using Copilot.Modules.Tasks.Policies;
@@ -95,6 +96,45 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
     {
         await mediator.Send(new SetTaskPolicyCommand(Ws(r.WorkspaceId), r.Feature, r.Enabled, r.SettingsJson), context.CancellationToken);
         return new V1.SetTaskPolicyResponse();
+    }
+
+    public override async Task<V1.ListTaskCommentsResponse> ListTaskComments(V1.ListTaskCommentsRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListTaskCommentsQuery(Ws(r.WorkspaceId), ProtoIds.Parse(r.ItemId, "item_id"), r.Limit), context.CancellationToken);
+        var response = new V1.ListTaskCommentsResponse();
+        response.Comments.AddRange(rows.Select(c => new V1.TaskComment
+        {
+            Id = c.Id.ToString(), ItemId = c.ItemId.ToString(), AuthorPersonId = c.AuthorPersonId?.ToString() ?? "", AuthorName = c.AuthorName ?? "",
+            Body = c.Body, Source = c.Source, ExternalId = c.ExternalId ?? "", At = Timestamp.FromDateTimeOffset(c.At),
+        }));
+        return response;
+    }
+
+    public override async Task<V1.AddTaskCommentResponse> AddTaskComment(V1.AddTaskCommentRequest r, ServerCallContext context)
+    {
+        var id = await mediator.Send(new AddTaskCommentCommand(Ws(r.WorkspaceId), ProtoIds.Parse(r.ItemId, "item_id"), r.Body), context.CancellationToken);
+        return new V1.AddTaskCommentResponse { Id = id.ToString() };
+    }
+
+    public override async Task<V1.ListTaskWorklogsResponse> ListTaskWorklogs(V1.ListTaskWorklogsRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListTaskWorklogsQuery(Ws(r.WorkspaceId), ProtoIds.Parse(r.ItemId, "item_id"), r.Limit), context.CancellationToken);
+        var response = new V1.ListTaskWorklogsResponse();
+        response.Worklogs.AddRange(rows.Select(w => new V1.TaskWorklog
+        {
+            Id = w.Id.ToString(), ItemId = w.ItemId.ToString(), PersonId = w.PersonId?.ToString() ?? "", PersonName = w.PersonName ?? "", Seconds = w.Seconds,
+            StartedAt = Timestamp.FromDateTimeOffset(w.StartedAt), Source = w.Source, ExternalId = w.ExternalId ?? "", Note = w.Note,
+        }));
+        return response;
+    }
+
+    public override async Task<V1.AddTaskWorklogResponse> AddTaskWorklog(V1.AddTaskWorklogRequest r, ServerCallContext context)
+    {
+        var startedAt = r.StartedAt?.ToDateTimeOffset() ?? throw new InvalidArgumentException("VALIDATION_FAILED", "started_at is required",
+            new Dictionary<string, string> { ["started_at"] = "Required" });
+        var id = await mediator.Send(new AddTaskWorklogCommand(Ws(r.WorkspaceId), ProtoIds.Parse(r.ItemId, "item_id"), r.Seconds, startedAt, r.Note),
+            context.CancellationToken);
+        return new V1.AddTaskWorklogResponse { Id = id.ToString() };
     }
 
     private static Guid Ws(string value) => ProtoIds.Parse(value, "workspace_id");
