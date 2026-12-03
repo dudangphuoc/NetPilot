@@ -30,12 +30,17 @@ public static partial class RunScenarios
         var (turn, events) = await f.ChatAsync(f.Erin, new Copilot.Modules.Runs.Threads.StartChatCommand(f.Workspace, "ops", null, null, "qua hàng đợi", []),
             ScriptedTurn.Say("xong"));
         await f.WaitAsync(turn.RunId);
-        await Task.Delay(300);
-        await using var read = f.Get<IServiceScopeFactory>().CreateAsyncScope();
-        var open = await read.ServiceProvider.GetRequiredService<IReadSession>().QueuedForAsync(turn.RunId, CancellationToken.None);
+        var open = await OpenJobsAsync(f, turn.RunId);
+        for (var i = 0; open > 0 && i < 100; i++) { await Task.Delay(100); open = await OpenJobsAsync(f, turn.RunId); }
         return Expect(mine.Count == ids.Count && mine.Select(j => j.Id).Distinct().Count() == ids.Count, $"claimed {mine.Count} rows, {mine.Select(j => j.Id).Distinct().Count()} distinct")
             ?? Expect(events.LastOrDefault() is Copilot.Harness.RunFinished, "queued chat turn did not finish")
             ?? Expect(open == 0, "the chat turn's job is still queued or taken");
+    }
+
+    private static async Task<int> OpenJobsAsync(RunsFixture f, string runId)
+    {
+        await using var read = f.Get<IServiceScopeFactory>().CreateAsyncScope();
+        return await read.ServiceProvider.GetRequiredService<IReadSession>().QueuedForAsync(runId, CancellationToken.None);
     }
 
     private static async Task<string?> Replay(RunsFixture f)
