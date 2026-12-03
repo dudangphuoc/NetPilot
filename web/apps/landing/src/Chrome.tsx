@@ -11,7 +11,7 @@ export function Nav() {
         <div className="flex items-center gap-8">
           <a href="/" className="text-fg transition-opacity hover:opacity-80" aria-label="Copilot"><Logo /></a>
           <nav className="hidden items-center gap-1 md:flex" aria-label={t("Điều hướng")}>
-            {[["/#demo", t("Sản phẩm")], ["/#features", t("Tính năng")], ["/#mcp", "MCP"], ["/#status", t("Trạng thái")], ["/guide", t("Hướng dẫn")]].map(([href, label]) => (
+            {[["/#demo", t("Sản phẩm")], ["/#features", t("Tính năng")], ["/#tasks", t("Task")], ["/#mcp", "MCP"], ["/#status", t("Trạng thái")], ["/guide", t("Hướng dẫn")]].map(([href, label]) => (
               <a key={href} href={href} className="inline-flex h-8 items-center px-2.5 text-[13.5px] font-medium text-fg-muted transition-colors hover:text-fg">{label}</a>
             ))}
           </nav>
@@ -36,6 +36,7 @@ export function Footer() {
         <span>{t("Tài liệu và công cụ của đội bạn cho mọi AI — tự host, có kiểm soát, có dấu vết.")}</span>
         <div className="flex gap-5 sm:ml-auto">
           <a href="/chat/" className="transition-colors hover:text-fg">Chat</a>
+          <a href="/tasks/" className="transition-colors hover:text-fg">{t("Task")}</a>
           <a href="/guide" className="transition-colors hover:text-fg">{t("Hướng dẫn")}</a>
           <a href="/#status" className="transition-colors hover:text-fg">{t("Trạng thái")}</a>
           <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-fg">GitHub</a>

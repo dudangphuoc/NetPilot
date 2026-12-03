@@ -17,11 +17,20 @@
     <ProjectReference Include="../../src/Modules/Copilot.Modules.Tools/Copilot.Modules.Tools.csproj" />
     <ProjectReference Include="../../src/Modules/Copilot.Modules.Files/Copilot.Modules.Files.csproj" />
     <ProjectReference Include="../../src/Modules/Copilot.Modules.Evals/Copilot.Modules.Evals.csproj" />
+    <ProjectReference Include="../../src/Modules/Copilot.Modules.Tasks/Copilot.Modules.Tasks.csproj" />
+    <ProjectReference Include="../../src/Modules/Copilot.Modules.Tasks.History/Copilot.Modules.Tasks.History.csproj" />
+    <ProjectReference Include="../../src/Modules/Copilot.Modules.Tasks.Reports/Copilot.Modules.Tasks.Reports.csproj" />
+    <ProjectReference Include="../../src/Modules/Copilot.Modules.Tasks.GitHub/Copilot.Modules.Tasks.GitHub.csproj" />
+    <ProjectReference Include="../../src/Modules/Copilot.Modules.Tasks.Jira/Copilot.Modules.Tasks.Jira.csproj" />
+    <ProjectReference Include="../../src/Modules/Copilot.Modules.Tasks.Quality/Copilot.Modules.Tasks.Quality.csproj" />
     <ProjectReference Include="../../src/Modules/Copilot.Modules.Knowledge/Copilot.Modules.Knowledge.csproj" />
     <ProjectReference Include="../../src/Modules/Copilot.Modules.Governance/Copilot.Modules.Governance.csproj" />
     <ProjectReference Include="../../src/Modules/Copilot.Modules.Runs/Copilot.Modules.Runs.csproj" />
     <ProjectReference Include="../../src/Modules/Copilot.Modules.Maf/Copilot.Modules.Maf.csproj" />
     <ProjectReference Include="../../src/Framework/Copilot.Contracts/Copilot.Contracts.csproj" />
     <ProjectReference Include="../../src/Channels/Copilot.Channels.Connect/Copilot.Channels.Connect.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,175 @@
+using Copilot.Cqrs;
+using Copilot.Modules.Tasks.Items;
+using Copilot.Modules.Tasks.Journal;
+using Copilot.Modules.Tasks.People;
+using Copilot.Modules.Tasks.Persistence;
+using Copilot.Modules.Tasks.Policies;
+using Copilot.Modules.Tasks.Projects;
+using Google.Protobuf.WellKnownTypes;
+using Grpc.Core;
+using V1 = Copilot.Contracts.V1;
+
+namespace Copilot.Channels.Connect;
+
+public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.TasksServiceBase
+{
+    public override async Task<V1.ListTaskProjectsResponse> ListTaskProjects(V1.ListTaskProjectsRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListTaskProjectsQuery(Ws(r.WorkspaceId)), context.CancellationToken);
+        var response = new V1.ListTaskProjectsResponse();
+        response.Projects.AddRange(rows.Select(p => new V1.TaskProject { Id = p.Id.ToString(), Key = p.Key, Name = p.Name, UpdatedAt = Timestamp.FromDateTimeOffset(p.UpdatedAt) }));
+        return response;
+    }
+
+    public override async Task<V1.ListTaskItemsResponse> ListTaskItems(V1.ListTaskItemsRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListTaskItemsQuery(Ws(r.WorkspaceId), ProtoIds.ParseOptional(r.ProjectId, "project_id"), r.Status,
+            ProtoIds.ParseOptional(r.AssigneePersonId, "assignee_person_id"), ProtoIds.ParseOptional(r.AfterId, "after_id"), r.Limit), context.CancellationToken);
+        var response = new V1.ListTaskItemsResponse();
+        response.Items.AddRange(rows.Select(ToProto));
+        return response;
+    }
+
+    public override async Task<V1.GetTaskItemResponse> GetTaskItem(V1.GetTaskItemRequest r, ServerCallContext context) =>
+        new() { Item = ToProto(await mediator.Query(new GetTaskItemQuery(Ws(r.WorkspaceId), ProtoIds.Parse(r.Id, "id")), context.CancellationToken)) };
+
+    public override async Task<V1.CreateTaskItemResponse> CreateTaskItem(V1.CreateTaskItemRequest r, ServerCallContext context)
+    {
+        var row = await mediator.Send(new CreateTaskItemCommand(Ws(r.WorkspaceId), r.Title, r.Description, ProtoIds.ParseOptional(r.ProjectId, "project_id"),
+            r.Status, r.StatusCategory, ProtoIds.ParseOptional(r.AssigneePersonId, "assignee_person_id"), r.Priority is { Length: > 0 } p ? p : null,
+            r.DueAt?.ToDateTimeOffset(), r.HasEstimateSeconds ? r.EstimateSeconds : null, r.HasStoryPoints ? (decimal)r.StoryPoints : null, [.. r.Labels]),
+            context.CancellationToken);
+        return new V1.CreateTaskItemResponse { Item = ToProto(row) };
+    }
+
+    public override async Task<V1.UpdateTaskItemResponse> UpdateTaskItem(V1.UpdateTaskItemRequest r, ServerCallContext context)
+    {
+        var row = await mediator.Send(new UpdateTaskItemCommand(Ws(r.WorkspaceId), ProtoIds.Parse(r.Id, "id"), r.ExpectedVersion > 0 ? r.ExpectedVersion : null,
+            ToFields(r)), context.CancellationToken);
+        return new V1.UpdateTaskItemResponse { Item = ToProto(row) };
+    }
+
+    public override async Task<V1.ListTaskItemEventsResponse> ListTaskItemEvents(V1.ListTaskItemEventsRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListTaskItemEventsQuery(Ws(r.WorkspaceId), ProtoIds.Parse(r.ItemId, "item_id"), r.Limit), context.CancellationToken);
+        var response = new V1.ListTaskItemEventsResponse();
+        response.Events.AddRange(rows.Select(e => new V1.TaskItemEvent
+        {
+            Id = e.Id.ToString(), ItemId = e.ItemId.ToString(), Field = e.Field, OldJson = e.Old ?? "", NewJson = e.New ?? "", Source = e.Source,
+            ActorPersonId = e.ActorPersonId?.ToString() ?? "", At = Timestamp.FromDateTimeOffset(e.At),
+        }));
+        return response;
+    }
+
+    public override async Task<V1.ListTaskPeopleResponse> ListTaskPeople(V1.ListTaskPeopleRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListTaskPeopleQuery(Ws(r.WorkspaceId)), context.CancellationToken);
+        var response = new V1.ListTaskPeopleResponse();
+        response.People.AddRange(rows.Select(p => new V1.TaskPerson
+        {
+            Id = p.Id.ToString(), UserId = p.UserId?.ToString() ?? "", DisplayName = p.DisplayName, Email = p.Email ?? "", JiraAccountId = p.JiraAccountId ?? "",
+            GithubLogin = p.GithubLogin ?? "", UpdatedAt = Timestamp.FromDateTimeOffset(p.UpdatedAt),
+        }));
+        return response;
+    }
+
+    public override async Task<V1.LinkTaskPersonResponse> LinkTaskPerson(V1.LinkTaskPersonRequest r, ServerCallContext context)
+    {
+        var id = await mediator.Send(new LinkTaskPersonCommand(Ws(r.WorkspaceId), ProtoIds.ParseOptional(r.PersonId, "person_id"), r.DisplayName, r.Email,
+            ProtoIds.ParseOptional(r.UserId, "user_id"), r.JiraAccountId, r.GithubLogin), context.CancellationToken);
+        return new V1.LinkTaskPersonResponse { PersonId = id.ToString() };
+    }
+
+    public override async Task<V1.ListTaskPoliciesResponse> ListTaskPolicies(V1.ListTaskPoliciesRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListTaskPoliciesQuery(Ws(r.WorkspaceId)), context.CancellationToken);
+        var response = new V1.ListTaskPoliciesResponse();
+        response.Policies.AddRange(rows.Select(p => new V1.TaskFeaturePolicy
+        {
+            Feature = p.Feature, Enabled = p.Enabled, SettingsJson = p.Settings, UpdatedBy = p.UpdatedBy?.ToString() ?? "",
+            UpdatedAt = p.UpdatedAt == DateTimeOffset.MinValue ? null : Timestamp.FromDateTimeOffset(p.UpdatedAt),
+        }));
+        return response;
+    }
+
+    public override async Task<V1.SetTaskPolicyResponse> SetTaskPolicy(V1.SetTaskPolicyRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new SetTaskPolicyCommand(Ws(r.WorkspaceId), r.Feature, r.Enabled, r.SettingsJson), context.CancellationToken);
+        return new V1.SetTaskPolicyResponse();
+    }
+
+    public override async Task<V1.ListTaskCommentsResponse> ListTaskComments(V1.ListTaskCommentsRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListTaskCommentsQuery(Ws(r.WorkspaceId), ProtoIds.Parse(r.ItemId, "item_id"), r.Limit), context.CancellationToken);
+        var response = new V1.ListTaskCommentsResponse();
+        response.Comments.AddRange(rows.Select(c => new V1.TaskComment
+        {
+            Id = c.Id.ToString(), ItemId = c.ItemId.ToString(), AuthorPersonId = c.AuthorPersonId?.ToString() ?? "", AuthorName = c.AuthorName ?? "",
+            Body = c.Body, Source = c.Source, ExternalId = c.ExternalId ?? "", At = Timestamp.FromDateTimeOffset(c.At), PushError = c.PushError ?? "",
+        }));
+        return response;
+    }
+
+    public override async Task<V1.AddTaskCommentResponse> AddTaskComment(V1.AddTaskCommentRequest r, ServerCallContext context)
+    {
+        var id = await mediator.Send(new AddTaskCommentCommand(Ws(r.WorkspaceId), ProtoIds.Parse(r.ItemId, "item_id"), r.Body), context.CancellationToken);
+        return new V1.AddTaskCommentResponse { Id = id.ToString() };
+    }
+
+    public override async Task<V1.ListTaskWorklogsResponse> ListTaskWorklogs(V1.ListTaskWorklogsRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListTaskWorklogsQuery(Ws(r.WorkspaceId), ProtoIds.Parse(r.ItemId, "item_id"), r.Limit), context.CancellationToken);
+        var response = new V1.ListTaskWorklogsResponse();
+        response.Worklogs.AddRange(rows.Select(w => new V1.TaskWorklog
+        {
+            Id = w.Id.ToString(), ItemId = w.ItemId.ToString(), PersonId = w.PersonId?.ToString() ?? "", PersonName = w.PersonName ?? "", Seconds = w.Seconds,
+            StartedAt = Timestamp.FromDateTimeOffset(w.StartedAt), Source = w.Source, ExternalId = w.ExternalId ?? "", Note = w.Note, PushError = w.PushError ?? "",
+        }));
+        return response;
+    }
+
+    public override async Task<V1.AddTaskWorklogResponse> AddTaskWorklog(V1.AddTaskWorklogRequest r, ServerCallContext context)
+    {
+        var startedAt = r.StartedAt?.ToDateTimeOffset() ?? throw new InvalidArgumentException("VALIDATION_FAILED", "started_at is required",
+            new Dictionary<string, string> { ["started_at"] = "Required" });
+        var id = await mediator.Send(new AddTaskWorklogCommand(Ws(r.WorkspaceId), ProtoIds.Parse(r.ItemId, "item_id"), r.Seconds, startedAt, r.Note),
+            context.CancellationToken);
+        return new V1.AddTaskWorklogResponse { Id = id.ToString() };
+    }
+
+    private static Guid Ws(string value) => ProtoIds.Parse(value, "workspace_id");
+
+    private static TaskItemFields ToFields(V1.UpdateTaskItemRequest r)
+    {
+        var clear = r.ClearFields.ToHashSet(StringComparer.Ordinal);
+        return new TaskItemFields
+        {
+            Title = r.HasTitle ? r.Title : null, Description = r.HasDescription ? r.Description : null, Status = r.HasStatus ? r.Status : null,
+            StatusCategory = r.HasStatusCategory ? r.StatusCategory : null,
+            ProjectId = clear.Contains("project_id") ? new(null) : r.HasProjectId ? new(ProtoIds.Parse(r.ProjectId, "project_id")) : null,
+            AssigneePersonId = clear.Contains("assignee_person_id") ? new(null)
+                : r.HasAssigneePersonId ? new(ProtoIds.Parse(r.AssigneePersonId, "assignee_person_id")) : null,
+            Priority = clear.Contains("priority") ? new(null) : r.HasPriority ? new(r.Priority) : null,
+            DueAt = clear.Contains("due_at") ? new(null) : r.DueAt is { } due ? new(due.ToDateTimeOffset()) : null,
+            EstimateSeconds = clear.Contains("estimate_seconds") ? new(null) : r.HasEstimateSeconds ? new(r.EstimateSeconds) : null,
+            StoryPoints = clear.Contains("story_points") ? new(null) : r.HasStoryPoints ? new((decimal)r.StoryPoints) : null,
+            Labels = r.Labels is { } labels ? [.. labels.Values] : null,
+        };
+    }
+
+    private static V1.TaskItem ToProto(ItemRow i)
+    {
+        var item = new V1.TaskItem
+        {
+            Id = i.Id.ToString(), ProjectId = i.ProjectId?.ToString() ?? "", Key = i.Key, Title = i.Title, Description = i.Description, Status = i.Status,
+            StatusCategory = i.StatusCategory, AssigneePersonId = i.AssigneePersonId?.ToString() ?? "", ReporterPersonId = i.ReporterPersonId?.ToString() ?? "",
+            Priority = i.Priority ?? "", DueAt = i.DueAt is { } due ? Timestamp.FromDateTimeOffset(due) : null,
+            DeletedRemoteAt = i.DeletedRemoteAt is { } gone ? Timestamp.FromDateTimeOffset(gone) : null,
+            CreatedAt = Timestamp.FromDateTimeOffset(i.CreatedAt), UpdatedAt = Timestamp.FromDateTimeOffset(i.UpdatedAt), Version = i.Version,
+        };
+        if (i.EstimateSeconds is { } estimate) item.EstimateSeconds = estimate;
+        if (i.StoryPoints is { } points) item.StoryPoints = (double)points;
+        item.Labels.AddRange(i.Labels);
+        return item;
+    }
+}

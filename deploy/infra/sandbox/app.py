@@ -319,3 +319,150 @@ def convert(req: ConvertReq):
                 df.to_excel(w, sheet_name=str(n)[:31], index=False)
         return Result(files=[out(base + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buf.getvalue())])
     raise HTTPException(400, "to must be csv or xlsx")
+
+
+# ---------- task report templates (C-57, W4) ----------
+
+MAX_SECTIONS = 100
+MAX_SECTION_HTML = 200_000
+MAX_RENDER_HTML = 5 * 1024 * 1024
+
+TABLE_FIELDS = {
+    "key": ("mã", "mã task", "key", "id"),
+    "title": ("tiêu đề", "tên", "title", "summary", "nội dung"),
+    "status": ("trạng thái", "status"),
+    "assignee": ("người nhận", "người thực hiện", "phụ trách", "assignee"),
+    "priority": ("ưu tiên", "priority"),
+    "due_at": ("hạn", "hạn chót", "due", "due date", "deadline"),
+    "story_points": ("điểm", "story point", "story points", "sp"),
+    "labels": ("nhãn", "labels"),
+    "estimate_hours": ("ước lượng", "estimate", "giờ"),
+}
+SIGNATURE_WORDS = ("ký", "signature", "sign-off", "approval")
+
+
+class SplitReq(BaseModel):
+    file: InFile
+
+
+@app.post("/ops/template_split", response_model=Result)
+def template_split(req: SplitReq):
+    """DOCX → sections: header, footer (python-docx text), then the body cut by mammoth's HTML at h1–h3 and tables.
+
+    A table whose header row names task fields keeps its header row and turns its second row into
+    {{#each tasks}}…{{/each}} with {{field}} cells; the caller shows that binding for the user to confirm.
+    Page breaks are not kept (mammoth drops them).
+    """
+    if ext(req.file.name) != ".docx":
+        raise HTTPException(400, "template must be a .docx file")
+    import docx
+    import mammoth
+    data = raw(req.file)
+    check_docx_archive(data)
+    converted = mammoth.convert_to_html(io.BytesIO(data), convert_image=mammoth.images.data_uri)
+    document = docx.Document(io.BytesIO(data))
+    header = part_html(document.sections[0].header) if document.sections else ""
+    footer = part_html(document.sections[0].footer) if document.sections else ""
+    sections = [{"kind": "header", "title": "Header", "html": header}] if header else []
+    sections += body_sections(converted.value)
+    if footer:
+        sections.append({"kind": "footer", "title": "Footer", "html": footer})
+    if len(sections) > MAX_SECTIONS:
+        raise HTTPException(413, f"template has {len(sections)} sections (max {MAX_SECTIONS})")
+    for i, s in enumerate(sections):
+        if len(s["html"]) > MAX_SECTION_HTML:
+            raise HTTPException(413, f"section {i + 1} is larger than {MAX_SECTION_HTML} characters")
+        s["key"] = f"s{i + 1}"
+    warnings = [m.message for m in converted.messages][:20]
+    return Result(text=f"{len(sections)} sections", data={"sections": sections, "warnings": warnings})
+
+
+def check_docx_archive(data: bytes) -> None:
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            entries = z.infolist()
+    except zipfile.BadZipFile:
+        raise HTTPException(400, "template is not a valid .docx archive")
+    if len(entries) > MAX_UNZIP_FILES:
+        raise HTTPException(400, f"template archive has {len(entries)} entries (max {MAX_UNZIP_FILES})")
+    total = sum(i.file_size for i in entries)
+    if total > MAX_UNZIP_BYTES:
+        raise HTTPException(400, f"template expands to {total} bytes (max {MAX_UNZIP_BYTES})")
+
+
+def part_html(part) -> str:
+    lines = [p.text.strip() for p in part.paragraphs if p.text.strip()]
+    return "".join(f"<p>{html.escape(line, quote=False)}</p>" for line in lines)
+
+
+def body_sections(body: str) -> list:
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup(body, "html.parser")
+    sections, current = [], None
+    for el in soup.find_all(recursive=False):
+        text = el.get_text(" ", strip=True)
+        if el.name in ("h1", "h2", "h3"):
+            current = {"kind": block_kind(text), "title": text[:200] or "Block", "html": str(el)}
+            sections.append(current)
+        elif el.name == "table":
+            title = (current["title"] if current else "Table")[:190]
+            sections.append({"kind": "table", "title": title + " (table)", "html": loop_table(el)})
+            current = None
+        else:
+            if current is None:
+                current = {"kind": "block", "title": text[:60] or "Block", "html": ""}
+                sections.append(current)
+            current["html"] += str(el)
+    return sections
+
+
+def block_kind(title: str) -> str:
+    low = title.lower()
+    return "signature" if any(w in low for w in SIGNATURE_WORDS) else "block"
+
+
+def field_of(header: str):
+    low = " ".join(header.lower().split())
+    for field, names in TABLE_FIELDS.items():
+        if low in names:
+            return field
+    return None
+
+
+def loop_table(table) -> str:
+    rows = table.find_all("tr")
+    if len(rows) < 2:
+        return str(table)
+    heads = rows[0].find_all(["th", "td"], recursive=False)
+    cells = rows[1].find_all(["th", "td"], recursive=False)
+    fields = [field_of(h.get_text(" ", strip=True)) for h in heads]
+    if not any(fields):
+        return str(table)
+    for cell, field in zip(cells, fields):
+        if field:
+            cell.clear()
+            cell.append("{{" + field + "}}")
+    return f"<table>{rows[0]}{{{{#each tasks}}}}{rows[1]}{{{{/each}}}}</table>"
+
+
+class PdfReq(BaseModel):
+    title: str = "report"
+    html: str
+    css: str = ""
+
+
+BASE_CSS = ("@page { size: A4; margin: 20mm 15mm; } body { font-family: 'DejaVu Sans', sans-serif; font-size: 10.5pt; } "
+            "table { border-collapse: collapse; width: 100%; } td, th { border: 1px solid #999; padding: 3pt 5pt; vertical-align: top; }")
+
+
+@app.post("/ops/pdf_render", response_model=Result)
+def pdf_render(req: PdfReq):
+    """HTML + CSS → PDF. Only inline data: URIs resolve; http(s)/file URLs fail, so rendering never leaves the box."""
+    if len(req.html) + len(req.css) > MAX_RENDER_HTML:
+        raise HTTPException(413, "html is larger than 5 MB")
+    from weasyprint import CSS, HTML
+    from weasyprint.urls import URLFetcher
+    fetcher = URLFetcher(timeout=1, allowed_protocols={"data"}, allow_redirects=False)
+    sheets = [CSS(string=BASE_CSS, url_fetcher=fetcher), CSS(string=req.css or "/* */", url_fetcher=fetcher)]
+    pdf = HTML(string=req.html, url_fetcher=fetcher, base_url=None).write_pdf(stylesheets=sheets)
+    return Result(files=[out((safe_name(req.title) or "report") + ".pdf", "application/pdf", pdf)])

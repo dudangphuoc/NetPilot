@@ -105,3 +105,58 @@ mở thẻ ngầm (QwQ, DeepSeek-R1: chỉ có `</think>`) được tách đúng
 mặc định trên `qwen3:4b/8b` (GPU infra) để chốt mức ≥ 90%.
 
 Tính năng mới cùng đợt — **hướng ngược** (app chính chủ gọi vào harness qua MCP, C-37): [20/10 §5](../20-kien-truc/10-connector-tai-khoan.md), MCP-01…07.
+
+## 7. Quản lý task (C-57)
+
+Việc còn lại sau review các wave của [plan 50/10](10-plan-quan-ly-task.md). Kiến trúc: [20/13](../20-kien-truc/13-quan-ly-task.md).
+Mục đã sửa trong các vòng fix không ghi ở đây.
+
+| Mã | Phần | Vấn đề | Vị trí | Hướng sửa |
+|---|---|---|---|---|
+| **TASK-07** | Web | Widget Chat không nối lại run đang chạy khi tải lại trang ✅ đã sửa (1ef4295) | `web/apps/tasks/src/ChatWidget.tsx` | Dùng `ListRuns` như app Chat |
+| **TASK-08** | Web, gác | `strip-comments.mjs --assert` không thấy comment trong khối rỗng (`catch { /* … */ }`) ✅ đã sửa (1ef4295) | `apps/chat/src/useLiveRun.ts`, `packages/ui/src/session.tsx`, `packages/ui/src/index.tsx` | Sửa script và xoá các comment đó |
+| **TASK-09** | Web, bảo mật | App Chat render `<img>` từ URL ngoài (lộ dữ liệu qua URL ảnh); app Task đã chặn ✅ đã sửa (1ef4295) | `web/apps/chat/src/Markdown.tsx:22` | Làm như `web/apps/tasks/src/Markdown.tsx`: chỉ ảnh file nội bộ |
+| **TASK-01** | Lõi | `ItemWriter` không tự kiểm đang ở trong transaction ✅ đã sửa (473b570) | `Items/ItemWriter.cs:11,24` | Kiểm transaction đang mở, ném lỗi lập trình nếu không |
+| **TASK-02** | Lõi | Key trùng lúc nhập có thể lộ lỗi 23505 thô ✅ đã sửa (473b570) | `Items/ItemWriter.cs:16` | Đổi mọi đường ra `TASKS_ITEM_KEY_TAKEN` |
+| **TASK-03** | Lõi | `ItemRules.Normalize` kiểm cả các trường cũ không đổi ✅ đã sửa (473b570) | `Items/ItemWriter.cs:29` | Chỉ kiểm trường trong patch |
+| **TASK-04** | Lõi | `LinkTaskPerson` không kiểm user có là thành viên workspace ✅ đã sửa (473b570) | `People/LinkTaskPerson.cs:26-28` | Kiểm membership trước khi nối |
+| **TASK-05** | Lõi | Sự kiện `task.created` thiếu reporter ✅ đã sửa (473b570) | `Items/ItemDiff.cs:11-23` | Thêm trường vào sự kiện tạo |
+| **TASK-06** | Lõi, Reports | Không có truy vấn task theo danh sách id; báo cáo đọc từng task (≤ 100) ✅ đã sửa (473b570) | `ReportComposer` | Thêm `GetItemsByIds` vào lõi rồi thay vòng lặp |
+| **TASK-11** | Web | Khoá xem trước template thiếu version (xem bản cũ sau khi lưu) ✅ đã sửa (1ef4295) | `web/apps/tasks/src/TemplatesPage.tsx:153` | Thêm version vào key |
+| **TASK-13** | Web | Hậu tố loại mục dòng thời gian không qua `t()` ✅ đã sửa (1ef4295) | `web/apps/tasks/src/HistoryPage.tsx:17` | Bọc `t()` + bản EN |
+| **TASK-15** | History | `HistorySink` ném lỗi với kind lạ hoặc `refJson` hỏng ⇒ rollback giao dịch của bên gọi ✅ đã sửa (ed65843) | `HistorySink.cs:15-17` | Kiểm ở bên gửi; sink ghi log và bỏ qua thay vì rollback |
+| **TASK-16** | History | `ListTouchedTasks` tính cả `task.pdf_exported` là task được động tới ✅ đã sửa (ed65843) | `ListTouchedTasks.sql:9` | Loại kind này |
+| **TASK-17** | History | Nghĩa `project_id` null lệch nhau ✅ đã sửa (ed65843) | `ListReleases.sql:7`, `LastPublishedRelease.sql:6` | Thống nhất: null = cả workspace |
+| **TASK-18** | History | `release_draft` gọi `IChatClient` thẳng thay vì chuyên gia `auto` (chưa ghi DEVIATION) ✅ đã sửa (ed65843) | `ReleaseComposer` | Gọi qua chuyên gia `auto` hoặc ghi quyết định |
+| **TASK-19** | History | `release_draft` trả nội dung do LLM viết vào ngữ cảnh agent (rủi ro injection; đã cần duyệt) ✅ đã sửa (ed65843) | `HistoryTools` | Bọc nhãn nội dung không tin cậy |
+| **TASK-20** | Reports | File PDF mồ côi nếu bước sau khi lưu file lỗi ✅ đã sửa (473b570) | `PdfTaskExporter.cs:28` | Lưu file và dòng `exports` cùng transaction hoặc dọn khi lỗi |
+| **TASK-21** | Reports | Tên template/file không escape trong Markdown của mục dòng thời gian ✅ đã sửa (473b570) | `PdfTaskExporter.cs:46` | Escape Markdown |
+| **TASK-22** | Reports | `RequireEnabledAsync` gọi hai lần ✅ đã sửa (473b570) | `ExportTaskPdf.cs:13` | Bỏ một lần |
+| **TASK-23** | Reports | `status_category` không HTML-escape ✅ đã sửa (473b570) | `ReportData.cs:22` | Escape như các trường khác |
+| **TASK-10** | Web | Nhiều thẻ PR cùng hiện nút nối GitHub ⇒ có thể mở nhiều device flow song song ✅ đã sửa (e1967dc) | `web/apps/tasks/src/PrCard.tsx:137` | Một nút nối chung cho trang |
+| **TASK-12** | Web, Admin | Private key PEM hiện rõ khi nhập ✅ đã sửa (e1967dc) | `web/apps/admin-dashboard/src/pages/Tasks.tsx:104` | Ô nhập kiểu ẩn hoặc tải file |
+| **TASK-14** | GitHub, Admin | Installation id nhập tay ✅ đã sửa (e1967dc) | `SaveTaskGitHubRepo` | Thêm RPC liệt kê installation của người dùng |
+| **TASK-24** | GitHub | Webhook đọc cả body vào RAM trước khi kiểm chữ ký (giới hạn Kestrel 30 MB) ✅ đã sửa (e1967dc) | `GitHubWebhookEndpoints.cs:12` | Giới hạn kích thước body trước khi đọc |
+| **TASK-25** | GitHub | Delivery id không nằm trong phần ký; `SetChecksByHead` không kiểm thứ tự (phát lại `check_suite` cũ ghi đè) ✅ đã sửa (e1967dc) | `ReceiveGitHubWebhook.cs:29`, `SetChecksByHead.sql` | Chống phát lại theo thời điểm sự kiện |
+| **TASK-26** | GitHub | Merge giữ khoá dòng PR khi gọi GitHub; merge thành công mà commit DB lỗi thì webhook ghi `via=github` ✅ đã sửa (e1967dc) | `MergeTaskPr.cs:26-36` | Ghi ý định merge trước, gọi GitHub ngoài khoá |
+| **TASK-27** | GitHub | `pr_get` trả mô tả/diff thô, chưa bọc nhãn nội dung không tin cậy ✅ đã sửa (e1967dc) | `PrTools.cs:51-55` | Bọc nhãn như nội dung ngoài khác |
+| **TASK-28** | GitHub | `FilesAsync` chỉ lấy 100 file đầu, không báo bị cắt ✅ đã sửa (e1967dc) | `GitHubClient.cs:39` | Phân trang hoặc báo `truncated` |
+| **TASK-29** | GitHub | `SetUserLoginPoll.sql` thiếu `AND user_id` (phòng thủ) ✅ đã sửa (e1967dc) | `SetUserLoginPoll.sql:2` | Thêm điều kiện |
+| **TASK-30** | GitHub | Gắn được repo public nằm ngoài installation ✅ đã sửa (e1967dc) | `SaveTaskGitHubRepo.cs:31` | Kiểm repo thuộc installation |
+| **TASK-36** | Gác | CodeGate chưa kiểm mọi csproj có trong `Copilot.slnx` (D14) ✅ đã sửa (1ef4295) | `tools/Copilot.CodeGate` | Thêm luật slnx |
+| **TASK-34** | Quality | `LIMIT 5000` cắt dữ liệu không báo ✅ đã sửa (ed65843) | `ListTaskQuality.cs:424` | Phân trang hoặc báo cắt |
+| **TASK-35** | Quality | Tính tay song song với worker có thể vi phạm khoá chính (chạy lại được) ✅ đã sửa (ed65843) | `ComputeTaskQuality.cs:360-362` | Khoá theo workspace + tháng |
+| **TASK-37** | History | Dòng thời gian chưa nạp vào Knowledge ✅ đã sửa (`feat(tasks): ✨ push task timeline into knowledge`) | `KnowledgeFeed/*`, `HistoryModule` | Đã chốt C-59: worker nạp mỗi dự án × tháng một Markdown vào connector `push` tên `tasks-history` qua `ListConnectorsQuery` + `UpsertDocumentCommand`; không có connector thì bỏ qua + cảnh báo; helper `UntrustedContent` chung ở lõi |
+| **TASK-31** | Jira | Webhook áp dụng với `force: true`, không bỏ qua webhook có `updated` ≤ mốc (GET dư; chưa ghi DEVIATION) ✅ đã sửa (9bd5fb5) | `JiraInbox.cs:50` | So mốc trước khi đọc lại issue |
+| **TASK-32** | Jira | Body chunked chép hết vào RAM trước khi so giới hạn 1 MB ✅ đã sửa (9bd5fb5) | `JiraWebhookEndpoints.cs:13` | Đọc có giới hạn |
+| **TASK-33** | Jira | Ước lượng dưới 60 giây thành `0m` ✅ đã sửa (9bd5fb5) | `JiraRemoteFields.cs:21` | Làm tròn lên 1 phút |
+| **TASK-38** | Jira | Trạng thái cũ không có trong `/status` bị gán `todo` khi phát lại changelog, có thể sinh done→todo giả ✅ đã sửa (9bd5fb5) | `JiraHistoryFetch.cs` | Giữ nguyên trạng thái trước khi không ánh xạ được |
+| **TASK-39** | Jira | Đổi key sau khi tạo issue, lỗi khác `KEY_TAKEN` thì không thử lại ✅ đã sửa (9bd5fb5) | `JiraPusher.cs` | Cho nhánh cập nhật thử lại đổi key |
+| **TASK-40** | Jira | Baseline sau khi tạo lấy giá trị local, không lấy giá trị Jira trả về (nhãn có dấu cách, ước lượng lẻ giây) ✅ đã sửa (9bd5fb5) | `JiraLinker.cs` | Đọc lại issue sau khi tạo |
+| **TASK-41** | Jira | Đẩy trường Y xong nâng `jira_updated` = `after.Updated` dù trường X khác baseline (người dùng sửa trên Jira lúc đang đẩy) ⇒ webhook bị coi cũ, poller cũng bỏ, X không bao giờ về ✅ đã sửa (5412a3e) | `JiraLinker.PushedAsync` | Trường ngoài `pushed` khác baseline (hoặc khác `remote` của xung đột đang chờ) thì giữ mốc cũ |
+| **TASK-42** | GitHub | Người khác merge trên GitHub cùng head với ý định của A ⇒ ghi `via=site`, người merge là A ✅ đã sửa (5412a3e) | `InsertMerge.sql` | Chỉ đóng ý định thành `site` khi `merged_by_login` khớp login người giữ ý định (không phân biệt hoa thường) |
+| **TASK-43** | GitHub | Mọi lỗi gọi merge đều xoá ý định, kể cả timeout/5xx khi GitHub có thể đã merge ✅ đã sửa (5412a3e) | `MergeTaskPr.cs` | Chỉ 4xx xoá ý định; 5xx/mạng/timeout giữ ý định tới hết hạn (5 phút), trả `TASKS_GITHUB_MERGE_UNCONFIRMED` |
+| **TASK-44** | GitHub | Sync ghi `checks_at` = lúc ghi, `check_suite` xong trong lúc sync đang đọc bị coi cũ ✅ đã sửa (5412a3e) | `RepoSync.cs`, `UpdatePrDetail.sql` | Chụp giờ trước `ChecksAsync`; không đè checks của webhook mới hơn |
+| **TASK-45** | GitHub | Kiểm repo thuộc installation dừng ở 1000 repo ✅ đã sửa (5412a3e) | `GitHubClient.cs`, `SaveTaskGitHubRepo.cs` | `GET /repos/{o}/{r}/installation` bằng JWT của App, so id installation (không dùng `RepoAsync` bằng installation token vì repo public luôn đọc được) |
+| **TASK-46** | GitHub | Webhook đóng ý định trước phản hồi merge ⇒ `merge_sha` mãi NULL ✅ đã sửa (5412a3e) | `CompleteMerge.sql` | `FillMergeSha` ghi sha cho bản ghi `site` của chính ý định khi còn NULL |
+| **TASK-47** | Reports | File PDF mồ côi khi commit UoW lỗi sau khi exporter trả về ✅ đã sửa (5412a3e) | `PdfTaskExporter.cs` | `IAfterRollback` mới (chạy sau rollback trong `UnitOfWorkBehavior`) xoá file |

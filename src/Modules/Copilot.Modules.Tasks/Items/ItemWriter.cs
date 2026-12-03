@@ -1,0 +1,84 @@
+using Copilot.Cqrs;
+using Copilot.Data;
+using Copilot.Modules.Tasks.Extensibility;
+using Copilot.Modules.Tasks.Persistence;
+using Copilot.Security;
+
+namespace Copilot.Modules.Tasks.Items;
+
+public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITaskSyncTarget> targets, IEnumerable<ITaskTimelineSink> sinks)
+{
+    public async Task<TaskItemChange> CreateAsync(TaskItemDraft d, string source, CancellationToken ct)
+    {
+        RequireWritable(source);
+        await RequireRefsAsync(d.WorkspaceId, d.ProjectId, d.AssigneePersonId, ct);
+        var at = d.At ?? clock.UtcNow;
+        var id = Ids.New();
+        var key = d.Key ?? await NextKeyAsync(d.WorkspaceId, d.ProjectId, ct);
+        if (d.Key is not null) await ReserveKeyAsync(d.WorkspaceId, d.Key.Trim(), id, ct);
+        var row = ItemRules.Normalize(new ItemRow(id, d.WorkspaceId, d.ProjectId, key, d.Title, d.Description, d.Status, d.StatusCategory,
+            d.AssigneePersonId, d.ReporterPersonId, d.Priority, d.DueAt, d.EstimateSeconds, d.StoryPoints, d.Labels, null, at, at, 1));
+        await KeyGuard.RunAsync(() => db.InsertItemAsync(row.Id, row.WorkspaceId, row.ProjectId, row.Key, row.Title, row.Description, row.Status, row.StatusCategory,
+            row.AssigneePersonId, row.ReporterPersonId, row.Priority, row.DueAt, row.EstimateSeconds, row.StoryPoints, row.Labels, at, ct));
+        return await RecordAsync(ItemDiff.Compute(null, row), row, true, source, d.ActorPersonId, at, ct);
+    }
+
+    public async Task<TaskItemChange?> ApplyAsync(TaskItemPatch patch, string source, CancellationToken ct)
+    {
+        RequireWritable(source);
+        var current = await db.LockItemAsync(patch.WorkspaceId, patch.ItemId, ct) ?? throw new NotFoundException("TASKS_ITEM_NOT_FOUND", "No such task");
+        if (patch.ExpectedVersion is { } expected && expected != current.Version) throw new ConcurrencyConflictException();
+        var next = ItemRules.NormalizePatch(current, patch.Fields);
+        var fields = ItemDiff.Compute(current, next);
+        if (fields.Count == 0) return null;
+        if (next.ProjectId != current.ProjectId || next.AssigneePersonId != current.AssigneePersonId)
+            await RequireRefsAsync(next.WorkspaceId, next.ProjectId, next.AssigneePersonId, ct);
+        if (next.Key != current.Key) await ReserveKeyAsync(next.WorkspaceId, next.Key, next.Id, ct);
+        var at = patch.At ?? clock.UtcNow;
+        var updated = await KeyGuard.RunAsync(() => db.UpdateItemAsync(next.WorkspaceId, next.Id, current.Version, next.Key, next.ProjectId, next.Title, next.Description, next.Status,
+            next.StatusCategory, next.AssigneePersonId, next.Priority, next.DueAt, next.EstimateSeconds, next.StoryPoints, next.Labels, next.DeletedRemoteAt,
+            at, ct));
+        if (updated == 0) throw new ConcurrencyConflictException();
+        return await RecordAsync(fields, next with { Version = current.Version + 1, UpdatedAt = at }, false, source, patch.ActorPersonId, at, ct);
+    }
+
+    private async Task<TaskItemChange> RecordAsync(List<TaskFieldChange> fields, ItemRow row, bool created, string source, Guid? actor, DateTimeOffset at,
+        CancellationToken ct)
+    {
+        await db.InsertItemEventsAsync(row.WorkspaceId, row.Id, [.. fields.Select(_ => Ids.New())], [.. fields.Select(f => f.Field)],
+            [.. fields.Select(f => f.OldJson)], [.. fields.Select(f => f.NewJson)], source, actor, at, ct);
+        var change = new TaskItemChange(row.WorkspaceId, row.Id, row.ProjectId, row.Key, row.Title, row.Version, created, fields, actor, at);
+        foreach (var target in targets) await target.EnqueueAsync(change, source, ct);
+        var reference = TasksJson.Of(new TaskTimelineRef(row.Id, row.Key, row.Version, [.. fields.Select(f => f.Field)]));
+        var body = created ? $"**{row.Key}** {row.Title}: created" : $"**{row.Key}** {row.Title}: {string.Join(", ", fields.Select(f => f.Field))}";
+        foreach (var sink in sinks)
+            await sink.AppendAsync(db, row.WorkspaceId, row.ProjectId, row.Id, created ? "task.created" : "task.updated", reference, body, actor, at, ct);
+        return change;
+    }
+
+    private async Task<string> NextKeyAsync(Guid workspaceId, Guid? projectId, CancellationToken ct)
+    {
+        var prefix = projectId is { } p
+            ? await db.GetProjectKeyAsync(workspaceId, p, ct) ?? throw new NotFoundException("TASKS_PROJECT_NOT_FOUND", "No such project")
+            : "T";
+        return $"{prefix}-{await db.NextItemNumberAsync(workspaceId, prefix, ct)}";
+    }
+
+    private async Task ReserveKeyAsync(Guid workspaceId, string key, Guid itemId, CancellationToken ct)
+    {
+        if (await db.ItemKeyTakenAsync(workspaceId, key, itemId, ct)) throw KeyGuard.Taken(key);
+        if (KeyGuard.Split(key) is { } parts) await db.BumpKeyCounterAsync(workspaceId, parts.Prefix, parts.Number, ct);
+    }
+
+    private async Task RequireRefsAsync(Guid workspaceId, Guid? projectId, Guid? assigneePersonId, CancellationToken ct)
+    {
+        if (!await db.ItemRefsExistAsync(workspaceId, projectId, assigneePersonId, ct))
+            throw new ValidationException(new Dictionary<string, string> { ["refs"] = "Project or assignee does not belong to this workspace" });
+    }
+
+    private void RequireWritable(string source)
+    {
+        if (!TaskSources.IsKnown(source)) throw new ArgumentOutOfRangeException(nameof(source), source, "Unknown task source");
+        if (!db.InTransaction) throw new InvalidOperationException("ItemWriter must run inside an open write transaction");
+    }
+}

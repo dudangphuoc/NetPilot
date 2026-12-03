@@ -1,0 +1,232 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// History site and releases (C-57, Tasks.History). Every call fails with TASKS_FEATURE_DISABLED until both the "tasks"
+// and the "tasks-history" policies are enabled. Reads need tasks.read, writes tasks.write, publishing tasks.admin.
+service TasksHistoryService {
+  rpc ListTaskTimeline(ListTaskTimelineRequest) returns (ListTaskTimelineResponse);
+  rpc GetTaskHistoryEntry(GetTaskHistoryEntryRequest) returns (GetTaskHistoryEntryResponse);
+  rpc AddTaskHistoryEntry(AddTaskHistoryEntryRequest) returns (AddTaskHistoryEntryResponse);
+  // Only plan, decision and note entries; only by their author or a tasks admin. The old text is kept as a revision.
+  rpc EditTaskHistoryEntry(EditTaskHistoryEntryRequest) returns (EditTaskHistoryEntryResponse);
+  rpc SearchTaskHistory(SearchTaskHistoryRequest) returns (SearchTaskHistoryResponse);
+  // Merged PRs, changed tasks and decisions since the last published release of the project (or in the given range).
+  rpc CollectTaskRelease(CollectTaskReleaseRequest) returns (CollectTaskReleaseResponse);
+  rpc SaveTaskReleaseDraft(SaveTaskReleaseDraftRequest) returns (SaveTaskReleaseDraftResponse);
+  // Collects, asks the model for Markdown release notes and saves them as the draft; never publishes.
+  rpc DraftTaskRelease(DraftTaskReleaseRequest) returns (DraftTaskReleaseResponse);
+  // Freezes the draft as the next revision of its version; a published release never changes (D22).
+  rpc PublishTaskRelease(PublishTaskReleaseRequest) returns (PublishTaskReleaseResponse);
+  rpc ListTaskReleases(ListTaskReleasesRequest) returns (ListTaskReleasesResponse);
+  rpc GetTaskRelease(GetTaskReleaseRequest) returns (GetTaskReleaseResponse);
+}
+
+message TaskHistoryEntry {
+  string id = 1;
+  string project_id = 2;
+  string item_id = 3;
+  // plan | decision | note (typed by people) or task.* | pr.* | review.* | merge.* | release.* (generated)
+  string kind = 4;
+  string ref_json = 5;
+  // Markdown
+  string body = 6;
+  string author_person_id = 7;
+  string author_user_id = 8;
+  google.protobuf.Timestamp at = 9;
+  bool editable = 10;
+  int32 revision = 11;
+  google.protobuf.Timestamp updated_at = 12;
+}
+
+message TaskHistoryRevision {
+  int32 revision = 1;
+  string body = 2;
+  string edited_by = 3;
+  google.protobuf.Timestamp edited_at = 4;
+}
+
+message TaskReleasePullRequest {
+  string repo = 1;
+  int32 number = 2;
+  string title = 3;
+  string url = 4;
+  string author_login = 5;
+  google.protobuf.Timestamp merged_at = 6;
+}
+
+message TaskReleaseTask {
+  string item_id = 1;
+  string key = 2;
+  string summary = 3;
+  google.protobuf.Timestamp at = 4;
+}
+
+message TaskRelease {
+  string id = 1;
+  string project_id = 2;
+  string version = 3;
+  // 0 while draft; 1, 2, … for each publication of the same version
+  int32 revision = 4;
+  // draft | published
+  string status = 5;
+  string title = 6;
+  string body = 7;
+  repeated TaskReleasePullRequest pull_requests = 8;
+  repeated TaskReleaseTask tasks = 9;
+  string manual_notes = 10;
+  google.protobuf.Timestamp range_from = 11;
+  google.protobuf.Timestamp range_to = 12;
+  string created_by = 13;
+  google.protobuf.Timestamp created_at = 14;
+  google.protobuf.Timestamp updated_at = 15;
+  string published_by = 16;
+  google.protobuf.Timestamp published_at = 17;
+}
+
+message ListTaskTimelineRequest {
+  string workspace_id = 1;
+  string project_id = 2;
+  string item_id = 3;
+  // A base kind (task, pr, decision…) or one exact kind (task.updated)
+  string kind = 4;
+  // Keyset: the id of the last entry of the previous page (newest first).
+  string before_id = 5;
+  int32 limit = 6;
+}
+
+message ListTaskTimelineResponse {
+  repeated TaskHistoryEntry entries = 1;
+}
+
+message GetTaskHistoryEntryRequest {
+  string workspace_id = 1;
+  string id = 2;
+}
+
+message GetTaskHistoryEntryResponse {
+  TaskHistoryEntry entry = 1;
+  repeated TaskHistoryRevision revisions = 2;
+}
+
+message AddTaskHistoryEntryRequest {
+  string workspace_id = 1;
+  // plan | decision | note
+  string kind = 2;
+  string body = 3;
+  string project_id = 4;
+  string item_id = 5;
+}
+
+message AddTaskHistoryEntryResponse {
+  TaskHistoryEntry entry = 1;
+}
+
+message EditTaskHistoryEntryRequest {
+  string workspace_id = 1;
+  string id = 2;
+  string body = 3;
+  // 0 skips the optimistic check
+  int32 expected_revision = 4;
+}
+
+message EditTaskHistoryEntryResponse {
+  TaskHistoryEntry entry = 1;
+}
+
+message SearchTaskHistoryRequest {
+  string workspace_id = 1;
+  string query = 2;
+  string project_id = 3;
+  int32 limit = 4;
+}
+
+message SearchTaskHistoryResponse {
+  repeated TaskHistoryEntry entries = 1;
+}
+
+message CollectTaskReleaseRequest {
+  string workspace_id = 1;
+  string project_id = 2;
+  google.protobuf.Timestamp from = 3;
+  google.protobuf.Timestamp to = 4;
+}
+
+message CollectTaskReleaseResponse {
+  google.protobuf.Timestamp from = 1;
+  google.protobuf.Timestamp to = 2;
+  string previous_version = 3;
+  // The next minor version after the last published one (0.1.0 when none); the user may type any version.
+  string suggested_version = 4;
+  repeated TaskReleasePullRequest pull_requests = 5;
+  repeated TaskReleaseTask tasks = 6;
+  repeated TaskHistoryEntry decisions = 7;
+}
+
+message SaveTaskReleaseDraftRequest {
+  string workspace_id = 1;
+  string project_id = 2;
+  string version = 3;
+  string title = 4;
+  string body = 5;
+  string manual_notes = 6;
+  // Empty: the start of the newest published revision of this version (empty for a project's first release),
+  // otherwise the end of the last published release.
+  google.protobuf.Timestamp from = 7;
+  google.protobuf.Timestamp to = 8;
+}
+
+message SaveTaskReleaseDraftResponse {
+  TaskRelease release = 1;
+}
+
+message DraftTaskReleaseRequest {
+  string workspace_id = 1;
+  string project_id = 2;
+  // Empty: the suggested version
+  string version = 3;
+  string manual_notes = 4;
+  string instructions = 5;
+  google.protobuf.Timestamp from = 6;
+  google.protobuf.Timestamp to = 7;
+}
+
+message DraftTaskReleaseResponse {
+  TaskRelease release = 1;
+}
+
+message PublishTaskReleaseRequest {
+  string workspace_id = 1;
+  string id = 2;
+}
+
+message PublishTaskReleaseResponse {
+  TaskRelease release = 1;
+}
+
+message ListTaskReleasesRequest {
+  string workspace_id = 1;
+  // Without version: empty lists every release of the workspace. With version: empty means the workspace-wide release
+  // (a release without a project covers the whole workspace), a project id that project's release.
+  string project_id = 2;
+  // Narrows to the draft and the published revisions of one version of exactly that project (or of the workspace).
+  string version = 3;
+  int32 limit = 4;
+}
+
+message ListTaskReleasesResponse {
+  repeated TaskRelease releases = 1;
+}
+
+message GetTaskReleaseRequest {
+  string workspace_id = 1;
+  string id = 2;
+}
+
+message GetTaskReleaseResponse {
+  TaskRelease release = 1;
+}

@@ -27,10 +27,10 @@ function ranges(file, text) {
       found.set(node.getStart(source), { pos: node.getStart(source), end: node.end, jsx: true });
       return;
     }
-    if (ts.isJsxText(node)) return;
+    if (ts.isJsxText(node) || ts.isJSDoc(node)) return;
     add(ts.getLeadingCommentRanges(text, node.pos));
     add(ts.getTrailingCommentRanges(text, node.end));
-    ts.forEachChild(node, visit);
+    node.getChildren(source).forEach(visit);
   };
   visit(source);
   add(ts.getLeadingCommentRanges(text, source.endOfFileToken.pos));

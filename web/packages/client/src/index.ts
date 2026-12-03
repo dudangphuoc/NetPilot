@@ -14,6 +14,12 @@ import { FilesService } from "./gen/copilot/v1/files_pb";
 import { EvalsService } from "./gen/copilot/v1/evals_pb";
 import { KnowledgeService } from "./gen/copilot/v1/knowledge_pb";
 import { ContextService } from "./gen/copilot/v1/context_pb";
+import { TasksService } from "./gen/copilot/v1/tasks_pb";
+import { TasksGitHubService } from "./gen/copilot/v1/tasks_github_pb";
+import { TasksHistoryService } from "./gen/copilot/v1/tasks_history_pb";
+import { TasksReportsService } from "./gen/copilot/v1/tasks_reports_pb";
+import { TasksJiraService } from "./gen/copilot/v1/tasks_jira_pb";
+import { TasksQualityService } from "./gen/copilot/v1/tasks_quality_pb";
 
 const transport = createGrpcWebTransport({ baseUrl: location.origin, fetch: (input, init) => fetch(input, { ...init, credentials: "same-origin" }) });
 
@@ -32,6 +38,12 @@ export const api = {
   evals: createClient(EvalsService, transport),
   knowledge: createClient(KnowledgeService, transport),
   context: createClient(ContextService, transport),
+  tasks: createClient(TasksService, transport),
+  tasksGitHub: createClient(TasksGitHubService, transport),
+  tasksHistory: createClient(TasksHistoryService, transport),
+  tasksReports: createClient(TasksReportsService, transport),
+  tasksJira: createClient(TasksJiraService, transport),
+  tasksQuality: createClient(TasksQualityService, transport),
 } satisfies Record<string, Client<never> | object>;
 
 export function errorReason(e: unknown): string {
@@ -66,5 +78,11 @@ export * from "./gen/copilot/v1/files_pb";
 export * from "./gen/copilot/v1/evals_pb";
 export * from "./gen/copilot/v1/knowledge_pb";
 export * from "./gen/copilot/v1/context_pb";
+export * from "./gen/copilot/v1/tasks_pb";
+export * from "./gen/copilot/v1/tasks_github_pb";
+export * from "./gen/copilot/v1/tasks_history_pb";
+export * from "./gen/copilot/v1/tasks_reports_pb";
+export * from "./gen/copilot/v1/tasks_jira_pb";
+export * from "./gen/copilot/v1/tasks_quality_pb";
 export * from "./gen/copilot/v1/events_pb";
 export * from "./gen/copilot/v1/common_pb";

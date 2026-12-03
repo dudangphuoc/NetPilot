@@ -1,0 +1,236 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// GitHub pull requests of tasks (C-57, W5): one GitHub App per instance, repos bound per workspace, reviews from GitHub or the
+// site, merge from the site as the person who clicks (their GitHub sign-in). Every workspace call fails with TASKS_FEATURE_DISABLED
+// until the "tasks" and "tasks-github" policies are enabled. Webhooks arrive on POST /hooks/github (HMAC X-Hub-Signature-256).
+service TasksGitHubService {
+  rpc GetTaskGitHubStatus(GetTaskGitHubStatusRequest) returns (GetTaskGitHubStatusResponse);
+  // Instance administrators only; the secrets are sealed and never returned.
+  rpc SaveTaskGitHubApp(SaveTaskGitHubAppRequest) returns (SaveTaskGitHubAppResponse);
+  rpc StartTaskGitHubLogin(StartTaskGitHubLoginRequest) returns (StartTaskGitHubLoginResponse);
+  rpc PollTaskGitHubLogin(PollTaskGitHubLoginRequest) returns (PollTaskGitHubLoginResponse);
+  rpc ListTaskGitHubRepos(ListTaskGitHubReposRequest) returns (ListTaskGitHubReposResponse);
+  // Installations of the App that the caller's GitHub account can see (needs tasks.admin and a GitHub sign-in).
+  rpc ListTaskGitHubInstallations(ListTaskGitHubInstallationsRequest) returns (ListTaskGitHubInstallationsResponse);
+  // The repo must be one of the repositories granted to the installation (TASKS_GITHUB_REPO_NOT_IN_INSTALLATION otherwise).
+  rpc SaveTaskGitHubRepo(SaveTaskGitHubRepoRequest) returns (SaveTaskGitHubRepoResponse);
+  rpc ListTaskPrs(ListTaskPrsRequest) returns (ListTaskPrsResponse);
+  rpc LinkTaskPr(LinkTaskPrRequest) returns (LinkTaskPrResponse);
+  rpc UnlinkTaskPr(UnlinkTaskPrRequest) returns (UnlinkTaskPrResponse);
+  rpc ListTaskPrReviews(ListTaskPrReviewsRequest) returns (ListTaskPrReviewsResponse);
+  rpc SubmitTaskPrReview(SubmitTaskPrReviewRequest) returns (SubmitTaskPrReviewResponse);
+  // Needs tasks.merge (owner only by default).
+  rpc MergeTaskPr(MergeTaskPrRequest) returns (MergeTaskPrResponse);
+}
+
+message TaskGitHubRepo {
+  string id = 1;
+  int64 installation_id = 2;
+  string owner = 3;
+  string name = 4;
+  // merge | squash | rebase, as the repo allows on GitHub.
+  repeated string allowed_methods = 5;
+  google.protobuf.Timestamp next_sync_at = 6;
+  // succeeded | failed, empty before the first reconciliation.
+  string last_status = 7;
+  string last_error = 8;
+  google.protobuf.Timestamp last_synced_at = 9;
+}
+
+message TaskPr {
+  string id = 1;
+  string repo_id = 2;
+  string repo = 3;
+  int32 number = 4;
+  string title = 5;
+  string head_ref = 6;
+  string head_sha = 7;
+  // open | closed | merged
+  string state = 8;
+  bool draft = 9;
+  optional bool mergeable = 10;
+  // none | pending | success | failure
+  string checks = 11;
+  string author_login = 12;
+  string url = 13;
+  // auto | manual
+  string linked_by = 14;
+  // site | github, empty while not merged.
+  string merge_via = 15;
+  string merge_method = 16;
+  string merged_by = 17;
+  google.protobuf.Timestamp merged_at = 18;
+  int32 review_rounds = 19;
+  int32 changes_requested_rounds = 20;
+  google.protobuf.Timestamp updated_at = 21;
+}
+
+message TaskPrReview {
+  string id = 1;
+  string pr_id = 2;
+  // github | site
+  string source = 3;
+  // GitHub login (github) or MCP client name such as claude-code (site).
+  string author = 4;
+  string author_user_id = 5;
+  // approve | changes | comment
+  string verdict = 6;
+  string body = 7;
+  // JSON array of findings: {file, line, severity, message}.
+  string findings_json = 8;
+  string head_sha = 9;
+  google.protobuf.Timestamp submitted_at = 10;
+}
+
+message GetTaskGitHubStatusRequest {}
+
+message GetTaskGitHubStatusResponse {
+  bool app_configured = 1;
+  bool keys_saved = 2;
+  google.protobuf.Timestamp keys_updated_at = 3;
+  // GitHub login of the caller, empty when not connected.
+  string user_login = 4;
+}
+
+message SaveTaskGitHubAppRequest {
+  string private_key_pem = 1;
+  string webhook_secret = 2;
+  // Needed to refresh expiring user tokens; optional.
+  string client_secret = 3;
+}
+
+message SaveTaskGitHubAppResponse {}
+
+message StartTaskGitHubLoginRequest {}
+
+message StartTaskGitHubLoginResponse {
+  string login_id = 1;
+  string user_code = 2;
+  string verification_uri = 3;
+  int32 interval_seconds = 4;
+  google.protobuf.Timestamp expires_at = 5;
+}
+
+message PollTaskGitHubLoginRequest {
+  string login_id = 1;
+}
+
+message PollTaskGitHubLoginResponse {
+  // pending | connected | expired | denied
+  string status = 1;
+  string login = 2;
+}
+
+message ListTaskGitHubReposRequest {
+  string workspace_id = 1;
+}
+
+message ListTaskGitHubReposResponse {
+  repeated TaskGitHubRepo repos = 1;
+}
+
+message TaskGitHubInstallation {
+  int64 id = 1;
+  // Organisation or user the App is installed on.
+  string account = 2;
+}
+
+message ListTaskGitHubInstallationsRequest {
+  string workspace_id = 1;
+}
+
+message ListTaskGitHubInstallationsResponse {
+  repeated TaskGitHubInstallation installations = 1;
+}
+
+message SaveTaskGitHubRepoRequest {
+  string workspace_id = 1;
+  int64 installation_id = 2;
+  string owner = 3;
+  string name = 4;
+}
+
+message SaveTaskGitHubRepoResponse {
+  TaskGitHubRepo repo = 1;
+}
+
+message ListTaskPrsRequest {
+  string workspace_id = 1;
+  // Empty: every PR of the workspace repos, latest GitHub activity first.
+  string item_id = 2;
+  // Workspace listing only: empty (any) | open | closed | merged.
+  string state = 3;
+  // Workspace listing only: 1–500, default 200.
+  int32 limit = 4;
+}
+
+message ListTaskPrsResponse {
+  repeated TaskPr prs = 1;
+}
+
+message LinkTaskPrRequest {
+  string workspace_id = 1;
+  string item_id = 2;
+  string repo_id = 3;
+  int32 number = 4;
+}
+
+message LinkTaskPrResponse {
+  repeated TaskPr prs = 1;
+}
+
+message UnlinkTaskPrRequest {
+  string workspace_id = 1;
+  string item_id = 2;
+  string pr_id = 3;
+}
+
+message UnlinkTaskPrResponse {
+  repeated TaskPr prs = 1;
+}
+
+message ListTaskPrReviewsRequest {
+  string workspace_id = 1;
+  string pr_id = 2;
+}
+
+message ListTaskPrReviewsResponse {
+  repeated TaskPrReview reviews = 1;
+}
+
+message SubmitTaskPrReviewRequest {
+  string workspace_id = 1;
+  string pr_id = 2;
+  string verdict = 3;
+  string body = 4;
+  string findings_json = 5;
+  // Also post the review on GitHub as the caller (Q17, default off).
+  bool post_to_github = 6;
+}
+
+message SubmitTaskPrReviewResponse {
+  TaskPrReview review = 1;
+}
+
+message MergeTaskPrRequest {
+  string workspace_id = 1;
+  string pr_id = 2;
+  // merge | squash | rebase
+  string method = 3;
+  // The head commit shown to the user; GitHub refuses the merge when the head moved (D19).
+  string expected_head_sha = 4;
+}
+
+message MergeTaskPrResponse {
+  string pr_id = 1;
+  string method = 2;
+  string merge_sha = 3;
+  string merged_by = 4;
+  google.protobuf.Timestamp merged_at = 5;
+}

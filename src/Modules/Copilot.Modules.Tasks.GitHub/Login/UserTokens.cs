@@ -1,0 +1,57 @@
+using Copilot.Cqrs;
+using Copilot.Data;
+using Copilot.Modules.Tasks.GitHub.Api;
+using Copilot.Modules.Tasks.GitHub.App;
+using Copilot.Modules.Tasks.GitHub.Persistence;
+using Copilot.Security;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Copilot.Modules.Tasks.GitHub.Login;
+
+public sealed class UserTokens(SecretBox box, IClock clock, GitHubDeviceFlow flow, AppSecretStore secrets, IServiceScopeFactory scopes)
+{
+    public async Task<(string Token, string Login)> RequireAsync(IReadSession db, Guid userId, CancellationToken ct)
+    {
+        var row = await db.GetUserTokenAsync(userId, ct) ?? throw NotConnected();
+        var tokens = Open(row, userId);
+        return Fresh(tokens) ? (tokens.AccessToken, row.Login) : await RefreshAsync(userId, ct);
+    }
+
+    public Task SaveAsync(IWriteSession db, Guid userId, string login, GitHubUserTokens tokens, CancellationToken ct) =>
+        db.UpsertUserTokenAsync(userId, login, box.Seal(tokens.ToJson(), userId), box.CurrentVersion, clock.UtcNow, ct);
+
+    private async Task<(string Token, string Login)> RefreshAsync(Guid userId, CancellationToken ct)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<IWriteSession>();
+        await db.BeginAsync(ct);
+        try
+        {
+            var row = await db.LockUserTokenAsync(userId, ct) ?? throw NotConnected();
+            var tokens = Open(row, userId);
+            if (!Fresh(tokens))
+            {
+                var now = clock.UtcNow;
+                var client = (await secrets.FindAsync(db, ct))?.ClientSecret;
+                if (tokens.RefreshToken is null || client is null || tokens.RefreshExpiresAt is { } r && r <= now)
+                    throw new PreconditionException("TASKS_GITHUB_USER_EXPIRED", "Your GitHub sign-in expired: connect GitHub again");
+                tokens = await GitHubCall.RunAsync(() => flow.RefreshAsync(tokens, client, now, ct));
+                await SaveAsync(db, userId, row.Login, tokens, ct);
+            }
+            await db.CommitAsync(ct);
+            return (tokens.AccessToken, row.Login);
+        }
+        catch
+        {
+            await db.RollbackAsync(CancellationToken.None);
+            throw;
+        }
+    }
+
+    private GitHubUserTokens Open(UserTokenRow row, Guid userId) => GitHubUserTokens.Parse(box.Open(row.Tokens, row.KeyVersion, userId));
+
+    private bool Fresh(GitHubUserTokens tokens) => tokens.ExpiresAt is not { } expires || expires > clock.UtcNow.AddMinutes(1);
+
+    private static PreconditionException NotConnected() =>
+        new("TASKS_GITHUB_USER_NOT_CONNECTED", "Connect your GitHub account first (Task page, GitHub sign-in)");
+}

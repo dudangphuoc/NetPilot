@@ -26,8 +26,9 @@ public sealed class RunsFixture : IAsyncDisposable
     public RunsFixture(ScratchDatabase db)
     {
         _db = db;
-        var config = new ConfigurationBuilder().AddInMemoryCollection([new("Security:TokenPepper", "scenario-pepper-0123456789-0123456789"), new("Mcp:ApprovalWaitSeconds", "4"), new("Knowledge:AllowPrivateConnectorHosts", "true"),
+        var config = new ConfigurationBuilder().AddInMemoryCollection([new("Security:TokenPepper", "scenario-pepper-0123456789-0123456789"), new("Mcp:ApprovalWaitSeconds", "4"), new("Knowledge:AllowPrivateConnectorHosts", "true"), new("Sandbox:Url", Sandbox.BaseUri.ToString()), new("TasksJira:AllowAnyHost", "true"),
                 new("Security:SecretKeys", "1:" + Convert.ToBase64String("scenario-secretbox-key-32-bytes!"u8.ToArray()))])
+            .AddInMemoryCollection(GitHub.Settings())
             .AddEnvironmentVariables().Build();
         var services = new ServiceCollection();
         services.AddLogging();
@@ -48,6 +49,7 @@ public sealed class RunsFixture : IAsyncDisposable
         Copilot.Modules.Files.FilesModule.Register(services, config);
         Copilot.Modules.Knowledge.KnowledgeModule.Register(services, config);
         RunsModule.Register(services, config);
+        RegisterTasks(services, config);
         services.AddCopilotMafAgent("maf-ops", ctx => ctx.ChatClient.AsAIAgent(instructions: "Bạn là trợ lý MAF.", tools: [.. ctx.Tools]), ["ticket_*", "weather_*"]);
         Copilot.Modules.Maf.MafModule.Register(services, config);
         _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
@@ -60,6 +62,20 @@ public sealed class RunsFixture : IAsyncDisposable
             Microsoft.Extensions.Logging.Abstractions.NullLogger<Copilot.Modules.Maf.Remote.RunnerAgentLoader>.Instance).LoadAsync(CancellationToken.None).GetAwaiter().GetResult();
     }
 
+    private void RegisterTasks(ServiceCollection services, IConfiguration config)
+    {
+        Copilot.Modules.Tasks.TasksModule.Register(services, config);
+        Copilot.Modules.Tasks.Jira.TasksJiraModule.Register(services, config);
+        Copilot.Modules.Tasks.History.HistoryModule.Register(services, config);
+        Copilot.Modules.Tasks.Reports.ReportsModule.Register(services, config);
+        Copilot.Modules.Tasks.GitHub.TasksGitHubModule.Register(services, config);
+        Copilot.Modules.Tasks.Quality.QualityModule.Register(services, config);
+        services.AddSingleton(_ => GitHub);
+    }
+
+    public FakeHttpServer Sandbox { get; } = new FakeHttpServer { Handler = TasksReportsScenarios.FakeSandbox }.Start();
+
+    public FakeGitHub GitHub { get; } = new FakeGitHub().Start();
     public ModelSlot Model { get; } = new();
     public Guid Gina { get; } = Guid.CreateVersion7();
     public Guid Erin { get; } = Guid.CreateVersion7();
@@ -132,5 +148,10 @@ public sealed class RunsFixture : IAsyncDisposable
         return events;
     }
 
-    public ValueTask DisposeAsync() => _services.DisposeAsync();
+    public async ValueTask DisposeAsync()
+    {
+        await _services.DisposeAsync();
+        await Sandbox.DisposeAsync();
+        await GitHub.DisposeAsync();
+    }
 }

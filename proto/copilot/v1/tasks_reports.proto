@@ -1,0 +1,113 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Task reports (C-57, W4): a DOCX template (uploaded first with FilesService.Upload) is cut into sections; every section
+// edit is a new immutable version; an export renders the latest versions with the chosen tasks and returns a PDF file.
+// Every call fails with TASKS_FEATURE_DISABLED until both the "tasks" and "tasks-reports" policies are enabled.
+service TasksReportsService {
+  rpc UploadTaskTemplate(UploadTaskTemplateRequest) returns (UploadTaskTemplateResponse);
+  rpc ListTaskTemplates(ListTaskTemplatesRequest) returns (ListTaskTemplatesResponse);
+  rpc ListTaskTemplateSections(ListTaskTemplateSectionsRequest) returns (ListTaskTemplateSectionsResponse);
+  rpc UpdateTaskTemplateSection(UpdateTaskTemplateSectionRequest) returns (UpdateTaskTemplateSectionResponse);
+  rpc PreviewTaskTemplateSection(PreviewTaskTemplateSectionRequest) returns (PreviewTaskTemplateSectionResponse);
+  rpc ExportTaskPdf(ExportTaskPdfRequest) returns (ExportTaskPdfResponse);
+}
+
+message TaskTemplate {
+  string id = 1;
+  string name = 2;
+  string source_file_id = 3;
+  int32 section_count = 4;
+  string created_by = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+// kind: header | footer | block | table | signature. key is stable across versions (s1, s2, …).
+message TaskTemplateSection {
+  string id = 1;
+  string template_id = 2;
+  string key = 3;
+  int32 version = 4;
+  int32 position = 5;
+  string kind = 6;
+  string title = 7;
+  string html = 8;
+  string created_by = 9;
+  google.protobuf.Timestamp created_at = 10;
+}
+
+message UploadTaskTemplateRequest {
+  string workspace_id = 1;
+  // Empty: the file name without extension.
+  string name = 2;
+  // A .docx file uploaded by the caller.
+  string file_id = 3;
+}
+
+message UploadTaskTemplateResponse {
+  TaskTemplate template = 1;
+  repeated TaskTemplateSection sections = 2;
+}
+
+message ListTaskTemplatesRequest {
+  string workspace_id = 1;
+}
+
+message ListTaskTemplatesResponse {
+  repeated TaskTemplate templates = 1;
+}
+
+message ListTaskTemplateSectionsRequest {
+  string workspace_id = 1;
+  string template_id = 2;
+}
+
+// Latest version of every section, in document order.
+message ListTaskTemplateSectionsResponse {
+  repeated TaskTemplateSection sections = 1;
+}
+
+message UpdateTaskTemplateSectionRequest {
+  string workspace_id = 1;
+  string template_id = 2;
+  string key = 3;
+  // Empty keeps the current title.
+  string title = 4;
+  string html = 5;
+  // 0: no check; otherwise the call fails when the latest version differs.
+  int32 expected_version = 6;
+}
+
+message UpdateTaskTemplateSectionResponse {
+  TaskTemplateSection section = 1;
+}
+
+message PreviewTaskTemplateSectionRequest {
+  string workspace_id = 1;
+  string template_id = 2;
+  // Empty: the whole document.
+  string key = 3;
+  repeated string item_ids = 4;
+}
+
+message PreviewTaskTemplateSectionResponse {
+  string html = 1;
+}
+
+message ExportTaskPdfRequest {
+  string workspace_id = 1;
+  string template_id = 2;
+  repeated string item_ids = 3;
+}
+
+message ExportTaskPdfResponse {
+  string file_id = 1;
+  string file_name = 2;
+  string content_type = 3;
+}

@@ -36,6 +36,7 @@ WHERE … c.workspace_id = @workspace_id … c.user_id = @user_id
 - Bảng có `workspace_id` mà câu không lọc theo nó → CodeGate `CPSQL010`; có lý do chính đáng thì thêm
   `-- copilot:no-workspace <lý do>`. Chỉ được đụng schema của module mình (`CPSQL020`).
 - Schema mới / cột mới → migration `db/<schema>/<yyyyMMddHHmm>_<tên>.sql`; **không** `DROP TABLE/COLUMN` (`CPMIG001`).
+  Timestamp phải duy nhất trên **mọi** thư mục `db/*` (trùng giờ với schema khác cũng là `CPMIG001`); xem `ls db/*/` trước khi đặt tên.
 
 ## 3. Hàm truy vấn: `Persistence/<Schema>Sql.cs` + record kết quả
 
@@ -125,5 +126,6 @@ Thêm một kịch bản vào `tools/Copilot.Scenarios` cho hành vi mới (quy�
 | `CPSQL001` | tên tham số C# không khớp `@param` | đổi tên cho khớp (camelCase ↔ snake_case) |
 | `CPSQL010` | quên lọc `workspace_id` | thêm điều kiện, hoặc `-- copilot:no-workspace <lý do>` |
 | `CPCODE001/004` | có comment (C-52) / hàm > 40 dòng | bỏ comment, kiến thức ghi vào `cookbook/`; tách hàm |
+| `CPSLN001` | csproj không có trong `Copilot.slnx` / slnx trỏ file không tồn tại | `dotnet sln Copilot.slnx add …` hoặc bỏ dòng thừa |
 | `IL2026`, `IL3050` | dùng API không chạy được với AOT (reflection, JSON không source-gen) | dùng `JsonSerializerContext`, bỏ reflection |
 | `RS0030` | API bị cấm (`DateTime.UtcNow`, `NpgsqlBatch`, …) | `IClock`, file `.sql` + `[SqlQuery]` |

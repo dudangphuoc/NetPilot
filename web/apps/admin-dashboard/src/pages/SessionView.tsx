@@ -32,7 +32,7 @@ export function SessionView({ runId }: { runId: string }) {
         for await (const item of api.runs.watchRun({ runId, afterSeq: 0n }, { signal: abort.signal })) {
           if (item.item.case === "event") { const e = item.item.value; setEvents((prev) => [...prev, e]); }
         }
-      } catch { /* stream closed */ }
+      } catch { }
     })();
     return () => abort.abort();
   }, [runId]);

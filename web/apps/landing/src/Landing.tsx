@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { ArrowRight, BookOpen, Bot, ChevronDown, GitBranch, KeyRound, Library, Plug, ShieldCheck, Terminal, Workflow } from "lucide-react";
+import { ArrowRight, BarChart3, BookOpen, Bot, ChevronDown, FileText, GitBranch, GitMerge, History, KeyRound, Library, ListChecks, MessageSquare, Plug, ShieldCheck, Terminal, Workflow } from "lucide-react";
 import { DotField, t } from "@copilot/ui";
 import { Footer, Nav } from "./Chrome";
 import { Maker } from "./Maker";
@@ -25,6 +25,7 @@ export function Landing() {
       <Values />
       <Numbers />
       <Features />
+      <TaskHub />
       <section id="status" className="site scroll-mt-24 py-24">
         <Head eyebrow={t("Trực tiếp")} title={t("Hệ thống, ngay lúc này.")} text={t("Đo trực tiếp từ máy chủ này mỗi phút. Không có tên người dùng, không có nội dung hội thoại.")} />
         <Status />
@@ -164,6 +165,23 @@ function Features() {
         <Card icon={<Workflow size={18} />} title={t("Admin Dashboard cho người dựng agent")}>{t("Agent, công cụ, playground, trace từng bước, chi phí, bộ eval và môi trường dev/prod ở một chỗ.")}</Card>
         <Card icon={<Plug size={18} />} title={t("Dùng từ app bạn quen")}>{t("Claude Code, Codex, Antigravity gọi công cụ và tri thức của workspace qua MCP, có duyệt và nhật ký.")}</Card>
       </div>
+    </section>
+  );
+}
+
+function TaskHub() {
+  return (
+    <section id="tasks" className="site scroll-mt-24 py-24">
+      <Head eyebrow={t("Quản lý task")} title={t("Từ kế hoạch tới release, có trí nhớ.")} text={t("Task, PR, review, release và quyết định nằm chung một chỗ, ghi lại để tra cứu về sau. Mỗi phần bật tắt theo workspace.")} />
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
+        <Card icon={<ListChecks size={18} />} title={t("Đồng bộ hai chiều với Jira")}>{t("Nhập issue, đồng bộ trạng thái, bình luận và worklog theo webhook và lịch; xung đột hiện ngay trong task để chọn bên giữ.")}</Card>
+        <Card icon={<GitMerge size={18} />} title={t("PR, review và merge")}>{t("Gắn nhiều PR từ nhiều repo GitHub vào một task. Review bằng Claude Code, Codex, Antigravity qua MCP, rồi bấm merge, squash hoặc rebase.")}</Card>
+        <Card icon={<History size={18} />} title={t("Bảng ghi nhớ của dự án")}>{t("Dòng thời gian từ kế hoạch, task, PR tới release, kèm quyết định và ghi chú. Copilot soạn ghi chú release, bạn duyệt rồi publish.")}</Card>
+        <Card icon={<FileText size={18} />} title={t("Báo cáo theo template của bạn")}>{t("Tải template DOCX lên, chỉnh từng section, xuất PDF cho các task đã chọn.")}</Card>
+        <Card icon={<BarChart3 size={18} />} title={t("Chỉ số chất lượng theo người")}>{t("Đúng hạn, mở lại, thời gian làm theo từng tháng, có cỡ mẫu và không có điểm tổng; xuất được PDF.")}</Card>
+        <Card icon={<MessageSquare size={18} />} title={t("Hỏi Copilot ngay trong task")}>{t("Khung chat bên cạnh task đã có sẵn ngữ cảnh: tóm tắt, soạn mô tả, gợi ý bước tiếp theo.")}</Card>
+      </div>
+      <a href="/tasks/" className="mt-8 inline-flex items-center gap-1 text-sm text-fg underline decoration-line underline-offset-4 transition-colors hover:decoration-fg">{t("Mở trang Task")} <ArrowRight size={14} /></a>
     </section>
   );
 }

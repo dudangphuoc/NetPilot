@@ -14,7 +14,7 @@ export function filesOf(tools: ActivityTool[]): Generated[] {
       const parsed = JSON.parse(t.result) as { files?: { file_id?: string; name?: string; size_bytes?: number }[] };
       for (const f of parsed.files ?? [])
         if (f.file_id && !seen.has(f.file_id)) seen.set(f.file_id, { id: f.file_id, name: f.name ?? f.file_id, size: f.size_bytes ?? 0 });
-    } catch { /* not JSON: no files */ }
+    } catch { }
   }
   return [...seen.values()];
 }

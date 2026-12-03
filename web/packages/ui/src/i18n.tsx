@@ -7,7 +7,7 @@ const listeners = new Set<() => void>();
 const dictionaries: Record<Lang, Record<string, string> | null> = { vi: null, en };
 
 function initial(): Lang {
-  try { const saved = localStorage.getItem(KEY); if (saved === "vi" || saved === "en") return saved; } catch { /* storage blocked */ }
+  try { const saved = localStorage.getItem(KEY); if (saved === "vi" || saved === "en") return saved; } catch { }
   return "en";
 }
 
@@ -21,7 +21,7 @@ export function getLanguage(): Lang { return current; }
 export function setLanguage(lang: Lang) {
   if (lang === current) return;
   current = lang;
-  try { localStorage.setItem(KEY, lang); } catch { /* storage blocked */ }
+  try { localStorage.setItem(KEY, lang); } catch { }
   if (typeof document !== "undefined") document.documentElement.lang = lang;
   listeners.forEach((l) => l());
 }

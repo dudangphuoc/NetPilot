@@ -43,6 +43,16 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
 - `AuditLog`: trong lệnh, truyền `IWriteSession` để audit commit cùng thay đổi. Ngoài lệnh dùng overload riêng (kết nối
   riêng, cố gắng hết sức): ghi audit hỏng không làm hỏng lời gọi.
 - `UsageRecorder`: ghi `llm.usage` cũng theo kiểu cố gắng hết sức; ghi usage lỗi không làm hỏng lời gọi model.
+- `[SqlQuery]`: tham số C# là từ khoá viết `@event` làm `SqlGenerator` sinh mã hỏng (hàng chục lỗi CS ở file `.g.cs`);
+  đặt tên khác (`eventName` ↔ `@event_name`). Tên chứa `GitHub` thành `git_hub`: viết `github…`.
+- Token OAuth xoay vòng (GitHub user token): nhà cung cấp huỷ refresh token cũ ngay khi cấp mới, nên làm mới và ghi phải ở
+  scope/`IWriteSession` riêng, commit ngay, khoá dòng `FOR UPDATE` theo user (`UserTokens.RefreshAsync`); ghi trong transaction lệnh thì lệnh lỗi rollback mất token mới.
+- `[SqlQuery]` `:many`/`:one` luôn dựng record qua constructor dài nhất; `Task<List<Guid>>` không sinh được. Danh sách
+  id cần record một trường (`QualityWorkspaceRow(Guid WorkspaceId)`); một giá trị thì dùng `:scalar`.
+- `WriteSession.CommitAsync`: Npgsql coi transaction commit lỗi (ví dụ constraint `DEFERRED`) là đã xong; `RollbackAsync` sau
+  đó ném `This NpgsqlTransaction has completed` và che lỗi gốc. Commit nay luôn bỏ transaction trong `finally`.
+- `IAfterRollback` (`AfterRollbackQueue`, chạy trong `UnitOfWorkBehavior` sau rollback, kể cả commit lỗi): dọn tác dụng ngoài DB
+  đã ghi ở scope/kết nối khác (file PDF của `PdfTaskExporter` ghi qua `FileStore` scope riêng). Việc dọn lỗi chỉ log, không che lỗi lệnh.
 
 ## Danh tính
 
@@ -84,6 +94,18 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
 - `Finding.Key` không chứa đường dẫn, nên di chuyển file không làm baseline mất hiệu lực.
 - `ModuleGraph`: một lời gọi được coi là gọi SQL của module khác khi gọi trên biến `db.` hoặc trên
   `IReadSession` / `IWriteSession` đã resolve. Các `.XxxAsync(` khác trùng tên (vd. client gRPC) không tính.
+- `ModuleGraph` lấy key module từ đoạn đầu sau `Copilot.Modules.`, nên `Copilot.Modules.Tasks.History` được tính là
+  module `tasks`: gọi SQL của lõi (`FindPersonByUserAsync`, `GetItemAsync`) không bị `CPARCH002`.
+- `CPSQL020` đọc `FROM <x>.<y>` cả trong `IS [NOT] DISTINCT FROM alias.cột`, coi `alias` là schema (cột không null ở một vế: `COALESCE(a, 0) <> b`). So hai cột có thể
+  null bằng `(a = b OR (a IS NULL AND b IS NULL))`; so với tham số (`@p`) thì không sao.
+- `CPSLN001`: mọi `*.csproj` phải có trong `Copilot.slnx` và slnx không trỏ file không tồn tại (trừ `tools/prototypes/**`,
+  `.claude/**`). Danh sách lấy từ `git ls-files`; không có `.git` (CI rsync `--exclude .git`) thì quét thư mục, bỏ
+  `bin/`, `obj/`, `node_modules/` — khi đó csproj chưa track cũng bị tính.
+- `strip-comments.mjs` phải duyệt cả token (`getChildren`), không chỉ node (`forEachChild`): comment đứng trước `}` của
+  khối rỗng (`catch { /* … */ }`) nằm trong trivia của token đóng ngoặc, không thuộc node nào.
+- Module cần đọc bảng của module khác: gọi hàm SQL sinh của module đó (vd. `GetMemberRoleAsync` của Identity) bị
+  `CPARCH002`; viết query riêng trong thư mục mang tên schema đích (`Tasks/Sql/Iam/IsWorkspaceMember.sql`) thì qua
+  `CPSQL020`. Một query chỉ được chạm một schema ngoài schema của thư mục: tách phần đọc `tasks.*` ra file khác.
 
 ## Kịch bản nghiệm thu
 
@@ -91,11 +113,19 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
   `ts-long`, `ts-overload` cho TypeSafe. Câu trả lời nêu key đã dùng, để kịch bản kiểm thứ tự chọn key.
 - `StubProviders` (GitHub): lần poll đầu trả pending, lần sau duyệt. Token sống 60 s nên lời gọi đầu tiên buộc phải làm
   mới (grant `refresh_token` trả `ghu_refreshed`).
+- `RoleMatrix` giữ bảng quyền theo vai trò 30 giây: kịch bản thêm vai trò/quyền bằng SQL phải gọi
+  `f.Get<RoleMatrix>().Invalidate()`, không thì vai trò mới bị coi là không có quyền nào.
+- Thêm migration thì tăng số trong `db_migrations_applied` (`IdentityScenarios.cs`).
 
 ## Web
 
 - `Conversation` (Chat): run đã xong nhưng câu trả lời chưa vào thread thì ô soạn chờ (dưới một giây). Gửi ngay lúc
   đó, tin mới sẽ treo vào node cuối cũ và rơi sang nhánh phụ.
+- `ChatWidget` (Task): mở lại trang thì `ListRuns` tìm run `running`/`suspended` của thread đã lưu và `Resume` từ seq 0
+  như app Chat; câu hỏi đã nằm trong thread nên lượt nối lại không vẽ lại bong bóng người dùng. Thread mới tạo lúc gửi
+  được đánh dấu đã nối để không mở thêm một luồng `Resume` song song.
+- Markdown (Chat và Task): chỉ render `<img>` cho file nội bộ (`/files/<uuid>`); URL ngoài thành link chữ, để câu trả lời
+  không tự gửi dữ liệu ra ngoài qua URL ảnh.
 - `useLiveRun`: mất mạng thì gọi lại `Resume` từ seq cuối, tối đa 5 lần, chờ `500 ms × 2^n`. Hết 5 lần, lượt chuyển
   `failed` với mã `NETWORK`; run trên server vẫn chạy tiếp.
 - `vite.config.ts` (Chat, Admin): build ra thẳng `wwwroot` của server. Khi dev, `npm run dev:chat` / `dev:admin`
@@ -107,3 +137,22 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
 - `Status` (landing): dưới 50 run trong 24 giờ thì ẩn các ô số run, số lời gọi tool và thời gian chạy trung vị; số nhỏ
   nói lên ít và trông như thổi phồng.
 - `errors.ts` (`@copilot/ui`): bản dịch lỗi được tính lúc gọi, không tính lúc nạp module, để theo ngôn ngữ hiện tại.
+- `ReleasePage` (Task): release đầu tiên có `range_from` rỗng. `ReleaseCollector` nhận `version`: `from` rỗng mà phiên bản
+  đó đã có bản publish thì dùng `range_from` của bản publish mới nhất cùng phiên bản (rỗng = từ đầu), không lấy `range_to`
+  của chính nó; web gửi nguyên `rangeFrom` (có thể rỗng), không gửi epoch.
+- `Markdown` (Task): chỉ render `<img>` cho file nội bộ (`/files/<uuid>`, `files/<uuid>`, `file:<uuid>`, uuid trần); URL ảnh
+  khác thành link chữ `rel="noopener noreferrer"` — review GitHub của người ngoài và release do model soạn có thể nhúng
+  ảnh theo dõi (`![](https://x/?d=…)`) làm lộ IP/dữ liệu. `apps/chat` còn lỗi này (BACKLOG).
+- `QualityReportHtml` (Quality): `WebUtility.HtmlEncode` đổi ký tự U+00A0–U+00FF thành thực thể số (`ê` → `&#234;`),
+  chữ Việt khác giữ nguyên; kịch bản so HTML phải mã hoá chuỗi mong đợi cùng cách.
+- `JiraJournalPush` (Jira): body comment gửi Jira cắt còn ≤ 32 000 ký tự kèm `…` (Jira từ chối > 32 767). POST comment/worklog
+  nhận 400/403/404/413 là từ chối vĩnh viễn (`JiraPosted.IsPermanent`): ghi `push_error` (`jira <status>: <chi tiết>`) vào
+  `tasks.item_comments`/`item_worklogs`, `ListPending*` bỏ qua dòng đó nên outbox không hoãn vô hạn; 401, 429, 5xx vẫn ném
+  để outbox thử lại. Ghi `push_error` đi thẳng qua `TasksSql.Mark*SkippedAsync` (chưa có hàm trên `TaskJournal`).
+- `SaveJiraConnection`: đổi `base_url` (đã chuẩn hoá) bị từ chối `TASKS_JIRA_SITE_CHANGE_HAS_LINKS` khi kết nối đã có
+  `links` hoặc một lần đồng bộ đang giữ lease (< 10 phút) — link và cursor cũ trỏ issue của site cũ, `JiraPusher.UpdateAsync`
+  sẽ ghi đè issue không liên quan ở site mới. Kết nối chưa có link đổi site được (vẫn phải nhập lại token).
+- CLI quản trị (`tools/Copilot.Cli/AdminCommands.cs`) dựng ServiceProvider riêng với `ValidateOnBuild`: thêm dịch vụ cần `ILogger<T>` vào module Identity thì CLI phải có `AddLogging()`, nếu không container node chết lúc bootstrap. Kịch bản không bắt được lỗi này; chỉ stack mới thấy.
+- Ô `type="number"` có `min` + `step` (vd. `min=0.02 step=0.25`) làm trình duyệt chặn submit âm thầm với giá trị lệch bước (1.5, ước lượng 1.33 nhập từ Jira). Dùng `step="any"` và tự kiểm trong code.
+- `deploy/node/build.sh` chạy `npm ci` trong container Linux trên chính `web/` đang mount: sau khi build image, `node_modules` của máy dev chứa binding Linux và `vite build` trên máy báo "Cannot find native binding". Chạy lại `npm ci` trên máy.
+- App Task: section chi tiết phải luôn là `flex` (kể cả khi đang mở task) thì chỉ cột chi tiết cuộn; widget chat chỉ là cột cố định từ `xl`, dưới đó là ngăn kéo nổi.

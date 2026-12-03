@@ -10,7 +10,7 @@ export function citesOf(tools: ActivityTool[]): Map<number, Cite> {
       const parsed = JSON.parse(t.result) as { results?: { n?: number; source?: string; text?: string; score?: number }[] };
       for (const r of parsed.results ?? [])
         if (typeof r.n === "number") cites.set(r.n, { n: r.n, source: r.source ?? "", text: r.text ?? "", score: r.score ?? 0 });
-    } catch { /* not JSON */ }
+    } catch { }
   }
   return cites;
 }

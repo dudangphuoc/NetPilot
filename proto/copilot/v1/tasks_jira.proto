@@ -1,0 +1,153 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Jira Cloud connections of a workspace (C-57, feature tasks-jira): a service-account API token and a JQL decide which issues
+// become tasks. Every call fails with TASKS_FEATURE_DISABLED until both "tasks" and "tasks-jira" policies are enabled.
+service TasksJiraService {
+  rpc SaveJiraConnection(SaveJiraConnectionRequest) returns (SaveJiraConnectionResponse);
+  rpc TestJiraConnection(TestJiraConnectionRequest) returns (TestJiraConnectionResponse);
+  rpc ListJiraConnections(ListJiraConnectionsRequest) returns (ListJiraConnectionsResponse);
+  rpc RunJiraImport(RunJiraImportRequest) returns (RunJiraImportResponse);
+  rpc ListJiraSyncRuns(ListJiraSyncRunsRequest) returns (ListJiraSyncRunsResponse);
+  // Fields both sides changed while the conflict policy (tasks-jira settings {"conflict": "manual|jira_wins|copilot_wins"}) is manual.
+  rpc ListJiraConflicts(ListJiraConflictsRequest) returns (ListJiraConflictsResponse);
+  rpc ResolveJiraConflict(ResolveJiraConflictRequest) returns (ResolveJiraConflictResponse);
+}
+
+// The API token is write-only: it is never returned.
+message JiraConnection {
+  string id = 1;
+  string name = 2;
+  string base_url = 3;
+  string auth_email = 4;
+  string jql = 5;
+  // customfield_<n> holding story points; empty = not synchronised.
+  string story_point_field = 6;
+  // Issue type used when a Copilot task creates its Jira issue.
+  string issue_type = 7;
+  string cron = 8;
+  string timezone = 9;
+  bool enabled = 10;
+  // Newest Jira "updated" time imported so far; empty before the first run.
+  google.protobuf.Timestamp cursor = 11;
+  google.protobuf.Timestamp next_run_at = 12;
+  google.protobuf.Timestamp run_requested_at = 13;
+  string last_run_id = 14;
+  google.protobuf.Timestamp created_at = 15;
+  google.protobuf.Timestamp updated_at = 16;
+  // The webhook secret is write-only too; register POST /hooks/jira/<id> in Jira with it.
+  bool has_webhook_secret = 17;
+}
+
+message JiraSyncRun {
+  string id = 1;
+  string connection_id = 2;
+  // schedule | manual
+  string trigger = 3;
+  // running | succeeded | partial | failed
+  string status = 4;
+  int32 created = 5;
+  int32 updated = 6;
+  int32 unchanged = 7;
+  int32 failed = 8;
+  string error = 9;
+  google.protobuf.Timestamp started_at = 10;
+  google.protobuf.Timestamp finished_at = 11;
+}
+
+message SaveJiraConnectionRequest {
+  string workspace_id = 1;
+  // Empty = create.
+  string id = 2;
+  string name = 3;
+  // https://<site>.atlassian.net
+  string base_url = 4;
+  string auth_email = 5;
+  // Required on create; empty on update keeps the stored token.
+  string api_token = 6;
+  string jql = 7;
+  string story_point_field = 8;
+  string issue_type = 9;
+  // Empty = every 5 minutes.
+  string cron = 10;
+  string timezone = 11;
+  bool enabled = 12;
+  // Secret Jira signs webhooks with (X-Hub-Signature: sha256=…); empty on update keeps the stored one.
+  string webhook_secret = 13;
+}
+
+message SaveJiraConnectionResponse {
+  string id = 1;
+}
+
+message TestJiraConnectionRequest {
+  string workspace_id = 1;
+  string id = 2;
+}
+
+message TestJiraConnectionResponse {
+  // Display name of the service account Jira authenticated.
+  string account_name = 1;
+}
+
+message ListJiraConnectionsRequest {
+  string workspace_id = 1;
+}
+
+message ListJiraConnectionsResponse {
+  repeated JiraConnection connections = 1;
+}
+
+message RunJiraImportRequest {
+  string workspace_id = 1;
+  string id = 2;
+}
+
+message RunJiraImportResponse {}
+
+message ListJiraSyncRunsRequest {
+  string workspace_id = 1;
+  string connection_id = 2;
+  int32 limit = 3;
+}
+
+message ListJiraSyncRunsResponse {
+  repeated JiraSyncRun runs = 1;
+}
+
+message JiraConflict {
+  string item_id = 1;
+  string jira_key = 2;
+  // title | description | status | assignee | priority | due | estimate | story_points | labels
+  string field = 3;
+  // Values as compared by the sync (assignee = Jira accountId, labels = JSON array); empty = none.
+  string base = 4;
+  string local = 5;
+  string remote = 6;
+  google.protobuf.Timestamp at = 7;
+}
+
+message ListJiraConflictsRequest {
+  string workspace_id = 1;
+  // Empty = every item of the workspace (newest 500 links); set = only that task.
+  string item_id = 2;
+}
+
+message ListJiraConflictsResponse {
+  repeated JiraConflict conflicts = 1;
+}
+
+message ResolveJiraConflictRequest {
+  string workspace_id = 1;
+  string item_id = 2;
+  string field = 3;
+  // jira | copilot: the side whose value both sides end with.
+  string keep = 4;
+}
+
+message ResolveJiraConflictResponse {}

@@ -5,7 +5,7 @@ namespace Copilot.Server.Http;
 public static class SpaHosting
 {
     private static readonly string[] LandingRoutes = ["/", "/guide", "/guide/"];
-    private static readonly string[] AppPrefixes = ["/chat", "/admin-dashboard"];
+    private static readonly string[] AppPrefixes = ["/chat", "/admin-dashboard", "/tasks"];
 
     public static void UseSpaHosting(this WebApplication app)
     {
@@ -55,6 +55,7 @@ public static class SpaHosting
     {
         app.MapFallbackToFile("/admin-dashboard/{*path:nonfile}", "admin-dashboard/index.html", StaticFiles);
         app.MapFallbackToFile("/chat/{*path:nonfile}", "chat/index.html", StaticFiles);
+        app.MapFallbackToFile("/tasks/{*path:nonfile}", "tasks/index.html", StaticFiles);
     }
 
     private static string Host(string? value) => (value ?? "").Trim().TrimEnd('.').ToLowerInvariant();

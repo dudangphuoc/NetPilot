@@ -15,7 +15,7 @@ public static partial class IdentityScenarios
     {
         var f = new IdentityFixture(db);
         var s = new IdentityState();
-        yield return new("db_migrations_applied", () => Task.FromResult(db.Applied == 39 ? null : $"applied {db.Applied}"));
+        yield return new("db_migrations_applied", () => Task.FromResult(db.Applied == 52 ? null : $"applied {db.Applied}"));
         yield return new("bootstrap_creates_admin_workspace_key", () => Bootstrap(f, s));
         yield return new("token_stored_only_as_hash", () => TokenHashed(db, s));
         yield return new("anonymous_call_is_unauthenticated", () => Anonymous(f));
@@ -172,7 +172,7 @@ public static partial class IdentityScenarios
         var withRole = await f.AsBearer(owner, m => m.Query(new GetRoleMatrixQuery()).AsTask());
         await f.AsBearer(owner, m => m.Send(new DeleteRoleCommand("analyst")).AsTask());
         var builtin = await Throws<ConflictException>(() => f.AsBearer(owner, m => m.Send(new DeleteRoleCommand("member")).AsTask()));
-        return Expect(before.SequenceEqual(["workspace.read"]), $"member grants: {string.Join(',', before)}")
+        return Expect(before.SequenceEqual(["tasks.read", "tasks.write", "workspace.read"]), $"member grants: {string.Join(',', before)}")
             ?? Expect(denied is not null, "a member edited the matrix")
             ?? Expect(after.Grants["member"].Contains("usage.read"), "grant not applied")
             ?? Expect(ownerFixed?.Reason == "IAM_OWNER_FIXED", "owner role edited")

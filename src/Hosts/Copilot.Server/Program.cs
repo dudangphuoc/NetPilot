@@ -47,6 +47,8 @@ app.UseStaticFiles(SpaHosting.StaticFiles);
 ConnectModule.Map(app);
 app.MapHealth();
 app.MapFiles();
+app.MapGitHubWebhook();
+app.MapJiraWebhooks();
 app.MapSpas();
 await app.Services.GetRequiredService<Copilot.Modules.Runs.Recording.RunsMaintenance>().MarkInterruptedAsync(CancellationToken.None);
 app.Run();
