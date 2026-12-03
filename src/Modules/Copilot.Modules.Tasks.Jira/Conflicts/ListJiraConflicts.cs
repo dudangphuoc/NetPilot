@@ -16,7 +16,7 @@ public sealed class ListJiraConflictsQueryHandler(IReadSession db, TaskPolicies 
     {
         await policies.RequireEnabledAsync(q.WorkspaceId, TaskFeatures.Jira, ct);
         var rows = await db.ListConflictsAsync(q.WorkspaceId, q.ItemId, ct);
-        return [.. rows.SelectMany(r => JiraJson.Conflicts(r.Conflict).OrderBy(c => c.Key, StringComparer.Ordinal)
+        return [.. rows.SelectMany(r => JiraJson.Conflicts(r.Conflict).Where(c => JiraField.All.Contains(c.Key)).OrderBy(c => c.Key, StringComparer.Ordinal)
             .Select(c => new JiraConflictView(r.ItemId, r.JiraKey, c.Key, c.Value.Base, c.Value.Local, c.Value.Remote, r.SyncedAt)))];
     }
 }

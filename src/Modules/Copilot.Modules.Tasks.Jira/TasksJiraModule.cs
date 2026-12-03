@@ -33,6 +33,9 @@ public sealed class TasksJiraModule : IHarnessModule
         services.AddScoped<ITaskSyncTarget, JiraSyncTarget>();
         services.AddSingleton<JiraPusher>();
         services.AddSingleton<JiraInbox>();
+        services.AddSingleton<JiraManualImport>();
+        services.AddSingleton<JiraManualPull>();
+        services.AddSingleton<JiraStatusPush>();
         services.AddHostedService<JiraWorker>();
         services.AddGeneratedHandlers();
     }

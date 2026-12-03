@@ -48,27 +48,39 @@ public sealed class JiraClient(HttpClient http, string baseUrl, string authoriza
     public async Task<List<JiraTransition>> TransitionsAsync(string id, CancellationToken ct)
     {
         var reply = await SendAsync(HttpMethod.Get, $"/rest/api/3/issue/{Uri.EscapeDataString(id)}/transitions", null, ct)
-            ?? throw Http(HttpStatusCode.NotFound, "GET /transitions", "");
+            ?? throw new NotFoundException("TASKS_JIRA_ISSUE_NOT_FOUND", "Jira no longer has this issue, or the service account cannot see it");
         if (!reply.TryGetProperty("transitions", out var list) || list.ValueKind != JsonValueKind.Array) return [];
-        return [.. list.EnumerateArray().Select(t => new JiraTransition(t.GetProperty("id").GetString() ?? "",
-            t.TryGetProperty("to", out var to) && to.TryGetProperty("name", out var name) ? name.GetString() ?? "" : ""))];
+        return [.. list.EnumerateArray().Select(Transition).Where(t => t.Id.Length > 0)];
     }
 
-    public async Task TransitionAsync(string id, string transitionId, CancellationToken ct) =>
-        _ = await SendAsync(HttpMethod.Post, $"/rest/api/3/issue/{Uri.EscapeDataString(id)}/transitions",
-            new JsonObject { ["transition"] = new JsonObject { ["id"] = transitionId } }, ct) ?? throw Http(HttpStatusCode.NotFound, "POST /transitions", "");
+    public async Task TransitionAsync(string id, string transitionId, CancellationToken ct)
+    {
+        const string what = "POST /transitions";
+        using var response = await RespondAsync(HttpMethod.Post, $"/rest/api/3/issue/{Uri.EscapeDataString(id)}/transitions",
+            new JsonObject { ["transition"] = new JsonObject { ["id"] = transitionId } }, ct);
+        if (response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Conflict)
+        {
+            var detail = JiraErrors.Summary(await response.Content.ReadAsStringAsync(ct));
+            throw new PreconditionException("TASKS_JIRA_TRANSITION_REFUSED",
+                $"Jira refused the transition ({(int)response.StatusCode}){(detail.Length > 0 ? ": " + detail : "")}");
+        }
+        _ = await ReadAsync(response, what, ct)
+            ?? throw new NotFoundException("TASKS_JIRA_ISSUE_NOT_FOUND", "Jira no longer has this issue, or the service account cannot see it");
+    }
+
+    private static JiraTransition Transition(JsonElement t)
+    {
+        var to = JiraIssueParser.Obj(t, "to");
+        var category = to is { } s && JiraIssueParser.Obj(s, "statusCategory") is { } c ? JiraIssueParser.Text(c, "key") : null;
+        return new JiraTransition(JiraIssueParser.Text(t, "id") ?? "", JiraIssueParser.Text(t, "name") ?? "", to is { } n ? JiraIssueParser.Text(n, "name") ?? "" : "",
+            JiraIssueParser.CategoryOf(category));
+    }
 
     public Task<List<JiraComment>> CommentsAsync(string id, CancellationToken ct) =>
         PagesAsync($"/rest/api/3/issue/{Uri.EscapeDataString(id)}/comment", "comments", 100, JiraJournalParser.Comments, ct);
 
     public Task<List<JiraWorklog>> WorklogsAsync(string id, CancellationToken ct) =>
         PagesAsync($"/rest/api/3/issue/{Uri.EscapeDataString(id)}/worklog", "worklogs", 1000, JiraJournalParser.Worklogs, ct);
-
-    public Task<List<JiraStatusChange>> StatusChangesAsync(string id, CancellationToken ct) =>
-        PagesAsync($"/rest/api/3/issue/{Uri.EscapeDataString(id)}/changelog", "values", 100, JiraChangelogParser.StatusChanges, ct);
-
-    public async Task<Dictionary<string, string>> StatusCategoriesAsync(CancellationToken ct) =>
-        JiraChangelogParser.Categories(await SendAsync(HttpMethod.Get, "/rest/api/3/status", null, ct) ?? throw Http(HttpStatusCode.NotFound, "GET /status", ""));
 
     public Task<JiraPosted> AddCommentAsync(string id, JsonObject adf, CancellationToken ct) =>
         PostedAsync($"/rest/api/3/issue/{Uri.EscapeDataString(id)}/comment", new JsonObject { ["body"] = adf }, ct);

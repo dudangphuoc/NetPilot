@@ -28,7 +28,7 @@ public static class JiraRemoteFields
 
     public static JsonObject ForCreate(IReadOnlyDictionary<string, string?> local, string projectKey, string issueType, string storyPointField)
     {
-        var body = Build(local, JiraField.All.Where(f => f != JiraField.Status && (local.GetValueOrDefault(f) is not null || f == JiraField.Title)), storyPointField);
+        var body = Build(local, JiraField.All.Where(f => local.GetValueOrDefault(f) is not null || f == JiraField.Title), storyPointField);
         body["project"] = new JsonObject { ["key"] = projectKey };
         body["issuetype"] = new JsonObject { ["name"] = issueType };
         return body;
