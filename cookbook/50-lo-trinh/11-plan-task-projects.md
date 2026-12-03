@@ -642,3 +642,11 @@ Mỗi wave một khối: `### Wn — <ngày>`, commit, output checklist, dòng `
 - DEVIATION: W11 model hợp lệ = model mặc định của kết nối hoặc dòng `ListMyModels(workspace ẩn)` có `owner_kind = workspace` và tên kết nối trùng (`ModelChoiceRow` không có id kết nối). Model trống = model mặc định; `connection_id` trống xoá lựa chọn. Get/Set đều vai `admin`.
 - DEVIATION: W11 `ProjectChatClients.ForProjectAsync(workspace, project, user|null)`: có kết nối ⇒ `ProviderScope(ws, user, Model = bot_model)` (thứ tự resolver giữ nguyên); không có ⇒ dùng key `user` của người kích hoạt nếu `ListMyModels` có dòng `user`, còn lại (gồm BOT) ném `TASKS_PROJECT_AI_MISSING`, không rơi về `instance`.
 - DEVIATION: W11 `RunsFixture` đăng ký `ProvidersModule` (trước `IChatClient` giả để stub vẫn thắng) với `ProviderHttp(StubProviders)`; kịch bản gọi thử thay `Model.Current` bằng `ByokChatClient` thật trên endpoint `https://openai.test/v1` giả.
+
+### W13 — 2026-12-03
+- Kiểm chung (máy build qua `tools/remote-build.sh`): build `0 Error(s)`; CodeGate `0 enforced violations`; `buf lint` OK (local); không có migration mới (số mong đợi giữ 65).
+- Checklist: grep tên tool trong `Plugin/TaskTools.cs` = 9 (danh sách plugin dùng mẫu `task_*`, `project_*`).
+- Kịch bản (Postgres tạm `copilot/postgres:age` `p11w13-pg`, đã xoá): `--only runs_seed,tasks_,db_migrations_applied` → 130/130, gồm `PASS tasks_p11w13_mcp_key_lists_and_calls_task_tools`, `PASS tasks_p11w13_key_of_other_project_cannot_read`. Chạy toàn bộ: 317/335; 18 FAIL do môi trường (Ollama `localhost:11434`, thư mục `policies/`), cùng tập FAIL `knowledge_context_*` khi bỏ thay đổi `RunsFixture`.
+- DEVIATION: W13 tool lấy project từ workspace của `ProviderScope` (workspace ẩn 1:1, D3) thay vì tham số `project`; `TaskToolRunner` đăng nhập lại với `keyWorkspaceId = workspace` để `ProjectAccess` chặn chéo project, rồi kiểm `read`, handler tự kiểm `write`.
+- DEVIATION: W13 `RunsFixture` (ngoài Ownership) thêm tool `task_*`/`project_*` vào `ToolCatalog` của fixture để kịch bản MCP thấy plugin; kịch bản xác thực bằng API key thật qua `RequestAuthenticator`.
+- DEVIATION: W13 `task_worklog_add` nhận `minutes`, kết thúc lúc hiện tại (`IClock`); `task_set_field` nhận tên hoặc id trường, giá trị là tên lựa chọn / id iteration / số / `yyyy-MM-dd` / text.

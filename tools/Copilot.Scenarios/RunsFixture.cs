@@ -41,7 +41,7 @@ public sealed class RunsFixture : IAsyncDisposable
         services.AddSingleton<IAgentCatalog>(new InMemoryAgentCatalog([
             new AgentDefinition("ops", 1, "ops", "Bạn là {{agent}}.", new JsonObject(), ["ticket_*", "weather_*", "slow_*"], false, new AgentLimits(MaxSteps: 6, ToolTimeoutSeconds: 30)),
             new AgentDefinition("client", 1, "client", "Bạn là {{agent}}.", new JsonObject(), [], true, new AgentLimits(MaxSteps: 6))]));
-        services.AddSingleton(sp => new ToolCatalog([.. SampleTools.All(), .. sp.GetServices<AITool>().Where(t => t.Name.StartsWith("context_", StringComparison.Ordinal))]));
+        services.AddSingleton(sp => new ToolCatalog([.. SampleTools.All(), .. sp.GetServices<AITool>().Where(t => t.Name.StartsWith("context_", StringComparison.Ordinal) || t.Name.StartsWith("task_", StringComparison.Ordinal) || t.Name.StartsWith("project_", StringComparison.Ordinal))]));
         services.AddSingleton<ITemplateRenderer, TemplateRenderer>();
         services.AddSingleton<AgentLoop>();
         services.AddSingleton<IAgentEngine>(sp => sp.GetRequiredService<AgentLoop>());
