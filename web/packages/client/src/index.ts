@@ -21,6 +21,7 @@ import { TasksHistoryService } from "./gen/copilot/v1/tasks_history_pb";
 import { TasksReportsService } from "./gen/copilot/v1/tasks_reports_pb";
 import { TasksJiraService } from "./gen/copilot/v1/tasks_jira_pb";
 import { TasksQualityService } from "./gen/copilot/v1/tasks_quality_pb";
+import { TasksPortfolioService } from "./gen/copilot/v1/tasks_portfolio_pb";
 
 const transport = createGrpcWebTransport({ baseUrl: location.origin, fetch: (input, init) => fetch(input, { ...init, credentials: "same-origin" }) });
 
@@ -46,6 +47,7 @@ export const api = {
   tasksReports: createClient(TasksReportsService, transport),
   tasksJira: createClient(TasksJiraService, transport),
   tasksQuality: createClient(TasksQualityService, transport),
+  tasksPortfolio: createClient(TasksPortfolioService, transport),
 } satisfies Record<string, Client<never> | object>;
 
 export function errorReason(e: unknown): string {

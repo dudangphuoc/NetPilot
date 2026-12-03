@@ -76,7 +76,7 @@ public static class TasksP11W6Scenarios
     {
         var key = "J" + Guid.CreateVersion7().ToString("N")[^8..].ToUpperInvariant();
         var project = await f.As(f.Gina, m => m.Send(new CreateTaskProjectCommand(key, "Jira theo project", "")).AsTask());
-        await f.As(f.Gina, m => m.Send(new SetProjectMemberCommand(project.Id, "frank@copilot.local", "write")).AsTask());
+        await ProjectJoin.AddMemberAsync(f, f.Gina, f.Frank, project.Id, "frank@copilot.local", "write");
         return project;
     }
 

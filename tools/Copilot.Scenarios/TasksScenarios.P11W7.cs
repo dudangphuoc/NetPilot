@@ -54,7 +54,7 @@ public static class TasksP11W7Scenarios
         var p = await CreateAsync(f);
         try
         {
-            await f.As(f.Frank, m => m.Send(new SetProjectMemberCommand(p.Id, "erin@copilot.local", "write")).AsTask());
+            await ProjectJoin.AddMemberAsync(f, f.Frank, f.Erin, p.Id, "erin@copilot.local", "write");
             var global = await SaveAppAsync(f, p, SecretA, FakeGitHub.ClientSecret);
             var read = await f.As(f.Frank, m => m.Query(new GetProjectGitHubQuery(p.Id)).AsTask());
             var listed = await GitHubConnect.ViewAsync(f, f.Erin, global);

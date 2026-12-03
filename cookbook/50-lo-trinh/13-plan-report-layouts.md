@@ -1656,3 +1656,17 @@ Chưa làm (wave web W9): Login.tsx chưa hiện thông báo `pending_approval`/
 - DEVIATION: Đổi vai trò member hiện có vẫn dùng `SetProjectMember` (email của member, D7 cho phép); request dựng trước khi gọi.
 - DEVIATION: Admin Dashboard: tab Chờ duyệt/Hoạt động/Đã nghỉ lọc theo `UserSummary.status`; form "Đánh dấu đã nghỉ" bắt chọn chủ mới cho từng project, người nhận mặc định tuỳ chọn; bảng việc treo (`ListOrphanedWork` rỗng = mọi project) ẩn khi không có dòng.
 - DEVIATION: `packages/ui/{Login,GitHub,errors,index}.tsx|ts` sửa ngoài Ownership (Login có `prefill`, `projectInviteToken`, `startRegister`, `onRegistered`; `useGitHubStatus(projectId)`; export `validate`). `email-rule-check.mjs` có script npm `email-rule`; chưa thêm vào `pipeline.sh` (W12).
+### W7 — 2026-12-04, base 06c51f1 (merge lại f83edef trước commit)
+
+- Trước khi làm: sửa P11W6/P11W7 thêm member qua `ProjectJoin.AddMemberAsync` (commit `fix(scenarios): 🐛 add project members through invites`).
+- `RB "$BE" 2>&1 | grep -cE "0 Error\(s\)|0 enforced violations|BUF_OK"` → `3` PASS (sau merge f83edef)
+- `grep -c "rpc " proto/copilot/v1/tasks_portfolio.proto` → `9` PASS
+- `grep -LE "PortfolioProjects|project_members" src/Modules/Copilot.Modules.Tasks/Sql/Tasks/Portfolio*.sql | wc -l` → `0` PASS
+- `git diff --name-only HEAD~1 | grep -c "TasksModule.cs"` → `0` PASS
+- `(stack)` build host, Postgres tạm `copilot/postgres:age`, P13W7 đăng ký chỉ trong bản sao trên build host, `--only agents_seed,runs_seed,tasks_,mcp_,provider` → `158/158 passed` (6 ca P13W7, P11W6, P11W7) PASS; container đã xoá. PDF chạy qua fake sandbox của `RunsFixture`.
+- DEVIATION: tên/email/trạng thái member đọc bằng `Tasks/Sql/Iam/PortfolioUsers.sql` (ngoài Ownership) — CPSQL020 cấm `Sql/Tasks` chạm `iam`, `ProjectListUsers` không có `status`.
+- DEVIATION: `group = "team"` = project; `period = "sprint"` = sprint của item (không sprint → nhóm rỗng); QA rework phần PR (`ITaskPrSource.ListMergedAsync`, tác giả map qua `people.github_login`) chỉ tính khi `period = "week"`; reopen tính theo item đóng trong kỳ.
+- DEVIATION: "Commitment gốc" = giá trị đầu tiên từng đặt cho trường date tên `Commitment` (từ `item_events` `field:<id>`); item không có Commitment không vào mẫu đúng hạn (`on_time_sample`). Blocker age tính tới hiện tại, trả riêng `blockers` theo nhóm (không theo kỳ).
+- DEVIATION: khoảng mặc định `to` = ngày mai, `from` = `to` − 28 ngày; `to` loại trừ; quá 182 ngày → `ValidationException`. PDF lưu vào workspace của project đầu tiên trong tập (mới nhất); tập rỗng → `TASKS_PORTFOLIO_EMPTY`.
+- DEVIATION: bulk với `project_ids` rỗng không làm gì (không hiểu là "mọi project"); mọi project trong tập phải admin trước khi ghi (`TASKS_PROJECT_ROLE`, không ghi gì). `BulkInvite` bỏ qua người đã là member (`already_member`); `BulkSetRole`/`BulkRemove` trả `not_member`/`owner` trong `skipped`. CSV có BOM UTF-8, ô bắt đầu `= + - @` thêm `'`.
+- DEVIATION: `ListPortfolioItems` thêm `writable` (role ≥ write) cho D30 kéo trên board; `assignee` là user id (qua `people.user_id`), không phải person id.
