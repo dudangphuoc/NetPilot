@@ -260,3 +260,9 @@ Reviewer đọc diff theo commit range, không build lại. Chỉ trả lỗi ch
 ## RUN-LOG
 
 (mỗi wave thêm một khối: ngày, commit, output checklist, DEVIATION)
+
+### W0 — 2026-12-03, base 4374dc6 (giữ 696a8de, 9b7d58a)
+
+- `RB "$BE" | grep -cE "0 Error\(s\)|0 enforced violations|BUF_OK"` → `3` PASS (`0 Error(s)`, `gate: 0 enforced violations`, `BUF_OK`)
+- `RB "$WEB" | grep -c WEB_OK` → `1` PASS (`i18n: 1928 keys, 194 files, ok`, `comments: 0 (--assert)`)
+- DEVIATION: máy build thiếu `buf` (lần đầu `buf: command not found`, in `2`) — cài `buf` 1.75.0 vào `~/.local/bin` trong WSL, không sửa mã — luật W0 bước 2.
