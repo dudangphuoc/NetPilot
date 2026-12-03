@@ -588,7 +588,7 @@ Review chỉ trả lỗi chặn; nit vào BACKLOG. Một vòng sửa ở commit 
 - DEVIATION: TASK-27 repo chưa có cơ chế nhãn "untrusted" chung trong Knowledge/Runs (chỉ có nguyên tắc ở `20-kien-truc/06-du-lieu-bao-mat.md`); thêm `Tools/UntrustedContent` riêng của module GitHub — nên gom thành cơ chế chung cùng TASK-19.
 - Bẫy: thư mục scratchpad dùng chung giữa các agent song song — đặt tên file log/pid riêng.
 
-### Sửa review Jira/GitHub/Reports (TASK-41–47) — COMMIT
+### Sửa review Jira/GitHub/Reports (TASK-41–47) — 5412a3e
 - TASK-41: `JiraLinker.PushedAsync` giữ mốc `jira_updated` cũ khi `after.Fields` có trường ngoài `pushed` khác baseline (hoặc khác `remote` của xung đột đang chờ); webhook/poller sau đó kéo trường đó về.
 - TASK-42/46: `InsertMerge` chỉ giữ `via=site` khi cùng head **và** `merged_by_login` khớp (không phân biệt hoa thường); `FillMergeSha` ghi sha khi webhook đóng ý định trước.
 - TASK-43: chỉ 4xx xoá ý định merge; 5xx/mạng/timeout trả `TASKS_GITHUB_MERGE_UNCONFIRMED`, ý định hết hạn sau 5 phút.
