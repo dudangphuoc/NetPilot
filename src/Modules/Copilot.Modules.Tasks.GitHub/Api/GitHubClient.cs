@@ -34,11 +34,32 @@ public sealed class GitHubClient(GitHubHttp http)
         return GitHubJson.Pull(doc.RootElement);
     }
 
-    public async Task<List<GitHubFile>> FilesAsync(string token, string owner, string name, int number, CancellationToken ct)
+    public async Task<(List<GitHubFile> Files, bool Truncated)> FilesAsync(string token, string owner, string name, int number, CancellationToken ct)
     {
-        using var doc = await http.GetJsonAsync($"{Repo(owner, name)}/pulls/{number}/files?per_page=100", token, ct);
-        return [.. doc.RootElement.EnumerateArray().Select(f => new GitHubFile(GitHubJson.Str(f, "filename") ?? "", GitHubJson.Str(f, "status") ?? "",
-            (int)(GitHubJson.Long(f, "additions") ?? 0), (int)(GitHubJson.Long(f, "deletions") ?? 0)))];
+        List<GitHubFile> files = [];
+        for (var page = 1; page <= MaxPages; page++)
+        {
+            using var doc = await http.GetJsonAsync($"{Repo(owner, name)}/pulls/{number}/files?per_page=100&page={page}", token, ct);
+            var count = doc.RootElement.GetArrayLength();
+            files.AddRange(doc.RootElement.EnumerateArray().Select(f => new GitHubFile(GitHubJson.Str(f, "filename") ?? "", GitHubJson.Str(f, "status") ?? "",
+                (int)(GitHubJson.Long(f, "additions") ?? 0), (int)(GitHubJson.Long(f, "deletions") ?? 0))));
+            if (count < 100) return (files, false);
+        }
+        return (files, true);
+    }
+
+    public async Task<bool> InstallationHasRepoAsync(string installationToken, string owner, string name, CancellationToken ct)
+    {
+        for (var page = 1; page <= MaxPages * 2; page++)
+        {
+            using var doc = await http.GetJsonAsync($"installation/repositories?per_page=100&page={page}", installationToken, ct);
+            var list = doc.RootElement.TryGetProperty("repositories", out var items) && items.ValueKind == JsonValueKind.Array ? items : default;
+            if (list.ValueKind != JsonValueKind.Array) return false;
+            if (list.EnumerateArray().Any(r => string.Equals(GitHubJson.Str(r, "name"), name, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(GitHubJson.Str(GitHubJson.Obj(r, "owner"), "login"), owner, StringComparison.OrdinalIgnoreCase))) return true;
+            if (list.GetArrayLength() < 100) return false;
+        }
+        return false;
     }
 
     public Task<(string Text, bool Truncated)> DiffAsync(string token, string owner, string name, int number, int maxBytes, CancellationToken ct) =>

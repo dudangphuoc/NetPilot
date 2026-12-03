@@ -13,6 +13,7 @@ ON CONFLICT (workspace_id, repo_id, number) DO UPDATE SET title = EXCLUDED.title
     base_ref = EXCLUDED.base_ref, head_sha = EXCLUDED.head_sha, state = EXCLUDED.state, draft = EXCLUDED.draft,
     mergeable = coalesce(EXCLUDED.mergeable, CASE WHEN tasks_github.pull_requests.head_sha = EXCLUDED.head_sha THEN tasks_github.pull_requests.mergeable END),
     checks = CASE WHEN tasks_github.pull_requests.head_sha = EXCLUDED.head_sha THEN tasks_github.pull_requests.checks ELSE 'none' END,
+    checks_at = CASE WHEN tasks_github.pull_requests.head_sha = EXCLUDED.head_sha THEN tasks_github.pull_requests.checks_at END,
     author_login = EXCLUDED.author_login, url = EXCLUDED.url, github_updated_at = EXCLUDED.github_updated_at, merged_at = EXCLUDED.merged_at,
     closed_at = EXCLUDED.closed_at, synced_at = EXCLUDED.synced_at
 WHERE tasks_github.pull_requests.github_updated_at <= EXCLUDED.github_updated_at;

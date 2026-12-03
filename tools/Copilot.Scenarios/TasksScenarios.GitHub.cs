@@ -25,7 +25,7 @@ namespace Copilot.Scenarios;
 
 public static class TasksGitHubScenarios
 {
-    private const string WebhookSecret = "scenario-webhook-secret-0123456789";
+    internal const string WebhookSecret = "scenario-webhook-secret-0123456789";
 
     public static IEnumerable<Scenario> All(RunsFixture f)
     {
@@ -36,6 +36,7 @@ public static class TasksGitHubScenarios
         yield return new("tasks_github_refreshed_token_kept_when_merge_fails", () => RefreshKept(f, state));
         yield return new("tasks_github_merge_squash_and_guards", () => MergeFlow(f, state));
         yield return new("tasks_github_merge_on_github_recorded", () => MergedOnGitHub(f, state));
+        foreach (var fix in TasksGitHubFixScenarios.All(f, state)) yield return fix;
     }
 
     private static async Task<string?> Setup(RunsFixture f, TasksGitHubState s)
@@ -198,7 +199,7 @@ public static class TasksGitHubScenarios
         return ($"{FakeGitHub.Owner}/{FakeGitHub.Repo}", number);
     }
 
-    private static async Task<string> ConnectAsync(RunsFixture f, Guid user, string login)
+    internal static async Task<string> ConnectAsync(RunsFixture f, Guid user, string login)
     {
         var started = await f.As(user, m => m.Send(new StartTaskGitHubLoginCommand()).AsTask());
         var pending = await f.As(user, m => m.Send(new PollTaskGitHubLoginCommand(started.LoginId)).AsTask());
@@ -208,20 +209,20 @@ public static class TasksGitHubScenarios
         return done.Status == TaskGitHubLoginPolled.Connected ? done.Login : "status " + done.Status;
     }
 
-    private static Task<bool> Deliver(RunsFixture f, string @event, string delivery, string signature, byte[] body) =>
+    internal static Task<bool> Deliver(RunsFixture f, string @event, string delivery, string signature, byte[] body) =>
         f.Anonymous(m => m.Send(new ReceiveGitHubWebhookCommand(@event, delivery, signature, body)).AsTask());
 
-    private static async Task<string> Call(AIFunction tool, ProviderScope scope, params (string Key, object? Value)[] args)
+    internal static async Task<string> Call(AIFunction tool, ProviderScope scope, params (string Key, object? Value)[] args)
     {
         var (json, isError) = await ToolInvoker.InvokeAsync(tool, args.ToDictionary(a => a.Key, a => a.Value), scope, 30, CancellationToken.None);
         return isError ? "ERROR " + json : json;
     }
 
-    private static async Task<T?> Throws<T>(Func<Task> body) where T : Exception
+    internal static async Task<T?> Throws<T>(Func<Task> body) where T : Exception
     {
         try { await body(); return null; }
         catch (T e) { return e; }
     }
 
-    private static string? Expect(bool condition, string message) => condition ? null : message;
+    internal static string? Expect(bool condition, string message) => condition ? null : message;
 }

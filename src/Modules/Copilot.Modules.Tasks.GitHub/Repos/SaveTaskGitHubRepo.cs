@@ -28,6 +28,9 @@ public sealed class SaveTaskGitHubRepoCommandHandler(IWriteSession db, ICurrentU
             ?? throw new ForbiddenException("TASKS_GITHUB_INSTALLATION_NOT_YOURS",
                 $"Your GitHub account cannot see installation {c.InstallationId} of the App: install the App on the organisation or ask its owner");
         var token = await auth.InstallationTokenAsync(db, c.InstallationId, ct);
+        if (!await GitHubCall.RunAsync(() => client.InstallationHasRepoAsync(token, owner, name, ct)))
+            throw new ForbiddenException("TASKS_GITHUB_REPO_NOT_IN_INSTALLATION",
+                $"{owner}/{name} is not one of the repositories granted to installation {c.InstallationId}: add it to the App installation on GitHub");
         var repo = await GitHubCall.RunAsync(() => client.RepoAsync(token, owner, name, ct));
         var now = clock.UtcNow;
         await db.UpsertInstallationAsync(c.WorkspaceId, c.InstallationId, installation.Account.Length > 0 ? installation.Account : repo.Owner, userId, now, ct);

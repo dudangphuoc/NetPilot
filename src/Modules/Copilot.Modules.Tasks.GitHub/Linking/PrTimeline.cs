@@ -1,6 +1,7 @@
 using Copilot.Data;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.GitHub.Persistence;
+using Copilot.Modules.Tasks.Persistence;
 
 namespace Copilot.Modules.Tasks.GitHub.Linking;
 
@@ -32,6 +33,16 @@ public sealed class PrTimeline(IWriteSession db, IEnumerable<ITaskTimelineSink> 
         if (_sinks.Length == 0) return;
         var links = await db.LinkedItemsAsync(workspaceId, [pr.Id], ct);
         await AppendAsync(workspaceId, [.. links.Select(l => new TimelineEntry(l.ItemId, kind, reference, body, actor, at))], ct);
+    }
+
+    public async Task MergedAsync(Guid workspaceId, PrRow pr, MergeRecordRow merge, DateTimeOffset at, CancellationToken ct)
+    {
+        if (_sinks.Length == 0) return;
+        var actor = merge.MergedByUser is { } userId ? await db.FindPersonByUserAsync(workspaceId, userId, ct) : null;
+        var body = merge.Via == "site"
+            ? $"PR {pr.Owner}/{pr.Name}#{pr.Number} merged ({merge.Method}) from the site by @{merge.MergedByLogin}"
+            : $"PR {pr.Owner}/{pr.Name}#{pr.Number} merged on GitHub by @{merge.MergedByLogin}";
+        await AppendForPrAsync(workspaceId, pr, Merged, RefOf(pr) with { Via = merge.Via, Method = merge.Method }, body, actor, at, ct);
     }
 
     public static PrTimelineRef RefOf(PrRow pr) => new(pr.Id, $"{pr.Owner}/{pr.Name}", pr.Number, pr.Url);

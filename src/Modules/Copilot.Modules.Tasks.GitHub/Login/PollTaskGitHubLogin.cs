@@ -26,7 +26,7 @@ public sealed class PollTaskGitHubLoginCommandHandler(IWriteSession db, IClock c
             case "Pending":
             case "SlowDown":
                 var interval = login.IntervalSeconds + (result.Outcome == "SlowDown" ? 5 : 0);
-                await db.SetUserLoginPollAsync(login.Id, interval, now.AddSeconds(interval), ct);
+                await db.SetUserLoginPollAsync(login.Id, userId, interval, now.AddSeconds(interval), ct);
                 return new(TaskGitHubLoginPolled.Pending, "");
             case "Denied": return await EndAsync(userId, login.Id, TaskGitHubLoginPolled.Denied, ct);
             case "Expired": return await EndAsync(userId, login.Id, TaskGitHubLoginPolled.Expired, ct);

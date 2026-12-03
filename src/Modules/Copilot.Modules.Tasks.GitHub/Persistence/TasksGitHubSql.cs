@@ -55,16 +55,13 @@ public static partial class TasksGitHubSql
     [SqlQuery("Tasks_github/GetPr.sql")]
     public static partial Task<PrRow?> GetPrAsync(this IReadSession db, Guid workspaceId, Guid id, CancellationToken ct);
 
-    [SqlQuery("Tasks_github/LockPr.sql")]
-    public static partial Task<PrRow?> LockPrAsync(this IWriteSession db, Guid workspaceId, Guid id, CancellationToken ct);
-
     [SqlQuery("Tasks_github/UpdatePrDetail.sql")]
     public static partial Task UpdatePrDetailAsync(this IWriteSession db, Guid workspaceId, Guid id, string headSha, bool? mergeable, string checks,
         DateTimeOffset now, CancellationToken ct);
 
     [SqlQuery("Tasks_github/SetChecksByHead.sql")]
-    public static partial Task SetChecksByHeadAsync(this IWriteSession db, Guid workspaceId, Guid repoId, string headSha, string checks, DateTimeOffset now,
-        CancellationToken ct);
+    public static partial Task SetChecksByHeadAsync(this IWriteSession db, Guid workspaceId, Guid repoId, string headSha, string checks, DateTimeOffset eventAt,
+        DateTimeOffset now, CancellationToken ct);
 
     [SqlQuery("Tasks_github/MarkPrMerged.sql")]
     public static partial Task MarkPrMergedAsync(this IWriteSession db, Guid workspaceId, Guid id, DateTimeOffset mergedAt, DateTimeOffset now, CancellationToken ct);
@@ -105,8 +102,19 @@ public static partial class TasksGitHubSql
     public static partial Task<List<ReviewRow>> ListReviewsAsync(this IReadSession db, Guid workspaceId, Guid prId, CancellationToken ct);
 
     [SqlQuery("Tasks_github/InsertMerge.sql")]
-    public static partial Task<int> InsertMergeAsync(this IWriteSession db, Guid id, Guid workspaceId, Guid prId, string? method, string? mergeSha, string headSha,
-        string via, Guid? mergedByUser, string mergedByLogin, DateTimeOffset mergedAt, CancellationToken ct);
+    public static partial Task<MergeRecordRow?> InsertMergeAsync(this IWriteSession db, Guid id, Guid workspaceId, Guid prId, string headSha,
+        string mergedByLogin, DateTimeOffset mergedAt, CancellationToken ct);
+
+    [SqlQuery("Tasks_github/InsertMergeIntent.sql")]
+    public static partial Task<int> InsertMergeIntentAsync(this IWriteSession db, Guid id, Guid workspaceId, Guid prId, string method, string headSha,
+        Guid mergedByUser, string mergedByLogin, DateTimeOffset now, DateTimeOffset staleBefore, CancellationToken ct);
+
+    [SqlQuery("Tasks_github/CompleteMerge.sql")]
+    public static partial Task<int> CompleteMergeAsync(this IWriteSession db, Guid workspaceId, Guid id, string mergeSha, DateTimeOffset mergedAt,
+        CancellationToken ct);
+
+    [SqlQuery("Tasks_github/DropMergeIntent.sql")]
+    public static partial Task DropMergeIntentAsync(this IWriteSession db, Guid workspaceId, Guid id, CancellationToken ct);
 
     [SqlQuery("Tasks_github/UpsertUserToken.sql")]
     public static partial Task UpsertUserTokenAsync(this IWriteSession db, Guid userId, string login, byte[] tokens, int keyVersion, DateTimeOffset now,
@@ -126,7 +134,8 @@ public static partial class TasksGitHubSql
     public static partial Task<UserLoginRow?> GetUserLoginAsync(this IReadSession db, Guid id, Guid userId, CancellationToken ct);
 
     [SqlQuery("Tasks_github/SetUserLoginPoll.sql")]
-    public static partial Task SetUserLoginPollAsync(this IWriteSession db, Guid id, int intervalSeconds, DateTimeOffset nextPollAt, CancellationToken ct);
+    public static partial Task SetUserLoginPollAsync(this IWriteSession db, Guid id, Guid userId, int intervalSeconds, DateTimeOffset nextPollAt,
+        CancellationToken ct);
 
     [SqlQuery("Tasks_github/DeleteUserLogins.sql")]
     public static partial Task DeleteUserLoginsAsync(this IWriteSession db, Guid userId, Guid id, DateTimeOffset now, CancellationToken ct);

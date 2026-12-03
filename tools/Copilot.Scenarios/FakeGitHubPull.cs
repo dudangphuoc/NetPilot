@@ -15,4 +15,5 @@ public sealed class FakeGitHubPull
     public DateTimeOffset? MergedAt { get; set; }
     public string? MergedBy { get; set; }
     public string? MergeMethod { get; set; }
+    public int Files { get; set; } = 1;
 }

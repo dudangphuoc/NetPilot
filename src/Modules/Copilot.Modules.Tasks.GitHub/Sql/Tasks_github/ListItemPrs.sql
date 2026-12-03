@@ -8,6 +8,6 @@ SELECT p.id, p.repo_id, r.owner, r.name, p.number, p.title, p.head_ref, p.head_s
 FROM tasks_github.item_prs l
 JOIN tasks_github.pull_requests p ON p.workspace_id = l.workspace_id AND p.id = l.pr_id
 JOIN tasks_github.repos r ON r.workspace_id = p.workspace_id AND r.id = p.repo_id
-LEFT JOIN tasks_github.merges m ON m.workspace_id = p.workspace_id AND m.pr_id = p.id
+LEFT JOIN tasks_github.merges m ON m.workspace_id = p.workspace_id AND m.pr_id = p.id AND NOT m.pending
 WHERE l.workspace_id = @workspace_id AND l.item_id = @item_id AND l.unlinked_at IS NULL
 ORDER BY p.github_updated_at DESC;

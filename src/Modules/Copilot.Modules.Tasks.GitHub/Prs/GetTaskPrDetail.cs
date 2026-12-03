@@ -21,9 +21,9 @@ public sealed class GetTaskPrDetailQueryHandler(IReadSession db, TaskPolicies po
         var pr = await db.GetPrAsync(q.WorkspaceId, q.PrId, ct) ?? throw new NotFoundException("TASKS_GITHUB_PR_NOT_FOUND", "No such pull request");
         var repo = await db.GetRepoAsync(q.WorkspaceId, pr.RepoId, ct) ?? throw new NotFoundException("TASKS_GITHUB_REPO_NOT_FOUND", "No such repo");
         var token = await auth.InstallationTokenAsync(db, repo.InstallationId, ct);
-        var files = await GitHubCall.RunAsync(() => client.FilesAsync(token, pr.Owner, pr.Name, pr.Number, ct));
+        var (files, filesTruncated) = await GitHubCall.RunAsync(() => client.FilesAsync(token, pr.Owner, pr.Name, pr.Number, ct));
         var (diff, truncated) = await GitHubCall.RunAsync(() => client.DiffAsync(token, pr.Owner, pr.Name, pr.Number, MaxDiffBytes, ct));
         var reviews = await db.ListReviewsAsync(q.WorkspaceId, pr.Id, ct);
-        return new(pr, files, diff, truncated, reviews);
+        return new(pr, files, filesTruncated, diff, truncated, reviews);
     }
 }

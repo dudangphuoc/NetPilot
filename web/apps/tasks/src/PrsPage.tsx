@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, errorMessage } from "@copilot/client";
-import { Empty, ErrorBox, GitHubConnect, PageHeader, Skeleton, t, useGitHubStatus, useWorkspaceId } from "@copilot/ui";
-import { PrCard, useRepos } from "./PrCard";
+import { Empty, ErrorBox, PageHeader, Skeleton, t, useWorkspaceId } from "@copilot/ui";
+import { PrCard, PrConnectNotice, useRepos } from "./PrCard";
 
 const STATES = ["open", "merged", "closed", ""] as const;
 
@@ -14,7 +14,6 @@ export function PrsPage() {
   const ws = useWorkspaceId();
   const [state, setState] = useState<string>("open");
   const [search, setSearch] = useState("");
-  const status = useGitHubStatus();
   const { repos, byId } = useRepos();
   const prs = useQuery({
     queryKey: ["task-workspace-prs", ws, state],
@@ -26,12 +25,7 @@ export function PrsPage() {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-4">
       <PageHeader title={t("Pull request")}>{t("PR của mọi repo đã gắn với workspace, mới hoạt động nhất ở trên.")}</PageHeader>
-      {status.data && !status.data.userLogin && (
-        <div className="mb-4 rounded-md border border-line bg-surface p-3 text-sm">
-          <div className="mb-2 text-fg-muted">{t("Nối tài khoản GitHub để merge nhân danh bạn.")}</div>
-          <GitHubConnect />
-        </div>
-      )}
+      <PrConnectNotice show />
       <div className="mb-3 flex flex-wrap gap-2">
         <input className="input flex-1" placeholder={t("Tìm theo repo, số, tiêu đề, tác giả, nhánh")} value={search} onChange={(e) => setSearch(e.target.value)} />
         <select className="input w-auto" value={state} onChange={(e) => setState(e.target.value)} aria-label={t("Trạng thái")}>

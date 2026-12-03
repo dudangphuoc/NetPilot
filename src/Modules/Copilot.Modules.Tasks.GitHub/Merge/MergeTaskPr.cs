@@ -7,7 +7,6 @@ using Copilot.Modules.Tasks.GitHub.Api;
 using Copilot.Modules.Tasks.GitHub.Linking;
 using Copilot.Modules.Tasks.GitHub.Login;
 using Copilot.Modules.Tasks.GitHub.Persistence;
-using Copilot.Modules.Tasks.Persistence;
 using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
 
@@ -19,28 +18,40 @@ public sealed record MergeTaskPrCommand(Guid WorkspaceId, Guid PrId, string Meth
 public sealed class MergeTaskPrCommandHandler(IWriteSession db, ICurrentUser user, IClock clock, TaskPolicies policies, UserTokens tokens, GitHubClient client,
     PrTimeline timeline) : ICommandHandler<MergeTaskPrCommand, TaskPrMerged>
 {
+    public static readonly TimeSpan IntentLifetime = TimeSpan.FromMinutes(5);
+
     public async ValueTask<TaskPrMerged> Handle(MergeTaskPrCommand c, CancellationToken ct)
     {
         await policies.RequireEnabledAsync(c.WorkspaceId, TaskFeatures.GitHub, ct);
         var userId = user.RequireUser();
-        var pr = await db.LockPrAsync(c.WorkspaceId, c.PrId, ct) ?? throw new NotFoundException("TASKS_GITHUB_PR_NOT_FOUND", "No such pull request");
+        var pr = await db.GetPrAsync(c.WorkspaceId, c.PrId, ct) ?? throw new NotFoundException("TASKS_GITHUB_PR_NOT_FOUND", "No such pull request");
         var repo = await db.GetRepoAsync(c.WorkspaceId, pr.RepoId, ct) ?? throw new NotFoundException("TASKS_GITHUB_REPO_NOT_FOUND", "No such repo");
-        var method = c.Method.Trim().ToLowerInvariant();
+        var (method, expected) = (c.Method.Trim().ToLowerInvariant(), c.ExpectedHeadSha.Trim());
         if (!repo.AllowedMethods.Contains(method))
             throw new ValidationException(new Dictionary<string, string> { ["method"] = $"This repo allows: {string.Join(", ", repo.AllowedMethods)}" });
-        if (c.ExpectedHeadSha.Trim().Length is < 7 or > 64)
+        if (expected.Length is < 7 or > 64)
             throw new ValidationException(new Dictionary<string, string> { ["expected_head_sha"] = "The head commit shown when the user clicked merge" });
         var (token, login) = await tokens.RequireAsync(db, userId, ct);
-        var live = await GitHubCall.RunAsync(() => client.PullAsync(token, pr.Owner, pr.Name, pr.Number, ct));
-        RequireMergeable(live);
-        var sha = await MergeAsync(token, pr, method, c.ExpectedHeadSha.Trim(), ct);
+        RequireMergeable(await GitHubCall.RunAsync(() => client.PullAsync(token, pr.Owner, pr.Name, pr.Number, ct)));
+        var intent = await ClaimAsync(c.WorkspaceId, pr.Id, method, expected, userId, login, ct);
+        var sha = await MergeAsync(token, pr, method, expected, c.WorkspaceId, intent, ct);
         var now = clock.UtcNow;
-        await db.InsertMergeAsync(Ids.New(), c.WorkspaceId, pr.Id, method, sha, c.ExpectedHeadSha.Trim(), "site", userId, login, now, ct);
-        await db.MarkPrMergedAsync(c.WorkspaceId, pr.Id, now, now, ct);
-        var actor = await db.FindPersonByUserAsync(c.WorkspaceId, userId, ct);
-        await timeline.AppendForPrAsync(c.WorkspaceId, pr, PrTimeline.Merged, PrTimeline.RefOf(pr) with { Via = "site", Method = method },
-            $"PR {pr.Owner}/{pr.Name}#{pr.Number} merged ({method}) from the site by @{login}", actor, now, ct);
+        if (await db.CompleteMergeAsync(c.WorkspaceId, intent, sha, now, ct) == 1)
+        {
+            await db.MarkPrMergedAsync(c.WorkspaceId, pr.Id, now, now, ct);
+            await timeline.MergedAsync(c.WorkspaceId, pr, new MergeRecordRow("site", method, userId, login), now, ct);
+        }
         return new(pr.Id, method, sha, login, now);
+    }
+
+    private async Task<Guid> ClaimAsync(Guid workspaceId, Guid prId, string method, string expected, Guid userId, string login, CancellationToken ct)
+    {
+        var id = Ids.New();
+        var now = clock.UtcNow;
+        if (await db.InsertMergeIntentAsync(id, workspaceId, prId, method, expected, userId, login, now, now - IntentLifetime, ct) == 0)
+            throw new ConflictException("TASKS_GITHUB_MERGE_RUNNING", "This pull request is already merged or another merge of it is running");
+        await db.ReleaseAsync(ct);
+        return id;
     }
 
     private static void RequireMergeable(GitHubPull live)
@@ -50,7 +61,18 @@ public sealed class MergeTaskPrCommandHandler(IWriteSession db, ICurrentUser use
         if (live.Mergeable == false) throw new PreconditionException("TASKS_GITHUB_PR_NOT_MERGEABLE", "GitHub reports conflicts: the pull request is not mergeable");
     }
 
-    private async Task<string> MergeAsync(string token, PrRow pr, string method, string sha, CancellationToken ct)
+    private async Task<string> MergeAsync(string token, PrRow pr, string method, string sha, Guid workspaceId, Guid intent, CancellationToken ct)
+    {
+        try { return await CallMergeAsync(token, pr, method, sha, ct); }
+        catch
+        {
+            await db.DropMergeIntentAsync(workspaceId, intent, CancellationToken.None);
+            await db.CommitAsync(CancellationToken.None);
+            throw;
+        }
+    }
+
+    private async Task<string> CallMergeAsync(string token, PrRow pr, string method, string sha, CancellationToken ct)
     {
         try { return await client.MergeAsync(token, pr.Owner, pr.Name, pr.Number, method, sha, ct); }
         catch (GitHubApiException e) when (e.Status == HttpStatusCode.Conflict || e.GitHubMessage.Contains("Head branch was modified", StringComparison.OrdinalIgnoreCase))

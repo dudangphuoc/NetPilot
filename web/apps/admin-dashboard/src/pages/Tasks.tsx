@@ -81,11 +81,12 @@ function GitHubApp() {
   const status = useGitHubStatus();
   const queries = useQueryClient();
   const [pem, setPem] = useState("");
+  const [pemName, setPemName] = useState("");
   const [secret, setSecret] = useState("");
   const [clientSecret, setClientSecret] = useState("");
   const save = useMutation({
     mutationFn: () => api.tasksGitHub.saveTaskGitHubApp({ privateKeyPem: pem, webhookSecret: secret, clientSecret }),
-    onSuccess: () => { setPem(""); setSecret(""); setClientSecret(""); void queries.invalidateQueries({ queryKey: ["task-github-status"] }); },
+    onSuccess: () => { setPem(""); setPemName(""); setSecret(""); setClientSecret(""); void queries.invalidateQueries({ queryKey: ["task-github-status"] }); },
   });
   const s = status.data;
   return (
@@ -115,7 +116,11 @@ function GitHubApp() {
           <ErrorBox error={save.error ? errorMessage(save.error) : null} />
           {save.isSuccess && <div className="text-xs text-success">{t("Đã lưu khoá GitHub App.")}</div>}
           <Field label={t("Private key (PEM)")}>
-            <textarea className="input mono min-h-32 text-xs" value={pem} onChange={(e) => setPem(e.target.value)} placeholder="-----BEGIN RSA PRIVATE KEY-----" spellCheck={false} />
+            <div className="space-y-1">
+              <input key={pemName || "empty"} className="input text-xs" type="file" accept=".pem,application/x-pem-file,text/plain"
+                onChange={(e) => { const file = e.target.files?.[0]; if (file) void file.text().then((text) => { setPem(text); setPemName(file.name); }); }} />
+              {pem && <div className="text-xs text-fg-muted">{t("Đã nạp {name} ({n} ký tự). Nội dung khoá không hiển thị.", { name: pemName, n: pem.length })}</div>}
+            </div>
           </Field>
           <Field label={t("Webhook secret (16–256 ký tự)")}><input className="input mono" type="password" value={secret} onChange={(e) => setSecret(e.target.value)} autoComplete="new-password" /></Field>
           <Field label={t("Client secret (tuỳ chọn, để làm mới token người dùng)")}><input className="input mono" type="password" value={clientSecret} onChange={(e) => setClientSecret(e.target.value)} autoComplete="new-password" /></Field>
@@ -135,6 +140,12 @@ function Repos() {
   const queries = useQueryClient();
   const repos = useQuery({ queryKey: ["task-github-repos", ws], queryFn: () => api.tasksGitHub.listTaskGitHubRepos({ workspaceId: ws }), enabled: !!ws });
   const [installation, setInstallation] = useState("");
+  const connected = !!status.data?.userLogin;
+  const found = useQuery({
+    queryKey: ["task-github-installations", ws, status.data?.userLogin],
+    queryFn: () => api.tasksGitHub.listTaskGitHubInstallations({ workspaceId: ws }),
+    enabled: !!ws && connected && can("tasks.admin"),
+  });
   const [repo, setRepo] = useState("");
   const [owner, name] = repo.trim().split("/");
   const valid = /^\d+$/.test(installation.trim()) && !!owner && !!name && repo.trim().split("/").length === 2;
@@ -143,7 +154,7 @@ function Repos() {
     onSuccess: () => { setRepo(""); void queries.invalidateQueries({ queryKey: ["task-github-repos", ws] }); },
   });
   const rows = repos.data?.repos ?? [];
-  const installations = [...new Set(rows.map((r) => r.installationId.toString()))];
+  const installations = found.data?.installations ?? [];
   return (
     <>
       <ErrorBox error={repos.error ? errorMessage(repos.error) : null} />
@@ -166,11 +177,14 @@ function Repos() {
       {can("tasks.admin") && (
         <form className="mt-4 space-y-2 border-t border-line pt-4" onSubmit={(e) => { e.preventDefault(); if (valid) save.mutate(); }}>
           <div className="text-xs text-fg-muted">{t("Người gắn repo phải nối GitHub và thấy được installation đó (cài App vào tổ chức hoặc nhờ chủ tổ chức).")}</div>
-          {status.data && !status.data.userLogin && status.data.appConfigured && <GitHubConnect />}
-          <ErrorBox error={save.error ? errorMessage(save.error) : null} />
+          {status.data && !status.data.userLogin && status.data.appConfigured && <div className="text-xs text-fg-muted">{t("Nối GitHub ở mục GitHub App phía trên trước.")}</div>}
+          <ErrorBox error={save.error ? errorMessage(save.error) : found.error ? errorMessage(found.error) : null} />
+          {connected && found.isSuccess && installations.length === 0 && <div className="text-xs text-fg-muted">{t("Tài khoản GitHub của bạn chưa thấy installation nào của App. Cài App vào tổ chức hoặc nhờ chủ tổ chức.")}</div>}
           <div className="grid gap-2 sm:grid-cols-[12rem_1fr_auto]">
-            <input className="input mono" list="task-github-installations" inputMode="numeric" placeholder={t("Installation id")} value={installation} onChange={(e) => setInstallation(e.target.value)} />
-            <datalist id="task-github-installations">{installations.map((i) => <option key={i} value={i} />)}</datalist>
+            <select className="input" value={installation} onChange={(e) => setInstallation(e.target.value)} aria-label={t("Installation")} disabled={!connected}>
+              <option value="">{found.isLoading ? t("Đang tải…") : t("Chọn installation")}</option>
+              {installations.map((i) => <option key={i.id.toString()} value={i.id.toString()}>{i.account} · {i.id.toString()}</option>)}
+            </select>
             <input className="input mono" placeholder="owner/repo" value={repo} onChange={(e) => setRepo(e.target.value)} />
             <button className="btn-primary" disabled={!valid || save.isPending || !status.data?.userLogin}>{t("Gắn repo")}</button>
           </div>
@@ -195,9 +209,9 @@ function WebhookGuide() {
         <li>{t("Quyền repo: Pull requests đọc và ghi, Contents đọc và ghi, Checks chỉ đọc, Metadata chỉ đọc.")}</li>
         <li>{t("Sự kiện: Pull request, Pull request review, Check suite.")}</li>
         <li>{t("Bật Enable Device Flow để người dùng nối tài khoản và merge nhân danh mình.")}</li>
-        <li>{t("Tạo App, ghi App ID và Client ID vào cấu hình máy chủ, sinh private key (.pem) rồi dán vào form ở trên cùng webhook secret.")}</li>
-        <li>{t("Install App vào tổ chức hoặc repo; installation id là số cuối trong URL trang cài đặt (…/settings/installations/<id>).")}</li>
-        <li>{t("Bật tính năng GitHub cho workspace, nối GitHub rồi gắn từng repo bằng installation id và owner/repo.")}</li>
+        <li>{t("Tạo App, ghi App ID và Client ID vào cấu hình máy chủ, sinh private key (.pem) rồi chọn file đó ở form trên cùng webhook secret.")}</li>
+        <li>{t("Install App vào tổ chức và chọn các repo được phép; chỉ gắn được repo nằm trong installation.")}</li>
+        <li>{t("Bật tính năng GitHub cho workspace, nối GitHub rồi chọn installation và gắn từng repo owner/repo.")}</li>
       </ol>
     </Card>
   );

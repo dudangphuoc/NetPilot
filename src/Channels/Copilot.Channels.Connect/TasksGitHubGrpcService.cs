@@ -56,6 +56,15 @@ public sealed class TasksGitHubGrpcService(IMediator mediator) : V1.TasksGitHubS
         return response;
     }
 
+    public override async Task<V1.ListTaskGitHubInstallationsResponse> ListTaskGitHubInstallations(V1.ListTaskGitHubInstallationsRequest r,
+        ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListTaskGitHubInstallationsQuery(Ws(r.WorkspaceId)), context.CancellationToken);
+        var response = new V1.ListTaskGitHubInstallationsResponse();
+        response.Installations.AddRange(rows.Select(i => new V1.TaskGitHubInstallation { Id = i.Id, Account = i.Account }));
+        return response;
+    }
+
     public override async Task<V1.SaveTaskGitHubRepoResponse> SaveTaskGitHubRepo(V1.SaveTaskGitHubRepoRequest r, ServerCallContext context) =>
         new() { Repo = ToProto(await mediator.Send(new SaveTaskGitHubRepoCommand(Ws(r.WorkspaceId), r.InstallationId, r.Owner, r.Name), context.CancellationToken)) };
 

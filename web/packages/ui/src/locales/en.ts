@@ -1501,4 +1501,13 @@ export const en: Record<string, string> = {
   "Số giờ": "Hours",
   "Ngày làm": "Date worked",
   "Ghi giờ": "Log time",
+  "Nối GitHub ở đầu trang để merge.": "Connect GitHub at the top of the page to merge.",
+  "Đã nạp {name} ({n} ký tự). Nội dung khoá không hiển thị.": "Loaded {name} ({n} characters). The key itself is not shown.",
+  "Nối GitHub ở mục GitHub App phía trên trước.": "Connect GitHub in the GitHub App section above first.",
+  "Installation": "Installation",
+  "Chọn installation": "Choose an installation",
+  "Tài khoản GitHub của bạn chưa thấy installation nào của App. Cài App vào tổ chức hoặc nhờ chủ tổ chức.": "Your GitHub account cannot see any installation of the App. Install it on the organisation or ask its owner.",
+  "Install App vào tổ chức và chọn các repo được phép; chỉ gắn được repo nằm trong installation.": "Install the App on the organisation and pick the allowed repos; only repos in the installation can be bound.",
+  "Bật tính năng GitHub cho workspace, nối GitHub rồi chọn installation và gắn từng repo owner/repo.": "Enable the GitHub feature for the workspace, connect GitHub, then choose the installation and bind each owner/repo.",
+  "Tạo App, ghi App ID và Client ID vào cấu hình máy chủ, sinh private key (.pem) rồi chọn file đó ở form trên cùng webhook secret.": "Create the App, put its App ID and Client ID in the server configuration, generate a private key (.pem) and choose that file in the form above with the webhook secret.",
 };
