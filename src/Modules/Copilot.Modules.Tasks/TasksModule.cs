@@ -2,6 +2,7 @@ using Copilot.Harness;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Generated;
 using Copilot.Modules.Tasks.Items;
+using Copilot.Modules.Tasks.Journal;
 using Copilot.Modules.Tasks.Policies;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,6 +19,7 @@ public sealed class TasksModule : IHarnessModule
         services.AddScoped<TaskPolicies>();
         services.AddScoped<ItemWriter>();
         services.AddScoped<TaskDirectory>();
+        services.AddScoped<TaskJournal>();
         services.TryAddScoped<ITaskPrSource, EmptyTaskPrSource>();
         services.TryAddScoped<ITaskExporter, EmptyTaskExporter>();
         services.AddGeneratedHandlers();

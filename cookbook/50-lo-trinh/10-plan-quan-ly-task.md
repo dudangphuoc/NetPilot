@@ -497,3 +497,15 @@ Review chỉ trả lỗi chặn; nit vào BACKLOG. Một vòng sửa ở commit 
 - DEVIATION: W8b CSS template không có RPC sửa (`templates.css` không ra proto) ⇒ CSS đặt trong `<style>` của section; xem trước dùng bản đã lưu, hiển thị trong `iframe sandbox=""`.
 - DEVIATION: W8b `GitHubConnect` + `useGitHubStatus` đặt ở `web/packages/ui/src/GitHub.tsx` (dùng chung app Task và Admin); `api.tasksGitHub/tasksHistory/tasksReports` thêm vào `web/packages/client/src/index.ts`.
 - DEVIATION: W8b sửa release đầu tiên (`range_from` rỗng) gửi epoch làm điểm đầu; gửi rỗng thì server lấy `range_to` của bản publish gần nhất ⇒ `range: from must be before to` (đã đo). BACKLOG: `SaveTaskReleaseDraft` của W6 nên giữ `range_from` rỗng khi sửa cùng phiên bản.
+
+### W3 fix — 2026-12-03
+- Kiểm chung (sau merge `origin/feat/task-management`): build `Copilot.slnx` → `0 Error(s)`; CodeGate → `gate: 0 enforced violations (0 new, 0 in baseline, 0 fixed)`; không đổi proto, không project mới.
+- Chạy ngoài stack (Postgres tạm `tasks-jira-pg3`, đã xoá): `db_migrations_applied` PASS (47, không thêm migration); 223/242, mọi `tasks_*` PASS gồm 5 kịch bản mới `tasks_jira_fix_*` (tạo issue lỗi giữa chừng thử lại không trùng, mốc giờ sự kiện theo changelog Jira, trùng key nhập bằng key mới + cursor không kẹt, settings sai kiểu + đổi site bắt nhập lại token, bình luận/worklog hai chiều không lặp); 19 FAIL môi trường như W2/W3.
+- Tạo issue: link ghi và commit ngay sau `POST /issue` (base = giá trị đã gửi, trạng thái chưa biết ⇒ lấy của Jira làm base); đổi key, transition, đọc lại làm ở bước sau và ở lần thử lại theo nhánh cập nhật. Lỗi đổi key bắt ngoài transaction (đã rollback).
+- Trùng key: issue nhập bằng key sinh mới, `links.jira_key` giữ key Jira; rename cũng bỏ qua khi key đã có. Issue lỗi ghi vào `sync_runs.error`, cursor vẫn tiến.
+- Mốc giờ: lần nhập đầu đọc `/issue/{id}/changelog` + `/status` (một lần mỗi run), tạo task ở trạng thái gốc tại `created` rồi phát từng chuyển trạng thái tại giờ changelog; lần sau sự kiện mang `updated` của Jira.
+- Bình luận/worklog: chỉ thêm, idempotent theo `external_id`; mục Copilot đã đẩy sang hệ S mang `external_id = 'S:<id>'` (kéo về bỏ qua id này), mục nguồn `jira` không đẩy ngược. Lấy kèm trong `fields=comment,worklog`, thiếu thì gọi `/comment`, `/worklog`.
+- DEVIATION: lõi thêm `TaskJournal`, `AddTaskComment`/`AddTaskWorklog`/`ListTaskComments`/`ListTaskWorklogs` (chưa có RPC proto/UI) và `ITaskSyncTarget.JournalAsync`; worklog Copilot 60 giây–30 ngày; bình luận đẩy đi mang tiền tố tên người viết.
+- DEVIATION: issue lỗi không chặn cursor ⇒ lỗi tạm thời (DB, mạng) của một issue chỉ được nhập lại khi issue đổi tiếp; lỗi ghi link ngay sau `POST /issue` (DB sập đúng lúc đó) vẫn có thể tạo issue trùng ở lần thử lại.
+- DEVIATION: hai node cùng chạy có thể kéo về một bình luận Copilot vừa đẩy trước khi kịp đánh dấu `external_id` (khe nhỏ, một node không gặp).
+- Chưa kiểm: HTTP thật với Jira Cloud (giới hạn trang của `fields.comment` trong search), lượt `(stack)` do phiên chính.

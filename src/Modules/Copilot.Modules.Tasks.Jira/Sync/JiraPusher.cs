@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Copilot.Modules.Tasks.Jira.Sync;
 
-public sealed class JiraPusher(JiraTransactions tx, JiraClientFactory clients, IClock clock, ILogger<JiraPusher> log)
+public sealed class JiraPusher(JiraTransactions tx, JiraClientFactory clients, JiraJournalPush journal, IClock clock, ILogger<JiraPusher> log)
 {
     private static readonly TimeSpan Disabled = TimeSpan.FromMinutes(5);
 
@@ -60,10 +60,23 @@ public sealed class JiraPusher(JiraTransactions tx, JiraClientFactory clients, I
         var c = target.Connection;
         var client = clients.Open(c);
         var local = await tx.WriteAsync(sp => sp.GetRequiredService<JiraFieldMap>().LocalAsync(target.Item, c.StoryPointField.Length > 0, ct), ct);
-        var (id, _) = await client.CreateIssueAsync(JiraRemoteFields.ForCreate(local, target.ProjectKey!, c.IssueType, c.StoryPointField), ct);
-        var issue = await FetchAsync(client, c, id, ct) ?? throw new UnavailableException("TASKS_JIRA_HTTP", $"Jira lost the issue {id} it just created");
-        if (await TransitionAsync(client, issue, local[JiraField.Status], ct)) issue = await FetchAsync(client, c, id, ct) ?? issue;
-        await tx.WriteAsync(sp => sp.GetRequiredService<JiraLinker>().LinkCreatedAsync(c, target.Item, issue, ct), ct);
+        var (id, key) = await client.CreateIssueAsync(JiraRemoteFields.ForCreate(local, target.ProjectKey!, c.IssueType, c.StoryPointField), ct);
+        var link = await tx.WriteAsync(sp => sp.GetRequiredService<JiraLinker>().LinkCreatedAsync(c, target.Item.Id, id, key, local, CancellationToken.None),
+            CancellationToken.None);
+        await RenameAsync(c.WorkspaceId, target.Item.Id, key, ct);
+        await UpdateAsync(target, link, ct);
+    }
+
+    private async Task RenameAsync(Guid workspaceId, Guid itemId, string key, CancellationToken ct)
+    {
+        try
+        {
+            await tx.WriteAsync(sp => sp.GetRequiredService<JiraLinker>().RenameAsync(workspaceId, itemId, key, ct), ct);
+        }
+        catch (ConflictException e) when (e.Reason == "TASKS_ITEM_KEY_TAKEN")
+        {
+            log.LogInformation("jira key {Key} was taken locally meanwhile; item {Item} keeps its key", key, itemId);
+        }
     }
 
     private async Task UpdateAsync(JiraPushTarget target, JiraLinkRow link, CancellationToken ct)
@@ -80,8 +93,13 @@ public sealed class JiraPusher(JiraTransactions tx, JiraClientFactory clients, I
             var fresh = await sp.GetRequiredService<IWriteSession>().LockLinkByItemAsync(c.WorkspaceId, link.ItemId, ct) ?? link;
             return await sp.GetRequiredService<JiraIssueSync>().ReconcileAsync(c, fresh, remote, false, ct);
         }, ct);
+        if (reconciled.Merge.Push.Count > 0) await PushFieldsAsync(client, c, link, remote, reconciled, ct);
+        await journal.PushAsync(client, c.WorkspaceId, link.ItemId, link.JiraId, ct);
+    }
+
+    private async Task PushFieldsAsync(JiraClient client, JiraConnectionRow c, JiraLinkRow link, JiraIssue remote, JiraReconciled reconciled, CancellationToken ct)
+    {
         var push = reconciled.Merge.Push;
-        if (push.Count == 0) return;
         var body = JiraRemoteFields.Build(reconciled.Local, push.Where(f => f != JiraField.Status), c.StoryPointField);
         if (body.Count > 0) await client.UpdateIssueAsync(link.JiraId, body, ct);
         if (push.Contains(JiraField.Status)) await TransitionAsync(client, remote, reconciled.Local[JiraField.Status], ct);
@@ -99,7 +117,9 @@ public sealed class JiraPusher(JiraTransactions tx, JiraClientFactory clients, I
     }
 
     private static async Task<JiraIssue?> FetchAsync(JiraClient client, JiraConnectionRow c, string id, CancellationToken ct) =>
-        await client.GetIssueAsync(id, JiraField.RequestedWith(c.StoryPointField), ct) is { } raw ? JiraIssueParser.Parse(raw, c.StoryPointField) : null;
+        await client.GetIssueAsync(id, JiraField.RequestedWith(c.StoryPointField), ct) is { } raw
+            ? await JiraJournalFetch.CompleteAsync(client, JiraIssueParser.Parse(raw, c.StoryPointField), ct)
+            : null;
 
     private Task Write(Func<IWriteSession, Task> body) =>
         tx.WriteAsync(async sp => { await body(sp.GetRequiredService<IWriteSession>()); return 0; }, CancellationToken.None);

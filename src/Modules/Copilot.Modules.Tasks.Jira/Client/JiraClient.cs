@@ -1,9 +1,11 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Copilot.Cqrs;
+using Copilot.Modules.Tasks.Jira.Sync;
 
 namespace Copilot.Modules.Tasks.Jira.Client;
 
@@ -55,6 +57,49 @@ public sealed class JiraClient(HttpClient http, string baseUrl, string authoriza
     public async Task TransitionAsync(string id, string transitionId, CancellationToken ct) =>
         _ = await SendAsync(HttpMethod.Post, $"/rest/api/3/issue/{Uri.EscapeDataString(id)}/transitions",
             new JsonObject { ["transition"] = new JsonObject { ["id"] = transitionId } }, ct) ?? throw Http(HttpStatusCode.NotFound, "POST /transitions", "");
+
+    public Task<List<JiraComment>> CommentsAsync(string id, CancellationToken ct) =>
+        PagesAsync($"/rest/api/3/issue/{Uri.EscapeDataString(id)}/comment", "comments", 100, JiraJournalParser.Comments, ct);
+
+    public Task<List<JiraWorklog>> WorklogsAsync(string id, CancellationToken ct) =>
+        PagesAsync($"/rest/api/3/issue/{Uri.EscapeDataString(id)}/worklog", "worklogs", 1000, JiraJournalParser.Worklogs, ct);
+
+    public Task<List<JiraStatusChange>> StatusChangesAsync(string id, CancellationToken ct) =>
+        PagesAsync($"/rest/api/3/issue/{Uri.EscapeDataString(id)}/changelog", "values", 100, JiraChangelogParser.StatusChanges, ct);
+
+    public async Task<Dictionary<string, string>> StatusCategoriesAsync(CancellationToken ct) =>
+        JiraChangelogParser.Categories(await SendAsync(HttpMethod.Get, "/rest/api/3/status", null, ct) ?? throw Http(HttpStatusCode.NotFound, "GET /status", ""));
+
+    public Task<string> AddCommentAsync(string id, JsonObject adf, CancellationToken ct) =>
+        CreatedIdAsync($"/rest/api/3/issue/{Uri.EscapeDataString(id)}/comment", new JsonObject { ["body"] = adf }, ct);
+
+    public Task<string> AddWorklogAsync(string id, int seconds, DateTimeOffset startedAt, CancellationToken ct) =>
+        CreatedIdAsync($"/rest/api/3/issue/{Uri.EscapeDataString(id)}/worklog", new JsonObject
+        {
+            ["timeSpentSeconds"] = seconds,
+            ["started"] = startedAt.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff", CultureInfo.InvariantCulture) + "+0000",
+        }, ct);
+
+    private async Task<string> CreatedIdAsync(string path, JsonObject body, CancellationToken ct)
+    {
+        var created = await SendAsync(HttpMethod.Post, path, body, ct) ?? throw Http(HttpStatusCode.NotFound, "POST " + path, "");
+        return created.TryGetProperty("id", out var id) && id.GetString() is { Length: > 0 } value
+            ? value
+            : throw new UnavailableException("TASKS_JIRA_PAYLOAD", $"Jira did not return the id of what POST {path} created");
+    }
+
+    private async Task<List<T>> PagesAsync<T>(string path, string name, int size, Func<JsonElement, string, List<T>> parse, CancellationToken ct)
+    {
+        List<T> all = [];
+        for (var start = 0; ; )
+        {
+            var page = await SendAsync(HttpMethod.Get, $"{path}?startAt={start}&maxResults={size}", null, ct) ?? throw Http(HttpStatusCode.NotFound, "GET " + path, "");
+            var items = page.TryGetProperty(name, out var list) && list.ValueKind == JsonValueKind.Array ? list.GetArrayLength() : 0;
+            all.AddRange(parse(page, name));
+            start += items;
+            if (items == 0 || start >= JiraJournalParser.Total(page)) return all;
+        }
+    }
 
     private async Task<JsonElement?> SendAsync(HttpMethod method, string path, JsonObject? body, CancellationToken ct)
     {

@@ -15,7 +15,7 @@ public static class JiraField
     public static readonly string[] All = [Title, Description, Status, Assignee, Priority, Due, Estimate, StoryPoints, Labels];
 
     public static readonly string[] Requested =
-        ["summary", "description", "status", "assignee", "reporter", "priority", "duedate", "labels", "timeoriginalestimate", "updated", "created", "project"];
+        ["summary", "description", "status", "assignee", "reporter", "priority", "duedate", "labels", "timeoriginalestimate", "updated", "created", "project", "comment", "worklog"];
 
     public static IReadOnlyList<string> RequestedWith(string storyPointField) => storyPointField.Length == 0 ? Requested : [.. Requested, storyPointField];
 

@@ -14,4 +14,10 @@ public sealed class JiraSyncTarget(IWriteSession db) : ITaskSyncTarget
         if (fields.Length == 0 && !change.Created && change.Fields.All(f => f.Field != "project_id")) return;
         await db.EnqueueOutboxAsync(Ids.New(), change.WorkspaceId, change.ItemId, change.ProjectId, fields, change.At, ct);
     }
+
+    public async ValueTask JournalAsync(TaskJournalChange change, string source, CancellationToken ct)
+    {
+        if (source == TaskSources.Jira) return;
+        await db.EnqueueOutboxAsync(Ids.New(), change.WorkspaceId, change.ItemId, change.ProjectId, [], change.At, ct);
+    }
 }

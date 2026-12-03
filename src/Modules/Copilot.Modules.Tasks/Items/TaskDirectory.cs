@@ -23,5 +23,7 @@ public sealed class TaskDirectory(IWriteSession db, IClock clock)
         return db.EnsureJiraPersonAsync(Ids.New(), workspaceId, name, mail, accountId, clock.UtcNow, ct);
     }
 
+    public Task<bool> KeyTakenAsync(Guid workspaceId, string key, Guid itemId, CancellationToken ct) => db.ItemKeyTakenAsync(workspaceId, key, itemId, ct);
+
     public Task<string?> JiraAccountOfAsync(Guid workspaceId, Guid personId, CancellationToken ct) => db.GetPersonJiraAccountAsync(workspaceId, personId, ct);
 }

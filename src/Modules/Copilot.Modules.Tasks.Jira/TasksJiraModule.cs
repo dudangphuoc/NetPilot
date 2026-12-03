@@ -28,6 +28,8 @@ public sealed class TasksJiraModule : IHarnessModule
         services.AddScoped<JiraFieldMap>();
         services.AddScoped<JiraIssueSync>();
         services.AddScoped<JiraLinker>();
+        services.AddScoped<JiraJournalSync>();
+        services.AddSingleton<JiraJournalPush>();
         services.AddScoped<ITaskSyncTarget, JiraSyncTarget>();
         services.AddSingleton<JiraPusher>();
         services.AddSingleton<JiraInbox>();

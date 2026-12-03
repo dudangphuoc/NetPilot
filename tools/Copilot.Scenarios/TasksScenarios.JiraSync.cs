@@ -14,7 +14,7 @@ namespace Copilot.Scenarios;
 
 public static class TasksJiraSyncScenarios
 {
-    private const string Secret = "scenario-webhook-secret-0123456789";
+    public const string Secret = "scenario-webhook-secret-0123456789";
 
     public static IEnumerable<Scenario> All(RunsFixture f, JiraScenarioState s)
     {
@@ -24,6 +24,7 @@ public static class TasksJiraSyncScenarios
         yield return new("tasks_jira_sync_conflicts_follow_policy", () => Conflicts(f, s));
         yield return new("tasks_jira_sync_webhook_bad_signature_rejected", () => BadSignature(f, s));
         yield return new("tasks_jira_sync_deleted_issue_marked_not_deleted", () => Deleted(f, s));
+        foreach (var fix in TasksJiraFixScenarios.All(f, s)) yield return fix;
     }
 
     private static async Task<string?> CreatesIssue(RunsFixture f, JiraScenarioState s)
@@ -130,17 +131,17 @@ public static class TasksJiraSyncScenarios
         return item.Id;
     }
 
-    private static Task PolicyAsync(RunsFixture f, string conflict) =>
+    public static Task PolicyAsync(RunsFixture f, string conflict) =>
         f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Jira, true, $$"""{"conflict":"{{conflict}}"}""")).AsTask());
 
-    private static async Task DrainAsync(RunsFixture f)
+    public static async Task DrainAsync(RunsFixture f)
     {
         var (inbox, pusher) = (f.Get<JiraInbox>(), f.Get<JiraPusher>());
         for (var i = 0; i < 20; i++)
             if (!await inbox.DrainOnceAsync(CancellationToken.None) & !await pusher.PushOnceAsync(CancellationToken.None)) return;
     }
 
-    private static async Task WebhookAsync(RunsFixture f, JiraScenarioState s, string issueId, string name = "jira:issue_updated")
+    public static async Task WebhookAsync(RunsFixture f, JiraScenarioState s, string issueId, string name = "jira:issue_updated")
     {
         var body = Body(name, issueId);
         await f.Anonymous(m => m.Send(new ReceiveJiraWebhookCommand(s.Connection, body, JiraSignature.Sign(Secret, body))).AsTask());
@@ -149,16 +150,16 @@ public static class TasksJiraSyncScenarios
     private static byte[] Body(string name, string issueId) =>
         Encoding.UTF8.GetBytes($$$"""{"timestamp":1,"webhookEvent":"{{{name}}}","issue":{"id":"{{{issueId}}}","key":"x"}}""");
 
-    private static async Task<ItemRow> ItemAsync(RunsFixture f, Guid id) => await f.As(f.Frank, m => m.Query(new GetTaskItemQuery(f.Workspace, id)).AsTask());
+    public static async Task<ItemRow> ItemAsync(RunsFixture f, Guid id) => await f.As(f.Frank, m => m.Query(new GetTaskItemQuery(f.Workspace, id)).AsTask());
 
-    private static async Task<ItemRow> ByKeyAsync(RunsFixture f, JiraScenarioState s, string key) => (await ItemsAsync(f, s.Project)).Single(i => i.Key == key);
+    public static async Task<ItemRow> ByKeyAsync(RunsFixture f, JiraScenarioState s, string key) => (await ItemsAsync(f, s.Project)).Single(i => i.Key == key);
 
     private static async Task<List<ItemEventRow>> EventsAsync(RunsFixture f, Guid id) =>
         await f.As(f.Frank, m => m.Query(new ListTaskItemEventsQuery(f.Workspace, id, 500)).AsTask());
 
-    private static Task<long> OutboxAsync(RunsFixture f) => CountAsync(f, "SELECT count(*) FROM tasks_jira.outbox");
+    public static Task<long> OutboxAsync(RunsFixture f) => CountAsync(f, "SELECT count(*) FROM tasks_jira.outbox");
 
-    private static async Task<long> CountAsync(RunsFixture f, string sql)
+    public static async Task<long> CountAsync(RunsFixture f, string sql)
     {
         await using var conn = new NpgsqlConnection(f.Connection);
         await conn.OpenAsync();

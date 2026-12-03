@@ -30,29 +30,33 @@ public static partial class JiraIssueParser
         };
         var project = Obj(f, "project");
         return new JiraIssue(id, key, project is { } pk ? Text(pk, "key") ?? "" : "", project is { } pn ? Text(pn, "name") ?? "" : "",
-            Time(f, "created"), Time(f, "updated"), Category(status), assignee, Person(Obj(f, "reporter")), values);
+            Time(f, "created"), Time(f, "updated"), Category(status), assignee, Person(Obj(f, "reporter")), values) { Journal = JiraJournalParser.Parse(f) };
     }
 
-    private static string Category(JsonElement? status) =>
-        (status is { } s && Obj(s, "statusCategory") is { } c ? Text(c, "key") : null) switch
+    private static string Category(JsonElement? status) => CategoryOf(status is { } s && Obj(s, "statusCategory") is { } c ? Text(c, "key") : null);
+
+    internal static string CategoryOf(string? key) =>
+        key switch
         {
             "done" => "done",
             "indeterminate" => "in_progress",
             _ => "todo",
         };
 
-    private static JiraPerson? Person(JsonElement? node) =>
+    internal static JiraPerson? Person(JsonElement? node) =>
         node is { } n && Text(n, "accountId") is { Length: > 0 } account ? new JiraPerson(account, Text(n, "displayName") ?? account, Text(n, "emailAddress")) : null;
 
-    private static DateTimeOffset Time(JsonElement f, string name) =>
-        Text(f, name) is { } t && DateTimeOffset.TryParse(Offset().Replace(t, "$1:$2"), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var at)
-            ? at.ToUniversalTime()
-            : throw Bad($"field {name} is not a time");
+    private static DateTimeOffset Time(JsonElement f, string name) => ParseTime(Text(f, name)) ?? throw Bad($"field {name} is not a time");
 
-    private static JsonElement? Obj(JsonElement node, string name) =>
+    internal static DateTimeOffset? ParseTime(string? text) =>
+        text is { } t && DateTimeOffset.TryParse(Offset().Replace(t, "$1:$2"), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var at)
+            ? at.ToUniversalTime()
+            : null;
+
+    internal static JsonElement? Obj(JsonElement node, string name) =>
         node.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Object ? v : null;
 
-    private static string? Text(JsonElement node, string name) =>
+    internal static string? Text(JsonElement node, string name) =>
         node.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 
     private static decimal? Number(JsonElement node, string name) =>

@@ -41,13 +41,16 @@ public sealed class JiraInbox(JiraTransactions tx, JiraClientFactory clients, IC
         try { await tx.ScopeAsync(async sp => { await sp.GetRequiredService<TaskPolicies>().RequireEnabledAsync(claim.WorkspaceId, TaskFeatures.Jira, ct); return 0; }); }
         catch (ForbiddenException) { return; }
         var fields = JiraField.RequestedWith(connection.StoryPointField);
-        var raw = claim.Event == Deleted ? null : await clients.Open(connection).GetIssueAsync(claim.JiraId, fields, ct);
+        var client = clients.Open(connection);
+        var issue = claim.Event == Deleted || await client.GetIssueAsync(claim.JiraId, fields, ct) is not { } raw
+            ? null
+            : await JiraJournalFetch.CompleteAsync(client, JiraIssueParser.Parse(raw, connection.StoryPointField), ct);
         await tx.WriteAsync(async sp =>
         {
             var sync = sp.GetRequiredService<JiraIssueSync>();
             var link = await sp.GetRequiredService<IWriteSession>().LockLinkAsync(claim.WorkspaceId, claim.ConnectionId, claim.JiraId, ct);
             if (link is null) return JiraOutcome.Unchanged;
-            if (raw is { } r) return await sync.ApplyAsync(connection, JiraIssueParser.Parse(r, connection.StoryPointField), true, ct);
+            if (issue is not null) return await sync.ApplyAsync(connection, issue, true, ct);
             await sync.MarkDeletedAsync(claim.WorkspaceId, link.ItemId, ct);
             return JiraOutcome.Unchanged;
         }, ct);

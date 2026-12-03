@@ -33,6 +33,8 @@ public sealed class SaveJiraConnectionCommandHandler(IWriteSession db, ICurrentU
         var id = c.Id ?? Ids.New();
         if (await db.ConnectionNameTakenAsync(c.WorkspaceId, c.Name, id, ct))
             throw new ConflictException("TASKS_JIRA_CONNECTION_NAME_TAKEN", $"Another Jira connection is already called {c.Name}");
+        if (c.Id is { } existing && c.ApiToken is null && await db.GetConnectionAsync(c.WorkspaceId, existing, ct) is { } stored && stored.BaseUrl != c.BaseUrl)
+            throw new ValidationException(new Dictionary<string, string> { ["api_token"] = "Enter the API token again when the site changes" });
         var secret = c.ApiToken is { } token ? box.Seal(token, id) : null;
         var hook = c.WebhookSecret is { } webhook ? box.Seal(webhook, id) : null;
         var next = c.Enabled ? c.Id is null ? now : JiraSchedule.Next(c.Cron, c.Timezone, now) : null;

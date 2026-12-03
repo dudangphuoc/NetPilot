@@ -84,6 +84,35 @@ public static partial class TasksSql
     [SqlQuery("Tasks/GetPersonJiraAccount.sql")]
     public static partial Task<string?> GetPersonJiraAccountAsync(this IReadSession db, Guid workspaceId, Guid id, CancellationToken ct);
 
+    [SqlQuery("Tasks/InsertComment.sql")]
+    public static partial Task<int> InsertCommentAsync(this IWriteSession db, Guid id, Guid workspaceId, Guid itemId, Guid? authorPersonId, string body,
+        string source, string? externalId, DateTimeOffset at, CancellationToken ct);
+
+    [SqlQuery("Tasks/InsertWorklog.sql")]
+    public static partial Task<int> InsertWorklogAsync(this IWriteSession db, Guid id, Guid workspaceId, Guid itemId, Guid? personId, int seconds,
+        DateTimeOffset startedAt, string source, string? externalId, CancellationToken ct);
+
+    [SqlQuery("Tasks/ListComments.sql")]
+    public static partial Task<List<CommentRow>> ListCommentsAsync(this IReadSession db, Guid workspaceId, Guid itemId, int limit, CancellationToken ct);
+
+    [SqlQuery("Tasks/ListWorklogs.sql")]
+    public static partial Task<List<WorklogRow>> ListWorklogsAsync(this IReadSession db, Guid workspaceId, Guid itemId, int limit, CancellationToken ct);
+
+    [SqlQuery("Tasks/ListPendingComments.sql")]
+    public static partial Task<List<CommentRow>> ListPendingCommentsAsync(this IReadSession db, Guid workspaceId, Guid itemId, CancellationToken ct);
+
+    [SqlQuery("Tasks/ListPendingWorklogs.sql")]
+    public static partial Task<List<WorklogRow>> ListPendingWorklogsAsync(this IReadSession db, Guid workspaceId, Guid itemId, CancellationToken ct);
+
+    [SqlQuery("Tasks/MarkCommentPushed.sql")]
+    public static partial Task MarkCommentPushedAsync(this IWriteSession db, Guid workspaceId, Guid id, string externalId, CancellationToken ct);
+
+    [SqlQuery("Tasks/MarkWorklogPushed.sql")]
+    public static partial Task MarkWorklogPushedAsync(this IWriteSession db, Guid workspaceId, Guid id, string externalId, CancellationToken ct);
+
+    [SqlQuery("Tasks/ListJournalRefs.sql")]
+    public static partial Task<List<JournalRefRow>> ListJournalRefsAsync(this IReadSession db, Guid workspaceId, Guid itemId, string source, CancellationToken ct);
+
     [SqlQuery("Tasks/CountEnabled.sql")]
     public static partial Task<int> CountEnabledAsync(this IReadSession db, Guid workspaceId, string feature, CancellationToken ct);
 }

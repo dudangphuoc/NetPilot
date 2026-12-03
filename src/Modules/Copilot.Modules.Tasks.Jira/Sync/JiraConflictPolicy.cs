@@ -14,7 +14,7 @@ public static class JiraConflictPolicy
         {
             using var doc = JsonDocument.Parse(settings.Length == 0 ? "{}" : settings);
             return doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("conflict", out var c)
-                && c.GetString() is JiraWins or CopilotWins ? c.GetString()! : Manual;
+                && c.ValueKind == JsonValueKind.String && c.GetString() is JiraWins or CopilotWins ? c.GetString()! : Manual;
         }
         catch (JsonException) { return Manual; }
     }

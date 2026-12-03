@@ -35,7 +35,8 @@ public sealed class FakeJira : IAsyncDisposable
     {
         lock (gate)
         {
-            var number = Issues.Values.Count(i => i.Project == project) + 1;
+            var number = Issues.Values.Where(i => i.Project == project).Select(i => int.Parse(i.Key[(i.Key.LastIndexOf('-') + 1)..], CultureInfo.InvariantCulture))
+                .DefaultIfEmpty(0).Max() + 1;
             var issue = new Issue { Id = (nextId++).ToString(CultureInfo.InvariantCulture), Key = $"{project}-{number}", Project = project, Summary = summary };
             issue.Created = issue.Updated = Tick();
             edit?.Invoke(issue);
@@ -56,6 +57,38 @@ public sealed class FakeJira : IAsyncDisposable
 
     public Issue Get(string key) => Issues.Values.Single(i => i.Key == key);
 
+    public void Comment(string key, string account, string text) =>
+        Edit(key, i => i.Comments.Add(new JsonObject
+        {
+            ["id"] = (nextId++).ToString(CultureInfo.InvariantCulture), ["author"] = Person(account), ["body"] = Issue.Adf(text), ["created"] = Issue.Stamp(clock),
+        }));
+
+    public void Worklog(string key, string account, int seconds) =>
+        Edit(key, i => i.Worklogs.Add(new JsonObject
+        {
+            ["id"] = (nextId++).ToString(CultureInfo.InvariantCulture), ["author"] = Person(account), ["timeSpentSeconds"] = seconds,
+            ["started"] = Issue.Stamp(clock),
+        }));
+
+    public void Move(string key, string to)
+    {
+        lock (gate)
+        {
+            var issue = Get(key);
+            issue.Updated = Tick();
+            issue.Record(issue.Updated, to);
+        }
+    }
+
+    private static FakeResponse Statuses()
+    {
+        var all = new[] { ("To Do", "new"), ("In Progress", "indeterminate"), ("Review", "indeterminate"), ("Done", "done") };
+        var list = new JsonArray([.. all.Select(s => (JsonNode?)new JsonObject { ["name"] = s.Item1, ["statusCategory"] = new JsonObject { ["key"] = s.Item2 } })]);
+        return new FakeResponse(200, Encoding.UTF8.GetBytes(list.ToJsonString()), "application/json");
+    }
+
+    private static JsonObject Person(string account) => new() { ["accountId"] = account, ["displayName"] = "Person " + account };
+
     public ValueTask DisposeAsync() => server.DisposeAsync();
 
     private DateTimeOffset Tick() => clock = clock.AddMinutes(1);
@@ -67,10 +100,35 @@ public sealed class FakeJira : IAsyncDisposable
         var path = request.Url!.AbsolutePath;
         var body = new StreamReader(request.InputStream, Encoding.UTF8).ReadToEnd();
         if (request.HttpMethod != "GET") Writes.Enqueue($"{request.HttpMethod} {path} {body}");
-        lock (gate) return Route(request.HttpMethod, path, body);
+        lock (gate) return Route(request.HttpMethod, path, body) ?? Journal(request.HttpMethod, path, body, request.QueryString) ?? Json(404, new JsonObject());
     }
 
-    private FakeResponse Route(string method, string path, string body)
+    private FakeResponse? Journal(string method, string path, string body, System.Collections.Specialized.NameValueCollection query)
+    {
+        var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        var start = int.TryParse(query["startAt"], out var a) ? a : 0;
+        var size = int.TryParse(query["maxResults"], out var m) ? m : 50;
+        return (method, parts) switch
+        {
+            ("GET", [_, _, _, "issue", var id, "comment"]) => Find(id) is { } i ? Json(200, Issue.Page(i.Comments, "comments", start, size)) : null,
+            ("GET", [_, _, _, "issue", var id, "worklog"]) => Find(id) is { } i ? Json(200, Issue.Page(i.Worklogs, "worklogs", start, size)) : null,
+            ("POST", [_, _, _, "issue", var id, "comment"]) => Find(id) is { } i ? Added(i, i.Comments, JsonNode.Parse(body)!.AsObject()) : null,
+            ("POST", [_, _, _, "issue", var id, "worklog"]) => Find(id) is { } i ? Added(i, i.Worklogs, JsonNode.Parse(body)!.AsObject()) : null,
+            _ => null,
+        };
+    }
+
+    private FakeResponse Added(Issue issue, List<JsonObject> list, JsonObject entry)
+    {
+        entry["id"] = (nextId++).ToString(CultureInfo.InvariantCulture);
+        entry["author"] = Person("acc-bot");
+        entry["created"] = Issue.Stamp(Tick());
+        list.Add(entry);
+        issue.Updated = clock;
+        return Json(201, new JsonObject { ["id"] = entry["id"]!.GetValue<string>() });
+    }
+
+    private FakeResponse? Route(string method, string path, string body)
     {
         var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
         return (method, parts) switch
@@ -82,7 +140,9 @@ public sealed class FakeJira : IAsyncDisposable
             ("PUT", [_, _, _, "issue", var id]) => Find(id) is { } i ? Update(i, body) : Json(404, new JsonObject()),
             ("GET", [_, _, _, "issue", var id, "transitions"]) => Find(id) is { } i ? Transitions(i) : Json(404, new JsonObject()),
             ("POST", [_, _, _, "issue", var id, "transitions"]) => Find(id) is { } i ? Transition(i, body) : Json(404, new JsonObject()),
-            ("GET", [_, _, _, "issue", _, "changelog"]) => Json(200, new JsonObject { ["values"] = new JsonArray() }),
+            ("GET", [_, _, _, "issue", var id, "changelog"]) => Find(id) is { } i ? Json(200, Issue.Page(i.Changelog, "values", 0, 100)) : null,
+            ("GET", [_, _, _, "status"]) => Statuses(),
+            (_, [_, _, _, "issue", _, "comment" or "worklog"]) => null,
             _ => Json(404, new JsonObject()),
         };
     }
@@ -132,8 +192,8 @@ public sealed class FakeJira : IAsyncDisposable
     private FakeResponse Transition(Issue issue, string body)
     {
         var id = JsonNode.Parse(body)!["transition"]!["id"]!.GetValue<string>();
-        issue.Status = id switch { "11" => "To Do", "21" => "In Progress", "31" => "Done", _ => issue.Status };
         issue.Updated = Tick();
+        issue.Record(issue.Updated, id switch { "11" => "To Do", "21" => "In Progress", "31" => "Done", _ => issue.Status });
         return new FakeResponse(204, []);
     }
 
@@ -155,6 +215,10 @@ public sealed class FakeJira : IAsyncDisposable
         public decimal? Points { get; set; }
         public DateTimeOffset Created { get; set; }
         public DateTimeOffset Updated { get; set; }
+        public List<JsonObject> Comments { get; } = [];
+        public List<JsonObject> Worklogs { get; } = [];
+        public List<JsonObject> Changelog { get; } = [];
+        public string? BrokenCreated { get; set; }
 
         public string Category => Status switch { "Done" => "done", "In Progress" => "indeterminate", _ => "new" };
 
@@ -183,12 +247,29 @@ public sealed class FakeJira : IAsyncDisposable
                 ["priority"] = Priority is null ? null : new JsonObject { ["name"] = Priority },
                 ["duedate"] = Due, ["labels"] = new JsonArray([.. Labels.Select(l => (JsonNode?)l)]),
                 ["timeoriginalestimate"] = Estimate, [StoryPoints] = Points,
-                ["created"] = Stamp(Created), ["updated"] = Stamp(Updated),
+                ["created"] = BrokenCreated ?? Stamp(Created), ["updated"] = Stamp(Updated),
+                ["comment"] = Page(Comments, "comments", 0, 2), ["worklog"] = Page(Worklogs, "worklogs", 0, 2),
                 ["project"] = new JsonObject { ["key"] = Project, ["name"] = "Project " + Project },
             },
         };
 
-        private static string Stamp(DateTimeOffset at) => at.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff", CultureInfo.InvariantCulture) + "+0000";
+        public void Record(DateTimeOffset at, string to)
+        {
+            Changelog.Add(new JsonObject
+            {
+                ["id"] = (Changelog.Count + 1).ToString(CultureInfo.InvariantCulture), ["created"] = Stamp(at),
+                ["items"] = new JsonArray((JsonNode)new JsonObject { ["field"] = "status", ["fromString"] = Status, ["toString"] = to }),
+            });
+            Status = to;
+        }
+
+        public static JsonObject Page(List<JsonObject> list, string name, int start, int size) => new()
+        {
+            [name] = new JsonArray([.. list.Skip(start).Take(size).Select(e => (JsonNode?)e.DeepClone())]), ["startAt"] = start, ["maxResults"] = size,
+            ["total"] = list.Count,
+        };
+
+        public static string Stamp(DateTimeOffset at) => at.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff", CultureInfo.InvariantCulture) + "+0000";
 
         public static JsonObject Adf(params string[] paragraphs) => new()
         {
