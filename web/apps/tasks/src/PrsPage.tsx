@@ -34,7 +34,7 @@ export function PrsPage() {
       </div>
       <ErrorBox error={prs.error ? errorMessage(prs.error) : null} />
       {prs.isLoading ? <Skeleton rows={6} /> : rows.length === 0 ? (
-        <Empty>{repos.length === 0 ? t("Workspace chưa gắn repo GitHub nào. Quản trị viên thêm ở Admin Dashboard → Task.") : t("Không có PR nào.")}</Empty>
+        <Empty>{repos.length === 0 ? t("Workspace chưa gắn repo GitHub nào. Quản trị task gắn repo ở Cài đặt.") : t("Không có PR nào.")}</Empty>
       ) : (
         <div className="space-y-2">{rows.map((pr) => <PrCard key={pr.id} pr={pr} repo={byId.get(pr.repoId)} />)}</div>
       )}

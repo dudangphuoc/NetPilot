@@ -8,7 +8,7 @@ viết feature mới cắm vào lõi. Quyết định: [C-57](../00-tong-quan/03
 ## 1. Sơ đồ
 
 ```
-web/apps/tasks (/tasks)        web/apps/admin-dashboard (/tasks)        Claude Code / Codex / Antigravity
+web/apps/tasks (/tasks, /tasks/settings)  admin-dashboard (/tasks)  Claude Code / Codex / Antigravity
         │ gRPC-Web (proto/copilot/v1/tasks*.proto)        │                      │ MCP /mcp (C-37)
         ▼                                                 ▼                      ▼
 Copilot.Modules.Tasks            lõi: task, người, sự kiện, chính sách, extension point
@@ -40,6 +40,12 @@ Khai báo module, lớp và `uses` nằm ở `modules.json`; migration ở `db/t
 
 Bảng `tasks.feature_policies (workspace_id, feature, enabled, settings jsonb, …)`, khoá `(workspace_id, feature)`,
 **mặc định tắt**. Sửa ở Admin Dashboard → Task (RPC `SetTaskPolicy`, quyền `tasks.admin`), không cần phát hành lại.
+
+Phân chia giao diện (D34): Admin Dashboard → Task chỉ giữ bật/tắt feature (chính sách nằm ở dashboard quản trị), mục GitHub
+App cấp máy chủ (quản trị viên hệ thống) và link tới `/tasks/settings`. Cấu hình của workspace (kết nối Jira, chính sách xung
+đột — `settings.conflict` của `tasks-jira`, chế độ GitHub, token, webhook secret, gắn repo) ở trang Cài đặt `/tasks/settings`,
+chỉ cần `tasks.admin` của workspace (không cần quyền quản trị workspace hay Admin Dashboard; kịch bản `tasks_w11_settings_*`
+dùng một vai tuỳ chỉnh chỉ có `tasks.admin`). App Chat hiện mục "Task" ở thanh bên khi `tasks` bật (D35).
 
 - Mọi handler của feature gọi `TaskPolicies.RequireEnabledAsync(ws, feature, ct)`. Feature khác `tasks` chỉ chạy khi
   **cả** `tasks` lẫn feature đó bật; không thì lỗi `TASKS_FEATURE_DISABLED`.
@@ -123,7 +129,7 @@ Người bấm ở /tasks/ ──► ImportJiraIssues | PullJiraStatus (tasks.ad
    `*/5 * * * *`, hai lượt cách nhau ít nhất `TasksJira:MinIntervalMinutes`, mặc định 5). Issue lỗi ghi vào lượt chạy
    (`sync_runs`), mốc vẫn tiến. Không đọc changelog: sự kiện của task mang giờ tạo issue trên Jira.
 2. **Webhook.** Kiểm chữ ký bằng webhook secret của kết nối; sai chữ ký hoặc kết nối lạ đều trả 401. Webhook chỉ cập nhật
-   issue đã nhập; issue mới chỉ vào qua lượt cron, nút "Chạy nhập ngay" (Admin) hoặc "Nhập từ Jira" (`/tasks/`). Issue bị xoá ở Jira chỉ đánh dấu
+   issue đã nhập; issue mới chỉ vào qua lượt cron, nút "Chạy nhập ngay" (`/tasks/settings`) hoặc "Nhập từ Jira" (`/tasks/`). Issue bị xoá ở Jira chỉ đánh dấu
    `deleted_remote_at`, task được giữ.
 3. **Đẩy ra Jira.** Outbox gửi tuần tự theo task, lùi dần khi lỗi (tối đa 60 phút), lỗi cuối ghi `outbox.last_error`.
    Chỉ đẩy tiêu đề, mô tả, người nhận, độ ưu tiên, hạn, ước lượng, story point, nhãn; đổi trạng thái board không tạo
@@ -150,7 +156,7 @@ Người bấm ở /tasks/ ──► ImportJiraIssues | PullJiraStatus (tasks.ad
 ## 7. GitHub: PR, review, merge
 
 - **Hai chế độ theo workspace** (`tasks_github.workspace_settings`, `tasks.admin`, mặc định `app`; C-60):
-  - `app`: **GitHub App** của instance — App ID, Client ID, private key, webhook secret, client secret nhập ở Admin (chỉ quản trị
+  - `app`: **GitHub App** của instance — App ID, Client ID, private key, webhook secret, client secret nhập ở Admin Dashboard (chỉ quản trị
     viên hệ thống, chỉ ghi, niêm phong; ô bí mật để trống giữ giá trị cũ). Gọi API bằng installation token đổi từ JWT RS256;
     merge và review đăng GitHub dùng token người bấm (device flow).
   - `token`: personal access token của workspace (`ghp_…`/`github_pat_…`) + webhook secret riêng, niêm phong với khoá

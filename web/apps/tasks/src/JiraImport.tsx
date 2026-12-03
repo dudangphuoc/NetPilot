@@ -48,7 +48,7 @@ function ImportSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title={t("Nhập từ Jira")} onClose={onClose} footer={footer}>
       <ErrorBox error={connections.error ? errorMessage(connections.error) : run.error ? errorMessage(run.error) : null} />
-      {list.length === 0 && !connections.isLoading && <p className="text-sm text-fg-muted">{t("Chưa có kết nối Jira. Quản trị viên thêm ở Admin Dashboard → Task.")}</p>}
+      {list.length === 0 && !connections.isLoading && <p className="text-sm text-fg-muted">{t("Chưa có kết nối Jira. Quản trị task thêm ở Cài đặt.")}</p>}
       <div className="space-y-3">
         <Field label={t("Kết nối")}>
           <select className="input" value={connectionId} onChange={(e) => setPicked(e.target.value)}>

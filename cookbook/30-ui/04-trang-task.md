@@ -1,7 +1,7 @@
 # 30/04 — Trang Task
 
 App web `/tasks` (mã ở `web/apps/tasks/src`) là nơi người dùng làm việc với task, PR, lịch sử, release, template và thống kê.
-Quản trị viên bật tính năng và nối Jira, GitHub ở Admin Dashboard → Task. Kiến trúc phía server: [20/13](../20-kien-truc/13-quan-ly-task.md).
+Quản trị viên bật tính năng ở Admin Dashboard → Task; quản trị task của workspace (`tasks.admin`) nối Jira, GitHub và gắn repo ở trang Cài đặt `/tasks/settings` (D34). App Chat có mục "Task" ở thanh bên khi workspace bật `tasks` (D35). Kiến trúc phía server: [20/13](../20-kien-truc/13-quan-ly-task.md).
 
 ## 1. Bố cục
 
@@ -15,6 +15,7 @@ Quản trị viên bật tính năng và nối Jira, GitHub ở Admin Dashboard 
 │ Release      │ ĐANG LÀM [thẻ]            │ Lịch sử thay đổi             │              │
 │ Template     │ XONG     [thẻ]            │                              │              │
 │ Thống kê     │ [Tải thêm]                │                              │              │
+│ Cài đặt      │                           │                              │              │
 └──────────────┴───────────────────────────┴──────────────────────────────┴──────────────┘
 ```
 
@@ -22,7 +23,8 @@ Chưa mở task: board chiếm hết chiều ngang, ba cột đứng cạnh nhau
 trái (`lg:w-80`, `xl:w-96`), ba cột xếp chồng; chi tiết luôn là `flex-1` (đo: 1024px → board 320, chi tiết 480;
 1440px → board 384, chi tiết 832 gồm cả chat). Dưới `lg` chỉ hiện một bên (board hoặc chi tiết).
 
-Mỗi mục ở thanh bên chỉ hiện khi chính sách `tasks` **và** feature tương ứng đang bật cho workspace (`features.ts`).
+Mỗi mục ở thanh bên chỉ hiện khi chính sách `tasks` **và** feature tương ứng đang bật cho workspace (`features.ts`);
+mục "Cài đặt" còn cần quyền `tasks.admin` (trường `permission` của `Section`).
 Khi `tasks` tắt, cả app hiện thông báo "Quản lý task chưa bật cho workspace này". Mở thẳng một trang của feature đang
 tắt thì thấy "Tính năng này chưa bật cho workspace này".
 
@@ -37,6 +39,7 @@ tắt thì thấy "Tính năng này chưa bật cho workspace này".
 | `/releases`, `/releases/<id>` | `ReleasesPage.tsx`, `ReleasePage.tsx` | `tasks-history` | Danh sách release, tạo release mới, sửa nháp, publish, lịch sử sửa |
 | `/templates` | `TemplatesPage.tsx` | `tasks-reports` | Tải DOCX, sửa section, xem trước, chọn task rồi xuất PDF |
 | `/stats` | `StatsPage.tsx` | `tasks-quality` | Bảng chỉ số theo người và tháng, tính lại, xuất PDF |
+| `/settings` | `SettingsPage.tsx`, `Settings*.tsx` | `tasks` + quyền `tasks.admin` | Cấu hình Jira, GitHub, repo của workspace (mục 4) |
 
 ### Board theo sprint (D30)
 
@@ -112,19 +115,30 @@ Khi workspace bật `tasks-github`, agent thấy các tool:
 `pr_review_submit` có side effect nên mặc định cần duyệt (ở Chatbox hoặc Admin Dashboard). Review được lưu với nguồn `site`
 và tên client (ví dụ `claude-code`), hiện trong thẻ PR và dòng thời gian. Ví dụ câu lệnh cho agent: "Review các PR của task ABC-12 rồi gửi kết quả".
 
-## 4. Admin Dashboard → Task
+## 4. Trang Cài đặt `/tasks/settings` (D34)
 
-Trang `/tasks` của Admin Dashboard (`web/apps/admin-dashboard/src/pages/Tasks.tsx`, phần Jira ở `TasksJira.tsx`), cần `tasks.admin`.
+Chỉ `tasks.admin` của workspace thấy mục "Cài đặt" và mở được trang (người khác thấy "Chỉ quản trị task của workspace mở
+được trang Cài đặt."); không cần quyền quản trị workspace hay Admin Dashboard. Mọi RPC trang dùng đòi `tasks.admin` (đọc:
+`tasks.read`), kịch bản `tasks_w11_settings_*`. Khối nào cần feature đang tắt thì hiện "Tính năng X đang tắt, nhờ quản trị
+viên bật ở Admin Dashboard." (`SettingsFeatureOff.tsx`). Bố cục một cột `max-w-4xl`; đo không tràn ngang ở 1024px và 375px.
+
+| Khối | File | Nội dung |
+|---|---|---|
+| Chính sách xung đột Jira | `SettingsJiraConflict.tsx` | Thủ công (người dùng chọn trong task), Jira thắng, Copilot thắng (`settings.conflict` của policy `tasks-jira`) |
+| Kết nối Jira | `SettingsJiraConnections.tsx`, `SettingsJiraForm.tsx`, `SettingsJiraRuns.tsx` | Thêm/sửa kết nối: địa chỉ `https://<site>.atlassian.net`, email tài khoản dịch vụ, API token, JQL, loại issue khi tạo từ Copilot, trường story point, lịch cron + múi giờ, webhook secret. Thử kết nối, "Chạy nhập ngay", xem các lần đồng bộ, Webhook URL từng kết nối |
+| Cách kết nối GitHub | `SettingsGitHubMode.tsx`, `SettingsGitHubTest.tsx` | Chế độ của workspace: **GitHub App** (App của máy chủ) hoặc **Personal access token** (token + webhook secret); nút Thử kết nối. Chế độ token ẩn nút "Nối GitHub" ở `/tasks/` |
+| Repo GitHub của workspace | `SettingsGitHubRepos.tsx`, `SettingsGitHubAppRepo.tsx`, `SettingsGitHubTokenRepo.tsx` | Chế độ App: tài khoản GitHub của bạn (nối qua device flow), chọn installation + `owner/repo`; báo khi App máy chủ chưa cấu hình. Chế độ token: `owner/repo`. Mỗi repo hiện lần đối soát cuối |
+| Đăng ký webhook | `SettingsWebhookGuide.tsx` | Webhook Jira; token: URL `/hooks/github?workspace=<id>` và các bước tạo token/webhook; App: cài App vào tổ chức rồi gắn repo |
+
+## 5. Admin Dashboard → Task
+
+Trang `/tasks` của Admin Dashboard (`web/apps/admin-dashboard/src/pages/Tasks.tsx`, `TasksGitHub.tsx`), cần `tasks.admin`.
 
 | Phần | Nội dung |
 |---|---|
-| Tính năng | Bật/tắt `tasks` và năm feature cho workspace (mặc định tắt); feature hiện "chưa có hiệu lực" khi `tasks` tắt; link mở trang Task |
+| Tính năng | Bật/tắt `tasks` và năm feature cho workspace (mặc định tắt, luật 9: chính sách ở dashboard quản trị); feature hiện "chưa có hiệu lực" khi `tasks` tắt; link mở trang Task |
 | Nạp lịch sử vào Tri thức | Gợi ý dưới `tasks-history`: muốn nạp dòng thời gian vào Tri thức thì tạo ở Admin → Tri thức một connector loại **API đẩy** (`push`), phạm vi workspace, tên đúng `tasks-history`, để bật. Không có connector này thì không nạp gì (chỉ cảnh báo ở log máy chủ). Mỗi dự án × tháng là một tài liệu `tasks-history/<KEY>/<yyyy-MM>.md` (task không dự án: `workspace`); mọi thành viên đọc tri thức thấy được (C-59) |
-| GitHub | Chọn chế độ của workspace (`tasks.admin`): **Personal access token** (dán token + webhook secret, nút Thử kết nối, URL webhook repo `/hooks/github?workspace=<id>`) hoặc **GitHub App** (App ID, Client ID, private key, webhook secret, client secret — chỉ quản trị viên hệ thống, chỉ ghi). Chế độ token ẩn nút "Nối GitHub" ở `/tasks/` |
-| Tài khoản GitHub của bạn | Nối tài khoản qua device flow (cần để gắn repo và merge) |
-| Repo GitHub của workspace | Gắn repo bằng installation id + `owner/repo`; mỗi repo hiện lần đối soát cuối |
-| Kết nối Jira | Thêm/sửa kết nối: địa chỉ `https://<site>.atlassian.net`, email tài khoản dịch vụ, API token, JQL, loại issue khi tạo từ Copilot, trường story point, lịch cron + múi giờ, webhook secret. Thử kết nối, "Chạy nhập ngay", xem các lần đồng bộ |
-| Đăng ký webhook Jira | Webhook URL của từng kết nối và hướng dẫn tạo webhook trên Jira (sự kiện Issue created, updated, deleted) |
-| Chính sách xung đột Jira | Thủ công (người dùng chọn trong task), Jira thắng, Copilot thắng |
+| Kết nối Jira, GitHub và repo | Link "Cấu hình Jira, GitHub, repo ở trang Task" tới `/tasks/settings` |
+| GitHub App của máy chủ | Trạng thái App; quản trị viên hệ thống nhập App ID, Client ID, private key, webhook secret, client secret (chỉ ghi) và xem hướng dẫn tạo App (Webhook URL `/hooks/github`) |
 
 Token, khoá và secret không bao giờ hiện lại sau khi lưu; để trống khi sửa là giữ giá trị cũ.
