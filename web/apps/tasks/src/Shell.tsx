@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { BarChart3, FileText, GitPullRequest, History, ListTodo, LogOut, Menu, Rocket } from "lucide-react";
 import { api, errorMessage } from "@copilot/client";
 import { cx, ErrorBox, LanguageSwitch, Logo, Skeleton, t, ThemeToggle, useSession } from "@copilot/ui";
-import { usePolicies } from "./features";
+import { usePolicies, type FeatureKey } from "./features";
 
 const icons: Record<string, ReactNode> = {
   "/": <ListTodo size={16} />, "/prs": <GitPullRequest size={16} />, "/history": <History size={16} />,
@@ -51,6 +51,16 @@ export function Shell() {
           : !on("tasks") ? <Disabled />
           : <Outlet />}
       </main>
+    </div>
+  );
+}
+
+export function FeatureGate({ feature, children }: { feature: FeatureKey; children: ReactNode }) {
+  const { on } = usePolicies();
+  if (on(feature)) return <>{children}</>;
+  return (
+    <div className="grid flex-1 place-items-center p-6">
+      <div className="max-w-md rounded-xl border border-line bg-surface p-6 text-center text-sm text-fg-muted">{t("Tính năng này chưa bật cho workspace này.")}</div>
     </div>
   );
 }

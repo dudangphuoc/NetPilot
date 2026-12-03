@@ -8,10 +8,10 @@ export type Section = { to: string; label: string; feature: FeatureKey; built: b
 
 export const sections: Section[] = [
   { to: "/", label: "Task", feature: "tasks", built: true },
-  { to: "/prs", label: "PR", feature: "tasks-github", built: false },
-  { to: "/history", label: "Lịch sử", feature: "tasks-history", built: false },
-  { to: "/releases", label: "Release", feature: "tasks-history", built: false },
-  { to: "/templates", label: "Template", feature: "tasks-reports", built: false },
+  { to: "/prs", label: "PR", feature: "tasks-github", built: true },
+  { to: "/history", label: "Lịch sử", feature: "tasks-history", built: true },
+  { to: "/releases", label: "Release", feature: "tasks-history", built: true },
+  { to: "/templates", label: "Template", feature: "tasks-reports", built: true },
   { to: "/stats", label: "Thống kê", feature: "tasks-quality", built: false },
 ];
 

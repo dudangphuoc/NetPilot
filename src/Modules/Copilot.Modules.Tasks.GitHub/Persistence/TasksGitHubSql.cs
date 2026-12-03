@@ -86,6 +86,9 @@ public static partial class TasksGitHubSql
     [SqlQuery("Tasks_github/ListItemPrs.sql")]
     public static partial Task<List<TaskPrRow>> ListItemPrsAsync(this IReadSession db, Guid workspaceId, Guid itemId, CancellationToken ct);
 
+    [SqlQuery("Tasks_github/ListWorkspacePrs.sql")]
+    public static partial Task<List<TaskPrRow>> ListWorkspacePrsAsync(this IReadSession db, Guid workspaceId, string state, int limit, CancellationToken ct);
+
     [SqlQuery("Tasks_github/ListMergedPrs.sql")]
     public static partial Task<List<TaskPrRow>> ListMergedPrsAsync(this IReadSession db, Guid workspaceId, DateTimeOffset from, DateTimeOffset to,
         CancellationToken ct);

@@ -145,7 +145,12 @@ message SaveTaskGitHubRepoResponse {
 
 message ListTaskPrsRequest {
   string workspace_id = 1;
+  // Empty: every PR of the workspace repos, latest GitHub activity first.
   string item_id = 2;
+  // Workspace listing only: empty (any) | open | closed | merged.
+  string state = 3;
+  // Workspace listing only: 1–500, default 200.
+  int32 limit = 4;
 }
 
 message ListTaskPrsResponse {

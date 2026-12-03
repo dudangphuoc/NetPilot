@@ -6,9 +6,12 @@ import { ErrorBox, RelTime, Skeleton, t, useWorkspaceId } from "@copilot/ui";
 import { TaskForm } from "./TaskForm";
 import { TaskEvents } from "./TaskEvents";
 import { ChatWidget } from "./ChatWidget";
+import { TaskPrs } from "./TaskPrs";
+import { usePolicies } from "./features";
 
 export function TaskDetail({ itemId }: { itemId: string }) {
   const ws = useWorkspaceId();
+  const { on } = usePolicies();
   const item = useQuery({ queryKey: ["task-item", ws, itemId], queryFn: () => api.tasks.getTaskItem({ workspaceId: ws, id: itemId }), enabled: !!ws });
   const row = item.data?.item;
   return (
@@ -25,6 +28,7 @@ export function TaskDetail({ itemId }: { itemId: string }) {
               {row.deletedRemoteAt && <div className="mt-2 rounded-md border border-line bg-surface-2 px-3 py-2 text-xs text-danger">{t("Issue gốc đã bị xoá ở hệ thống nguồn; task được giữ lại.")}</div>}
             </div>
             <TaskForm key={`${row.id}:${row.version}`} item={row} onReload={() => void item.refetch()} />
+            {on("tasks-github") && <TaskPrs itemId={row.id} />}
             <TaskEvents itemId={row.id} version={row.version} />
           </>
         )}

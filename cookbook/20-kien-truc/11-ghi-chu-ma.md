@@ -117,3 +117,5 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
 - `Status` (landing): dưới 50 run trong 24 giờ thì ẩn các ô số run, số lời gọi tool và thời gian chạy trung vị; số nhỏ
   nói lên ít và trông như thổi phồng.
 - `errors.ts` (`@copilot/ui`): bản dịch lỗi được tính lúc gọi, không tính lúc nạp module, để theo ngôn ngữ hiện tại.
+- `ReleasePage` (Task): release đầu tiên có `range_from` rỗng; gửi lại rỗng khi lưu nháp/sửa bản publish thì server lấy
+  `range_to` của bản publish gần nhất làm điểm đầu ⇒ `range: from must be before to`. Web gửi epoch khi `rangeFrom` rỗng.
