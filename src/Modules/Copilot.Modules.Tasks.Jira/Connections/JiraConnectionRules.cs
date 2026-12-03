@@ -15,6 +15,7 @@ public static partial class JiraConnectionRules
             Name = c.Name.Trim(), AuthEmail = c.AuthEmail.Trim(), Jql = c.Jql.Trim(), StoryPointField = c.StoryPointField.Trim(),
             IssueType = c.IssueType.Trim() is { Length: > 0 } t ? t : "Task", Cron = c.Cron.Trim() is { Length: > 0 } cron ? cron : JiraSchedule.DefaultCron,
             Timezone = c.Timezone.Trim() is { Length: > 0 } tz ? tz : "UTC", ApiToken = c.ApiToken?.Trim() is { Length: > 0 } token ? token : null,
+            WebhookSecret = c.WebhookSecret?.Trim() is { Length: > 0 } hook ? hook : null,
         };
         Check(errors, "name", next.Name.Length is >= 1 and <= 100, "1–100 characters");
         Check(errors, "auth_email", next.AuthEmail.Length is >= 3 and <= 254 && next.AuthEmail.Contains('@'), "The service account e-mail");
@@ -23,6 +24,7 @@ public static partial class JiraConnectionRules
         Check(errors, "issue_type", next.IssueType.Length <= 60, "At most 60 characters");
         Check(errors, "api_token", c.Id is not null || next.ApiToken is not null, "Required for a new connection");
         Check(errors, "api_token", next.ApiToken is null || next.ApiToken.Length <= 1000, "At most 1000 characters");
+        Check(errors, "webhook_secret", next.WebhookSecret is null || next.WebhookSecret.Length is >= 16 and <= 200, "16–200 characters");
         if (errors.Count > 0) throw new ValidationException(errors);
         JiraSchedule.Validate(next.Cron, next.Timezone, now, options.MinIntervalMinutes);
         return next with { BaseUrl = JiraSite.Normalize(c.BaseUrl, options.AllowAnyHost) };

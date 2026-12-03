@@ -1,4 +1,5 @@
 using Copilot.Cqrs;
+using Copilot.Modules.Tasks.Jira.Conflicts;
 using Copilot.Modules.Tasks.Jira.Connections;
 using Copilot.Modules.Tasks.Jira.Persistence;
 using Google.Protobuf.WellKnownTypes;
@@ -12,7 +13,8 @@ public sealed class TasksJiraGrpcService(IMediator mediator) : V1.TasksJiraServi
     public override async Task<V1.SaveJiraConnectionResponse> SaveJiraConnection(V1.SaveJiraConnectionRequest r, ServerCallContext context)
     {
         var id = await mediator.Send(new SaveJiraConnectionCommand(Ws(r.WorkspaceId), ProtoIds.ParseOptional(r.Id, "id"), r.Name, r.BaseUrl, r.AuthEmail,
-            r.ApiToken is { Length: > 0 } token ? token : null, r.Jql, r.StoryPointField, r.IssueType, r.Cron, r.Timezone, r.Enabled), context.CancellationToken);
+            r.ApiToken is { Length: > 0 } token ? token : null, r.Jql, r.StoryPointField, r.IssueType, r.Cron, r.Timezone, r.Enabled,
+            r.WebhookSecret is { Length: > 0 } hook ? hook : null), context.CancellationToken);
         return new V1.SaveJiraConnectionResponse { Id = id.ToString() };
     }
 
@@ -46,6 +48,24 @@ public sealed class TasksJiraGrpcService(IMediator mediator) : V1.TasksJiraServi
         return response;
     }
 
+    public override async Task<V1.ListJiraConflictsResponse> ListJiraConflicts(V1.ListJiraConflictsRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListJiraConflictsQuery(Ws(r.WorkspaceId)), context.CancellationToken);
+        var response = new V1.ListJiraConflictsResponse();
+        response.Conflicts.AddRange(rows.Select(c => new V1.JiraConflict
+        {
+            ItemId = c.ItemId.ToString(), JiraKey = c.JiraKey, Field = c.Field, Base = c.Base ?? "", Local = c.Local ?? "", Remote = c.Remote ?? "",
+            At = Timestamp.FromDateTimeOffset(c.At),
+        }));
+        return response;
+    }
+
+    public override async Task<V1.ResolveJiraConflictResponse> ResolveJiraConflict(V1.ResolveJiraConflictRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new ResolveJiraConflictCommand(Ws(r.WorkspaceId), ProtoIds.Parse(r.ItemId, "item_id"), r.Field, r.Keep), context.CancellationToken);
+        return new V1.ResolveJiraConflictResponse();
+    }
+
     private static Guid Ws(string value) => ProtoIds.Parse(value, "workspace_id");
 
     private static Timestamp? Time(DateTimeOffset? at) => at is { } t ? Timestamp.FromDateTimeOffset(t) : null;
@@ -55,6 +75,6 @@ public sealed class TasksJiraGrpcService(IMediator mediator) : V1.TasksJiraServi
         Id = c.Id.ToString(), Name = c.Name, BaseUrl = c.BaseUrl, AuthEmail = c.AuthEmail, Jql = c.Jql, StoryPointField = c.StoryPointField,
         IssueType = c.IssueType, Cron = c.Cron, Timezone = c.Timezone, Enabled = c.Enabled, Cursor = Time(c.Cursor), NextRunAt = Time(c.NextRunAt),
         RunRequestedAt = Time(c.RunRequestedAt), LastRunId = c.LastRunId?.ToString() ?? "", CreatedAt = Timestamp.FromDateTimeOffset(c.CreatedAt),
-        UpdatedAt = Timestamp.FromDateTimeOffset(c.UpdatedAt),
+        UpdatedAt = Timestamp.FromDateTimeOffset(c.UpdatedAt), HasWebhookSecret = c.HasWebhookSecret,
     };
 }

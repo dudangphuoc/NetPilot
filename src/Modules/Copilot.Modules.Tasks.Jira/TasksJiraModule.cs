@@ -1,4 +1,5 @@
 using Copilot.Harness;
+using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Jira.Client;
 using Copilot.Modules.Tasks.Jira.Generated;
 using Copilot.Modules.Tasks.Jira.Sync;
@@ -26,6 +27,10 @@ public sealed class TasksJiraModule : IHarnessModule
         services.AddSingleton<JiraRunner>();
         services.AddScoped<JiraFieldMap>();
         services.AddScoped<JiraIssueSync>();
+        services.AddScoped<JiraLinker>();
+        services.AddScoped<ITaskSyncTarget, JiraSyncTarget>();
+        services.AddSingleton<JiraPusher>();
+        services.AddSingleton<JiraInbox>();
         services.AddHostedService<JiraWorker>();
         services.AddGeneratedHandlers();
     }

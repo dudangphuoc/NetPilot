@@ -395,3 +395,14 @@ Review chỉ trả lỗi chặn; nit vào BACKLOG. Một vòng sửa ở commit 
 - DEVIATION: W2 chỉ nhận site `https://*.atlassian.net` (Q1 Cloud), không theo redirect; `TasksJira:AllowAnyHost=true` chỉ cho kịch bản (FakeJira trên 127.0.0.1).
 - DEVIATION: W2 bình luận và worklog chưa đồng bộ (lõi chưa có API ghi `item_comments`/`item_worklogs`) — BACKLOG.
 - DEVIATION: W2 tên RPC không tiền tố `Task` (`SaveJiraConnection`…): service riêng `TasksJiraService`, tên message đã duy nhất trong package.
+
+### W3 — 2026-12-03
+- Kiểm chung: build `Copilot.slnx` → `0 Error(s)`; CodeGate → `gate: 0 enforced violations (0 new, 0 in baseline, 0 fixed)`; `buf lint` → OK; slnx đủ mọi csproj.
+- Chạy ngoài stack (Postgres tạm `copilot/postgres:age`, đã xoá): `db_migrations_applied` (43) PASS; mọi `tasks_*` và `tasks_jira_*` PASS, gồm 6 kịch bản `tasks_jira_sync_*` (tạo issue từ task Copilot, đẩy sửa không vòng lặp, kéo sửa từ Jira, xung đột theo chính sách manual/jira_wins/copilot_wins + ResolveJiraConflict, webhook sai chữ ký bị từ chối, issue xoá chỉ đánh dấu); tổng 203/222, 19 FAIL môi trường như W2.
+- Migration `db/tasks_jira/202612032010_tasks_jira_sync.sql` (`outbox`, `inbox`, `links.conflict`, `connections.webhook_secret`).
+- Chưa kiểm: mã HTTP 401/202 của `POST /hooks/jira/{id}` qua Server thật (kịch bản gọi thẳng `ReceiveJiraWebhookCommand`); lượt `(stack)` do phiên chính (D16).
+- DEVIATION: W3 webhook chỉ cập nhật issue đã có link; issue mới chỉ vào qua polling (tôn trọng JQL).
+- DEVIATION: W3 webhook secret do admin nhập (`SaveJiraConnection.webhook_secret`, niêm phong, chỉ ghi); sai chữ ký và connection lạ cùng trả 401.
+- DEVIATION: W3 trạng thái đẩy bằng transition có `to.name` trùng tên trạng thái Copilot (không có bảng ánh xạ); không có ⇒ lỗi ghi ở `outbox.last_error`, lùi tối đa 60 phút.
+- DEVIATION: W3 `ResolveJiraConflict(keep=jira)` đặt `base` = giá trị Copilot rồi xếp `inbox` đọc lại issue; `keep=copilot` đặt `base` = giá trị Jira rồi xếp `outbox`. Task tạo ở Copilot trong dự án nối Jira được đổi key theo key Jira (giữ key cũ nếu key Jira đã có).
+- DEVIATION: W3 Markdown → ADF chỉ tạo đoạn văn + code block (định dạng inline giữ nguyên ký tự); nhãn có khoảng trắng đổi thành `_` khi đẩy.

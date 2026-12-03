@@ -14,6 +14,9 @@ service TasksJiraService {
   rpc ListJiraConnections(ListJiraConnectionsRequest) returns (ListJiraConnectionsResponse);
   rpc RunJiraImport(RunJiraImportRequest) returns (RunJiraImportResponse);
   rpc ListJiraSyncRuns(ListJiraSyncRunsRequest) returns (ListJiraSyncRunsResponse);
+  // Fields both sides changed while the conflict policy (tasks-jira settings {"conflict": "manual|jira_wins|copilot_wins"}) is manual.
+  rpc ListJiraConflicts(ListJiraConflictsRequest) returns (ListJiraConflictsResponse);
+  rpc ResolveJiraConflict(ResolveJiraConflictRequest) returns (ResolveJiraConflictResponse);
 }
 
 // The API token is write-only: it is never returned.
@@ -37,6 +40,8 @@ message JiraConnection {
   string last_run_id = 14;
   google.protobuf.Timestamp created_at = 15;
   google.protobuf.Timestamp updated_at = 16;
+  // The webhook secret is write-only too; register POST /hooks/jira/<id> in Jira with it.
+  bool has_webhook_secret = 17;
 }
 
 message JiraSyncRun {
@@ -72,6 +77,8 @@ message SaveJiraConnectionRequest {
   string cron = 10;
   string timezone = 11;
   bool enabled = 12;
+  // Secret Jira signs webhooks with (X-Hub-Signature: sha256=…); empty on update keeps the stored one.
+  string webhook_secret = 13;
 }
 
 message SaveJiraConnectionResponse {
@@ -112,3 +119,33 @@ message ListJiraSyncRunsRequest {
 message ListJiraSyncRunsResponse {
   repeated JiraSyncRun runs = 1;
 }
+
+message JiraConflict {
+  string item_id = 1;
+  string jira_key = 2;
+  // title | description | status | assignee | priority | due | estimate | story_points | labels
+  string field = 3;
+  // Values as compared by the sync (assignee = Jira accountId, labels = JSON array); empty = none.
+  string base = 4;
+  string local = 5;
+  string remote = 6;
+  google.protobuf.Timestamp at = 7;
+}
+
+message ListJiraConflictsRequest {
+  string workspace_id = 1;
+}
+
+message ListJiraConflictsResponse {
+  repeated JiraConflict conflicts = 1;
+}
+
+message ResolveJiraConflictRequest {
+  string workspace_id = 1;
+  string item_id = 2;
+  string field = 3;
+  // jira | copilot: the side whose value both sides end with.
+  string keep = 4;
+}
+
+message ResolveJiraConflictResponse {}

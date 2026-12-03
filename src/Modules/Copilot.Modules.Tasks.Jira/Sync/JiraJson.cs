@@ -5,6 +5,7 @@ namespace Copilot.Modules.Tasks.Jira.Sync;
 
 [JsonSerializable(typeof(string[]))]
 [JsonSerializable(typeof(Dictionary<string, string?>))]
+[JsonSerializable(typeof(Dictionary<string, JiraConflictValue>))]
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower)]
 public sealed partial class JiraJson : JsonSerializerContext
 {
@@ -17,4 +18,10 @@ public sealed partial class JiraJson : JsonSerializerContext
 
     public static Dictionary<string, string?> Snapshot(string? json) =>
         string.IsNullOrEmpty(json) ? [] : JsonSerializer.Deserialize(json, Default.DictionaryStringString) ?? [];
+
+    public static string? Of(Dictionary<string, JiraConflictValue> v) => v.Count == 0 ? null : JsonSerializer.Serialize(v, Default.DictionaryStringJiraConflictValue);
+
+    public static Dictionary<string, JiraConflictValue> Conflicts(string? json) =>
+        string.IsNullOrEmpty(json) ? new(StringComparer.Ordinal)
+            : new(JsonSerializer.Deserialize(json, Default.DictionaryStringJiraConflictValue) ?? [], StringComparer.Ordinal);
 }

@@ -84,7 +84,7 @@ public sealed class JiraRunner(JiraTransactions tx, JiraClientFactory clients, I
         {
             issue = JiraIssueParser.Parse(raw, connection.StoryPointField);
             var parsed = issue;
-            tally.Count(await tx.WriteAsync(sp => sp.GetRequiredService<JiraIssueSync>().ApplyAsync(connection, parsed, ct), ct));
+            tally.Count(await tx.WriteAsync(sp => sp.GetRequiredService<JiraIssueSync>().ApplyAsync(connection, parsed, false, ct), ct));
             return (issue.Updated, false);
         }
         catch (Exception e) when (!ct.IsCancellationRequested)

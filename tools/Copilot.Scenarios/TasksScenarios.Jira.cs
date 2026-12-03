@@ -22,6 +22,7 @@ public static class TasksJiraScenarios
         yield return new("tasks_jira_imports_issues", () => Import(f, state));
         yield return new("tasks_jira_reimport_no_duplicates", () => Reimport(f, state));
         yield return new("tasks_jira_secret_never_listed", () => Secret(f, state));
+        foreach (var s in TasksJiraSyncScenarios.All(f, state)) yield return s;
         yield return new("tasks_jira_cleanup", async () => { await jira.DisposeAsync(); return null; });
     }
 
