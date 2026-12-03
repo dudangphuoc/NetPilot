@@ -1459,7 +1459,7 @@ export const en: Record<string, string> = {
   "Giá trị chung trước đó": "Previous shared value",
   "Giữ giá trị Copilot": "Keep the Copilot value",
   "Giữ giá trị Jira": "Keep the Jira value",
-  "JQL (không có ORDER BY)": "JQL (without ORDER BY)",
+  "JQL (bắt buộc, ORDER BY tự bỏ)": "JQL (required, ORDER BY is dropped)",
   "Jira thắng": "Jira wins",
   "Jira": "Jira",
   "Khi cùng một trường bị sửa ở cả Copilot và Jira giữa hai lần đồng bộ.": "When the same field is changed in both Copilot and Jira between two syncs.",
