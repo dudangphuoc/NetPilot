@@ -12,7 +12,7 @@ if (db is not null)
 }
 if (options.ServerUrl is { } url && options.ApiKey is { } key) scenarios.AddRange(GrpcScenarios.All(url, key, options.KnowledgeDir));
 var results = new List<ScenarioResult>();
-foreach (var scenario in scenarios) results.Add(await scenario.RunAsync());
+foreach (var scenario in scenarios.Where(s => options.Only is not { Length: > 0 } only || only.Any(p => s.Name.StartsWith(p, StringComparison.Ordinal)))) results.Add(await scenario.RunAsync());
 foreach (var r in results) Console.WriteLine($"{(r.Passed ? "PASS" : "FAIL")} {r.Name}{(r.Passed ? "" : " — " + r.Detail)}");
 Console.WriteLine($"{results.Count(r => r.Passed)}/{results.Count} passed");
 return results.All(r => r.Passed) ? 0 : 1;

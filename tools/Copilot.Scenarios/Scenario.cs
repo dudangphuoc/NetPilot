@@ -2,6 +2,8 @@ namespace Copilot.Scenarios;
 
 public sealed class Scenario(string name, Func<Task<string?>> body)
 {
+    public string Name => name;
+
     public async Task<ScenarioResult> RunAsync()
     {
         try
