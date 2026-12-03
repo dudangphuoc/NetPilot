@@ -105,14 +105,14 @@ public static class TasksW10JiraScenarios
         var cursor = await CursorAsync(f, s);
         var run = await ImportAsync(f, s, "project = JRA AND labels is EMPTY");
         var again = await ImportAsync(f, s, null);
-        var bad = await Throws<ValidationException>(() => f.As(f.Gina, m => m.Send(new ImportJiraIssuesCommand(s.Workspace, s.Connection, "project = JRA ORDER BY key")).AsTask()));
+        var bad = await Throws<ValidationException>(() => f.As(f.Gina, m => m.Send(new ImportJiraIssuesCommand(s.Workspace, s.Connection, "ORDER BY key")).AsTask()));
         var item = await ByKeyAsync(f, s, added.Key);
         var link = await LinkAsync(f, s.Workspace, item.Id);
         return Expect(run.Run is { Trigger: "manual", Status: "succeeded", Created: 1 }, $"import: {run.Run.Trigger} {run.Run.Status} c={run.Run.Created} {run.Run.Error}")
             ?? Expect(run.Search?.Contains("(project = JRA AND labels is EMPTY)", StringComparison.Ordinal) == true, $"search: {run.Search}")
             ?? Expect(again.Run is { Created: 0, Status: "succeeded" } && again.Search?.Contains("(project = JRA)", StringComparison.Ordinal) == true,
                 $"default JQL: c={again.Run.Created} {again.Search}")
-            ?? Expect(bad?.Metadata.ContainsKey("jql") == true, "JQL with ORDER BY accepted")
+            ?? Expect(bad?.Metadata.ContainsKey("jql") == true, "JQL without a filter accepted")
             ?? Expect(item is { Status: "In Progress", StatusCategory: "in_progress" } && link?.JiraStatus == "In Progress", $"imported: {item.Status} / {link?.JiraStatus}")
             ?? Expect(await CursorAsync(f, s) == cursor, "a manual import moved the poll cursor");
     }

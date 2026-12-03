@@ -34,7 +34,7 @@ export function SettingsJiraForm({ connection, onDone }: { connection?: JiraConn
           <input className="input mono" type="password" value={form.apiToken} onChange={set("apiToken")} autoComplete="new-password" />
         </Field>
       </div>
-      <Field label={t("JQL (không có ORDER BY)")}><textarea className="input mono min-h-16 text-xs" value={form.jql} onChange={set("jql")} placeholder="project = ABC AND statusCategory != Done" /></Field>
+      <Field label={t("JQL (bắt buộc, ORDER BY tự bỏ)")}><textarea className="input mono min-h-16 text-xs" value={form.jql} onChange={set("jql")} placeholder="project = ABC AND statusCategory != Done" /></Field>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Field label={t("Trường story point")}><input className="input mono" value={form.storyPointField} onChange={set("storyPointField")} placeholder="customfield_10016" /></Field>
         <Field label={t("Loại issue khi tạo từ Copilot")}><input className="input" value={form.issueType} onChange={set("issueType")} /></Field>

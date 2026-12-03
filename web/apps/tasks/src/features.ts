@@ -19,7 +19,7 @@ export const settingsSections = ["general", "access", "fields", "workflows", "in
 export type SettingsSection = (typeof settingsSections)[number];
 
 export const settingsLabels: Record<SettingsSection, string> = {
-  general: "Chung",
+  general: "Thông tin chung",
   access: "Quyền truy cập",
   fields: "Trường",
   workflows: "Workflow",

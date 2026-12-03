@@ -12,7 +12,7 @@ public static partial class JiraConnectionRules
         var errors = new Dictionary<string, string>();
         var next = c with
         {
-            Name = c.Name.Trim(), AuthEmail = c.AuthEmail.Trim(), Jql = c.Jql.Trim(), StoryPointField = c.StoryPointField.Trim(),
+            Name = c.Name.Trim(), AuthEmail = c.AuthEmail.Trim(), Jql = WithoutOrder(c.Jql), StoryPointField = c.StoryPointField.Trim(),
             IssueType = c.IssueType.Trim() is { Length: > 0 } t ? t : "Task", Cron = c.Cron.Trim() is { Length: > 0 } cron ? cron : JiraSchedule.DefaultCron,
             Timezone = c.Timezone.Trim() is { Length: > 0 } tz ? tz : "UTC", ApiToken = c.ApiToken?.Trim() is { Length: > 0 } token ? token : null,
             WebhookSecret = c.WebhookSecret?.Trim() is { Length: > 0 } hook ? hook : null,
@@ -31,11 +31,13 @@ public static partial class JiraConnectionRules
     }
 
     public static string Jql(string jql) =>
-        JqlValid(jql) ? jql : throw new ValidationException(new Dictionary<string, string> { ["jql"] = JqlRule });
+        WithoutOrder(jql) is var clean && JqlValid(clean) ? clean : throw new ValidationException(new Dictionary<string, string> { ["jql"] = JqlRule });
 
-    private const string JqlRule = "1–2000 characters, without ORDER BY (the sync orders by updated)";
+    private const string JqlRule = "Required, 1–2000 characters, e.g. project = ABC";
 
-    private static bool JqlValid(string jql) => jql.Length is >= 1 and <= 2000 && !OrderBy().IsMatch(jql);
+    private static bool JqlValid(string jql) => jql.Length is >= 1 and <= 2000;
+
+    public static string WithoutOrder(string jql) => (OrderBy().Match(jql) is { Success: true } m ? jql[..m.Index] : jql).Trim();
 
     private static void Check(Dictionary<string, string> errors, string field, bool ok, string message)
     {
