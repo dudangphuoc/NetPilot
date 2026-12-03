@@ -19,6 +19,7 @@ public static class TasksW10SprintsScenarios
         yield return new("tasks_w10_sprint_create_assign_list_backlog", () => AssignFlow(f));
         yield return new("tasks_w10_sprint_rules_and_close", () => Rules(f));
         yield return new("tasks_w10_sprint_outsider_and_other_workspace_blocked", () => Isolation(f));
+        yield return new("tasks_w10_sprint_dropped_when_task_leaves_project", () => ProjectMove(f));
     }
 
     private static async Task<string?> AssignFlow(RunsFixture f)
@@ -97,6 +98,25 @@ public static class TasksW10SprintsScenarios
             ?? Expect(crossAssign is not null, "a task of another workspace joined the sprint")
             ?? Expect(after.SprintId == sprint.Id, $"sprint of the task after the attempts: {after.SprintId}");
     }
+
+    private static async Task<string?> ProjectMove(RunsFixture f)
+    {
+        var (ws, _, project) = await SeedAsync(f, TaskFeatures.Core);
+        var projectSprint = await f.As(f.Frank, m => m.Send(new CreateTaskSprintCommand(ws, project, "Dự án", Start, End, "active")).AsTask());
+        var shared = await f.As(f.Frank, m => m.Send(new CreateTaskSprintCommand(ws, null, "Chung", Start, End, "active")).AsTask());
+        var a = await f.As(f.Frank, m => m.Send(new CreateTaskItemCommand(ws, "A", "", project, null, null, null, null, null, null, null, [], projectSprint.Id)).AsTask());
+        var b = await f.As(f.Frank, m => m.Send(new CreateTaskItemCommand(ws, "B", "", project, null, null, null, null, null, null, null, [], shared.Id)).AsTask());
+        var movedA = await MoveProjectAsync(f, ws, a, null);
+        var movedB = await MoveProjectAsync(f, ws, b, null);
+        var smuggle = await Throws<ValidationException>(() => f.As(f.Frank, m => m.Send(new UpdateTaskItemCommand(ws, movedA.Id, null,
+            new TaskItemFields { SprintId = new(projectSprint.Id), ProjectId = new(null) })).AsTask()));
+        return Expect(movedA.SprintId is null, $"task kept the sprint of its old project: {movedA.SprintId}")
+            ?? Expect(movedB.SprintId == shared.Id, $"workspace-wide sprint dropped on project change: {movedB.SprintId}")
+            ?? Expect(smuggle is not null, "project sprint assigned to a task outside the project");
+    }
+
+    private static Task<ItemRow> MoveProjectAsync(RunsFixture f, Guid ws, ItemRow item, Guid? project) =>
+        f.As(f.Frank, m => m.Send(new UpdateTaskItemCommand(ws, item.Id, null, new TaskItemFields { ProjectId = new(project) })).AsTask());
 
     private static Task<ItemRow> CreateAsync(RunsFixture f, Guid ws, string title, Guid? sprint) =>
         f.As(f.Frank, m => m.Send(new CreateTaskItemCommand(ws, title, "", null, null, null, null, null, null, null, null, [], sprint)).AsTask());

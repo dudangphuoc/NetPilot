@@ -29,7 +29,7 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
         RequireWritable(source);
         var current = await db.LockItemAsync(patch.WorkspaceId, patch.ItemId, ct) ?? throw new NotFoundException("TASKS_ITEM_NOT_FOUND", "No such task");
         if (patch.ExpectedVersion is { } expected && expected != current.Version) throw new ConcurrencyConflictException();
-        var next = ItemRules.NormalizePatch(current, patch.Fields);
+        var next = await DetachForeignSprintAsync(current, ItemRules.NormalizePatch(current, patch.Fields), ct);
         var fields = ItemDiff.Compute(current, next);
         if (fields.Count == 0) return null;
         if (next.ProjectId != current.ProjectId || next.AssigneePersonId != current.AssigneePersonId)
@@ -76,6 +76,13 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
     {
         if (!await db.ItemRefsExistAsync(workspaceId, projectId, assigneePersonId, ct))
             throw new ValidationException(new Dictionary<string, string> { ["refs"] = "Project or assignee does not belong to this workspace" });
+    }
+
+    private async Task<ItemRow> DetachForeignSprintAsync(ItemRow current, ItemRow next, CancellationToken ct)
+    {
+        if (next.ProjectId == current.ProjectId || next.SprintId != current.SprintId || next.SprintId is not { } sprintId) return next;
+        var sprint = await db.GetSprintAsync(next.WorkspaceId, sprintId, ct);
+        return sprint is { ProjectId: { } owner } && owner != next.ProjectId ? next with { SprintId = null } : next;
     }
 
     private async Task RequireSprintAsync(Guid workspaceId, Guid sprintId, Guid? projectId, CancellationToken ct)
