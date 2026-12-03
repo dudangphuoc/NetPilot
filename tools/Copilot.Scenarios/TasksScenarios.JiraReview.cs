@@ -18,6 +18,7 @@ public static class TasksJiraReviewScenarios
         yield return new("tasks_jira_review_update_retries_rename", () => RenameRetry(f, s));
         yield return new("tasks_jira_review_worklog_note_both_ways", () => WorklogNote(f, s));
         yield return new("tasks_jira_review_push_error_listed", () => PushError(f, s));
+        yield return new("tasks_jira_review_edit_during_push_not_lost", () => EditDuringPush(f, s));
     }
 
     private static async Task<string?> StaleWebhook(RunsFixture f, JiraScenarioState s)
@@ -117,6 +118,25 @@ public static class TasksJiraReviewScenarios
         return Expect(refused.PushError == "jira 400: Time Tracking is disabled.", $"push_error: {refused.PushError ?? "none"}")
             ?? Expect(refused.ExternalId is null, $"refused worklog marked pushed: {refused.ExternalId}")
             ?? Expect(comments.All(c => c.PushError is null), "a pushed comment carries a push error");
+    }
+
+    private static async Task<string?> EditDuringPush(RunsFixture f, JiraScenarioState s)
+    {
+        const string title = "Jira sửa trong lúc đẩy";
+        var item = await f.As(f.Frank, m => m.Send(new CreateTaskItemCommand(f.Workspace, title, "", s.Project, null, null, null, null, null, null, null,
+            ["base"])).AsTask());
+        await DrainAsync(f);
+        s.Jira.AfterUpdate = i => i.Labels = ["base", "tu_jira"];
+        await f.As(f.Frank, m => m.Send(new UpdateTaskItemCommand(f.Workspace, item.Id, null, new TaskItemFields { Title = title + " (sửa)" })).AsTask());
+        await DrainAsync(f);
+        var remote = s.Jira.Issues.Values.Single(i => i.Summary.StartsWith(title, StringComparison.Ordinal));
+        var mark = await StampAsync(f, $"SELECT jira_updated FROM tasks_jira.links WHERE item_id = '{item.Id}'");
+        await SignedAsync(f, s, remote.Id, remote.Updated);
+        await DrainAsync(f);
+        var local = await ItemAsync(f, item.Id);
+        return Expect(remote.Summary == title + " (sửa)" && remote.Labels is ["base", "tu_jira"], $"Jira: {remote.Summary} {string.Join(",", remote.Labels)}")
+            ?? Expect(mark < remote.Updated, $"link marked {mark:O} although Jira changed labels at {remote.Updated:O}")
+            ?? Expect(local.Labels.Contains("tu_jira"), $"label edited on Jira during the push never came back: {string.Join(",", local.Labels)}");
     }
 
     private static async Task SignedAsync(RunsFixture f, JiraScenarioState s, string issueId, DateTimeOffset updated)

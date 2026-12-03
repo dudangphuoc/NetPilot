@@ -48,18 +48,10 @@ public sealed class GitHubClient(GitHubHttp http)
         return (files, true);
     }
 
-    public async Task<bool> InstallationHasRepoAsync(string installationToken, string owner, string name, CancellationToken ct)
+    public async Task<long?> RepoInstallationAsync(string jwt, string owner, string name, CancellationToken ct)
     {
-        for (var page = 1; page <= MaxPages * 2; page++)
-        {
-            using var doc = await http.GetJsonAsync($"installation/repositories?per_page=100&page={page}", installationToken, ct);
-            var list = doc.RootElement.TryGetProperty("repositories", out var items) && items.ValueKind == JsonValueKind.Array ? items : default;
-            if (list.ValueKind != JsonValueKind.Array) return false;
-            if (list.EnumerateArray().Any(r => string.Equals(GitHubJson.Str(r, "name"), name, StringComparison.OrdinalIgnoreCase)
-                && string.Equals(GitHubJson.Str(GitHubJson.Obj(r, "owner"), "login"), owner, StringComparison.OrdinalIgnoreCase))) return true;
-            if (list.GetArrayLength() < 100) return false;
-        }
-        return false;
+        using var doc = await http.GetJsonAsync($"{Repo(owner, name)}/installation", jwt, ct);
+        return GitHubJson.Long(doc.RootElement, "id");
     }
 
     public Task<(string Text, bool Truncated)> DiffAsync(string token, string owner, string name, int number, int maxBytes, CancellationToken ct) =>

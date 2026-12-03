@@ -49,6 +49,10 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
   scope/`IWriteSession` riêng, commit ngay, khoá dòng `FOR UPDATE` theo user (`UserTokens.RefreshAsync`); ghi trong transaction lệnh thì lệnh lỗi rollback mất token mới.
 - `[SqlQuery]` `:many`/`:one` luôn dựng record qua constructor dài nhất; `Task<List<Guid>>` không sinh được. Danh sách
   id cần record một trường (`QualityWorkspaceRow(Guid WorkspaceId)`); một giá trị thì dùng `:scalar`.
+- `WriteSession.CommitAsync`: Npgsql coi transaction commit lỗi (ví dụ constraint `DEFERRED`) là đã xong; `RollbackAsync` sau
+  đó ném `This NpgsqlTransaction has completed` và che lỗi gốc. Commit nay luôn bỏ transaction trong `finally`.
+- `IAfterRollback` (`AfterRollbackQueue`, chạy trong `UnitOfWorkBehavior` sau rollback, kể cả commit lỗi): dọn tác dụng ngoài DB
+  đã ghi ở scope/kết nối khác (file PDF của `PdfTaskExporter` ghi qua `FileStore` scope riêng). Việc dọn lỗi chỉ log, không che lỗi lệnh.
 
 ## Danh tính
 

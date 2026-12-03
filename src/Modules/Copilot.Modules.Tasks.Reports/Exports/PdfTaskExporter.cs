@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Files.Storage;
 using Copilot.Modules.Identity.Access;
@@ -12,7 +13,7 @@ using Copilot.Security;
 namespace Copilot.Modules.Tasks.Reports.Exports;
 
 public sealed class PdfTaskExporter(IWriteSession db, ICurrentUser user, TaskPolicies policies, ReportComposer composer, ReportSandbox sandbox, FileStore files,
-    IEnumerable<ITaskTimelineSink> sinks, IClock clock) : ITaskExporter
+    IEnumerable<ITaskTimelineSink> sinks, IClock clock, IAfterRollback afterRollback) : ITaskExporter
 {
     public const string TimelineKind = "task.pdf_exported";
 
@@ -26,6 +27,7 @@ public sealed class PdfTaskExporter(IWriteSession db, ICurrentUser user, TaskPol
         var (html, css) = composer.RenderDocument(source);
         var pdf = await sandbox.RenderPdfAsync(source.Template.Name, html, css, ct);
         var stored = await files.SaveAsync(userId, request.WorkspaceId, pdf.Name, "application/pdf", pdf.Content, "generated", ct);
+        afterRollback.Enqueue($"tasks-pdf:{stored.Id}", _ => files.DeleteAsync(userId, stored.Id, CancellationToken.None));
         try
         {
             await RecordAsync(request, templateId, userId, source, stored, ct);

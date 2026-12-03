@@ -37,6 +37,7 @@ public static class TasksGitHubScenarios
         yield return new("tasks_github_merge_squash_and_guards", () => MergeFlow(f, state));
         yield return new("tasks_github_merge_on_github_recorded", () => MergedOnGitHub(f, state));
         foreach (var fix in TasksGitHubFixScenarios.All(f, state)) yield return fix;
+        foreach (var edge in TasksGitHubEdgeScenarios.All(f, state)) yield return edge;
     }
 
     private static async Task<string?> Setup(RunsFixture f, TasksGitHubState s)

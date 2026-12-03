@@ -24,6 +24,7 @@ public static class TasksReportsFixScenarios
     {
         yield return new("tasks_fix_reports_batch_items_escape_and_policy", () => Batch(f));
         yield return new("tasks_fix_reports_failed_record_deletes_pdf", () => Cleanup(f));
+        yield return new("tasks_fix_reports_failed_commit_deletes_pdf", () => CommitFailure(f));
     }
 
     private static async Task<string?> Batch(RunsFixture f)
@@ -59,12 +60,38 @@ public static class TasksReportsFixScenarios
             ?? Expect(after == before, $"live generated files {before} -> {after}");
     }
 
+    private static async Task<string?> CommitFailure(RunsFixture f)
+    {
+        var template = await TemplateAsync(f, "Mẫu commit lỗi");
+        var item = await ItemAsync(f, "Báo cáo commit lỗi");
+        var before = await LiveFilesAsync(f);
+        await ExecAsync(f, "CREATE FUNCTION scenario_commit_trap() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'scenario commit failure'; END $$; "
+            + "CREATE CONSTRAINT TRIGGER scenario_commit_trap AFTER INSERT ON tasks_reports.exports DEFERRABLE INITIALLY DEFERRED FOR EACH ROW "
+            + $"WHEN (NEW.template_id = '{template}') EXECUTE FUNCTION scenario_commit_trap()");
+        PostgresException? failed;
+        try { failed = await Throws<PostgresException>(() => f.As(f.Frank, m => m.Send(new ExportTaskPdfCommand(f.Workspace, template, [item])).AsTask())); }
+        finally { await ExecAsync(f, "DROP TRIGGER scenario_commit_trap ON tasks_reports.exports; DROP FUNCTION scenario_commit_trap()"); }
+        var after = await LiveFilesAsync(f);
+        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Reports, false, "")).AsTask());
+        return Expect(failed?.MessageText == "scenario commit failure", $"commit error: {failed?.MessageText ?? "none"}")
+            ?? Expect(after == before, $"live generated files after a failed commit {before} -> {after}");
+    }
+
+    private static async Task ExecAsync(RunsFixture f, string sql)
+    {
+        await using var conn = new NpgsqlConnection(f.Connection);
+        await conn.OpenAsync();
+        await using var cmd = new NpgsqlCommand(sql, conn);
+        await cmd.ExecuteNonQueryAsync();
+    }
+
     private static Task<bool> ExportWithAsync(RunsFixture f, ScenarioTimelineSink sink, Guid template, Guid[] items) => f.InScope(f.Frank, async sp =>
     {
         var db = sp.GetRequiredService<IWriteSession>();
         await db.BeginAsync(CancellationToken.None);
         var exporter = new PdfTaskExporter(db, sp.GetRequiredService<ICurrentUser>(), sp.GetRequiredService<TaskPolicies>(), sp.GetRequiredService<ReportComposer>(),
-            sp.GetRequiredService<ReportSandbox>(), sp.GetRequiredService<FileStore>(), [sink], sp.GetRequiredService<IClock>());
+            sp.GetRequiredService<ReportSandbox>(), sp.GetRequiredService<FileStore>(), [sink], sp.GetRequiredService<IClock>(),
+            sp.GetRequiredService<IAfterRollback>());
         try
         {
             await exporter.ExportAsync(new TaskExportRequest(f.Workspace, items, template, "pdf"), CancellationToken.None);

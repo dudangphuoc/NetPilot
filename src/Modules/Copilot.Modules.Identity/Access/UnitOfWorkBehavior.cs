@@ -3,7 +3,7 @@ using Copilot.Data;
 
 namespace Copilot.Modules.Identity.Access;
 
-public sealed class UnitOfWorkBehavior(IWriteSession session, AfterCommitQueue afterCommit) : IRequestBehavior
+public sealed class UnitOfWorkBehavior(IWriteSession session, AfterCommitQueue afterCommit, AfterRollbackQueue afterRollback) : IRequestBehavior
 {
     public async ValueTask<object?> Handle(RequestContext context, Func<ValueTask<object?>> next, CancellationToken ct)
     {
@@ -13,13 +13,15 @@ public sealed class UnitOfWorkBehavior(IWriteSession session, AfterCommitQueue a
         {
             var result = await next();
             await session.CommitAsync(ct);
+            afterRollback.Clear();
             await afterCommit.RunAsync(ct);
             return result;
         }
         catch
         {
             afterCommit.Clear();
-            await session.RollbackAsync(ct);
+            try { await session.RollbackAsync(ct); }
+            finally { await afterRollback.RunAsync(CancellationToken.None); }
             throw;
         }
     }

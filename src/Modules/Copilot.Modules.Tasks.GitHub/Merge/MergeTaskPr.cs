@@ -41,6 +41,7 @@ public sealed class MergeTaskPrCommandHandler(IWriteSession db, ICurrentUser use
             await db.MarkPrMergedAsync(c.WorkspaceId, pr.Id, now, now, ct);
             await timeline.MergedAsync(c.WorkspaceId, pr, new MergeRecordRow("site", method, userId, login), now, ct);
         }
+        else if (sha.Length > 0) await db.FillMergeShaAsync(c.WorkspaceId, intent, sha, ct);
         return new(pr.Id, method, sha, login, now);
     }
 
@@ -63,26 +64,28 @@ public sealed class MergeTaskPrCommandHandler(IWriteSession db, ICurrentUser use
 
     private async Task<string> MergeAsync(string token, PrRow pr, string method, string sha, Guid workspaceId, Guid intent, CancellationToken ct)
     {
-        try { return await CallMergeAsync(token, pr, method, sha, ct); }
-        catch
+        try { return await client.MergeAsync(token, pr.Owner, pr.Name, pr.Number, method, sha, ct); }
+        catch (GitHubApiException e) when ((int)e.Status is >= 400 and < 500)
         {
             await db.DropMergeIntentAsync(workspaceId, intent, CancellationToken.None);
             await db.CommitAsync(CancellationToken.None);
-            throw;
+            throw Refused(e);
         }
+        catch (GitHubApiException e) { throw Unconfirmed($"GitHub answered {(int)e.Status}: {e.GitHubMessage}"); }
+        catch (HttpRequestException e) { throw Unconfirmed(e.Message); }
+        catch (TaskCanceledException) when (!ct.IsCancellationRequested) { throw Unconfirmed("the call timed out"); }
     }
 
-    private async Task<string> CallMergeAsync(string token, PrRow pr, string method, string sha, CancellationToken ct)
+    private static AppException Refused(GitHubApiException e)
     {
-        try { return await client.MergeAsync(token, pr.Owner, pr.Name, pr.Number, method, sha, ct); }
-        catch (GitHubApiException e) when (e.Status == HttpStatusCode.Conflict || e.GitHubMessage.Contains("Head branch was modified", StringComparison.OrdinalIgnoreCase))
-        {
-            throw new ConflictException("TASKS_GITHUB_HEAD_CHANGED", "The pull request head changed since it was shown: reload and review the new commits");
-        }
-        catch (GitHubApiException e) when (e.Status is HttpStatusCode.MethodNotAllowed or HttpStatusCode.UnprocessableEntity)
-        {
-            throw new PreconditionException("TASKS_GITHUB_MERGE_REJECTED", $"GitHub refused the merge: {e.GitHubMessage}");
-        }
-        catch (GitHubApiException e) { throw GitHubCall.Map(e); }
+        if (e.Status == HttpStatusCode.Conflict || e.GitHubMessage.Contains("Head branch was modified", StringComparison.OrdinalIgnoreCase))
+            return new ConflictException("TASKS_GITHUB_HEAD_CHANGED", "The pull request head changed since it was shown: reload and review the new commits");
+        if (e.Status is HttpStatusCode.MethodNotAllowed or HttpStatusCode.UnprocessableEntity)
+            return new PreconditionException("TASKS_GITHUB_MERGE_REJECTED", $"GitHub refused the merge: {e.GitHubMessage}");
+        return GitHubCall.Map(e);
     }
+
+    private static UnavailableException Unconfirmed(string why) =>
+        new("TASKS_GITHUB_MERGE_UNCONFIRMED", $"GitHub did not confirm the merge ({why}); the pull request stays claimed for "
+            + $"{IntentLifetime.TotalMinutes:0} minutes until GitHub reports whether it merged");
 }
