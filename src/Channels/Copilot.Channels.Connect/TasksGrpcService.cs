@@ -101,6 +101,7 @@ public sealed class TasksGrpcService(IMediator mediator, TaskEventHub hub) : V1.
                     await stream.WriteAsync(new V1.WatchProjectResponse { ItemId = e.ItemId, Kind = e.Kind }, ct);
             }
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         finally { unsubscribe(); }
     }
 
