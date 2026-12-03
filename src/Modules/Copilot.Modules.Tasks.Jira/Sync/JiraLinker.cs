@@ -8,16 +8,26 @@ using Copilot.Security;
 
 namespace Copilot.Modules.Tasks.Jira.Sync;
 
-public sealed class JiraLinker(IWriteSession db, ItemWriter writer, TaskDirectory directory, IClock clock)
+public sealed class JiraLinker(IWriteSession db, ItemWriter writer, TaskDirectory directory, JiraFieldMap map, IClock clock)
 {
     public async Task<JiraLinkRow> LinkCreatedAsync(JiraConnectionRow connection, Guid itemId, string jiraId, string jiraKey,
-        IReadOnlyDictionary<string, string?> sent, CancellationToken ct)
+        IReadOnlyDictionary<string, string?> sent, JiraIssue? created, CancellationToken ct)
     {
-        var baseline = sent.Where(p => p.Key != JiraField.Status).ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
+        var baseline = await BaselineAsync(connection, itemId, sent, created, ct);
         await db.InsertLinkAsync(Ids.New(), connection.WorkspaceId, connection.Id, jiraId, jiraKey, itemId, DateTimeOffset.UnixEpoch, JiraJson.Of(baseline),
             clock.UtcNow, ct);
         return await db.LockLinkByItemAsync(connection.WorkspaceId, itemId, ct)
             ?? throw new NotFoundException("TASKS_JIRA_LINK_NOT_FOUND", "The link just written is missing");
+    }
+
+    private async Task<Dictionary<string, string?>> BaselineAsync(JiraConnectionRow connection, Guid itemId, IReadOnlyDictionary<string, string?> sent,
+        JiraIssue? created, CancellationToken ct)
+    {
+        var fields = sent.Keys.Where(f => f != JiraField.Status).ToList();
+        if (created is null || await directory.GetItemAsync(connection.WorkspaceId, itemId, ct) is not { } item)
+            return fields.ToDictionary(f => f, f => sent[f], StringComparer.Ordinal);
+        var now = await map.LocalAsync(item, connection.StoryPointField.Length > 0, ct);
+        return fields.ToDictionary(f => f, f => now.GetValueOrDefault(f) == sent[f] ? sent[f] : created.Fields.GetValueOrDefault(f), StringComparer.Ordinal);
     }
 
     public async Task<bool> RenameAsync(Guid workspaceId, Guid itemId, string jiraKey, CancellationToken ct)

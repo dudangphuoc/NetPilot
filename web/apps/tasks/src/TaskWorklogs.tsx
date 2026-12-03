@@ -4,6 +4,7 @@ import { timestampDate, timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { api, errorMessage, type TaskWorklog } from "@copilot/client";
 import { Empty, ErrorBox, Field, Skeleton, t, useCan, useWorkspaceId } from "@copilot/ui";
 import { SourceBadge } from "./SourceBadge";
+import { PushRefused } from "./TaskComments";
 
 const hoursOf = (seconds: number) => Math.round((seconds / 3600) * 100) / 100;
 
@@ -42,6 +43,7 @@ function Worklog({ log }: { log: TaskWorklog }) {
         <span className="ml-auto"><SourceBadge source={log.source} externalId={log.externalId} /></span>
       </div>
       {log.note && <div className="mt-1 whitespace-pre-wrap text-xs">{log.note}</div>}
+      <PushRefused error={log.pushError} />
     </li>
   );
 }

@@ -1495,6 +1495,7 @@ export const en: Record<string, string> = {
   "Không rõ người viết": "Unknown author",
   "Không rõ người làm": "Unknown person",
   "đã gửi sang {s}": "pushed to {s}",
+  "Jira từ chối": "Rejected by Jira",
   "Chưa ghi giờ nào.": "No time logged yet.",
   "Tổng: {h} giờ": "Total: {h} h",
   "{h} giờ": "{h} h",

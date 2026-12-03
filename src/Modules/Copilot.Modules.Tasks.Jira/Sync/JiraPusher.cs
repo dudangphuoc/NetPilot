@@ -61,10 +61,23 @@ public sealed class JiraPusher(JiraTransactions tx, JiraClientFactory clients, J
         var client = clients.Open(c);
         var local = await tx.WriteAsync(sp => sp.GetRequiredService<JiraFieldMap>().LocalAsync(target.Item, c.StoryPointField.Length > 0, ct), ct);
         var (id, key) = await client.CreateIssueAsync(JiraRemoteFields.ForCreate(local, target.ProjectKey!, c.IssueType, c.StoryPointField), ct);
-        var link = await tx.WriteAsync(sp => sp.GetRequiredService<JiraLinker>().LinkCreatedAsync(c, target.Item.Id, id, key, local, CancellationToken.None),
-            CancellationToken.None);
-        await RenameAsync(c.WorkspaceId, target.Item.Id, key, ct);
-        await UpdateAsync(target, link, ct);
+        var created = await CreatedAsync(client, c, id);
+        var link = await tx.WriteAsync(sp => sp.GetRequiredService<JiraLinker>().LinkCreatedAsync(c, target.Item.Id, id, key, local, created,
+            CancellationToken.None), CancellationToken.None);
+        await UpdateAsync(target, link, ct, created);
+    }
+
+    private async Task<JiraIssue?> CreatedAsync(JiraClient client, JiraConnectionRow c, string id)
+    {
+        try
+        {
+            return await FetchAsync(client, c, id, CancellationToken.None);
+        }
+        catch (Exception e) when (e is AppException or HttpRequestException or System.Text.Json.JsonException)
+        {
+            log.LogWarning(e, "jira issue {Issue} was created but could not be read back; the link starts from the values sent", id);
+            return null;
+        }
     }
 
     private async Task RenameAsync(Guid workspaceId, Guid itemId, string key, CancellationToken ct)
@@ -79,11 +92,12 @@ public sealed class JiraPusher(JiraTransactions tx, JiraClientFactory clients, J
         }
     }
 
-    private async Task UpdateAsync(JiraPushTarget target, JiraLinkRow link, CancellationToken ct)
+    private async Task UpdateAsync(JiraPushTarget target, JiraLinkRow link, CancellationToken ct, JiraIssue? known = null)
     {
         var c = target.Connection;
         var client = clients.Open(c);
-        if (await FetchAsync(client, c, link.JiraId, ct) is not { } remote)
+        if (link.JiraUpdated == DateTimeOffset.UnixEpoch) await RenameAsync(c.WorkspaceId, link.ItemId, link.JiraKey, ct);
+        if ((known ?? await FetchAsync(client, c, link.JiraId, ct)) is not { } remote)
         {
             await tx.WriteAsync(sp => sp.GetRequiredService<JiraIssueSync>().MarkDeletedAsync(c.WorkspaceId, link.ItemId, ct), ct);
             return;

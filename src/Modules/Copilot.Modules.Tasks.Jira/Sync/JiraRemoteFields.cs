@@ -18,7 +18,7 @@ public static class JiraRemoteFields
                 case JiraField.Assignee: body["assignee"] = v is null ? null : new JsonObject { ["accountId"] = v }; break;
                 case JiraField.Priority: body["priority"] = v is null ? null : new JsonObject { ["name"] = v }; break;
                 case JiraField.Due: body["duedate"] = v; break;
-                case JiraField.Estimate when JiraValues.ParseEstimate(v) is { } s: body["timetracking"] = new JsonObject { ["originalEstimate"] = $"{s / 60}m" }; break;
+                case JiraField.Estimate when JiraValues.ParseEstimate(v) is { } s: body["timetracking"] = new JsonObject { ["originalEstimate"] = $"{(s + 59L) / 60}m" }; break;
                 case JiraField.StoryPoints when storyPointField.Length > 0: body[storyPointField] = JiraValues.ParsePoints(v); break;
                 case JiraField.Labels: body["labels"] = new JsonArray([.. JiraValues.ParseLabels(v).Select(l => (JsonNode?)l.Replace(' ', '_'))]); break;
             }

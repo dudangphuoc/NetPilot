@@ -89,7 +89,7 @@ public static partial class TasksJiraSql
 
     [SqlQuery("Tasks_Jira/EnqueueInbox.sql")]
     public static partial Task EnqueueInboxAsync(this IWriteSession db, Guid id, Guid workspaceId, Guid connectionId, string jiraId, string eventName,
-        DateTimeOffset now, CancellationToken ct);
+        DateTimeOffset now, DateTimeOffset? remoteUpdated, CancellationToken ct);
 
     [SqlQuery("Tasks_Jira/ClaimInbox.sql")]
     public static partial Task<JiraInboxClaimRow?> ClaimInboxAsync(this IWriteSession db, DateTimeOffset now, Guid lease, CancellationToken ct);

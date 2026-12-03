@@ -4,6 +4,7 @@ using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Jira.Persistence;
+using Copilot.Modules.Tasks.Jira.Sync;
 using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
 
@@ -32,11 +33,11 @@ public sealed class ReceiveJiraWebhookCommandHandler(IWriteSession db, TaskPolic
             throw new UnauthenticatedException("TASKS_JIRA_WEBHOOK_SIGNATURE", "The webhook signature does not match");
         await policies.RequireEnabledAsync(connection.WorkspaceId, TaskFeatures.Jira, ct);
         if (Parse(c.Body) is not { } e) return false;
-        await db.EnqueueInboxAsync(Ids.New(), connection.WorkspaceId, connection.Id, e.IssueId, e.Event, clock.UtcNow, ct);
+        await db.EnqueueInboxAsync(Ids.New(), connection.WorkspaceId, connection.Id, e.IssueId, e.Event, clock.UtcNow, e.Updated, ct);
         return true;
     }
 
-    private static (string IssueId, string Event)? Parse(byte[] body)
+    private static (string IssueId, string Event, DateTimeOffset? Updated)? Parse(byte[] body)
     {
         try
         {
@@ -44,8 +45,15 @@ public sealed class ReceiveJiraWebhookCommandHandler(IWriteSession db, TaskPolic
             var root = doc.RootElement;
             var name = root.TryGetProperty("webhookEvent", out var ev) && ev.ValueKind == JsonValueKind.String ? ev.GetString() ?? "" : "";
             var id = root.TryGetProperty("issue", out var issue) && issue.ValueKind == JsonValueKind.Object && issue.TryGetProperty("id", out var i) ? i.ToString() : "";
-            return name.StartsWith("jira:issue_", StringComparison.Ordinal) && id.Length is > 0 and <= 40 ? (id, name[..Math.Min(name.Length, 60)]) : null;
+            return name.StartsWith("jira:issue_", StringComparison.Ordinal) && id.Length is > 0 and <= 40
+                ? (id, name[..Math.Min(name.Length, 60)], Updated(issue))
+                : null;
         }
         catch (JsonException) { return null; }
     }
+
+    private static DateTimeOffset? Updated(JsonElement issue) =>
+        issue.TryGetProperty("fields", out var fields) && fields.ValueKind == JsonValueKind.Object
+            ? JiraIssueParser.ParseTime(JiraIssueParser.Text(fields, "updated"))
+            : null;
 }

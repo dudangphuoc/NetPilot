@@ -34,6 +34,7 @@ public static class JiraJournalParser
     private static JiraWorklog? Worklog(JsonElement w) =>
         JiraIssueParser.Text(w, "id") is { Length: > 0 } id && JiraIssueParser.ParseTime(JiraIssueParser.Text(w, "started")) is { } at
             && w.TryGetProperty("timeSpentSeconds", out var s) && s.ValueKind == JsonValueKind.Number && s.TryGetInt32(out var seconds)
-            ? new JiraWorklog(id, JiraIssueParser.Person(JiraIssueParser.Obj(w, "author")), seconds, at)
+            ? new JiraWorklog(id, JiraIssueParser.Person(JiraIssueParser.Obj(w, "author")), seconds, at,
+                w.TryGetProperty("comment", out var note) ? JiraAdf.ToMarkdown(note) : "")
             : null;
 }

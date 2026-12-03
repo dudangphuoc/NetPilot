@@ -11,6 +11,7 @@ public sealed class TaskJournal(IWriteSession db, IClock clock, IEnumerable<ITas
     public const string Worklog = "worklog";
     public const int MaxBody = 100_000;
     public const int MaxNote = 10_000;
+    public const int MaxPushError = 400;
 
     public async Task<Guid> AddCommentAsync(ItemRow item, Guid? author, string body, CancellationToken ct)
     {
@@ -32,9 +33,10 @@ public sealed class TaskJournal(IWriteSession db, IClock clock, IEnumerable<ITas
         CancellationToken ct) =>
         await db.InsertCommentAsync(Ids.New(), workspaceId, itemId, author, body.Length > MaxBody ? body[..MaxBody] : body, source, externalId, at, ct) > 0;
 
-    public async Task<bool> ImportWorklogAsync(Guid workspaceId, Guid itemId, Guid? person, int seconds, DateTimeOffset startedAt, string source,
+    public async Task<bool> ImportWorklogAsync(Guid workspaceId, Guid itemId, Guid? person, int seconds, DateTimeOffset startedAt, string note, string source,
         string externalId, CancellationToken ct) =>
-        await db.InsertWorklogAsync(Ids.New(), workspaceId, itemId, person, Math.Max(0, seconds), startedAt, source, externalId, "", ct) > 0;
+        await db.InsertWorklogAsync(Ids.New(), workspaceId, itemId, person, Math.Max(0, seconds), startedAt, source, externalId,
+            note.Length > MaxNote ? note[..MaxNote] : note, ct) > 0;
 
     public async Task<(HashSet<string> Comments, HashSet<string> Worklogs)> RefsAsync(Guid workspaceId, Guid itemId, string source, CancellationToken ct)
     {
@@ -50,6 +52,18 @@ public sealed class TaskJournal(IWriteSession db, IClock clock, IEnumerable<ITas
 
     public Task MarkWorklogPushedAsync(Guid workspaceId, Guid id, string system, string externalId, CancellationToken ct) =>
         db.MarkWorklogPushedAsync(workspaceId, id, $"{system}:{externalId}", ct);
+
+    public Task MarkCommentRefusedAsync(Guid workspaceId, Guid id, string system, string reason, CancellationToken ct) =>
+        db.MarkCommentSkippedAsync(workspaceId, id, PushError(system, reason), ct);
+
+    public Task MarkWorklogRefusedAsync(Guid workspaceId, Guid id, string system, string reason, CancellationToken ct) =>
+        db.MarkWorklogSkippedAsync(workspaceId, id, PushError(system, reason), ct);
+
+    private static string PushError(string system, string reason)
+    {
+        var error = $"{system} {reason}".Trim();
+        return error.Length > MaxPushError ? error[..MaxPushError] : error;
+    }
 
     private async Task NotifyAsync(TaskJournalChange change, CancellationToken ct)
     {

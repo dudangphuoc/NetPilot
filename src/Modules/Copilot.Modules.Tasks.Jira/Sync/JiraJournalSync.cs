@@ -19,7 +19,7 @@ public sealed class JiraJournalSync(TaskJournal journal, TaskDirectory directory
                 added++;
         foreach (var w in jira.Worklogs.Where(w => !worklogs.Contains(w.Id)))
             if (await journal.ImportWorklogAsync(workspaceId, itemId, await PersonAsync(workspaceId, w.Author, people, ct), w.Seconds, w.StartedAt,
-                    TaskSources.Jira, w.Id, ct))
+                    w.Note, TaskSources.Jira, w.Id, ct))
                 added++;
         return added;
     }
