@@ -6,13 +6,15 @@ export const sections: Section[] = [
   { to: "", label: "Task" },
   { to: "prs", label: "PR" },
   { to: "history", label: "Lịch sử" },
+  { to: "insights", label: "Insights" },
   { to: "releases", label: "Release" },
+  { to: "bot", label: "BOT" },
   { to: "templates", label: "Template" },
   { to: "stats", label: "Thống kê" },
   { to: "settings", label: "Cài đặt" },
 ];
 
-export const settingsSections = ["general", "access", "fields", "workflows", "integrations", "ai", "bot"] as const;
+export const settingsSections = ["general", "access", "fields", "workflows", "integrations", "ai", "bot", "knowledge", "mcp"] as const;
 
 export type SettingsSection = (typeof settingsSections)[number];
 
@@ -24,6 +26,8 @@ export const settingsLabels: Record<SettingsSection, string> = {
   integrations: "Jira và GitHub",
   ai: "Provider AI",
   bot: "BOT",
+  knowledge: "Tri thức",
+  mcp: "MCP",
 };
 
 const grants: Record<ProjectRole, string[]> = {

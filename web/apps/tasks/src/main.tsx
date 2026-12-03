@@ -16,6 +16,8 @@ import { StatsPage } from "./StatsPage";
 import { ProjectList } from "./ProjectList";
 import { ProjectScope } from "./ProjectScope";
 import { ProjectSettings } from "./ProjectSettings";
+import { InsightsPage } from "./InsightsPage";
+import { BotPage } from "./BotPage";
 import { lastProject } from "./features";
 
 const root = createRootRoute({ component: () => <SessionProvider preferHost signedOut={<Login title="Copilot Tasks" />}><Shell /></SessionProvider> });
@@ -35,6 +37,8 @@ const release = createRoute({
 });
 const templates = createRoute({ getParentRoute: () => project, path: "/templates", component: () => <TemplatesPage /> });
 const stats = createRoute({ getParentRoute: () => project, path: "/stats", component: () => <StatsPage /> });
+const insights = createRoute({ getParentRoute: () => project, path: "/insights", component: () => <InsightsPage /> });
+const bot = createRoute({ getParentRoute: () => project, path: "/bot", component: () => <BotPage /> });
 const settingsHome = createRoute({
   getParentRoute: () => project, path: "/settings",
   beforeLoad: ({ params }) => { throw redirect({ to: "/p/$projectId/settings/$section", params: { projectId: params.projectId, section: "general" } }); },
@@ -66,7 +70,7 @@ const legacyRelease = createRoute({
 const router = createRouter({
   routeTree: root.addChildren([
     projects,
-    project.addChildren([items, item, prs, history, releases, release, templates, stats, settingsHome, settings]),
+    project.addChildren([items, item, prs, history, releases, release, templates, stats, insights, bot, settingsHome, settings]),
     legacyItem, legacyReleases, legacyRelease,
   ]),
   basepath: "/tasks",
