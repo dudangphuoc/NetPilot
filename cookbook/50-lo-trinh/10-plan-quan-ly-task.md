@@ -181,6 +181,9 @@ Rủi ro: chỉ số đơn lẻ dễ bị "chơi"; so người khác loại vi�
 - D31 **Mỗi task hiện đủ:** danh sách PR, thông tin thực hiện (worklog, bình luận, người làm, lịch sử) và **release chứa task** (phiên bản, trạng thái, ngày publish, link).
 - D32 **Mọi key cấu hình ở admin, không qua biến môi trường.** GitHub: mỗi workspace chọn một trong hai chế độ — token (`ghp_`/`github_pat_`, fine-grained) hoặc GitHub App (App ID, Client ID, private key, client secret); webhook secret dùng cho cả hai. Jira: base URL, email, API token ở admin như cũ. Bí mật lưu bằng `SecretBox`, chỉ ghi. Bỏ `TasksGitHub__AppId/ClientId` khỏi env và compose.
 - D33 Chế độ token: merge và review đăng lên GitHub chạy dưới tên chủ token; không có device flow. Chế độ App giữ device flow để merge nhân danh người dùng.
+- D34 **Cấu hình task nằm trong `/tasks/`, không ở Admin Dashboard** (người dùng chốt 2026-12-03, "Cả hai"). Trang "Cài đặt" của `/tasks/` (chỉ `tasks.admin`): kết nối Jira, chính sách xung đột, chế độ GitHub (token hoặc App) + webhook secret, gắn repo. Admin Dashboard bỏ các khối này, chỉ còn bật/tắt tính năng (luật 9: chính sách ở dashboard quản trị) và mục GitHub App cấp máy chủ (quản trị viên hệ thống), kèm link "Cấu hình ở trang Task". Thay một phần D32 ("mọi key ở admin").
+- D35 **Ứng dụng Chat có lối vào Task:** mục "Task" trong sidebar Chat (khi workspace bật `tasks`) mở `/tasks/`; người dùng cuối làm việc ở `/tasks/`.
+- D36 **Landing thiết kế lại toàn bộ** quanh hai sản phẩm Chat và Task; hero và nav có hai nút "Open chat" (`/chat/`) và "Open task" (`/tasks/`); mỗi sản phẩm một phần riêng có nút mở. Giữ song ngữ VI/EN, mobile.
 
 ## Luật xử lý mơ hồ
 Gặp chỗ plan không nói: chọn theo **an toàn hơn > tiện hơn**, **đo được > suy diễn**, **ít bề mặt công khai > nhiều**; làm tiếp; ghi một dòng `DEVIATION: <wave> <việc> <lựa chọn> <lý do>` vào RUN-LOG. Không bao giờ dừng để hỏi.
@@ -360,6 +363,15 @@ Viết `cookbook/20-kien-truc/13-quan-ly-task.md` (dữ liệu, đồng bộ, xu
 | W10d release trong task | `Copilot.Modules.Tasks.History`, `tasks_history.proto`, `web/apps/tasks/src/TaskReleases.tsx` | RPC release chứa task, khối hiện trong chi tiết task |
 
 `TaskDetail.tsx` và `en.ts`: mỗi wave chỉ THÊM dòng. Kịch bản mỗi wave trong file `TasksScenarios.W10*.cs` riêng.
+
+## Wave 11 — quản lý trong /tasks/, lối vào từ Chat, landing mới (D34–D36), song song
+
+| Wave | Phạm vi file | Việc |
+|---|---|---|
+| W11a | `web/apps/tasks/src/Settings*.tsx` (mới), route + nav của `web/apps/tasks`, `web/apps/admin-dashboard/src/pages/Tasks*.tsx`, `web/apps/chat/src/Sidebar.tsx`, `web/packages/ui/src/GitHub.tsx`; backend chỉ khi quyền RPC chưa cho `tasks.admin` | D34 + D35. Chuyển khối Jira, xung đột, GitHub workspace, repo từ Admin sang `/tasks/settings`; Admin chỉ còn bật/tắt tính năng + GitHub App máy chủ + link. Chat thêm mục Task. |
+| W11b | `web/apps/landing/src/**` | D36. Thiết kế lại landing, nút Open chat / Open task. |
+
+Luật: `en.ts` chỉ thêm dòng; kịch bản (nếu cần) ở `TasksScenarios.W11*.cs`; không đổi RPC đang dùng.
 
 ## Review chéo (reviewer ↔ wave)
 Wave commit ngay khi kiểm chung PASS; review của wave đó chạy trong lúc wave kế tiếp được làm.
