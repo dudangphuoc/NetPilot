@@ -43,6 +43,8 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
 - `AuditLog`: trong lệnh, truyền `IWriteSession` để audit commit cùng thay đổi. Ngoài lệnh dùng overload riêng (kết nối
   riêng, cố gắng hết sức): ghi audit hỏng không làm hỏng lời gọi.
 - `UsageRecorder`: ghi `llm.usage` cũng theo kiểu cố gắng hết sức; ghi usage lỗi không làm hỏng lời gọi model.
+- `[SqlQuery]`: tham số C# là từ khoá viết `@event` làm `SqlGenerator` sinh mã hỏng (hàng chục lỗi CS ở file `.g.cs`);
+  đặt tên khác (`eventName` ↔ `@event_name`). Tên chứa `GitHub` thành `git_hub`: viết `github…`.
 
 ## Danh tính
 

@@ -18,6 +18,7 @@
     <ProjectReference Include="../../src/Modules/Copilot.Modules.Files/Copilot.Modules.Files.csproj" />
     <ProjectReference Include="../../src/Modules/Copilot.Modules.Evals/Copilot.Modules.Evals.csproj" />
     <ProjectReference Include="../../src/Modules/Copilot.Modules.Tasks/Copilot.Modules.Tasks.csproj" />
+    <ProjectReference Include="../../src/Modules/Copilot.Modules.Tasks.GitHub/Copilot.Modules.Tasks.GitHub.csproj" />
     <ProjectReference Include="../../src/Modules/Copilot.Modules.Knowledge/Copilot.Modules.Knowledge.csproj" />
     <ProjectReference Include="../../src/Modules/Copilot.Modules.Governance/Copilot.Modules.Governance.csproj" />
     <ProjectReference Include="../../src/Modules/Copilot.Modules.Runs/Copilot.Modules.Runs.csproj" />
