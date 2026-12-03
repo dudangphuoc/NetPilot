@@ -26,6 +26,8 @@ public sealed class FakeJira : IAsyncDisposable
     public bool TimeTracking { get; set; } = true;
     public ConcurrentQueue<string> Requests => server.Requests;
 
+    public Action<Issue>? AfterUpdate { get; set; }
+
     public FakeJira Start()
     {
         server.Handler = Handle;
@@ -191,6 +193,12 @@ public sealed class FakeJira : IAsyncDisposable
     {
         issue.Apply(JsonNode.Parse(body)!["fields"]!.AsObject());
         issue.Updated = Tick();
+        if (AfterUpdate is { } after)
+        {
+            AfterUpdate = null;
+            after(issue);
+            issue.Updated = Tick();
+        }
         return new FakeResponse(204, []);
     }
 

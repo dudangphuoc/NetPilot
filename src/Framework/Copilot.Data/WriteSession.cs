@@ -26,9 +26,12 @@ public sealed class WriteSession(DataSources sources) : IWriteSession, IAsyncDis
     {
         _reopenTransaction = false;
         if (Transaction is null) return;
-        await Transaction.CommitAsync(ct);
-        await Transaction.DisposeAsync();
-        Transaction = null;
+        try { await Transaction.CommitAsync(ct); }
+        finally
+        {
+            await Transaction.DisposeAsync();
+            Transaction = null;
+        }
     }
 
     public async ValueTask RollbackAsync(CancellationToken ct)

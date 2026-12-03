@@ -57,7 +57,7 @@ public static partial class TasksGitHubSql
 
     [SqlQuery("Tasks_github/UpdatePrDetail.sql")]
     public static partial Task UpdatePrDetailAsync(this IWriteSession db, Guid workspaceId, Guid id, string headSha, bool? mergeable, string checks,
-        DateTimeOffset now, CancellationToken ct);
+        DateTimeOffset checksAt, DateTimeOffset now, CancellationToken ct);
 
     [SqlQuery("Tasks_github/SetChecksByHead.sql")]
     public static partial Task SetChecksByHeadAsync(this IWriteSession db, Guid workspaceId, Guid repoId, string headSha, string checks, DateTimeOffset eventAt,
@@ -112,6 +112,9 @@ public static partial class TasksGitHubSql
     [SqlQuery("Tasks_github/CompleteMerge.sql")]
     public static partial Task<int> CompleteMergeAsync(this IWriteSession db, Guid workspaceId, Guid id, string mergeSha, DateTimeOffset mergedAt,
         CancellationToken ct);
+
+    [SqlQuery("Tasks_github/FillMergeSha.sql")]
+    public static partial Task FillMergeShaAsync(this IWriteSession db, Guid workspaceId, Guid id, string mergeSha, CancellationToken ct);
 
     [SqlQuery("Tasks_github/DropMergeIntent.sql")]
     public static partial Task DropMergeIntentAsync(this IWriteSession db, Guid workspaceId, Guid id, CancellationToken ct);

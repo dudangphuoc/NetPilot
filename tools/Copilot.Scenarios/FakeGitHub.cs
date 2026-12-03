@@ -32,6 +32,16 @@ public sealed class FakeGitHub : IAsyncDisposable
 
     public List<JsonObject> Reviews { get; } = [];
 
+    public int MergeFailures { get; set; }
+
+    public ManualResetEventSlim? MergeHold { get; set; }
+
+    public string? ChecksHoldSha { get; set; }
+
+    public ManualResetEventSlim? ChecksHold { get; set; }
+
+    public ManualResetEventSlim ChecksAsked { get; } = new();
+
     public Uri BaseUri => _server.BaseUri;
 
     public FakeGitHub Start()
@@ -86,17 +96,27 @@ public sealed class FakeGitHub : IAsyncDisposable
         if (path.StartsWith("/login/", StringComparison.Ordinal)) return Login(path, HttpUtility.ParseQueryString(body));
         var bearer = request.Headers["Authorization"]?.Replace("Bearer ", "", StringComparison.Ordinal) ?? "";
         if (path.StartsWith("/app/installations/", StringComparison.Ordinal)) return IssueInstallationToken(bearer);
+        if (path.StartsWith("/repos/", StringComparison.Ordinal) && path.EndsWith("/installation", StringComparison.Ordinal)) return RepoInstallation(path, bearer);
         if (bearer != InstallationToken && !bearer.StartsWith("ghu_", StringComparison.Ordinal)) return Json(401, new JsonObject { ["message"] = "Bad credentials" });
         if (path == "/user") return Json(200, new JsonObject { ["login"] = bearer["ghu_".Length..] });
         if (path == "/user/installations")
             return Json(200, new JsonObject { ["installations"] = new JsonArray(new JsonObject { ["id"] = Installation, ["account"] = new JsonObject { ["login"] = Owner } }) });
-        if (path == "/installation/repositories" && bearer == InstallationToken)
-            return Json(200, new JsonObject { ["total_count"] = 1, ["repositories"] = new JsonArray(RepoNode(Owner, Repo)) });
         if (path == $"/repos/{PublicOwner}/{PublicRepo}") return Json(200, RepoNode(PublicOwner, PublicRepo));
         var prefix = $"/repos/{Owner}/{Repo}";
         if (!path.StartsWith(prefix, StringComparison.Ordinal)) return Json(404, new JsonObject { ["message"] = "Not Found" });
         var page = int.TryParse(HttpUtility.ParseQueryString(request.Url.Query)["page"], out var p) ? p : 1;
-        lock (_gate) return RepoRoute(request.HttpMethod, path[prefix.Length..], request.Headers["Accept"] ?? "", bearer, body, page);
+        var rest = path[prefix.Length..];
+        if (ChecksHoldSha is { } held && rest.StartsWith($"/commits/{held}/", StringComparison.Ordinal) && ChecksHold is { } checks) Hold(ChecksAsked, checks);
+        FakeResponse reply;
+        lock (_gate) reply = RepoRoute(request.HttpMethod, rest, request.Headers["Accept"] ?? "", bearer, body, page);
+        if (request.HttpMethod == "PUT" && rest.EndsWith("/merge", StringComparison.Ordinal) && MergeHold is { } merge) Hold(null, merge);
+        return reply;
+    }
+
+    private static void Hold(ManualResetEventSlim? arrived, ManualResetEventSlim release)
+    {
+        arrived?.Set();
+        release.Wait(TimeSpan.FromSeconds(30));
     }
 
     private FakeResponse Login(string path, System.Collections.Specialized.NameValueCollection form)
@@ -126,14 +146,23 @@ public sealed class FakeGitHub : IAsyncDisposable
         return Json(200, new JsonObject { ["access_token"] = "ghu_" + login, ["expires_in"] = 28800, ["refresh_token"] = refreshToken, ["refresh_token_expires_in"] = 15897600 });
     }
 
-    private FakeResponse IssueInstallationToken(string jwt)
+    private FakeResponse IssueInstallationToken(string jwt) => ValidJwt(jwt)
+        ? Json(201, new JsonObject { ["token"] = InstallationToken, ["expires_at"] = DateTimeOffset.UnixEpoch.AddYears(60).ToString("O") })
+        : Json(401, new JsonObject { ["message"] = "A JSON web token could not be decoded" });
+
+    private FakeResponse RepoInstallation(string path, string jwt)
+    {
+        if (!ValidJwt(jwt)) return Json(401, new JsonObject { ["message"] = "A JSON web token could not be decoded" });
+        return path == $"/repos/{Owner}/{Repo}/installation"
+            ? Json(200, new JsonObject { ["id"] = Installation, ["account"] = new JsonObject { ["login"] = Owner } })
+            : Json(404, new JsonObject { ["message"] = "Not Found" });
+    }
+
+    private bool ValidJwt(string jwt)
     {
         var parts = jwt.Split('.');
-        var valid = parts.Length == 3 && AppKey.VerifyData(Encoding.ASCII.GetBytes(parts[0] + "." + parts[1]), Base64Url.DecodeFromChars(parts[2]),
+        return parts.Length == 3 && AppKey.VerifyData(Encoding.ASCII.GetBytes(parts[0] + "." + parts[1]), Base64Url.DecodeFromChars(parts[2]),
             HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1) && Encoding.UTF8.GetString(Base64Url.DecodeFromChars(parts[1])).Contains($"\"iss\":\"{AppId}\"", StringComparison.Ordinal);
-        return valid
-            ? Json(201, new JsonObject { ["token"] = InstallationToken, ["expires_at"] = DateTimeOffset.UnixEpoch.AddYears(60).ToString("O") })
-            : Json(401, new JsonObject { ["message"] = "A JSON web token could not be decoded" });
     }
 
     private FakeResponse RepoRoute(string method, string rest, string accept, string bearer, string body, int page)
@@ -174,6 +203,7 @@ public sealed class FakeGitHub : IAsyncDisposable
     private FakeResponse Merge(FakeGitHubPull pull, string bearer, string body)
     {
         if (!bearer.StartsWith("ghu_", StringComparison.Ordinal)) return Json(403, new JsonObject { ["message"] = "Resource not accessible by integration" });
+        if (MergeFailures > 0 && MergeFailures-- > 0) return Json(502, new JsonObject { ["message"] = "Server Error" });
         var request = JsonNode.Parse(body)!;
         var method = request["merge_method"]?.GetValue<string>() ?? "merge";
         if (request["sha"]?.GetValue<string>() != pull.HeadSha)

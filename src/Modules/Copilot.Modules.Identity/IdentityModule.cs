@@ -32,6 +32,8 @@ public sealed class IdentityModule : IHarnessModule
         services.AddSingleton<IRunMiddleware, Profile.ProfileRunMiddleware>();
         services.AddScoped<AfterCommitQueue>();
         services.AddScoped<IAfterCommit>(sp => sp.GetRequiredService<AfterCommitQueue>());
+        services.AddScoped<AfterRollbackQueue>();
+        services.AddScoped<IAfterRollback>(sp => sp.GetRequiredService<AfterRollbackQueue>());
         services.AddScoped<RequestAuthenticator>();
         services.AddScoped<IRequestBehavior, AccessBehavior>();
         services.AddScoped<IRequestBehavior, AuthorizationBehavior>();

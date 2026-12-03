@@ -28,8 +28,9 @@ public sealed class RepoSync(IWriteSession db, IClock clock, GitHubClient client
     private async Task DetailAsync(Guid workspaceId, string token, PrRow row, CancellationToken ct)
     {
         var pull = await GitHubCall.RunAsync(() => client.PullAsync(token, row.Owner, row.Name, row.Number, ct));
+        var asked = clock.UtcNow;
         var checks = await GitHubCall.RunAsync(() => client.ChecksAsync(token, row.Owner, row.Name, pull.HeadSha, ct));
-        await db.UpdatePrDetailAsync(workspaceId, row.Id, pull.HeadSha, pull.Mergeable, checks, clock.UtcNow, ct);
+        await db.UpdatePrDetailAsync(workspaceId, row.Id, pull.HeadSha, pull.Mergeable, checks, asked, clock.UtcNow, ct);
         var found = await GitHubCall.RunAsync(() => client.ReviewsAsync(token, row.Owner, row.Name, row.Number, ct));
         await reviews.SaveGitHubAsync(workspaceId, row, found, ct);
     }

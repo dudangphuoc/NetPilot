@@ -43,9 +43,16 @@ public sealed class JiraLinker(IWriteSession db, ItemWriter writer, TaskDirector
     {
         if (await db.LockLinkByItemAsync(connection.WorkspaceId, itemId, ct) is not { } link) return false;
         var baseline = JiraJson.Snapshot(link.Base);
+        var moved = MovedElsewhere(after, pushed, baseline, JiraJson.Conflicts(link.Conflict));
         foreach (var field in pushed) baseline[field] = local.GetValueOrDefault(field);
-        var updated = after.Updated > link.JiraUpdated ? after.Updated : link.JiraUpdated;
+        var updated = !moved && after.Updated > link.JiraUpdated ? after.Updated : link.JiraUpdated;
         await db.UpdateLinkAsync(connection.WorkspaceId, link.Id, after.Key, updated, JiraJson.Of(baseline), link.Conflict, clock.UtcNow, ct);
         return true;
     }
+
+    private static bool MovedElsewhere(JiraIssue after, IReadOnlyList<string> pushed, IReadOnlyDictionary<string, string?> baseline,
+        IReadOnlyDictionary<string, JiraConflictValue> conflicts) =>
+        JiraField.All.Where(f => !pushed.Contains(f)).Any(f => conflicts.TryGetValue(f, out var c)
+            ? c.Remote != after.Fields.GetValueOrDefault(f)
+            : baseline.TryGetValue(f, out var b) && b != after.Fields.GetValueOrDefault(f));
 }
