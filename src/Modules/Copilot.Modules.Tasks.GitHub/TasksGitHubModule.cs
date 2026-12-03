@@ -45,6 +45,7 @@ public sealed class TasksGitHubModule : IHarnessModule
         services.AddScoped<Copilot.Modules.Identity.Users.IUserOffboardStep, Offboard.GitHubOffboardStep>();
         services.AddScoped<Copilot.Modules.Tasks.Projects.IProjectDuplicateStep, GitHubDuplicateStep>();
         services.AddSingleton<GitHubWorkerSteps>();
+        services.AddSingleton<Copilot.Modules.Tasks.Sync.IProjectSyncSource, ProjectSyncRequestGitHub>();
         services.TryAddScoped<IntegrationsAdmin>();
         services.AddSingleton<GitHubIntegrationsMigrator>();
         services.AddHostedService(sp => sp.GetRequiredService<GitHubIntegrationsMigrator>());

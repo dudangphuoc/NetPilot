@@ -9,6 +9,6 @@ SELECT COALESCE(CASE WHEN strpos(pe.display_name, '@') = 0 THEN pe.display_name 
 FROM n
 JOIN tasks.item_comments c ON c.workspace_id = n.workspace_id AND c.item_id = n.id
 LEFT JOIN tasks.people pe ON pe.workspace_id = c.workspace_id AND pe.id = c.author_person_id
-WHERE n.number = @number
+WHERE n.number = @number AND c.deleted_at IS NULL
 ORDER BY c.at, c.id
 LIMIT 500;

@@ -14,7 +14,7 @@ public sealed class RunJiraImportCommandHandler(ProjectAccess access, IWriteSess
 {
     public async ValueTask<bool> Handle(RunJiraImportCommand c, CancellationToken ct)
     {
-        await access.RequireWorkspaceAsync(c.WorkspaceId, ProjectRole.Write, ct);
+        await access.RequireWorkspaceAsync(c.WorkspaceId, ProjectRole.Admin, ct);
         return await db.RequestRunAsync(c.WorkspaceId, c.Id, clock.UtcNow, ct) is not null
             ? true
             : throw new NotFoundException("TASKS_JIRA_CONNECTION_NOT_FOUND", "No such Jira connection");

@@ -78,7 +78,7 @@ public static partial class TasksSql
     public static partial Task<string?> GetPersonJiraAccountAsync(this IReadSession db, Guid workspaceId, Guid id, CancellationToken ct);
 
     [SqlQuery("Tasks/InsertComment.sql")]
-    public static partial Task<int> InsertCommentAsync(this IWriteSession db, Guid id, Guid workspaceId, Guid itemId, Guid? authorPersonId, string body,
+    public static partial Task<int> InsertCommentAsync(this IWriteSession db, Guid id, Guid workspaceId, Guid itemId, Guid? authorPersonId, Guid? authorUserId, string body,
         string source, string? externalId, DateTimeOffset at, CancellationToken ct);
 
     [SqlQuery("Tasks/InsertWorklog.sql")]

@@ -1,0 +1,106 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Task detail (plan 13 D53, D54): attachments and editable comments. workspace_id is the hidden workspace of the project.
+service TasksDetailService {
+  rpc ListTaskAttachments(ListTaskAttachmentsRequest) returns (ListTaskAttachmentsResponse);
+  // Write role; the file must be uploaded to the project workspace first. At most 10 MB per file and 50 attachments per task.
+  rpc AddTaskAttachment(AddTaskAttachmentRequest) returns (AddTaskAttachmentResponse);
+  // The uploader or a project admin; soft delete.
+  rpc DeleteTaskAttachment(DeleteTaskAttachmentRequest) returns (DeleteTaskAttachmentResponse);
+  // The author only, Copilot comments only.
+  rpc UpdateTaskComment(UpdateTaskCommentRequest) returns (UpdateTaskCommentResponse);
+  // The author or a project admin, Copilot comments only; soft delete.
+  rpc DeleteTaskComment(DeleteTaskCommentRequest) returns (DeleteTaskCommentResponse);
+  rpc ListTaskCommentsV2(ListTaskCommentsV2Request) returns (ListTaskCommentsV2Response);
+}
+
+message TaskAttachment {
+  string id = 1;
+  string item_id = 2;
+  string file_id = 3;
+  string name = 4;
+  string media_type = 5;
+  int64 size_bytes = 6;
+  // Shown inside the description body.
+  bool inline = 7;
+  string created_by = 8;
+  google.protobuf.Timestamp created_at = 9;
+  bool can_delete = 10;
+}
+
+message ListTaskAttachmentsRequest {
+  string workspace_id = 1;
+  string item_id = 2;
+}
+
+message ListTaskAttachmentsResponse {
+  repeated TaskAttachment attachments = 1;
+}
+
+message AddTaskAttachmentRequest {
+  string workspace_id = 1;
+  string item_id = 2;
+  string file_id = 3;
+  bool inline = 4;
+}
+
+message AddTaskAttachmentResponse {
+  TaskAttachment attachment = 1;
+}
+
+message DeleteTaskAttachmentRequest {
+  string workspace_id = 1;
+  string attachment_id = 2;
+}
+
+message DeleteTaskAttachmentResponse {}
+
+message UpdateTaskCommentRequest {
+  string workspace_id = 1;
+  string comment_id = 2;
+  // Markdown.
+  string body = 3;
+}
+
+message UpdateTaskCommentResponse {}
+
+message DeleteTaskCommentRequest {
+  string workspace_id = 1;
+  string comment_id = 2;
+}
+
+message DeleteTaskCommentResponse {}
+
+message ListTaskCommentsV2Request {
+  string workspace_id = 1;
+  string item_id = 2;
+  int32 limit = 3;
+}
+
+message TaskCommentV2 {
+  string id = 1;
+  string item_id = 2;
+  string author_person_id = 3;
+  string author_name = 4;
+  // Markdown; empty when deleted.
+  string body = 5;
+  // copilot | jira | github
+  string source = 6;
+  string external_id = 7;
+  google.protobuf.Timestamp at = 8;
+  string push_error = 9;
+  google.protobuf.Timestamp edited_at = 10;
+  bool deleted = 11;
+  bool can_edit = 12;
+  bool can_delete = 13;
+}
+
+message ListTaskCommentsV2Response {
+  repeated TaskCommentV2 comments = 1;
+}

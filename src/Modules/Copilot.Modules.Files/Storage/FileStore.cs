@@ -30,6 +30,19 @@ public sealed class FileStore(IServiceScopeFactory scopes, IClock clock, IFileBl
         return await FileBytes.LoadAsync(row, blobs, ct);
     }
 
+    public async Task<FileContentRow?> GetInWorkspaceAsync(Guid workspaceId, Guid id, CancellationToken ct)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var row = await scope.ServiceProvider.GetRequiredService<IReadSession>().GetWorkspaceFileAsync(id, workspaceId, ct);
+        return row is null ? null : await FileBytes.LoadAsync(row, blobs, ct);
+    }
+
+    public async Task<FileRow?> InfoInWorkspaceAsync(Guid workspaceId, Guid id, CancellationToken ct)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<IReadSession>().GetWorkspaceFileInfoAsync(id, workspaceId, ct);
+    }
+
     public async Task<List<StoredFile>> InfosAsync(Guid userId, IReadOnlyCollection<Guid> ids, CancellationToken ct)
     {
         await using var scope = scopes.CreateAsyncScope();

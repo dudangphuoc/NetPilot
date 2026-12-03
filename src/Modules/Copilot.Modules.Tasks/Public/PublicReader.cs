@@ -15,12 +15,12 @@ public static class PublicReader
     public static Task<List<PublicView>> ViewsAsync(IReadSession db, string slug, CancellationToken ct) => db.PublicViewsAsync(slug, ct);
 
     public static async Task<List<PublicItem>> ItemsAsync(IReadSession db, string slug, CancellationToken ct) =>
-        [.. (await db.PublicItemsAsync(slug, null, ct)).Select(Item)];
+        [.. (await db.PublicItemsAsync(slug, null, ct)).Select(r => Item(r, slug))];
 
     public static async Task<PublicItemDetail?> ItemAsync(IReadSession db, string slug, int number, CancellationToken ct)
     {
         if ((await db.PublicItemsAsync(slug, number, ct)) is not [var row]) return null;
-        return new PublicItemDetail(Item(row), await db.PublicCommentsAsync(slug, number, ct));
+        return new PublicItemDetail(Item(row, slug), [.. (await db.PublicCommentsAsync(slug, number, ct)).Select(c => c with { Body = PublicFiles.Rewrite(c.Body, slug) })]);
     }
 
     public static async Task<PublicInsights> InsightsAsync(IReadSession db, string slug, DateOnly today, CancellationToken ct) =>
@@ -30,8 +30,8 @@ public static class PublicReader
 
     public static Task<PublicReportRow?> ReportAsync(IReadSession db, string slug, Guid id, CancellationToken ct) => db.PublicReportAsync(slug, id, ct);
 
-    private static PublicItem Item(PublicItemRow r) =>
-        new(r.Number, r.Title, r.Body, r.Status, r.Closed, r.CreatedAt, r.UpdatedAt, r.ClosedAt, r.Assignee, Fields(r.Fields));
+    private static PublicItem Item(PublicItemRow r, string slug) =>
+        new(r.Number, r.Title, PublicFiles.Rewrite(r.Body, slug), r.Status, r.Closed, r.CreatedAt, r.UpdatedAt, r.ClosedAt, r.Assignee, Fields(r.Fields));
 
     private static Dictionary<string, string> Fields(string json)
     {

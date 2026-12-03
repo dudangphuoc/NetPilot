@@ -58,6 +58,7 @@ app.MapFiles();
 app.MapGitHubWebhook();
 app.MapJiraWebhooks();
 app.MapPublic();
+app.MapPublicFiles();
 app.MapSpas();
 await app.Services.GetRequiredService<Copilot.Modules.Runs.Recording.RunsMaintenance>().MarkInterruptedAsync(CancellationToken.None);
 app.Run();

@@ -85,6 +85,13 @@ public sealed class JiraClient(HttpClient http, string baseUrl, string authoriza
     public Task<JiraPosted> AddCommentAsync(string id, JsonObject adf, CancellationToken ct) =>
         PostedAsync($"/rest/api/3/issue/{Uri.EscapeDataString(id)}/comment", new JsonObject { ["body"] = adf }, ct);
 
+    public async Task UpdateCommentAsync(string id, string commentId, JsonObject adf, CancellationToken ct) =>
+        _ = await SendAsync(HttpMethod.Put, $"/rest/api/3/issue/{Uri.EscapeDataString(id)}/comment/{Uri.EscapeDataString(commentId)}",
+            new JsonObject { ["body"] = adf }, ct);
+
+    public async Task DeleteCommentAsync(string id, string commentId, CancellationToken ct) =>
+        _ = await SendAsync(HttpMethod.Delete, $"/rest/api/3/issue/{Uri.EscapeDataString(id)}/comment/{Uri.EscapeDataString(commentId)}", null, ct);
+
     public Task<JiraPosted> AddWorklogAsync(string id, int seconds, DateTimeOffset startedAt, string note, CancellationToken ct)
     {
         var body = new JsonObject

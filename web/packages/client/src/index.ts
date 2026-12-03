@@ -16,6 +16,7 @@ import { KnowledgeService } from "./gen/copilot/v1/knowledge_pb";
 import { ContextService } from "./gen/copilot/v1/context_pb";
 import { TasksService } from "./gen/copilot/v1/tasks_pb";
 import { TasksAccessService } from "./gen/copilot/v1/tasks_access_pb";
+import { TasksDetailService } from "./gen/copilot/v1/tasks_detail_pb";
 import { TasksGitHubService } from "./gen/copilot/v1/tasks_github_pb";
 import { TasksHistoryService } from "./gen/copilot/v1/tasks_history_pb";
 import { TasksReportsService } from "./gen/copilot/v1/tasks_reports_pb";
@@ -42,6 +43,7 @@ export const api = {
   context: createClient(ContextService, transport),
   tasks: createClient(TasksService, transport),
   tasksAccess: createClient(TasksAccessService, transport),
+  tasksDetail: createClient(TasksDetailService, transport),
   tasksGitHub: createClient(TasksGitHubService, transport),
   tasksHistory: createClient(TasksHistoryService, transport),
   tasksReports: createClient(TasksReportsService, transport),
@@ -84,6 +86,7 @@ export * from "./gen/copilot/v1/knowledge_pb";
 export * from "./gen/copilot/v1/context_pb";
 export * from "./gen/copilot/v1/tasks_pb";
 export * from "./gen/copilot/v1/tasks_access_pb";
+export * from "./gen/copilot/v1/tasks_detail_pb";
 export * from "./gen/copilot/v1/tasks_github_pb";
 export * from "./gen/copilot/v1/tasks_history_pb";
 export * from "./gen/copilot/v1/tasks_reports_pb";

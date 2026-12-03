@@ -1698,3 +1698,18 @@ Chưa làm (wave web W9): Login.tsx chưa hiện thông báo `pending_approval`/
 - DEVIATION: ngoài `showProject`, `ViewTable`/`ViewBoard`/`RoadmapView` nhận thêm `canWriteItem` (chặn kéo, ô sửa theo `PortfolioItem.writable`); `ViewFieldCell` đọc `textValue` cho trường builtin lạ (cột Health). Board Tổng quan chia cột theo tên trạng thái; thả đổi `status` qua `UpdateTaskItem` (project không có trạng thái đó thì báo lỗi server).
 - DEVIATION: bấm dòng item trong preview Báo cáo hợp nhất (`projectId = ""`) chưa mở được vì `LayoutItem` không mang project id.
 - DEVIATION: `@copilot/client` export thêm `tasks_portfolio_pb` (thiếu kiểu `PortfolioItem`…).
+
+### W14 — 2026-12-04, base 34425e1 (merge lại e5f8197 trước commit)
+
+- `RB "$BE" 2>&1 | grep -cE "0 Error\(s\)|0 enforced violations|BUF_OK"` → `3` PASS (sau merge e5f8197)
+- `grep -c "ProjectRole.Admin" src/Modules/Copilot.Modules.Tasks.Jira/Connections/RunJiraImport.cs` → `1` PASS
+- `grep -c "rpc " proto/copilot/v1/tasks_detail.proto` → `6` PASS
+- `grep -c "MapPublicFiles" src/Hosts/Copilot.Server/Program.cs` → `1` PASS
+- `git diff --name-only HEAD~1 | grep -c "proto/copilot/v1/tasks.proto"` → `0` PASS
+- `(stack)` build host, Postgres tạm `copilot/postgres:age`, P13W14 đăng ký chỉ trong bản sao trên build host, `--only agents_seed,runs_seed,tasks_,mcp_,provider` → `157/157 passed` (5 ca P13W14) PASS; container đã xoá.
+- DEVIATION: K12 sai — `/files/{id}` chỉ cho chủ file (`GetFile.sql` lọc `user_id`). Thêm nhánh dự phòng: không phải chủ thì `GetTaskAttachmentFileQuery` cho đọc khi file là đính kèm sống và người gọi có quyền read project (sửa `FileEndpoints.cs`, ngoài Ownership). File đọc qua `FileStore.GetInWorkspaceAsync`/`InfoInWorkspaceAsync` (mới, `Files/GetWorkspaceFile*.sql`) vì CPARCH002 cấm Tasks gọi SQL của Files.
+- DEVIATION: thêm cột `tasks.item_comments.author_user_id` (D54 "chỉ tác giả": người chưa có `tasks.people` thì comment không có tác giả); comment cũ so theo `author_person_id`.
+- DEVIATION: `CommentOutbox.sql` nằm ở `Tasks.Jira/Sql/Tasks_Jira` (CPSQL020 cấm `Sql/Tasks` chạm `tasks_jira`); Tasks gọi qua `ITaskSyncTarget.JournalAsync` kind `comment_update`/`comment_delete`. Outbox giữ op trong `fields` dạng `comment_update:<id>`; `JiraCommentPush` đọc bằng `CommentPushOps.sql`, gọi `PUT/DELETE /issue/{id}/comment/{cid}` (thêm vào `JiraClient`, `FakeJira`). Nhánh đẩy sửa/xoá sang Jira chưa có kịch bản riêng.
+- DEVIATION: mọi RPC `TasksDetailService` nhận thêm `workspace_id` (như `tasks.proto`). Quyền theo vai trò project (`[Access(Authenticated)]` + `ProjectAccess`), workspace không phải `project` → `TASKS_PROJECT_NOT_FOUND`; `RequestProjectSync`/`GetProjectSyncState` cũng vậy (admin). Comment nguồn Jira/GitHub không sửa/xoá được (`TASKS_COMMENT_READ_ONLY`).
+- DEVIATION: `ListTaskComments` cũ, `ListPendingComments`, `PublicComments` bỏ comment đã xoá mềm. Body công khai và comment công khai viết lại `/files/<id>` → `/api/public/p/<slug>/files/<id>`; file chỉ xuất hiện trong comment chỉ lộ khi `public_show_comments`. Route công khai trả `Cache-Control: no-store` (tắt publish là 404 ngay).
+- DEVIATION: trạng thái sync: Jira `partial` → `succeeded` (kèm `error`), `count` = created + updated; GitHub `queued` = có repo đến hạn và không khoá, `count` = `prs` của lượt cuối. Jira resync: comment sửa ở Jira cập nhật khi `updated` mới hơn `external_updated_at`; lần resync đầu sau khi nhập chỉ ghi dấu thời gian, không đặt `edited_at` nếu body không đổi.

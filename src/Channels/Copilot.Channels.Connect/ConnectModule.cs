@@ -39,6 +39,7 @@ public sealed class ConnectModule : IHarnessModule
         app.MapGrpcService<EvalsGrpcService>();
         app.MapGrpcService<TasksGrpcService>();
         app.MapGrpcService<TasksAccessGrpcService>();
+        app.MapGrpcService<TasksDetailGrpcService>();
         app.MapGrpcService<TasksHistoryGrpcService>();
         app.MapGrpcService<TasksReportsGrpcService>();
         app.MapGrpcService<TasksGitHubGrpcService>();
