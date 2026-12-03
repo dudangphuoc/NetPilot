@@ -20,13 +20,18 @@ service TasksHistoryService {
   rpc SaveTaskReleaseDraft(SaveTaskReleaseDraftRequest) returns (SaveTaskReleaseDraftResponse);
   // Collects, asks the model for Markdown release notes and saves them as the draft; never publishes.
   rpc DraftTaskRelease(DraftTaskReleaseRequest) returns (DraftTaskReleaseResponse);
-  // Freezes the draft as the next revision of its version; a published release never changes (D22).
+  // Freezes the draft and its documents as the next revision of its version; the body becomes the changes document when
+  // one exists. A published release and its documents never change (D22, D25).
   rpc PublishTaskRelease(PublishTaskReleaseRequest) returns (PublishTaskReleaseResponse);
   rpc ListTaskReleases(ListTaskReleasesRequest) returns (ListTaskReleasesResponse);
   rpc GetTaskRelease(GetTaskReleaseRequest) returns (GetTaskReleaseResponse);
   // Releases (draft and published) whose collected tasks include the task (D31). Needs tasks.read; unlike the other calls it
   // returns an empty list instead of TASKS_FEATURE_DISABLED while tasks-history is off, so the task page just hides the block.
   rpc ListTaskItemReleases(ListTaskItemReleasesRequest) returns (ListTaskItemReleasesResponse);
+  // The three documents of a release (changes, user_guide, cheat_sheet; D25). Needs read on the project.
+  rpc ListTaskReleaseDocuments(ListTaskReleaseDocumentsRequest) returns (ListTaskReleaseDocumentsResponse);
+  // Saves one document of a draft release (write); fails with TASKS_RELEASE_PUBLISHED once the release is published.
+  rpc SaveTaskReleaseDocument(SaveTaskReleaseDocumentRequest) returns (SaveTaskReleaseDocumentResponse);
 }
 
 message TaskHistoryEntry {
@@ -196,6 +201,8 @@ message DraftTaskReleaseRequest {
   string instructions = 5;
   google.protobuf.Timestamp from = 6;
   google.protobuf.Timestamp to = 7;
+  // changes (default) | user_guide | cheat_sheet: which release document Copilot drafts; changes is also the release body
+  string kind = 8;
 }
 
 message DraftTaskReleaseResponse {
@@ -255,4 +262,36 @@ message ListTaskItemReleasesRequest {
 message ListTaskItemReleasesResponse {
   // Newest change first, at most 100
   repeated TaskItemRelease releases = 1;
+}
+
+message TaskReleaseDocument {
+  string id = 1;
+  string release_id = 2;
+  // changes | user_guide | cheat_sheet
+  string kind = 3;
+  string body = 4;
+  // JSON counts of the sources of the last Copilot draft ({} when typed by hand only)
+  string draft_source = 5;
+  string updated_by = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+message ListTaskReleaseDocumentsRequest {
+  string workspace_id = 1;
+  string release_id = 2;
+}
+
+message ListTaskReleaseDocumentsResponse {
+  repeated TaskReleaseDocument documents = 1;
+}
+
+message SaveTaskReleaseDocumentRequest {
+  string workspace_id = 1;
+  string release_id = 2;
+  string kind = 3;
+  string body = 4;
+}
+
+message SaveTaskReleaseDocumentResponse {
+  TaskReleaseDocument document = 1;
 }
