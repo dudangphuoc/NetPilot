@@ -2,21 +2,20 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, RefreshCw } from "lucide-react";
 import { api, errorMessage, type JiraSyncRun, type PullJiraStatusResponse } from "@copilot/client";
-import { ErrorBox, Field, Sheet, t, useCan, useWorkspaceId } from "@copilot/ui";
+import { ErrorBox, Field, Sheet, t, useWorkspaceId } from "@copilot/ui";
 import { useProjects } from "./taskData";
 
-export function JiraToolbar() {
-  const can = useCan();
-  const [sheet, setSheet] = useState<"import" | "pull" | null>(null);
-  if (!can("tasks.admin")) return null;
-  return (
-    <div className="flex flex-wrap gap-2 border-b border-line px-3 py-2">
-      <button className="btn-ghost text-xs" onClick={() => setSheet("import")}><Download size={14} />{t("Nhập từ Jira")}</button>
-      <button className="btn-ghost text-xs" onClick={() => setSheet("pull")}><RefreshCw size={14} />{t("Kéo trạng thái Jira")}</button>
-      {sheet === "import" && <ImportSheet onClose={() => setSheet(null)} />}
-      {sheet === "pull" && <PullSheet onClose={() => setSheet(null)} />}
-    </div>
-  );
+export type JiraSheetKind = "import" | "pull";
+
+export function JiraMenuItems({ onPick }: { onPick: (kind: JiraSheetKind) => void }) {
+  return <>
+    <button className="btn-ghost w-full justify-start text-xs" onClick={() => onPick("import")}><Download size={14} />{t("Nhập từ Jira")}</button>
+    <button className="btn-ghost w-full justify-start text-xs" onClick={() => onPick("pull")}><RefreshCw size={14} />{t("Kéo trạng thái Jira")}</button>
+  </>;
+}
+
+export function JiraSheet({ kind, onClose }: { kind: JiraSheetKind; onClose: () => void }) {
+  return kind === "import" ? <ImportSheet onClose={onClose} /> : <PullSheet onClose={onClose} />;
 }
 
 function useRefreshTasks() {

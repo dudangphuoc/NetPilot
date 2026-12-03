@@ -266,3 +266,13 @@ Reviewer đọc diff theo commit range, không build lại. Chỉ trả lỗi ch
 - `RB "$BE" | grep -cE "0 Error\(s\)|0 enforced violations|BUF_OK"` → `3` PASS (`0 Error(s)`, `gate: 0 enforced violations`, `BUF_OK`)
 - `RB "$WEB" | grep -c WEB_OK` → `1` PASS (`i18n: 1928 keys, 194 files, ok`, `comments: 0 (--assert)`)
 - DEVIATION: máy build thiếu `buf` (lần đầu `buf: command not found`, in `2`) — cài `buf` 1.75.0 vào `~/.local/bin` trong WSL, không sửa mã — luật W0 bước 2.
+
+### W2 — 2026-12-03, base 8011789 (BUILD_NAME=w2-layout-a037)
+
+- `RB "$WEB" | grep -c WEB_OK` → `1` PASS (`i18n: 1932 keys, 195 files, ok`, `comments: 0 (--assert)`)
+- `mx-auto max-w-` → `0` PASS; `JiraToolbar` trong TasksPage → `0` PASS; `localStorage` trong layoutStore → `6` PASS, ngoài 3 file cho phép → `0` PASS; `try {` → `6` (= 6 hàm truy cập) PASS; `col-resize` → `2` PASS
+- `(stack)` S-LAYOUT chưa chạy, để lượt stack W5
+- DEVIATION: `ProjectList.tsx`/`ProjectSettings.tsx` đã không còn `mx-auto max-w-*` trên base — không sửa — đã làm ở commit trước.
+- DEVIATION: hàm kéo `startResize` đặt trong `layoutStore.ts` thay vì component mới — giữ trong file Ownership W2.
+- DEVIATION: `ViewTabs.tsx` (ngoài Ownership) vẫn hiện tab view trong trang song song với danh sách view ở sidebar — không chạm — W5 quyết định có bỏ không.
+- DEVIATION: `copilot.tasks.more.open` chỉ khai hằng, chưa dùng — ngữ cảnh Báo cáo theo route nên không cần lưu trạng thái mở.

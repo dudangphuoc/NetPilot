@@ -1928,4 +1928,8 @@ export const en: Record<string, string> = {
   "Xoá view {name}?": "Delete view {name}?",
   "Xoá view": "Delete view",
   "Đóng iteration": "Close iteration",
+  "Báo cáo": "Reports",
+  "Mở rộng": "Expand",
+  "Kéo để đổi độ rộng": "Drag to resize",
+  "Thêm thao tác": "More actions",
 };

@@ -2,17 +2,21 @@ export type ProjectRole = "owner" | "admin" | "write" | "read";
 
 export type Section = { to: string; label: string; admin?: boolean };
 
-export const sections: Section[] = [
+export const mainSections: Section[] = [
   { to: "", label: "Task" },
   { to: "prs", label: "PR" },
-  { to: "history", label: "Lịch sử" },
   { to: "insights", label: "Insights" },
   { to: "releases", label: "Release" },
   { to: "bot", label: "BOT" },
+];
+
+export const moreSections: Section[] = [
+  { to: "history", label: "Lịch sử" },
   { to: "templates", label: "Template" },
   { to: "stats", label: "Thống kê" },
-  { to: "settings", label: "Cài đặt" },
 ];
+
+export const settings: Section = { to: "settings", label: "Cài đặt", admin: true };
 
 export const settingsSections = ["general", "access", "fields", "workflows", "integrations", "ai", "bot", "knowledge", "mcp"] as const;
 

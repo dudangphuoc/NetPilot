@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { MoreHorizontal } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { api, errorMessage, errorReason, type ProjectItemGroup, type ProjectView, type TaskItem } from "@copilot/client";
 import { Empty, ErrorBox, Skeleton, t, useCan, useWorkspaceId } from "@copilot/ui";
@@ -13,6 +14,7 @@ import { ViewFilterBar } from "./ViewFilterBar";
 import { ViewTable } from "./ViewTable";
 import { ViewBoard } from "./ViewBoard";
 import { RoadmapView } from "./RoadmapView";
+import { JiraMenuItems, JiraSheet, type JiraSheetKind } from "./JiraImport";
 
 export function useCurrentView(viewId?: string) {
   const project = useProject();
@@ -30,11 +32,30 @@ export function TaskList({ viewId, activeId }: { viewId?: string; activeId?: str
   const { views, view, loading, error } = useCurrentView(viewId);
   return (
     <div className="flex min-h-0 flex-1 flex-col p-3">
-      <ViewTabs projectId={project.id} views={views} current={view?.id ?? ""} admin={admin} />
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1"><ViewTabs projectId={project.id} views={views} current={view?.id ?? ""} admin={admin} /></div>
+        {can("tasks.admin") && <ViewMoreMenu />}
+      </div>
       <ErrorBox error={error ? errorMessage(error) : null} />
       {loading ? <Skeleton rows={6} /> : !view ? <Empty>{admin ? t("Project chưa có view. Tạo view mới ở trên.") : t("Project chưa có view.")}</Empty> : (
         <ViewBody key={view.id} view={view} admin={admin} canWrite={can("tasks.write")} activeId={activeId} />
       )}
+    </div>
+  );
+}
+
+function ViewMoreMenu() {
+  const [open, setOpen] = useState(false);
+  const [sheet, setSheet] = useState<JiraSheetKind | null>(null);
+  return (
+    <div className="relative shrink-0">
+      <button className="btn-ghost px-2 py-1.5" aria-label={t("Thêm thao tác")} title={t("Thêm thao tác")} onClick={() => setOpen((o) => !o)}><MoreHorizontal size={16} /></button>
+      {open && (
+        <div className="absolute right-0 top-full z-20 mt-1 w-56 space-y-1 rounded-md border border-line bg-overlay p-1 shadow-lg">
+          <JiraMenuItems onPick={(kind) => { setOpen(false); setSheet(kind); }} />
+        </div>
+      )}
+      {sheet && <JiraSheet kind={sheet} onClose={() => setSheet(null)} />}
     </div>
   );
 }
