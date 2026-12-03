@@ -28,6 +28,16 @@ public static class TasksScenarios
         foreach (var s in TasksP11W12Scenarios.All(f)) yield return s;
         foreach (var s in TasksP11W13Scenarios.All(f)) yield return s;
         foreach (var s in TasksP11W14Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP13W1Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP13W2Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP13W3Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP13W4Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP13W5Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP13W6Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP13W7Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP13W8Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP13W14Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP13W15Scenarios.All(f)) yield return s;
     }
 
     private static async Task<string?> MemberFlow(RunsFixture f)

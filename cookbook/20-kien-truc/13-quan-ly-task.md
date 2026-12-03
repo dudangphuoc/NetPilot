@@ -266,3 +266,22 @@ Server AOT không sinh PDF; sandbox (mạng internal, C-28) cắt DOCX thành se
 Không đổi: theo người và tháng UTC, không có điểm tổng, mỗi số kèm cỡ mẫu (`done_count`, `cycle_time_median_hours`,
 `on_time_rate`, `reopen_rate`, `changes_requested_rounds_avg`). Worker đọc mọi workspace còn sống qua `Projects/TaskWorkspaces`.
 Người không có `tasks.quality.read` chỉ thấy số của chính mình.
+
+## 19. Realtime theo project
+
+- Ghi item, bình luận, trường, view, workflow gọi `TaskNotifier.NotifyAsync` trong cùng transaction: `pg_notify('copilot_task_event', {workspaceId,itemId,kind})` (`Sql/Tasks/NotifyTaskEvent.sql`). NOTIFY chỉ phát khi commit.
+- `TaskNotifications` (hosted service) LISTEN kênh, đẩy vào `TaskEventHub` khoá theo workspace; lỗi thì log và nối lại sau 5 s.
+- RPC stream `TasksService.WatchProject`: kiểm quyền đọc project trước, gửi `ping` mỗi 25 s; client đóng stream thì kết thúc im lặng. Sự kiện không mang dữ liệu, web (`useProjectLive.ts`) refetch query liên quan. Không có presence.
+
+## 20. Quyền trên web
+
+- `useProjectCan()` (`web/apps/tasks/src/projectCan.ts`) đọc `myRole` của project; mọi nút ghi đi qua `can("tasks.write")`/`can("tasks.admin")`. Gác: `web/scripts/tasks-perm-check.mjs` (chạy trong CI).
+- Vào project chỉ bằng: lời mời của owner/admin (`/tasks/invite/<token>`, token lưu hash, email khoá, có hạn, vai trò không vượt người mời) hoặc yêu cầu tham gia bằng mã (owner duyệt, có thể hạ vai trò). Signup mới ở trạng thái chờ duyệt; admin duyệt ở Admin Dashboard. Không gỡ được owner.
+- **Offboard** (Admin Dashboard): một transaction; bắt chọn owner nhận các project người đó sở hữu; khoá đăng nhập, xoá API key và token GitHub; lịch sử giữ tên kèm "đã nghỉ". Tổng quan › Thành viên liệt kê việc treo.
+
+## 21. Kết nối toàn cục, công khai, layout báo cáo, Tổng quan
+
+- **Kết nối toàn cục** Jira/GitHub/MCP do quản trị tích hợp tạo (seal bằng `Security:SecretKeys`); project chỉ chọn kết nối + JQL hoặc repo. `IntegrationsMigrator` chạy một lần lúc khởi động, idempotent, chuyển credential cũ theo project sang kết nối toàn cục. Webhook toàn cục kiểm chữ ký trước khi parse rồi định tuyến theo project.
+- **Công khai**: `/api/public/p/{slug}/…` (rate limit, 429), mọi SQL lọc theo slug + `published`; tắt là 404 ngay; chỉ báo cáo đã publish snapshot; bình luận chỉ khi bật "Hiện bình luận".
+- **Layout báo cáo**: JSON khai báo (`schema: 1`, `page` với header/footer lặp, `page_numbers: page_x_of_y`, `blocks`), binding tới nguồn `items`, `decisions`, `commitments` (có cột tính `shift` = "commitment → forecast"), `delivered`, `next_commitments`, `changes`, `insights`, `portfolio_overview`… Version chỉ INSERT. PDF dựng HTML rồi sandbox in. Preset nhúng: `weekly-update`, `team-workflow`, `performance`, không mang tên riêng.
+- **Tổng quan**: tập project người dùng thấy (D28) quyết định mọi số liệu: Task (lọc "Việc của tôi", board có nhãn project), Thành viên (đổi vai trò hàng loạt), Hiệu suất (tuần/sprint, CSV, PDF), Chất lượng, Báo cáo hợp nhất (mỗi project một dòng).
