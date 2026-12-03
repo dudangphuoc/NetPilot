@@ -358,4 +358,7 @@ Wave commit ngay khi kiểm chung PASS; review của wave đó chạy trong lúc
 Review chỉ trả lỗi chặn; nit vào BACKLOG. Một vòng sửa ở commit sau, không hỏi người dùng.
 
 ## RUN-LOG
-(trống)
+### W0 — 2026-12-03
+- `grep -c "^| C-57 |" cookbook/00-tong-quan/03-quyet-dinh.md` → `1`; `grep -c "Tasks" cookbook/40-module/README.md` → `6` (H18–H23, cột `Chủ` mới để trống, Q22).
+- `dotnet build Copilot.slnx -v q -nologo -clp:ErrorsOnly` → `0 Error(s)`; CodeGate → `gate: 0 enforced violations (0 new, 0 in baseline, 0 fixed)`; `buf lint` → `OK`; slnx → không in gì.
+- DEVIATION: W0 bảng module chưa có cột chủ → thêm cột `Chủ` ở cuối header (các dòng cũ để trống theo GFM) thay vì sửa mọi dòng; ít thay đổi nhất.
