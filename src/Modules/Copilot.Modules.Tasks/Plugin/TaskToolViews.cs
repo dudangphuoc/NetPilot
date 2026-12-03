@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Fields;
 using Copilot.Modules.Tasks.Persistence;
 using Copilot.Modules.Tasks.Views;
@@ -9,10 +10,10 @@ public static class TaskToolViews
 {
     public static JsonObject Item(ItemRow r, bool full) => new()
     {
-        ["id"] = r.Id.ToString(), ["key"] = r.Key, ["title"] = r.Title, ["status"] = r.Status, ["status_category"] = r.StatusCategory,
-        ["priority"] = r.Priority, ["labels"] = new JsonArray([.. r.Labels.Select(l => (JsonNode?)l)]), ["sprint_id"] = r.SprintId?.ToString(),
+        ["id"] = r.Id.ToString(), ["key"] = r.Key, ["trust"] = UntrustedContent.Trust, ["title"] = UntrustedContent.Tag("task_title", r.Title), ["status"] = r.Status, ["status_category"] = r.StatusCategory,
+        ["priority"] = r.Priority, ["labels"] = new JsonArray([.. r.Labels.Select(l => (JsonNode?)UntrustedContent.Tag("task_label", l))]), ["sprint_id"] = r.SprintId?.ToString(),
         ["assignee_person_id"] = r.AssigneePersonId?.ToString(), ["due_at"] = r.DueAt?.ToString("O"), ["version"] = r.Version,
-        ["updated_at"] = r.UpdatedAt.ToString("O"), ["description"] = full ? r.Description : Short(r.Description, 300),
+        ["updated_at"] = r.UpdatedAt.ToString("O"), ["description"] = UntrustedContent.Tag("task_description", full ? r.Description : Short(r.Description, 300)),
     };
 
     public static JsonObject Items(IEnumerable<ItemRow> rows) => new() { ["items"] = new JsonArray([.. rows.Select(r => (JsonNode?)Item(r, false))]) };
