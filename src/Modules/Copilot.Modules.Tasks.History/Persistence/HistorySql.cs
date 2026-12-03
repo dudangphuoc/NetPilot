@@ -66,6 +66,9 @@ public static partial class HistorySql
     public static partial Task<List<ReleaseRow>> ListReleasesAsync(this IReadSession db, Guid workspaceId, Guid? projectId, string? version, int limit,
         CancellationToken ct);
 
+    [SqlQuery("Tasks_History/ListReleasesForItem.sql")]
+    public static partial Task<List<ItemReleaseRow>> ListReleasesForItemAsync(this IReadSession db, Guid workspaceId, Guid itemId, int limit, CancellationToken ct);
+
     [SqlQuery("Tasks/ListHistoryWorkspaces.sql")]
     public static partial Task<List<HistoryWorkspaceRow>> ListHistoryWorkspacesAsync(this IReadSession db, CancellationToken ct);
 

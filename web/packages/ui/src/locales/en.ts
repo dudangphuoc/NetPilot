@@ -1532,5 +1532,6 @@ export const en: Record<string, string> = {
   "Chỉ số chất lượng theo người": "Quality metrics per person",
   "Đúng hạn, mở lại, thời gian làm theo từng tháng, có cỡ mẫu và không có điểm tổng; xuất được PDF.": "On-time, reopened and cycle time per month, with sample sizes and no overall score; exportable as PDF.",
   "Hỏi Copilot ngay trong task": "Ask Copilot inside the task",
+  "Task chưa nằm trong release nào.": "This task is not in any release yet.",
   "Khung chat bên cạnh task đã có sẵn ngữ cảnh: tóm tắt, soạn mô tả, gợi ý bước tiếp theo.": "The chat beside the task already has its context: summarise, draft the description, suggest the next step.",
 };

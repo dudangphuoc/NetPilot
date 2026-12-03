@@ -43,6 +43,11 @@ tắt thì thấy "Tính năng này chưa bật cho workspace này".
    Mỗi thẻ PR (`PrCard.tsx`) có trạng thái check, review (nguồn GitHub hoặc site) và nút **Đồng ý merge** cho người có
    `tasks.merge`: chọn Merge commit / Squash and merge / Rebase and merge trong các cách repo cho phép. PR vừa có commit
    mới thì không merge, danh sách tải lại để xem lại.
+4. **Release** (`TaskReleases.tsx`, khi bật `tasks-history`, D31): các release (nháp và đã publish) có task trong tập task
+   đã gom (`item_refs`), mới sửa trước, tối đa 100; mỗi dòng có phiên bản, nhãn "Đã publish · bản n" hoặc "Nháp", tiêu đề,
+   ngày publish (nháp: ngày sửa) và link tới `/tasks/releases/<id>`. RPC `ListTaskItemReleases` (`tasks.read`) lọc theo
+   workspace và trả rỗng (không lỗi) khi `tasks-history` tắt. Task chỉ vào release qua lần gom lúc lưu nháp: task sửa sau
+   lần lưu nháp cuối chưa hiện trong nháp đó cho tới khi lưu lại.
 4. **Lịch sử thay đổi** (`TaskEvents.tsx`): mọi sự kiện của task kèm nguồn `copilot`, `jira`, `github`.
 5. **Chat về task** (`ChatWidget.tsx`): widget bên phải, mỗi task một thread. Tin đầu tiên (và khi task đổi phiên bản)
    kèm khối ngữ cảnh gồm key, tiêu đề, trạng thái, mô tả. Tool có side effect hiện nút Đồng ý / Từ chối ngay trong widget.

@@ -8,6 +8,7 @@ import { TaskEvents } from "./TaskEvents";
 import { TaskJournal } from "./TaskJournal";
 import { ChatWidget } from "./ChatWidget";
 import { TaskPrs } from "./TaskPrs";
+import { TaskReleases } from "./TaskReleases";
 import { TaskConflicts } from "./TaskConflicts";
 import { usePolicies } from "./features";
 
@@ -32,6 +33,7 @@ export function TaskDetail({ itemId }: { itemId: string }) {
             {on("tasks-jira") && <TaskConflicts itemId={row.id} onResolved={() => void item.refetch()} />}
             <TaskForm key={`${row.id}:${row.version}`} item={row} onReload={() => void item.refetch()} />
             {on("tasks-github") && <TaskPrs itemId={row.id} />}
+            {on("tasks-history") && <TaskReleases itemId={row.id} />}
             <TaskJournal itemId={row.id} />
             <TaskEvents itemId={row.id} version={row.version} />
           </>
