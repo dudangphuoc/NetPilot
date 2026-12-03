@@ -49,11 +49,7 @@ public sealed class RunsFixture : IAsyncDisposable
         Copilot.Modules.Files.FilesModule.Register(services, config);
         Copilot.Modules.Knowledge.KnowledgeModule.Register(services, config);
         RunsModule.Register(services, config);
-        Copilot.Modules.Tasks.TasksModule.Register(services, config);
-        Copilot.Modules.Tasks.History.HistoryModule.Register(services, config);
-        Copilot.Modules.Tasks.Reports.ReportsModule.Register(services, config);
-        Copilot.Modules.Tasks.GitHub.TasksGitHubModule.Register(services, config);
-        services.AddSingleton(_ => GitHub);
+        RegisterTasks(services, config);
         services.AddCopilotMafAgent("maf-ops", ctx => ctx.ChatClient.AsAIAgent(instructions: "Bạn là trợ lý MAF.", tools: [.. ctx.Tools]), ["ticket_*", "weather_*"]);
         Copilot.Modules.Maf.MafModule.Register(services, config);
         _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
@@ -64,6 +60,15 @@ public sealed class RunsFixture : IAsyncDisposable
         Runner = new LoopbackRunner(() => core);
         new Copilot.Modules.Maf.Remote.RunnerAgentLoader(Runner, Get<Copilot.Modules.Maf.Remote.RunnerCallbacks>(), Get<Copilot.Modules.Maf.MafRegistry>(),
             Microsoft.Extensions.Logging.Abstractions.NullLogger<Copilot.Modules.Maf.Remote.RunnerAgentLoader>.Instance).LoadAsync(CancellationToken.None).GetAwaiter().GetResult();
+    }
+
+    private void RegisterTasks(ServiceCollection services, IConfiguration config)
+    {
+        Copilot.Modules.Tasks.TasksModule.Register(services, config);
+        Copilot.Modules.Tasks.History.HistoryModule.Register(services, config);
+        Copilot.Modules.Tasks.Reports.ReportsModule.Register(services, config);
+        Copilot.Modules.Tasks.GitHub.TasksGitHubModule.Register(services, config);
+        services.AddSingleton(_ => GitHub);
     }
 
     public FakeHttpServer Sandbox { get; } = new FakeHttpServer { Handler = TasksReportsScenarios.FakeSandbox }.Start();
