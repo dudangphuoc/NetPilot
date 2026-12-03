@@ -12,22 +12,25 @@ public static class TasksScenarios
 {
     public static IEnumerable<Scenario> All(RunsFixture f)
     {
-        yield return new("tasks_disabled_until_admin_enables_policy", () => Gate(f));
+        yield return new("tasks_disabled_when_admin_switches_policy_off", () => Gate(f));
         yield return new("tasks_member_creates_updates_reads_with_history", () => MemberFlow(f));
         yield return new("tasks_outsider_denied", () => Outsider(f));
         foreach (var s in TasksCoreFixScenarios.All(f)) yield return s;
         foreach (var s in TasksReportsFixScenarios.All(f)) yield return s;
         foreach (var s in TasksW10SprintsScenarios.All(f)) yield return s;
         foreach (var s in TasksW11SettingsScenarios.All(f)) yield return s;
+        foreach (var s in TasksW12DefaultsScenarios.All(f)) yield return s;
     }
 
     private static async Task<string?> Gate(RunsFixture f)
     {
+        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Core, false, "")).AsTask());
         var disabled = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Query(new ListTaskItemsQuery(f.Workspace, null, null, null, null, 10)).AsTask()));
         var memberSet = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Core, true, "")).AsTask()));
         var badFeature = await Throws<ValidationException>(() => f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, "tasks-nope", true, "")).AsTask()));
         await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Core, true, """{"note":"scenario"}""")).AsTask());
         var policies = await f.As(f.Frank, m => m.Query(new ListTaskPoliciesQuery(f.Workspace)).AsTask());
+        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Jira, false, "")).AsTask());
         var jiraOff = await Throws<ForbiddenException>(() => f.InScope(f.Gina, async sp =>
         {
             await sp.GetRequiredService<TaskPolicies>().RequireEnabledAsync(f.Workspace, TaskFeatures.Jira, CancellationToken.None);
@@ -38,7 +41,7 @@ public static class TasksScenarios
             ?? Expect(badFeature is not null, "unknown feature accepted")
             ?? Expect(policies.Count == TaskFeatures.All.Length && policies.Single(p => p.Feature == TaskFeatures.Core) is { Enabled: true, Settings: var s }
                 && s.Contains("scenario", StringComparison.Ordinal), $"policies: {string.Join(",", policies.Select(p => $"{p.Feature}={p.Enabled}"))}")
-            ?? Expect(jiraOff?.Reason == "TASKS_FEATURE_DISABLED", $"feature without its policy: {jiraOff?.Reason ?? "allowed"}");
+            ?? Expect(jiraOff?.Reason == "TASKS_FEATURE_DISABLED", $"feature switched off: {jiraOff?.Reason ?? "allowed"}");
     }
 
     private static async Task<string?> MemberFlow(RunsFixture f)

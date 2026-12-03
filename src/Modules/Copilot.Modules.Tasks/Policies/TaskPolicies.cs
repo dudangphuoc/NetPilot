@@ -16,8 +16,14 @@ public sealed class TaskPolicies(IReadSession readDb, IWriteSession writeDb, ICl
             throw new ForbiddenException("TASKS_FEATURE_DISABLED", $"Feature {feature} is disabled in this workspace");
     }
 
+    public async Task<Guid[]> ListEnabledWorkspacesAsync(string feature, CancellationToken ct)
+    {
+        HashSet<Guid> off = [.. (await readDb.ListSwitchedOffWorkspacesAsync(feature, ct)).Select(w => w.WorkspaceId)];
+        return [.. (await readDb.ListLiveWorkspacesAsync(ct)).Select(w => w.WorkspaceId).Where(id => !off.Contains(id))];
+    }
+
     public async Task<FeaturePolicyRow> GetAsync(Guid workspaceId, string feature, CancellationToken ct) =>
-        (await readDb.ListPoliciesAsync(workspaceId, ct)).FirstOrDefault(p => p.Feature == feature) ?? new(feature, false, "{}", null, DateTimeOffset.MinValue);
+        (await readDb.ListPoliciesAsync(workspaceId, ct)).FirstOrDefault(p => p.Feature == feature) ?? new(feature, true, "{}", null, DateTimeOffset.MinValue);
 
     public async Task SetAsync(Guid workspaceId, string feature, bool enabled, string settings, Guid? updatedBy, CancellationToken ct)
     {

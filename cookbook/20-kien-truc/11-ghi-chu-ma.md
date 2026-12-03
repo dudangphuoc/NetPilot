@@ -106,6 +106,11 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
 - Module cần đọc bảng của module khác: gọi hàm SQL sinh của module đó (vd. `GetMemberRoleAsync` của Identity) bị
   `CPARCH002`; viết query riêng trong thư mục mang tên schema đích (`Tasks/Sql/Iam/IsWorkspaceMember.sql`) thì qua
   `CPSQL020`. Một query chỉ được chạm một schema ngoài schema của thư mục: tách phần đọc `tasks.*` ra file khác.
+  `iam.workspaces` trừ `tasks.feature_policies` trong một query bị chặn ở cả thư mục `Iam` lẫn `Tasks`: viết hai query rồi
+  trừ tập trong C# (`TaskPolicies.ListEnabledWorkspacesAsync`).
+- Chính sách task mặc định bật (D37): query đếm "đang bật" phải đếm dòng `NOT enabled` rồi trừ, không đếm dòng `enabled`.
+  Kịch bản cần trạng thái tắt phải gọi `SetTaskPolicyCommand(..., false, "")` trước; worker quét theo workspace giờ thấy mọi
+  workspace của DB kịch bản, nên kịch bản worker chạy tới khi rảnh thay vì mong đúng một lượt.
 
 ## Kịch bản nghiệm thu
 

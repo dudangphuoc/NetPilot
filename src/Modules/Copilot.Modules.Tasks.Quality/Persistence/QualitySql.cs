@@ -8,9 +8,6 @@ public static partial class QualitySql
     public static partial Task<List<DoneTaskRow>> ListDoneTaskFactsAsync(this IReadSession db, Guid workspaceId, Guid? personId, DateTimeOffset from,
         DateTimeOffset to, CancellationToken ct);
 
-    [SqlQuery("Tasks/ListQualityWorkspaces.sql")]
-    public static partial Task<List<QualityWorkspaceRow>> ListQualityWorkspacesAsync(this IReadSession db, CancellationToken ct);
-
     [SqlQuery("Tasks_Quality/LockQualityMonth.sql")]
     public static partial Task LockQualityMonthAsync(this IWriteSession db, Guid workspaceId, DateOnly month, CancellationToken ct);
 

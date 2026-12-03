@@ -39,13 +39,26 @@ Khai báo module, lớp và `uses` nằm ở `modules.json`; migration ở `db/t
 ## 3. Bật tắt theo workspace
 
 Bảng `tasks.feature_policies (workspace_id, feature, enabled, settings jsonb, …)`, khoá `(workspace_id, feature)`,
-**mặc định tắt**. Sửa ở Admin Dashboard → Task (RPC `SetTaskPolicy`, quyền `tasks.admin`), không cần phát hành lại.
+**mặc định bật** (D37): không có dòng nghĩa là bật, cho `tasks` và cả năm feature con; chỉ dòng `enabled = false` mới tắt.
+Feature con vẫn cần lõi `tasks` không bị tắt. Workspace mới không cần ai cấu hình: thành viên có `tasks.write` vào `/tasks/`
+là tạo được sprint và task (kịch bản `tasks_w12_*`). Sửa ở `/tasks/settings`, khối "Tính năng" (RPC `SetTaskPolicy`, quyền
+`tasks.admin`), không cần phát hành lại. `ListTaskPolicies` (`tasks.read`) và `SetTaskPolicy` không qua cổng feature nên vẫn
+chạy khi lõi tắt — đó là đường bật lại.
 
-Phân chia giao diện (D34): Admin Dashboard → Task chỉ giữ bật/tắt feature (chính sách nằm ở dashboard quản trị), mục GitHub
-App cấp máy chủ (quản trị viên hệ thống) và link tới `/tasks/settings`. Cấu hình của workspace (kết nối Jira, chính sách xung
+Nơi đọc trạng thái, tất cả theo cùng một nghĩa "không bị tắt":
+- `CountEnabled.sql` trả số khoá (lõi và `@feature`) không có dòng tắt: 1 cho lõi, 2 cho feature con. `TaskPolicies.RequireEnabledAsync`,
+  `HistorySink` và `ListTaskItemReleases` so với số đó.
+- `TaskPolicies.GetAsync` và `ListTaskPoliciesQueryHandler` trả `Enabled = true` cho feature chưa có dòng (web và Chat đọc từ đây).
+- Worker nền (Quality hằng ngày, nạp dòng thời gian vào Tri thức) gọi `TaskPolicies.ListEnabledWorkspacesAsync(feature)`:
+  mọi workspace còn sống (`Sql/Iam/ListLiveWorkspaces.sql`) trừ các workspace có dòng tắt (`Sql/Tasks/ListSwitchedOffWorkspaces.sql`).
+  Hai query vì `CPSQL020` cấm một query chạm cả `iam` lẫn `tasks`. Hệ quả: worker Quality có lịch cho mọi workspace, kể cả
+  workspace chưa dùng task (mỗi ngày một lượt tính rỗng).
+
+Phân chia giao diện (D34, D37): Admin Dashboard → Task chỉ còn mục GitHub
+App cấp máy chủ (quản trị viên hệ thống) và link tới `/tasks/settings`. Bật/tắt feature và cấu hình của workspace (kết nối Jira, chính sách xung
 đột — `settings.conflict` của `tasks-jira`, chế độ GitHub, token, webhook secret, gắn repo) ở trang Cài đặt `/tasks/settings`,
 chỉ cần `tasks.admin` của workspace (không cần quyền quản trị workspace hay Admin Dashboard; kịch bản `tasks_w11_settings_*`
-dùng một vai tuỳ chỉnh chỉ có `tasks.admin`). App Chat hiện mục "Task" ở thanh bên khi `tasks` bật (D35).
+dùng một vai tuỳ chỉnh chỉ có `tasks.admin`). App Chat hiện mục "Task" ở thanh bên khi `tasks` không bị tắt (D35, D37).
 
 - Mọi handler của feature gọi `TaskPolicies.RequireEnabledAsync(ws, feature, ct)`. Feature khác `tasks` chỉ chạy khi
   **cả** `tasks` lẫn feature đó bật; không thì lỗi `TASKS_FEATURE_DISABLED`.

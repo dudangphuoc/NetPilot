@@ -46,6 +46,7 @@ public static class TasksJiraScenarios
 
     private static async Task<string?> Gate(RunsFixture f, JiraScenarioState s)
     {
+        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Jira, false, "")).AsTask());
         var off = await Throws<ForbiddenException>(() => f.As(f.Gina, m => m.Send(Connection(f, s.Jira)).AsTask()));
         await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Jira, true, """{"conflict":"manual"}""")).AsTask());
         var member = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(Connection(f, s.Jira)).AsTask()));

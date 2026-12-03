@@ -6,7 +6,9 @@ using Copilot.Data;
 using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Knowledge.Commands;
 using Copilot.Modules.Knowledge.Connectors;
+using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.History.Persistence;
+using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -26,8 +28,8 @@ public sealed class TimelineKnowledgeSteps(IServiceScopeFactory scopes, IClock c
     public async Task<bool> RunNextAsync(CancellationToken ct)
     {
         var now = clock.UtcNow;
-        var enabled = await ReadAsync(db => db.ListHistoryWorkspacesAsync(ct));
-        Guid[] ids = [.. enabled.Select(w => w.WorkspaceId).Where(id => !paused.TryGetValue(id, out var until) || until <= now)];
+        var enabled = await EnabledWorkspacesAsync(ct);
+        Guid[] ids = [.. enabled.Where(id => !paused.TryGetValue(id, out var until) || until <= now)];
         if (ids.Length == 0) return false;
         var groups = await ReadAsync(db => db.ListKnowledgePendingAsync(ids, GroupsPerRound, ct));
         foreach (var workspace in groups.GroupBy(g => g.WorkspaceId))
@@ -88,6 +90,12 @@ public sealed class TimelineKnowledgeSteps(IServiceScopeFactory scopes, IClock c
         await using var scope = scopes.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<CurrentUser>().AsSystem();
         return await body(scope.ServiceProvider.GetRequiredService<IMediator>());
+    }
+
+    private async Task<Guid[]> EnabledWorkspacesAsync(CancellationToken ct)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<TaskPolicies>().ListEnabledWorkspacesAsync(TaskFeatures.History, ct);
     }
 
     private async Task<T> ReadAsync<T>(Func<IReadSession, Task<T>> body)

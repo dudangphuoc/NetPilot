@@ -13,6 +13,6 @@ public sealed class ListTaskPoliciesQueryHandler(IReadSession db) : IQueryHandle
     public async ValueTask<List<FeaturePolicyRow>> Handle(ListTaskPoliciesQuery q, CancellationToken ct)
     {
         var stored = (await db.ListPoliciesAsync(q.WorkspaceId, ct)).ToDictionary(p => p.Feature, StringComparer.Ordinal);
-        return [.. TaskFeatures.All.Select(f => stored.GetValueOrDefault(f) ?? new FeaturePolicyRow(f, false, "{}", null, DateTimeOffset.MinValue))];
+        return [.. TaskFeatures.All.Select(f => stored.GetValueOrDefault(f) ?? new FeaturePolicyRow(f, true, "{}", null, DateTimeOffset.MinValue))];
     }
 }
