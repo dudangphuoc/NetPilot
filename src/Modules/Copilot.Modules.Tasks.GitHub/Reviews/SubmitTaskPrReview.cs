@@ -1,6 +1,7 @@
 using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Identity.Access;
+using Copilot.Modules.Tasks.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.GitHub.Api;
 using Copilot.Modules.Tasks.GitHub.Linking;
@@ -16,10 +17,11 @@ public sealed record SubmitTaskPrReviewCommand(Guid WorkspaceId, Guid PrId, stri
     : ICommand<ReviewRow>;
 
 public sealed class SubmitTaskPrReviewCommandHandler(IWriteSession db, ICurrentUser user, IClock clock, GitHubAccess access,
-    GitHubClient client, PrTimeline timeline) : ICommandHandler<SubmitTaskPrReviewCommand, ReviewRow>
+    GitHubClient client, PrTimeline timeline, PrWorkflow workflow, ProjectAccess project) : ICommandHandler<SubmitTaskPrReviewCommand, ReviewRow>
 {
     public async ValueTask<ReviewRow> Handle(SubmitTaskPrReviewCommand c, CancellationToken ct)
     {
+        await project.RequireWorkspaceAsync(c.WorkspaceId, ProjectRole.Write, ct);
         var userId = user.RequireUser();
         var (verdict, body, findings, author) = ReviewInput.Normalize(c.Verdict, c.Body, c.Findings, c.Client);
         var pr = await db.GetPrAsync(c.WorkspaceId, c.PrId, ct) ?? throw new NotFoundException("TASKS_GITHUB_PR_NOT_FOUND", "No such pull request");
@@ -36,6 +38,7 @@ public sealed class SubmitTaskPrReviewCommandHandler(IWriteSession db, ICurrentU
         var actor = await db.FindPersonByUserAsync(c.WorkspaceId, userId, ct);
         await timeline.AppendForPrAsync(c.WorkspaceId, pr, PrTimeline.Reviewed, PrTimeline.RefOf(pr) with { Verdict = verdict, Source = "site", Author = author },
             $"PR {pr.Owner}/{pr.Name}#{pr.Number} review {verdict} by {author}", actor, now, ct);
+        await workflow.FireAsync(c.WorkspaceId, pr.Id, PrWorkflow.ForVerdict(verdict), ct);
         return (await db.ListReviewsAsync(c.WorkspaceId, pr.Id, ct)).First(r => r.Id == id || (posted is { } g && r.GithubReviewId == g));
     }
 }

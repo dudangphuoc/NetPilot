@@ -6,15 +6,17 @@ import "google/protobuf/timestamp.proto";
 
 option csharp_namespace = "Copilot.Contracts.V1";
 
-// GitHub pull requests of tasks (C-57, W5, W10c): each workspace reaches GitHub either through the instance GitHub App (mode app:
-// installation tokens, merge as the person who clicks after their GitHub sign-in) or through its own personal access token (mode
-// token: reads, reviews and merges run as the token owner, no sign-in). Repos are bound per workspace, reviews come from GitHub or
-// the site. Every workspace call fails with TASKS_FEATURE_DISABLED until the "tasks" and "tasks-github" policies are enabled.
-// Webhooks arrive on POST /hooks/github (App) or /hooks/github?workspace=<id> (token mode), HMAC X-Hub-Signature-256.
+// GitHub pull requests of tasks (C-57, W5, W10c, plan 11 D23): each workspace, in practice the hidden workspace of a project, reaches
+// GitHub either through its own GitHub App (mode app: installation tokens, merge as the person who clicks after their GitHub sign-in
+// with that App) or through its own personal access token (mode token: reads, reviews and merges run as the token owner, no sign-in).
+// Repos are bound per workspace, reviews come from GitHub or the site. Webhooks arrive on POST /api/webhooks/github/app/<workspace_id>
+// (App, checked with the App webhook secret of that workspace) or /hooks/github?workspace=<id> (token mode), HMAC X-Hub-Signature-256.
+// Linking, merging and reviewing a PR fire the project workflows pr_linked, pr_merged, review_approved and changes_requested.
 service TasksGitHubService {
-  rpc GetTaskGitHubStatus(GetTaskGitHubStatusRequest) returns (GetTaskGitHubStatusResponse);
-  // Instance administrators only; the secrets are sealed and never returned.
-  rpc SaveTaskGitHubApp(SaveTaskGitHubAppRequest) returns (SaveTaskGitHubAppResponse);
+  // Project admin; which App the workspace uses, whether its secrets are saved and the caller's GitHub login. Secrets are never returned.
+  rpc GetTaskGitHubProjectApp(GetTaskGitHubProjectAppRequest) returns (GetTaskGitHubProjectAppResponse);
+  // Project admin; the secrets are sealed per workspace. An empty private key, webhook secret or client secret keeps the saved value.
+  rpc SaveTaskGitHubProjectApp(SaveTaskGitHubProjectAppRequest) returns (SaveTaskGitHubProjectAppResponse);
   // Mode of the workspace (tasks.read); the token and webhook secret are never returned.
   rpc GetTaskGitHubSettings(GetTaskGitHubSettingsRequest) returns (GetTaskGitHubSettingsResponse);
   // tasks.admin; an empty token or webhook secret keeps the saved one.
@@ -97,29 +99,42 @@ message TaskPrReview {
   google.protobuf.Timestamp submitted_at = 10;
 }
 
-message GetTaskGitHubStatusRequest {}
-
-message GetTaskGitHubStatusResponse {
-  bool app_configured = 1;
-  bool keys_saved = 2;
-  google.protobuf.Timestamp keys_updated_at = 3;
-  // GitHub login of the caller, empty when not connected.
-  string user_login = 4;
-  string app_id = 5;
-  string client_id = 6;
-  bool client_secret_saved = 7;
+message TaskGitHubProjectApp {
+  bool configured = 1;
+  string app_id = 2;
+  string client_id = 3;
+  bool private_key_saved = 4;
+  bool webhook_secret_saved = 5;
+  bool client_secret_saved = 6;
+  google.protobuf.Timestamp updated_at = 7;
+  // GitHub login of the caller through this App, empty when not connected.
+  string user_login = 8;
+  // Path of the App webhook on this server, for the Webhook URL of the GitHub App.
+  string webhook_path = 9;
 }
 
-message SaveTaskGitHubAppRequest {
-  string private_key_pem = 1;
-  string webhook_secret = 2;
-  // Needed to refresh expiring user tokens; optional. Empty private key, webhook secret or client secret keeps the saved value.
-  string client_secret = 3;
-  string app_id = 4;
-  string client_id = 5;
+message GetTaskGitHubProjectAppRequest {
+  string workspace_id = 1;
 }
 
-message SaveTaskGitHubAppResponse {}
+message GetTaskGitHubProjectAppResponse {
+  TaskGitHubProjectApp app = 1;
+}
+
+message SaveTaskGitHubProjectAppRequest {
+  string workspace_id = 1;
+  string app_id = 2;
+  string client_id = 3;
+  string private_key_pem = 4;
+  // 16–256 characters.
+  string webhook_secret = 5;
+  // Needed to refresh expiring user tokens; optional.
+  string client_secret = 6;
+}
+
+message SaveTaskGitHubProjectAppResponse {
+  TaskGitHubProjectApp app = 1;
+}
 
 message TaskGitHubSettings {
   // app | token
@@ -165,7 +180,10 @@ message TestTaskGitHubConnectionResponse {
   repeated string problems = 4;
 }
 
-message StartTaskGitHubLoginRequest {}
+message StartTaskGitHubLoginRequest {
+  // The sign-in uses the GitHub App of this workspace and is kept for it only.
+  string workspace_id = 1;
+}
 
 message StartTaskGitHubLoginResponse {
   string login_id = 1;

@@ -10,9 +10,9 @@ using Copilot.Security;
 namespace Copilot.Modules.Tasks.GitHub.Webhooks;
 
 [Access(AccessKind.Anonymous)]
-public sealed record ReceiveGitHubWebhookCommand(string Event, string DeliveryId, string? Signature, byte[] Body, Guid? WorkspaceId = null) : ICommand<bool>
+public sealed record ReceiveGitHubWebhookCommand(string Event, string DeliveryId, string? Signature, byte[] Body, Guid WorkspaceId, bool App) : ICommand<bool>
 {
-    public override string ToString() => $"ReceiveGitHubWebhookCommand({Event}, {DeliveryId}, {Body.Length} bytes, {WorkspaceId})";
+    public override string ToString() => $"ReceiveGitHubWebhookCommand({Event}, {DeliveryId}, {Body.Length} bytes, {WorkspaceId}, app={App})";
 }
 
 public sealed class ReceiveGitHubWebhookCommandHandler(IWriteSession db, IClock clock, AppSecretStore secrets, WorkspaceSettingsStore settings)
@@ -22,7 +22,7 @@ public sealed class ReceiveGitHubWebhookCommandHandler(IWriteSession db, IClock 
 
     public async ValueTask<bool> Handle(ReceiveGitHubWebhookCommand c, CancellationToken ct)
     {
-        if (await SecretAsync(c.WorkspaceId, ct) is not { } secret || !WebhookSignature.Matches(secret, c.Body, c.Signature))
+        if (await SecretAsync(c, ct) is not { Length: > 0 } secret || !WebhookSignature.Matches(secret, c.Body, c.Signature))
             throw new UnauthenticatedException("TASKS_GITHUB_WEBHOOK_SIGNATURE", "X-Hub-Signature-256 does not match the webhook secret");
         if (c.Event.Length is 0 or > 64 || c.DeliveryId.Length is 0 or > 100 || c.Body.Length > MaxBody || !IsObject(c.Body))
             throw new InvalidArgumentException("TASKS_GITHUB_WEBHOOK_INVALID", "A GitHub webhook needs X-GitHub-Event, X-GitHub-Delivery and a JSON object body");
@@ -30,9 +30,9 @@ public sealed class ReceiveGitHubWebhookCommandHandler(IWriteSession db, IClock 
         return true;
     }
 
-    private async Task<string?> SecretAsync(Guid? workspaceId, CancellationToken ct) => workspaceId is { } ws
-        ? await settings.GetAsync(db, ws, ct) is { UsesToken: true, WebhookSecret: { } own } ? own : null
-        : (await secrets.FindAsync(db, ct))?.WebhookSecret;
+    private async Task<string?> SecretAsync(ReceiveGitHubWebhookCommand c, CancellationToken ct) => c.App
+        ? (await secrets.FindAsync(db, c.WorkspaceId, ct))?.WebhookSecret
+        : await settings.GetAsync(db, c.WorkspaceId, ct) is { UsesToken: true, WebhookSecret: { } own } ? own : null;
 
     private static bool IsObject(byte[] body)
     {

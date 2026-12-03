@@ -99,7 +99,7 @@ public static class TasksGitHubFixScenarios
 
     private static async Task<string?> LoginPoll(RunsFixture f)
     {
-        var started = await f.As(f.Gina, m => m.Send(new StartTaskGitHubLoginCommand()).AsTask());
+        var started = await f.As(f.Gina, m => m.Send(new StartTaskGitHubLoginCommand(f.Workspace)).AsTask());
         var other = await Throws<NotFoundException>(() => f.As(f.Frank, m => m.Send(new PollTaskGitHubLoginCommand(started.LoginId)).AsTask()));
         var own = await f.As(f.Gina, m => m.Send(new PollTaskGitHubLoginCommand(started.LoginId)).AsTask());
         return Expect(other?.Reason == "TASKS_GITHUB_LOGIN_NOT_FOUND", $"another user polled the sign-in: {other?.Reason ?? "allowed"}")

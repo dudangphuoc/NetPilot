@@ -1,3 +1,4 @@
+using Copilot.Modules.Tasks.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Cqrs;
 using Copilot.Data;
@@ -9,11 +10,12 @@ namespace Copilot.Modules.Tasks.GitHub.Settings;
 [RequiresPermission("tasks.admin")]
 public sealed record TestTaskGitHubConnectionQuery(Guid WorkspaceId) : IQuery<TaskGitHubConnectionTest>;
 
-public sealed class TestTaskGitHubConnectionQueryHandler(IReadSession db, WorkspaceSettingsStore settings, GitHubClient client, GitHubAppAuth auth)
+public sealed class TestTaskGitHubConnectionQueryHandler(IReadSession db, WorkspaceSettingsStore settings, GitHubClient client, GitHubAppAuth auth, ProjectAccess access)
     : IQueryHandler<TestTaskGitHubConnectionQuery, TaskGitHubConnectionTest>
 {
     public async ValueTask<TaskGitHubConnectionTest> Handle(TestTaskGitHubConnectionQuery q, CancellationToken ct)
     {
+        await access.RequireWorkspaceAsync(q.WorkspaceId, ProjectRole.Admin, ct);
         var s = await settings.GetAsync(db, q.WorkspaceId, ct);
         List<string> problems = [];
         var account = "";
@@ -24,7 +26,7 @@ public sealed class TestTaskGitHubConnectionQueryHandler(IReadSession db, Worksp
                 account = await GitHubCall.RunAsync(() => client.UserLoginAsync(s.Token!, ct));
                 foreach (var repo in await db.ListReposAsync(q.WorkspaceId, ct)) problems.AddRange(await RepoProblemsAsync(s.Token!, repo, ct));
             }
-            else account = await auth.AppNameAsync(db, ct);
+            else account = await auth.AppNameAsync(db, q.WorkspaceId, ct);
         }
         catch (AppException e) { problems.Add($"{e.Reason}: {e.Message}"); }
         return new(problems.Count == 0, s.Mode, account, problems);

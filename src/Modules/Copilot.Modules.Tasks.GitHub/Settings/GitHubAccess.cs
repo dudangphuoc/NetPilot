@@ -16,9 +16,9 @@ public sealed class GitHubAccess(WorkspaceSettingsStore settings, GitHubAppAuth 
         if (repo.InstallationId is not { } installation)
             throw new PreconditionException("TASKS_GITHUB_REPO_NO_INSTALLATION",
                 $"{repo.Owner}/{repo.Name} was bound in token mode and has no App installation: bind it again with an installation or switch to token mode");
-        return await auth.InstallationTokenAsync(db, installation, ct);
+        return await auth.InstallationTokenAsync(db, workspaceId, installation, ct);
     }
 
     public async Task<(string Token, string Login)> ActorTokenAsync(IReadSession db, Guid workspaceId, Guid userId, CancellationToken ct) =>
-        await settings.GetAsync(db, workspaceId, ct) is { UsesToken: true } s ? (s.Token!, s.TokenLogin!) : await users.RequireAsync(db, userId, ct);
+        await settings.GetAsync(db, workspaceId, ct) is { UsesToken: true } s ? (s.Token!, s.TokenLogin!) : await users.RequireAsync(db, workspaceId, userId, ct);
 }
