@@ -20,6 +20,8 @@ public sealed class HistoryModule : IHarnessModule
         services.AddSingleton<ITaskTimelineSink, HistorySink>();
         services.AddSingleton<TimelineKnowledgeSteps>();
         services.AddHostedService<TimelineKnowledgeWorker>();
+        services.AddSingleton<ProjectKnowledgeSteps>();
+        services.AddHostedService<ProjectKnowledgeFeed>();
         services.AddScoped<ReleaseCollector>();
         services.AddScoped<ReleaseDrafts>();
         services.AddScoped<ReleaseDocuments>();

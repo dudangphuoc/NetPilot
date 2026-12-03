@@ -25,6 +25,7 @@ public static class TasksScenarios
         foreach (var s in TasksP11W10Scenarios.All(f)) yield return s;
         foreach (var s in TasksP11W9Scenarios.All(f)) yield return s;
         foreach (var s in TasksP11W11Scenarios.All(f)) yield return s;
+        foreach (var s in TasksP11W12Scenarios.All(f)) yield return s;
     }
 
     private static async Task<string?> MemberFlow(RunsFixture f)
