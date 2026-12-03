@@ -68,8 +68,8 @@ export function TaskForm({ item, onReload }: { item: TaskItem; onReload: () => v
         <PersonSelect value={draft.assigneePersonId} onChange={set("assigneePersonId")} />
         <Field label={t("Độ ưu tiên")}><input className="input" value={draft.priority} onChange={set("priority")} /></Field>
         <Field label={t("Hạn")}><input className="input" type="date" value={draft.due} onChange={set("due")} /></Field>
-        <Field label={t("Ước lượng (giờ)")}><input className="input" type="number" min="0" step="0.25" value={draft.hours} onChange={set("hours")} /></Field>
-        <Field label={t("Story point")}><input className="input" type="number" min="0" step="0.5" value={draft.points} onChange={set("points")} /></Field>
+        <Field label={t("Ước lượng (giờ)")}><input className="input" type="number" min="0" step="any" value={draft.hours} onChange={set("hours")} /></Field>
+        <Field label={t("Story point")}><input className="input" type="number" min="0" step="any" value={draft.points} onChange={set("points")} /></Field>
         <div className="sm:col-span-2"><Field label={t("Nhãn (cách nhau bằng dấu phẩy)")}><input className="input" value={draft.labels} onChange={set("labels")} /></Field></div>
       </fieldset>
       <div className="mt-3 flex justify-end gap-2">

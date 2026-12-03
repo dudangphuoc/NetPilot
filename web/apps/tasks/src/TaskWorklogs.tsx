@@ -61,12 +61,12 @@ function WorklogForm({ itemId }: { itemId: string }) {
     onSuccess: () => { setHours(""); setNote(""); void queries.invalidateQueries({ queryKey: ["task-worklogs", ws, itemId] }); },
   });
   return (
-    <form className="mt-3 grid gap-2 sm:grid-cols-[8rem_10rem_1fr_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); if (valid) add.mutate(); }}>
-      <div className="sm:col-span-4"><ErrorBox error={add.error ? errorMessage(add.error) : null} /></div>
-      <Field label={t("Số giờ")}><input className="input" type="number" min="0.02" step="0.25" value={hours} onChange={(e) => setHours(e.target.value)} /></Field>
+    <form className="mt-3 grid grid-cols-2 gap-2" onSubmit={(e) => { e.preventDefault(); if (valid) add.mutate(); }}>
+      <div className="col-span-2"><ErrorBox error={add.error ? errorMessage(add.error) : null} /></div>
+      <Field label={t("Số giờ")}><input className="input" type="number" min="0" step="any" value={hours} onChange={(e) => setHours(e.target.value)} /></Field>
       <Field label={t("Ngày làm")}><input className="input" type="date" value={day} onChange={(e) => setDay(e.target.value)} /></Field>
-      <Field label={t("Ghi chú")}><input className="input" maxLength={10000} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
-      <button className="btn-primary" disabled={!valid || add.isPending}>{t("Ghi giờ")}</button>
+      <div className="col-span-2"><Field label={t("Ghi chú")}><input className="input" maxLength={10000} value={note} onChange={(e) => setNote(e.target.value)} /></Field></div>
+      <div className="col-span-2 flex justify-end"><button className="btn-primary" disabled={!valid || add.isPending}>{t("Ghi giờ")}</button></div>
     </form>
   );
 }

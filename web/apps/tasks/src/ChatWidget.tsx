@@ -84,7 +84,7 @@ export function ChatWidget({ task }: { task: TaskRef }) {
     </button>
   );
   return (
-    <aside className="fixed inset-0 z-30 flex flex-col border-l border-line bg-surface md:static md:z-auto md:w-96 md:shrink-0" aria-label={t("Chat về task")}>
+    <aside className="fixed inset-0 z-30 flex flex-col border-l border-line bg-surface md:left-auto md:w-96 md:shadow-xl xl:static xl:z-auto xl:shrink-0 xl:shadow-none" aria-label={t("Chat về task")}>
       <div className="flex items-center gap-2 border-b border-line px-3 py-2">
         <MessageSquare size={16} className="text-primary" />
         <div className="min-w-0 flex-1 truncate text-sm font-medium">{t("Chat về {key}", { key: task.key })}</div>

@@ -153,3 +153,6 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
   `links` hoặc một lần đồng bộ đang giữ lease (< 10 phút) — link và cursor cũ trỏ issue của site cũ, `JiraPusher.UpdateAsync`
   sẽ ghi đè issue không liên quan ở site mới. Kết nối chưa có link đổi site được (vẫn phải nhập lại token).
 - CLI quản trị (`tools/Copilot.Cli/AdminCommands.cs`) dựng ServiceProvider riêng với `ValidateOnBuild`: thêm dịch vụ cần `ILogger<T>` vào module Identity thì CLI phải có `AddLogging()`, nếu không container node chết lúc bootstrap. Kịch bản không bắt được lỗi này; chỉ stack mới thấy.
+- Ô `type="number"` có `min` + `step` (vd. `min=0.02 step=0.25`) làm trình duyệt chặn submit âm thầm với giá trị lệch bước (1.5, ước lượng 1.33 nhập từ Jira). Dùng `step="any"` và tự kiểm trong code.
+- `deploy/node/build.sh` chạy `npm ci` trong container Linux trên chính `web/` đang mount: sau khi build image, `node_modules` của máy dev chứa binding Linux và `vite build` trên máy báo "Cannot find native binding". Chạy lại `npm ci` trên máy.
+- App Task: section chi tiết phải luôn là `flex` (kể cả khi đang mở task) thì chỉ cột chi tiết cuộn; widget chat chỉ là cột cố định từ `xl`, dưới đó là ngăn kéo nổi.
