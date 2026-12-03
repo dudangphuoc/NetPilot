@@ -32,6 +32,14 @@ public sealed class ReportComposer(ITemplateRenderer renderer, IClock clock)
         return new ReportSource(template, sections, ReportData.Build(template.Name, items, people, clock.UtcNow));
     }
 
+    public async Task<ReportSource> LoadTemplateAsync(IReadSession db, Guid workspaceId, Guid templateId, JsonObject data, CancellationToken ct)
+    {
+        var template = await db.GetTemplateAsync(workspaceId, templateId, ct)
+            ?? throw new NotFoundException("TASKS_REPORTS_TEMPLATE_NOT_FOUND", "No such report template");
+        data["title"] ??= HtmlText.Escape(template.Name);
+        return new ReportSource(template, await db.ListLatestSectionsAsync(workspaceId, templateId, ct), data);
+    }
+
     public string RenderSection(SectionRow section, JsonObject data) => Render(section.Html, data, section.SectionKey);
 
     public (string Html, string Css) RenderDocument(ReportSource source)
