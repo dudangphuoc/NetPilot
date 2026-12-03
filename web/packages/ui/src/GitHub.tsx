@@ -9,12 +9,12 @@ export function useGitHubStatus() {
   return useQuery({ queryKey: ["task-github-status"], queryFn: () => api.tasksGitHub.getTaskGitHubStatus({}), staleTime: 30_000 });
 }
 
-export function useGitHubSettings() {
+export function useGitHubSettings(on = true) {
   const ws = useWorkspaceId();
   return useQuery({
     queryKey: ["task-github-settings", ws],
     queryFn: () => api.tasksGitHub.getTaskGitHubSettings({ workspaceId: ws }),
-    enabled: !!ws,
+    enabled: !!ws && on,
     staleTime: 30_000,
   });
 }

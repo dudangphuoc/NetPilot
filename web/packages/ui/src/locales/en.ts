@@ -1269,7 +1269,7 @@ export const en: Record<string, string> = {
   "Bản {n}": "Revision {n}",
   "Bật Enable Device Flow để người dùng nối tài khoản và merge nhân danh mình.": "Turn on Enable Device Flow so people can connect their account and merge as themselves.",
   "Bật tính năng GitHub cho workspace, nối GitHub rồi gắn từng repo bằng installation id và owner/repo.": "Enable the GitHub feature for the workspace, connect GitHub, then bind each repo with its installation id and owner/repo.",
-  "Bật tính năng GitHub ở trên để gắn repo.": "Enable the GitHub feature above to bind repos.",
+  "Bật tính năng GitHub ở trên để cấu hình key và gắn repo.": "Enable the GitHub feature above to configure keys and bind repos.",
   "Bỏ gắn": "Unlink",
   "Check lỗi": "Checks failing",
   "Check đang chạy": "Checks running",

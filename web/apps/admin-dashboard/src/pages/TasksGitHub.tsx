@@ -7,14 +7,15 @@ import {
 
 export function TasksGitHub({ enabled }: { enabled: boolean }) {
   const { me } = useSession();
-  const settings = useGitHubSettings();
+  const settings = useGitHubSettings(enabled);
   const tokenMode = settings.data?.settings?.mode === "token";
+  if (!enabled) return <Card title={t("Repo GitHub của workspace")} className="mt-4"><Empty>{t("Bật tính năng GitHub ở trên để cấu hình key và gắn repo.")}</Empty></Card>;
   return (
     <>
       <GitHubMode />
       {(!tokenMode || me.isInstanceAdmin) && <GitHubApp />}
       <Card title={t("Repo GitHub của workspace")} className="mt-4">
-        {enabled ? <Repos tokenMode={tokenMode} /> : <Empty>{t("Bật tính năng GitHub ở trên để gắn repo.")}</Empty>}
+        <Repos tokenMode={tokenMode} />
       </Card>
       {tokenMode ? <TokenGuide /> : <WebhookGuide />}
     </>
