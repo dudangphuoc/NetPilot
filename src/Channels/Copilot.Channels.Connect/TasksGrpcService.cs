@@ -5,6 +5,7 @@ using Copilot.Modules.Tasks.People;
 using Copilot.Modules.Tasks.Persistence;
 using Copilot.Modules.Tasks.Policies;
 using Copilot.Modules.Tasks.Projects;
+using Copilot.Modules.Tasks.Sprints;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using V1 = Copilot.Contracts.V1;
@@ -24,7 +25,8 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
     public override async Task<V1.ListTaskItemsResponse> ListTaskItems(V1.ListTaskItemsRequest r, ServerCallContext context)
     {
         var rows = await mediator.Query(new ListTaskItemsQuery(Ws(r.WorkspaceId), ProtoIds.ParseOptional(r.ProjectId, "project_id"), r.Status,
-            ProtoIds.ParseOptional(r.AssigneePersonId, "assignee_person_id"), ProtoIds.ParseOptional(r.AfterId, "after_id"), r.Limit), context.CancellationToken);
+            ProtoIds.ParseOptional(r.AssigneePersonId, "assignee_person_id"), ProtoIds.ParseOptional(r.AfterId, "after_id"), r.Limit,
+            ProtoIds.ParseOptional(r.SprintId, "sprint_id"), r.Backlog), context.CancellationToken);
         var response = new V1.ListTaskItemsResponse();
         response.Items.AddRange(rows.Select(ToProto));
         return response;
@@ -37,7 +39,8 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
     {
         var row = await mediator.Send(new CreateTaskItemCommand(Ws(r.WorkspaceId), r.Title, r.Description, ProtoIds.ParseOptional(r.ProjectId, "project_id"),
             r.Status, r.StatusCategory, ProtoIds.ParseOptional(r.AssigneePersonId, "assignee_person_id"), r.Priority is { Length: > 0 } p ? p : null,
-            r.DueAt?.ToDateTimeOffset(), r.HasEstimateSeconds ? r.EstimateSeconds : null, r.HasStoryPoints ? (decimal)r.StoryPoints : null, [.. r.Labels]),
+            r.DueAt?.ToDateTimeOffset(), r.HasEstimateSeconds ? r.EstimateSeconds : null, r.HasStoryPoints ? (decimal)r.StoryPoints : null, [.. r.Labels],
+            ProtoIds.ParseOptional(r.SprintId, "sprint_id")),
             context.CancellationToken);
         return new V1.CreateTaskItemResponse { Item = ToProto(row) };
     }
@@ -137,6 +140,43 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
         return new V1.AddTaskWorklogResponse { Id = id.ToString() };
     }
 
+    public override async Task<V1.ListTaskSprintsResponse> ListTaskSprints(V1.ListTaskSprintsRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListTaskSprintsQuery(Ws(r.WorkspaceId), ProtoIds.ParseOptional(r.ProjectId, "project_id"), r.IncludeClosed),
+            context.CancellationToken);
+        var response = new V1.ListTaskSprintsResponse();
+        response.Sprints.AddRange(rows.Select(ToProto));
+        return response;
+    }
+
+    public override async Task<V1.CreateTaskSprintResponse> CreateTaskSprint(V1.CreateTaskSprintRequest r, ServerCallContext context) => new()
+    {
+        Sprint = ToProto(await mediator.Send(new CreateTaskSprintCommand(Ws(r.WorkspaceId), ProtoIds.ParseOptional(r.ProjectId, "project_id"), r.Name,
+            Day(r.StartsOn, "starts_on"), Day(r.EndsOn, "ends_on"), r.State), context.CancellationToken)),
+    };
+
+    public override async Task<V1.UpdateTaskSprintResponse> UpdateTaskSprint(V1.UpdateTaskSprintRequest r, ServerCallContext context) => new()
+    {
+        Sprint = ToProto(await mediator.Send(new UpdateTaskSprintCommand(Ws(r.WorkspaceId), ProtoIds.Parse(r.Id, "id"), r.Name, Day(r.StartsOn, "starts_on"),
+            Day(r.EndsOn, "ends_on"), r.State), context.CancellationToken)),
+    };
+
+    public override async Task<V1.CloseTaskSprintResponse> CloseTaskSprint(V1.CloseTaskSprintRequest r, ServerCallContext context) =>
+        new() { Sprint = ToProto(await mediator.Send(new CloseTaskSprintCommand(Ws(r.WorkspaceId), ProtoIds.Parse(r.Id, "id")), context.CancellationToken)) };
+
+    private static DateOnly Day(string value, string field) =>
+        DateOnly.TryParseExact(value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var day)
+            ? day
+            : throw new InvalidArgumentException("VALIDATION_FAILED", $"{field} must be YYYY-MM-DD", new Dictionary<string, string> { [field] = "YYYY-MM-DD" });
+
+    private static V1.TaskSprint ToProto(SprintRow s) => new()
+    {
+        Id = s.Id.ToString(), ProjectId = s.ProjectId?.ToString() ?? "", Name = s.Name, StartsOn = s.StartsOn.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+        EndsOn = s.EndsOn.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), State = s.State,
+        ClosedAt = s.ClosedAt is { } closed ? Timestamp.FromDateTimeOffset(closed) : null, CreatedAt = Timestamp.FromDateTimeOffset(s.CreatedAt),
+        UpdatedAt = Timestamp.FromDateTimeOffset(s.UpdatedAt),
+    };
+
     private static Guid Ws(string value) => ProtoIds.Parse(value, "workspace_id");
 
     private static TaskItemFields ToFields(V1.UpdateTaskItemRequest r)
@@ -154,6 +194,7 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
             EstimateSeconds = clear.Contains("estimate_seconds") ? new(null) : r.HasEstimateSeconds ? new(r.EstimateSeconds) : null,
             StoryPoints = clear.Contains("story_points") ? new(null) : r.HasStoryPoints ? new((decimal)r.StoryPoints) : null,
             Labels = r.Labels is { } labels ? [.. labels.Values] : null,
+            SprintId = clear.Contains("sprint_id") ? new(null) : r.HasSprintId ? new(ProtoIds.Parse(r.SprintId, "sprint_id")) : null,
         };
     }
 
@@ -166,6 +207,7 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
             Priority = i.Priority ?? "", DueAt = i.DueAt is { } due ? Timestamp.FromDateTimeOffset(due) : null,
             DeletedRemoteAt = i.DeletedRemoteAt is { } gone ? Timestamp.FromDateTimeOffset(gone) : null,
             CreatedAt = Timestamp.FromDateTimeOffset(i.CreatedAt), UpdatedAt = Timestamp.FromDateTimeOffset(i.UpdatedAt), Version = i.Version,
+            SprintId = i.SprintId?.ToString() ?? "",
         };
         if (i.EstimateSeconds is { } estimate) item.EstimateSeconds = estimate;
         if (i.StoryPoints is { } points) item.StoryPoints = (double)points;

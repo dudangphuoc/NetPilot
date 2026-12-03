@@ -12,17 +12,17 @@ public static partial class TasksSql
 
     [SqlQuery("Tasks/ListItems.sql")]
     public static partial Task<List<ItemRow>> ListItemsAsync(this IReadSession db, Guid workspaceId, Guid? projectId, string? status, Guid? assigneePersonId,
-        Guid? afterId, int limit, CancellationToken ct);
+        Guid? afterId, int limit, Guid? sprintId, bool backlog, CancellationToken ct);
 
     [SqlQuery("Tasks/InsertItem.sql")]
     public static partial Task InsertItemAsync(this IWriteSession db, Guid id, Guid workspaceId, Guid? projectId, string key, string title, string description,
         string status, string statusCategory, Guid? assigneePersonId, Guid? reporterPersonId, string? priority, DateTimeOffset? dueAt, int? estimateSeconds,
-        decimal? storyPoints, string[] labels, DateTimeOffset now, CancellationToken ct);
+        decimal? storyPoints, string[] labels, Guid? sprintId, DateTimeOffset now, CancellationToken ct);
 
     [SqlQuery("Tasks/UpdateItem.sql")]
     public static partial Task<int> UpdateItemAsync(this IWriteSession db, Guid workspaceId, Guid id, int version, string key, Guid? projectId, string title,
         string description, string status, string statusCategory, Guid? assigneePersonId, string? priority, DateTimeOffset? dueAt, int? estimateSeconds,
-        decimal? storyPoints, string[] labels, DateTimeOffset? deletedRemoteAt, DateTimeOffset now, CancellationToken ct);
+        decimal? storyPoints, string[] labels, DateTimeOffset? deletedRemoteAt, Guid? sprintId, DateTimeOffset now, CancellationToken ct);
 
     [SqlQuery("Tasks/InsertItemEvents.sql")]
     public static partial Task InsertItemEventsAsync(this IWriteSession db, Guid workspaceId, Guid itemId, Guid[] ids, string[] fields, string?[] olds,
@@ -130,4 +130,25 @@ public static partial class TasksSql
 
     [SqlQuery("Tasks/ListItemsByIds.sql")]
     public static partial Task<List<ItemRow>> ListItemsByIdsAsync(this IReadSession db, Guid workspaceId, Guid[] ids, CancellationToken ct);
+
+    [SqlQuery("Tasks/InsertSprint.sql")]
+    public static partial Task InsertSprintAsync(this IWriteSession db, Guid id, Guid workspaceId, Guid? projectId, string name, DateOnly startsOn,
+        DateOnly endsOn, string state, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Tasks/UpdateSprint.sql")]
+    public static partial Task<int> UpdateSprintAsync(this IWriteSession db, Guid workspaceId, Guid id, string name, DateOnly startsOn, DateOnly endsOn,
+        string state, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Tasks/CloseSprint.sql")]
+    public static partial Task<int> CloseSprintAsync(this IWriteSession db, Guid workspaceId, Guid id, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Tasks/GetSprint.sql")]
+    public static partial Task<SprintRow?> GetSprintAsync(this IReadSession db, Guid workspaceId, Guid id, CancellationToken ct);
+
+    [SqlQuery("Tasks/ListSprints.sql")]
+    public static partial Task<List<SprintRow>> ListSprintsAsync(this IReadSession db, Guid workspaceId, Guid? projectId, bool includeClosed,
+        CancellationToken ct);
+
+    [SqlQuery("Tasks/SprintAssignable.sql")]
+    public static partial Task<bool> SprintAssignableAsync(this IReadSession db, Guid workspaceId, Guid id, Guid? projectId, CancellationToken ct);
 }

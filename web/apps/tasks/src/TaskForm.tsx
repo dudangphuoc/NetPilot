@@ -4,8 +4,9 @@ import { timestampDate, timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { api, errorMessage, errorReason, type TaskItem, type UpdateTaskItemRequest } from "@copilot/client";
 import { Card, ErrorBox, Field, t, useCan, useWorkspaceId } from "@copilot/ui";
 import { CATEGORIES, categoryLabel, usePeople, useProjects } from "./taskData";
+import { SprintSelect } from "./SprintSelect";
 
-type Draft = { title: string; description: string; status: string; statusCategory: string; projectId: string; assigneePersonId: string; priority: string; due: string; hours: string; points: string; labels: string };
+type Draft = { title: string; description: string; status: string; statusCategory: string; projectId: string; assigneePersonId: string; priority: string; due: string; hours: string; points: string; labels: string; sprintId: string };
 type Patch = Omit<Partial<UpdateTaskItemRequest>, "$typeName" | "labels" | "dueAt"> & { labels?: { values: string[] }; dueAt?: ReturnType<typeof timestampFromDate>; clearFields: string[] };
 
 function draftOf(i: TaskItem): Draft {
@@ -13,6 +14,7 @@ function draftOf(i: TaskItem): Draft {
     title: i.title, description: i.description, status: i.status, statusCategory: i.statusCategory, projectId: i.projectId, assigneePersonId: i.assigneePersonId,
     priority: i.priority, due: i.dueAt ? timestampDate(i.dueAt).toISOString().slice(0, 10) : "",
     hours: i.estimateSeconds !== undefined ? String(i.estimateSeconds / 3600) : "", points: i.storyPoints !== undefined ? String(i.storyPoints) : "", labels: i.labels.join(", "),
+    sprintId: i.sprintId,
   };
 }
 
@@ -20,11 +22,12 @@ function patchOf(before: Draft, after: Draft): Patch {
   const p: Patch = { clearFields: [] };
   const text = (k: "title" | "description" | "status" | "statusCategory") => { if (after[k] !== before[k]) p[k] = after[k]; };
   text("title"); text("description"); text("status"); text("statusCategory");
-  const nullable = (k: "projectId" | "assigneePersonId" | "priority", field: string) => {
+  const nullable = (k: "projectId" | "assigneePersonId" | "priority" | "sprintId", field: string) => {
     if (after[k] === before[k]) return;
     if (after[k].trim()) p[k] = after[k].trim(); else p.clearFields.push(field);
   };
   nullable("projectId", "project_id"); nullable("assigneePersonId", "assignee_person_id"); nullable("priority", "priority");
+  nullable("sprintId", "sprint_id");
   if (after.due !== before.due) { if (after.due) p.dueAt = timestampFromDate(new Date(`${after.due}T00:00:00Z`)); else p.clearFields.push("due_at"); }
   if (after.hours !== before.hours) { if (after.hours.trim()) p.estimateSeconds = Math.round(Number(after.hours) * 3600); else p.clearFields.push("estimate_seconds"); }
   if (after.points !== before.points) { if (after.points.trim()) p.storyPoints = Number(after.points); else p.clearFields.push("story_points"); }
@@ -66,6 +69,7 @@ export function TaskForm({ item, onReload }: { item: TaskItem; onReload: () => v
         </Field>
         <ProjectSelect value={draft.projectId} onChange={set("projectId")} />
         <PersonSelect value={draft.assigneePersonId} onChange={set("assigneePersonId")} />
+        <SprintSelect value={draft.sprintId} projectId={draft.projectId} onChange={set("sprintId")} />
         <Field label={t("Độ ưu tiên")}><input className="input" value={draft.priority} onChange={set("priority")} /></Field>
         <Field label={t("Hạn")}><input className="input" type="date" value={draft.due} onChange={set("due")} /></Field>
         <Field label={t("Ước lượng (giờ)")}><input className="input" type="number" min="0" step="any" value={draft.hours} onChange={set("hours")} /></Field>

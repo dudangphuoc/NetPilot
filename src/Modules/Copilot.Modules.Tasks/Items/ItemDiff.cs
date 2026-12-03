@@ -21,6 +21,7 @@ public static class ItemDiff
         Add(changes, "estimate_seconds", a?.EstimateSeconds, b.EstimateSeconds, TasksJson.Of);
         Add(changes, "story_points", a?.StoryPoints, b.StoryPoints, TasksJson.Of);
         Add(changes, "deleted_remote_at", a?.DeletedRemoteAt, b.DeletedRemoteAt, TasksJson.Of);
+        Add(changes, "sprint_id", a?.SprintId, b.SprintId, TasksJson.Of);
         if (!(a?.Labels ?? []).SequenceEqual(b.Labels, StringComparer.Ordinal))
             changes.Add(new("labels", a is null ? null : TasksJson.Of(a.Labels), TasksJson.Of(b.Labels)));
         return changes;

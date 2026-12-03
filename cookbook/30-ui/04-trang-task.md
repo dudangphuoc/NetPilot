@@ -7,16 +7,20 @@ Quản trị viên bật tính năng và nối Jira, GitHub ở Admin Dashboard 
 
 ```
 ┌──────────────┬───────────────────────────┬──────────────────────────────┬──────────────┐
-│ Logo  Task   │ Danh sách task            │ Chi tiết task                │ Chat về task │
-│ [workspace▾] │ [tìm] [dự án▾] [người▾]   │ KEY-12 · v3   Tiêu đề        │ (thu gọn     │
-│ Task         │ [trạng thái▾]             │ Xung đột Jira (nếu có)       │  được)       │
-│ PR           │ KEY-12  Tiêu đề …         │ Form thông tin               │              │
-│ Lịch sử      │ KEY-11  …                 │ Pull request                 │              │
-│ Release      │ [Task mới…]  [Tải thêm]   │ Lịch sử thay đổi             │              │
-│ Template     │                           │                              │              │
-│ Thống kê     │                           │                              │              │
+│ Logo  Task   │ [Sprint ▾] [+] [✎] [Đóng] │ Chi tiết task                │ Chat về task │
+│ [workspace▾] │ 2026-12-01 → 12-14 · chạy │ KEY-12 · v3   Tiêu đề        │ (thu gọn     │
+│ Task         │ [Task mới…]               │ Xung đột Jira (nếu có)       │  được)       │
+│ PR           │ [tìm] [dự án▾] [người▾]   │ Form thông tin (có ô Sprint) │              │
+│ Lịch sử      │ CẦN LÀM  [thẻ][thẻ]       │ Pull request                 │              │
+│ Release      │ ĐANG LÀM [thẻ]            │ Lịch sử thay đổi             │              │
+│ Template     │ XONG     [thẻ]            │                              │              │
+│ Thống kê     │ [Tải thêm]                │                              │              │
 └──────────────┴───────────────────────────┴──────────────────────────────┴──────────────┘
 ```
+
+Chưa mở task: board chiếm hết chiều ngang, ba cột đứng cạnh nhau (từ `md`). Đã mở task: board thu thành cột hẹp bên
+trái (`lg:w-80`, `xl:w-96`), ba cột xếp chồng; chi tiết luôn là `flex-1` (đo: 1024px → board 320, chi tiết 480;
+1440px → board 384, chi tiết 832 gồm cả chat). Dưới `lg` chỉ hiện một bên (board hoặc chi tiết).
 
 Mỗi mục ở thanh bên chỉ hiện khi chính sách `tasks` **và** feature tương ứng đang bật cho workspace (`features.ts`).
 Khi `tasks` tắt, cả app hiện thông báo "Quản lý task chưa bật cho workspace này". Mở thẳng một trang của feature đang
@@ -26,19 +30,33 @@ tắt thì thấy "Tính năng này chưa bật cho workspace này".
 
 | Đường dẫn | File | Feature | Nội dung |
 |---|---|---|---|
-| `/`, `/i/<id>` | `TasksPage.tsx`, `TaskList.tsx`, `TaskDetail.tsx` | `tasks` | Danh sách lọc theo dự án, người làm, nhóm trạng thái, tìm theo key/tiêu đề; chi tiết task |
+| `/`, `/i/<id>` | `TasksPage.tsx`, `TaskList.tsx`, `Board*.tsx`, `Sprint*.tsx`, `TaskDetail.tsx` | `tasks` | Board theo sprint, lọc theo dự án, người làm, tìm theo key/tiêu đề; chi tiết task |
 | `/prs` | `PrsPage.tsx`, `PrCard.tsx` | `tasks-github` | PR của mọi repo đã gắn, lọc trạng thái, tìm; nút nối tài khoản GitHub |
 | `/history` | `HistoryPage.tsx` | `tasks-history` | Dòng thời gian theo dự án/task/loại, tìm toàn văn, thêm và sửa kế hoạch, quyết định, ghi chú |
 | `/releases`, `/releases/<id>` | `ReleasesPage.tsx`, `ReleasePage.tsx` | `tasks-history` | Danh sách release, tạo release mới, sửa nháp, publish, lịch sử sửa |
 | `/templates` | `TemplatesPage.tsx` | `tasks-reports` | Tải DOCX, sửa section, xem trước, chọn task rồi xuất PDF |
 | `/stats` | `StatsPage.tsx` | `tasks-quality` | Bảng chỉ số theo người và tháng, tính lại, xuất PDF |
 
+### Board theo sprint (D30)
+
+1. **Thanh sprint** (`SprintBar.tsx`): chọn sprint hoặc "Backlog" (task chưa gán sprint). Mặc định là sprint `active`
+   đầu danh sách (bắt đầu muộn nhất); không có sprint đang chạy thì là Backlog. Lựa chọn lưu ở `localStorage`
+   `copilot.tasks.sprint.<workspace>`. Người có `tasks.write` thấy "+" (sprint mới), bút (sửa) và "Đóng sprint".
+2. **Sprint mới / sửa** (`SprintSheet.tsx`): tên, dự án (trống = cả workspace; không đổi được sau khi tạo), ngày bắt đầu,
+   ngày kết thúc, trạng thái `planned` hoặc `active`. Sprint đã đóng không sửa được.
+3. **Đóng sprint**: hỏi xác nhận; task chưa xong vẫn nằm trong sprint đã đóng, người dùng tự chuyển sang sprint khác hoặc Backlog.
+4. **Cột** (`BoardColumn.tsx`) theo trạng thái board `status_category`: Cần làm, Đang làm, Xong. Kéo thẻ sang cột khác
+   hoặc mở menu "⋯" của thẻ → "Chuyển cột": gọi `UpdateTaskItem` với `status_category` mới và `status` mặc định của cột
+   (`To Do`, `In Progress`, `Done`) kèm `expected_version`. Task vừa bị sửa nơi khác thì báo và bảng tải lại.
+5. **Gán sprint trên thẻ** (`BoardCard.tsx`, menu "⋯" → Sprint): chọn sprint đang mở (của cả workspace hoặc cùng dự án
+   với task) hoặc Backlog. "Task mới" tạo thẳng vào sprint đang xem (và dự án của sprint nếu có).
+
 ### Chi tiết task
 
 1. **Xung đột Jira** (`TaskConflicts.tsx`, khi bật `tasks-jira`): mỗi trường bị sửa ở cả hai phía hiện giá trị trước đó,
    giá trị Copilot, giá trị Jira; bấm "Giữ giá trị Copilot" hoặc "Giữ giá trị Jira".
-2. **Form** (`TaskForm.tsx`): tiêu đề, mô tả Markdown, trạng thái, nhóm trạng thái, độ ưu tiên, người làm, hạn, ước lượng,
-   story point, nhãn. Task vừa bị sửa nơi khác thì báo và cho tải lại.
+2. **Form** (`TaskForm.tsx`): tiêu đề, mô tả Markdown, trạng thái, nhóm trạng thái, dự án, người làm, sprint
+   (`SprintSelect.tsx`: Backlog hoặc sprint đang mở hợp dự án), độ ưu tiên, hạn, ước lượng, story point, nhãn. Task vừa bị sửa nơi khác thì báo và cho tải lại.
 3. **Pull request** (`TaskPrs.tsx`, khi bật `tasks-github`): PR đã gắn (tự động hoặc tay), gắn tay theo repo + số PR, bỏ gắn.
    Mỗi thẻ PR (`PrCard.tsx`) có trạng thái check, review (nguồn GitHub hoặc site) và nút **Đồng ý merge** cho người có
    `tasks.merge`: chọn Merge commit / Squash and merge / Rebase and merge trong các cách repo cho phép. PR vừa có commit
