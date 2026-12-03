@@ -84,6 +84,10 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
 - `Finding.Key` không chứa đường dẫn, nên di chuyển file không làm baseline mất hiệu lực.
 - `ModuleGraph`: một lời gọi được coi là gọi SQL của module khác khi gọi trên biến `db.` hoặc trên
   `IReadSession` / `IWriteSession` đã resolve. Các `.XxxAsync(` khác trùng tên (vd. client gRPC) không tính.
+- `ModuleGraph` lấy key module từ đoạn đầu sau `Copilot.Modules.`, nên `Copilot.Modules.Tasks.History` được tính là
+  module `tasks`: gọi SQL của lõi (`FindPersonByUserAsync`, `GetItemAsync`) không bị `CPARCH002`.
+- `CPSQL020` đọc `FROM <x>.<y>` cả trong `IS NOT DISTINCT FROM alias.cột`, coi `alias` là schema. So hai cột có thể
+  null bằng `(a = b OR (a IS NULL AND b IS NULL))`; so với tham số (`@p`) thì không sao.
 
 ## Kịch bản nghiệm thu
 
