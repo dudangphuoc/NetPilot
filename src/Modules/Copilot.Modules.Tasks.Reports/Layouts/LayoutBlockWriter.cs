@@ -45,9 +45,15 @@ public static class LayoutBlockWriter
     private static string Bullets(LayoutBlock b, LayoutDataSet data, List<string> w)
     {
         List<string> lines = b.Binding is { } bind
-            ? [.. data.Rows(bind, w).Select(LayoutText.Line)]
-            : [.. (b.Text ?? "").Split('\n').Where(l => l.Trim().Length > 0).Select(l => LayoutText.Fill(l.Trim(), data, w))];
+            ? [.. data.Rows(bind, w).Select(Item)]
+            : [.. (b.Text ?? "").Split('\n').Where(l => l.Trim().Length > 0).Select(l => $"<li>{LayoutText.Fill(l.Trim(), data, w)}</li>")];
         if (lines.Count == 0) return "<ul><li class=\"empty\">None</li></ul>";
-        return "<ul>" + string.Concat(lines.Select(l => $"<li>{l}</li>")) + "</ul>";
+        return "<ul>" + string.Concat(lines) + "</ul>";
+    }
+
+    private static string Item(Dictionary<string, string> row)
+    {
+        var id = row.GetValueOrDefault(LayoutItem.ItemIdKey);
+        return id is { Length: > 0 } ? $"<li data-item-id=\"{HtmlText.Escape(id)}\">{LayoutText.Line(row)}</li>" : $"<li>{LayoutText.Line(row)}</li>";
     }
 }

@@ -5,8 +5,9 @@ namespace Copilot.Modules.Tasks.Reports.Layouts;
 
 public sealed class LayoutRenderer
 {
-    private const string PreviewScript = "<script>document.addEventListener(\"click\",function(e){var s=e.target.closest(\"[data-block-id]\");"
-        + "if(s){parent.postMessage({blockId:s.getAttribute(\"data-block-id\")},\"*\");}});</script>";
+    private const string PreviewScript = "<script>document.addEventListener(\"click\",function(e){var i=e.target.closest(\"[data-item-id]\");"
+        + "if(i){parent.postMessage({itemId:i.getAttribute(\"data-item-id\")},\"*\");return;}"
+        + "var s=e.target.closest(\"[data-block-id]\");if(s){parent.postMessage({blockId:s.getAttribute(\"data-block-id\")},\"*\");}});</script>";
 
     public LayoutRendered Render(LayoutBody body, LayoutDataSet data, string summary, bool preview, string title)
     {
