@@ -1,5 +1,6 @@
 using Copilot.Cqrs;
 using Copilot.Modules.Tasks.GitHub.Webhooks;
+using Microsoft.AspNetCore.Http.Features;
 
 namespace Copilot.Server.Http;
 
@@ -8,17 +9,33 @@ public static class GitHubWebhookEndpoints
     public static void MapGitHubWebhook(this IEndpointRouteBuilder app) => app.MapPost("/hooks/github", async (HttpContext http, IMediator mediator) =>
     {
         if (http.Request.ContentLength > ReceiveGitHubWebhookCommandHandler.MaxBody) return Results.StatusCode(413);
-        using var buffer = new MemoryStream();
-        await http.Request.Body.CopyToAsync(buffer, http.RequestAborted);
-        if (buffer.Length > ReceiveGitHubWebhookCommandHandler.MaxBody) return Results.StatusCode(413);
+        if (http.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } limit) limit.MaxRequestBodySize = ReceiveGitHubWebhookCommandHandler.MaxBody;
+        var body = await ReadLimitedAsync(http.Request.Body, ReceiveGitHubWebhookCommandHandler.MaxBody, http.RequestAborted);
+        if (body is null) return Results.StatusCode(413);
         var headers = http.Request.Headers;
         try
         {
             await mediator.Send(new ReceiveGitHubWebhookCommand(headers["X-GitHub-Event"].ToString(), headers["X-GitHub-Delivery"].ToString(),
-                headers["X-Hub-Signature-256"].ToString(), buffer.ToArray()), http.RequestAborted);
+                headers["X-Hub-Signature-256"].ToString(), body), http.RequestAborted);
             return Results.StatusCode(202);
         }
         catch (UnauthenticatedException) { return Results.StatusCode(401); }
         catch (InvalidArgumentException) { return Results.StatusCode(400); }
     });
+
+    private static async Task<byte[]?> ReadLimitedAsync(Stream source, int max, CancellationToken ct)
+    {
+        using var buffer = new MemoryStream();
+        var chunk = new byte[81920];
+        try
+        {
+            while (await source.ReadAsync(chunk, ct) is var n and > 0)
+            {
+                if (buffer.Length + n > max) return null;
+                buffer.Write(chunk, 0, n);
+            }
+        }
+        catch (BadHttpRequestException e) when (e.StatusCode == StatusCodes.Status413PayloadTooLarge) { return null; }
+        return buffer.ToArray();
+    }
 }

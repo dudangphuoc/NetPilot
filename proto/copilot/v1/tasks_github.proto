@@ -16,6 +16,9 @@ service TasksGitHubService {
   rpc StartTaskGitHubLogin(StartTaskGitHubLoginRequest) returns (StartTaskGitHubLoginResponse);
   rpc PollTaskGitHubLogin(PollTaskGitHubLoginRequest) returns (PollTaskGitHubLoginResponse);
   rpc ListTaskGitHubRepos(ListTaskGitHubReposRequest) returns (ListTaskGitHubReposResponse);
+  // Installations of the App that the caller's GitHub account can see (needs tasks.admin and a GitHub sign-in).
+  rpc ListTaskGitHubInstallations(ListTaskGitHubInstallationsRequest) returns (ListTaskGitHubInstallationsResponse);
+  // The repo must be one of the repositories granted to the installation (TASKS_GITHUB_REPO_NOT_IN_INSTALLATION otherwise).
   rpc SaveTaskGitHubRepo(SaveTaskGitHubRepoRequest) returns (SaveTaskGitHubRepoResponse);
   rpc ListTaskPrs(ListTaskPrsRequest) returns (ListTaskPrsResponse);
   rpc LinkTaskPr(LinkTaskPrRequest) returns (LinkTaskPrResponse);
@@ -130,6 +133,20 @@ message ListTaskGitHubReposRequest {
 
 message ListTaskGitHubReposResponse {
   repeated TaskGitHubRepo repos = 1;
+}
+
+message TaskGitHubInstallation {
+  int64 id = 1;
+  // Organisation or user the App is installed on.
+  string account = 2;
+}
+
+message ListTaskGitHubInstallationsRequest {
+  string workspace_id = 1;
+}
+
+message ListTaskGitHubInstallationsResponse {
+  repeated TaskGitHubInstallation installations = 1;
 }
 
 message SaveTaskGitHubRepoRequest {

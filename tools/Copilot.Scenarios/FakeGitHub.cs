@@ -15,6 +15,8 @@ public sealed class FakeGitHub : IAsyncDisposable
     public const string Owner = "acme";
     public const string Repo = "web";
     public const string InstallationToken = "ghs_fake_77";
+    public const string PublicOwner = "octo";
+    public const string PublicRepo = "public";
     public const string ClientSecret = "scenario-client-secret";
 
     private readonly FakeHttpServer _server = new();
@@ -88,9 +90,13 @@ public sealed class FakeGitHub : IAsyncDisposable
         if (path == "/user") return Json(200, new JsonObject { ["login"] = bearer["ghu_".Length..] });
         if (path == "/user/installations")
             return Json(200, new JsonObject { ["installations"] = new JsonArray(new JsonObject { ["id"] = Installation, ["account"] = new JsonObject { ["login"] = Owner } }) });
+        if (path == "/installation/repositories" && bearer == InstallationToken)
+            return Json(200, new JsonObject { ["total_count"] = 1, ["repositories"] = new JsonArray(RepoNode(Owner, Repo)) });
+        if (path == $"/repos/{PublicOwner}/{PublicRepo}") return Json(200, RepoNode(PublicOwner, PublicRepo));
         var prefix = $"/repos/{Owner}/{Repo}";
         if (!path.StartsWith(prefix, StringComparison.Ordinal)) return Json(404, new JsonObject { ["message"] = "Not Found" });
-        lock (_gate) return RepoRoute(request.HttpMethod, path[prefix.Length..], request.Headers["Accept"] ?? "", bearer, body);
+        var page = int.TryParse(HttpUtility.ParseQueryString(request.Url.Query)["page"], out var p) ? p : 1;
+        lock (_gate) return RepoRoute(request.HttpMethod, path[prefix.Length..], request.Headers["Accept"] ?? "", bearer, body, page);
     }
 
     private FakeResponse Login(string path, System.Collections.Specialized.NameValueCollection form)
@@ -130,12 +136,9 @@ public sealed class FakeGitHub : IAsyncDisposable
             : Json(401, new JsonObject { ["message"] = "A JSON web token could not be decoded" });
     }
 
-    private FakeResponse RepoRoute(string method, string rest, string accept, string bearer, string body)
+    private FakeResponse RepoRoute(string method, string rest, string accept, string bearer, string body, int page)
     {
-        if (rest == "") return Json(200, new JsonObject
-        {
-            ["name"] = Repo, ["owner"] = new JsonObject { ["login"] = Owner }, ["allow_merge_commit"] = true, ["allow_squash_merge"] = true, ["allow_rebase_merge"] = false,
-        });
+        if (rest == "") return Json(200, RepoNode(Owner, Repo));
         if (rest == "/pulls") return Json(200, new JsonArray([.. Pulls.Values.Where(p => p.State == "open").OrderBy(p => p.Number).Select(p => (JsonNode)PullNode(p))]));
         if (rest.StartsWith("/commits/", StringComparison.Ordinal))
             return Json(200, new JsonObject { ["check_runs"] = new JsonArray(new JsonObject { ["status"] = "completed", ["conclusion"] = "success" }) });
@@ -146,7 +149,7 @@ public sealed class FakeGitHub : IAsyncDisposable
         {
             ("GET", "") when accept.Contains("diff", StringComparison.Ordinal) => Text($"diff --git a/src/a.cs b/src/a.cs\n+// PR {number}\n"),
             ("GET", "") => Json(200, PullNode(pull)),
-            ("GET", "files") => Json(200, new JsonArray(new JsonObject { ["filename"] = "src/a.cs", ["status"] = "modified", ["additions"] = 1, ["deletions"] = 0 })),
+            ("GET", "files") => Json(200, FilesPage(pull, page)),
             ("GET", "reviews") => Json(200, new JsonArray([.. Reviews.Where(r => (int)r["number"]! == number).Select(r => (JsonNode)r.DeepClone())])),
             ("POST", "reviews") => PostReview(number, bearer, body),
             ("PUT", "merge") => Merge(pull, bearer, body),
@@ -187,6 +190,14 @@ public sealed class FakeGitHub : IAsyncDisposable
         ["updated_at"] = p.UpdatedAt.ToString("O"), ["html_url"] = $"https://github.com/{Owner}/{Repo}/pull/{p.Number}",
         ["user"] = new JsonObject { ["login"] = p.Author }, ["merged_by"] = p.MergedBy is { } by ? new JsonObject { ["login"] = by } : null,
         ["head"] = new JsonObject { ["ref"] = p.HeadRef, ["sha"] = p.HeadSha }, ["base"] = new JsonObject { ["ref"] = "main" },
+    };
+
+    private static JsonArray FilesPage(FakeGitHubPull pull, int page) => new([.. Enumerable.Range((page - 1) * 100, Math.Max(0, Math.Min(100, pull.Files - (page - 1) * 100)))
+        .Select(i => (JsonNode)new JsonObject { ["filename"] = i == 0 ? "src/a.cs" : $"src/f{i}.cs", ["status"] = "modified", ["additions"] = 1, ["deletions"] = 0 })]);
+
+    private static JsonObject RepoNode(string owner, string name) => new()
+    {
+        ["name"] = name, ["owner"] = new JsonObject { ["login"] = owner }, ["allow_merge_commit"] = true, ["allow_squash_merge"] = true, ["allow_rebase_merge"] = false,
     };
 
     private static FakeResponse Json(int status, JsonNode body) => new(status, Encoding.UTF8.GetBytes(body.ToJsonString()), "application/json");

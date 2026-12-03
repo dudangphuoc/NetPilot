@@ -34,6 +34,18 @@ function verdictLabel(verdict: string): string {
   return verdict === "approve" ? t("Đồng ý") : verdict === "changes" ? t("Cần sửa") : t("Nhận xét");
 }
 
+export function PrConnectNotice({ show }: { show: boolean }) {
+  const can = useCan();
+  const status = useGitHubStatus();
+  if (!show || !can("tasks.merge") || !status.data || status.data.userLogin) return null;
+  return (
+    <div className="mb-3 rounded-md border border-line bg-surface p-3 text-sm">
+      <div className="mb-2 text-fg-muted">{t("Nối tài khoản GitHub để merge nhân danh bạn.")}</div>
+      <GitHubConnect />
+    </div>
+  );
+}
+
 export function PrCard({ pr, repo, actions }: { pr: TaskPr; repo?: TaskGitHubRepo; actions?: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
@@ -134,7 +146,7 @@ function MergeButton({ pr, repo }: { pr: TaskPr; repo?: TaskGitHubRepo }) {
     onError: (e) => { if (errorReason(e) === "TASKS_GITHUB_HEAD_CHANGED") { setAsking(false); void reload(); } },
   });
   if (!can("tasks.merge") || pr.state !== "open" || pr.draft || pr.mergeable === false || methods.length === 0) return null;
-  if (status.data && !status.data.userLogin) return <GitHubConnect />;
+  if (status.data && !status.data.userLogin) return <button className="btn-primary" disabled title={t("Nối GitHub ở đầu trang để merge.")}><GitMerge size={14} />{t("Đồng ý merge")}</button>;
   const headChanged = merge.error && errorReason(merge.error) === "TASKS_GITHUB_HEAD_CHANGED";
   return (
     <>

@@ -39,10 +39,8 @@ public sealed class PrStore(IWriteSession db, IClock clock, PrTimeline timeline)
 
     private async Task RecordGitHubMergeAsync(Guid workspaceId, PrRow row, GitHubPull pull, CancellationToken ct)
     {
-        var login = pull.MergedBy ?? "github";
-        if (await db.InsertMergeAsync(Ids.New(), workspaceId, row.Id, null, null, row.HeadSha, "github", null, login, pull.MergedAt!.Value, ct) == 0) return;
-        await timeline.AppendForPrAsync(workspaceId, row, PrTimeline.Merged, PrTimeline.RefOf(row) with { Via = "github" },
-            $"PR {row.Owner}/{row.Name}#{row.Number} merged on GitHub by @{login}", null, pull.MergedAt.Value, ct);
+        var merge = await db.InsertMergeAsync(Ids.New(), workspaceId, row.Id, row.HeadSha, pull.MergedBy ?? "github", pull.MergedAt!.Value, ct);
+        if (merge is not null) await timeline.MergedAsync(workspaceId, row, merge, pull.MergedAt.Value, ct);
     }
 
     private static string Cut(string value, int max) => value.Length > max ? value[..max] : value;

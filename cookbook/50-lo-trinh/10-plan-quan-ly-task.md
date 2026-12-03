@@ -575,3 +575,15 @@ Review chỉ trả lỗi chặn; nit vào BACKLOG. Một vòng sửa ở commit 
 - Kịch bản (Postgres `copilot/postgres:age` tạm `tasks-jira-review-pg`, đã xoá): `PASS db_migrations_applied` (50), 6 × `tasks_jira_review_*` PASS, mọi `tasks_*` PASS (46); tổng 235/254, 19 FAIL môi trường (`../policies`, model `bge-m3`, `knowledge_context_*`).
 - DEVIATION: TASK-40 không giữ giá trị Copilot khi Jira không biểu diễn được: nhãn có dấu cách thành `_`, ước lượng lẻ giây thành bội 60 ở cả hai phía (Jira là nơi lưu cuối). TASK-39 kiểm bằng SQL giả lập (đặt lại key + `jira_updated = 'epoch'`) vì không gây lỗi đổi key thật được. Chạm file chung chỉ thêm: `CommentRow`/`WorklogRow`, 4 SQL `List*Comments/Worklogs`, `tasks.proto`, `TasksGrpcService.cs`, `en.ts`, `ResolveJiraConflict.cs` (tham số mới của `EnqueueInbox`). Nhãn `PushRefused` đặt trong `TaskComments.tsx` (dùng lại ở `TaskWorklogs.tsx`).
 - Chưa kiểm: Jira Cloud thật (định dạng `fields.updated` trong webhook, `comment` của worklog), bấm UI trên trình duyệt, lượt `(stack)`.
+
+### Sửa backlog GitHub (TASK-10, 12, 14, 24–30) — e1967dc
+- Migration `db/tasks_github/202612071100_github_fixes.sql` (chỉ thêm): `pull_requests.checks_at`, `merges.pending`; `db_migrations_applied` = 50.
+- TASK-24: `/hooks/github` đặt `MaxRequestBodySize` = 25 MB và đọc có giới hạn (cả chunked). Chạy thật `copilot-server` Debug + Postgres tạm: body nhỏ không ký → 401; 27 MB có Content-Length → 413; 27 MB chunked → 413.
+- TASK-25: `check_suite` chỉ ghi khi `updated_at` ≥ `checks_at`; sync ghi `checks_at = now`; đổi head xoá mốc. PR/review/merge vốn idempotent theo `github_updated_at`/id.
+- TASK-26: merge site ghi ý định (`merges.pending`) rồi commit (`ReleaseAsync`) trước khi gọi GitHub, không còn `LockPr`; GitHub lỗi ⇒ xoá ý định; ý định > 5 phút bị lấy lại; webhook gặp ý định cùng head ⇒ giữ `via=site` và ghi dòng thời gian một lần (ai lật `pending` thì ghi). Đọc PR bỏ dòng `pending`.
+- TASK-27/28: `pr_get` đặt nội dung GitHub dưới `untrusted {trust, source, notice, content}`; file PR phân trang tới 500, `files_truncated`.
+- TASK-14/30: RPC `ListTaskGitHubInstallations` (tasks.admin), admin chọn installation từ danh sách; `SaveTaskGitHubRepo` kiểm repo có trong `GET /installation/repositories` ⇒ `TASKS_GITHUB_REPO_NOT_IN_INSTALLATION`.
+- TASK-10/12/29: một khối nối GitHub mỗi trang (PR, task), nút merge khi chưa nối chỉ hiện tắt; PEM nạp từ file, không hiển thị; `SetUserLoginPoll` thêm `AND user_id`.
+- Kịch bản (Postgres `copilot/postgres:age` tạm `tasks-github-fix-pg`, đã xoá): mọi `tasks_*` PASS, gồm 5 mới `tasks_github_fix_*`; `db_migrations_applied` PASS; tổng 234/253, 19 FAIL môi trường worktree (`../agentic-assistant`, `../policies`, `bge-m3`, `knowledge_context_*`).
+- DEVIATION: TASK-27 repo chưa có cơ chế nhãn "untrusted" chung trong Knowledge/Runs (chỉ có nguyên tắc ở `20-kien-truc/06-du-lieu-bao-mat.md`); thêm `Tools/UntrustedContent` riêng của module GitHub — nên gom thành cơ chế chung cùng TASK-19.
+- Bẫy: thư mục scratchpad dùng chung giữa các agent song song — đặt tên file log/pid riêng.

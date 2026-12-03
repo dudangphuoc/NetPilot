@@ -9,7 +9,7 @@ SELECT p.id, p.repo_id, r.owner, r.name, p.number, p.title, p.head_ref, p.head_s
        p.github_updated_at
 FROM tasks_github.pull_requests p
 JOIN tasks_github.repos r ON r.workspace_id = p.workspace_id AND r.id = p.repo_id
-LEFT JOIN tasks_github.merges m ON m.workspace_id = p.workspace_id AND m.pr_id = p.id
+LEFT JOIN tasks_github.merges m ON m.workspace_id = p.workspace_id AND m.pr_id = p.id AND NOT m.pending
 WHERE p.workspace_id = @workspace_id AND (@state = '' OR p.state = @state)
 ORDER BY p.github_updated_at DESC, p.id
 LIMIT @limit;

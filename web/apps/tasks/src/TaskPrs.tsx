@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Unlink } from "lucide-react";
 import { api, errorMessage } from "@copilot/client";
 import { Card, Empty, ErrorBox, Skeleton, t, useCan, useWorkspaceId } from "@copilot/ui";
-import { PrCard, useRepos } from "./PrCard";
+import { PrCard, PrConnectNotice, useRepos } from "./PrCard";
 
 export function TaskPrs({ itemId }: { itemId: string }) {
   const ws = useWorkspaceId();
@@ -28,6 +28,7 @@ export function TaskPrs({ itemId }: { itemId: string }) {
   return (
     <Card title={t("Pull request")} className="mt-4">
       <ErrorBox error={prs.error ? errorMessage(prs.error) : link.error ? errorMessage(link.error) : unlink.error ? errorMessage(unlink.error) : null} />
+      <PrConnectNotice show={rows.some((p) => p.state === "open" && !p.draft)} />
       {prs.isLoading ? <Skeleton /> : rows.length === 0 ? <Empty>{t("Chưa có PR nào gắn với task này.")}</Empty> : (
         <div className="space-y-2">
           {rows.map((pr) => (

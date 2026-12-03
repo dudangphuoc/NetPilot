@@ -26,7 +26,8 @@ public sealed class DeliveryHandlers(IWriteSession db, IClock clock, PrStore prs
             case "check_suite":
                 var suite = GitHubJson.Obj(payload, "check_suite");
                 if (GitHubJson.Str(suite, "head_sha") is { Length: > 0 } sha)
-                    await db.SetChecksByHeadAsync(workspaceId, repoId, sha, SuiteChecks(suite), clock.UtcNow, ct);
+                    await db.SetChecksByHeadAsync(workspaceId, repoId, sha, SuiteChecks(suite), GitHubJson.Time(suite, "updated_at") ?? DateTimeOffset.UnixEpoch,
+                        clock.UtcNow, ct);
                 break;
         }
     }
