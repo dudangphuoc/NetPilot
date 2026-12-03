@@ -276,3 +276,4 @@ Reviewer đọc diff theo commit range, không build lại. Chỉ trả lỗi ch
 - DEVIATION: hàm kéo `startResize` đặt trong `layoutStore.ts` thay vì component mới — giữ trong file Ownership W2.
 - DEVIATION: `ViewTabs.tsx` (ngoài Ownership) vẫn hiện tab view trong trang song song với danh sách view ở sidebar — không chạm — W5 quyết định có bỏ không.
 - DEVIATION: `copilot.tasks.more.open` chỉ khai hằng, chưa dùng — ngữ cảnh Báo cáo theo route nên không cần lưu trạng thái mở.
+- W2 fix: bỏ thanh tab view trong trang (tạo/đổi tên/xoá view chuyển vào sidebar dưới Task), nút Jira đặt thẳng ở header view; `WEB_OK` (i18n 1931 keys, comments 0, tsc ok).

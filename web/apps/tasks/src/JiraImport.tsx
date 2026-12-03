@@ -5,17 +5,14 @@ import { api, errorMessage, type JiraSyncRun, type PullJiraStatusResponse } from
 import { ErrorBox, Field, Sheet, t, useWorkspaceId } from "@copilot/ui";
 import { useProjects } from "./taskData";
 
-export type JiraSheetKind = "import" | "pull";
-
-export function JiraMenuItems({ onPick }: { onPick: (kind: JiraSheetKind) => void }) {
+export function JiraButtons() {
+  const [sheet, setSheet] = useState<"import" | "pull" | null>(null);
   return <>
-    <button className="btn-ghost w-full justify-start text-xs" onClick={() => onPick("import")}><Download size={14} />{t("Nhập từ Jira")}</button>
-    <button className="btn-ghost w-full justify-start text-xs" onClick={() => onPick("pull")}><RefreshCw size={14} />{t("Kéo trạng thái Jira")}</button>
+    <button className="btn-ghost text-xs" onClick={() => setSheet("import")}><Download size={14} />{t("Nhập từ Jira")}</button>
+    <button className="btn-ghost text-xs" onClick={() => setSheet("pull")}><RefreshCw size={14} />{t("Kéo trạng thái Jira")}</button>
+    {sheet === "import" && <ImportSheet onClose={() => setSheet(null)} />}
+    {sheet === "pull" && <PullSheet onClose={() => setSheet(null)} />}
   </>;
-}
-
-export function JiraSheet({ kind, onClose }: { kind: JiraSheetKind; onClose: () => void }) {
-  return kind === "import" ? <ImportSheet onClose={onClose} /> : <PullSheet onClose={onClose} />;
 }
 
 function useRefreshTasks() {

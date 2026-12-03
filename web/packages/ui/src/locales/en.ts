@@ -1901,7 +1901,7 @@ export const en: Record<string, string> = {
   "Ngày cập nhật": "Updated",
   "Ngày tạo": "Created",
   "Năm": "Year",
-  "Project chưa có view. Tạo view mới ở trên.": "The project has no view yet. Create one above.",
+  "Project chưa có view. Tạo view mới ở thanh bên.": "The project has no view yet. Create one in the sidebar.",
   "Project chưa có view.": "The project has no view yet.",
   "Quý": "Quarter",
   "Sub-issue mới…": "New sub-issue…",
@@ -1931,5 +1931,4 @@ export const en: Record<string, string> = {
   "Báo cáo": "Reports",
   "Mở rộng": "Expand",
   "Kéo để đổi độ rộng": "Drag to resize",
-  "Thêm thao tác": "More actions",
 };
