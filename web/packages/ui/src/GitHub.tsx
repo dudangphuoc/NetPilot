@@ -3,9 +3,20 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, Github } from "lucide-react";
 import { api, errorMessage, type StartTaskGitHubLoginResponse } from "@copilot/client";
 import { t } from "./i18n";
+import { useWorkspaceId } from "./session";
 
 export function useGitHubStatus() {
   return useQuery({ queryKey: ["task-github-status"], queryFn: () => api.tasksGitHub.getTaskGitHubStatus({}), staleTime: 30_000 });
+}
+
+export function useGitHubSettings(on = true) {
+  const ws = useWorkspaceId();
+  return useQuery({
+    queryKey: ["task-github-settings", ws],
+    queryFn: () => api.tasksGitHub.getTaskGitHubSettings({ workspaceId: ws }),
+    enabled: !!ws && on,
+    staleTime: 30_000,
+  });
 }
 
 export function GitHubConnect({ label }: { label?: string }) {

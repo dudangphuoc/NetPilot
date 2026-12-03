@@ -10,7 +10,7 @@ public sealed class JiraFieldMap(TaskDirectory directory)
         var v = issue.Fields;
         return new TaskItemDraft(workspaceId, v[JiraField.Title] ?? issue.Key)
         {
-            Key = issue.Key, ProjectId = projectId, Description = v[JiraField.Description] ?? "", Status = v[JiraField.Status] ?? "To Do",
+            Key = issue.Key, ProjectId = projectId, Description = v[JiraField.Description] ?? "", Status = JiraValues.BoardStatus(issue.StatusCategory),
             StatusCategory = issue.StatusCategory, AssigneePersonId = await PersonAsync(workspaceId, issue.Assignee, ct),
             ReporterPersonId = await PersonAsync(workspaceId, issue.Reporter, ct), Priority = v[JiraField.Priority],
             DueAt = JiraValues.ParseDue(v[JiraField.Due]), EstimateSeconds = JiraValues.ParseEstimate(v[JiraField.Estimate]),
@@ -18,8 +18,7 @@ public sealed class JiraFieldMap(TaskDirectory directory)
         };
     }
 
-    public async Task<TaskItemFields> FieldsAsync(Guid workspaceId, JiraIssue issue, IReadOnlyCollection<string> fields, bool category,
-        CancellationToken ct)
+    public async Task<TaskItemFields> FieldsAsync(Guid workspaceId, JiraIssue issue, IReadOnlyCollection<string> fields, CancellationToken ct)
     {
         var v = issue.Fields;
         bool Has(string f) => fields.Contains(f);
@@ -27,8 +26,6 @@ public sealed class JiraFieldMap(TaskDirectory directory)
         {
             Title = Has(JiraField.Title) ? v[JiraField.Title] : null,
             Description = Has(JiraField.Description) ? v[JiraField.Description] ?? "" : null,
-            Status = Has(JiraField.Status) ? v[JiraField.Status] : null,
-            StatusCategory = Has(JiraField.Status) || category ? issue.StatusCategory : null,
             AssigneePersonId = Has(JiraField.Assignee) ? new(await PersonAsync(workspaceId, issue.Assignee, ct)) : null,
             Priority = Has(JiraField.Priority) ? new(v[JiraField.Priority]) : null,
             DueAt = Has(JiraField.Due) ? new(JiraValues.ParseDue(v[JiraField.Due])) : null,
@@ -42,7 +39,6 @@ public sealed class JiraFieldMap(TaskDirectory directory)
     {
         [JiraField.Title] = JiraValues.Title(item.Title, item.Key),
         [JiraField.Description] = JiraValues.Description(item.Description),
-        [JiraField.Status] = JiraValues.Status(item.Status),
         [JiraField.Assignee] = item.AssigneePersonId is { } p ? await directory.JiraAccountOfAsync(item.WorkspaceId, p, ct) : null,
         [JiraField.Priority] = JiraValues.Priority(item.Priority),
         [JiraField.Due] = JiraValues.Due(item.DueAt),

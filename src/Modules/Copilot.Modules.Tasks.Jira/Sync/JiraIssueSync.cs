@@ -27,16 +27,16 @@ public sealed partial class JiraIssueSync(IWriteSession db, ItemWriter writer, T
         var local = await map.LocalAsync(item, connection.StoryPointField.Length > 0, ct);
         var policy = JiraConflictPolicy.Parse((await policies.GetAsync(ws, TaskFeatures.Jira, ct)).Settings);
         var merge = JiraMerge.Merge(Baseline(link.Base, issue), local, issue.Fields, policy, JiraJson.Conflicts(link.Conflict));
-        var drift = item.Status == issue.Fields[JiraField.Status] && item.StatusCategory != issue.StatusCategory;
         var rename = issue.Key != link.JiraKey && item.Key == link.JiraKey && !await directory.KeyTakenAsync(ws, issue.Key, item.Id, ct);
         TaskItemChange? change = null;
-        if (merge.Pull.Count > 0 || drift || rename)
+        if (merge.Pull.Count > 0 || rename)
         {
-            var fields = await map.FieldsAsync(ws, issue, merge.Pull, drift, ct);
+            var fields = await map.FieldsAsync(ws, issue, merge.Pull, ct);
             change = await writer.ApplyAsync(new TaskItemPatch(ws, item.Id, rename ? fields with { Key = issue.Key } : fields) { At = issue.Updated },
                 TaskSources.Jira, ct);
         }
         await db.UpdateLinkAsync(ws, link.Id, issue.Key, issue.Updated, JiraJson.Of(merge.Base), JiraJson.Of(merge.Conflicts), clock.UtcNow, ct);
+        await RememberStatusAsync(ws, link.Id, issue, ct);
         if (enqueue && merge.Push.Count > 0) await db.EnqueueOutboxAsync(Ids.New(), ws, item.Id, item.ProjectId, [.. merge.Push], clock.UtcNow, ct);
         await journal.PullAsync(ws, item.Id, issue.Journal, ct);
         return new JiraReconciled(change is null ? JiraOutcome.Unchanged : JiraOutcome.Updated, merge, local, item);
@@ -60,25 +60,17 @@ public sealed partial class JiraIssueSync(IWriteSession db, ItemWriter writer, T
         }
         var draft = await map.DraftAsync(connection.WorkspaceId, projectId, issue, ct);
         if (await directory.KeyTakenAsync(connection.WorkspaceId, issue.Key, Guid.Empty, ct)) draft = draft with { Key = null };
-        if (issue.History is [{ From: { } first } start, ..])
-            draft = draft with { Status = JiraValues.Status(first) ?? draft.Status, StatusCategory = start.FromCategory };
         var change = await writer.CreateAsync(draft, TaskSources.Jira, ct);
-        await ReplayAsync(connection.WorkspaceId, change.ItemId, issue, ct);
-        await db.InsertLinkAsync(Ids.New(), connection.WorkspaceId, connection.Id, issue.Id, issue.Key, change.ItemId, issue.Updated, JiraJson.Of(issue.Fields),
+        var linkId = Ids.New();
+        await db.InsertLinkAsync(linkId, connection.WorkspaceId, connection.Id, issue.Id, issue.Key, change.ItemId, issue.Updated, JiraJson.Of(issue.Fields),
             clock.UtcNow, ct);
+        await RememberStatusAsync(connection.WorkspaceId, linkId, issue, ct);
         await journal.PullAsync(connection.WorkspaceId, change.ItemId, issue.Journal, ct);
         return JiraOutcome.Created;
     }
 
-    private async Task ReplayAsync(Guid workspaceId, Guid itemId, JiraIssue issue, CancellationToken ct)
-    {
-        if (issue.History.Count == 0) return;
-        foreach (var step in issue.History)
-            await writer.ApplyAsync(new TaskItemPatch(workspaceId, itemId, new TaskItemFields
-                { Status = JiraValues.Status(step.To) ?? step.To, StatusCategory = step.ToCategory }) { At = step.At }, TaskSources.Jira, ct);
-        await writer.ApplyAsync(new TaskItemPatch(workspaceId, itemId, new TaskItemFields
-            { Status = issue.Fields[JiraField.Status] ?? "To Do", StatusCategory = issue.StatusCategory }) { At = issue.Updated }, TaskSources.Jira, ct);
-    }
+    private Task RememberStatusAsync(Guid workspaceId, Guid linkId, JiraIssue issue, CancellationToken ct) =>
+        db.SetLinkJiraStatusAsync(workspaceId, linkId, issue.Fields.GetValueOrDefault(JiraField.Status) ?? "", issue.StatusCategory, issue.Updated, ct);
 
     private static Dictionary<string, string?> Baseline(string json, JiraIssue issue)
     {

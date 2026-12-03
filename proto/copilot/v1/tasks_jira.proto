@@ -17,6 +17,19 @@ service TasksJiraService {
   // Fields both sides changed while the conflict policy (tasks-jira settings {"conflict": "manual|jira_wins|copilot_wins"}) is manual.
   rpc ListJiraConflicts(ListJiraConflictsRequest) returns (ListJiraConflictsResponse);
   rpc ResolveJiraConflict(ResolveJiraConflictRequest) returns (ResolveJiraConflictResponse);
+  // D28 (tasks.admin): import now from /tasks/ with the connection's JQL or another one; waits for the run and returns it.
+  // Does not move the poll cursor of the connection.
+  rpc ImportJiraIssues(ImportJiraIssuesRequest) returns (ImportJiraIssuesResponse);
+  // D28 (tasks.admin): re-read linked issues from Jira now (one task, one project or the whole workspace, at most 500 links
+  // per call, least recently synced first) and update their Jira status and synchronised fields.
+  rpc PullJiraStatus(PullJiraStatusRequest) returns (PullJiraStatusResponse);
+  // D29 (tasks.read): the Jira issue of a task and its Jira status, kept apart from the board status of the task.
+  rpc GetTaskJiraLink(GetTaskJiraLinkRequest) returns (GetTaskJiraLinkResponse);
+  // D29 (tasks.write): transitions Jira offers for the issue of a task from its current Jira status.
+  rpc ListJiraTransitions(ListJiraTransitionsRequest) returns (ListJiraTransitionsResponse);
+  // D29 (tasks.write): move the Jira issue through one transition; the board status of the task does not change.
+  // Errors: TASKS_JIRA_TRANSITION_UNAVAILABLE (not offered now), TASKS_JIRA_TRANSITION_REFUSED (Jira's message attached).
+  rpc PushJiraStatus(PushJiraStatusRequest) returns (PushJiraStatusResponse);
 }
 
 // The API token is write-only: it is never returned.
@@ -123,7 +136,7 @@ message ListJiraSyncRunsResponse {
 message JiraConflict {
   string item_id = 1;
   string jira_key = 2;
-  // title | description | status | assignee | priority | due | estimate | story_points | labels
+  // title | description | assignee | priority | due | estimate | story_points | labels (status is not synchronised, D29)
   string field = 3;
   // Values as compared by the sync (assignee = Jira accountId, labels = JSON array); empty = none.
   string base = 4;
@@ -151,3 +164,87 @@ message ResolveJiraConflictRequest {
 }
 
 message ResolveJiraConflictResponse {}
+
+message ImportJiraIssuesRequest {
+  string workspace_id = 1;
+  string connection_id = 2;
+  // Empty = the JQL of the connection. Same rule: 1–2000 characters, without ORDER BY.
+  string jql = 3;
+}
+
+message ImportJiraIssuesResponse {
+  JiraSyncRun run = 1;
+}
+
+message PullJiraStatusRequest {
+  string workspace_id = 1;
+  // Set = only this task; else project_id set = the tasks of that project; both empty = every linked task.
+  string item_id = 2;
+  string project_id = 3;
+}
+
+message PullJiraStatusResponse {
+  // Links considered (at most 500).
+  int32 requested = 1;
+  // Tasks whose synchronised fields changed.
+  int32 updated = 2;
+  int32 unchanged = 3;
+  int32 failed = 4;
+  // Issues Jira did not return (deleted, moved out of reach of the service account, or connection removed).
+  int32 missing = 5;
+  string error = 6;
+}
+
+message TaskJiraLink {
+  string item_id = 1;
+  string connection_id = 2;
+  string connection_name = 3;
+  string jira_key = 4;
+  // https://<site>/browse/<key>
+  string url = 5;
+  // Read-only Jira status; empty until the first pull, webhook or poll after the upgrade.
+  string jira_status = 6;
+  // todo | in_progress | done | empty
+  string jira_status_category = 7;
+  // Jira "updated" time of the first read that saw the current Jira status.
+  google.protobuf.Timestamp jira_status_at = 8;
+  // Last time Copilot read the issue.
+  google.protobuf.Timestamp synced_at = 9;
+}
+
+message GetTaskJiraLinkRequest {
+  string workspace_id = 1;
+  string item_id = 2;
+}
+
+message GetTaskJiraLinkResponse {
+  // Unset when the task has no Jira issue.
+  TaskJiraLink link = 1;
+}
+
+message JiraTransitionOption {
+  string id = 1;
+  string name = 2;
+  string to_status = 3;
+  // todo | in_progress | done
+  string to_category = 4;
+}
+
+message ListJiraTransitionsRequest {
+  string workspace_id = 1;
+  string item_id = 2;
+}
+
+message ListJiraTransitionsResponse {
+  repeated JiraTransitionOption transitions = 1;
+}
+
+message PushJiraStatusRequest {
+  string workspace_id = 1;
+  string item_id = 2;
+  string transition_id = 3;
+}
+
+message PushJiraStatusResponse {
+  TaskJiraLink link = 1;
+}

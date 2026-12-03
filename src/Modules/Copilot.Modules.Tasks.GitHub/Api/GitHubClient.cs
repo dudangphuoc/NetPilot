@@ -12,7 +12,8 @@ public sealed class GitHubClient(GitHubHttp http)
         var r = doc.RootElement;
         string[] methods = [.. new[] { ("merge", "allow_merge_commit"), ("squash", "allow_squash_merge"), ("rebase", "allow_rebase_merge") }
             .Where(m => GitHubJson.Bool(r, m.Item2) != false).Select(m => m.Item1)];
-        return new(GitHubJson.Str(GitHubJson.Obj(r, "owner"), "login") ?? owner, GitHubJson.Str(r, "name") ?? name, methods);
+        return new(GitHubJson.Str(GitHubJson.Obj(r, "owner"), "login") ?? owner, GitHubJson.Str(r, "name") ?? name, methods,
+            GitHubJson.Bool(GitHubJson.Obj(r, "permissions"), "push"));
     }
 
     public async Task<List<GitHubPull>> OpenPullsAsync(string token, string owner, string name, CancellationToken ct)
@@ -97,6 +98,12 @@ public sealed class GitHubClient(GitHubHttp http)
     {
         using var doc = await http.GetJsonAsync("user", userToken, ct);
         return GitHubJson.Str(doc.RootElement, "login") ?? throw new GitHubApiException(System.Net.HttpStatusCode.BadGateway, "no login in /user");
+    }
+
+    public async Task<string> AppNameAsync(string jwt, CancellationToken ct)
+    {
+        using var doc = await http.GetJsonAsync("app", jwt, ct);
+        return GitHubJson.Str(doc.RootElement, "slug") ?? GitHubJson.Str(doc.RootElement, "name") ?? "";
     }
 
     public async Task<List<GitHubInstallation>> UserInstallationsAsync(string userToken, CancellationToken ct)

@@ -12,7 +12,7 @@ public static class JiraField
     public const string StoryPoints = "story_points";
     public const string Labels = "labels";
 
-    public static readonly string[] All = [Title, Description, Status, Assignee, Priority, Due, Estimate, StoryPoints, Labels];
+    public static readonly string[] All = [Title, Description, Assignee, Priority, Due, Estimate, StoryPoints, Labels];
 
     public static readonly string[] Requested =
         ["summary", "description", "status", "assignee", "reporter", "priority", "duedate", "labels", "timeoriginalestimate", "updated", "created", "project", "comment", "worklog"];
@@ -23,7 +23,6 @@ public static class JiraField
     {
         "title" => Title,
         "description" => Description,
-        "status" => Status,
         "assignee_person_id" => Assignee,
         "priority" => Priority,
         "due_at" => Due,

@@ -24,6 +24,11 @@ service TasksService {
   rpc AddTaskComment(AddTaskCommentRequest) returns (AddTaskCommentResponse);
   rpc ListTaskWorklogs(ListTaskWorklogsRequest) returns (ListTaskWorklogsResponse);
   rpc AddTaskWorklog(AddTaskWorklogRequest) returns (AddTaskWorklogResponse);
+  // Sprints are created on the site only (D30); a task joins one sprint through UpdateTaskItem.sprint_id.
+  rpc ListTaskSprints(ListTaskSprintsRequest) returns (ListTaskSprintsResponse);
+  rpc CreateTaskSprint(CreateTaskSprintRequest) returns (CreateTaskSprintResponse);
+  rpc UpdateTaskSprint(UpdateTaskSprintRequest) returns (UpdateTaskSprintResponse);
+  rpc CloseTaskSprint(CloseTaskSprintRequest) returns (CloseTaskSprintResponse);
 }
 
 message TaskProject {
@@ -54,6 +59,8 @@ message TaskItem {
   google.protobuf.Timestamp created_at = 16;
   google.protobuf.Timestamp updated_at = 17;
   int32 version = 18;
+  // Empty = backlog.
+  string sprint_id = 19;
 }
 
 message TaskItemEvent {
@@ -108,6 +115,9 @@ message ListTaskItemsRequest {
   // Keyset: the id of the last item of the previous page (newest first).
   string after_id = 5;
   int32 limit = 6;
+  string sprint_id = 7;
+  // Only tasks without a sprint; sprint_id is ignored.
+  bool backlog = 8;
 }
 
 message ListTaskItemsResponse {
@@ -136,6 +146,7 @@ message CreateTaskItemRequest {
   optional int32 estimate_seconds = 10;
   optional double story_points = 11;
   repeated string labels = 12;
+  string sprint_id = 13;
 }
 
 message CreateTaskItemResponse {
@@ -158,8 +169,10 @@ message UpdateTaskItemRequest {
   optional int32 estimate_seconds = 12;
   optional double story_points = 13;
   TaskLabels labels = 14;
-  // Fields to set to null: project_id, assignee_person_id, priority, due_at, estimate_seconds, story_points.
+  // Fields to set to null: project_id, assignee_person_id, priority, due_at, estimate_seconds, story_points, sprint_id.
   repeated string clear_fields = 15;
+  // The sprint must be open and workspace-wide or of the task's project.
+  optional string sprint_id = 16;
 }
 
 message UpdateTaskItemResponse {
@@ -293,4 +306,69 @@ message AddTaskWorklogRequest {
 
 message AddTaskWorklogResponse {
   string id = 1;
+}
+
+message TaskSprint {
+  string id = 1;
+  // Empty = the whole workspace.
+  string project_id = 2;
+  string name = 3;
+  // YYYY-MM-DD.
+  string starts_on = 4;
+  string ends_on = 5;
+  // planned | active | closed
+  string state = 6;
+  google.protobuf.Timestamp closed_at = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+message ListTaskSprintsRequest {
+  string workspace_id = 1;
+  // Set = sprints of that project plus workspace-wide ones.
+  string project_id = 2;
+  bool include_closed = 3;
+}
+
+message ListTaskSprintsResponse {
+  // Active first, then planned, then closed; newest start first.
+  repeated TaskSprint sprints = 1;
+}
+
+message CreateTaskSprintRequest {
+  string workspace_id = 1;
+  string project_id = 2;
+  string name = 3;
+  string starts_on = 4;
+  string ends_on = 5;
+  // planned (default) | active
+  string state = 6;
+}
+
+message CreateTaskSprintResponse {
+  TaskSprint sprint = 1;
+}
+
+message UpdateTaskSprintRequest {
+  string workspace_id = 1;
+  string id = 2;
+  string name = 3;
+  string starts_on = 4;
+  string ends_on = 5;
+  // planned | active; a closed sprint fails with TASKS_SPRINT_CLOSED.
+  string state = 6;
+}
+
+message UpdateTaskSprintResponse {
+  TaskSprint sprint = 1;
+}
+
+message CloseTaskSprintRequest {
+  string workspace_id = 1;
+  string id = 2;
+}
+
+message CloseTaskSprintResponse {
+  // Tasks stay in the closed sprint; move open ones with UpdateTaskItem.sprint_id.
+  TaskSprint sprint = 1;
 }

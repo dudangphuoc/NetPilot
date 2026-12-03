@@ -1,24 +1,30 @@
 # 30/04 — Trang Task
 
 App web `/tasks` (mã ở `web/apps/tasks/src`) là nơi người dùng làm việc với task, PR, lịch sử, release, template và thống kê.
-Quản trị viên bật tính năng và nối Jira, GitHub ở Admin Dashboard → Task. Kiến trúc phía server: [20/13](../20-kien-truc/13-quan-ly-task.md).
+Quản trị viên bật tính năng ở Admin Dashboard → Task; quản trị task của workspace (`tasks.admin`) nối Jira, GitHub và gắn repo ở trang Cài đặt `/tasks/settings` (D34). App Chat có mục "Task" ở thanh bên khi workspace bật `tasks` (D35). Kiến trúc phía server: [20/13](../20-kien-truc/13-quan-ly-task.md).
 
 ## 1. Bố cục
 
 ```
 ┌──────────────┬───────────────────────────┬──────────────────────────────┬──────────────┐
-│ Logo  Task   │ Danh sách task            │ Chi tiết task                │ Chat về task │
-│ [workspace▾] │ [tìm] [dự án▾] [người▾]   │ KEY-12 · v3   Tiêu đề        │ (thu gọn     │
-│ Task         │ [trạng thái▾]             │ Xung đột Jira (nếu có)       │  được)       │
-│ PR           │ KEY-12  Tiêu đề …         │ Form thông tin               │              │
-│ Lịch sử      │ KEY-11  …                 │ Pull request                 │              │
-│ Release      │ [Task mới…]  [Tải thêm]   │ Lịch sử thay đổi             │              │
-│ Template     │                           │                              │              │
-│ Thống kê     │                           │                              │              │
+│ Logo  Task   │ [Sprint ▾] [+] [✎] [Đóng] │ Chi tiết task                │ Chat về task │
+│ [workspace▾] │ 2026-12-01 → 12-14 · chạy │ KEY-12 · v3   Tiêu đề        │ (thu gọn     │
+│ Task         │ [Task mới…]               │ Xung đột Jira (nếu có)       │  được)       │
+│ PR           │ [tìm] [dự án▾] [người▾]   │ Form thông tin (có ô Sprint) │              │
+│ Lịch sử      │ CẦN LÀM  [thẻ][thẻ]       │ Pull request                 │              │
+│ Release      │ ĐANG LÀM [thẻ]            │ Lịch sử thay đổi             │              │
+│ Template     │ XONG     [thẻ]            │                              │              │
+│ Thống kê     │ [Tải thêm]                │                              │              │
+│ Cài đặt      │                           │                              │              │
 └──────────────┴───────────────────────────┴──────────────────────────────┴──────────────┘
 ```
 
-Mỗi mục ở thanh bên chỉ hiện khi chính sách `tasks` **và** feature tương ứng đang bật cho workspace (`features.ts`).
+Chưa mở task: board chiếm hết chiều ngang, ba cột đứng cạnh nhau (từ `md`). Đã mở task: board thu thành cột hẹp bên
+trái (`lg:w-80`, `xl:w-96`), ba cột xếp chồng; chi tiết luôn là `flex-1` (đo: 1024px → board 320, chi tiết 480;
+1440px → board 384, chi tiết 832 gồm cả chat). Dưới `lg` chỉ hiện một bên (board hoặc chi tiết).
+
+Mỗi mục ở thanh bên chỉ hiện khi chính sách `tasks` **và** feature tương ứng đang bật cho workspace (`features.ts`);
+mục "Cài đặt" còn cần quyền `tasks.admin` (trường `permission` của `Section`).
 Khi `tasks` tắt, cả app hiện thông báo "Quản lý task chưa bật cho workspace này". Mở thẳng một trang của feature đang
 tắt thì thấy "Tính năng này chưa bật cho workspace này".
 
@@ -26,28 +32,57 @@ tắt thì thấy "Tính năng này chưa bật cho workspace này".
 
 | Đường dẫn | File | Feature | Nội dung |
 |---|---|---|---|
-| `/`, `/i/<id>` | `TasksPage.tsx`, `TaskList.tsx`, `TaskDetail.tsx` | `tasks` | Danh sách lọc theo dự án, người làm, nhóm trạng thái, tìm theo key/tiêu đề; chi tiết task |
+| `/`, `/i/<id>` | `TasksPage.tsx`, `TaskList.tsx`, `Board*.tsx`, `Sprint*.tsx`, `TaskDetail.tsx` | `tasks` | Board theo sprint, lọc theo dự án, người làm, tìm theo key/tiêu đề; chi tiết task |
+| `/`, `/i/<id>` | `TasksPage.tsx`, `TaskList.tsx`, `TaskDetail.tsx`, `JiraImport.tsx` | `tasks` | Danh sách lọc theo dự án, người làm, nhóm trạng thái, tìm theo key/tiêu đề; chi tiết task. Đầu cột danh sách, chỉ `tasks.admin` khi bật `tasks-jira`: "Nhập từ Jira" (chọn kết nối, JQL tuỳ chọn, chạy ngay, hiện số tạo/cập nhật/lỗi) và "Kéo trạng thái Jira" (mọi task đã nối hoặc một dự án) |
 | `/prs` | `PrsPage.tsx`, `PrCard.tsx` | `tasks-github` | PR của mọi repo đã gắn, lọc trạng thái, tìm; nút nối tài khoản GitHub |
 | `/history` | `HistoryPage.tsx` | `tasks-history` | Dòng thời gian theo dự án/task/loại, tìm toàn văn, thêm và sửa kế hoạch, quyết định, ghi chú |
 | `/releases`, `/releases/<id>` | `ReleasesPage.tsx`, `ReleasePage.tsx` | `tasks-history` | Danh sách release, tạo release mới, sửa nháp, publish, lịch sử sửa |
 | `/templates` | `TemplatesPage.tsx` | `tasks-reports` | Tải DOCX, sửa section, xem trước, chọn task rồi xuất PDF |
 | `/stats` | `StatsPage.tsx` | `tasks-quality` | Bảng chỉ số theo người và tháng, tính lại, xuất PDF |
+| `/settings` | `SettingsPage.tsx`, `Settings*.tsx` | `tasks` + quyền `tasks.admin` | Cấu hình Jira, GitHub, repo của workspace (mục 4) |
+
+### Board theo sprint (D30)
+
+1. **Thanh sprint** (`SprintBar.tsx`): chọn sprint hoặc "Backlog" (task chưa gán sprint). Mặc định là sprint `active`
+   đầu danh sách (bắt đầu muộn nhất); không có sprint đang chạy thì là Backlog. Lựa chọn lưu ở `localStorage`
+   `copilot.tasks.sprint.<workspace>`. Người có `tasks.write` thấy "+" (sprint mới), bút (sửa) và "Đóng sprint".
+2. **Sprint mới / sửa** (`SprintSheet.tsx`): tên, dự án (trống = cả workspace; không đổi được sau khi tạo), ngày bắt đầu,
+   ngày kết thúc, trạng thái `planned` hoặc `active`. Sprint đã đóng không sửa được.
+3. **Đóng sprint**: hỏi xác nhận; task chưa xong vẫn nằm trong sprint đã đóng, người dùng tự chuyển sang sprint khác hoặc Backlog.
+4. **Cột** (`BoardColumn.tsx`) theo trạng thái board `status_category`: Cần làm, Đang làm, Xong. Kéo thẻ sang cột khác
+   hoặc mở menu "⋯" của thẻ → "Chuyển cột": gọi `UpdateTaskItem` với `status_category` mới và `status` mặc định của cột
+   (`To Do`, `In Progress`, `Done`) kèm `expected_version`. Task vừa bị sửa nơi khác thì báo và bảng tải lại.
+5. **Gán sprint trên thẻ** (`BoardCard.tsx`, menu "⋯" → Sprint): chọn sprint đang mở (của cả workspace hoặc cùng dự án
+   với task) hoặc Backlog. "Task mới" tạo thẳng vào sprint đang xem (và dự án của sprint nếu có).
 
 ### Chi tiết task
 
 1. **Xung đột Jira** (`TaskConflicts.tsx`, khi bật `tasks-jira`): mỗi trường bị sửa ở cả hai phía hiện giá trị trước đó,
-   giá trị Copilot, giá trị Jira; bấm "Giữ giá trị Copilot" hoặc "Giữ giá trị Jira".
-2. **Form** (`TaskForm.tsx`): tiêu đề, mô tả Markdown, trạng thái, nhóm trạng thái, độ ưu tiên, người làm, hạn, ước lượng,
-   story point, nhãn. Task vừa bị sửa nơi khác thì báo và cho tải lại.
-3. **Pull request** (`TaskPrs.tsx`, khi bật `tasks-github`): PR đã gắn (tự động hoặc tay), gắn tay theo repo + số PR, bỏ gắn.
+   giá trị Copilot, giá trị Jira; bấm "Giữ giá trị Copilot" hoặc "Giữ giá trị Jira". Trạng thái không còn là trường
+   xung đột (D29).
+2. **Khối Jira** (`TaskJira.tsx`, khi bật `tasks-jira` và task có issue Jira): key + link mở issue, tên kết nối, trạng thái
+   Jira (chỉ đọc, kèm nhóm và lúc đổi trên Jira) đặt cạnh trạng thái board để thấy hai giá trị độc lập, lúc đọc từ Jira lần
+   cuối. `tasks.admin` có nút "Kéo trạng thái Jira" (đọc lại issue ngay). `tasks.write` có "Đẩy trạng thái lên Jira": mở danh
+   sách transition Jira đang cho phép, chọn rồi "Đẩy lên Jira"; trạng thái board giữ nguyên; Jira từ chối thì hiện thông
+   điệp của Jira.
+3. **Form** (`TaskForm.tsx`): tiêu đề, mô tả Markdown, trạng thái, nhóm trạng thái, dự án, người làm, sprint
+   (`SprintSelect.tsx`: Backlog hoặc sprint đang mở hợp dự án; đổi dự án thì task rời sprint của dự án cũ), độ ưu tiên, hạn,
+   ước lượng, story point, nhãn. Task vừa bị sửa nơi khác thì báo và cho tải lại.
+4. **Pull request** (`TaskPrs.tsx`, khi bật `tasks-github`): PR đã gắn (tự động hoặc tay), gắn tay theo repo + số PR, bỏ gắn.
    Mỗi thẻ PR (`PrCard.tsx`) có trạng thái check, review (nguồn GitHub hoặc site) và nút **Đồng ý merge** cho người có
    `tasks.merge`: chọn Merge commit / Squash and merge / Rebase and merge trong các cách repo cho phép. PR vừa có commit
    mới thì không merge, danh sách tải lại để xem lại.
-4. **Lịch sử thay đổi** (`TaskEvents.tsx`): mọi sự kiện của task kèm nguồn `copilot`, `jira`, `github`.
-5. **Chat về task** (`ChatWidget.tsx`): widget bên phải, mỗi task một thread. Tin đầu tiên (và khi task đổi phiên bản)
+5. **Release** (`TaskReleases.tsx`, khi bật `tasks-history`, D31): các release (nháp và đã publish) có task trong tập task
+   đã gom (`item_refs`), mới sửa trước, tối đa 100; mỗi dòng có phiên bản, nhãn "Đã publish · bản n" hoặc "Nháp", tiêu đề,
+   ngày publish (nháp: ngày sửa) và link tới `/tasks/releases/<id>`. RPC `ListTaskItemReleases` (`tasks.read`) lọc theo
+   workspace và trả rỗng (không lỗi) khi `tasks-history` tắt. Task chỉ vào release qua lần gom lúc lưu nháp: task sửa sau
+   lần lưu nháp cuối chưa hiện trong nháp đó cho tới khi lưu lại.
+6. **Lịch sử thay đổi** (`TaskEvents.tsx`): mọi sự kiện của task kèm nguồn `copilot`, `jira`, `github`.
+7. **Chat về task** (`ChatWidget.tsx`): widget bên phải, mỗi task một thread. Tin đầu tiên (và khi task đổi phiên bản)
    kèm khối ngữ cảnh gồm key, tiêu đề, trạng thái, mô tả. Tool có side effect hiện nút Đồng ý / Từ chối ngay trong widget.
 
-Bình luận và worklog chưa có trên trang (đang làm ở W8d).
+Bình luận và worklog nằm trong khối nhật ký (`TaskJournal.tsx`). Khung chat mặc định mở ở màn rộng (`xl`), dưới `xl` mặc định
+thu gọn thành nút "Hỏi Copilot" để không che chi tiết; lựa chọn của người dùng được nhớ.
 
 ### Release
 
@@ -80,19 +115,30 @@ Khi workspace bật `tasks-github`, agent thấy các tool:
 `pr_review_submit` có side effect nên mặc định cần duyệt (ở Chatbox hoặc Admin Dashboard). Review được lưu với nguồn `site`
 và tên client (ví dụ `claude-code`), hiện trong thẻ PR và dòng thời gian. Ví dụ câu lệnh cho agent: "Review các PR của task ABC-12 rồi gửi kết quả".
 
-## 4. Admin Dashboard → Task
+## 4. Trang Cài đặt `/tasks/settings` (D34)
 
-Trang `/tasks` của Admin Dashboard (`web/apps/admin-dashboard/src/pages/Tasks.tsx`, phần Jira ở `TasksJira.tsx`), cần `tasks.admin`.
+Chỉ `tasks.admin` của workspace thấy mục "Cài đặt" và mở được trang (người khác thấy "Chỉ quản trị task của workspace mở
+được trang Cài đặt."); không cần quyền quản trị workspace hay Admin Dashboard. Mọi RPC trang dùng đòi `tasks.admin` (đọc:
+`tasks.read`), kịch bản `tasks_w11_settings_*`. Khối nào cần feature đang tắt thì hiện "Tính năng X đang tắt, nhờ quản trị
+viên bật ở Admin Dashboard." (`SettingsFeatureOff.tsx`). Bố cục một cột `max-w-4xl`; đo không tràn ngang ở 1024px và 375px.
+
+| Khối | File | Nội dung |
+|---|---|---|
+| Chính sách xung đột Jira | `SettingsJiraConflict.tsx` | Thủ công (người dùng chọn trong task), Jira thắng, Copilot thắng (`settings.conflict` của policy `tasks-jira`) |
+| Kết nối Jira | `SettingsJiraConnections.tsx`, `SettingsJiraForm.tsx`, `SettingsJiraRuns.tsx` | Thêm/sửa kết nối: địa chỉ `https://<site>.atlassian.net`, email tài khoản dịch vụ, API token, JQL, loại issue khi tạo từ Copilot, trường story point, lịch cron + múi giờ, webhook secret. Thử kết nối, "Chạy nhập ngay", xem các lần đồng bộ, Webhook URL từng kết nối |
+| Cách kết nối GitHub | `SettingsGitHubMode.tsx`, `SettingsGitHubTest.tsx` | Chế độ của workspace: **GitHub App** (App của máy chủ) hoặc **Personal access token** (token + webhook secret); nút Thử kết nối. Chế độ token ẩn nút "Nối GitHub" ở `/tasks/` |
+| Repo GitHub của workspace | `SettingsGitHubRepos.tsx`, `SettingsGitHubAppRepo.tsx`, `SettingsGitHubTokenRepo.tsx` | Chế độ App: tài khoản GitHub của bạn (nối qua device flow), chọn installation + `owner/repo`; báo khi App máy chủ chưa cấu hình. Chế độ token: `owner/repo`. Mỗi repo hiện lần đối soát cuối |
+| Đăng ký webhook | `SettingsWebhookGuide.tsx` | Webhook Jira; token: URL `/hooks/github?workspace=<id>` và các bước tạo token/webhook; App: cài App vào tổ chức rồi gắn repo |
+
+## 5. Admin Dashboard → Task
+
+Trang `/tasks` của Admin Dashboard (`web/apps/admin-dashboard/src/pages/Tasks.tsx`, `TasksGitHub.tsx`), cần `tasks.admin`.
 
 | Phần | Nội dung |
 |---|---|
-| Tính năng | Bật/tắt `tasks` và năm feature cho workspace (mặc định tắt); feature hiện "chưa có hiệu lực" khi `tasks` tắt; link mở trang Task |
+| Tính năng | Bật/tắt `tasks` và năm feature cho workspace (mặc định tắt, luật 9: chính sách ở dashboard quản trị); feature hiện "chưa có hiệu lực" khi `tasks` tắt; link mở trang Task |
 | Nạp lịch sử vào Tri thức | Gợi ý dưới `tasks-history`: muốn nạp dòng thời gian vào Tri thức thì tạo ở Admin → Tri thức một connector loại **API đẩy** (`push`), phạm vi workspace, tên đúng `tasks-history`, để bật. Không có connector này thì không nạp gì (chỉ cảnh báo ở log máy chủ). Mỗi dự án × tháng là một tài liệu `tasks-history/<KEY>/<yyyy-MM>.md` (task không dự án: `workspace`); mọi thành viên đọc tri thức thấy được (C-59) |
-| GitHub App | Hướng dẫn tạo App (quyền, sự kiện, Webhook URL); nhập private key, webhook secret, client secret (chỉ ghi, chỉ quản trị viên hệ thống). App id, Client id đặt trong cấu hình máy chủ (`TasksGitHub__AppId`, `TasksGitHub__ClientId`) |
-| Tài khoản GitHub của bạn | Nối tài khoản qua device flow (cần để gắn repo và merge) |
-| Repo GitHub của workspace | Gắn repo bằng installation id + `owner/repo`; mỗi repo hiện lần đối soát cuối |
-| Kết nối Jira | Thêm/sửa kết nối: địa chỉ `https://<site>.atlassian.net`, email tài khoản dịch vụ, API token, JQL, loại issue khi tạo từ Copilot, trường story point, lịch cron + múi giờ, webhook secret. Thử kết nối, "Chạy nhập ngay", xem các lần đồng bộ |
-| Đăng ký webhook Jira | Webhook URL của từng kết nối và hướng dẫn tạo webhook trên Jira (sự kiện Issue created, updated, deleted) |
-| Chính sách xung đột Jira | Thủ công (người dùng chọn trong task), Jira thắng, Copilot thắng |
+| Kết nối Jira, GitHub và repo | Link "Cấu hình Jira, GitHub, repo ở trang Task" tới `/tasks/settings` |
+| GitHub App của máy chủ | Trạng thái App; quản trị viên hệ thống nhập App ID, Client ID, private key, webhook secret, client secret (chỉ ghi) và xem hướng dẫn tạo App (Webhook URL `/hooks/github`) |
 
 Token, khoá và secret không bao giờ hiện lại sau khi lưu; để trống khi sửa là giữ giá trị cũ.

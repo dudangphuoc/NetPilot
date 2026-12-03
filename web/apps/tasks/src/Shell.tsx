@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { BarChart3, FileText, GitPullRequest, History, ListTodo, LogOut, Menu, Rocket } from "lucide-react";
+import { BarChart3, FileText, GitPullRequest, History, ListTodo, LogOut, Menu, Rocket, Settings } from "lucide-react";
 import { api, errorMessage } from "@copilot/client";
 import { cx, ErrorBox, LanguageSwitch, Logo, Skeleton, t, ThemeToggle, useSession } from "@copilot/ui";
 import { usePolicies, type FeatureKey } from "./features";
@@ -9,6 +9,7 @@ import { usePolicies, type FeatureKey } from "./features";
 const icons: Record<string, ReactNode> = {
   "/": <ListTodo size={16} />, "/prs": <GitPullRequest size={16} />, "/history": <History size={16} />,
   "/releases": <Rocket size={16} />, "/templates": <FileText size={16} />, "/stats": <BarChart3 size={16} />,
+  "/settings": <Settings size={16} />,
 };
 
 export function Shell() {

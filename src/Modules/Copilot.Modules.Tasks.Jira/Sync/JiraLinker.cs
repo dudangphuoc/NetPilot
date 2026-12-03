@@ -23,7 +23,7 @@ public sealed class JiraLinker(IWriteSession db, ItemWriter writer, TaskDirector
     private async Task<Dictionary<string, string?>> BaselineAsync(JiraConnectionRow connection, Guid itemId, IReadOnlyDictionary<string, string?> sent,
         JiraIssue? created, CancellationToken ct)
     {
-        var fields = sent.Keys.Where(f => f != JiraField.Status).ToList();
+        var fields = sent.Keys.ToList();
         if (created is null || await directory.GetItemAsync(connection.WorkspaceId, itemId, ct) is not { } item)
             return fields.ToDictionary(f => f, f => sent[f], StringComparer.Ordinal);
         var now = await map.LocalAsync(item, connection.StoryPointField.Length > 0, ct);

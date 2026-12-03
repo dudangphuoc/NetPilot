@@ -107,4 +107,25 @@ public static partial class TasksJiraSql
     [SqlQuery("Tasks_Jira/LinkProject.sql")]
     public static partial Task LinkProjectAsync(this IWriteSession db, Guid workspaceId, Guid connectionId, Guid projectId, string jiraProjectKey,
         DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Tasks_Jira/SetLinkJiraStatus.sql")]
+    public static partial Task SetLinkJiraStatusAsync(this IWriteSession db, Guid workspaceId, Guid id, string status, string category, DateTimeOffset at,
+        CancellationToken ct);
+
+    [SqlQuery("Tasks_Jira/GetItemJiraLink.sql")]
+    public static partial Task<JiraItemLinkRow?> GetItemJiraLinkAsync(this IReadSession db, Guid workspaceId, Guid itemId, CancellationToken ct);
+
+    [SqlQuery("Tasks_Jira/ListLinksToPull.sql")]
+    public static partial Task<List<JiraPullLinkRow>> ListLinksToPullAsync(this IReadSession db, Guid workspaceId, bool all, Guid[] itemIds, int limit,
+        CancellationToken ct);
+
+    [SqlQuery("Tasks/ListProjectItemIds.sql")]
+    public static partial Task<List<JiraItemIdRow>> ListProjectItemIdsAsync(this IReadSession db, Guid workspaceId, Guid projectId, CancellationToken ct);
+
+    [SqlQuery("Tasks_Jira/StartImportRun.sql")]
+    public static partial Task StartImportRunAsync(this IWriteSession db, Guid id, Guid workspaceId, Guid connectionId, DateTimeOffset now, CancellationToken ct);
+
+    [SqlQuery("Tasks_Jira/FinishImportRun.sql")]
+    public static partial Task FinishImportRunAsync(this IWriteSession db, Guid workspaceId, Guid id, string status, int created, int updated, int unchanged,
+        int failed, string error, DateTimeOffset now, CancellationToken ct);
 }

@@ -5,6 +5,7 @@ using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.GitHub.Api;
 using Copilot.Modules.Tasks.GitHub.Linking;
 using Copilot.Modules.Tasks.GitHub.Persistence;
+using Copilot.Modules.Tasks.GitHub.Settings;
 using Copilot.Modules.Tasks.Persistence;
 using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
@@ -14,7 +15,7 @@ namespace Copilot.Modules.Tasks.GitHub.Prs;
 [RequiresPermission("tasks.write")]
 public sealed record LinkTaskPrCommand(Guid WorkspaceId, Guid ItemId, Guid RepoId, int Number) : ICommand<List<TaskPrRow>>;
 
-public sealed class LinkTaskPrCommandHandler(IWriteSession db, ICurrentUser user, IClock clock, TaskPolicies policies, GitHubClient client, GitHubAppAuth auth,
+public sealed class LinkTaskPrCommandHandler(IWriteSession db, ICurrentUser user, IClock clock, TaskPolicies policies, GitHubClient client, GitHubAccess access,
     PrStore prs, PrTimeline timeline) : ICommandHandler<LinkTaskPrCommand, List<TaskPrRow>>
 {
     public async ValueTask<List<TaskPrRow>> Handle(LinkTaskPrCommand c, CancellationToken ct)
@@ -24,7 +25,7 @@ public sealed class LinkTaskPrCommandHandler(IWriteSession db, ICurrentUser user
         if (c.Number <= 0) throw new ValidationException(new Dictionary<string, string> { ["number"] = "A pull request number > 0" });
         var item = await db.GetItemAsync(c.WorkspaceId, c.ItemId, ct) ?? throw new NotFoundException("TASKS_ITEM_NOT_FOUND", "No such task");
         var repo = await db.GetRepoAsync(c.WorkspaceId, c.RepoId, ct) ?? throw new NotFoundException("TASKS_GITHUB_REPO_NOT_FOUND", "No such repo");
-        var token = await auth.InstallationTokenAsync(db, repo.InstallationId, ct);
+        var token = await access.RepoTokenAsync(db, c.WorkspaceId, repo, ct);
         var pull = await GitHubCall.RunAsync(() => client.PullAsync(token, repo.Owner, repo.Name, c.Number, ct));
         var row = (await prs.UpsertAsync(c.WorkspaceId, repo.Id, [pull], ct)).Single();
         var now = clock.UtcNow;

@@ -13,10 +13,16 @@ public static class GitHubWebhookEndpoints
         var body = await ReadLimitedAsync(http.Request.Body, ReceiveGitHubWebhookCommandHandler.MaxBody, http.RequestAborted);
         if (body is null) return Results.StatusCode(413);
         var headers = http.Request.Headers;
+        Guid? workspace = null;
+        if (http.Request.Query["workspace"].ToString() is { Length: > 0 } ws)
+        {
+            if (!Guid.TryParse(ws, out var id)) return Results.StatusCode(400);
+            workspace = id;
+        }
         try
         {
             await mediator.Send(new ReceiveGitHubWebhookCommand(headers["X-GitHub-Event"].ToString(), headers["X-GitHub-Delivery"].ToString(),
-                headers["X-Hub-Signature-256"].ToString(), body), http.RequestAborted);
+                headers["X-Hub-Signature-256"].ToString(), body, workspace), http.RequestAborted);
             return Results.StatusCode(202);
         }
         catch (UnauthenticatedException) { return Results.StatusCode(401); }

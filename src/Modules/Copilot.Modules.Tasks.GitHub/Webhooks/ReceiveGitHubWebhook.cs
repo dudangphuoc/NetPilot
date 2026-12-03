@@ -4,31 +4,35 @@ using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Tasks.GitHub.App;
 using Copilot.Modules.Tasks.GitHub.Persistence;
+using Copilot.Modules.Tasks.GitHub.Settings;
 using Copilot.Security;
 
 namespace Copilot.Modules.Tasks.GitHub.Webhooks;
 
 [Access(AccessKind.Anonymous)]
-public sealed record ReceiveGitHubWebhookCommand(string Event, string DeliveryId, string? Signature, byte[] Body) : ICommand<bool>
+public sealed record ReceiveGitHubWebhookCommand(string Event, string DeliveryId, string? Signature, byte[] Body, Guid? WorkspaceId = null) : ICommand<bool>
 {
-    public override string ToString() => $"ReceiveGitHubWebhookCommand({Event}, {DeliveryId}, {Body.Length} bytes)";
+    public override string ToString() => $"ReceiveGitHubWebhookCommand({Event}, {DeliveryId}, {Body.Length} bytes, {WorkspaceId})";
 }
 
-public sealed class ReceiveGitHubWebhookCommandHandler(IWriteSession db, IClock clock, AppSecretStore secrets)
+public sealed class ReceiveGitHubWebhookCommandHandler(IWriteSession db, IClock clock, AppSecretStore secrets, WorkspaceSettingsStore settings)
     : ICommandHandler<ReceiveGitHubWebhookCommand, bool>
 {
     public const int MaxBody = 25 * 1024 * 1024;
 
     public async ValueTask<bool> Handle(ReceiveGitHubWebhookCommand c, CancellationToken ct)
     {
-        var app = await secrets.FindAsync(db, ct);
-        if (app is null || !WebhookSignature.Matches(app.WebhookSecret, c.Body, c.Signature))
+        if (await SecretAsync(c.WorkspaceId, ct) is not { } secret || !WebhookSignature.Matches(secret, c.Body, c.Signature))
             throw new UnauthenticatedException("TASKS_GITHUB_WEBHOOK_SIGNATURE", "X-Hub-Signature-256 does not match the webhook secret");
         if (c.Event.Length is 0 or > 64 || c.DeliveryId.Length is 0 or > 100 || c.Body.Length > MaxBody || !IsObject(c.Body))
             throw new InvalidArgumentException("TASKS_GITHUB_WEBHOOK_INVALID", "A GitHub webhook needs X-GitHub-Event, X-GitHub-Delivery and a JSON object body");
-        await db.InsertDeliveryAsync(Ids.New(), c.DeliveryId, c.Event, Encoding.UTF8.GetString(c.Body), clock.UtcNow, ct);
+        await db.InsertDeliveryAsync(Ids.New(), c.DeliveryId, c.Event, Encoding.UTF8.GetString(c.Body), clock.UtcNow, c.WorkspaceId, ct);
         return true;
     }
+
+    private async Task<string?> SecretAsync(Guid? workspaceId, CancellationToken ct) => workspaceId is { } ws
+        ? await settings.GetAsync(db, ws, ct) is { UsesToken: true, WebhookSecret: { } own } ? own : null
+        : (await secrets.FindAsync(db, ct))?.WebhookSecret;
 
     private static bool IsObject(byte[] body)
     {

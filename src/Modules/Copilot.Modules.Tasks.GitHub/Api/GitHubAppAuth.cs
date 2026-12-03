@@ -6,7 +6,7 @@ using Copilot.Security;
 
 namespace Copilot.Modules.Tasks.GitHub.Api;
 
-public sealed class GitHubAppAuth(GitHubClient client, AppSecretStore secrets, GitHubAppOptions options, IClock clock)
+public sealed class GitHubAppAuth(GitHubClient client, AppSecretStore secrets, IClock clock)
 {
     private static readonly TimeSpan Margin = TimeSpan.FromMinutes(5);
     private readonly ConcurrentDictionary<long, (string Token, DateTimeOffset ExpiresAt)> _tokens = new();
@@ -28,12 +28,16 @@ public sealed class GitHubAppAuth(GitHubClient client, AppSecretStore secrets, G
         catch (NotFoundException) { return null; }
     }
 
+    public async Task<string> AppNameAsync(IReadSession db, CancellationToken ct)
+    {
+        var jwt = await JwtAsync(db, ct);
+        return await GitHubCall.RunAsync(() => client.AppNameAsync(jwt, ct));
+    }
+
     private async Task<string> JwtAsync(IReadSession db, CancellationToken ct)
     {
-        if (!options.Available)
-            throw new PreconditionException("TASKS_GITHUB_APP_NOT_CONFIGURED", "TasksGitHub:AppId and TasksGitHub:ClientId are not set on this server");
         var app = await secrets.RequireAsync(db, ct);
-        return GitHubJwt.Create(options.AppId, app.PrivateKeyPem, clock.UtcNow);
+        return GitHubJwt.Create(app.AppId, app.PrivateKeyPem, clock.UtcNow);
     }
 
     public void Forget() => _tokens.Clear();

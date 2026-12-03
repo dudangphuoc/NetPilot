@@ -24,6 +24,9 @@ service TasksHistoryService {
   rpc PublishTaskRelease(PublishTaskReleaseRequest) returns (PublishTaskReleaseResponse);
   rpc ListTaskReleases(ListTaskReleasesRequest) returns (ListTaskReleasesResponse);
   rpc GetTaskRelease(GetTaskReleaseRequest) returns (GetTaskReleaseResponse);
+  // Releases (draft and published) whose collected tasks include the task (D31). Needs tasks.read; unlike the other calls it
+  // returns an empty list instead of TASKS_FEATURE_DISABLED while tasks-history is off, so the task page just hides the block.
+  rpc ListTaskItemReleases(ListTaskItemReleasesRequest) returns (ListTaskItemReleasesResponse);
 }
 
 message TaskHistoryEntry {
@@ -229,4 +232,27 @@ message GetTaskReleaseRequest {
 
 message GetTaskReleaseResponse {
   TaskRelease release = 1;
+}
+
+message TaskItemRelease {
+  string id = 1;
+  string project_id = 2;
+  string version = 3;
+  // 0 while draft; 1, 2, … for each publication of the same version
+  int32 revision = 4;
+  // draft | published
+  string status = 5;
+  string title = 6;
+  google.protobuf.Timestamp published_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+message ListTaskItemReleasesRequest {
+  string workspace_id = 1;
+  string item_id = 2;
+}
+
+message ListTaskItemReleasesResponse {
+  // Newest change first, at most 100
+  repeated TaskItemRelease releases = 1;
 }

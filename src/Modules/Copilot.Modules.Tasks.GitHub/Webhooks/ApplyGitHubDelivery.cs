@@ -10,7 +10,7 @@ using Copilot.Security;
 namespace Copilot.Modules.Tasks.GitHub.Webhooks;
 
 [Access(AccessKind.Internal)]
-public sealed record ApplyGitHubDeliveryCommand(Guid DeliveryId, Guid Lease, string Event, string Payload) : ICommand<int>;
+public sealed record ApplyGitHubDeliveryCommand(Guid DeliveryId, Guid Lease, string Event, string Payload, Guid? WorkspaceId = null) : ICommand<int>;
 
 public sealed class ApplyGitHubDeliveryCommandHandler(IWriteSession db, IClock clock, TaskPolicies policies, DeliveryHandlers handlers)
     : ICommandHandler<ApplyGitHubDeliveryCommand, int>
@@ -26,7 +26,9 @@ public sealed class ApplyGitHubDeliveryCommandHandler(IWriteSession db, IClock c
             var installation = GitHubJson.Long(GitHubJson.Obj(root, "installation"), "id") ?? 0;
             var owner = GitHubJson.Str(GitHubJson.Obj(repository, "owner"), "login") ?? "";
             var name = GitHubJson.Str(repository, "name") ?? "";
-            foreach (var target in await db.FindReposByNameAsync(installation, owner, name, ct))
+            var targets = c.WorkspaceId is { } ws ? await db.FindWorkspaceReposByNameAsync(ws, owner, name, ct)
+                : await db.FindReposByNameAsync(installation, owner, name, ct);
+            foreach (var target in targets)
             {
                 if (!await EnabledAsync(target.WorkspaceId, ct)) continue;
                 await handlers.ApplyAsync(c.Event, root, target.WorkspaceId, target.Id, ct);

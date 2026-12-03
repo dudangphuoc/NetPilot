@@ -5,8 +5,8 @@ using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.GitHub.Api;
 using Copilot.Modules.Tasks.GitHub.Linking;
-using Copilot.Modules.Tasks.GitHub.Login;
 using Copilot.Modules.Tasks.GitHub.Persistence;
+using Copilot.Modules.Tasks.GitHub.Settings;
 using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
 
@@ -15,7 +15,7 @@ namespace Copilot.Modules.Tasks.GitHub.Merge;
 [RequiresPermission("tasks.merge")]
 public sealed record MergeTaskPrCommand(Guid WorkspaceId, Guid PrId, string Method, string ExpectedHeadSha) : ICommand<TaskPrMerged>;
 
-public sealed class MergeTaskPrCommandHandler(IWriteSession db, ICurrentUser user, IClock clock, TaskPolicies policies, UserTokens tokens, GitHubClient client,
+public sealed class MergeTaskPrCommandHandler(IWriteSession db, ICurrentUser user, IClock clock, TaskPolicies policies, GitHubAccess access, GitHubClient client,
     PrTimeline timeline) : ICommandHandler<MergeTaskPrCommand, TaskPrMerged>
 {
     public static readonly TimeSpan IntentLifetime = TimeSpan.FromMinutes(5);
@@ -31,7 +31,7 @@ public sealed class MergeTaskPrCommandHandler(IWriteSession db, ICurrentUser use
             throw new ValidationException(new Dictionary<string, string> { ["method"] = $"This repo allows: {string.Join(", ", repo.AllowedMethods)}" });
         if (expected.Length is < 7 or > 64)
             throw new ValidationException(new Dictionary<string, string> { ["expected_head_sha"] = "The head commit shown when the user clicked merge" });
-        var (token, login) = await tokens.RequireAsync(db, userId, ct);
+        var (token, login) = await access.ActorTokenAsync(db, c.WorkspaceId, userId, ct);
         RequireMergeable(await GitHubCall.RunAsync(() => client.PullAsync(token, pr.Owner, pr.Name, pr.Number, ct)));
         var intent = await ClaimAsync(c.WorkspaceId, pr.Id, method, expected, userId, login, ct);
         var sha = await MergeAsync(token, pr, method, expected, c.WorkspaceId, intent, ct);

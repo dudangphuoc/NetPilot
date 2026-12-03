@@ -8,7 +8,9 @@ import { TaskEvents } from "./TaskEvents";
 import { TaskJournal } from "./TaskJournal";
 import { ChatWidget } from "./ChatWidget";
 import { TaskPrs } from "./TaskPrs";
+import { TaskReleases } from "./TaskReleases";
 import { TaskConflicts } from "./TaskConflicts";
+import { TaskJira } from "./TaskJira";
 import { usePolicies } from "./features";
 
 export function TaskDetail({ itemId }: { itemId: string }) {
@@ -30,8 +32,10 @@ export function TaskDetail({ itemId }: { itemId: string }) {
               {row.deletedRemoteAt && <div className="mt-2 rounded-md border border-line bg-surface-2 px-3 py-2 text-xs text-danger">{t("Issue gốc đã bị xoá ở hệ thống nguồn; task được giữ lại.")}</div>}
             </div>
             {on("tasks-jira") && <TaskConflicts itemId={row.id} onResolved={() => void item.refetch()} />}
+            {on("tasks-jira") && <TaskJira itemId={row.id} boardStatus={row.status} boardCategory={row.statusCategory} onChanged={() => void item.refetch()} />}
             <TaskForm key={`${row.id}:${row.version}`} item={row} onReload={() => void item.refetch()} />
             {on("tasks-github") && <TaskPrs itemId={row.id} />}
+            {on("tasks-history") && <TaskReleases itemId={row.id} />}
             <TaskJournal itemId={row.id} />
             <TaskEvents itemId={row.id} version={row.version} />
           </>

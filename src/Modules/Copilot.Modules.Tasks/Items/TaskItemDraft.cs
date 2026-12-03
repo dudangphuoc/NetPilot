@@ -16,4 +16,5 @@ public sealed record TaskItemDraft(Guid WorkspaceId, string Title)
     public string[] Labels { get; init; } = [];
     public Guid? ActorPersonId { get; init; }
     public DateTimeOffset? At { get; init; }
+    public Guid? SprintId { get; init; }
 }

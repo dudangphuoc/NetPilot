@@ -97,6 +97,18 @@ public sealed class TasksHistoryGrpcService(IMediator mediator) : V1.TasksHistor
     public override async Task<V1.GetTaskReleaseResponse> GetTaskRelease(V1.GetTaskReleaseRequest r, ServerCallContext context) =>
         new() { Release = ToProto(await mediator.Query(new GetTaskReleaseQuery(Ws(r.WorkspaceId), ProtoIds.Parse(r.Id, "id")), context.CancellationToken)) };
 
+    public override async Task<V1.ListTaskItemReleasesResponse> ListTaskItemReleases(V1.ListTaskItemReleasesRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListTaskItemReleasesQuery(Ws(r.WorkspaceId), ProtoIds.Parse(r.ItemId, "item_id")), context.CancellationToken);
+        var response = new V1.ListTaskItemReleasesResponse();
+        response.Releases.AddRange(rows.Select(x => new V1.TaskItemRelease
+        {
+            Id = x.Id.ToString(), ProjectId = x.ProjectId?.ToString() ?? "", Version = x.Version, Revision = x.Revision, Status = x.Status, Title = x.Title,
+            PublishedAt = Stamp(x.PublishedAt), UpdatedAt = Timestamp.FromDateTimeOffset(x.UpdatedAt),
+        }));
+        return response;
+    }
+
     private static Guid Ws(string value) => ProtoIds.Parse(value, "workspace_id");
 
     private static Timestamp? Stamp(DateTimeOffset? value) => value is { } v ? Timestamp.FromDateTimeOffset(v) : null;

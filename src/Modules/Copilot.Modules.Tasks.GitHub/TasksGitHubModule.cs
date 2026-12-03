@@ -6,6 +6,7 @@ using Copilot.Modules.Tasks.GitHub.Generated;
 using Copilot.Modules.Tasks.GitHub.Linking;
 using Copilot.Modules.Tasks.GitHub.Login;
 using Copilot.Modules.Tasks.GitHub.Prs;
+using Copilot.Modules.Tasks.GitHub.Settings;
 using Copilot.Modules.Tasks.GitHub.Sync;
 using Copilot.Modules.Tasks.GitHub.Tools;
 using Copilot.Modules.Tasks.GitHub.Webhooks;
@@ -31,6 +32,8 @@ public sealed class TasksGitHubModule : IHarnessModule
         services.AddSingleton<AppSecretStore>();
         services.AddSingleton<GitHubAppAuth>();
         services.AddScoped<UserTokens>();
+        services.AddSingleton<WorkspaceSettingsStore>();
+        services.AddScoped<GitHubAccess>();
         services.AddScoped<PrTimeline>();
         services.AddScoped<PrStore>();
         services.AddScoped<ReviewStore>();

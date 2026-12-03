@@ -14,6 +14,13 @@ public static class JiraValues
 
     public static string Status(string? value) => Cut(value?.Trim(), 60) is { Length: > 0 } s ? s : "To Do";
 
+    public static string BoardStatus(string category) => category switch
+    {
+        "done" => "Done",
+        "in_progress" => "In Progress",
+        _ => "To Do",
+    };
+
     public static string? Priority(string? value) => Cut(value?.Trim(), 40) is { Length: > 0 } p ? p : null;
 
     public static string? Due(DateTimeOffset? value) => value?.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
