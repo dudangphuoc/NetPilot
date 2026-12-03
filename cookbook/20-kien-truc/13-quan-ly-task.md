@@ -111,17 +111,26 @@ Copilot sửa task ──► JiraSyncTarget ──► outbox ──► JiraPushe
 
 ## 7. GitHub: PR, review, merge
 
-- **GitHub App** của instance: `TasksGitHub:AppId`, `ClientId` trong cấu hình máy chủ; private key, webhook secret,
-  client secret nhập ở Admin (chỉ ghi, niêm phong). Gọi API bằng installation token đổi từ JWT RS256.
-- **Gắn repo** vào workspace bằng installation id + `owner/repo`. Người gắn phải đã nối GitHub và thấy installation đó.
+- **Hai chế độ theo workspace** (`tasks_github.workspace_settings`, `tasks.admin`, mặc định `app`; C-60):
+  - `app`: **GitHub App** của instance — App ID, Client ID, private key, webhook secret, client secret nhập ở Admin (chỉ quản trị
+    viên hệ thống, chỉ ghi, niêm phong; ô bí mật để trống giữ giá trị cũ). Gọi API bằng installation token đổi từ JWT RS256;
+    merge và review đăng GitHub dùng token người bấm (device flow).
+  - `token`: personal access token của workspace (`ghp_…`/`github_pat_…`) + webhook secret riêng, niêm phong với khoá
+    workspace. Mọi lời gọi (đọc PR, checks, review, merge) dùng token này; `merged_by` = chủ token, dòng thời gian ghi người bấm.
+    Không device flow.
+  - `TestTaskGitHubConnection`: token → `GET /user` + quyền ghi từng repo đã gắn; App → JWT + `GET /app`.
+- **Gắn repo** vào workspace: chế độ App bằng installation id + `owner/repo` (người gắn phải đã nối GitHub và thấy
+  installation đó); chế độ token chỉ `owner/repo`, token phải đọc được repo. Repo gắn ở chế độ token không có installation.
 - **Gắn PR vào task** tự động khi tiêu đề, nhánh hoặc mô tả PR chứa key task; gắn hoặc bỏ gắn tay trên site.
   Một task có nhiều PR từ nhiều repo.
-- **Nhận thay đổi:** webhook `POST /hooks/github` (chữ ký `X-Hub-Signature-256`; 401 sai chữ ký, 202 đã xếp) cho
+- **Nhận thay đổi:** webhook `POST /hooks/github` (App) hoặc `POST /hooks/github?workspace=<id>` (webhook repo của workspace chế
+  độ token, chỉ áp vào workspace đó) (chữ ký `X-Hub-Signature-256`; 401 sai chữ ký, 202 đã xếp) cho
   `pull_request`, `pull_request_review`, `check_suite`; worker áp dụng và đối soát PR đang mở mỗi `TasksGitHub:PollMinutes` (5) phút.
 - **Review** có hai nguồn, đều lưu DB: `github` (login GitHub) và `site` (agent ngoài gọi tool `pr_review_submit` qua MCP,
   ghi tên client như `claude-code`; gửi từ web ghi `web`). Tool `pr_list`, `pr_get` (diff cắt ở 200 KB),
   `pr_review_submit` (có side effect nên mặc định cần duyệt, C-13).
-- **Merge từ site** (`tasks.merge`): người bấm phải nối tài khoản GitHub (device flow), merge nhân danh họ với cách
+- **Merge từ site** (`tasks.merge`): chế độ App thì người bấm phải nối tài khoản GitHub (device flow), merge nhân danh họ;
+  chế độ token thì merge dưới tài khoản chủ token. Cách
   `merge`/`squash`/`rebase` repo cho phép và `sha` head đang hiển thị. Từ chối khi PR đã đóng, nháp hoặc có xung đột;
   head đổi → `TASKS_GITHUB_HEAD_CHANGED`, giao diện tải lại. Merge thẳng trên GitHub cũng được ghi qua webhook (`via=github`).
 - Dòng thời gian nhận `pr.linked`, `review.submitted`, `merge`.

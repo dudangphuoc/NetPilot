@@ -9,14 +9,21 @@ public static partial class TasksGitHubSql
 
     [SqlQuery("Tasks_github/UpsertAppSettings.sql")]
     public static partial Task UpsertAppSettingsAsync(this IWriteSession db, byte[] privateKey, byte[] webhookSecret, byte[]? clientSecret, int keyVersion,
-        Guid? updatedBy, DateTimeOffset now, CancellationToken ct);
+        Guid? updatedBy, DateTimeOffset now, string? appId, string? clientId, CancellationToken ct);
+
+    [SqlQuery("Tasks_github/GetWorkspaceSettings.sql")]
+    public static partial Task<WorkspaceSettingsRow?> GetWorkspaceSettingsAsync(this IReadSession db, Guid workspaceId, CancellationToken ct);
+
+    [SqlQuery("Tasks_github/UpsertWorkspaceSettings.sql")]
+    public static partial Task UpsertWorkspaceSettingsAsync(this IWriteSession db, Guid workspaceId, string mode, byte[]? token, string? tokenLogin,
+        byte[]? webhookSecret, int keyVersion, Guid? updatedBy, DateTimeOffset now, CancellationToken ct);
 
     [SqlQuery("Tasks_github/UpsertInstallation.sql")]
     public static partial Task UpsertInstallationAsync(this IWriteSession db, Guid workspaceId, long installationId, string accountLogin, Guid? createdBy,
         DateTimeOffset now, CancellationToken ct);
 
     [SqlQuery("Tasks_github/UpsertRepo.sql")]
-    public static partial Task<Guid> UpsertRepoAsync(this IWriteSession db, Guid id, Guid workspaceId, long installationId, string owner, string name,
+    public static partial Task<Guid> UpsertRepoAsync(this IWriteSession db, Guid id, Guid workspaceId, long? installationId, string owner, string name,
         string[] allowedMethods, DateTimeOffset now, CancellationToken ct);
 
     [SqlQuery("Tasks_github/ListRepos.sql")]
@@ -40,6 +47,10 @@ public static partial class TasksGitHubSql
 
     [SqlQuery("Tasks_github/FindReposByName.sql")]
     public static partial Task<List<RepoRefRow>> FindReposByNameAsync(this IReadSession db, long installationId, string owner, string name, CancellationToken ct);
+
+    [SqlQuery("Tasks_github/FindWorkspaceReposByName.sql")]
+    public static partial Task<List<RepoRefRow>> FindWorkspaceReposByNameAsync(this IReadSession db, Guid workspaceId, string owner, string name,
+        CancellationToken ct);
 
     [SqlQuery("Tasks_github/UpsertPullRequests.sql")]
     public static partial Task UpsertPullRequestsAsync(this IWriteSession db, Guid workspaceId, Guid repoId, Guid[] ids, int[] numbers, string[] titles,
@@ -145,7 +156,7 @@ public static partial class TasksGitHubSql
 
     [SqlQuery("Tasks_github/InsertDelivery.sql")]
     public static partial Task InsertDeliveryAsync(this IWriteSession db, Guid id, string deliveryId, string eventName, string payload, DateTimeOffset now,
-        CancellationToken ct);
+        Guid? workspaceId, CancellationToken ct);
 
     [SqlQuery("Tasks_github/ClaimDelivery.sql")]
     public static partial Task<DeliveryRow?> ClaimDeliveryAsync(this IWriteSession db, DateTimeOffset now, Guid lease, CancellationToken ct);

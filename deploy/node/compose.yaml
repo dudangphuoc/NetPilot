@@ -34,8 +34,6 @@ services:
       Maf__Runner__Token: ${COPILOT_PLUGIN_TOKEN:?run deploy/node/init.sh}
       Connectors__GitHub__ClientId: ${COPILOT_GITHUB_CLIENT_ID:-}
       Connectors__GitHub__ClientSecret: ${COPILOT_GITHUB_CLIENT_SECRET:-}
-      TasksGitHub__AppId: ${COPILOT_TASKS_GITHUB_APP_ID:-}
-      TasksGitHub__ClientId: ${COPILOT_TASKS_GITHUB_CLIENT_ID:-}
       Connectors__Copilot__Url: ${COPILOT_CONNECTOR_URL:-}
     volumes: [state:/state]
     ports: ["${COPILOT_BIND:-127.0.0.1}:${COPILOT_PORT:-8088}:8080"]

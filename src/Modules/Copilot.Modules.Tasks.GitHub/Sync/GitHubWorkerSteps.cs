@@ -38,7 +38,7 @@ public sealed class GitHubWorkerSteps(IServiceScopeFactory scopes, IClock clock,
         var lease = Ids.New();
         var delivery = await WriteAsync(db => db.ClaimDeliveryAsync(clock.UtcNow, lease, ct));
         if (delivery is null) return false;
-        try { await SendAsync(new ApplyGitHubDeliveryCommand(delivery.Id, lease, delivery.Event, delivery.Payload), ct); }
+        try { await SendAsync(new ApplyGitHubDeliveryCommand(delivery.Id, lease, delivery.Event, delivery.Payload, delivery.WorkspaceId), ct); }
         catch (Exception e) when (e is not OperationCanceledException)
         {
             log.LogWarning(e, "tasks github delivery {Delivery} failed (attempt {Attempt})", delivery.Id, delivery.Attempts);

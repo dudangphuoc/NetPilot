@@ -38,6 +38,7 @@ public static class TasksGitHubScenarios
         yield return new("tasks_github_merge_on_github_recorded", () => MergedOnGitHub(f, state));
         foreach (var fix in TasksGitHubFixScenarios.All(f, state)) yield return fix;
         foreach (var edge in TasksGitHubEdgeScenarios.All(f, state)) yield return edge;
+        foreach (var mode in TasksGitHubModeScenarios.All(f)) yield return mode;
     }
 
     private static async Task<string?> Setup(RunsFixture f, TasksGitHubState s)
@@ -45,8 +46,8 @@ public static class TasksGitHubScenarios
         foreach (var feature in new[] { TaskFeatures.Core, TaskFeatures.GitHub })
             await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, feature, true, "")).AsTask());
         var pem = f.GitHub.AppKey.ExportRSAPrivateKeyPem();
-        var memberApp = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(new SaveTaskGitHubAppCommand(pem, WebhookSecret, null)).AsTask()));
-        await f.As(f.Gina, m => m.Send(new SaveTaskGitHubAppCommand(pem, WebhookSecret, null)).AsTask(), instanceAdmin: true);
+        var memberApp = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(new SaveTaskGitHubAppCommand(FakeGitHub.AppId, FakeGitHub.ClientId, pem, WebhookSecret, null)).AsTask()));
+        await f.As(f.Gina, m => m.Send(new SaveTaskGitHubAppCommand(FakeGitHub.AppId, FakeGitHub.ClientId, pem, WebhookSecret, null)).AsTask(), instanceAdmin: true);
         var login = await ConnectAsync(f, f.Gina, "gina-gh");
         var memberRepo = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(new SaveTaskGitHubRepoCommand(f.Workspace, FakeGitHub.Installation,
             FakeGitHub.Owner, FakeGitHub.Repo)).AsTask()));
@@ -141,7 +142,7 @@ public static class TasksGitHubScenarios
     private static async Task<string?> RefreshKept(RunsFixture f, TasksGitHubState s)
     {
         var pem = f.GitHub.AppKey.ExportRSAPrivateKeyPem();
-        await f.As(f.Gina, m => m.Send(new SaveTaskGitHubAppCommand(pem, WebhookSecret, FakeGitHub.ClientSecret)).AsTask(), instanceAdmin: true);
+        await f.As(f.Gina, m => m.Send(new SaveTaskGitHubAppCommand(FakeGitHub.AppId, FakeGitHub.ClientId, pem, WebhookSecret, FakeGitHub.ClientSecret)).AsTask(), instanceAdmin: true);
         await f.InScope(f.Gina, async sp =>
         {
             var now = sp.GetRequiredService<IClock>().UtcNow;

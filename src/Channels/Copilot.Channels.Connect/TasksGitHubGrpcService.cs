@@ -6,6 +6,7 @@ using Copilot.Modules.Tasks.GitHub.Persistence;
 using Copilot.Modules.Tasks.GitHub.Prs;
 using Copilot.Modules.Tasks.GitHub.Repos;
 using Copilot.Modules.Tasks.GitHub.Reviews;
+using Copilot.Modules.Tasks.GitHub.Settings;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using V1 = Copilot.Contracts.V1;
@@ -22,14 +23,32 @@ public sealed class TasksGitHubGrpcService(IMediator mediator) : V1.TasksGitHubS
         return new()
         {
             AppConfigured = s.AppConfigured, KeysSaved = s.KeysSaved, KeysUpdatedAt = s.KeysUpdatedAt is { } at ? Timestamp.FromDateTimeOffset(at) : null,
-            UserLogin = s.UserLogin ?? "",
+            UserLogin = s.UserLogin ?? "", AppId = s.AppId, ClientId = s.ClientId, ClientSecretSaved = s.ClientSecretSaved,
         };
     }
 
     public override async Task<V1.SaveTaskGitHubAppResponse> SaveTaskGitHubApp(V1.SaveTaskGitHubAppRequest r, ServerCallContext context)
     {
-        await mediator.Send(new SaveTaskGitHubAppCommand(r.PrivateKeyPem, r.WebhookSecret, r.ClientSecret), context.CancellationToken);
+        await mediator.Send(new SaveTaskGitHubAppCommand(r.AppId, r.ClientId, r.PrivateKeyPem, r.WebhookSecret, r.ClientSecret), context.CancellationToken);
         return new();
+    }
+
+    public override async Task<V1.GetTaskGitHubSettingsResponse> GetTaskGitHubSettings(V1.GetTaskGitHubSettingsRequest r, ServerCallContext context) =>
+        new() { Settings = ToProto(await mediator.Query(new GetTaskGitHubSettingsQuery(Ws(r.WorkspaceId)), context.CancellationToken)) };
+
+    public override async Task<V1.SaveTaskGitHubSettingsResponse> SaveTaskGitHubSettings(V1.SaveTaskGitHubSettingsRequest r, ServerCallContext context) =>
+        new()
+        {
+            Settings = ToProto(await mediator.Send(new SaveTaskGitHubSettingsCommand(Ws(r.WorkspaceId), r.Mode, r.Token, r.WebhookSecret),
+                context.CancellationToken)),
+        };
+
+    public override async Task<V1.TestTaskGitHubConnectionResponse> TestTaskGitHubConnection(V1.TestTaskGitHubConnectionRequest r, ServerCallContext context)
+    {
+        var t = await mediator.Query(new TestTaskGitHubConnectionQuery(Ws(r.WorkspaceId)), context.CancellationToken);
+        var response = new V1.TestTaskGitHubConnectionResponse { Ok = t.Ok, Mode = t.Mode, Account = t.Account };
+        response.Problems.AddRange(t.Problems);
+        return response;
     }
 
     public override async Task<V1.StartTaskGitHubLoginResponse> StartTaskGitHubLogin(V1.StartTaskGitHubLoginRequest r, ServerCallContext context)
@@ -124,12 +143,18 @@ public sealed class TasksGitHubGrpcService(IMediator mediator) : V1.TasksGitHubS
     {
         var repo = new V1.TaskGitHubRepo
         {
-            Id = r.Id.ToString(), InstallationId = r.InstallationId, Owner = r.Owner, Name = r.Name, NextSyncAt = Timestamp.FromDateTimeOffset(r.NextSyncAt),
+            Id = r.Id.ToString(), InstallationId = r.InstallationId ?? 0, Owner = r.Owner, Name = r.Name, NextSyncAt = Timestamp.FromDateTimeOffset(r.NextSyncAt),
             LastStatus = r.LastStatus ?? "", LastError = r.LastError ?? "", LastSyncedAt = r.LastSyncedAt is { } at ? Timestamp.FromDateTimeOffset(at) : null,
         };
         repo.AllowedMethods.AddRange(r.AllowedMethods);
         return repo;
     }
+
+    private static V1.TaskGitHubSettings ToProto(TaskGitHubSettings s) => new()
+    {
+        Mode = s.Mode, TokenSaved = s.TokenSaved, TokenLogin = s.TokenLogin, WebhookSecretSaved = s.WebhookSecretSaved,
+        UpdatedAt = s.UpdatedAt is { } at ? Timestamp.FromDateTimeOffset(at) : null,
+    };
 
     private static V1.TaskPr ToProto(TaskPrRow p)
     {

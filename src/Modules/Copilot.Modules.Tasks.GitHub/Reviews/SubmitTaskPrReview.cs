@@ -4,8 +4,8 @@ using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.GitHub.Api;
 using Copilot.Modules.Tasks.GitHub.Linking;
-using Copilot.Modules.Tasks.GitHub.Login;
 using Copilot.Modules.Tasks.GitHub.Persistence;
+using Copilot.Modules.Tasks.GitHub.Settings;
 using Copilot.Modules.Tasks.Persistence;
 using Copilot.Modules.Tasks.Policies;
 using Copilot.Security;
@@ -16,7 +16,7 @@ namespace Copilot.Modules.Tasks.GitHub.Reviews;
 public sealed record SubmitTaskPrReviewCommand(Guid WorkspaceId, Guid PrId, string Verdict, string Body, string Findings, bool PostToGitHub, string Client)
     : ICommand<ReviewRow>;
 
-public sealed class SubmitTaskPrReviewCommandHandler(IWriteSession db, ICurrentUser user, IClock clock, TaskPolicies policies, UserTokens tokens,
+public sealed class SubmitTaskPrReviewCommandHandler(IWriteSession db, ICurrentUser user, IClock clock, TaskPolicies policies, GitHubAccess access,
     GitHubClient client, PrTimeline timeline) : ICommandHandler<SubmitTaskPrReviewCommand, ReviewRow>
 {
     public async ValueTask<ReviewRow> Handle(SubmitTaskPrReviewCommand c, CancellationToken ct)
@@ -28,7 +28,7 @@ public sealed class SubmitTaskPrReviewCommandHandler(IWriteSession db, ICurrentU
         long? posted = null;
         if (c.PostToGitHub)
         {
-            var (token, _) = await tokens.RequireAsync(db, userId, ct);
+            var (token, _) = await access.ActorTokenAsync(db, c.WorkspaceId, userId, ct);
             var githubId = await GitHubCall.RunAsync(() => client.PostReviewAsync(token, pr.Owner, pr.Name, pr.Number, pr.HeadSha, verdict, body, ct));
             posted = githubId > 0 ? githubId : null;
         }

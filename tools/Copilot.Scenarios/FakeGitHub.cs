@@ -18,6 +18,10 @@ public sealed class FakeGitHub : IAsyncDisposable
     public const string PublicOwner = "octo";
     public const string PublicRepo = "public";
     public const string ClientSecret = "scenario-client-secret";
+    public const string ClientId = "Iv1.scenario";
+    public const string AppSlug = "copilot-scenario";
+    public const string PatPrefix = "ghp_fake_";
+    public const string ReadOnlyPat = "github_pat_fake_ro_";
 
     private readonly FakeHttpServer _server = new();
     private readonly ConcurrentDictionary<string, string?> _devices = new();
@@ -52,10 +56,7 @@ public sealed class FakeGitHub : IAsyncDisposable
     }
 
     public IEnumerable<KeyValuePair<string, string?>> Settings() =>
-    [
-        new("TasksGitHub:AppId", AppId), new("TasksGitHub:ClientId", "Iv1.scenario"), new("TasksGitHub:ApiUrl", BaseUri.ToString()),
-        new("TasksGitHub:BaseUrl", BaseUri.ToString()),
-    ];
+        [new("TasksGitHub:ApiUrl", BaseUri.ToString()), new("TasksGitHub:BaseUrl", BaseUri.ToString())];
 
     public void Authorize(string userCode, string login) => _devices["dc-" + userCode] = login;
 
@@ -96,9 +97,10 @@ public sealed class FakeGitHub : IAsyncDisposable
         if (path.StartsWith("/login/", StringComparison.Ordinal)) return Login(path, HttpUtility.ParseQueryString(body));
         var bearer = request.Headers["Authorization"]?.Replace("Bearer ", "", StringComparison.Ordinal) ?? "";
         if (path.StartsWith("/app/installations/", StringComparison.Ordinal)) return IssueInstallationToken(bearer);
+        if (path == "/app") return ValidJwt(bearer) ? Json(200, new JsonObject { ["slug"] = AppSlug }) : Json(401, new JsonObject { ["message"] = "Bad JWT" });
         if (path.StartsWith("/repos/", StringComparison.Ordinal) && path.EndsWith("/installation", StringComparison.Ordinal)) return RepoInstallation(path, bearer);
-        if (bearer != InstallationToken && !bearer.StartsWith("ghu_", StringComparison.Ordinal)) return Json(401, new JsonObject { ["message"] = "Bad credentials" });
-        if (path == "/user") return Json(200, new JsonObject { ["login"] = bearer["ghu_".Length..] });
+        if (bearer != InstallationToken && !Personal(bearer)) return Json(401, new JsonObject { ["message"] = "Bad credentials" });
+        if (path == "/user") return Json(200, new JsonObject { ["login"] = LoginOf(bearer) });
         if (path == "/user/installations")
             return Json(200, new JsonObject { ["installations"] = new JsonArray(new JsonObject { ["id"] = Installation, ["account"] = new JsonObject { ["login"] = Owner } }) });
         if (path == $"/repos/{PublicOwner}/{PublicRepo}") return Json(200, RepoNode(PublicOwner, PublicRepo));
@@ -121,6 +123,7 @@ public sealed class FakeGitHub : IAsyncDisposable
 
     private FakeResponse Login(string path, System.Collections.Specialized.NameValueCollection form)
     {
+        if (form["client_id"] != ClientId) return Json(200, new JsonObject { ["error"] = "incorrect_client_credentials" });
         if (path == "/login/device/code")
         {
             var code = "UC" + _devices.Count;
@@ -167,7 +170,7 @@ public sealed class FakeGitHub : IAsyncDisposable
 
     private FakeResponse RepoRoute(string method, string rest, string accept, string bearer, string body, int page)
     {
-        if (rest == "") return Json(200, RepoNode(Owner, Repo));
+        if (rest == "") return Json(200, RepoNode(Owner, Repo, bearer.StartsWith(ReadOnlyPat, StringComparison.Ordinal) ? false : null));
         if (rest == "/pulls") return Json(200, new JsonArray([.. Pulls.Values.Where(p => p.State == "open").OrderBy(p => p.Number).Select(p => (JsonNode)PullNode(p))]));
         if (rest.StartsWith("/commits/", StringComparison.Ordinal))
             return Json(200, new JsonObject { ["check_runs"] = new JsonArray(new JsonObject { ["status"] = "completed", ["conclusion"] = "success" }) });
@@ -188,12 +191,12 @@ public sealed class FakeGitHub : IAsyncDisposable
 
     private FakeResponse PostReview(int number, string bearer, string body)
     {
-        if (!bearer.StartsWith("ghu_", StringComparison.Ordinal)) return Json(403, new JsonObject { ["message"] = "Resource not accessible by integration" });
+        if (!Personal(bearer)) return Json(403, new JsonObject { ["message"] = "Resource not accessible by integration" });
         var id = 5000 + Reviews.Count;
         var request = JsonNode.Parse(body)!;
         Reviews.Add(new JsonObject
         {
-            ["id"] = id, ["number"] = number, ["user"] = new JsonObject { ["login"] = bearer["ghu_".Length..] }, ["body"] = request["body"]?.GetValue<string>() ?? "",
+            ["id"] = id, ["number"] = number, ["user"] = new JsonObject { ["login"] = LoginOf(bearer) }, ["body"] = request["body"]?.GetValue<string>() ?? "",
             ["state"] = request["event"]?.GetValue<string>() switch { "APPROVE" => "APPROVED", "REQUEST_CHANGES" => "CHANGES_REQUESTED", _ => "COMMENTED" },
             ["commit_id"] = request["commit_id"]?.GetValue<string>() ?? "", ["submitted_at"] = Tick().ToString("O"),
         });
@@ -202,14 +205,14 @@ public sealed class FakeGitHub : IAsyncDisposable
 
     private FakeResponse Merge(FakeGitHubPull pull, string bearer, string body)
     {
-        if (!bearer.StartsWith("ghu_", StringComparison.Ordinal)) return Json(403, new JsonObject { ["message"] = "Resource not accessible by integration" });
+        if (!Personal(bearer)) return Json(403, new JsonObject { ["message"] = "Resource not accessible by integration" });
         if (MergeFailures > 0 && MergeFailures-- > 0) return Json(502, new JsonObject { ["message"] = "Server Error" });
         var request = JsonNode.Parse(body)!;
         var method = request["merge_method"]?.GetValue<string>() ?? "merge";
         if (request["sha"]?.GetValue<string>() != pull.HeadSha)
             return Json(409, new JsonObject { ["message"] = "Head branch was modified. Review and try the merge again." });
         if (method == "rebase" || pull.State != "open") return Json(405, new JsonObject { ["message"] = "Pull Request is not mergeable" });
-        (pull.State, pull.MergedAt, pull.MergedBy, pull.MergeMethod, pull.UpdatedAt) = ("closed", Tick(), bearer["ghu_".Length..], method, Tick());
+        (pull.State, pull.MergedAt, pull.MergedBy, pull.MergeMethod, pull.UpdatedAt) = ("closed", Tick(), LoginOf(bearer), method, Tick());
         return Json(200, new JsonObject { ["sha"] = "merge-" + pull.Number, ["merged"] = true, ["message"] = "Pull Request successfully merged" });
     }
 
@@ -225,10 +228,18 @@ public sealed class FakeGitHub : IAsyncDisposable
     private static JsonArray FilesPage(FakeGitHubPull pull, int page) => new([.. Enumerable.Range((page - 1) * 100, Math.Max(0, Math.Min(100, pull.Files - (page - 1) * 100)))
         .Select(i => (JsonNode)new JsonObject { ["filename"] = i == 0 ? "src/a.cs" : $"src/f{i}.cs", ["status"] = "modified", ["additions"] = 1, ["deletions"] = 0 })]);
 
-    private static JsonObject RepoNode(string owner, string name) => new()
+    private static JsonObject RepoNode(string owner, string name, bool? push = null) => new()
     {
         ["name"] = name, ["owner"] = new JsonObject { ["login"] = owner }, ["allow_merge_commit"] = true, ["allow_squash_merge"] = true, ["allow_rebase_merge"] = false,
+        ["permissions"] = new JsonObject { ["pull"] = true, ["push"] = push ?? true },
     };
+
+    private static bool Personal(string bearer) =>
+        bearer.StartsWith("ghu_", StringComparison.Ordinal) || bearer.StartsWith(PatPrefix, StringComparison.Ordinal) || bearer.StartsWith(ReadOnlyPat, StringComparison.Ordinal);
+
+    private static string LoginOf(string bearer) =>
+        bearer.StartsWith(PatPrefix, StringComparison.Ordinal) ? bearer[PatPrefix.Length..]
+        : bearer.StartsWith(ReadOnlyPat, StringComparison.Ordinal) ? bearer[ReadOnlyPat.Length..] : bearer["ghu_".Length..];
 
     private static FakeResponse Json(int status, JsonNode body) => new(status, Encoding.UTF8.GetBytes(body.ToJsonString()), "application/json");
 
