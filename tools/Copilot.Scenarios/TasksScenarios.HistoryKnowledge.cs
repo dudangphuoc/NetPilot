@@ -85,8 +85,12 @@ public static class TasksHistoryKnowledgeScenarios
         [.. (await f.As(f.Gina, m => m.Query(new ListSourcesQuery(ws, "workspace")).AsTask())).Sources
             .Where(s => s.ExternalId?.StartsWith("tasks-history/", StringComparison.Ordinal) == true)];
 
-    private static Task<string> FileTextAsync(RunsFixture f, Guid fileId) =>
-        ScalarAsync<string>(f, "SELECT convert_from(content, 'UTF8') FROM files.files WHERE id = @id", ("id", fileId));
+    private static async Task<string> FileTextAsync(RunsFixture f, Guid fileId)
+    {
+        var owner = await ScalarAsync<Guid>(f, "SELECT user_id FROM files.files WHERE id = @id", ("id", fileId));
+        var file = await f.Get<Copilot.Modules.Files.Storage.FileStore>().GetAsync(owner, fileId, CancellationToken.None);
+        return System.Text.Encoding.UTF8.GetString(file.Content);
+    }
 
     private static Task<long> PendingAsync(RunsFixture f, Guid ws) => ScalarAsync<long>(f,
         "SELECT count(*) FROM tasks_history.entries WHERE workspace_id = @ws AND COALESCE(knowledge_revision, 0) <> revision", ("ws", ws));
