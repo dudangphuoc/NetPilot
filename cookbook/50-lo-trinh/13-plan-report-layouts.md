@@ -1510,3 +1510,11 @@ Reviewer đọc diff theo commit range, không build lại. Chỉ trả **lỗi 
 ## RUN-LOG
 
 (mỗi wave thêm một khối: ngày, commit, output checklist, DEVIATION)
+
+### W0 — 2026-12-03, base 4374dc6
+
+- `RB "$BE" | grep -cE …` → `3` PASS (0 Error(s), 0 enforced violations, BUF_OK)
+- `RB "$WEB" | grep -c WEB_OK` → `1` PASS (i18n 1928 keys ok, comments 0)
+- `RB 'deploy/local/init.sh && docker compose -f compose.local.yaml --profile files config --services | grep -cx sandbox'` → `1` PASS
+- DEVIATION: build host thiếu `buf` — cài `buf` 1.47.2 vào `~/.local/bin` của WSL — môi trường, không sửa mã.
+- DEVIATION: `compose.local.yaml config` cần `deploy/local/.env` (rsync `--delete` xoá mỗi lượt) và `sandbox` nằm sau profile `files` — chạy `deploy/local/init.sh` trước và thêm `--profile files` — lệnh checklist gốc luôn ra `0` dù cấu hình đúng.
