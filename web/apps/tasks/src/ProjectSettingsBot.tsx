@@ -12,6 +12,8 @@ const kinds: { key: string; label: string; hint: string; cron: string }[] = [
   { key: "sprint_report", label: "Báo cáo iteration", hint: "Cài đặt JSON: template_id (bắt buộc), iteration_id.", cron: "0 17 * * 5" },
 ];
 
+export { kinds as botKinds };
+
 export function ProjectSettingsBot() {
   const project = useProject();
   const jobs = useQuery({ queryKey: ["project-bot-jobs", project.id], queryFn: () => api.tasks.listProjectBotJobs({ projectId: project.id }) });

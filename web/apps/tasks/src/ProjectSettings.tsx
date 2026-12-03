@@ -10,6 +10,8 @@ import { ProjectSettingsWorkflows } from "./ProjectSettingsWorkflows";
 import { ProjectSettingsIntegrations } from "./ProjectSettingsIntegrations";
 import { ProjectSettingsAi } from "./ProjectSettingsAi";
 import { ProjectSettingsBot } from "./ProjectSettingsBot";
+import { ProjectSettingsKnowledge } from "./ProjectSettingsKnowledge";
+import { ProjectSettingsMcp } from "./ProjectSettingsMcp";
 
 const bodies: Record<SettingsSection, () => ReactNode> = {
   general: () => <ProjectSettingsGeneral />,
@@ -19,6 +21,8 @@ const bodies: Record<SettingsSection, () => ReactNode> = {
   integrations: () => <ProjectSettingsIntegrations />,
   ai: () => <ProjectSettingsAi />,
   bot: () => <ProjectSettingsBot />,
+  knowledge: () => <ProjectSettingsKnowledge />,
+  mcp: () => <ProjectSettingsMcp />,
 };
 
 export function ProjectSettings({ section }: { section: string }) {

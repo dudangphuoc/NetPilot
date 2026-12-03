@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, Outlet, useLocation, useParams } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, BarChart3, FileText, FolderKanban, GitPullRequest, History, ListTodo, LogOut, Menu, Rocket, Settings } from "lucide-react";
+import { ArrowLeft, BarChart3, Bot, LineChart, FileText, FolderKanban, GitPullRequest, History, ListTodo, LogOut, Menu, Rocket, Settings } from "lucide-react";
 import { api } from "@copilot/client";
 import { cx, LanguageSwitch, Logo, t, ThemeToggle, useSession } from "@copilot/ui";
 import { isProjectAdmin, sections } from "./features";
@@ -10,11 +10,13 @@ import { useProjectQuery } from "./ProjectScope";
 const icons: Record<string, ReactNode> = {
   "": <ListTodo size={16} />, prs: <GitPullRequest size={16} />, history: <History size={16} />,
   releases: <Rocket size={16} />, templates: <FileText size={16} />, stats: <BarChart3 size={16} />, settings: <Settings size={16} />,
+  insights: <LineChart size={16} />, bot: <Bot size={16} />,
 };
 
 const routes = {
   "": "/p/$projectId", prs: "/p/$projectId/prs", history: "/p/$projectId/history", releases: "/p/$projectId/releases",
   templates: "/p/$projectId/templates", stats: "/p/$projectId/stats", settings: "/p/$projectId/settings",
+  insights: "/p/$projectId/insights", bot: "/p/$projectId/bot",
 } as const;
 
 const linkClass = (on: boolean) => cx("flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-2 hover:text-fg", on ? "bg-surface-2 text-fg" : "text-fg-muted");

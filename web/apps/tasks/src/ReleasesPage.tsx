@@ -5,7 +5,7 @@ import { timestampDate, timestampFromDate, type Timestamp } from "@bufbuild/prot
 import { Sparkles } from "lucide-react";
 import { api, errorMessage, type CollectTaskReleaseResponse, type TaskRelease } from "@copilot/client";
 import { Badge, Card, Empty, ErrorBox, Field, locale, PageHeader, RelTime, Skeleton, t, useCan, useWorkspaceId } from "@copilot/ui";
-import { useProjects } from "./taskData";
+import { useProject } from "./ProjectScope";
 
 export function day(ts?: Timestamp): string {
   return ts ? timestampDate(ts).toLocaleDateString(locale()) : "—";
@@ -29,8 +29,8 @@ export function ReleaseBadge({ release }: { release: TaskRelease }) {
 export function ReleasesPage() {
   const ws = useWorkspaceId();
   const can = useCan();
-  const projects = useProjects();
-  const [projectId, setProjectId] = useState("");
+  const project = useProject();
+  const projectId = project.id;
   const [composing, setComposing] = useState(false);
   const releases = useQuery({
     queryKey: ["task-releases", ws, projectId],
@@ -38,26 +38,20 @@ export function ReleasesPage() {
     enabled: !!ws,
   });
   const rows = releases.data?.releases ?? [];
-  const projectName = (id: string) => projects.find((p) => p.id === id)?.key ?? "";
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-4">
-      <PageHeader title={t("Release")} actions={can("tasks.write") && !composing && <button className="btn-primary" onClick={() => setComposing(true)}>{t("Release mới")}</button>}>
+      <PageHeader title={t("Release của {name}", { name: project.name })} actions={can("tasks.write") && !composing && <button className="btn-primary" onClick={() => setComposing(true)}>{t("Release mới")}</button>}>
         {t("Gom PR đã merge, task và quyết định trong khoảng thời gian thành ghi chú release; publish rồi thì không đổi.")}
       </PageHeader>
-      <select className="input mb-3 w-auto" value={projectId} onChange={(e) => setProjectId(e.target.value)} aria-label={t("Dự án")}>
-        <option value="">{t("Mọi dự án")}</option>
-        {projects.map((p) => <option key={p.id} value={p.id}>{p.key} · {p.name}</option>)}
-      </select>
       {composing && <Composer projectId={projectId} onClose={() => setComposing(false)} />}
       <ErrorBox error={releases.error ? errorMessage(releases.error) : null} />
       {releases.isLoading ? <Skeleton rows={5} /> : rows.length === 0 ? <Empty>{t("Chưa có release nào.")}</Empty> : (
         <div className="space-y-2">
           {rows.map((r) => (
-            <Link key={r.id} to="/releases/$releaseId" params={{ releaseId: r.id }} className="block rounded-md border border-line bg-surface p-3 text-sm hover:bg-surface-2">
+            <Link key={r.id} to="/p/$projectId/releases/$releaseId" params={{ projectId, releaseId: r.id }} className="block rounded-md border border-line bg-surface p-3 text-sm hover:bg-surface-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="mono font-semibold">{r.version}</span>
                 <ReleaseBadge release={r} />
-                {r.projectId && <span className="mono text-xs text-fg-muted">{projectName(r.projectId)}</span>}
                 <span className="min-w-0 flex-1 truncate">{r.title}</span>
                 <span className="text-xs text-fg-subtle"><RelTime at={r.publishedAt ?? r.updatedAt} /></span>
               </div>
@@ -85,7 +79,7 @@ function Composer({ projectId, onClose }: { projectId: string; onClose: () => vo
     mutationFn: () => api.tasksHistory.collectTaskRelease({ workspaceId: ws, projectId, from: startOf(from), to: endOf(to) }),
     onSuccess: (c) => { setCollected(c); if (!version) setVersion(c.suggestedVersion); },
   });
-  const open = (r: { release?: TaskRelease }) => { if (r.release) void navigate({ to: "/releases/$releaseId", params: { releaseId: r.release.id } }); };
+  const open = (r: { release?: TaskRelease }) => { if (r.release) void navigate({ to: "/p/$projectId/releases/$releaseId", params: { projectId, releaseId: r.release.id } }); };
   const save = useMutation({
     mutationFn: () => api.tasksHistory.saveTaskReleaseDraft({ workspaceId: ws, projectId, version, title, body: "", manualNotes: notes, ...range() }),
     onSuccess: open,
