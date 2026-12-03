@@ -14,7 +14,7 @@ public static class TasksJiraReviewScenarios
     {
         yield return new("tasks_jira_review_stale_webhook_not_read", () => StaleWebhook(f, s));
         yield return new("tasks_jira_review_estimate_rounds_up_and_create_baseline", () => CreateBaseline(f, s));
-        yield return new("tasks_jira_review_unknown_status_keeps_category", () => UnknownStatus(f, s));
+        yield return new("tasks_jira_review_import_reads_no_changelog", () => NoChangelog(f, s));
         yield return new("tasks_jira_review_update_retries_rename", () => RenameRetry(f, s));
         yield return new("tasks_jira_review_worklog_note_both_ways", () => WorklogNote(f, s));
         yield return new("tasks_jira_review_push_error_listed", () => PushError(f, s));
@@ -58,17 +58,22 @@ public static class TasksJiraReviewScenarios
             ?? Expect(await OutboxAsync(f) == 0, "outbox not drained");
     }
 
-    private static async Task<string?> UnknownStatus(RunsFixture f, JiraScenarioState s)
+    private static async Task<string?> NoChangelog(RunsFixture f, JiraScenarioState s)
     {
         var issue = s.Jira.Add("JRA", "Trạng thái đã xoá khỏi quy trình");
         foreach (var to in new[] { "In Progress", "Done", "Old Verified", "Done" }) s.Jira.Move(issue.Key, to);
+        var reads = ChangelogReads(s);
         var run = await RunAsync(f, s.Connection);
         var item = await ByKeyAsync(f, s, issue.Key);
         var events = await f.As(f.Frank, m => m.Query(new ListTaskItemEventsQuery(f.Workspace, item.Id, 500)).AsTask());
-        var categories = events.Where(e => e.Field == "status_category").OrderBy(e => e.At).ThenBy(e => e.Id).Select(e => e.New?.Trim('"')).ToList();
+        var categories = events.Where(e => e.Field == "status_category").Select(e => e.New?.Trim('"')).ToList();
         return Expect(run.Status == "succeeded", $"run: {run.Status} {run.Error}")
-            ?? Expect(categories.SequenceEqual(["todo", "in_progress", "done"]), $"category events: {string.Join(", ", categories)}");
+            ?? Expect(ChangelogReads(s) == reads, $"import read the changelog or the status list {ChangelogReads(s) - reads} times")
+            ?? Expect(categories.SequenceEqual(["done"]) && item.Status == "Done", $"board: {item.Status}, category events: {string.Join(", ", categories)}");
     }
+
+    private static int ChangelogReads(JiraScenarioState s) =>
+        s.Jira.Requests.Count(r => r.Contains("/changelog", StringComparison.Ordinal) || r.Contains("/rest/api/3/status", StringComparison.Ordinal));
 
     private static async Task<string?> RenameRetry(RunsFixture f, JiraScenarioState s)
     {

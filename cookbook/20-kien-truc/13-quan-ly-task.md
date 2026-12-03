@@ -52,8 +52,8 @@ Bảng `tasks.feature_policies (workspace_id, feature, enabled, settings jsonb, 
 | Quyền | owner | admin | developer, member | Dùng cho |
 |---|---|---|---|---|
 | `tasks.read` | ✓ (`*`) | ✓ | ✓ | Đọc task, PR, lịch sử, template; xem chỉ số của chính mình |
-| `tasks.write` | ✓ | ✓ | ✓ | Tạo, sửa task; ghi chú; xuất PDF; chạy nhập Jira ngay |
-| `tasks.admin` | ✓ | ✓ | | Chính sách, nối người, kết nối Jira, gắn repo, publish release, tính lại chỉ số |
+| `tasks.write` | ✓ | ✓ | ✓ | Tạo, sửa task; ghi chú; xuất PDF; xếp lượt nhập Jira theo lịch; đẩy trạng thái Jira bằng transition |
+| `tasks.admin` | ✓ | ✓ | | Chính sách, nối người, kết nối Jira, nhập/kéo Jira ở `/tasks/`, gắn repo, publish release, tính lại chỉ số |
 | `tasks.merge` | ✓ | | | Merge PR từ site |
 | `tasks.quality.read` | ✓ | ✓ | | Xem chỉ số của mọi người |
 
@@ -92,22 +92,37 @@ Jira ──webhook──► POST /hooks/jira/{connectionId} ──► inbox ─�
 Jira ◄──cron JQL updated >= mốc────── JiraRunner ────────────┤
                                                              ▼
                                       gộp ba bên theo trường (JiraMerge) ──► ItemWriter (nguồn jira)
-Copilot sửa task ──► JiraSyncTarget ──► outbox ──► JiraPusher ──► Jira REST v3 (transition khi đổi trạng thái)
+Copilot sửa task ──► JiraSyncTarget ──► outbox ──► JiraPusher ──► Jira REST v3 (không gồm trạng thái, D29)
+Người bấm ở /tasks/ ──► ImportJiraIssues | PullJiraStatus (tasks.admin) · PushJiraStatus + transition (tasks.write)
 ```
 
 1. **Nhập theo lịch.** `JiraWorker` chạy mỗi 5 giây: rút inbox, đẩy outbox, nhận các kết nối tới lượt cron (mặc định
-   `*/5 * * * *`, hai lượt cách nhau ít nhất `TasksJira:MinIntervalMinutes`, mặc định 5). Lượt đầu đọc changelog để
-   task có đúng mốc giờ chuyển trạng thái. Issue lỗi ghi vào lượt chạy (`sync_runs`), mốc vẫn tiến.
+   `*/5 * * * *`, hai lượt cách nhau ít nhất `TasksJira:MinIntervalMinutes`, mặc định 5). Issue lỗi ghi vào lượt chạy
+   (`sync_runs`), mốc vẫn tiến. Không đọc changelog: sự kiện của task mang giờ tạo issue trên Jira.
 2. **Webhook.** Kiểm chữ ký bằng webhook secret của kết nối; sai chữ ký hoặc kết nối lạ đều trả 401. Webhook chỉ cập nhật
-   issue đã nhập; issue mới chỉ vào qua lượt cron hoặc nút "Chạy nhập ngay". Issue bị xoá ở Jira chỉ đánh dấu
+   issue đã nhập; issue mới chỉ vào qua lượt cron, nút "Chạy nhập ngay" (Admin) hoặc "Nhập từ Jira" (`/tasks/`). Issue bị xoá ở Jira chỉ đánh dấu
    `deleted_remote_at`, task được giữ.
 3. **Đẩy ra Jira.** Outbox gửi tuần tự theo task, lùi dần khi lỗi (tối đa 60 phút), lỗi cuối ghi `outbox.last_error`.
-   Đổi trạng thái bằng transition có tên đích trùng tên trạng thái Copilot. Task tạo ở Copilot trong dự án đã nối sẽ tạo
-   issue và nhận key Jira.
+   Chỉ đẩy tiêu đề, mô tả, người nhận, độ ưu tiên, hạn, ước lượng, story point, nhãn; đổi trạng thái board không tạo
+   outbox. Task tạo ở Copilot trong dự án đã nối sẽ tạo issue và nhận key Jira.
 4. **Xung đột.** Mỗi trường giữ `base` = giá trị lần đồng bộ cuối. Chỉ một bên đổi thì lấy bên đó. Cả hai cùng đổi:
    `jira_wins` lấy Jira, `copilot_wins` đẩy giá trị Copilot, `manual` (mặc định) ghi xung đột chờ người chọn trong chi tiết
    task (`ResolveJiraConflict`, `keep = jira | copilot`).
 5. **Bình luận, worklog.** Chỉ thêm, không lặp nhờ `external_id`; mục nhận từ Jira không đẩy ngược.
+6. **Trạng thái tách đôi (D29, C-60).** `tasks.items.status`/`status_category` là trạng thái board, Jira không bao giờ ghi.
+   Riêng lần nhập đầu, trạng thái board = nhãn của nhóm trạng thái Jira (`To Do`, `In Progress`, `Done`). Trạng thái Jira
+   lưu trên link: `tasks_jira.links.jira_status`, `jira_status_category`, `jira_status_at` (giờ `updated` của Jira ở lần
+   đọc đầu thấy giá trị mới; rỗng tới lần đọc đầu sau nâng cấp). Cập nhật ở mọi lần đọc issue: nhập, kéo, webhook, cron,
+   đọc lại sau khi đẩy. Trạng thái không còn trong gộp ba bên, xung đột và baseline; xung đột `status` cũ bị ẩn.
+7. **Thao tác ở `/tasks/` (D28).** `ImportJiraIssues` (`tasks.admin`): chọn kết nối, JQL tuỳ chọn (rỗng = JQL kết nối,
+   cùng luật không `ORDER BY`), chạy ngay trong request (giới hạn `MaxIssuesPerRun`, `RunTimeoutMinutes`), ghi một
+   `sync_runs` trigger `manual`, không đổi `cursor`/lịch của kết nối. `PullJiraStatus` (`tasks.admin`): một task, một dự
+   án hoặc cả workspace, tối đa 500 link mỗi lần (link lâu chưa đọc trước), đọc theo lô 50 bằng JQL `id in (…)`, áp dụng
+   như webhook có `force`; trả số đọc, cập nhật, không đổi, lỗi, Jira không trả về. `GetTaskJiraLink` (`tasks.read`) trả
+   key, URL `…/browse/<key>`, trạng thái Jira. `ListJiraTransitions` + `PushJiraStatus` (`tasks.write`): chọn transition
+   Jira đang cho phép; lỗi rõ `TASKS_JIRA_TRANSITION_UNAVAILABLE` (không còn trong danh sách) hoặc
+   `TASKS_JIRA_TRANSITION_REFUSED` (Jira trả 400/409, kèm thông điệp của Jira); thành công ghi dòng thời gian
+   `task.jira_transitioned` và đọc lại issue. Handler gọi Jira nhả kết nối DB của request (`ReleaseAsync`) trước khi gọi mạng.
 
 ## 7. GitHub: PR, review, merge
 

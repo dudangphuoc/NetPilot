@@ -28,6 +28,10 @@ public sealed class FakeJira : IAsyncDisposable
 
     public Action<Issue>? AfterUpdate { get; set; }
 
+    public Action<Issue>? AfterCreate { get; set; }
+
+    public string? RefuseTransition { get; set; }
+
     public FakeJira Start()
     {
         server.Handler = Handle;
@@ -186,6 +190,11 @@ public sealed class FakeJira : IAsyncDisposable
     {
         var fields = JsonNode.Parse(body)!["fields"]!.AsObject();
         var issue = Add(fields["project"]!["key"]!.GetValue<string>(), fields["summary"]!.GetValue<string>(), i => i.Apply(fields));
+        if (AfterCreate is { } after)
+        {
+            AfterCreate = null;
+            after(issue);
+        }
         return Json(201, new JsonObject { ["id"] = issue.Id, ["key"] = issue.Key });
     }
 
@@ -208,13 +217,16 @@ public sealed class FakeJira : IAsyncDisposable
         return Json(200, new JsonObject
         {
             ["transitions"] = new JsonArray([.. all.Where(s => s.Item2 != issue.Status).Select(s => (JsonNode?)new JsonObject
-                { ["id"] = s.Item1, ["name"] = "Move to " + s.Item2, ["to"] = new JsonObject { ["name"] = s.Item2 } })]),
+                { ["id"] = s.Item1, ["name"] = "Move to " + s.Item2, ["to"] = new JsonObject
+                    { ["name"] = s.Item2, ["statusCategory"] = new JsonObject { ["key"] = new Issue { Status = s.Item2 }.Category } } })]),
         });
     }
 
     private FakeResponse Transition(Issue issue, string body)
     {
         var id = JsonNode.Parse(body)!["transition"]!["id"]!.GetValue<string>();
+        if (RefuseTransition is { } reason)
+            return Json(400, new JsonObject { ["errorMessages"] = new JsonArray(), ["errors"] = new JsonObject { ["resolution"] = reason } });
         issue.Updated = Tick();
         issue.Record(issue.Updated, id switch { "11" => "To Do", "21" => "In Progress", "31" => "Done", _ => issue.Status });
         return new FakeResponse(204, []);

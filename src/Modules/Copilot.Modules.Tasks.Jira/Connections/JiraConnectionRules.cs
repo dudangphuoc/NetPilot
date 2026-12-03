@@ -19,7 +19,7 @@ public static partial class JiraConnectionRules
         };
         Check(errors, "name", next.Name.Length is >= 1 and <= 100, "1–100 characters");
         Check(errors, "auth_email", next.AuthEmail.Length is >= 3 and <= 254 && next.AuthEmail.Contains('@'), "The service account e-mail");
-        Check(errors, "jql", next.Jql.Length is >= 1 and <= 2000 && !OrderBy().IsMatch(next.Jql), "1–2000 characters, without ORDER BY (the sync orders by updated)");
+        Check(errors, "jql", JqlValid(next.Jql), JqlRule);
         Check(errors, "story_point_field", next.StoryPointField.Length == 0 || StoryPoints().IsMatch(next.StoryPointField), "Empty or customfield_<number>");
         Check(errors, "issue_type", next.IssueType.Length <= 60, "At most 60 characters");
         Check(errors, "api_token", c.Id is not null || next.ApiToken is not null, "Required for a new connection");
@@ -29,6 +29,13 @@ public static partial class JiraConnectionRules
         JiraSchedule.Validate(next.Cron, next.Timezone, now, options.MinIntervalMinutes);
         return next with { BaseUrl = JiraSite.Normalize(c.BaseUrl, options.AllowAnyHost) };
     }
+
+    public static string Jql(string jql) =>
+        JqlValid(jql) ? jql : throw new ValidationException(new Dictionary<string, string> { ["jql"] = JqlRule });
+
+    private const string JqlRule = "1–2000 characters, without ORDER BY (the sync orders by updated)";
+
+    private static bool JqlValid(string jql) => jql.Length is >= 1 and <= 2000 && !OrderBy().IsMatch(jql);
 
     private static void Check(Dictionary<string, string> errors, string field, bool ok, string message)
     {

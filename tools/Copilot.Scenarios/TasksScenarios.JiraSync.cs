@@ -52,8 +52,8 @@ public static class TasksJiraSyncScenarios
         var rerun = await RunAsync(f, s.Connection);
         var after = await EventsAsync(f, item.Id);
         var sent = s.Jira.Writes.Skip(writes).ToList();
-        return Expect(remote is { Summary: "Đăng nhập SSO v2", Status: "In Progress" }, $"remote: {remote.Summary} / {remote.Status}")
-            ?? Expect(sent.Any(w => w.StartsWith("PUT", StringComparison.Ordinal)) && sent.Any(w => w.Contains("/transitions", StringComparison.Ordinal)),
+        return Expect(remote is { Summary: "Đăng nhập SSO v2", Status: "To Do" }, $"remote: {remote.Summary} / {remote.Status}")
+            ?? Expect(sent.Any(w => w.StartsWith("PUT", StringComparison.Ordinal)) && !sent.Any(w => w.Contains("/transitions", StringComparison.Ordinal)),
                 $"writes: {string.Join(" | ", sent.Select(w => w[..Math.Min(60, w.Length)]))}")
             ?? Expect(after.Count == events.Count, $"echo changed the task: {string.Join(",", after.Take(after.Count - events.Count).Select(e => $"{e.Field}:{e.Source}"))}")
             ?? Expect(rerun is { Created: 0, Updated: 0 }, $"poll after push: c={rerun.Created} u={rerun.Updated}")

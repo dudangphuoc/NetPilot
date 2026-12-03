@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/tasks_jira.proto.
  */
 export const file_copilot_v1_tasks_jira: GenFile = /*@__PURE__*/
-  fileDesc("Chtjb3BpbG90L3YxL3Rhc2tzX2ppcmEucHJvdG8SCmNvcGlsb3QudjEi4QMKDkppcmFDb25uZWN0aW9uEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEAoIYmFzZV91cmwYAyABKAkSEgoKYXV0aF9lbWFpbBgEIAEoCRILCgNqcWwYBSABKAkSGQoRc3RvcnlfcG9pbnRfZmllbGQYBiABKAkSEgoKaXNzdWVfdHlwZRgHIAEoCRIMCgRjcm9uGAggASgJEhAKCHRpbWV6b25lGAkgASgJEg8KB2VuYWJsZWQYCiABKAgSKgoGY3Vyc29yGAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgtuZXh0X3J1bl9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNAoQcnVuX3JlcXVlc3RlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEwoLbGFzdF9ydW5faWQYDiABKAkSLgoKY3JlYXRlZF9hdBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgQIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGgoSaGFzX3dlYmhvb2tfc2VjcmV0GBEgASgIIoYCCgtKaXJhU3luY1J1bhIKCgJpZBgBIAEoCRIVCg1jb25uZWN0aW9uX2lkGAIgASgJEg8KB3RyaWdnZXIYAyABKAkSDgoGc3RhdHVzGAQgASgJEg8KB2NyZWF0ZWQYBSABKAUSDwoHdXBkYXRlZBgGIAEoBRIRCgl1bmNoYW5nZWQYByABKAUSDgoGZmFpbGVkGAggASgFEg0KBWVycm9yGAkgASgJEi4KCnN0YXJ0ZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC2ZpbmlzaGVkX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKJAgoZU2F2ZUppcmFDb25uZWN0aW9uUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSCgoCaWQYAiABKAkSDAoEbmFtZRgDIAEoCRIQCghiYXNlX3VybBgEIAEoCRISCgphdXRoX2VtYWlsGAUgASgJEhEKCWFwaV90b2tlbhgGIAEoCRILCgNqcWwYByABKAkSGQoRc3RvcnlfcG9pbnRfZmllbGQYCCABKAkSEgoKaXNzdWVfdHlwZRgJIAEoCRIMCgRjcm9uGAogASgJEhAKCHRpbWV6b25lGAsgASgJEg8KB2VuYWJsZWQYDCABKAgSFgoOd2ViaG9va19zZWNyZXQYDSABKAkiKAoaU2F2ZUppcmFDb25uZWN0aW9uUmVzcG9uc2USCgoCaWQYASABKAkiPQoZVGVzdEppcmFDb25uZWN0aW9uUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSCgoCaWQYAiABKAkiMgoaVGVzdEppcmFDb25uZWN0aW9uUmVzcG9uc2USFAoMYWNjb3VudF9uYW1lGAEgASgJIjIKGkxpc3RKaXJhQ29ubmVjdGlvbnNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSJOChtMaXN0SmlyYUNvbm5lY3Rpb25zUmVzcG9uc2USLwoLY29ubmVjdGlvbnMYASADKAsyGi5jb3BpbG90LnYxLkppcmFDb25uZWN0aW9uIjgKFFJ1bkppcmFJbXBvcnRSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIKCgJpZBgCIAEoCSIXChVSdW5KaXJhSW1wb3J0UmVzcG9uc2UiVQoXTGlzdEppcmFTeW5jUnVuc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhUKDWNvbm5lY3Rpb25faWQYAiABKAkSDQoFbGltaXQYAyABKAUiQQoYTGlzdEppcmFTeW5jUnVuc1Jlc3BvbnNlEiUKBHJ1bnMYASADKAsyFy5jb3BpbG90LnYxLkppcmFTeW5jUnVuIpUBCgxKaXJhQ29uZmxpY3QSDwoHaXRlbV9pZBgBIAEoCRIQCghqaXJhX2tleRgCIAEoCRINCgVmaWVsZBgDIAEoCRIMCgRiYXNlGAQgASgJEg0KBWxvY2FsGAUgASgJEg4KBnJlbW90ZRgGIAEoCRImCgJhdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiQQoYTGlzdEppcmFDb25mbGljdHNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIPCgdpdGVtX2lkGAIgASgJIkgKGUxpc3RKaXJhQ29uZmxpY3RzUmVzcG9uc2USKwoJY29uZmxpY3RzGAEgAygLMhguY29waWxvdC52MS5KaXJhQ29uZmxpY3QiYAoaUmVzb2x2ZUppcmFDb25mbGljdFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg8KB2l0ZW1faWQYAiABKAkSDQoFZmllbGQYAyABKAkSDAoEa2VlcBgEIAEoCSIdChtSZXNvbHZlSmlyYUNvbmZsaWN0UmVzcG9uc2UywwUKEFRhc2tzSmlyYVNlcnZpY2USYwoSU2F2ZUppcmFDb25uZWN0aW9uEiUuY29waWxvdC52MS5TYXZlSmlyYUNvbm5lY3Rpb25SZXF1ZXN0GiYuY29waWxvdC52MS5TYXZlSmlyYUNvbm5lY3Rpb25SZXNwb25zZRJjChJUZXN0SmlyYUNvbm5lY3Rpb24SJS5jb3BpbG90LnYxLlRlc3RKaXJhQ29ubmVjdGlvblJlcXVlc3QaJi5jb3BpbG90LnYxLlRlc3RKaXJhQ29ubmVjdGlvblJlc3BvbnNlEmYKE0xpc3RKaXJhQ29ubmVjdGlvbnMSJi5jb3BpbG90LnYxLkxpc3RKaXJhQ29ubmVjdGlvbnNSZXF1ZXN0GicuY29waWxvdC52MS5MaXN0SmlyYUNvbm5lY3Rpb25zUmVzcG9uc2USVAoNUnVuSmlyYUltcG9ydBIgLmNvcGlsb3QudjEuUnVuSmlyYUltcG9ydFJlcXVlc3QaIS5jb3BpbG90LnYxLlJ1bkppcmFJbXBvcnRSZXNwb25zZRJdChBMaXN0SmlyYVN5bmNSdW5zEiMuY29waWxvdC52MS5MaXN0SmlyYVN5bmNSdW5zUmVxdWVzdBokLmNvcGlsb3QudjEuTGlzdEppcmFTeW5jUnVuc1Jlc3BvbnNlEmAKEUxpc3RKaXJhQ29uZmxpY3RzEiQuY29waWxvdC52MS5MaXN0SmlyYUNvbmZsaWN0c1JlcXVlc3QaJS5jb3BpbG90LnYxLkxpc3RKaXJhQ29uZmxpY3RzUmVzcG9uc2USZgoTUmVzb2x2ZUppcmFDb25mbGljdBImLmNvcGlsb3QudjEuUmVzb2x2ZUppcmFDb25mbGljdFJlcXVlc3QaJy5jb3BpbG90LnYxLlJlc29sdmVKaXJhQ29uZmxpY3RSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("Chtjb3BpbG90L3YxL3Rhc2tzX2ppcmEucHJvdG8SCmNvcGlsb3QudjEi4QMKDkppcmFDb25uZWN0aW9uEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEAoIYmFzZV91cmwYAyABKAkSEgoKYXV0aF9lbWFpbBgEIAEoCRILCgNqcWwYBSABKAkSGQoRc3RvcnlfcG9pbnRfZmllbGQYBiABKAkSEgoKaXNzdWVfdHlwZRgHIAEoCRIMCgRjcm9uGAggASgJEhAKCHRpbWV6b25lGAkgASgJEg8KB2VuYWJsZWQYCiABKAgSKgoGY3Vyc29yGAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgtuZXh0X3J1bl9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNAoQcnVuX3JlcXVlc3RlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEwoLbGFzdF9ydW5faWQYDiABKAkSLgoKY3JlYXRlZF9hdBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgQIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGgoSaGFzX3dlYmhvb2tfc2VjcmV0GBEgASgIIoYCCgtKaXJhU3luY1J1bhIKCgJpZBgBIAEoCRIVCg1jb25uZWN0aW9uX2lkGAIgASgJEg8KB3RyaWdnZXIYAyABKAkSDgoGc3RhdHVzGAQgASgJEg8KB2NyZWF0ZWQYBSABKAUSDwoHdXBkYXRlZBgGIAEoBRIRCgl1bmNoYW5nZWQYByABKAUSDgoGZmFpbGVkGAggASgFEg0KBWVycm9yGAkgASgJEi4KCnN0YXJ0ZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC2ZpbmlzaGVkX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKJAgoZU2F2ZUppcmFDb25uZWN0aW9uUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSCgoCaWQYAiABKAkSDAoEbmFtZRgDIAEoCRIQCghiYXNlX3VybBgEIAEoCRISCgphdXRoX2VtYWlsGAUgASgJEhEKCWFwaV90b2tlbhgGIAEoCRILCgNqcWwYByABKAkSGQoRc3RvcnlfcG9pbnRfZmllbGQYCCABKAkSEgoKaXNzdWVfdHlwZRgJIAEoCRIMCgRjcm9uGAogASgJEhAKCHRpbWV6b25lGAsgASgJEg8KB2VuYWJsZWQYDCABKAgSFgoOd2ViaG9va19zZWNyZXQYDSABKAkiKAoaU2F2ZUppcmFDb25uZWN0aW9uUmVzcG9uc2USCgoCaWQYASABKAkiPQoZVGVzdEppcmFDb25uZWN0aW9uUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSCgoCaWQYAiABKAkiMgoaVGVzdEppcmFDb25uZWN0aW9uUmVzcG9uc2USFAoMYWNjb3VudF9uYW1lGAEgASgJIjIKGkxpc3RKaXJhQ29ubmVjdGlvbnNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSJOChtMaXN0SmlyYUNvbm5lY3Rpb25zUmVzcG9uc2USLwoLY29ubmVjdGlvbnMYASADKAsyGi5jb3BpbG90LnYxLkppcmFDb25uZWN0aW9uIjgKFFJ1bkppcmFJbXBvcnRSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIKCgJpZBgCIAEoCSIXChVSdW5KaXJhSW1wb3J0UmVzcG9uc2UiVQoXTGlzdEppcmFTeW5jUnVuc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhUKDWNvbm5lY3Rpb25faWQYAiABKAkSDQoFbGltaXQYAyABKAUiQQoYTGlzdEppcmFTeW5jUnVuc1Jlc3BvbnNlEiUKBHJ1bnMYASADKAsyFy5jb3BpbG90LnYxLkppcmFTeW5jUnVuIpUBCgxKaXJhQ29uZmxpY3QSDwoHaXRlbV9pZBgBIAEoCRIQCghqaXJhX2tleRgCIAEoCRINCgVmaWVsZBgDIAEoCRIMCgRiYXNlGAQgASgJEg0KBWxvY2FsGAUgASgJEg4KBnJlbW90ZRgGIAEoCRImCgJhdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiQQoYTGlzdEppcmFDb25mbGljdHNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIPCgdpdGVtX2lkGAIgASgJIkgKGUxpc3RKaXJhQ29uZmxpY3RzUmVzcG9uc2USKwoJY29uZmxpY3RzGAEgAygLMhguY29waWxvdC52MS5KaXJhQ29uZmxpY3QiYAoaUmVzb2x2ZUppcmFDb25mbGljdFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg8KB2l0ZW1faWQYAiABKAkSDQoFZmllbGQYAyABKAkSDAoEa2VlcBgEIAEoCSIdChtSZXNvbHZlSmlyYUNvbmZsaWN0UmVzcG9uc2UiUwoXSW1wb3J0SmlyYUlzc3Vlc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhUKDWNvbm5lY3Rpb25faWQYAiABKAkSCwoDanFsGAMgASgJIkAKGEltcG9ydEppcmFJc3N1ZXNSZXNwb25zZRIkCgNydW4YASABKAsyFy5jb3BpbG90LnYxLkppcmFTeW5jUnVuIlIKFVB1bGxKaXJhU3RhdHVzUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDwoHaXRlbV9pZBgCIAEoCRISCgpwcm9qZWN0X2lkGAMgASgJIn8KFlB1bGxKaXJhU3RhdHVzUmVzcG9uc2USEQoJcmVxdWVzdGVkGAEgASgFEg8KB3VwZGF0ZWQYAiABKAUSEQoJdW5jaGFuZ2VkGAMgASgFEg4KBmZhaWxlZBgEIAEoBRIPCgdtaXNzaW5nGAUgASgFEg0KBWVycm9yGAYgASgJIoQCCgxUYXNrSmlyYUxpbmsSDwoHaXRlbV9pZBgBIAEoCRIVCg1jb25uZWN0aW9uX2lkGAIgASgJEhcKD2Nvbm5lY3Rpb25fbmFtZRgDIAEoCRIQCghqaXJhX2tleRgEIAEoCRILCgN1cmwYBSABKAkSEwoLamlyYV9zdGF0dXMYBiABKAkSHAoUamlyYV9zdGF0dXNfY2F0ZWdvcnkYByABKAkSMgoOamlyYV9zdGF0dXNfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi0KCXN5bmNlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiPwoWR2V0VGFza0ppcmFMaW5rUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDwoHaXRlbV9pZBgCIAEoCSJBChdHZXRUYXNrSmlyYUxpbmtSZXNwb25zZRImCgRsaW5rGAEgASgLMhguY29waWxvdC52MS5UYXNrSmlyYUxpbmsiWAoUSmlyYVRyYW5zaXRpb25PcHRpb24SCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIRCgl0b19zdGF0dXMYAyABKAkSEwoLdG9fY2F0ZWdvcnkYBCABKAkiQwoaTGlzdEppcmFUcmFuc2l0aW9uc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg8KB2l0ZW1faWQYAiABKAkiVAobTGlzdEppcmFUcmFuc2l0aW9uc1Jlc3BvbnNlEjUKC3RyYW5zaXRpb25zGAEgAygLMiAuY29waWxvdC52MS5KaXJhVHJhbnNpdGlvbk9wdGlvbiJVChVQdXNoSmlyYVN0YXR1c1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg8KB2l0ZW1faWQYAiABKAkSFQoNdHJhbnNpdGlvbl9pZBgDIAEoCSJAChZQdXNoSmlyYVN0YXR1c1Jlc3BvbnNlEiYKBGxpbmsYASABKAsyGC5jb3BpbG90LnYxLlRhc2tKaXJhTGluazKYCQoQVGFza3NKaXJhU2VydmljZRJjChJTYXZlSmlyYUNvbm5lY3Rpb24SJS5jb3BpbG90LnYxLlNhdmVKaXJhQ29ubmVjdGlvblJlcXVlc3QaJi5jb3BpbG90LnYxLlNhdmVKaXJhQ29ubmVjdGlvblJlc3BvbnNlEmMKElRlc3RKaXJhQ29ubmVjdGlvbhIlLmNvcGlsb3QudjEuVGVzdEppcmFDb25uZWN0aW9uUmVxdWVzdBomLmNvcGlsb3QudjEuVGVzdEppcmFDb25uZWN0aW9uUmVzcG9uc2USZgoTTGlzdEppcmFDb25uZWN0aW9ucxImLmNvcGlsb3QudjEuTGlzdEppcmFDb25uZWN0aW9uc1JlcXVlc3QaJy5jb3BpbG90LnYxLkxpc3RKaXJhQ29ubmVjdGlvbnNSZXNwb25zZRJUCg1SdW5KaXJhSW1wb3J0EiAuY29waWxvdC52MS5SdW5KaXJhSW1wb3J0UmVxdWVzdBohLmNvcGlsb3QudjEuUnVuSmlyYUltcG9ydFJlc3BvbnNlEl0KEExpc3RKaXJhU3luY1J1bnMSIy5jb3BpbG90LnYxLkxpc3RKaXJhU3luY1J1bnNSZXF1ZXN0GiQuY29waWxvdC52MS5MaXN0SmlyYVN5bmNSdW5zUmVzcG9uc2USYAoRTGlzdEppcmFDb25mbGljdHMSJC5jb3BpbG90LnYxLkxpc3RKaXJhQ29uZmxpY3RzUmVxdWVzdBolLmNvcGlsb3QudjEuTGlzdEppcmFDb25mbGljdHNSZXNwb25zZRJmChNSZXNvbHZlSmlyYUNvbmZsaWN0EiYuY29waWxvdC52MS5SZXNvbHZlSmlyYUNvbmZsaWN0UmVxdWVzdBonLmNvcGlsb3QudjEuUmVzb2x2ZUppcmFDb25mbGljdFJlc3BvbnNlEl0KEEltcG9ydEppcmFJc3N1ZXMSIy5jb3BpbG90LnYxLkltcG9ydEppcmFJc3N1ZXNSZXF1ZXN0GiQuY29waWxvdC52MS5JbXBvcnRKaXJhSXNzdWVzUmVzcG9uc2USVwoOUHVsbEppcmFTdGF0dXMSIS5jb3BpbG90LnYxLlB1bGxKaXJhU3RhdHVzUmVxdWVzdBoiLmNvcGlsb3QudjEuUHVsbEppcmFTdGF0dXNSZXNwb25zZRJaCg9HZXRUYXNrSmlyYUxpbmsSIi5jb3BpbG90LnYxLkdldFRhc2tKaXJhTGlua1JlcXVlc3QaIy5jb3BpbG90LnYxLkdldFRhc2tKaXJhTGlua1Jlc3BvbnNlEmYKE0xpc3RKaXJhVHJhbnNpdGlvbnMSJi5jb3BpbG90LnYxLkxpc3RKaXJhVHJhbnNpdGlvbnNSZXF1ZXN0GicuY29waWxvdC52MS5MaXN0SmlyYVRyYW5zaXRpb25zUmVzcG9uc2USVwoOUHVzaEppcmFTdGF0dXMSIS5jb3BpbG90LnYxLlB1c2hKaXJhU3RhdHVzUmVxdWVzdBoiLmNvcGlsb3QudjEuUHVzaEppcmFTdGF0dXNSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * The API token is write-only: it is never returned.
@@ -465,7 +465,7 @@ export type JiraConflict = Message<"copilot.v1.JiraConflict"> & {
   jiraKey: string;
 
   /**
-   * title | description | status | assignee | priority | due | estimate | story_points | labels
+   * title | description | assignee | priority | due | estimate | story_points | labels (status is not synchronised, D29)
    *
    * @generated from field: string field = 3;
    */
@@ -590,6 +590,354 @@ export const ResolveJiraConflictResponseSchema: GenMessage<ResolveJiraConflictRe
   messageDesc(file_copilot_v1_tasks_jira, 16);
 
 /**
+ * @generated from message copilot.v1.ImportJiraIssuesRequest
+ */
+export type ImportJiraIssuesRequest = Message<"copilot.v1.ImportJiraIssuesRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string connection_id = 2;
+   */
+  connectionId: string;
+
+  /**
+   * Empty = the JQL of the connection. Same rule: 1–2000 characters, without ORDER BY.
+   *
+   * @generated from field: string jql = 3;
+   */
+  jql: string;
+};
+
+/**
+ * Describes the message copilot.v1.ImportJiraIssuesRequest.
+ * Use `create(ImportJiraIssuesRequestSchema)` to create a new message.
+ */
+export const ImportJiraIssuesRequestSchema: GenMessage<ImportJiraIssuesRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 17);
+
+/**
+ * @generated from message copilot.v1.ImportJiraIssuesResponse
+ */
+export type ImportJiraIssuesResponse = Message<"copilot.v1.ImportJiraIssuesResponse"> & {
+  /**
+   * @generated from field: copilot.v1.JiraSyncRun run = 1;
+   */
+  run?: JiraSyncRun | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.ImportJiraIssuesResponse.
+ * Use `create(ImportJiraIssuesResponseSchema)` to create a new message.
+ */
+export const ImportJiraIssuesResponseSchema: GenMessage<ImportJiraIssuesResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 18);
+
+/**
+ * @generated from message copilot.v1.PullJiraStatusRequest
+ */
+export type PullJiraStatusRequest = Message<"copilot.v1.PullJiraStatusRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * Set = only this task; else project_id set = the tasks of that project; both empty = every linked task.
+   *
+   * @generated from field: string item_id = 2;
+   */
+  itemId: string;
+
+  /**
+   * @generated from field: string project_id = 3;
+   */
+  projectId: string;
+};
+
+/**
+ * Describes the message copilot.v1.PullJiraStatusRequest.
+ * Use `create(PullJiraStatusRequestSchema)` to create a new message.
+ */
+export const PullJiraStatusRequestSchema: GenMessage<PullJiraStatusRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 19);
+
+/**
+ * @generated from message copilot.v1.PullJiraStatusResponse
+ */
+export type PullJiraStatusResponse = Message<"copilot.v1.PullJiraStatusResponse"> & {
+  /**
+   * Links considered (at most 500).
+   *
+   * @generated from field: int32 requested = 1;
+   */
+  requested: number;
+
+  /**
+   * Tasks whose synchronised fields changed.
+   *
+   * @generated from field: int32 updated = 2;
+   */
+  updated: number;
+
+  /**
+   * @generated from field: int32 unchanged = 3;
+   */
+  unchanged: number;
+
+  /**
+   * @generated from field: int32 failed = 4;
+   */
+  failed: number;
+
+  /**
+   * Issues Jira did not return (deleted, moved out of reach of the service account, or connection removed).
+   *
+   * @generated from field: int32 missing = 5;
+   */
+  missing: number;
+
+  /**
+   * @generated from field: string error = 6;
+   */
+  error: string;
+};
+
+/**
+ * Describes the message copilot.v1.PullJiraStatusResponse.
+ * Use `create(PullJiraStatusResponseSchema)` to create a new message.
+ */
+export const PullJiraStatusResponseSchema: GenMessage<PullJiraStatusResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 20);
+
+/**
+ * @generated from message copilot.v1.TaskJiraLink
+ */
+export type TaskJiraLink = Message<"copilot.v1.TaskJiraLink"> & {
+  /**
+   * @generated from field: string item_id = 1;
+   */
+  itemId: string;
+
+  /**
+   * @generated from field: string connection_id = 2;
+   */
+  connectionId: string;
+
+  /**
+   * @generated from field: string connection_name = 3;
+   */
+  connectionName: string;
+
+  /**
+   * @generated from field: string jira_key = 4;
+   */
+  jiraKey: string;
+
+  /**
+   * https://<site>/browse/<key>
+   *
+   * @generated from field: string url = 5;
+   */
+  url: string;
+
+  /**
+   * Read-only Jira status; empty until the first pull, webhook or poll after the upgrade.
+   *
+   * @generated from field: string jira_status = 6;
+   */
+  jiraStatus: string;
+
+  /**
+   * todo | in_progress | done | empty
+   *
+   * @generated from field: string jira_status_category = 7;
+   */
+  jiraStatusCategory: string;
+
+  /**
+   * Jira "updated" time of the first read that saw the current Jira status.
+   *
+   * @generated from field: google.protobuf.Timestamp jira_status_at = 8;
+   */
+  jiraStatusAt?: Timestamp | undefined;
+
+  /**
+   * Last time Copilot read the issue.
+   *
+   * @generated from field: google.protobuf.Timestamp synced_at = 9;
+   */
+  syncedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.TaskJiraLink.
+ * Use `create(TaskJiraLinkSchema)` to create a new message.
+ */
+export const TaskJiraLinkSchema: GenMessage<TaskJiraLink> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 21);
+
+/**
+ * @generated from message copilot.v1.GetTaskJiraLinkRequest
+ */
+export type GetTaskJiraLinkRequest = Message<"copilot.v1.GetTaskJiraLinkRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string item_id = 2;
+   */
+  itemId: string;
+};
+
+/**
+ * Describes the message copilot.v1.GetTaskJiraLinkRequest.
+ * Use `create(GetTaskJiraLinkRequestSchema)` to create a new message.
+ */
+export const GetTaskJiraLinkRequestSchema: GenMessage<GetTaskJiraLinkRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 22);
+
+/**
+ * @generated from message copilot.v1.GetTaskJiraLinkResponse
+ */
+export type GetTaskJiraLinkResponse = Message<"copilot.v1.GetTaskJiraLinkResponse"> & {
+  /**
+   * Unset when the task has no Jira issue.
+   *
+   * @generated from field: copilot.v1.TaskJiraLink link = 1;
+   */
+  link?: TaskJiraLink | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.GetTaskJiraLinkResponse.
+ * Use `create(GetTaskJiraLinkResponseSchema)` to create a new message.
+ */
+export const GetTaskJiraLinkResponseSchema: GenMessage<GetTaskJiraLinkResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 23);
+
+/**
+ * @generated from message copilot.v1.JiraTransitionOption
+ */
+export type JiraTransitionOption = Message<"copilot.v1.JiraTransitionOption"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string to_status = 3;
+   */
+  toStatus: string;
+
+  /**
+   * todo | in_progress | done
+   *
+   * @generated from field: string to_category = 4;
+   */
+  toCategory: string;
+};
+
+/**
+ * Describes the message copilot.v1.JiraTransitionOption.
+ * Use `create(JiraTransitionOptionSchema)` to create a new message.
+ */
+export const JiraTransitionOptionSchema: GenMessage<JiraTransitionOption> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 24);
+
+/**
+ * @generated from message copilot.v1.ListJiraTransitionsRequest
+ */
+export type ListJiraTransitionsRequest = Message<"copilot.v1.ListJiraTransitionsRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string item_id = 2;
+   */
+  itemId: string;
+};
+
+/**
+ * Describes the message copilot.v1.ListJiraTransitionsRequest.
+ * Use `create(ListJiraTransitionsRequestSchema)` to create a new message.
+ */
+export const ListJiraTransitionsRequestSchema: GenMessage<ListJiraTransitionsRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 25);
+
+/**
+ * @generated from message copilot.v1.ListJiraTransitionsResponse
+ */
+export type ListJiraTransitionsResponse = Message<"copilot.v1.ListJiraTransitionsResponse"> & {
+  /**
+   * @generated from field: repeated copilot.v1.JiraTransitionOption transitions = 1;
+   */
+  transitions: JiraTransitionOption[];
+};
+
+/**
+ * Describes the message copilot.v1.ListJiraTransitionsResponse.
+ * Use `create(ListJiraTransitionsResponseSchema)` to create a new message.
+ */
+export const ListJiraTransitionsResponseSchema: GenMessage<ListJiraTransitionsResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 26);
+
+/**
+ * @generated from message copilot.v1.PushJiraStatusRequest
+ */
+export type PushJiraStatusRequest = Message<"copilot.v1.PushJiraStatusRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string item_id = 2;
+   */
+  itemId: string;
+
+  /**
+   * @generated from field: string transition_id = 3;
+   */
+  transitionId: string;
+};
+
+/**
+ * Describes the message copilot.v1.PushJiraStatusRequest.
+ * Use `create(PushJiraStatusRequestSchema)` to create a new message.
+ */
+export const PushJiraStatusRequestSchema: GenMessage<PushJiraStatusRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 27);
+
+/**
+ * @generated from message copilot.v1.PushJiraStatusResponse
+ */
+export type PushJiraStatusResponse = Message<"copilot.v1.PushJiraStatusResponse"> & {
+  /**
+   * @generated from field: copilot.v1.TaskJiraLink link = 1;
+   */
+  link?: TaskJiraLink | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.PushJiraStatusResponse.
+ * Use `create(PushJiraStatusResponseSchema)` to create a new message.
+ */
+export const PushJiraStatusResponseSchema: GenMessage<PushJiraStatusResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_jira, 28);
+
+/**
  * Jira Cloud connections of a workspace (C-57, feature tasks-jira): a service-account API token and a JQL decide which issues
  * become tasks. Every call fails with TASKS_FEATURE_DISABLED until both "tasks" and "tasks-jira" policies are enabled.
  *
@@ -653,6 +1001,59 @@ export const TasksJiraService: GenService<{
     methodKind: "unary";
     input: typeof ResolveJiraConflictRequestSchema;
     output: typeof ResolveJiraConflictResponseSchema;
+  },
+  /**
+   * D28 (tasks.admin): import now from /tasks/ with the connection's JQL or another one; waits for the run and returns it.
+   * Does not move the poll cursor of the connection.
+   *
+   * @generated from rpc copilot.v1.TasksJiraService.ImportJiraIssues
+   */
+  importJiraIssues: {
+    methodKind: "unary";
+    input: typeof ImportJiraIssuesRequestSchema;
+    output: typeof ImportJiraIssuesResponseSchema;
+  },
+  /**
+   * D28 (tasks.admin): re-read linked issues from Jira now (one task, one project or the whole workspace, at most 500 links
+   * per call, least recently synced first) and update their Jira status and synchronised fields.
+   *
+   * @generated from rpc copilot.v1.TasksJiraService.PullJiraStatus
+   */
+  pullJiraStatus: {
+    methodKind: "unary";
+    input: typeof PullJiraStatusRequestSchema;
+    output: typeof PullJiraStatusResponseSchema;
+  },
+  /**
+   * D29 (tasks.read): the Jira issue of a task and its Jira status, kept apart from the board status of the task.
+   *
+   * @generated from rpc copilot.v1.TasksJiraService.GetTaskJiraLink
+   */
+  getTaskJiraLink: {
+    methodKind: "unary";
+    input: typeof GetTaskJiraLinkRequestSchema;
+    output: typeof GetTaskJiraLinkResponseSchema;
+  },
+  /**
+   * D29 (tasks.write): transitions Jira offers for the issue of a task from its current Jira status.
+   *
+   * @generated from rpc copilot.v1.TasksJiraService.ListJiraTransitions
+   */
+  listJiraTransitions: {
+    methodKind: "unary";
+    input: typeof ListJiraTransitionsRequestSchema;
+    output: typeof ListJiraTransitionsResponseSchema;
+  },
+  /**
+   * D29 (tasks.write): move the Jira issue through one transition; the board status of the task does not change.
+   * Errors: TASKS_JIRA_TRANSITION_UNAVAILABLE (not offered now), TASKS_JIRA_TRANSITION_REFUSED (Jira's message attached).
+   *
+   * @generated from rpc copilot.v1.TasksJiraService.PushJiraStatus
+   */
+  pushJiraStatus: {
+    methodKind: "unary";
+    input: typeof PushJiraStatusRequestSchema;
+    output: typeof PushJiraStatusResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_copilot_v1_tasks_jira, 0);

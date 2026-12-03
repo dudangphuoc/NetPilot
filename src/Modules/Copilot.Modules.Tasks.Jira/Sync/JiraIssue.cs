@@ -4,6 +4,4 @@ public sealed record JiraIssue(string Id, string Key, string ProjectKey, string 
     string StatusCategory, JiraPerson? Assignee, JiraPerson? Reporter, IReadOnlyDictionary<string, string?> Fields)
 {
     public JiraJournal? Journal { get; init; }
-
-    public IReadOnlyList<JiraStatusChange> History { get; init; } = [];
 }

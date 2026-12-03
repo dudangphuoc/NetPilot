@@ -26,7 +26,7 @@ tắt thì thấy "Tính năng này chưa bật cho workspace này".
 
 | Đường dẫn | File | Feature | Nội dung |
 |---|---|---|---|
-| `/`, `/i/<id>` | `TasksPage.tsx`, `TaskList.tsx`, `TaskDetail.tsx` | `tasks` | Danh sách lọc theo dự án, người làm, nhóm trạng thái, tìm theo key/tiêu đề; chi tiết task |
+| `/`, `/i/<id>` | `TasksPage.tsx`, `TaskList.tsx`, `TaskDetail.tsx`, `JiraImport.tsx` | `tasks` | Danh sách lọc theo dự án, người làm, nhóm trạng thái, tìm theo key/tiêu đề; chi tiết task. Đầu cột danh sách, chỉ `tasks.admin` khi bật `tasks-jira`: "Nhập từ Jira" (chọn kết nối, JQL tuỳ chọn, chạy ngay, hiện số tạo/cập nhật/lỗi) và "Kéo trạng thái Jira" (mọi task đã nối hoặc một dự án) |
 | `/prs` | `PrsPage.tsx`, `PrCard.tsx` | `tasks-github` | PR của mọi repo đã gắn, lọc trạng thái, tìm; nút nối tài khoản GitHub |
 | `/history` | `HistoryPage.tsx` | `tasks-history` | Dòng thời gian theo dự án/task/loại, tìm toàn văn, thêm và sửa kế hoạch, quyết định, ghi chú |
 | `/releases`, `/releases/<id>` | `ReleasesPage.tsx`, `ReleasePage.tsx` | `tasks-history` | Danh sách release, tạo release mới, sửa nháp, publish, lịch sử sửa |
@@ -36,7 +36,13 @@ tắt thì thấy "Tính năng này chưa bật cho workspace này".
 ### Chi tiết task
 
 1. **Xung đột Jira** (`TaskConflicts.tsx`, khi bật `tasks-jira`): mỗi trường bị sửa ở cả hai phía hiện giá trị trước đó,
-   giá trị Copilot, giá trị Jira; bấm "Giữ giá trị Copilot" hoặc "Giữ giá trị Jira".
+   giá trị Copilot, giá trị Jira; bấm "Giữ giá trị Copilot" hoặc "Giữ giá trị Jira". Trạng thái không còn là trường
+   xung đột (D29).
+   **Khối Jira** (`TaskJira.tsx`, khi bật `tasks-jira` và task có issue Jira): key + link mở issue, tên kết nối, trạng thái
+   Jira (chỉ đọc, kèm nhóm và lúc đổi trên Jira) đặt cạnh trạng thái board để thấy hai giá trị độc lập, lúc đọc từ Jira lần
+   cuối. `tasks.admin` có nút "Kéo trạng thái Jira" (đọc lại issue ngay). `tasks.write` có "Đẩy trạng thái lên Jira": mở danh
+   sách transition Jira đang cho phép, chọn rồi "Đẩy lên Jira"; trạng thái board giữ nguyên; Jira từ chối thì hiện thông
+   điệp của Jira.
 2. **Form** (`TaskForm.tsx`): tiêu đề, mô tả Markdown, trạng thái, nhóm trạng thái, độ ưu tiên, người làm, hạn, ước lượng,
    story point, nhãn. Task vừa bị sửa nơi khác thì báo và cho tải lại.
 3. **Pull request** (`TaskPrs.tsx`, khi bật `tasks-github`): PR đã gắn (tự động hoặc tay), gắn tay theo repo + số PR, bỏ gắn.

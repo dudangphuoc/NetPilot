@@ -85,10 +85,12 @@ public static class TasksJiraFixScenarios
     private static async Task<string?> CreateRetry(RunsFixture f, JiraScenarioState s)
     {
         const string title = "Việc bị chặn ở Copilot";
+        s.Jira.AfterCreate = i => i.BrokenCreated = "not-a-time";
         var item = await f.As(f.Frank, m => m.Send(new CreateTaskItemCommand(f.Workspace, title, "", s.Project, "Blocked", "todo", null, null, null, null, null,
             [])).AsTask());
         await DrainAsync(f);
         var error = await TextAsync(f, $"SELECT last_error FROM tasks_jira.outbox WHERE item_id = '{item.Id}'");
+        foreach (var broken in s.Jira.Issues.Values.Where(i => i.Summary == title)) broken.BrokenCreated = null;
         await ExecAsync(f, "UPDATE tasks_jira.outbox SET next_at = now() - interval '1 minute'");
         await DrainAsync(f);
         var copies = s.Jira.Issues.Values.Count(i => i.Summary == title);
@@ -97,9 +99,9 @@ public static class TasksJiraFixScenarios
         await DrainAsync(f);
         var remote = s.Jira.Issues.Values.Single(i => i.Summary == title);
         var local = await ItemAsync(f, item.Id);
-        return Expect(error?.Contains("TASKS_JIRA_TRANSITION", StringComparison.Ordinal) == true, $"first push error: {error}")
+        return Expect(error?.Contains("TASKS_JIRA_PAYLOAD", StringComparison.Ordinal) == true, $"first push error: {error}")
             ?? Expect(copies == 1, $"{copies} Jira issues after a retry")
-            ?? Expect(remote.Status == "In Progress", $"remote status: {remote.Status}")
+            ?? Expect(remote.Status == "To Do" && local.Status == "In Progress", $"remote status: {remote.Status}, board status: {local.Status}")
             ?? Expect(local.Key == remote.Key, $"local key {local.Key}, Jira key {remote.Key}")
             ?? Expect(await OutboxAsync(f) == 0, "outbox not drained");
     }
@@ -107,22 +109,18 @@ public static class TasksJiraFixScenarios
     private static async Task<string?> History(RunsFixture f, JiraScenarioState s)
     {
         var issue = s.Jira.Add("JRA", "Lịch sử trạng thái");
-        List<(string Status, DateTimeOffset At)> expected = [("To Do", issue.Created)];
-        foreach (var to in new[] { "In Progress", "Review", "Done" })
-        {
-            s.Jira.Move(issue.Key, to);
-            expected.Add((to, s.Jira.Get(issue.Key).Updated));
-        }
+        foreach (var to in new[] { "In Progress", "Done", "Review" }) s.Jira.Move(issue.Key, to);
         var run = await RunAsync(f, s.Connection);
         var item = await ByKeyAsync(f, s, issue.Key);
         var events = (await EventsAsync(f, item.Id)).OrderBy(e => e.At).ThenBy(e => e.Id).ToList();
-        var status = events.Where(e => e.Field == "status").Select(e => (e.New?.Trim('"') ?? "", e.At)).ToList();
-        var category = events.Where(e => e.Field == "status_category").Select(e => (e.New?.Trim('"') ?? "", e.At)).ToList();
-        List<(string, DateTimeOffset)> categories = [("todo", expected[0].At), ("in_progress", expected[1].At), ("done", expected[3].At)];
+        var status = events.Where(e => e.Field is "status" or "status_category").Select(e => $"{e.Field}={e.New?.Trim('"')}@{e.At:HH:mm}").ToList();
+        var jira = await TextAsync(f, $"SELECT jira_status || '/' || jira_status_category FROM tasks_jira.links WHERE item_id = '{item.Id}'");
+        var created = $"{issue.Created:HH:mm}";
         return Expect(run.Status == "succeeded" && run.Created == 1, $"run: {run.Status} c={run.Created} {run.Error}")
-            ?? Expect(item is { Status: "Done", StatusCategory: "done" }, $"item: {item.Status}/{item.StatusCategory}")
-            ?? Expect(status.SequenceEqual(expected), $"status events: {string.Join(", ", status.Select(e => $"{e.Item1}@{e.At:HH:mm}"))}")
-            ?? Expect(category.SequenceEqual(categories), $"category events: {string.Join(", ", category.Select(e => $"{e.Item1}@{e.At:HH:mm}"))}");
+            ?? Expect(item is { Status: "To Do", StatusCategory: "todo" }, $"board: {item.Status}/{item.StatusCategory}")
+            ?? Expect(status.Order(StringComparer.Ordinal).SequenceEqual([$"status=To Do@{created}", $"status_category=todo@{created}"]), $"status events: {string.Join(", ", status)}")
+            ?? Expect(events.All(e => e.At == issue.Created), "import events do not carry the Jira creation time")
+            ?? Expect(jira == "Review/todo", $"Jira status on the link: {jira}");
     }
 
     private static async Task<string?> KeyClash(RunsFixture f, JiraScenarioState s)

@@ -114,23 +114,13 @@ public sealed class JiraPusher(JiraTransactions tx, JiraClientFactory clients, J
     private async Task PushFieldsAsync(JiraClient client, JiraConnectionRow c, JiraLinkRow link, JiraIssue remote, JiraReconciled reconciled, CancellationToken ct)
     {
         var push = reconciled.Merge.Push;
-        var body = JiraRemoteFields.Build(reconciled.Local, push.Where(f => f != JiraField.Status), c.StoryPointField);
+        var body = JiraRemoteFields.Build(reconciled.Local, push, c.StoryPointField);
         if (body.Count > 0) await client.UpdateIssueAsync(link.JiraId, body, ct);
-        if (push.Contains(JiraField.Status)) await TransitionAsync(client, remote, reconciled.Local[JiraField.Status], ct);
         var after = await FetchAsync(client, c, link.JiraId, ct) ?? remote;
         await tx.WriteAsync(sp => sp.GetRequiredService<JiraLinker>().PushedAsync(c, link.ItemId, after, push, reconciled.Local, ct), ct);
     }
 
-    private static async Task<bool> TransitionAsync(JiraClient client, JiraIssue issue, string? status, CancellationToken ct)
-    {
-        if (status is null || string.Equals(status, issue.Fields[JiraField.Status], StringComparison.OrdinalIgnoreCase)) return false;
-        var to = (await client.TransitionsAsync(issue.Id, ct)).FirstOrDefault(t => string.Equals(t.ToStatus, status, StringComparison.OrdinalIgnoreCase))
-            ?? throw new PreconditionException("TASKS_JIRA_TRANSITION", $"No Jira transition of {issue.Key} leads to the status {status}");
-        await client.TransitionAsync(issue.Id, to.Id, ct);
-        return true;
-    }
-
-    private static async Task<JiraIssue?> FetchAsync(JiraClient client, JiraConnectionRow c, string id, CancellationToken ct) =>
+    public static async Task<JiraIssue?> FetchAsync(JiraClient client, JiraConnectionRow c, string id, CancellationToken ct) =>
         await client.GetIssueAsync(id, JiraField.RequestedWith(c.StoryPointField), ct) is { } raw
             ? await JiraJournalFetch.CompleteAsync(client, JiraIssueParser.Parse(raw, c.StoryPointField), ct)
             : null;

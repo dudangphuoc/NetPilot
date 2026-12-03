@@ -8,7 +8,6 @@ function fieldLabel(field: string): string {
   switch (field) {
     case "title": return t("Tiêu đề");
     case "description": return t("Mô tả");
-    case "status": return t("Trạng thái");
     case "assignee": return t("Người nhận");
     case "priority": return t("Độ ưu tiên");
     case "due": return t("Hạn");

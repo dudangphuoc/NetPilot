@@ -53,7 +53,6 @@ public sealed class JiraRunner(JiraTransactions tx, JiraClientFactory clients, I
     private async Task<DateTimeOffset?> ImportAsync(JiraConnectionRow connection, JiraClaim claim, JiraTally tally, CancellationToken ct)
     {
         var client = clients.Open(connection);
-        var history = new JiraHistoryFetch(client);
         var jql = JiraQuery.Since(connection.Jql, connection.Cursor);
         var fields = JiraField.RequestedWith(connection.StoryPointField);
         DateTimeOffset? seen = null;
@@ -63,7 +62,7 @@ public sealed class JiraRunner(JiraTransactions tx, JiraClientFactory clients, I
             var page = await client.SearchAsync(jql, token, fields, PageSize, ct);
             foreach (var raw in page.Issues)
             {
-                if (await ApplyAsync(client, history, connection, raw, tally, ct) is { } u) seen = seen is { } s && s > u ? s : u;
+                if (await ApplyAsync(client, connection, raw, false, tally, ct) is { } u) seen = seen is { } s && s > u ? s : u;
                 if (++count < clients.Options.MaxIssuesPerRun) continue;
                 tally.Note = $"TASKS_JIRA_LIMIT: read {count} issues; the rest follows on the next run";
                 return seen;
@@ -75,16 +74,15 @@ public sealed class JiraRunner(JiraTransactions tx, JiraClientFactory clients, I
         return seen;
     }
 
-    private async Task<DateTimeOffset?> ApplyAsync(JiraClient client, JiraHistoryFetch history, JiraConnectionRow connection,
-        System.Text.Json.JsonElement raw, JiraTally tally, CancellationToken ct)
+    public async Task<DateTimeOffset?> ApplyAsync(JiraClient client, JiraConnectionRow connection, System.Text.Json.JsonElement raw, bool force, JiraTally tally,
+        CancellationToken ct)
     {
         JiraIssue? issue = null;
         try
         {
             issue = JiraIssueParser.Parse(raw, connection.StoryPointField);
             var parsed = await JiraJournalFetch.CompleteAsync(client, issue, ct);
-            if (!await LinkedAsync(connection, issue.Id, ct)) parsed = await history.CompleteAsync(parsed, ct);
-            tally.Count(await tx.WriteAsync(sp => sp.GetRequiredService<JiraIssueSync>().ApplyAsync(connection, parsed, false, ct), ct));
+            tally.Count(await tx.WriteAsync(sp => sp.GetRequiredService<JiraIssueSync>().ApplyAsync(connection, parsed, force, ct), ct));
             return issue.Updated;
         }
         catch (Exception e) when (!ct.IsCancellationRequested)
@@ -94,9 +92,6 @@ public sealed class JiraRunner(JiraTransactions tx, JiraClientFactory clients, I
             return issue?.Updated;
         }
     }
-
-    private async Task<bool> LinkedAsync(JiraConnectionRow connection, string jiraId, CancellationToken ct) =>
-        await tx.WriteAsync(sp => sp.GetRequiredService<IWriteSession>().LockLinkAsync(connection.WorkspaceId, connection.Id, jiraId, ct), ct) is not null;
 
     private async Task HoldAsync(JiraClaim claim, CancellationToken ct)
     {
