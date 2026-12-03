@@ -15,4 +15,5 @@ public sealed record TaskItemFields
     public TaskField<decimal?>? StoryPoints { get; init; }
     public string[]? Labels { get; init; }
     public TaskField<DateTimeOffset?>? DeletedRemoteAt { get; init; }
+    public TaskField<Guid?>? SprintId { get; init; }
 }

@@ -19,5 +19,6 @@ public static class ItemPatching
         StoryPoints = f.StoryPoints is { } points ? points.Value : row.StoryPoints,
         Labels = f.Labels ?? row.Labels,
         DeletedRemoteAt = f.DeletedRemoteAt is { } deleted ? deleted.Value : row.DeletedRemoteAt,
+        SprintId = f.SprintId is { } sprint ? sprint.Value : row.SprintId,
     };
 }

@@ -12,14 +12,15 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
     {
         RequireWritable(source);
         await RequireRefsAsync(d.WorkspaceId, d.ProjectId, d.AssigneePersonId, ct);
+        if (d.SprintId is { } sprint) await RequireSprintAsync(d.WorkspaceId, sprint, d.ProjectId, ct);
         var at = d.At ?? clock.UtcNow;
         var id = Ids.New();
         var key = d.Key ?? await NextKeyAsync(d.WorkspaceId, d.ProjectId, ct);
         if (d.Key is not null) await ReserveKeyAsync(d.WorkspaceId, d.Key.Trim(), id, ct);
         var row = ItemRules.Normalize(new ItemRow(id, d.WorkspaceId, d.ProjectId, key, d.Title, d.Description, d.Status, d.StatusCategory,
-            d.AssigneePersonId, d.ReporterPersonId, d.Priority, d.DueAt, d.EstimateSeconds, d.StoryPoints, d.Labels, null, at, at, 1));
+            d.AssigneePersonId, d.ReporterPersonId, d.Priority, d.DueAt, d.EstimateSeconds, d.StoryPoints, d.Labels, null, at, at, 1, d.SprintId));
         await KeyGuard.RunAsync(() => db.InsertItemAsync(row.Id, row.WorkspaceId, row.ProjectId, row.Key, row.Title, row.Description, row.Status, row.StatusCategory,
-            row.AssigneePersonId, row.ReporterPersonId, row.Priority, row.DueAt, row.EstimateSeconds, row.StoryPoints, row.Labels, at, ct));
+            row.AssigneePersonId, row.ReporterPersonId, row.Priority, row.DueAt, row.EstimateSeconds, row.StoryPoints, row.Labels, row.SprintId, at, ct));
         return await RecordAsync(ItemDiff.Compute(null, row), row, true, source, d.ActorPersonId, at, ct);
     }
 
@@ -33,11 +34,12 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
         if (fields.Count == 0) return null;
         if (next.ProjectId != current.ProjectId || next.AssigneePersonId != current.AssigneePersonId)
             await RequireRefsAsync(next.WorkspaceId, next.ProjectId, next.AssigneePersonId, ct);
+        if (next.SprintId != current.SprintId && next.SprintId is { } sprint) await RequireSprintAsync(next.WorkspaceId, sprint, next.ProjectId, ct);
         if (next.Key != current.Key) await ReserveKeyAsync(next.WorkspaceId, next.Key, next.Id, ct);
         var at = patch.At ?? clock.UtcNow;
         var updated = await KeyGuard.RunAsync(() => db.UpdateItemAsync(next.WorkspaceId, next.Id, current.Version, next.Key, next.ProjectId, next.Title, next.Description, next.Status,
             next.StatusCategory, next.AssigneePersonId, next.Priority, next.DueAt, next.EstimateSeconds, next.StoryPoints, next.Labels, next.DeletedRemoteAt,
-            at, ct));
+            next.SprintId, at, ct));
         if (updated == 0) throw new ConcurrencyConflictException();
         return await RecordAsync(fields, next with { Version = current.Version + 1, UpdatedAt = at }, false, source, patch.ActorPersonId, at, ct);
     }
@@ -51,8 +53,8 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
         foreach (var target in targets) await target.EnqueueAsync(change, source, ct);
         var reference = TasksJson.Of(new TaskTimelineRef(row.Id, row.Key, row.Version, [.. fields.Select(f => f.Field)]));
         var body = created ? $"**{row.Key}** {row.Title}: created" : $"**{row.Key}** {row.Title}: {string.Join(", ", fields.Select(f => f.Field))}";
-        foreach (var sink in sinks)
-            await sink.AppendAsync(db, row.WorkspaceId, row.ProjectId, row.Id, created ? "task.created" : "task.updated", reference, body, actor, at, ct);
+        var kind = created ? "task.created" : fields.Any(f => f.Field == "sprint_id") ? "task.sprint_changed" : "task.updated";
+        foreach (var sink in sinks) await sink.AppendAsync(db, row.WorkspaceId, row.ProjectId, row.Id, kind, reference, body, actor, at, ct);
         return change;
     }
 
@@ -74,6 +76,12 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
     {
         if (!await db.ItemRefsExistAsync(workspaceId, projectId, assigneePersonId, ct))
             throw new ValidationException(new Dictionary<string, string> { ["refs"] = "Project or assignee does not belong to this workspace" });
+    }
+
+    private async Task RequireSprintAsync(Guid workspaceId, Guid sprintId, Guid? projectId, CancellationToken ct)
+    {
+        if (!await db.SprintAssignableAsync(workspaceId, sprintId, projectId, ct))
+            throw new ValidationException(new Dictionary<string, string> { ["sprint_id"] = "Sprint is not open in this workspace or belongs to another project" });
     }
 
     private void RequireWritable(string source)

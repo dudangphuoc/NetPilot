@@ -80,6 +80,29 @@ Lõi đăng ký bản rỗng bằng `TryAddScoped`; feature đăng ký `AddScope
 `kind` gửi vào sink phải là `<base>` hoặc `<base>.<snake_case>` với base ∈ `plan, decision, note, task, pr, review, merge, release`;
 kind khác hoặc `refJson` không phải JSON: sink của History ghi cảnh báo và bỏ qua mục đó, không làm rollback transaction của bên gửi (TASK-15). Bên gửi vẫn phải gửi kind đúng; khoá ngoại `project_id`/`item_id` sai vẫn làm lỗi transaction.
 
+### 5a. Sprint (D30)
+
+Sprint chỉ tạo ở site, không nhập từ Jira. Bảng `tasks.sprints` (`db/tasks/202612072000_sprints.sql`): `workspace_id`,
+`project_id` (null = cả workspace), `name` (1–120), `starts_on` ≤ `ends_on` (kiểu `date`), `state` `planned|active|closed`,
+`closed_at` (có đúng khi `closed`). Task có cột `items.sprint_id` (khoá ngoại `(workspace_id, sprint_id)`, null = backlog),
+nên một task thuộc tối đa một sprint và không trỏ được sang sprint của workspace khác.
+
+| RPC (`TasksService`) | Quyền | Việc |
+|---|---|---|
+| `ListTaskSprints` | `tasks.read` | Sprint của workspace (lọc dự án = sprint của dự án + sprint cả workspace), `active` trước, rồi `planned`, rồi `closed`; `include_closed` |
+| `CreateTaskSprint` | `tasks.write` | Tạo, trạng thái `planned` (mặc định) hoặc `active`; dự án phải thuộc workspace |
+| `UpdateTaskSprint` | `tasks.write` | Sửa tên, ngày, `planned`↔`active`; sprint đã đóng → `TASKS_SPRINT_CLOSED` |
+| `CloseTaskSprint` | `tasks.write` | Đóng; task giữ nguyên `sprint_id`; đóng lần hai → `TASKS_SPRINT_CLOSED` |
+| `UpdateTaskItem.sprint_id` / `clear_fields: ["sprint_id"]` | `tasks.write` | Gán / bỏ gán task (qua `ItemWriter`, có `expected_version`) |
+| `CreateTaskItem.sprint_id` | `tasks.write` | Tạo task thẳng vào sprint |
+| `ListTaskItems.sprint_id` / `backlog` | `tasks.read` | Task của một sprint / task chưa gán sprint (`backlog` thắng) |
+
+Gán sprint chỉ nhận sprint chưa đóng, cùng workspace, và là sprint cả workspace hoặc cùng dự án với task; sai thì
+`VALIDATION_FAILED` trường `sprint_id`. Kiểm này chỉ chạy khi `sprint_id` đổi, nên đồng bộ Jira đổi dự án của task không
+bị chặn. Đổi sprint ghi sự kiện trường `sprint_id` vào `item_events` và gửi sink kind `task.sprint_changed` (thay cho
+`task.updated` khi `sprint_id` nằm trong các trường đổi). `JiraSyncTarget` bỏ qua `sprint_id` (không có ánh xạ trường Jira).
+Sprint không có quyền riêng: đọc theo `tasks.read`, ghi theo `tasks.write`.
+
 Bình luận và worklog: lõi đã có `TaskJournal` (chỉ thêm, không sửa) và Jira đồng bộ hai chiều; RPC và giao diện đang làm ở W8d, trang này sẽ cập nhật khi xong.
 
 ## 6. Đồng bộ Jira hai chiều

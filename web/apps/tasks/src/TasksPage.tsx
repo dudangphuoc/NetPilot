@@ -1,16 +1,18 @@
 import { TaskList } from "./TaskList";
 import { TaskDetail } from "./TaskDetail";
-import { cx, t } from "@copilot/ui";
+import { cx } from "@copilot/ui";
 
 export function TasksPage({ itemId }: { itemId?: string }) {
   return (
     <div className="flex min-h-0 flex-1">
-      <section className={cx("min-h-0 w-full shrink-0 overflow-y-auto border-r border-line lg:w-96", itemId && "hidden lg:block")}>
-        <TaskList activeId={itemId} />
+      <section className={cx("min-h-0 overflow-y-auto", itemId ? "hidden shrink-0 border-r border-line lg:block lg:w-80 xl:w-96" : "w-full min-w-0 flex-1")}>
+        <TaskList activeId={itemId} compact={!!itemId} />
       </section>
-      <section className={cx("flex min-h-0 min-w-0 flex-1", !itemId && "hidden lg:flex")}>
-        {itemId ? <TaskDetail key={itemId} itemId={itemId} /> : <div className="grid flex-1 place-items-center text-sm text-fg-subtle">{t("Chọn một task để xem chi tiết.")}</div>}
-      </section>
+      {itemId && (
+        <section className="flex min-h-0 min-w-0 flex-1">
+          <TaskDetail key={itemId} itemId={itemId} />
+        </section>
+      )}
     </div>
   );
 }
