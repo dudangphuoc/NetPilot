@@ -92,7 +92,7 @@ public static class TasksP13W3Scenarios
         var team = await f.As(f.Frank, m => m.Query(new RenderReportLayoutQuery(p.Id, PresetSync("team-workflow"), Today(f), 7, false)).AsTask());
         var (weeklyText, _) = await ExtractAsync(http, weekly);
         var (_, teamPages) = await ExtractAsync(http, team);
-        string[] headings = ["Decisions needed", "Commitments at risk", "Delivered this period", "Next commitments"];
+        string[] headings = ["Decisions needed", "Problems, date changes and recovery", "Delivered this week", "Next commitments"];
         return Expect(weeklyText.Contains("Page 1 of", StringComparison.Ordinal), $"no page numbers: {Cut(weeklyText)}")
             ?? Expect(headings.All(h => weeklyText.Contains(h, StringComparison.Ordinal)), $"headings missing: {Cut(weeklyText)}")
             ?? Expect(teamPages >= 2, $"team-workflow pages: {teamPages}");

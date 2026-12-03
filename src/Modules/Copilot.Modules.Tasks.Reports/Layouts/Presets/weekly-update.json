@@ -31,7 +31,7 @@
     {
       "id": "wu-period",
       "type": "paragraph",
-      "text": "Period {{period.start}} to {{period.end}}"
+      "text": "Week ending {{period.end}}"
     },
     {
       "id": "wu-banner",
@@ -66,7 +66,7 @@
       "type": "heading",
       "level": 2,
       "numbered": true,
-      "text": "Commitments at risk"
+      "text": "Problems, date changes and recovery"
     },
     {
       "id": "wu-commitments",
@@ -76,16 +76,16 @@
       },
       "columns": [
         {
-          "header": "Item",
+          "header": "Workstream / owner",
           "field": "title"
         },
         {
-          "header": "Forecast",
-          "field": "forecast"
+          "header": "Commitment → forecast",
+          "field": "shift"
         },
         {
-          "header": "Reason",
-          "field": "forecast reason"
+          "header": "Problem and next action",
+          "field": "detail"
         }
       ]
     },
@@ -94,7 +94,7 @@
       "type": "heading",
       "level": 2,
       "numbered": true,
-      "text": "Delivered this period"
+      "text": "Delivered this week"
     },
     {
       "id": "wu-delivered",

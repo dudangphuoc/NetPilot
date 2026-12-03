@@ -14,7 +14,7 @@ public sealed class LayoutDataSet(ProjectDetailRow? project, LayoutPeriod period
 
     public static readonly string[] ItemSources = ["items", "decisions", "commitments", "delivered", "next_commitments"];
 
-    private static readonly string[] Builtins = ["key", "title", "status", "detail", "project"];
+    private static readonly string[] Builtins = ["key", "title", "status", "detail", "project", "shift"];
 
     public ProjectDetailRow? Project => project;
 
@@ -66,7 +66,7 @@ public sealed class LayoutDataSet(ProjectDetailRow? project, LayoutPeriod period
         "items" => [.. items.Select(i => i.Row())],
         "health_counts" => [.. Health.Select(h => Map(("health", h.Label), ("count", Counts()[h.Key].ToString(CultureInfo.InvariantCulture))))],
         "decisions" => [.. items.Where(Decision).Select(i => i.Row(i.Value("decision")))],
-        "commitments" => [.. items.Where(Slipping).Select(i => i.Row(i.Value("forecast reason")))],
+        "commitments" => [.. items.Where(Slipping).Select(Commitment)],
         "delivered" => [.. items.Where(i => i.Done && Within(i.UpdatedAt)).Select(i => i.Row())],
         "next_commitments" => [.. items.Where(Upcoming).Select(i => i.Row(i.Value("commitment")))],
         "changes" => [.. changes.Select(c => Map(("key", c.Key), ("title", c.Title), ("change", c.Change), ("detail", c.Change)))],
@@ -98,6 +98,13 @@ public sealed class LayoutDataSet(ProjectDetailRow? project, LayoutPeriod period
 
     private static Dictionary<string, string> Map(params (string Key, string Value)[] pairs) =>
         pairs.ToDictionary(p => p.Key, p => p.Value, StringComparer.OrdinalIgnoreCase);
+
+    private static Dictionary<string, string> Commitment(LayoutItem i)
+    {
+        var row = i.Row(i.Value("forecast reason"));
+        row["shift"] = $"{i.Value("commitment")} → {i.Value("forecast")}";
+        return row;
+    }
 
     private static bool Decision(LayoutItem i) => !i.Done && i.Value("decision").Length > 0;
 
