@@ -26,7 +26,7 @@ public sealed class RunsFixture : IAsyncDisposable
     public RunsFixture(ScratchDatabase db)
     {
         _db = db;
-        var config = new ConfigurationBuilder().AddInMemoryCollection([new("Security:TokenPepper", "scenario-pepper-0123456789-0123456789"), new("Mcp:ApprovalWaitSeconds", "4"), new("Knowledge:AllowPrivateConnectorHosts", "true"),
+        var config = new ConfigurationBuilder().AddInMemoryCollection([new("Security:TokenPepper", "scenario-pepper-0123456789-0123456789"), new("Mcp:ApprovalWaitSeconds", "4"), new("Knowledge:AllowPrivateConnectorHosts", "true"), new("Sandbox:Url", Sandbox.BaseUri.ToString()),
                 new("Security:SecretKeys", "1:" + Convert.ToBase64String("scenario-secretbox-key-32-bytes!"u8.ToArray()))])
             .AddEnvironmentVariables().Build();
         var services = new ServiceCollection();
@@ -49,6 +49,7 @@ public sealed class RunsFixture : IAsyncDisposable
         Copilot.Modules.Knowledge.KnowledgeModule.Register(services, config);
         RunsModule.Register(services, config);
         Copilot.Modules.Tasks.TasksModule.Register(services, config);
+        Copilot.Modules.Tasks.Reports.ReportsModule.Register(services, config);
         services.AddCopilotMafAgent("maf-ops", ctx => ctx.ChatClient.AsAIAgent(instructions: "Bạn là trợ lý MAF.", tools: [.. ctx.Tools]), ["ticket_*", "weather_*"]);
         Copilot.Modules.Maf.MafModule.Register(services, config);
         _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
@@ -60,6 +61,8 @@ public sealed class RunsFixture : IAsyncDisposable
         new Copilot.Modules.Maf.Remote.RunnerAgentLoader(Runner, Get<Copilot.Modules.Maf.Remote.RunnerCallbacks>(), Get<Copilot.Modules.Maf.MafRegistry>(),
             Microsoft.Extensions.Logging.Abstractions.NullLogger<Copilot.Modules.Maf.Remote.RunnerAgentLoader>.Instance).LoadAsync(CancellationToken.None).GetAwaiter().GetResult();
     }
+
+    public FakeHttpServer Sandbox { get; } = new FakeHttpServer { Handler = TasksReportsScenarios.FakeSandbox }.Start();
 
     public ModelSlot Model { get; } = new();
     public Guid Gina { get; } = Guid.CreateVersion7();
@@ -133,5 +136,9 @@ public sealed class RunsFixture : IAsyncDisposable
         return events;
     }
 
-    public ValueTask DisposeAsync() => _services.DisposeAsync();
+    public async ValueTask DisposeAsync()
+    {
+        await _services.DisposeAsync();
+        await Sandbox.DisposeAsync();
+    }
 }
