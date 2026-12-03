@@ -702,3 +702,9 @@ Mỗi wave một khối: `### Wn — <ngày>`, commit, output checklist, dòng `
 - DEVIATION: W16 bộ lọc server chỉ lưu vào view (rpc không nhận filter tạm): `admin` sửa và lưu bộ lọc, tuỳ chọn view (kiểu hiển thị, nhóm/cột, sắp xếp, trường hiện, trường ngày, zoom); vai khác tìm cục bộ theo key/tiêu đề trong dữ liệu đã tải.
 - DEVIATION: W16 kéo thả board ghi `SetItemFieldValue` trên trường cột (cột rỗng = xoá giá trị); cột `assignee` ghi `UpdateTaskItem.assignee_person_id`. Roadmap kéo đầu thanh chỉ khi cả hai trường là `date`; roadmap theo iteration chỉ đọc.
 - DEVIATION: W16 task cha/con trong `TaskFields.tsx` chọn từ 200 task đầu của project (`ListTaskItems`); con đếm ở client từ cùng danh sách. Iteration: thanh iteration mở (thêm qua `AddIteration`, sửa/đóng qua rpc sprint có sẵn); `SprintSelect` trong `TaskForm` chỉ liệt kê iteration của trường Iteration.
+
+### W18 — 2026-12-03
+- Tài liệu: `ab3c64b` (13-quan-ly-task, 04-trang-task, C-63, 02-k3s-prod §7).
+- Máy build: build 0 lỗi; CodeGate 0; `strip-comments --assert` 0; i18n 1926 key ok.
+- Toàn bộ kịch bản: 336/342. 6 FAIL do môi trường: lượt chạy truyền `none` thay cho thư mục Prompts của `../agentic-assistant` nên thiếu template và `policies/` (agentic_assistant_templates_render, policy_*, maf_*policy_deny_once). Không liên quan task.
+- `(stack)` lượt 4: image AOT `p11s4`, `/chat/` `/tasks/` `/admin-dashboard/` 200, log node không lỗi; stack và image đã gỡ.
