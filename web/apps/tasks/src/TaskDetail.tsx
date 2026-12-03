@@ -5,6 +5,7 @@ import { api, errorMessage } from "@copilot/client";
 import { ErrorBox, RelTime, Skeleton, t, useWorkspaceId } from "@copilot/ui";
 import { TaskForm } from "./TaskForm";
 import { TaskEvents } from "./TaskEvents";
+import { TaskJournal } from "./TaskJournal";
 import { ChatWidget } from "./ChatWidget";
 import { TaskPrs } from "./TaskPrs";
 import { TaskConflicts } from "./TaskConflicts";
@@ -31,6 +32,7 @@ export function TaskDetail({ itemId }: { itemId: string }) {
             {on("tasks-jira") && <TaskConflicts itemId={row.id} onResolved={() => void item.refetch()} />}
             <TaskForm key={`${row.id}:${row.version}`} item={row} onReload={() => void item.refetch()} />
             {on("tasks-github") && <TaskPrs itemId={row.id} />}
+            <TaskJournal itemId={row.id} />
             <TaskEvents itemId={row.id} version={row.version} />
           </>
         )}

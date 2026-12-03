@@ -90,7 +90,7 @@ public static partial class TasksSql
 
     [SqlQuery("Tasks/InsertWorklog.sql")]
     public static partial Task<int> InsertWorklogAsync(this IWriteSession db, Guid id, Guid workspaceId, Guid itemId, Guid? personId, int seconds,
-        DateTimeOffset startedAt, string source, string? externalId, CancellationToken ct);
+        DateTimeOffset startedAt, string source, string? externalId, string note, CancellationToken ct);
 
     [SqlQuery("Tasks/ListComments.sql")]
     public static partial Task<List<CommentRow>> ListCommentsAsync(this IReadSession db, Guid workspaceId, Guid itemId, int limit, CancellationToken ct);
