@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, FileDown, RefreshCw } from "lucide-react";
 import { api, errorMessage, type TaskQualitySnapshot } from "@copilot/client";
-import { Empty, ErrorBox, Field, PageHeader, Skeleton, t, useCan, useWorkspaceId } from "@copilot/ui";
+import { Empty, ErrorBox, Field, PageHeader, Skeleton, t, useWorkspaceId } from "@copilot/ui";
 import { usePeople } from "./taskData";
+import { useProjectCan } from "./projectCan";
 
 const METRICS = ["done_count", "cycle_time_median_hours", "on_time_rate", "reopen_rate", "changes_requested_rounds_avg"] as const;
 
@@ -50,7 +51,7 @@ function toRows(snapshots: TaskQualitySnapshot[], name: (id: string) => string):
 
 export function StatsPage() {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const { people, name } = usePeople();
   const [from, setFrom] = useState(() => monthOf(new Date(), -5));
   const [to, setTo] = useState(() => monthOf(new Date()));

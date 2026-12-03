@@ -5,6 +5,7 @@
   "scripts": {
     "gen": "buf generate ../proto --template buf.gen.yaml",
     "i18n": "node scripts/i18n-check.mjs",
+    "perm": "node scripts/tasks-perm-check.mjs",
     "typecheck": "tsc --noEmit -p apps/admin-dashboard && tsc --noEmit -p apps/chat && tsc --noEmit -p apps/tasks && tsc --noEmit -p apps/landing",
     "build": "npm run build:admin && npm run build:chat && npm run build:tasks && npm run build:landing",
     "build:landing": "tsc --noEmit -p apps/landing && vite build --config apps/landing/vite.config.ts",

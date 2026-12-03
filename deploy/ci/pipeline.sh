@@ -53,7 +53,7 @@ verify > "$C/verify-$$.log" 2>&1 & VERIFY=$!
 
 run --cpus=4 -w "$C/ws/aot/web" "$IMG" sh -c 'h=$(sha256sum package-lock.json | cut -c1-16)
   [ "$(cat node_modules/.lockhash 2>/dev/null)" = "$h" ] || { npm ci --no-audit --no-fund --loglevel=error && echo "$h" > node_modules/.lockhash; }
-  node scripts/i18n-check.mjs && node scripts/strip-comments.mjs --assert && npx tsc --noEmit -p apps/admin-dashboard && npx tsc --noEmit -p apps/chat && npx tsc --noEmit -p apps/tasks && npx tsc --noEmit -p apps/landing \
+  node scripts/i18n-check.mjs && node scripts/strip-comments.mjs --assert && node scripts/tasks-perm-check.mjs && npx tsc --noEmit -p apps/admin-dashboard && npx tsc --noEmit -p apps/chat && npx tsc --noEmit -p apps/tasks && npx tsc --noEmit -p apps/landing \
   && npx vite build --config apps/admin-dashboard/vite.config.ts --logLevel error && npx vite build --config apps/chat/vite.config.ts --logLevel error && npx vite build --config apps/tasks/vite.config.ts --logLevel error && npx vite build --config apps/landing/vite.config.ts --logLevel error'
 step "AOT publish"
 run --cpus=8 -w "$C/ws/aot" "$IMG" sh -c "rm -rf $C/out && \

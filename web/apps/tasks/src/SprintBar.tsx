@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import type { ProjectField, TaskSprint } from "@copilot/client";
-import { cx, t, useCan } from "@copilot/ui";
+import { cx, t } from "@copilot/ui";
 import { sprintRange, sprintStateLabel } from "./SprintData";
 import { SprintSheet } from "./SprintSheet";
+import { useProjectCan } from "./projectCan";
 
 export function SprintBar({ projectId, field, iterations }: { projectId: string; field: ProjectField; iterations: TaskSprint[] }) {
-  const can = useCan();
+  const can = useProjectCan();
   const write = can("tasks.write");
   const [editing, setEditing] = useState<TaskSprint | "new" | null>(null);
   const open = iterations.filter((s) => s.state !== "closed").sort((a, b) => a.startsOn.localeCompare(b.startsOn));

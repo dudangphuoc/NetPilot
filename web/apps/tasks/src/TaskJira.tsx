@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, RefreshCw, Send } from "lucide-react";
 import { api, errorMessage, type TaskJiraLink } from "@copilot/client";
-import { Badge, Card, ErrorBox, RelTime, t, useCan, useWorkspaceId } from "@copilot/ui";
+import { Badge, Card, ErrorBox, RelTime, t, useWorkspaceId } from "@copilot/ui";
 import { categoryLabel } from "./taskData";
+import { useProjectCan } from "./projectCan";
 
 function tone(category: string) {
   return category === "done" ? "emerald" : category === "in_progress" ? "sky" : "slate";
@@ -11,7 +12,7 @@ function tone(category: string) {
 
 export function TaskJira({ itemId, boardStatus, boardCategory, onChanged }: { itemId: string; boardStatus: string; boardCategory: string; onChanged: () => void }) {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const queries = useQueryClient();
   const link = useQuery({ queryKey: ["task-jira-link", ws, itemId], queryFn: () => api.tasksJira.getTaskJiraLink({ workspaceId: ws, itemId }), enabled: !!ws });
   const refresh = () => { void queries.invalidateQueries({ queryKey: ["task-jira-link", ws, itemId] }); void queries.invalidateQueries({ queryKey: ["jira-conflicts", ws] }); onChanged(); };

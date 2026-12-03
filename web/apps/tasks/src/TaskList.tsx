@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { MoreHorizontal } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { api, errorMessage, errorReason, type ProjectItemGroup, type ProjectView, type TaskItem } from "@copilot/client";
-import { Empty, ErrorBox, Skeleton, t, useCan, useWorkspaceId } from "@copilot/ui";
+import { Empty, ErrorBox, Skeleton, t, useWorkspaceId } from "@copilot/ui";
 import { useProject } from "./ProjectScope";
 import { isProjectAdmin } from "./features";
 import { readStored, useFields, useInvalidateItems, usePeople, useSetFieldValue, useViewItems, useViews, viewKey, writeStored, type FieldInput } from "./taskData";
@@ -15,6 +15,7 @@ import { ViewTable } from "./ViewTable";
 import { ViewBoard } from "./ViewBoard";
 import { RoadmapView } from "./RoadmapView";
 import { JiraMenuItems, JiraSheet, type JiraSheetKind } from "./JiraImport";
+import { useProjectCan } from "./projectCan";
 
 export function useCurrentView(viewId?: string) {
   const project = useProject();
@@ -27,7 +28,7 @@ export function useCurrentView(viewId?: string) {
 
 export function TaskList({ viewId, activeId }: { viewId?: string; activeId?: string }) {
   const project = useProject();
-  const can = useCan();
+  const can = useProjectCan();
   const admin = isProjectAdmin(project.myRole);
   const { views, view, loading, error } = useCurrentView(viewId);
   return (

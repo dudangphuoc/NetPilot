@@ -2,15 +2,16 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { api, errorMessage, type TaskItem } from "@copilot/client";
-import { Card, ErrorBox, Field, t, useCan, useWorkspaceId } from "@copilot/ui";
+import { Card, ErrorBox, Field, t, useWorkspaceId } from "@copilot/ui";
 import { EDITABLE_KINDS, useFields, useInvalidateItems, usePeople, useSetFieldValue } from "./taskData";
 import { useSprints } from "./SprintData";
 import { ViewFieldCell } from "./ViewFieldCell";
+import { useProjectCan } from "./projectCan";
 
 const SHOWN = new Set<string>([...EDITABLE_KINDS, "sub_issues_progress"]);
 
 export function TaskFields({ item, projectId }: { item: TaskItem; projectId: string }) {
-  const can = useCan();
+  const can = useProjectCan();
   const { fields, error } = useFields(projectId);
   const { sprints } = useSprints(projectId);
   const { name } = usePeople();

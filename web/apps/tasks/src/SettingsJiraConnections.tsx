@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage, type JiraConnection } from "@copilot/client";
-import { Badge, Card, Empty, ErrorBox, RelTime, Skeleton, StatusBadge, t, useCan, useWorkspaceId } from "@copilot/ui";
+import { Badge, Card, Empty, ErrorBox, RelTime, Skeleton, StatusBadge, t, useWorkspaceId } from "@copilot/ui";
 import { SettingsJiraForm } from "./SettingsJiraForm";
 import { SettingsJiraRuns } from "./SettingsJiraRuns";
+import { useProjectCan } from "./projectCan";
 
 export function SettingsJiraConnections() {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const list = useQuery({ queryKey: ["jira-connections", ws], queryFn: () => api.tasksJira.listJiraConnections({ workspaceId: ws }), enabled: !!ws });
   const [editing, setEditing] = useState<JiraConnection | "new" | null>(null);
   const rows = list.data?.connections ?? [];
@@ -28,7 +29,7 @@ export function SettingsJiraConnections() {
 
 function ConnectionRow({ connection: c, onEdit }: { connection: JiraConnection; onEdit: () => void }) {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const queries = useQueryClient();
   const [showRuns, setShowRuns] = useState(false);
   const test = useMutation({ mutationFn: () => api.tasksJira.testJiraConnection({ workspaceId: ws, id: c.id }) });

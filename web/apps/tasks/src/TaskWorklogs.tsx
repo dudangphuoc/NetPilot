@@ -2,9 +2,10 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { timestampDate, timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { api, errorMessage, type TaskWorklog } from "@copilot/client";
-import { Empty, ErrorBox, Field, Skeleton, t, useCan, useWorkspaceId } from "@copilot/ui";
+import { Empty, ErrorBox, Field, Skeleton, t, useWorkspaceId } from "@copilot/ui";
 import { SourceBadge } from "./SourceBadge";
 import { PushRefused } from "./TaskComments";
+import { useProjectCan } from "./projectCan";
 
 const hoursOf = (seconds: number) => Math.round((seconds / 3600) * 100) / 100;
 
@@ -15,7 +16,7 @@ function today(): string {
 
 export function TaskWorklogs({ itemId }: { itemId: string }) {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const logs = useQuery({ queryKey: ["task-worklogs", ws, itemId], queryFn: () => api.tasks.listTaskWorklogs({ workspaceId: ws, itemId, limit: 1000 }), enabled: !!ws });
   const rows = logs.data?.worklogs ?? [];
   const total = rows.reduce((sum, w) => sum + w.seconds, 0);

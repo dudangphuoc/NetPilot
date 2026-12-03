@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage, type TaskGitHubSettings } from "@copilot/client";
-import { Badge, Card, ErrorBox, Field, RelTime, Skeleton, StatusBadge, t, useCan, useGitHubSettings, useWorkspaceId } from "@copilot/ui";
+import { Badge, Card, ErrorBox, Field, RelTime, Skeleton, StatusBadge, t, useGitHubSettings, useWorkspaceId } from "@copilot/ui";
 import { SettingsGitHubTest } from "./SettingsGitHubTest";
+import { useProjectCan } from "./projectCan";
 
 export function SettingsGitHubMode() {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const queries = useQueryClient();
   const settings = useGitHubSettings();
   const s = settings.data?.settings;

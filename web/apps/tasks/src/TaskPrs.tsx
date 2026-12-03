@@ -2,12 +2,13 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Unlink } from "lucide-react";
 import { api, errorMessage } from "@copilot/client";
-import { Card, Empty, ErrorBox, Skeleton, t, useCan, useWorkspaceId } from "@copilot/ui";
+import { Card, Empty, ErrorBox, Skeleton, t, useWorkspaceId } from "@copilot/ui";
 import { PrCard, PrConnectNotice, useRepos } from "./PrCard";
+import { useProjectCan } from "./projectCan";
 
 export function TaskPrs({ itemId }: { itemId: string }) {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const queries = useQueryClient();
   const { repos, byId } = useRepos();
   const refresh = () => { void queries.invalidateQueries({ queryKey: ["task-prs", ws, itemId] }); void queries.invalidateQueries({ queryKey: ["task-workspace-prs"] }); };

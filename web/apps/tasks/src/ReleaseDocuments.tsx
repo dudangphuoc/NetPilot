@@ -3,10 +3,11 @@ import { useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Sparkles } from "lucide-react";
 import { api, errorMessage, type TaskRelease, type TaskReleaseDocument } from "@copilot/client";
-import { Card, ConfirmDialog, ErrorBox, Field, RelTime, Skeleton, Tabs, t, useCan, useWorkspaceId } from "@copilot/ui";
+import { Card, ConfirmDialog, ErrorBox, Field, RelTime, Skeleton, Tabs, t, useWorkspaceId } from "@copilot/ui";
 import { Markdown } from "./Markdown";
 import { MarkdownEditor } from "./MarkdownEditor";
 import { useProject } from "./ProjectScope";
+import { useProjectCan } from "./projectCan";
 
 export type ReleaseKind = { key: string; label: string };
 
@@ -38,7 +39,7 @@ export function ReleaseDocuments({ release, kinds }: { release: TaskRelease; kin
 
 export function ReleaseMeta({ release }: { release: TaskRelease }) {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const reload = useReleaseReload(release);
   const [title, setTitle] = useState(release.title);
   const [notes, setNotes] = useState(release.manualNotes);
@@ -84,7 +85,7 @@ function useReleaseReload(release: TaskRelease) {
 
 function DraftDocs({ release, kinds, docs, tab }: { release: TaskRelease; kinds: ReleaseKind[]; docs: TaskReleaseDocument[]; tab: string }) {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const reload = useReleaseReload(release);
   const saved = bodiesOf(kinds, docs);
   const [bodies, setBodies] = useState<Bodies>(saved);

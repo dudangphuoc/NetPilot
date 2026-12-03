@@ -2,11 +2,12 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { api, errorMessage, type TaskRelease } from "@copilot/client";
-import { Card, ErrorBox, RelTime, Skeleton, t, useCan, useWorkspaceId } from "@copilot/ui";
+import { Card, ErrorBox, RelTime, Skeleton, t, useWorkspaceId } from "@copilot/ui";
 import { Markdown } from "./Markdown";
 import { useProject } from "./ProjectScope";
 import { ReleaseDocuments, ReleaseMeta, type ReleaseKind } from "./ReleaseDocuments";
 import { day, ReleaseBadge } from "./ReleasesPage";
+import { useProjectCan } from "./projectCan";
 
 const kinds: ReleaseKind[] = [
   { key: "changes", label: "Thay đổi" },
@@ -45,7 +46,7 @@ export function ReleasePage({ releaseId }: { releaseId: string }) {
 
 function Published({ release }: { release: TaskRelease }) {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const navigate = useNavigate();
   const projectId = useProject().id;
   const revise = useMutation({

@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage, errorReason, type TaskHistoryEntry } from "@copilot/client";
-import { Badge, Empty, ErrorBox, PageHeader, RelTime, Skeleton, t, useCan, useWorkspaceId } from "@copilot/ui";
+import { Badge, Empty, ErrorBox, PageHeader, RelTime, Skeleton, t, useWorkspaceId } from "@copilot/ui";
 import { Markdown } from "./Markdown";
 import { MarkdownEditor } from "./MarkdownEditor";
 import { usePeople, useProjects } from "./taskData";
+import { useProjectCan } from "./projectCan";
 
 const PAGE = 50;
 const MANUAL = ["plan", "decision", "note"] as const;
@@ -39,7 +40,7 @@ function useTaskOptions(projectId: string) {
 
 export function HistoryPage() {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const projects = useProjects();
   const [projectId, setProjectId] = useState("");
   const [itemId, setItemId] = useState("");
@@ -134,7 +135,7 @@ function AddEntry({ projectId, itemId }: { projectId: string; itemId: string }) 
 
 function Entry({ entry, taskKey }: { entry: TaskHistoryEntry; taskKey: string }) {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const queries = useQueryClient();
   const { name } = usePeople();
   const [editing, setEditing] = useState(false);

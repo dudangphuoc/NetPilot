@@ -284,3 +284,12 @@ Reviewer đọc diff theo commit range, không build lại. Chỉ trả lỗi ch
 - DEVIATION: member thêm/đổi role/gỡ/chuyển owner đi qua `Access/ProjectMembers.cs` (không nằm trong Ownership) — notify `member` đặt ở `SetAsync`/`RemoveAsync` của file này — một chỗ phủ cả ba handler, không wave nào khác chạm `Access/*.cs`.
 - DEVIATION: `UpdateTaskProject`/`CloseTaskProject` phát kind `member` — D6 không có kind `project`; web map `member` → `["task-project", projectId]` đúng key cần làm mới — ít bề mặt hơn thêm kind mới.
 - DEVIATION: `WatchProject` kiểm quyền qua `GetTaskProjectQuery` (chính là `ProjectAccess.RequireAsync(Read)`) — endpoint chỉ dispatch qua mediator. `[SqlQuery]` khai ở `Live/TaskEventSql.cs` (file mới trong `Live/`).
+
+### W3 — 2026-12-03, base 2264354 (merge feat/task-projects, BUILD_NAME=w3-perm-a67d)
+
+- `RB "$WEB && node scripts/tasks-perm-check.mjs"` → `2` PASS (`WEB_OK`, `tasks-perm-check: ok`; `i18n: 1932 keys, 196 files, ok`, `comments: 0 (--assert)`)
+- `useCan(` → `0` PASS; `tasks-perm-check` trong `pipeline.sh` → `1` PASS; gác có răng → `rc=1` PASS
+- `useProjectCan()` → `21` file — DEVIATION: checklist đòi ≥ 22 — giữ 21 — `JiraImport.tsx` sau W2 không còn gọi quyền (cổng `tasks.admin` của menu "…" nằm ở `TaskList.tsx`), 21 file còn lại đã đổi đủ 27 dòng.
+- D12: ba nút `disabled={… || !can("tasks.write")}` (TemplatesPage ×2, TaskForm) đổi thành render có điều kiện; kéo thả board/roadmap đã tắt theo `canWrite` từ `TaskList`.
+- DEVIATION: `<fieldset disabled={!can("tasks.write")…}>` (TemplatesPage, ReleaseDocuments, TaskForm) giữ — ẩn fieldset làm role `read` mất luôn nội dung để xem; ô bị khoá là dạng xem, nút ghi đã ẩn — an toàn hơn cho việc đọc.
+- `(stack)` S-PERM: chưa chạy, để lượt stack W5.

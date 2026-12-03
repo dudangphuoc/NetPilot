@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage, type TaskComment } from "@copilot/client";
-import { Empty, ErrorBox, RelTime, Skeleton, t, useCan, useWorkspaceId } from "@copilot/ui";
+import { Empty, ErrorBox, RelTime, Skeleton, t, useWorkspaceId } from "@copilot/ui";
 import { Markdown } from "./Markdown";
 import { MarkdownEditor } from "./MarkdownEditor";
 import { SourceBadge } from "./SourceBadge";
+import { useProjectCan } from "./projectCan";
 
 export function TaskComments({ itemId }: { itemId: string }) {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const queries = useQueryClient();
   const key = ["task-comments", ws, itemId];
   const comments = useQuery({ queryKey: key, queryFn: () => api.tasks.listTaskComments({ workspaceId: ws, itemId, limit: 500 }), enabled: !!ws });

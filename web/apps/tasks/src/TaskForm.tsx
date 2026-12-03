@@ -2,9 +2,10 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { timestampDate, timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { api, errorMessage, errorReason, type TaskItem, type UpdateTaskItemRequest } from "@copilot/client";
-import { Card, ErrorBox, Field, t, useCan, useWorkspaceId } from "@copilot/ui";
+import { Card, ErrorBox, Field, t, useWorkspaceId } from "@copilot/ui";
 import { CATEGORIES, categoryLabel, usePeople, useProjects } from "./taskData";
 import { SprintSelect } from "./SprintSelect";
+import { useProjectCan } from "./projectCan";
 
 type Draft = { title: string; description: string; status: string; statusCategory: string; projectId: string; assigneePersonId: string; priority: string; due: string; hours: string; points: string; labels: string; sprintId: string };
 type Patch = Omit<Partial<UpdateTaskItemRequest>, "$typeName" | "labels" | "dueAt"> & { labels?: { values: string[] }; dueAt?: ReturnType<typeof timestampFromDate>; clearFields: string[] };
@@ -37,7 +38,7 @@ function patchOf(before: Draft, after: Draft): Patch {
 
 export function TaskForm({ item, onReload }: { item: TaskItem; onReload: () => void }) {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const queries = useQueryClient();
   const [before] = useState(() => draftOf(item));
   const [draft, setDraft] = useState(before);
@@ -78,7 +79,7 @@ export function TaskForm({ item, onReload }: { item: TaskItem; onReload: () => v
       </fieldset>
       <div className="mt-3 flex justify-end gap-2">
         <button className="btn-ghost" disabled={!dirty || save.isPending} onClick={() => { setDraft(before); save.reset(); }}>{t("Huỷ")}</button>
-        <button className="btn-primary" disabled={!dirty || save.isPending || !can("tasks.write")} onClick={() => save.mutate()}>{t("Lưu")}</button>
+        {can("tasks.write") && <button className="btn-primary" disabled={!dirty || save.isPending} onClick={() => save.mutate()}>{t("Lưu")}</button>}
       </div>
     </Card>
   );

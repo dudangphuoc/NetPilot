@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle } from "lucide-react";
 import { api, errorMessage, type JiraConflict } from "@copilot/client";
-import { Card, ErrorBox, RelTime, t, useCan, useWorkspaceId } from "@copilot/ui";
+import { Card, ErrorBox, RelTime, t, useWorkspaceId } from "@copilot/ui";
 import { usePeople } from "./taskData";
+import { useProjectCan } from "./projectCan";
 
 function fieldLabel(field: string): string {
   switch (field) {
@@ -38,7 +39,7 @@ export function TaskConflicts({ itemId, onResolved }: { itemId: string; onResolv
 
 function Conflict({ conflict, onResolved }: { conflict: JiraConflict; onResolved: () => void }) {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const queries = useQueryClient();
   const { people } = usePeople();
   const show = (value: string) => {

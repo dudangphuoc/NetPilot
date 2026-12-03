@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, Upload } from "lucide-react";
 import { api, errorMessage, errorReason, type ExportTaskPdfResponse, type TaskTemplateSection } from "@copilot/client";
-import { Badge, Card, cx, Empty, ErrorBox, Field, PageHeader, RelTime, Skeleton, t, useCan, useWorkspaceId } from "@copilot/ui";
+import { Badge, Card, cx, Empty, ErrorBox, Field, PageHeader, RelTime, Skeleton, t, useWorkspaceId } from "@copilot/ui";
 import { useProjects } from "./taskData";
+import { useProjectCan } from "./projectCan";
 
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const MAX_ITEMS = 100;
@@ -45,7 +46,7 @@ export function TemplatesPage() {
 
 function UploadTemplate({ onUploaded }: { onUploaded: (id: string) => void }) {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const queries = useQueryClient();
   const upload = useMutation({
     mutationFn: async (f: File) => {
@@ -100,7 +101,7 @@ function Sections({ templateId, itemIds }: { templateId: string; itemIds: string
 
 function SectionEditor({ section, itemIds }: { section: TaskTemplateSection; itemIds: string[] }) {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const queries = useQueryClient();
   const [title, setTitle] = useState(section.title);
   const [html, setHtml] = useState(section.html);
@@ -129,7 +130,7 @@ function SectionEditor({ section, itemIds }: { section: TaskTemplateSection; ite
         <button className="btn-ghost" onClick={() => setPreview({ whole: false })}>{t("Xem trước section")}</button>
         <button className="btn-ghost" onClick={() => setPreview({ whole: true })}>{t("Xem trước tài liệu")}</button>
         <button className="btn-ghost" disabled={!dirty || save.isPending} onClick={() => { setTitle(section.title); setHtml(section.html); save.reset(); }}>{t("Huỷ")}</button>
-        <button className="btn-primary" disabled={!dirty || save.isPending || !can("tasks.write")} onClick={() => save.mutate()}>{t("Lưu thành phiên bản {n}", { n: section.version + 1 })}</button>
+        {can("tasks.write") && <button className="btn-primary" disabled={!dirty || save.isPending} onClick={() => save.mutate()}>{t("Lưu thành phiên bản {n}", { n: section.version + 1 })}</button>}
       </div>
       {preview && <Preview templateId={section.templateId} sectionKey={preview.whole ? "" : section.key} version={section.version} itemIds={itemIds} stale={dirty} />}
     </div>
@@ -159,7 +160,7 @@ function Preview({ templateId, sectionKey, version, itemIds, stale }: { template
 
 function ExportPanel({ templateId, itemIds, setItemIds }: { templateId: string; itemIds: string[]; setItemIds: (ids: string[]) => void }) {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const projects = useProjects();
   const [projectId, setProjectId] = useState("");
   const [result, setResult] = useState<ExportTaskPdfResponse | null>(null);
@@ -185,9 +186,9 @@ function ExportPanel({ templateId, itemIds, setItemIds }: { templateId: string; 
         <button className="btn-ghost" disabled={itemIds.length === 0} onClick={() => { setResult(null); setItemIds([]); }}>{t("Bỏ chọn")}</button>
         <span className="flex-1" />
         {result && <a className="btn-ghost" href={`/files/${result.fileId}`} target="_blank" rel="noopener noreferrer"><Download size={14} />{result.fileName}</a>}
-        <button className="btn-primary" disabled={itemIds.length === 0 || exportPdf.isPending || !can("tasks.write")} onClick={() => exportPdf.mutate()}>
+        {can("tasks.write") && <button className="btn-primary" disabled={itemIds.length === 0 || exportPdf.isPending} onClick={() => exportPdf.mutate()}>
           {exportPdf.isPending ? t("Đang xuất…") : t("Xuất PDF")}
-        </button>
+        </button>}
       </div>
       {items.isLoading ? <Skeleton rows={4} /> : rows.length === 0 ? <Empty>{t("Chưa có task nào.")}</Empty> : (
         <ul className="max-h-72 space-y-0.5 overflow-y-auto text-sm">

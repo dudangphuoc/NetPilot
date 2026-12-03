@@ -2,8 +2,9 @@ import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, ChevronRight, ExternalLink, GitMerge } from "lucide-react";
 import { api, errorMessage, errorReason, type TaskGitHubRepo, type TaskPr, type TaskPrReview } from "@copilot/client";
-import { Badge, ConfirmDialog, Empty, ErrorBox, GitHubConnect, RelTime, Skeleton, t, useCan, useGitHubSettings, useGitHubStatus, useWorkspaceId } from "@copilot/ui";
+import { Badge, ConfirmDialog, Empty, ErrorBox, GitHubConnect, RelTime, Skeleton, t, useGitHubSettings, useGitHubStatus, useWorkspaceId } from "@copilot/ui";
 import { Markdown } from "./Markdown";
+import { useProjectCan } from "./projectCan";
 
 type Tone = "slate" | "sky" | "amber" | "rose" | "emerald" | "violet";
 
@@ -35,7 +36,7 @@ function verdictLabel(verdict: string): string {
 }
 
 export function PrConnectNotice({ show }: { show: boolean }) {
-  const can = useCan();
+  const can = useProjectCan();
   const status = useGitHubStatus();
   const settings = useGitHubSettings();
   const tokenMode = settings.data?.settings?.mode === "token";
@@ -131,7 +132,7 @@ function countFindings(json: string): number {
 
 function MergeButton({ pr, repo }: { pr: TaskPr; repo?: TaskGitHubRepo }) {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const status = useGitHubStatus();
   const settings = useGitHubSettings();
   const tokenLogin = settings.data?.settings?.mode === "token" ? settings.data.settings.tokenLogin : "";

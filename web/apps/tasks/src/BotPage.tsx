@@ -2,12 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bot, Play } from "lucide-react";
 import { api, errorMessage } from "@copilot/client";
-import { Card, Empty, ErrorBox, PageHeader, RelTime, Skeleton, StatusBadge, t, useCan } from "@copilot/ui";
+import { Card, Empty, ErrorBox, PageHeader, RelTime, Skeleton, StatusBadge, t } from "@copilot/ui";
 import { BotChat } from "./ChatWidget";
 import { isProjectAdmin } from "./features";
 import { Markdown } from "./Markdown";
 import { useProject } from "./ProjectScope";
 import { botKinds } from "./ProjectSettingsBot";
+import { useProjectCan } from "./projectCan";
 
 const label = (kind: string) => t(botKinds.find((k) => k.key === kind)?.label ?? kind);
 
@@ -33,7 +34,7 @@ export function BotPage() {
 
 function BotJobs() {
   const project = useProject();
-  const can = useCan();
+  const can = useProjectCan();
   const queries = useQueryClient();
   const jobs = useQuery({ queryKey: ["project-bot-jobs", project.id], queryFn: () => api.tasks.listProjectBotJobs({ projectId: project.id }) });
   const run = useMutation({

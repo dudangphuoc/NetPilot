@@ -4,8 +4,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { timestampDate, timestampFromDate, type Timestamp } from "@bufbuild/protobuf/wkt";
 import { Sparkles } from "lucide-react";
 import { api, errorMessage, type CollectTaskReleaseResponse, type TaskRelease } from "@copilot/client";
-import { Badge, Card, Empty, ErrorBox, Field, locale, PageHeader, RelTime, Skeleton, t, useCan, useWorkspaceId } from "@copilot/ui";
+import { Badge, Card, Empty, ErrorBox, Field, locale, PageHeader, RelTime, Skeleton, t, useWorkspaceId } from "@copilot/ui";
 import { useProject } from "./ProjectScope";
+import { useProjectCan } from "./projectCan";
 
 export function day(ts?: Timestamp): string {
   return ts ? timestampDate(ts).toLocaleDateString(locale()) : "—";
@@ -28,7 +29,7 @@ export function ReleaseBadge({ release }: { release: TaskRelease }) {
 
 export function ReleasesPage() {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const project = useProject();
   const projectId = project.id;
   const [composing, setComposing] = useState(false);

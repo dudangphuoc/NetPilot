@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { api, errorMessage } from "@copilot/client";
-import { Badge, Card, Empty, ErrorBox, GitHubConnect, RelTime, Skeleton, StatusBadge, t, useCan, useGitHubSettings, useGitHubStatus, useWorkspaceId } from "@copilot/ui";
+import { Badge, Card, Empty, ErrorBox, GitHubConnect, RelTime, Skeleton, StatusBadge, t, useGitHubSettings, useGitHubStatus, useWorkspaceId } from "@copilot/ui";
 import { SettingsGitHubAppRepo } from "./SettingsGitHubAppRepo";
 import { SettingsGitHubTokenRepo } from "./SettingsGitHubTokenRepo";
+import { useProjectCan } from "./projectCan";
 
 export function SettingsGitHubRepos() {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const settings = useGitHubSettings();
   const tokenMode = settings.data?.settings?.mode === "token";
   const repos = useQuery({ queryKey: ["task-github-repos", ws], queryFn: () => api.tasksGitHub.listTaskGitHubRepos({ workspaceId: ws }), enabled: !!ws });
