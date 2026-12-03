@@ -7,6 +7,7 @@ using Copilot.Modules.Tasks.People;
 using Copilot.Modules.Tasks.Persistence;
 using Copilot.Modules.Tasks.Projects;
 using Copilot.Modules.Tasks.Sprints;
+using Copilot.Modules.Tasks.Views;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using V1 = Copilot.Contracts.V1;
@@ -129,6 +130,53 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
         var row = await mediator.Send(new SetItemParentCommand(Project(r.ProjectId), ProtoIds.Parse(r.ItemId, "item_id"),
             ProtoIds.ParseOptional(r.ParentId, "parent_id")), context.CancellationToken);
         return new V1.SetItemParentResponse { Item = await ItemAsync(row, context) };
+    }
+
+    public override async Task<V1.ListProjectViewsResponse> ListProjectViews(V1.ListProjectViewsRequest r, ServerCallContext context)
+    {
+        var views = await mediator.Query(new ListProjectViewsQuery(Project(r.ProjectId)), context.CancellationToken);
+        var response = new V1.ListProjectViewsResponse();
+        response.Views.AddRange(views.Select(TaskViewProto.From));
+        return response;
+    }
+
+    public override async Task<V1.CreateProjectViewResponse> CreateProjectView(V1.CreateProjectViewRequest r, ServerCallContext context) => new()
+    {
+        View = TaskViewProto.From(await mediator.Send(new CreateProjectViewCommand(Project(r.ProjectId), r.Name, r.Layout, TaskViewProto.Config(r.Config)),
+            context.CancellationToken)),
+    };
+
+    public override async Task<V1.UpdateProjectViewResponse> UpdateProjectView(V1.UpdateProjectViewRequest r, ServerCallContext context) => new()
+    {
+        View = TaskViewProto.From(await mediator.Send(new UpdateProjectViewCommand(Project(r.ProjectId), ProtoIds.Parse(r.ViewId, "view_id"),
+            r.HasName ? r.Name : null, r.HasLayout ? r.Layout : null, r.HasPosition ? r.Position : null, TaskViewProto.Config(r.Config)),
+            context.CancellationToken)),
+    };
+
+    public override async Task<V1.DeleteProjectViewResponse> DeleteProjectView(V1.DeleteProjectViewRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new DeleteProjectViewCommand(Project(r.ProjectId), ProtoIds.Parse(r.ViewId, "view_id")), context.CancellationToken);
+        return new V1.DeleteProjectViewResponse();
+    }
+
+    public override async Task<V1.ListProjectItemsResponse> ListProjectItems(V1.ListProjectItemsRequest r, ServerCallContext context)
+    {
+        var page = await mediator.Query(new ListProjectItemsQuery(Project(r.ProjectId), ProtoIds.Parse(r.ViewId, "view_id"), r.Page),
+            context.CancellationToken);
+        var rows = page.Groups.SelectMany(g => g.Items).Select(i => i.Item).ToList();
+        var items = (await ItemsAsync(page.View.Row.WorkspaceId, rows, context.CancellationToken)).ToDictionary(i => i.Id);
+        var response = new V1.ListProjectItemsResponse { View = TaskViewProto.From(page.View) };
+        if (page.NextPage is { } next) response.NextPage = next;
+        response.Groups.AddRange(page.Groups.Select(g =>
+        {
+            var group = new V1.ProjectItemGroup { Key = g.Key, Name = g.Name, Color = g.Color };
+            group.Items.AddRange(g.Items.Select(i => new V1.ProjectViewItem
+            {
+                Item = items[i.Item.Id.ToString()], Start = TaskViewProto.Day(i.Start), Target = TaskViewProto.Day(i.Target),
+            }));
+            return group;
+        }));
+        return response;
     }
 
     private async Task<V1.TaskItem> ItemAsync(ItemRow row, ServerCallContext context) =>

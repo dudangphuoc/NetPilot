@@ -560,3 +560,14 @@ Mỗi wave một khối: `### Wn — <ngày>`, commit, output checklist, dòng `
 - DEVIATION: W2 tạo item với status mặc định "To Do" trong project đã có lựa chọn Status thì lấy lựa chọn đầu tiên; status gõ tay khớp lựa chọn không phân biệt hoa thường, category lấy theo lựa chọn. Project chưa có lựa chọn Status nhận mọi status như cũ.
 - DEVIATION: W2 `field_values`, `parent_id`, `sub_issues` gắn vào `TaskItem` ở tầng gRPC qua `ListItemFieldDataQuery` (một query cho cả trang); `ItemRow` không đổi để không chạm Jira/GitHub/History.
 - DEVIATION: W2 kind `builtin` không tạo được qua rpc (để mẫu W5 sinh); `sub_issues_progress` tối đa một mỗi project; iteration mới tên `Iteration N`, mặc định độ dài của iteration trước, không có thì 14 ngày từ thứ Hai tuần này.
+
+### W3 — 2026-12-03
+- Kiểm chung (máy build qua `tools/remote-build.sh`): build `0 Error(s)`; CodeGate `0 enforced violations`; `buf lint` OK; không có `DROP`/`ALTER COLUMN … TYPE` trong `202612100300_views.sql`.
+- Checklist: 5 rpc view trong `tasks.proto` = 5; `$"SELECT|WITH|UPDATE|INSERT` trong `Tasks/Views` = 0.
+- Kịch bản (Postgres tạm `copilot/postgres:age`, đã xoá; `--only runs_seed,tasks_p11,db_migrations_applied`): `PASS db_migrations_applied` (62), 4 P11W1 + 5 P11W2 PASS, `PASS tasks_p11w3_board_columns_from_status`, `PASS tasks_p11w3_filter_current_iteration`, `PASS tasks_p11w3_roadmap_by_date_fields`, `PASS tasks_p11w3_bad_filter_and_last_view` → 15/15.
+- DEVIATION: W3 rpc view dùng `[Access(AccessKind.Authenticated)]` + `ProjectAccess` như W2; tạo/sửa/xoá view = `admin` (view chung, D6), đọc = `read`.
+- DEVIATION: W3 `group_by`/`column_field` là id trường status, single select, iteration hoặc chữ `assignee`; board không có `column_field` thì lấy trường Status. Nhóm "không giá trị" (key rỗng) đứng đầu và chỉ có khi có item; cột option theo thứ tự option, nhóm iteration/người theo tên.
+- DEVIATION: W3 roadmap: `start_field` là trường iteration (hoặc cả hai trống mà project có Iteration) thì dùng dải ngày của sprint; còn lại hai trường `date`. `sort` = `created|updated|title|key`, tiền tố `-` để giảm dần; mặc định `created` tăng dần.
+- DEVIATION: W3 filter: các giá trị trong một khoá cách nhau bằng dấu phẩy là OR, các khoá là AND; khoá ngoài `status|assignee|label|iteration|is` phải là tên trường của project; chữ tự do khớp title hoặc key. Lỗi trả `filter: "Position N: …"` (vị trí 1-based). Không hỗ trợ phủ định `-key:`.
+- DEVIATION: W3 `ListProjectItems` trang 200 item, `page` bắt đầu từ 0, `next_page` trống khi hết. Project mới chưa có view (mẫu view là W5).
+- DEVIATION: W3 máy build `192.168.1.85` không vào được từ LAN; chạy `remote-build.sh` với `BUILD_SSH=admin@45.119.212.162 BUILD_SSH_OPTS="-p 2224"`.

@@ -45,6 +45,11 @@ service TasksService {
   rpc AddIteration(AddIterationRequest) returns (AddIterationResponse);
   rpc SetItemFieldValue(SetItemFieldValueRequest) returns (SetItemFieldValueResponse);
   rpc SetItemParent(SetItemParentRequest) returns (SetItemParentResponse);
+  rpc ListProjectViews(ListProjectViewsRequest) returns (ListProjectViewsResponse);
+  rpc CreateProjectView(CreateProjectViewRequest) returns (CreateProjectViewResponse);
+  rpc UpdateProjectView(UpdateProjectViewRequest) returns (UpdateProjectViewResponse);
+  rpc DeleteProjectView(DeleteProjectViewRequest) returns (DeleteProjectViewResponse);
+  rpc ListProjectItems(ListProjectItemsRequest) returns (ListProjectItemsResponse);
 }
 
 message TaskProject {
@@ -593,4 +598,102 @@ message SetItemParentRequest {
 
 message SetItemParentResponse {
   TaskItem item = 1;
+}
+
+message ProjectViewConfig {
+  // GitHub-style query: status:, assignee:@me, label:, iteration:@current, is:open|closed, <field name>:<value>, free text; at most 500 characters.
+  string filter = 1;
+  // created | updated | title | key, leading - for descending.
+  string sort = 2;
+  // Table and roadmap: a status, single select or iteration field id, or "assignee".
+  string group_by = 3;
+  // Board columns: same choices as group_by; empty = the status field.
+  string column_field = 4;
+  repeated string visible_fields = 5;
+  // Roadmap: two date field ids, or start_field = the iteration field; empty = the iteration field.
+  string start_field = 6;
+  string target_field = 7;
+  // month | quarter | year
+  string zoom = 8;
+}
+
+message ProjectView {
+  string id = 1;
+  string project_id = 2;
+  string name = 3;
+  // table | board | roadmap
+  string layout = 4;
+  int32 position = 5;
+  ProjectViewConfig config = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+message ListProjectViewsRequest {
+  string project_id = 1;
+}
+
+message ListProjectViewsResponse {
+  repeated ProjectView views = 1;
+}
+
+message CreateProjectViewRequest {
+  string project_id = 1;
+  string name = 2;
+  string layout = 3;
+  ProjectViewConfig config = 4;
+}
+
+message CreateProjectViewResponse {
+  ProjectView view = 1;
+}
+
+message UpdateProjectViewRequest {
+  string project_id = 1;
+  string view_id = 2;
+  optional string name = 3;
+  optional string layout = 4;
+  optional int32 position = 5;
+  // Unset keeps the saved config.
+  ProjectViewConfig config = 6;
+}
+
+message UpdateProjectViewResponse {
+  ProjectView view = 1;
+}
+
+message DeleteProjectViewRequest {
+  string project_id = 1;
+  // The last view of a project cannot be deleted.
+  string view_id = 2;
+}
+
+message DeleteProjectViewResponse {}
+
+message ListProjectItemsRequest {
+  string project_id = 1;
+  string view_id = 2;
+  // 0-based; 200 items per page.
+  int32 page = 3;
+}
+
+message ProjectViewItem {
+  TaskItem item = 1;
+  // Roadmap only, YYYY-MM-DD; empty when unknown.
+  string start = 2;
+  string target = 3;
+}
+
+message ProjectItemGroup {
+  // Option, sprint or person id; empty = no value (or the only group of an ungrouped view).
+  string key = 1;
+  string name = 2;
+  string color = 3;
+  repeated ProjectViewItem items = 4;
+}
+
+message ListProjectItemsResponse {
+  ProjectView view = 1;
+  repeated ProjectItemGroup groups = 2;
+  optional int32 next_page = 3;
 }
