@@ -7,6 +7,7 @@ import { TaskForm } from "./TaskForm";
 import { TaskEvents } from "./TaskEvents";
 import { ChatWidget } from "./ChatWidget";
 import { TaskPrs } from "./TaskPrs";
+import { TaskConflicts } from "./TaskConflicts";
 import { usePolicies } from "./features";
 
 export function TaskDetail({ itemId }: { itemId: string }) {
@@ -27,6 +28,7 @@ export function TaskDetail({ itemId }: { itemId: string }) {
               <div className="text-xs text-fg-subtle">{t("Cập nhật")} <RelTime at={row.updatedAt} /></div>
               {row.deletedRemoteAt && <div className="mt-2 rounded-md border border-line bg-surface-2 px-3 py-2 text-xs text-danger">{t("Issue gốc đã bị xoá ở hệ thống nguồn; task được giữ lại.")}</div>}
             </div>
+            {on("tasks-jira") && <TaskConflicts itemId={row.id} onResolved={() => void item.refetch()} />}
             <TaskForm key={`${row.id}:${row.version}`} item={row} onReload={() => void item.refetch()} />
             {on("tasks-github") && <TaskPrs itemId={row.id} />}
             <TaskEvents itemId={row.id} version={row.version} />

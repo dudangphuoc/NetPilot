@@ -15,7 +15,7 @@ public sealed class SaveTaskReleaseDraftCommandHandler(ReleaseCollector collecto
     public async ValueTask<ReleaseRow> Handle(SaveTaskReleaseDraftCommand c, CancellationToken ct)
     {
         await policies.RequireEnabledAsync(c.WorkspaceId, TaskFeatures.History, ct);
-        var collected = await collector.CollectAsync(c.WorkspaceId, c.ProjectId, c.From, c.To, ct);
+        var collected = await collector.CollectAsync(c.WorkspaceId, c.ProjectId, c.From, c.To, c.Version, ct);
         return await drafts.SaveAsync(new ReleaseDraftInput(c.WorkspaceId, c.ProjectId, c.Version, c.Title, c.Body, c.ManualNotes), collected, ct);
     }
 }

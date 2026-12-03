@@ -20,6 +20,7 @@ public sealed class ReportsModule : IHarnessModule
             new Uri(configuration["Sandbox:Url"] ?? "http://localhost:8090/")));
         services.AddSingleton<ReportComposer>();
         services.AddScoped<ITaskExporter, PdfTaskExporter>();
+        services.AddScoped<ITaskDocumentExporter, HtmlDocumentExporter>();
         services.AddSingleton<ReportToolRunner>();
         services.AddSingleton(TaskReportTools.Plugin);
         services.AddSingleton<AITool>(sp => TaskReportTools.SectionGet(sp.GetRequiredService<ReportToolRunner>()));

@@ -1,4 +1,5 @@
 using Copilot.Modules.Tasks.Extensibility;
+using Copilot.Modules.Tasks.Quality.Persistence;
 
 namespace Copilot.Modules.Tasks.Quality.Metrics;
 
@@ -9,8 +10,14 @@ public sealed class OnTimeRateMetric(DoneTaskFacts facts) : ITaskMetricProvider
         var rows = await facts.LoadAsync(workspaceId, personId, month, ct);
         return [.. rows.Where(r => r.DueAt is not null).GroupBy(r => r.PersonId).Select(g =>
         {
-            var (onTime, total) = (g.Count(r => r.DoneAt <= r.DueAt!.Value), g.Count());
+            var (onTime, total) = (g.Count(OnTime), g.Count());
             return new TaskMetricValue(QualityMetrics.OnTimeRate, g.Key, QualityMonths.Of(month), QualityMetrics.Ratio(onTime, total), "ratio") { Sample = total };
         })];
+    }
+
+    private static bool OnTime(DoneTaskRow row)
+    {
+        var due = row.DueAt!.Value.ToUniversalTime();
+        return due.TimeOfDay == TimeSpan.Zero ? row.DoneAt < due.AddDays(1) : row.DoneAt <= due;
     }
 }

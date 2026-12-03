@@ -6,12 +6,7 @@ import { api, errorMessage, type TaskRelease } from "@copilot/client";
 import { Card, ConfirmDialog, ErrorBox, Field, RelTime, Skeleton, t, useCan, useWorkspaceId } from "@copilot/ui";
 import { Markdown } from "./Markdown";
 import { MarkdownEditor } from "./MarkdownEditor";
-import { timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { day, ReleaseBadge } from "./ReleasesPage";
-
-function rangeStart(release: TaskRelease) {
-  return release.rangeFrom ?? timestampFromDate(new Date(0));
-}
 
 export function ReleasePage({ releaseId }: { releaseId: string }) {
   const ws = useWorkspaceId();
@@ -47,7 +42,7 @@ function Published({ release }: { release: TaskRelease }) {
   const revise = useMutation({
     mutationFn: () => api.tasksHistory.saveTaskReleaseDraft({
       workspaceId: ws, projectId: release.projectId, version: release.version, title: release.title, body: release.body, manualNotes: release.manualNotes,
-      from: rangeStart(release), to: release.rangeTo,
+      from: release.rangeFrom, to: release.rangeTo,
     }),
     onSuccess: (r) => { if (r.release) void navigate({ to: "/releases/$releaseId", params: { releaseId: r.release.id } }); },
   });
@@ -71,7 +66,7 @@ function DraftEditor({ release }: { release: TaskRelease }) {
   const [instructions, setInstructions] = useState("");
   const [confirming, setConfirming] = useState(false);
   const dirty = title !== release.title || body !== release.body || notes !== release.manualNotes;
-  const base = { workspaceId: ws, projectId: release.projectId, version: release.version, from: rangeStart(release), to: release.rangeTo };
+  const base = { workspaceId: ws, projectId: release.projectId, version: release.version, from: release.rangeFrom, to: release.rangeTo };
   const reload = (r: { release?: TaskRelease }) => {
     void queries.invalidateQueries({ queryKey: ["task-releases", ws] });
     if (r.release && r.release.id !== release.id) void navigate({ to: "/releases/$releaseId", params: { releaseId: r.release.id } });

@@ -676,6 +676,9 @@ export type SaveTaskReleaseDraftRequest = Message<"copilot.v1.SaveTaskReleaseDra
   manualNotes: string;
 
   /**
+   * Empty: the start of the newest published revision of this version (empty for a project's first release),
+   * otherwise the end of the last published release.
+   *
    * @generated from field: google.protobuf.Timestamp from = 7;
    */
   from?: Timestamp | undefined;

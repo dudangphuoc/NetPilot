@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/tasks_quality.proto.
  */
 export const file_copilot_v1_tasks_quality: GenFile = /*@__PURE__*/
-  fileDesc("Ch5jb3BpbG90L3YxL3Rhc2tzX3F1YWxpdHkucHJvdG8SCmNvcGlsb3QudjEilwEKE1Rhc2tRdWFsaXR5U25hcHNob3QSEQoJcGVyc29uX2lkGAEgASgJEg0KBW1vbnRoGAIgASgJEg4KBm1ldHJpYxgDIAEoCRINCgV2YWx1ZRgEIAEoARIOCgZzYW1wbGUYBSABKAUSLwoLY29tcHV0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wImcKFkxpc3RUYXNrUXVhbGl0eVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhEKCXBlcnNvbl9pZBgCIAEoCRISCgpmcm9tX21vbnRoGAMgASgJEhAKCHRvX21vbnRoGAQgASgJIngKF0xpc3RUYXNrUXVhbGl0eVJlc3BvbnNlEjIKCXNuYXBzaG90cxgBIAMoCzIfLmNvcGlsb3QudjEuVGFza1F1YWxpdHlTbmFwc2hvdBISCgphbGxfcGVvcGxlGAIgASgIEhUKDW93bl9wZXJzb25faWQYAyABKAkiQAoZQ29tcHV0ZVRhc2tRdWFsaXR5UmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDQoFbW9udGgYAiABKAkifwoaQ29tcHV0ZVRhc2tRdWFsaXR5UmVzcG9uc2USDQoFbW9udGgYASABKAkSEQoJc25hcHNob3RzGAIgASgFEg4KBnBlb3BsZRgDIAEoBRIvCgtjb21wdXRlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiRgoYRGVsZXRlVGFza1F1YWxpdHlSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIUCgxiZWZvcmVfbW9udGgYAiABKAkiLAoZRGVsZXRlVGFza1F1YWxpdHlSZXNwb25zZRIPCgdkZWxldGVkGAEgASgFMrgCChNUYXNrc1F1YWxpdHlTZXJ2aWNlEloKD0xpc3RUYXNrUXVhbGl0eRIiLmNvcGlsb3QudjEuTGlzdFRhc2tRdWFsaXR5UmVxdWVzdBojLmNvcGlsb3QudjEuTGlzdFRhc2tRdWFsaXR5UmVzcG9uc2USYwoSQ29tcHV0ZVRhc2tRdWFsaXR5EiUuY29waWxvdC52MS5Db21wdXRlVGFza1F1YWxpdHlSZXF1ZXN0GiYuY29waWxvdC52MS5Db21wdXRlVGFza1F1YWxpdHlSZXNwb25zZRJgChFEZWxldGVUYXNrUXVhbGl0eRIkLmNvcGlsb3QudjEuRGVsZXRlVGFza1F1YWxpdHlSZXF1ZXN0GiUuY29waWxvdC52MS5EZWxldGVUYXNrUXVhbGl0eVJlc3BvbnNlQheqAhRDb3BpbG90LkNvbnRyYWN0cy5WMWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Ch5jb3BpbG90L3YxL3Rhc2tzX3F1YWxpdHkucHJvdG8SCmNvcGlsb3QudjEilwEKE1Rhc2tRdWFsaXR5U25hcHNob3QSEQoJcGVyc29uX2lkGAEgASgJEg0KBW1vbnRoGAIgASgJEg4KBm1ldHJpYxgDIAEoCRINCgV2YWx1ZRgEIAEoARIOCgZzYW1wbGUYBSABKAUSLwoLY29tcHV0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wImcKFkxpc3RUYXNrUXVhbGl0eVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhEKCXBlcnNvbl9pZBgCIAEoCRISCgpmcm9tX21vbnRoGAMgASgJEhAKCHRvX21vbnRoGAQgASgJIngKF0xpc3RUYXNrUXVhbGl0eVJlc3BvbnNlEjIKCXNuYXBzaG90cxgBIAMoCzIfLmNvcGlsb3QudjEuVGFza1F1YWxpdHlTbmFwc2hvdBISCgphbGxfcGVvcGxlGAIgASgIEhUKDW93bl9wZXJzb25faWQYAyABKAkiQAoZQ29tcHV0ZVRhc2tRdWFsaXR5UmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDQoFbW9udGgYAiABKAkifwoaQ29tcHV0ZVRhc2tRdWFsaXR5UmVzcG9uc2USDQoFbW9udGgYASABKAkSEQoJc25hcHNob3RzGAIgASgFEg4KBnBlb3BsZRgDIAEoBRIvCgtjb21wdXRlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiRgoYRGVsZXRlVGFza1F1YWxpdHlSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIUCgxiZWZvcmVfbW9udGgYAiABKAkiLAoZRGVsZXRlVGFza1F1YWxpdHlSZXNwb25zZRIPCgdkZWxldGVkGAEgASgFIuABChtFeHBvcnRUYXNrUXVhbGl0eVBkZlJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhEKCXBlcnNvbl9pZBgCIAEoCRISCgpmcm9tX21vbnRoGAMgASgJEhAKCHRvX21vbnRoGAQgASgJEkMKBmxhYmVscxgFIAMoCzIzLmNvcGlsb3QudjEuRXhwb3J0VGFza1F1YWxpdHlQZGZSZXF1ZXN0LkxhYmVsc0VudHJ5Gi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiWAocRXhwb3J0VGFza1F1YWxpdHlQZGZSZXNwb25zZRIPCgdmaWxlX2lkGAEgASgJEhEKCWZpbGVfbmFtZRgCIAEoCRIUCgxjb250ZW50X3R5cGUYAyABKAkyowMKE1Rhc2tzUXVhbGl0eVNlcnZpY2USWgoPTGlzdFRhc2tRdWFsaXR5EiIuY29waWxvdC52MS5MaXN0VGFza1F1YWxpdHlSZXF1ZXN0GiMuY29waWxvdC52MS5MaXN0VGFza1F1YWxpdHlSZXNwb25zZRJjChJDb21wdXRlVGFza1F1YWxpdHkSJS5jb3BpbG90LnYxLkNvbXB1dGVUYXNrUXVhbGl0eVJlcXVlc3QaJi5jb3BpbG90LnYxLkNvbXB1dGVUYXNrUXVhbGl0eVJlc3BvbnNlEmAKEURlbGV0ZVRhc2tRdWFsaXR5EiQuY29waWxvdC52MS5EZWxldGVUYXNrUXVhbGl0eVJlcXVlc3QaJS5jb3BpbG90LnYxLkRlbGV0ZVRhc2tRdWFsaXR5UmVzcG9uc2USaQoURXhwb3J0VGFza1F1YWxpdHlQZGYSJy5jb3BpbG90LnYxLkV4cG9ydFRhc2tRdWFsaXR5UGRmUmVxdWVzdBooLmNvcGlsb3QudjEuRXhwb3J0VGFza1F1YWxpdHlQZGZSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * value: a count, hours, a ratio 0..1 or rounds, by metric. sample: tasks or merged PRs the value was computed from.
@@ -225,6 +225,74 @@ export const DeleteTaskQualityResponseSchema: GenMessage<DeleteTaskQualityRespon
   messageDesc(file_copilot_v1_tasks_quality, 6);
 
 /**
+ * Same filters and visibility as ListTaskQualityRequest.
+ *
+ * @generated from message copilot.v1.ExportTaskQualityPdfRequest
+ */
+export type ExportTaskQualityPdfRequest = Message<"copilot.v1.ExportTaskQualityPdfRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string person_id = 2;
+   */
+  personId: string;
+
+  /**
+   * @generated from field: string from_month = 3;
+   */
+  fromMonth: string;
+
+  /**
+   * @generated from field: string to_month = 4;
+   */
+  toMonth: string;
+
+  /**
+   * Localised texts for the document: title, person, month, empty and one per metric key; missing keys use English.
+   *
+   * @generated from field: map<string, string> labels = 5;
+   */
+  labels: { [key: string]: string };
+};
+
+/**
+ * Describes the message copilot.v1.ExportTaskQualityPdfRequest.
+ * Use `create(ExportTaskQualityPdfRequestSchema)` to create a new message.
+ */
+export const ExportTaskQualityPdfRequestSchema: GenMessage<ExportTaskQualityPdfRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_quality, 7);
+
+/**
+ * @generated from message copilot.v1.ExportTaskQualityPdfResponse
+ */
+export type ExportTaskQualityPdfResponse = Message<"copilot.v1.ExportTaskQualityPdfResponse"> & {
+  /**
+   * @generated from field: string file_id = 1;
+   */
+  fileId: string;
+
+  /**
+   * @generated from field: string file_name = 2;
+   */
+  fileName: string;
+
+  /**
+   * @generated from field: string content_type = 3;
+   */
+  contentType: string;
+};
+
+/**
+ * Describes the message copilot.v1.ExportTaskQualityPdfResponse.
+ * Use `create(ExportTaskQualityPdfResponseSchema)` to create a new message.
+ */
+export const ExportTaskQualityPdfResponseSchema: GenMessage<ExportTaskQualityPdfResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_quality, 8);
+
+/**
  * Task quality (C-57, W7): per-person metrics for one UTC calendar month, no overall score (Q7). Months are "YYYY-MM".
  * Metrics: done_count, cycle_time_median_hours, on_time_rate, reopen_rate (ratio 0..1), changes_requested_rounds_avg.
  * A caller holding tasks.quality.read sees everyone; any other member sees only the person linked to their account (Q8a).
@@ -256,6 +324,17 @@ export const TasksQualityService: GenService<{
     methodKind: "unary";
     input: typeof DeleteTaskQualityRequestSchema;
     output: typeof DeleteTaskQualityResponseSchema;
+  },
+  /**
+   * Renders the same person x month table as ListTaskQuality into a PDF file through the tasks-reports sandbox (Q8b);
+   * also needs the "tasks-reports" policy, otherwise TASKS_FEATURE_DISABLED.
+   *
+   * @generated from rpc copilot.v1.TasksQualityService.ExportTaskQualityPdf
+   */
+  exportTaskQualityPdf: {
+    methodKind: "unary";
+    input: typeof ExportTaskQualityPdfRequestSchema;
+    output: typeof ExportTaskQualityPdfResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_copilot_v1_tasks_quality, 0);

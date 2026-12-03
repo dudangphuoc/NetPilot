@@ -55,6 +55,10 @@ public static partial class HistorySql
     [SqlQuery("Tasks_History/LastPublishedRelease.sql")]
     public static partial Task<ReleaseRow?> LastPublishedReleaseAsync(this IReadSession db, Guid workspaceId, Guid? projectId, CancellationToken ct);
 
+    [SqlQuery("Tasks_History/LatestPublishedVersion.sql")]
+    public static partial Task<ReleaseRow?> LatestPublishedVersionAsync(this IReadSession db, Guid workspaceId, Guid? projectId, string version,
+        CancellationToken ct);
+
     [SqlQuery("Tasks_History/PublishRelease.sql")]
     public static partial Task<int?> PublishReleaseAsync(this IWriteSession db, Guid workspaceId, Guid id, Guid? userId, DateTimeOffset now, CancellationToken ct);
 

@@ -20,6 +20,7 @@ public sealed class TasksModule : IHarnessModule
         services.AddScoped<TaskDirectory>();
         services.TryAddScoped<ITaskPrSource, EmptyTaskPrSource>();
         services.TryAddScoped<ITaskExporter, EmptyTaskExporter>();
+        services.TryAddScoped<ITaskDocumentExporter, EmptyTaskDocumentExporter>();
         services.AddGeneratedHandlers();
     }
 }

@@ -18,7 +18,7 @@ public sealed class DraftTaskReleaseCommandHandler(IReadSession read, IWriteSess
     public async ValueTask<ReleaseRow> Handle(DraftTaskReleaseCommand c, CancellationToken ct)
     {
         await policies.RequireEnabledAsync(c.WorkspaceId, TaskFeatures.History, ct);
-        var collected = await collector.CollectAsync(c.WorkspaceId, c.ProjectId, c.From, c.To, ct);
+        var collected = await collector.CollectAsync(c.WorkspaceId, c.ProjectId, c.From, c.To, c.Version, ct);
         var version = ReleaseVersions.Require(string.IsNullOrWhiteSpace(c.Version) ? collected.SuggestedVersion : c.Version);
         var (notes, instructions) = (c.ManualNotes.Trim(), c.Instructions.Trim());
         if (instructions.Length > 4_000) throw new ValidationException(new Dictionary<string, string> { ["instructions"] = "At most 4 000 characters" });
