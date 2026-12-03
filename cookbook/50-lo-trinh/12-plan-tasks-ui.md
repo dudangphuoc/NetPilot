@@ -46,7 +46,7 @@ Yêu cầu nguyên văn của người dùng, coi là tuyệt đối:
 - D1 Bỏ khung giới hạn chiều rộng trên mọi trang tasks: xoá `mx-auto max-w-4xl` (S1) và `mx-auto max-w-5xl` (S2). Giữ `max-w-*` của ô nhỏ ở S3 (không phải khung trang). Khung chi tiết task (S4) đổi thành kéo được 320–960 px, mặc định 704 px, lưu localStorage.
 - D2 Sidebar có tay kéo ở mép phải, rộng 180–400 px, mặc định 224 px; nhấp đúp tay kéo trả về mặc định. Có nút thu gọn: chỉ còn icon, rộng 56 px, tên mục hiện ở `title`. Mobile giữ hành vi trượt hiện tại.
 - D3 localStorage, mọi truy cập bọc try/catch, tiền tố `copilot.tasks.`: `copilot.tasks.sidebar.width`, `copilot.tasks.sidebar.collapsed`, `copilot.tasks.detail.width`, `copilot.tasks.more.open`, `copilot.tasks.view.<projectId>` (view gần nhất). Hàm đọc/ghi gom trong file mới `web/apps/tasks/src/layoutStore.ts`. Giá trị đọc ra kẹp vào giới hạn min–max của D1–D2, lỗi parse trả mặc định. Key cũ `copilot.task-project` giữ nguyên.
-- D4 Menu chính: Task (kèm danh sách view của project, mở view gần nhất), PR, Insights, Release, BOT. Nhóm "Thêm" (popover, mở bằng nút ở cuối menu chính): Lịch sử, Template, Thống kê. Cài đặt nằm ở đáy sidebar, chỉ hiện khi `isProjectAdmin(myRole)`. Khi thu gọn, "Thêm" vẫn là popover.
+- D4 Menu chính: Task (kèm danh sách view của project, mở view gần nhất), PR, Insights, Release, BOT. Không có menu trong menu (người dùng 2026-12-03: "menu trong menu là thức rác rưởi không thể chấp nhận được"): không popover, không nav con trong trang. Thứ ít dùng là một ngữ cảnh khác thay chỗ chính sidebar: mục "Báo cáo" mở ngữ cảnh Lịch sử, Template, Thống kê; mục Cài đặt (đáy sidebar, chỉ admin) mở ngữ cảnh các mục cài đặt; ngữ cảnh có nút "Về project". Đã làm cho Cài đặt ở commit sửa nhanh trước W2.
 - D5 Nút Jira (nhập, kéo trạng thái) chuyển vào menu "…" ở đầu view; bỏ thanh `JiraToolbar`. Hiện khi `useProjectCan("tasks.admin")`.
 - D6 Server phát NOTIFY kênh `copilot_task_event`, payload JSON `{"workspace_id","item_id","kind"}` (`item_id` rỗng khi không gắn item). `kind` ∈ `item`, `view`, `field`, `workflow`, `member`. Phát bằng một file SQL `NotifyTaskEvent.sql` (`SELECT pg_notify('copilot_task_event', @payload)`) trong cùng transaction với lệnh ghi, nên chỉ tới khi commit. Gọi ở: ba chỗ `ItemWriter` ghi `item_events` (S13), và mọi handler ghi view, field, workflow, member trong `Copilot.Modules.Tasks`.
 - D7 Module Tasks có `TaskNotifications` (BackgroundService, LISTEN `copilot_task_event`, kết nối lại sau lỗi 5 s) và `TaskEventHub` (đăng ký theo `workspace_id`, `Channel` unbounded, huỷ đăng ký khi stream đóng), theo mẫu `RunNotifications`/`RunEventHub`.
@@ -162,12 +162,12 @@ Xong thì dán output checklist vào RUN-LOG, commit với message của wave (`
    - Chiều rộng `aside` từ state (khởi tạo `readNumber("copilot.tasks.sidebar.width",224,180,400)`), `style={{ width }}` từ `md` trở lên; thu gọn thì 56.
    - Tay kéo: `div` 4 px ở mép phải, `cursor-col-resize`, `onPointerDown` + `setPointerCapture`, `pointermove` cập nhật width kẹp 180–400, `pointerup` ghi localStorage; `onDoubleClick` về 224.
    - Nút thu gọn/mở cạnh logo (icon `PanelLeftClose`/`PanelLeftOpen`), ghi `copilot.tasks.sidebar.collapsed`. Thu gọn: chỉ icon, `title={t(label)}`.
-   - `ProjectNav`: menu chính D4; dưới mục Task liệt kê view của project (dùng query view đang có trong `TaskList.tsx`/`taskData.ts`), ghi `copilot.tasks.view.<projectId>` khi chọn; mục Task trỏ tới view gần nhất nếu còn tồn tại. Nút "Thêm" (icon `MoreHorizontal`) mở popover có Lịch sử, Template, Thống kê; trạng thái mở ghi `copilot.tasks.more.open`. Cài đặt chuyển xuống đáy `aside` trên thanh người dùng, chỉ admin.
+   - `ProjectNav`: menu chính D4; dưới mục Task liệt kê view của project (dùng query view đang có trong `TaskList.tsx`/`taskData.ts`), ghi `copilot.tasks.view.<projectId>` khi chọn; mục Task trỏ tới view gần nhất nếu còn tồn tại. Mục "Báo cáo" chuyển sidebar sang ngữ cảnh Lịch sử, Template, Thống kê (giống `SettingsNav` trong `Shell.tsx`), không popover. Cài đặt chuyển xuống đáy `aside` trên thanh người dùng, chỉ admin.
 3. `features.ts`: tách `sections` thành `mainSections`, `moreSections`, giữ `settings` riêng.
 4. `TasksPage.tsx`: bỏ `<JiraToolbar />`; khung chi tiết rộng từ `copilot.tasks.detail.width` (320–960, mặc định 704), có tay kéo ở mép trái giống sidebar.
 5. `JiraImport.tsx`: đổi `JiraToolbar` thành `JiraMenuItems` (hai mục cho menu "…"), giữ `ImportSheet`/`PullSheet`. `TaskList.tsx`: thêm nút "…" ở header view, chứa `JiraMenuItems` (giữ `can("tasks.admin")` hiện tại, W3 đổi sau).
 6. `ProjectList.tsx:17`, `ProjectSettings.tsx:40`: bỏ `mx-auto max-w-*`, giữ padding.
-7. Chuỗi mới (`Thêm`, `Thu gọn`, `Mở rộng`, `Kéo để đổi độ rộng`…) viết tiếng Việt trong `t()`, thêm EN vào `web/packages/ui/src/locales/en.ts`.
+7. Chuỗi mới (`Báo cáo`, `Thu gọn`, `Mở rộng`, `Kéo để đổi độ rộng`…) viết tiếng Việt trong `t()`, thêm EN vào `web/packages/ui/src/locales/en.ts`.
 8. Checklist, commit `feat(tasks-web): ✨ resizable sidebar, grouped menu, full-width pages`.
 
 ### Checklist
@@ -239,7 +239,7 @@ Xong thì dán output checklist vào RUN-LOG, commit với message của wave (`
 
 ### Checklist
 
-- `(stack)` S-LAYOUT: kéo sidebar tới 400, tải lại trang → vẫn 400; thu gọn → chỉ icon, tải lại vẫn thu gọn; trang danh sách project và Cài đặt chiếm hết chiều ngang; menu chính 5 mục + "Thêm" (Lịch sử, Template, Thống kê); Jira nằm trong menu "…". PASS khi đủ cả
+- `(stack)` S-LAYOUT: kéo sidebar tới 400, tải lại trang → vẫn 400; thu gọn → chỉ icon, tải lại vẫn thu gọn; trang danh sách project và Cài đặt chiếm hết chiều ngang; menu chính 5 mục + "Báo cáo" mở ngữ cảnh riêng, không có popover hay nav con trong trang; Jira nằm trong menu "…". PASS khi đủ cả
 - `(stack)` S-PERM: đăng nhập `r` → không có nút tạo task, sửa field, bình luận, worklog, sprint, release, Jira, không thấy Cài đặt; đăng nhập `w` → tạo được task, không thấy Cài đặt. PASS khi đủ cả
 - `(stack)` S-RT: hai cửa sổ (admin và `w`) cùng mở board `UIT`; `w` tạo task và đổi trạng thái → cửa sổ admin hiện thay đổi trong ≤ 2 s không tải lại; admin thêm field → cửa sổ `w` thấy cột mới. PASS khi đủ cả
 - `(stack)` `RB 'docker compose -f compose.local.yaml logs copilot-node 2>&1 | grep -ciE "unhandled|exception"'` → PASS `0`

@@ -1124,6 +1124,8 @@ export const en: Record<string, string> = {
   "Đọc được nguồn.": "Source readable.",
   "Đồng bộ ngay": "Sync now",
   "Chung": "Shared",
+  "Thông tin chung": "General",
+  "Về project": "Back to project",
   "Chưa có pack lớp {layer} mà bạn sửa được; tạo pack ở tab Ngữ cảnh trước.": "No {layer} pack you can edit yet; create one on the Context tab first.",
   "Chưa có pack nào.": "No packs yet.",
   "Chưa có phiên bản nào được giữ.": "No kept versions.",
