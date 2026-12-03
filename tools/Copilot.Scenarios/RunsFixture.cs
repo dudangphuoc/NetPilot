@@ -34,6 +34,8 @@ public sealed class RunsFixture : IAsyncDisposable
         services.AddLogging();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IClock, SystemClock>();
+        services.AddSingleton(new Copilot.Modules.Providers.Runtime.ProviderHttp(ProviderStub));
+        Copilot.Modules.Providers.ProvidersModule.Register(services, config);
         services.AddSingleton(Model);
         services.AddSingleton<IChatClient>(Model);
         services.AddSingleton<IAgentCatalog>(new InMemoryAgentCatalog([
@@ -77,6 +79,7 @@ public sealed class RunsFixture : IAsyncDisposable
 
     public FakeGitHub GitHub { get; } = new FakeGitHub().Start();
     public ModelSlot Model { get; } = new();
+    public StubProviders ProviderStub { get; } = new();
     public Guid Gina { get; } = Guid.CreateVersion7();
     public Guid Erin { get; } = Guid.CreateVersion7();
     public Guid Frank { get; } = Guid.CreateVersion7();

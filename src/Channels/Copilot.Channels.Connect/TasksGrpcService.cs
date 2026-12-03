@@ -1,5 +1,6 @@
 using Copilot.Cqrs;
 using Copilot.Modules.Tasks.Access;
+using Copilot.Modules.Tasks.Ai;
 using Copilot.Modules.Tasks.Fields;
 using Copilot.Modules.Tasks.Insights;
 using Copilot.Modules.Tasks.Items;
@@ -368,6 +369,16 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
             context.CancellationToken);
         return new() { FileId = file.FileId.ToString(), Name = file.Name, Content = Google.Protobuf.ByteString.CopyFrom(file.Content) };
     }
+
+    public override async Task<V1.GetProjectAiResponse> GetProjectAi(V1.GetProjectAiRequest r, ServerCallContext context) =>
+        new() { Ai = ProjectAiProto(await mediator.Query(new GetProjectAiQuery(Project(r.ProjectId)), context.CancellationToken)) };
+
+    public override async Task<V1.SetProjectAiResponse> SetProjectAi(V1.SetProjectAiRequest r, ServerCallContext context) =>
+        new() { Ai = ProjectAiProto(await mediator.Send(new SetProjectAiCommand(Project(r.ProjectId), TaskInsightProto.OptionalId(r.ConnectionId, "connection_id"),
+            r.Model), context.CancellationToken)) };
+
+    private static V1.ProjectAi ProjectAiProto(ProjectAiRow ai) =>
+        new() { ProjectId = ai.Id.ToString(), ConnectionId = ai.BotConnectionId?.ToString() ?? "", Model = ai.BotModel ?? "" };
 
     private static DateOnly Day(string value, string field) =>
         DateOnly.TryParseExact(value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var day)

@@ -59,6 +59,9 @@ service TasksService {
   rpc GetIterationProgress(GetIterationProgressRequest) returns (GetIterationProgressResponse);
   rpc GetProjectBreakdown(GetProjectBreakdownRequest) returns (GetProjectBreakdownResponse);
   rpc ExportProjectInsightsCsv(ExportProjectInsightsCsvRequest) returns (ExportProjectInsightsCsvResponse);
+  // AI provider of the project (D27), admin role. Connections are created with ProvidersService using the hidden workspace_id.
+  rpc GetProjectAi(GetProjectAiRequest) returns (GetProjectAiResponse);
+  rpc SetProjectAi(SetProjectAiRequest) returns (SetProjectAiResponse);
 }
 
 message TaskProject {
@@ -830,4 +833,31 @@ message ExportProjectInsightsCsvResponse {
   string name = 2;
   // UTF-8 with BOM.
   bytes content = 3;
+}
+
+message ProjectAi {
+  string project_id = 1;
+  // Empty = no connection picked; calls fall back to the caller's own key, the project bot reports a missing provider.
+  string connection_id = 2;
+  string model = 3;
+}
+
+message GetProjectAiRequest {
+  string project_id = 1;
+}
+
+message GetProjectAiResponse {
+  ProjectAi ai = 1;
+}
+
+message SetProjectAiRequest {
+  string project_id = 1;
+  // A chat connection owned by the project's hidden workspace; empty clears the choice.
+  string connection_id = 2;
+  // Empty = the connection's default model.
+  string model = 3;
+}
+
+message SetProjectAiResponse {
+  ProjectAi ai = 1;
 }
