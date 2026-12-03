@@ -11,7 +11,7 @@ const FEATURES: { key: string; label: string; hint: string }[] = [
   { key: "tasks", label: "Quản lý task", hint: "Bật trang Task cho workspace; các tính năng dưới đây cần bật mục này." },
   { key: "tasks-jira", label: "Jira", hint: "Đồng bộ issue với Jira." },
   { key: "tasks-github", label: "GitHub", hint: "Pull request, review và merge trên GitHub." },
-  { key: "tasks-history", label: "Lịch sử và release", hint: "Dòng thời gian, ghi chú quyết định, release." },
+  { key: "tasks-history", label: "Lịch sử và release", hint: "Dòng thời gian, ghi chú quyết định, release. Muốn nạp dòng thời gian vào Tri thức (mọi thành viên đọc được), tạo connector loại API đẩy tên tasks-history ở trang Tri thức." },
   { key: "tasks-reports", label: "Template và PDF", hint: "Template theo section và xuất PDF." },
   { key: "tasks-quality", label: "Thống kê chất lượng", hint: "Chỉ số theo tháng cho từng người." },
 ];

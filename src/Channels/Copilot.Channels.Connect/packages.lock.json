@@ -311,6 +311,7 @@
           "Copilot.Data": "[1.0.0, )",
           "Copilot.Harness.Abstractions": "[1.0.0, )",
           "Copilot.Modules.Identity": "[1.0.0, )",
+          "Copilot.Modules.Knowledge": "[1.0.0, )",
           "Copilot.Modules.Tasks": "[1.0.0, )",
           "Copilot.Security": "[1.0.0, )"
         }

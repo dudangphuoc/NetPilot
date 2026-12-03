@@ -65,4 +65,23 @@ public static partial class HistorySql
     [SqlQuery("Tasks_History/ListReleases.sql")]
     public static partial Task<List<ReleaseRow>> ListReleasesAsync(this IReadSession db, Guid workspaceId, Guid? projectId, string? version, int limit,
         CancellationToken ct);
+
+    [SqlQuery("Tasks/ListHistoryWorkspaces.sql")]
+    public static partial Task<List<HistoryWorkspaceRow>> ListHistoryWorkspacesAsync(this IReadSession db, CancellationToken ct);
+
+    [SqlQuery("Tasks/GetHistoryProjectKey.sql")]
+    public static partial Task<string?> GetHistoryProjectKeyAsync(this IReadSession db, Guid workspaceId, Guid id, CancellationToken ct);
+
+    [SqlQuery("Tasks/ListHistoryPeople.sql")]
+    public static partial Task<List<HistoryPersonRow>> ListHistoryPeopleAsync(this IReadSession db, Guid workspaceId, Guid[] ids, CancellationToken ct);
+
+    [SqlQuery("Tasks_History/ListKnowledgePending.sql")]
+    public static partial Task<List<KnowledgePendingRow>> ListKnowledgePendingAsync(this IReadSession db, Guid[] workspaceIds, int limit, CancellationToken ct);
+
+    [SqlQuery("Tasks_History/ListKnowledgeMonth.sql")]
+    public static partial Task<List<KnowledgeEntryRow>> ListKnowledgeMonthAsync(this IReadSession db, Guid workspaceId, Guid? projectId, DateTimeOffset monthFrom,
+        DateTimeOffset monthTo, int limit, CancellationToken ct);
+
+    [SqlQuery("Tasks_History/MarkKnowledgePushed.sql")]
+    public static partial Task MarkKnowledgePushedAsync(this IWriteSession db, Guid workspaceId, Guid[] ids, int[] revisions, CancellationToken ct);
 }

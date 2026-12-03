@@ -1221,6 +1221,7 @@ export const en: Record<string, string> = {
   "Cần làm": "To do",
   "Danh sách": "List",
   "Dòng thời gian, ghi chú quyết định, release.": "Timeline, decision notes, releases.",
+  "Dòng thời gian, ghi chú quyết định, release. Muốn nạp dòng thời gian vào Tri thức (mọi thành viên đọc được), tạo connector loại API đẩy tên tasks-history ở trang Tri thức.": "Timeline, decision notes, releases. To load the timeline into Knowledge (readable by every member), create a Push API connector named tasks-history on the Knowledge page.",
   "Dự án": "Project",
   "Hạn": "Due",
   "Hỏi Copilot": "Ask Copilot",

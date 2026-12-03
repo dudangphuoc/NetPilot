@@ -92,7 +92,7 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
   `IReadSession` / `IWriteSession` đã resolve. Các `.XxxAsync(` khác trùng tên (vd. client gRPC) không tính.
 - `ModuleGraph` lấy key module từ đoạn đầu sau `Copilot.Modules.`, nên `Copilot.Modules.Tasks.History` được tính là
   module `tasks`: gọi SQL của lõi (`FindPersonByUserAsync`, `GetItemAsync`) không bị `CPARCH002`.
-- `CPSQL020` đọc `FROM <x>.<y>` cả trong `IS NOT DISTINCT FROM alias.cột`, coi `alias` là schema. So hai cột có thể
+- `CPSQL020` đọc `FROM <x>.<y>` cả trong `IS [NOT] DISTINCT FROM alias.cột`, coi `alias` là schema (cột không null ở một vế: `COALESCE(a, 0) <> b`). So hai cột có thể
   null bằng `(a = b OR (a IS NULL AND b IS NULL))`; so với tham số (`@p`) thì không sao.
 - `CPSLN001`: mọi `*.csproj` phải có trong `Copilot.slnx` và slnx không trỏ file không tồn tại (trừ `tools/prototypes/**`,
   `.claude/**`). Danh sách lấy từ `git ls-files`; không có `.git` (CI rsync `--exclude .git`) thì quét thư mục, bỏ

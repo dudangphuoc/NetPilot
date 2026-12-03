@@ -14,12 +14,13 @@ web/apps/tasks (/tasks)        web/apps/admin-dashboard (/tasks)        Claude C
 Copilot.Modules.Tasks            lõi: task, người, sự kiện, chính sách, extension point
  ├─ Tasks.Jira      ITaskSyncTarget        ◄── HTTPS, webhook /hooks/jira/{id} ──► Jira Cloud
  ├─ Tasks.GitHub    ITaskPrSource          ◄── HTTPS, webhook /hooks/github ─────► GitHub App
- ├─ Tasks.History   ITaskTimelineSink      dòng thời gian, ghi chú, release
+ ├─ Tasks.History   ITaskTimelineSink      dòng thời gian, ghi chú, release ── UpsertDocument ──► Knowledge (connector push tasks-history)
  ├─ Tasks.Reports   ITaskExporter, ITaskDocumentExporter ── HTTP nội bộ ──► sandbox (/ops/template_split, /ops/pdf_render)
  └─ Tasks.Quality   ITaskMetricProvider    chỉ số theo người và tháng
 ```
 
-Feature chỉ tham chiếu lõi, không tham chiếu nhau. Muốn dùng dữ liệu của feature khác thì đi qua extension point
+Feature chỉ tham chiếu lõi, không tham chiếu nhau. Ngoại lệ duy nhất: `tasks-history` tham chiếu module `knowledge` để nạp dòng thời gian
+(C-59, §8), chỉ qua API công khai. CodeGate không chặn cạnh này (Products → Foundation là đi xuống), `uses` trong `modules.json` ghi cho rõ. Muốn dùng dữ liệu của feature khác thì đi qua extension point
 (ví dụ Quality đọc PR qua `ITaskPrSource`, không đọc bảng `tasks_github`).
 
 ## 2. Project và module
@@ -29,7 +30,7 @@ Feature chỉ tham chiếu lõi, không tham chiếu nhau. Muốn dùng dữ li�
 | `Copilot.Modules.Tasks` | `tasks` | `tasks` | Dự án, task (`items`), sự kiện (`item_events`), người (`people`), bình luận và worklog, chính sách |
 | `Copilot.Modules.Tasks.Jira` | `tasks-jira` | `tasks_jira` | Kết nối, nhập theo JQL, outbox/inbox, xung đột |
 | `Copilot.Modules.Tasks.GitHub` | `tasks-github` | `tasks_github` | GitHub App, repo, PR, review, check, merge, tool `pr_*` |
-| `Copilot.Modules.Tasks.History` | `tasks-history` | `tasks_history` | Mục dòng thời gian, mục tay có lịch sử sửa, release, tool `history_*`, `release_draft` |
+| `Copilot.Modules.Tasks.History` | `tasks-history` | `tasks_history` | Mục dòng thời gian, mục tay có lịch sử sửa, release, tool `history_*`, `release_draft`, nạp dòng thời gian vào Knowledge |
 | `Copilot.Modules.Tasks.Reports` | `tasks-reports` | `tasks_reports` | Template DOCX → section → PDF, tool `template_*`, `tasks_export_pdf` |
 | `Copilot.Modules.Tasks.Quality` | `tasks-quality` | `tasks_quality` | Snapshot chỉ số theo tháng, worker tính lại |
 
@@ -43,7 +44,7 @@ Bảng `tasks.feature_policies (workspace_id, feature, enabled, settings jsonb, 
 - Mọi handler của feature gọi `TaskPolicies.RequireEnabledAsync(ws, feature, ct)`. Feature khác `tasks` chỉ chạy khi
   **cả** `tasks` lẫn feature đó bật; không thì lỗi `TASKS_FEATURE_DISABLED`.
 - `ListTaskPolicies` và `SetTaskPolicy` không bị khoá, để bật được khi đang tắt.
-- Worker Jira, Quality, lượt đối soát repo GitHub và `HistorySink` cũng bỏ qua workspace đang tắt.
+- Worker Jira, Quality, lượt đối soát repo GitHub, `HistorySink` và worker nạp Knowledge của History cũng bỏ qua workspace đang tắt.
 - `settings` là JSON object tự do của từng feature, tối đa 16 384 ký tự. Hiện có: `tasks-jira` → `{"conflict": "manual" | "jira_wins" | "copilot_wins"}`.
 
 ## 4. Quyền
@@ -130,6 +131,18 @@ Copilot sửa task ──► JiraSyncTarget ──► outbox ──► JiraPushe
 - **Dòng thời gian** (`tasks_history.entries`) theo dự án và task: mục tự sinh (task, PR, review, merge, release, xuất PDF)
   không sửa được; mục tay `plan`, `decision`, `note` viết Markdown, sửa được bởi tác giả hoặc `tasks.admin`, có lịch sử sửa.
   Tìm toàn văn bằng `tsvector`. Tool cho Chat và MCP: `history_search`, `history_get`, `history_note_add`.
+- **Nạp vào Knowledge** (C-59): `TimelineKnowledgeWorker` (30 s) gom các nhóm (dự án, tháng UTC) có mục mà
+  `knowledge_revision` khác `revision`, dựng lại cả tháng thành một file Markdown và gửi `UpsertDocumentCommand` (danh tính
+  hệ thống) vào connector `push`, phạm vi `workspace`, đang bật, tên `tasks-history`. `external_id`
+  `tasks-history/<KEY|workspace>/<yyyy-MM>.md`, `version` = SHA-256 nội dung (không đổi thì Knowledge trả `unchanged`).
+  Xong thì ghi `knowledge_revision` = revision đã đọc của từng mục (mục bị sửa trong lúc đó vẫn chờ lượt sau).
+  Không có connector: cảnh báo trong log, tạm bỏ workspace 10 phút, mục vẫn chờ nên tạo connector sau thì được nạp bù.
+  Knowledge trả `KNOWLEDGE_SOURCE_BUSY` (tài liệu đang xử lý): thử lại sau 1 phút. Mọi thành viên đọc tri thức của
+  workspace thấy tài liệu, kể cả người không có `tasks.read`; tắt feature thì ngừng nạp, tài liệu đã nạp vẫn ở lại.
+  Thân mục được thoát thẻ `<untrusted_content>` (`UntrustedContent.Neutralize`), đầu tài liệu ghi đây là dữ liệu do người gõ.
+- **Nhãn nội dung không tin cậy** dùng chung ở lõi: `Copilot.Modules.Tasks.Extensibility.UntrustedContent` —
+  `Wrap(source, notice, content)` cho JSON (`trust`, `source`, `notice`, `content`; `pr_get`), `Tag(source, text)` bọc
+  `<untrusted_content>` (`release_draft`), `Neutralize(text)` thoát thẻ giả trong văn bản.
 - **Release** theo phiên bản và khoảng thời gian:
   1. `CollectTaskRelease` gom PR đã merge (qua `ITaskPrSource`), task và quyết định trong khoảng. Mặc định khoảng bắt đầu
      từ cuối release đã publish gần nhất; phiên bản gợi ý tăng minor (chưa có thì `0.1.0`).

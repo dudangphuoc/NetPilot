@@ -20,6 +20,7 @@ public static class TasksHistoryScenarios
         yield return new("tasks_history_notes_decisions_search_and_edit_rules", () => Notes(f));
         yield return new("tasks_history_release_draft_publish_is_immutable", () => Releases(f));
         yield return new("tasks_history_tools_scoped_and_side_effects_marked", () => Tools(f));
+        foreach (var scenario in TasksHistoryKnowledgeScenarios.All(f)) yield return scenario;
     }
 
     private static async Task<string?> Gate(RunsFixture f)

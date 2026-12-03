@@ -1,6 +1,7 @@
 using Copilot.Harness;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.History.Generated;
+using Copilot.Modules.Tasks.History.KnowledgeFeed;
 using Copilot.Modules.Tasks.History.Plugin;
 using Copilot.Modules.Tasks.History.Releases;
 using Copilot.Modules.Tasks.History.Timeline;
@@ -17,6 +18,8 @@ public sealed class HistoryModule : IHarnessModule
     public static void Register(IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton<ITaskTimelineSink, HistorySink>();
+        services.AddSingleton<TimelineKnowledgeSteps>();
+        services.AddHostedService<TimelineKnowledgeWorker>();
         services.AddScoped<ReleaseCollector>();
         services.AddScoped<ReleaseDrafts>();
         services.AddSingleton(sp => ActivatorUtilities.CreateInstance<ReleaseComposer>(sp, configuration["Tasks:ReleaseDraftSuffix"] ?? "/no_think"));
