@@ -24,8 +24,8 @@ export function TaskDetail({ itemId }: { itemId: string }) {
   const reload = () => void item.refetch();
   return (
     <div className="flex min-h-0 min-w-0 flex-1">
-      <div className="@container min-h-0 min-w-0 flex-1 overflow-y-auto p-4">
-        <div className="flex flex-col gap-4">
+      <div className="@container page min-w-0">
+        <div className="page-body">
           <TaskHeader itemKey={row?.key ?? ""} chatOpen={chatOpen} onToggleChat={toggleChat} />
           <ErrorBox error={item.error ? errorMessage(item.error) : null} />
           {item.isLoading ? <Skeleton rows={8} /> : row && (

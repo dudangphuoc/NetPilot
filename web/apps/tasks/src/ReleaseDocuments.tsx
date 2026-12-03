@@ -128,7 +128,7 @@ function DraftDocs({ release, kinds, docs, tab }: { release: TaskRelease; kinds:
       </div>
     </fieldset>
     {draft.isPending && <div className="mt-2 text-xs text-fg-subtle">{t("Copilot đang soạn…")}</div>}
-    {!draft.isPending && dirty && <div className="mt-2 text-xs text-fg-subtle">{t("Nhờ Copilot soạn sẽ thay nội dung hiện tại.")}</div>}
+    {!draft.isPending && dirty && <div className="mt-2 text-xs text-warning">{t("Nhờ Copilot soạn sẽ thay nội dung hiện tại.")}</div>}
     <div className="mt-3 flex flex-wrap justify-end gap-2">
       <button className="btn-ghost" disabled={!writable || !dirty || busy} onClick={() => setBodies(saved)}>{t("Huỷ")}</button>
       <button className="btn-primary" disabled={!writable || !dirty || busy} onClick={() => save.mutate()}>{t("Lưu nháp")}</button>

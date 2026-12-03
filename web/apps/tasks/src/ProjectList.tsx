@@ -31,8 +31,8 @@ export function ProjectList() {
   </>;
   const onAction = (kind: "duplicate" | "template", project: TaskProject) => setAction({ kind, project });
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4">
-      <div className="flex flex-col gap-4">
+    <div className="page">
+      <div className="page-body">
         <PageHeader title={t("Project")} actions={actions}>
           {t("Các project bạn được chia sẻ. Mỗi project có trường, view, workflow, kết nối và BOT riêng.")}
         </PageHeader>

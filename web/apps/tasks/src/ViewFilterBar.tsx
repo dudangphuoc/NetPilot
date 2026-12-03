@@ -31,7 +31,7 @@ export function ViewFilterBar({ projectId, view, fields, admin, search, onSearch
   const [options, setOptions] = useState(false);
   const save = useSaveViewConfig(projectId, view);
   return (
-    <div className="mb-3 space-y-2">
+    <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
         {admin ? (
           <form className="flex min-w-0 flex-1 items-center gap-2" onSubmit={(e) => { e.preventDefault(); save.mutate({ filter: draft.trim() }); }}>

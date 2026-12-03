@@ -20,9 +20,9 @@ export function LayoutEditor({ projectId, layoutId }: { projectId: string; layou
     const draft = readDraft();
     return <Editor projectId={projectId} layoutKey="" initialName={draft.name || t("Layout mới")} initialBody={draft.body} initialWarnings={draft.warnings} />;
   }
-  if (layout.isLoading) return <div className="min-h-0 flex-1 overflow-y-auto p-4"><Skeleton rows={6} /></div>;
+  if (layout.isLoading) return <div className="page"><Skeleton rows={6} /></div>;
   const l = layout.data?.layout;
-  if (layout.error || !l) return <div className="min-h-0 flex-1 overflow-y-auto p-4"><ErrorBox error={layout.error ? errorMessage(layout.error) : t("Không tìm thấy layout.")} /></div>;
+  if (layout.error || !l) return <div className="page"><ErrorBox error={layout.error ? errorMessage(layout.error) : t("Không tìm thấy layout.")} /></div>;
   return <Editor key={l.id} projectId={projectId} layoutKey={l.layoutKey} initialName={l.name} initialBody={l.bodyJson} initialWarnings={[]} />;
 }
 
@@ -88,8 +88,8 @@ function Editor({ projectId, layoutKey, initialName, initialBody, initialWarning
   const error = save.error ?? template.error ?? exportPdf.error;
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4">
-      <div className="flex flex-col gap-4">
+    <div className="page">
+      <div className="page-body">
         <div className="flex min-h-9 flex-wrap items-center gap-2">
           <button className="btn-ghost px-2" aria-label={t("Quay lại")} title={t("Quay lại")} onClick={() => void scope.openHome()}><ArrowLeft size={16} /></button>
           <input className="input min-w-0 flex-1 font-semibold" value={name} onChange={(e) => setName(e.target.value)} aria-label={t("Tên")} disabled={!scope.canWrite} />

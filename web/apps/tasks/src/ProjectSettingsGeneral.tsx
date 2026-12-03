@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { api, errorMessage, type TaskProject } from "@copilot/client";
-import { Card, ConfirmDialog, ErrorBox, Field, Skeleton, t } from "@copilot/ui";
+import { Card, ConfirmDialog, ErrorBox, Field, InfoTip, Skeleton, t } from "@copilot/ui";
 import { RichTextEditor } from "./editor/RichTextEditor";
 import { useProject } from "./ProjectScope";
 import { splitRepo } from "./settingsRepo";
@@ -46,10 +46,12 @@ function ProjectDetails({ project }: { project: TaskProject }) {
     <Card title={t("Chung")}>
       <form className="space-y-3 text-sm" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         <ErrorBox error={save.error ? errorMessage(save.error) : null} />
-        <Field label={t("Tên project")}><input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={200} /></Field>
-        <Field label={t("Repo mặc định (owner/repo)")}>
-          <input className="input mono" value={repo} placeholder="owner/repo" onChange={(e) => setRepo(e.target.value)} />
-        </Field>
+        <div className="form-grid">
+          <Field label={t("Tên project")}><input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={200} /></Field>
+          <Field label={t("Repo mặc định (owner/repo)")}>
+            <input className="input mono" value={repo} placeholder="owner/repo" onChange={(e) => setRepo(e.target.value)} />
+          </Field>
+        </div>
         <Field label={t("Mô tả ngắn")}><input className="input" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={300} /></Field>
         <Field label={t("README")}><RichTextEditor value={readme} onChange={setReadme} tall placeholder={t("Mục tiêu, cách làm việc, liên kết quan trọng của project…")} /></Field>
         {save.isSuccess && <div className="text-xs text-success">{t("Đã lưu.")}</div>}
@@ -92,13 +94,13 @@ function ProjectDanger({ project }: { project: TaskProject }) {
       <div className="space-y-3 text-sm">
         <ErrorBox error={close.error ? errorMessage(close.error) : remove.error ? errorMessage(remove.error) : null} />
         <div className="flex flex-wrap items-center gap-2">
-          <span className="min-w-0 flex-1 text-fg-muted">{closed ? t("Project đang đóng. Mở lại để tiếp tục làm việc.") : t("Đóng project: dữ liệu giữ nguyên, mở lại được bất cứ lúc nào.")}</span>
           <button className="btn-ghost" disabled={close.isPending} onClick={() => close.mutate()}>{closed ? t("Mở lại project") : t("Đóng project")}</button>
+          <InfoTip label={t("Hướng dẫn")}>{closed ? t("Project đang đóng. Mở lại để tiếp tục làm việc.") : t("Đóng project: dữ liệu giữ nguyên, mở lại được bất cứ lúc nào.")}</InfoTip>
         </div>
         {project.myRole === "owner" && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="min-w-0 flex-1 text-fg-muted">{t("Xoá project cùng task, kết nối, khoá và tri thức của nó. Không hoàn tác được.")}</span>
             <button className="btn-danger" onClick={() => setConfirm(true)}>{t("Xoá project")}</button>
+            <InfoTip label={t("Hướng dẫn")}>{t("Xoá project cùng task, kết nối, khoá và tri thức của nó. Không hoàn tác được.")}</InfoTip>
           </div>
         )}
       </div>

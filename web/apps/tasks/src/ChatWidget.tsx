@@ -147,7 +147,7 @@ function Transcript({ messages, live, loading, onDecide, hint }: { messages: Thr
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [messages.length, live?.text.length]);
   return (
-    <div className="flex-1 space-y-3 overflow-y-auto p-3">
+    <div className="flex-1 space-y-3 overflow-y-auto p-4">
       {loading && <div className="text-xs text-fg-subtle">{t("Đang tải…")}</div>}
       {!loading && messages.length === 0 && !live && <div className="text-sm text-fg-subtle">{hint ?? t("Hỏi về task này, ví dụ: tóm tắt task này.")}</div>}
       {messages.map((m) => <Bubble key={m.id} role={m.role} text={m.text} />)}

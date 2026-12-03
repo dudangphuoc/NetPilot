@@ -2,9 +2,11 @@ export const sidebarWidthKey = "copilot.tasks.sidebar.width";
 export const sidebarCollapsedKey = "copilot.tasks.sidebar.collapsed";
 export const detailWidthKey = "copilot.tasks.detail.width";
 export const moreOpenKey = "copilot.tasks.more.open";
+export const roadmapNameKey = "copilot.tasks.roadmap.name.width";
 
 export const sidebarWidth = { def: 224, min: 180, max: 400, collapsed: 56 } as const;
 export const detailWidth = { def: 704, min: 320, max: 960 } as const;
+export const roadmapNameWidth = { def: 256, min: 160, max: 480 } as const;
 
 export function lastViewKey(projectId: string): string {
   return `copilot.tasks.view.${projectId}`;

@@ -1,5 +1,5 @@
 import type { ProjectField, ProjectItemGroup, ProjectView, TaskItem } from "@copilot/client";
-import { t } from "@copilot/ui";
+import { Empty, t } from "@copilot/ui";
 import { BoardColumn } from "./BoardColumn";
 import { BoardCard } from "./BoardCard";
 import type { FieldInput } from "./taskData";
@@ -35,7 +35,7 @@ export function ViewBoard({ projectId, view, groups, fields, activeId, canWrite,
           ))}
         </BoardColumn>
       ))}
-      {groups.length === 0 && <div className="p-4 text-sm text-fg-subtle">{t("Chưa có task nào khớp view này.")}</div>}
+      {groups.length === 0 && <Empty>{t("Chưa có task nào khớp view này.")}</Empty>}
     </div>
   );
 }

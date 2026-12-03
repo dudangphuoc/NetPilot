@@ -12,8 +12,8 @@ export function JoinPage({ code }: { code: string }) {
   const send = useMutation({ mutationFn: () => api.tasksAccess.requestProjectJoin({ joinCode: code, role, message: message.trim() }) });
   const p = target.data;
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4">
-      <div className="flex flex-col gap-4">
+    <div className="page">
+      <div className="page-body">
         <PageHeader title={t("Xin tham gia project")} />
         <ErrorBox error={target.error ? t("Mã tham gia không đúng hoặc đã bị tắt.") : null} />
         {target.isLoading ? <Skeleton rows={2} /> : p && (

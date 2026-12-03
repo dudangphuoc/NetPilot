@@ -127,18 +127,16 @@ function InviteForm({ projectId }: { projectId: string }) {
     <Card title={t("Thêm")}>
       <form className="flex flex-col gap-2 text-sm" onSubmit={(e) => { e.preventDefault(); if (nameOk && emailOk) invite.mutate(); }}>
         <ErrorBox error={invite.error ? errorMessage(invite.error) : null} />
-        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_12rem_auto]">
-          <div>
+        <div className="form-row">
+          <div className="form-grid">
             <input className="input" placeholder={t("Tên")} value={name} onChange={(e) => setName(e.target.value)} aria-label={t("Tên")} maxLength={80} required />
-            {name !== "" && !nameOk && <div className="mt-1 text-xs text-danger">{t("Tên 1–80 ký tự.")}</div>}
-          </div>
-          <div>
             <input className="input" type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email" required />
-            {email !== "" && !emailOk && <div className="mt-1 text-xs text-danger">{t("Email không hợp lệ.")}</div>}
           </div>
           <RoleSelect value={role} onChange={setRole} />
           <button className="btn-primary" disabled={!nameOk || !emailOk || invite.isPending}>{t("Mời")}</button>
         </div>
+        {name !== "" && !nameOk && <div className="text-xs text-danger">{t("Tên 1–80 ký tự.")}</div>}
+        {email !== "" && !emailOk && <div className="text-xs text-danger">{t("Email không hợp lệ.")}</div>}
         {link && <CopyLink link={link} />}
       </form>
     </Card>

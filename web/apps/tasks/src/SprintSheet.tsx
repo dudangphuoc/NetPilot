@@ -24,7 +24,7 @@ export function SprintSheet({ sprint, projectId, fieldId, onClose }: { sprint?: 
   const set = (k: keyof Draft) => (e: { target: { value: string } }) => setDraft((d) => ({ ...d, [k]: e.target.value }));
   const ready = sprint ? draft.name.trim() && draft.startsOn && draft.endsOn && draft.endsOn >= draft.startsOn : Number(draft.days) > 0;
   return (
-    <Sheet title={sprint ? t("Sửa iteration") : t("Thêm iteration")} onClose={onClose} footer={<>
+    <Sheet title={sprint ? t("Sửa iteration") : t("Thêm iteration")} onClose={onClose} help={sprint ? undefined : t("Iteration mới bắt đầu ngay sau iteration cuối cùng.")} footer={<>
       {sprint && sprint.state !== "closed" && <button className="btn-ghost mr-auto" disabled={close.isPending} onClick={() => close.mutate()}>{t("Đóng iteration")}</button>}
       <button className="btn-ghost" onClick={onClose}>{t("Huỷ")}</button>
       <button className="btn-primary" disabled={!ready || save.isPending} onClick={() => save.mutate()}>{t("Lưu")}</button>
@@ -45,7 +45,6 @@ export function SprintSheet({ sprint, projectId, fieldId, onClose }: { sprint?: 
         </div>
       ) : (
         <div className="grid gap-3">
-          <p className="text-sm text-fg-muted">{t("Iteration mới bắt đầu ngay sau iteration cuối cùng.")}</p>
           <Field label={t("Số ngày")}><input className="input" type="number" min="1" value={draft.days} onChange={set("days")} autoFocus /></Field>
         </div>
       )}

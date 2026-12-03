@@ -30,8 +30,8 @@ export function ProjectSettings({ section }: { section: string }) {
   const project = useProject();
   const current = (settingsSections as readonly string[]).includes(section) ? section as SettingsSection : "general";
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4">
-      <div className="flex flex-col gap-4">
+    <div className="page">
+      <div className="page-body">
         <PageHeader title={t(settingsLabels[current])}>{project.name}</PageHeader>
         {isProjectAdmin(project.myRole) ? bodies[current]() : <ErrorBox error={t("Chỉ quản trị hoặc chủ sở hữu project mở được Cài đặt.")} />}
       </div>

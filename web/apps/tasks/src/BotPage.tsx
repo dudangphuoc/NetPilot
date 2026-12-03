@@ -15,18 +15,20 @@ const label = (kind: string) => t(botKinds.find((k) => k.key === kind)?.label ??
 export function BotPage() {
   const project = useProject();
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4">
+    <div className="page">
+      <div className="page-body">
       <PageHeader title={t("BOT")} actions={isProjectAdmin(project.myRole) && (
         <Link to="/p/$projectId/settings/$section" params={{ projectId: project.id, section: "bot" }} className="btn-ghost">{t("Cài đặt BOT")}</Link>
       )}>
         {t("BOT của {name} chạy bằng provider AI của project, đọc và cập nhật task qua plugin task.", { name: project.name })}
       </PageHeader>
-      <div className="grid gap-4 xl:grid-cols-[1fr_24rem]">
-        <div className="min-w-0 space-y-4">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="flex min-w-0 flex-col gap-4">
           <BotChat project={project} />
           <BotThread />
         </div>
         <BotJobs />
+      </div>
       </div>
     </div>
   );

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, FileDown, RefreshCw } from "lucide-react";
 import { api, errorMessage, type TaskQualitySnapshot } from "@copilot/client";
-import { Empty, ErrorBox, Field, PageHeader, Skeleton, t, useWorkspaceId } from "@copilot/ui";
+import { Empty, ErrorBox, Field, InfoTip, PageHeader, Skeleton, t, useWorkspaceId } from "@copilot/ui";
 import { usePeople } from "../taskData";
 import { useProjectCan } from "../projectCan";
 import { ProjectScope } from "../ProjectScope";
@@ -61,8 +61,8 @@ export function QualityPage() {
     </select>
   );
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4">
-      <div className="flex flex-col gap-4">
+    <div className="page">
+      <div className="page-body">
         <PageHeader title={t("Chất lượng")} actions={projects.length > 0 && picker}>{t("Chỉ số theo người và tháng (UTC), không có điểm tổng. Số nhỏ là cỡ mẫu.")}</PageHeader>
         <ErrorBox error={query.error ? errorMessage(query.error) : null} />
         {query.isLoading ? <Skeleton rows={4} /> : !chosen ? <Empty>{t("Bạn chưa có project nào. Bấm Tạo project để bắt đầu.")}</Empty>
@@ -85,7 +85,7 @@ function QualityBody() {
   const rows = toRows(data?.snapshots ?? [], name);
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end gap-2">
+      <div className="filter-row">
         <Field label={t("Từ tháng")}><input className="input" type="month" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
         <Field label={t("Đến tháng")}><input className="input" type="month" value={to} onChange={(e) => setTo(e.target.value)} /></Field>
         {data?.allPeople && (
@@ -98,9 +98,9 @@ function QualityBody() {
         )}
         <ExportPdf filter={filter} />
         {can("tasks.admin") && <Recompute month={to} />}
+        {data && !data.allPeople && <span className="flex h-8 items-center"><InfoTip label={t("Hướng dẫn")} align="right">{t("Bạn chỉ xem được số liệu của chính mình.")}</InfoTip></span>}
       </div>
       <ErrorBox error={list.error ? errorMessage(list.error) : null} />
-      {data && !data.allPeople && <p className="text-xs text-fg-muted">{t("Bạn chỉ xem được số liệu của chính mình.")}</p>}
       {data?.truncated && <p className="text-xs text-warning">{t("Chỉ hiện các tháng mới nhất; chọn ít tháng hơn hoặc một người để xem phần còn lại.")}</p>}
       {list.isLoading ? <Skeleton rows={6} />
         : data && !data.allPeople && !data.ownPersonId ? <Empty>{t("Tài khoản của bạn chưa được nối với người nào trong Task. Quản trị viên nối ở trang người.")}</Empty>

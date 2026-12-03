@@ -7,8 +7,8 @@ import { McpConnections } from "./McpConnections";
 export function ConnectionsPage() {
   const { me } = useSession();
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4">
-      <div className="flex flex-col gap-4">
+    <div className="page">
+      <div className="page-body">
         <PageHeader title={t("Kết nối")}>{t("Jira, GitHub và MCP dùng chung cho mọi project; project chỉ chọn kết nối.")}</PageHeader>
         {isIntegrationsAdmin(me) ? <>
           <JiraConnections />

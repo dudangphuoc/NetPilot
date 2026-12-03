@@ -1730,3 +1730,60 @@ Chưa làm (wave web W9): Login.tsx chưa hiện thông báo `pending_approval`/
 - DEVIATION: dán/kéo tệp trong editor chỉ bật trong task (mô tả, bình luận); README project, tài liệu release, lịch sử dùng cùng `RichTextEditor` nhưng không có item để gắn đính kèm.
 - DEVIATION: "Sync ngay" là một nút + chip cho mỗi nguồn `GetProjectSyncState` trả về (nguồn chưa kết nối không có dòng); poll 2 s khi nguồn `queued`/`running` hoặc sau khi bấm tới khi `finished_at` mới. Chip lỗi hiện chi tiết qua `title` (chưa có `InfoTip`, W12 thêm).
 - Chưa chạy trên stack (W13); chưa xem bằng trình duyệt.
+
+### W12 — 2026-12-04, base fc73b5b (feat/task-projects không có commit mới trước khi commit)
+
+- `RB "$WEB && node scripts/tasks-layout-check.mjs && echo LAYOUT_OK" 2>&1 | grep -cE "WEB_OK|LAYOUT_OK"` → `2` PASS (i18n 2160 keys, 235 files ok; comments 0; tsc tasks + admin-dashboard; thêm tsc chat, landing, `vite build` tasks OK)
+- `grep -cE 'text-(xs|sm) text-fg-(muted|subtle)[^"]*">\{t\("[^"]{40,}' … | awk …` → `0` PASS
+- `grep -rnE 'grid-cols-\[[0-9]+(rem|px)|mx-auto' web/apps/tasks/src | wc -l` → `0` PASS
+- `grep -c "tasks-layout-check" deploy/ci/pipeline.sh` → `1` PASS
+- `grep -c "email-rule-check" deploy/ci/pipeline.sh` → `1` PASS (`email-rule-check: ok`)
+- `RB "$BE"` → `0 Error(s)`, `gate: 0 enforced violations`, `BUF_OK`; lượt hai: `comments: 0 (--assert)`, `gate: 0 enforced violations`.
+GATE_TRY exit=1 — tạm `className="page mx-auto"` ở `BotPage.tsx:18`: `apps/tasks/src/BotPage.tsx:18: mx-auto: <div className="page mx-auto">` / `tasks-layout-check: 1 violation(s)`
+GATE_TRY exit=0 — bỏ ra: `tasks-layout-check: ok`
+
+Bảng kiểm từng page và section (đo tĩnh trên mã; ảnh ở W13):
+
+| Page / section | Kết quả |
+|---|---|
+| Danh sách project | PASS: `page`/`page-body`, toggle + Tạo ở góc phải header, lưới card `auto-fill 16rem` |
+| View Table/Board/Roadmap | PASS: khung `p-4` + `gap-4` (bỏ `mb-*` ở thanh lọc, sprint bar, ô tạo nhanh), header `min-h-9 text-lg`; rỗng dùng `Empty`; cột tên Roadmap kéo được (mặc định 256 px, 160–480, nhớ ở `copilot.tasks.roadmap.name.width`) |
+| Chi tiết task › header | PASS: một hàng `min-h-9`, key + copy link trái, Hỏi Copilot + Đóng phải |
+| Chi tiết task › thân | PASS: khung `@container page`, `page-body`, lưới `[minmax(0,1fr)_20rem] items-start gap-4` (hai cột cùng mép trên) |
+| Chi tiết task › title, description | PASS: title `text-lg`; mô tả là `Card`, Lưu/Huỷ `justify-end` |
+| Chi tiết task › thuộc tính | PASS: lưới nhãn \| giá trị `[minmax(6rem,auto)_minmax(0,1fr)]`, control `h-8`, không nút chung |
+| Chi tiết task › đính kèm, bình luận, hoạt động | PASS: ba `Card` liên tiếp trong cột `gap-4`, editor bình luận cuối danh sách |
+| Chi tiết task › thẻ phụ | PASS: cột phải, chỉ hiện khi có dữ liệu; chip Sync ngay hiện lỗi qua `InfoTip` |
+| Jira trong task | PASS: 2 giải thích → `InfoTip` (cạnh nhãn "Trạng thái board", cạnh nút Đẩy lên Jira) |
+| Nhập Jira | PASS: giải thích → `InfoTip` ở tiêu đề `Sheet` (prop `help` mới); "chưa có kết nối" → `Empty` |
+| PR | PASS: `filter-row`, `PrConnectNotice flush`, giải thích merge bằng token → `InfoTip` |
+| Lịch sử | PASS: `filter-row` thay `grid sm:grid-cols-3`; ô thêm mục bỏ `mb-4` |
+| Insights | PASS: `page-body`; lọc ngày và "Nhóm theo" là `filter-row`, bỏ `max-w-xs` |
+| Release (list) | PASS: card `card` (`p-4`), `gap-2`; form Release mới `form-row` + `form-grid` |
+| Release (chi tiết) | PASS: quay lại (icon) + phiên bản + badge + ngày trên một hàng `min-h-9`; lưới `[minmax(0,1fr)_18rem]` |
+| BOT | PASS: `page-body`, lưới `[minmax(0,1fr)_24rem] items-start` |
+| Báo cáo / layout | PASS: `page`/`page-body`, hàng header `min-h-9` |
+| Sprint | PASS: giải thích → `Sheet help` |
+| Xung đột | PASS: giải thích → `InfoTip` ở tiêu đề `Card` |
+| Cài đặt (khung) | PASS: `page`/`page-body`, không quyền là `ErrorBox` căn trái |
+| Cài đặt › Thông tin chung | PASS: Tên + Repo `form-grid`; Vùng nguy hiểm là `Card` cuối, mô tả hành động → `InfoTip` cạnh nút |
+| Cài đặt › Thành viên | PASS: hàng mời `form-row` (cột đầu là `form-grid` Tên + Email), lỗi kiểm dưới hàng |
+| Cài đặt › Trường | PASS: `form-row` |
+| Cài đặt › Workflow | PASS: `form-row` (trường, giá trị, Lưu); giải thích → `InfoTip` |
+| Cài đặt › Jira / GitHub | PASS: `form-grid`; không cột đầu cố định |
+| Cài đặt › Provider AI | PASS: `form-grid` |
+| Cài đặt › BOT | PASS: Chạy ngay + Lưu ở hàng tiêu đề từng việc (`min-h-9`), gợi ý từng việc → `InfoTip`, Cron/Múi giờ `form-grid` |
+| Cài đặt › Tri thức | PASS: `filter-row`, giải thích → `InfoTip` |
+| Cài đặt › MCP | PASS: bỏ `my-3`, cột `gap-3` |
+| Xuất báo cáo | PASS: "chưa có template" là cảnh báo `text-warning` |
+| Tổng quan (mọi trang) | PASS: `page`/`page-body`; lọc Hiệu suất, Chất lượng, Task là `filter-row`; "chỉ thấy số liệu của mình" → `InfoTip` |
+| Kết nối / Cá nhân / Lời mời / Tham gia | PASS: `page`/`page-body`; trang nhận lời mời là thẻ đăng nhập căn giữa `max-w-sm` (ô điều khiển, được phép) |
+| Trang công khai | PASS: `page`/`page-body`, không sidebar, header một hàng |
+
+- DEVIATION: class `page`, `page-body`, `filter-row`, `form-row`, `form-grid` viết bằng CSS thường trong `tasks.css` (file không nạp Tailwind, `@utility` không dùng được ở đây); `sm` = `40rem`.
+- DEVIATION: `PageHeader` bỏ `mb-3` bằng class `page-header`: `index.css` giữ `margin-bottom: .75rem` cho Admin Dashboard (không có `page-body`) và đặt `0` khi là con của `.page-body`. `Card` hàng tiêu đề thêm `min-h-9` (áp cho mọi app).
+- DEVIATION: `Sheet` thêm prop `help` (InfoTip cạnh tiêu đề) cho giải thích trong sheet; `InfoTip` có `align` để tooltip không tràn mép phải.
+- DEVIATION: dòng số liệu (kết quả nhập/kéo Jira, tóm tắt burn-up, số tuỳ chỉnh bố cục) không phải giải thích: giữ trong vùng làm việc, thêm `tabular-nums`. Hai câu cảnh báo (soạn Copilot thay nội dung, chưa có template DOCX) đổi sang `text-warning`.
+- DEVIATION: `TaskList` và `ItemsPage` giữ khung `flex flex-col p-4 gap-4` (không `overflow-y-auto`) vì bảng/board cuộn bên trong.
+- Không đổi: tab tài liệu trong `ReleaseDocuments` và tab của trang công khai (chuyển nội dung, không phải nav).
+- Chưa chạy trên stack, chưa chụp ảnh (W13).

@@ -21,18 +21,22 @@ export function ReleasePage({ releaseId }: { releaseId: string }) {
   const row = release.data?.release;
   const projectId = useProject().id;
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4">
-      <Link to="/p/$projectId/releases" params={{ projectId }} className="mb-2 inline-flex items-center gap-1 text-xs text-fg-muted hover:text-fg"><ArrowLeft size={14} />{t("Danh sách release")}</Link>
+    <div className="page">
+      <div className="page-body">
+      <div className="flex min-h-9 flex-wrap items-center gap-2">
+        <Link to="/p/$projectId/releases" params={{ projectId }} className="btn-ghost px-2" title={t("Danh sách release")} aria-label={t("Danh sách release")}><ArrowLeft size={14} /></Link>
+        {row && <>
+          <h1 className="mono truncate text-lg font-semibold">{row.version}</h1>
+          <ReleaseBadge release={row} />
+          <span className="ml-auto text-xs text-fg-muted">
+            {day(row.rangeFrom)} → {day(row.rangeTo)} · {row.status === "published" ? <>{t("Publish")} <RelTime at={row.publishedAt} /></> : <>{t("Cập nhật")} <RelTime at={row.updatedAt} /></>}
+          </span>
+        </>}
+      </div>
       <ErrorBox error={release.error ? errorMessage(release.error) : null} />
       {release.isLoading ? <Skeleton rows={8} /> : row && (
-        <div className="grid gap-4 xl:grid-cols-[1fr_18rem]">
-          <div className="min-w-0 space-y-4">
-            <div>
-              <div className="flex flex-wrap items-center gap-2"><span className="mono text-lg font-semibold">{row.version}</span><ReleaseBadge release={row} /></div>
-              <div className="text-xs text-fg-muted">
-                {day(row.rangeFrom)} → {day(row.rangeTo)} · {row.status === "published" ? <>{t("Publish")} <RelTime at={row.publishedAt} /></> : <>{t("Cập nhật")} <RelTime at={row.updatedAt} /></>}
-              </div>
-            </div>
+        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_18rem]">
+          <div className="flex min-w-0 flex-col gap-4">
             {row.status === "published" ? <Published release={row} /> : <ReleaseMeta key={`${row.id}:${row.updatedAt?.seconds ?? 0n}`} release={row} />}
             <ReleaseDocuments key={`${row.id}:${row.updatedAt?.seconds ?? 0n}`} release={row} kinds={kinds} />
             <Sources release={row} />
@@ -40,6 +44,7 @@ export function ReleasePage({ releaseId }: { releaseId: string }) {
           <Revisions release={row} />
         </div>
       )}
+      </div>
     </div>
   );
 }

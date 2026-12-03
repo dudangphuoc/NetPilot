@@ -11,8 +11,8 @@ export function PublicFrame({ title, actions, children }: { title: ReactNode; ac
         {actions}
         <LanguageSwitch />
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
-        <div className="flex flex-col gap-4">{children}</div>
+      <div className="page">
+        <div className="page-body">{children}</div>
       </div>
     </div>
   );

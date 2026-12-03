@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, ChevronRight, ExternalLink, GitMerge } from "lucide-react";
 import { api, errorMessage, errorReason, type TaskGitHubRepo, type TaskPr, type TaskPrReview } from "@copilot/client";
-import { Badge, ConfirmDialog, Empty, ErrorBox, GitHubConnect, RelTime, Skeleton, t, useGitHubStatus, useWorkspaceId } from "@copilot/ui";
+import { Badge, ConfirmDialog, Empty, ErrorBox, GitHubConnect, InfoTip, RelTime, Skeleton, t, useGitHubStatus, useWorkspaceId } from "@copilot/ui";
 import { Markdown } from "./Markdown";
 import { useProjectCan } from "./projectCan";
 import { useProject } from "./ProjectScope";
@@ -36,13 +36,13 @@ function verdictLabel(verdict: string): string {
   return verdict === "approve" ? t("Đồng ý") : verdict === "changes" ? t("Cần sửa") : t("Nhận xét");
 }
 
-export function PrConnectNotice({ show }: { show: boolean }) {
+export function PrConnectNotice({ show, flush }: { show: boolean; flush?: boolean }) {
   const can = useProjectCan();
   const status = useGitHubStatus(useProject().id);
   const tokenMode = status.data?.kind === "token";
   if (!show || tokenMode || !can("tasks.merge") || !status.data?.globalConnectionId || status.data.userLogin) return null;
   return (
-    <div className="mb-3 rounded-md border border-line bg-surface p-3 text-sm">
+    <div className={flush ? "rounded-md border border-line bg-surface p-3 text-sm" : "mb-3 rounded-md border border-line bg-surface p-3 text-sm"}>
       <div className="mb-2 text-fg-muted">{t("Nối tài khoản GitHub để merge nhân danh bạn.")}</div>
       <GitHubConnect />
     </div>
@@ -160,8 +160,10 @@ function MergeButton({ pr, repo }: { pr: TaskPr; repo?: TaskGitHubRepo }) {
       {asking && (
         <ConfirmDialog title={t("Merge pull request?")} action={t("Merge")} busy={merge.isPending} onConfirm={() => merge.mutate()} onClose={() => setAsking(false)}>
           <div className="space-y-3">
-            <div>{t("Merge {repo}#{n} vào nhánh đích trên GitHub, nhân danh @{login}.", { repo: pr.repo, n: pr.number, login: actor })}</div>
-            {tokenLogin && <div className="text-xs text-fg-muted">{t("Workspace dùng token GitHub: merge chạy dưới tài khoản chủ token, dòng thời gian ghi người bấm.")}</div>}
+            <div className="flex items-start gap-1.5">
+              <span>{t("Merge {repo}#{n} vào nhánh đích trên GitHub, nhân danh @{login}.", { repo: pr.repo, n: pr.number, login: actor })}</span>
+              {tokenLogin && <InfoTip label={t("Hướng dẫn")} align="right">{t("Workspace dùng token GitHub: merge chạy dưới tài khoản chủ token, dòng thời gian ghi người bấm.")}</InfoTip>}
+            </div>
             <div className="mono text-xs">{pr.title}</div>
             <label className="block space-y-1">
               <span>{t("Cách merge")}</span>

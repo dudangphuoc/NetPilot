@@ -42,12 +42,12 @@ export function PerformancePage() {
     {pdf.data && <a className="btn-ghost" href={`/files/${pdf.data.fileId}`} target="_blank" rel="noopener noreferrer"><Download size={14} />{pdf.data.fileName}</a>}
   </>;
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4">
-      <div className="flex flex-col gap-4">
+    <div className="page">
+      <div className="page-body">
         <PageHeader title={t("Hiệu suất")} actions={actions}>
           {t("Tính từ lịch sử task, tối đa 26 tuần. Cycle time tính từ lần đầu rời Todo tới khi đóng; đúng hạn so với Commitment gốc; QA rework gồm mở lại và vòng yêu cầu sửa PR.")}
         </PageHeader>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="filter-row">
           <Segmented label={t("Nhóm theo")} value={group} onChange={setGroup} options={[{ key: "person", label: t("Người") }, { key: "team", label: t("Nhóm") }]} />
           <Segmented label={t("Kỳ")} value={period} onChange={setPeriod} options={[{ key: "week", label: t("Tuần") }, { key: "sprint", label: t("Sprint") }]} />
           <input className={control} type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label={t("Từ ngày")} title={t("Từ ngày")} />

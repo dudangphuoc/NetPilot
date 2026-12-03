@@ -40,7 +40,7 @@ function JiraForm({ saved, globals }: { saved?: ProjectJira; globals: GlobalJira
   });
   return (
     <form className="flex flex-col gap-3 text-sm" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
-      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="form-grid">
         <Field label={t("Kết nối")}>
           <select className="input" value={f.globalConnectionId} onChange={set("globalConnectionId")}>
             {globals.map((g) => <option key={g.id} value={g.id}>{g.name} · {g.baseUrl}</option>)}

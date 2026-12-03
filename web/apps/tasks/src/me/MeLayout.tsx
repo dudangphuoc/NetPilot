@@ -22,7 +22,7 @@ export function MeLayout() {
   };
   return (
     <Card title={t("Bố cục")} actions={<button className="btn-ghost" disabled={count === 0} onClick={reset}>{t("Đặt lại bố cục")}</button>}>
-      <div className="text-sm text-fg-muted">{t("{n} tuỳ chỉnh đã lưu trên trình duyệt này", { n: count })}</div>
+      <div className="text-sm tabular-nums text-fg-muted">{t("{n} tuỳ chỉnh đã lưu trên trình duyệt này", { n: count })}</div>
     </Card>
   );
 }

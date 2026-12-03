@@ -1,9 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Info, X } from "lucide-react";
+import { X } from "lucide-react";
 import { locale, t } from "./i18n";
 import "./errors";
+import { InfoTip } from "./InfoTip";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
+
+export { InfoTip } from "./InfoTip";
 
 export function cx(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(" ");
@@ -33,15 +36,10 @@ export function Badge({ children, tone = "slate" }: { children: ReactNode; tone?
 
 export function PageHeader({ title, actions, children }: { title: string; actions?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="mb-3 flex min-h-9 flex-wrap items-center justify-between gap-3">
+    <div className="page-header flex min-h-9 flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-1.5">
         <h1 className="truncate text-lg font-semibold">{title}</h1>
-        {children && (
-          <span className="group relative inline-flex">
-            <button type="button" className="rounded p-0.5 text-fg-subtle hover:text-fg focus:text-fg" aria-label={title}><Info size={14} /></button>
-            <span role="tooltip" className="pointer-events-none absolute left-0 top-full z-50 mt-1 hidden w-72 rounded-md border border-line bg-surface p-2 text-xs text-fg-muted shadow-lg group-focus-within:block group-hover:block">{children}</span>
-          </span>
-        )}
+        {children && <InfoTip label={title}>{children}</InfoTip>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -52,8 +50,8 @@ export function Card({ title, actions, children, className, fill }: { title?: Re
   return (
     <section className={cx("card", fill && "flex min-h-[420px] flex-1 flex-col", className)}>
       {(title || actions) && (
-        <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold">{title}</h2>
+        <div className="mb-3 flex min-h-9 shrink-0 items-center justify-between gap-2">
+          <h2 className="flex min-w-0 items-center gap-1.5 text-sm font-semibold">{title}</h2>
           {actions}
         </div>
       )}
@@ -113,7 +111,7 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { key:
   );
 }
 
-export function Sheet({ title, onClose, children, wide, footer, subtitle }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean; footer?: ReactNode; subtitle?: ReactNode }) {
+export function Sheet({ title, onClose, children, wide, footer, subtitle, help }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean; footer?: ReactNode; subtitle?: ReactNode; help?: ReactNode }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -124,7 +122,10 @@ export function Sheet({ title, onClose, children, wide, footer, subtitle }: { ti
       <div data-state="open" className="sheet-overlay absolute inset-0 bg-black/40" onClick={onClose} />
       <div data-state="open" className={cx("sheet-panel absolute right-0 top-0 flex h-full w-full flex-col border-l border-line bg-surface", wide ? "max-w-3xl" : "max-w-lg")}>
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
-          <div className="min-w-0"><h2 className="truncate font-semibold">{title}</h2>{subtitle && <div className="truncate text-xs text-fg-muted">{subtitle}</div>}</div>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <div className="min-w-0"><h2 className="truncate font-semibold">{title}</h2>{subtitle && <div className="truncate text-xs text-fg-muted">{subtitle}</div>}</div>
+            {help && <InfoTip label={title}>{help}</InfoTip>}
+          </div>
           <button className="btn-ghost px-2" onClick={onClose} aria-label={t("Đóng")}><X size={16} /></button>
         </div>
         <div className="flex-1 overflow-y-auto p-4">{children}</div>

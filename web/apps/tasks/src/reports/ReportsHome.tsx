@@ -32,8 +32,8 @@ export function ReportsHome({ projectId }: { projectId: string }) {
     <button className="btn-primary" onClick={() => start(t("Layout mới"), JSON.stringify(emptyBody()))}><FilePlus size={14} />{t("Trống")}</button>
   </>;
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4">
-      <div className="flex flex-col gap-4">
+    <div className="page">
+      <div className="page-body">
         <PageHeader title={t(projectId ? "Layout báo cáo" : "Báo cáo hợp nhất")} actions={actions} />
         <ErrorBox error={layouts.error ? errorMessage(layouts.error) : null} />
         {layouts.isLoading ? <Skeleton rows={3} /> : rows.length === 0 ? <Empty>{t("Chưa có layout báo cáo.")}</Empty> : (

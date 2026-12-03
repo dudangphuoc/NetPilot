@@ -61,8 +61,8 @@ export function MembersPage() {
   const busy = setRoles.isPending || remove.isPending;
   const error = list.error ?? setRoles.error ?? remove.error;
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4">
-      <div className="flex flex-col gap-4">
+    <div className="page">
+      <div className="page-body">
         <PageHeader title={t("Thành viên")}>{t("Người trong các project bạn quản trị. Chọn người và project để thao tác hàng loạt; không chọn project nghĩa là mọi project.")}</PageHeader>
         <div className="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-line bg-surface pb-2">
           <span className="text-sm text-fg-muted">{t("{u} người · {p} project", { u: users.size, p: projectIds.size || projects.length })}</span>

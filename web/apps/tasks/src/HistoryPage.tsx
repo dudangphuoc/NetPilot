@@ -65,21 +65,22 @@ export function HistoryPage() {
   const loading = query ? found.isLoading : timeline.isLoading;
   const error = query ? found.error : timeline.error;
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4">
+    <div className="page">
+      <div className="page-body">
       <PageHeader title={t("Lịch sử")}>{t("Dòng thời gian của dự án và task: kế hoạch, quyết định, ghi chú cùng các mục tự sinh từ task, PR, merge, release.")}</PageHeader>
-      <div className="mb-3 grid gap-2 sm:grid-cols-3">
-        <select className="input" value={projectId} onChange={(e) => { setProjectId(e.target.value); setItemId(""); }} aria-label={t("Dự án")}>
+      <div className="filter-row">
+        <select className="input w-auto min-w-48" value={projectId} onChange={(e) => { setProjectId(e.target.value); setItemId(""); }} aria-label={t("Dự án")}>
           <option value="">{t("Mọi dự án")}</option>
           {projects.map((p) => <option key={p.id} value={p.id}>{p.key} · {p.name}</option>)}
         </select>
-        <select className="input" value={itemId} onChange={(e) => setItemId(e.target.value)} aria-label={t("Task")} disabled={!!query}>
+        <select className="input w-auto min-w-48" value={itemId} onChange={(e) => setItemId(e.target.value)} aria-label={t("Task")} disabled={!!query}>
           <option value="">{t("Mọi task")}</option>
           {items.map((i) => <option key={i.id} value={i.id}>{i.key} · {i.title}</option>)}
         </select>
-        <select className="input" value={kind} onChange={(e) => setKind(e.target.value)} aria-label={t("Loại")} disabled={!!query}>
+        <select className="input w-auto" value={kind} onChange={(e) => setKind(e.target.value)} aria-label={t("Loại")} disabled={!!query}>
           {KINDS.map((k) => <option key={k || "all"} value={k}>{k ? kindLabel(k) : t("Mọi loại")}</option>)}
         </select>
-        <form className="flex gap-2 sm:col-span-3" onSubmit={(e) => { e.preventDefault(); setQuery(text.trim()); }}>
+        <form className="flex min-w-64 flex-1 gap-2" onSubmit={(e) => { e.preventDefault(); setQuery(text.trim()); }}>
           <input className="input flex-1" placeholder={t("Tìm trong lịch sử (vì sao quyết định…)")} value={text} onChange={(e) => setText(e.target.value)} />
           <button className="btn-ghost" disabled={!text.trim()}>{t("Tìm")}</button>
           {query && <button type="button" className="btn-ghost" onClick={() => { setText(""); setQuery(""); }}>{t("Xoá tìm")}</button>}
@@ -91,8 +92,9 @@ export function HistoryPage() {
         <ol className="space-y-2">{rows.map((e) => <Entry key={e.id} entry={e} taskKey={keys.get(e.itemId) ?? refKey(e.refJson)} />)}</ol>
       )}
       {!query && timeline.hasNextPage && (
-        <button className="btn-ghost mt-3 w-full" disabled={timeline.isFetchingNextPage} onClick={() => void timeline.fetchNextPage()}>{t("Tải thêm")}</button>
+        <button className="btn-ghost w-full" disabled={timeline.isFetchingNextPage} onClick={() => void timeline.fetchNextPage()}>{t("Tải thêm")}</button>
       )}
+      </div>
     </div>
   );
 }
@@ -116,7 +118,7 @@ function AddEntry({ projectId, itemId }: { projectId: string; itemId: string }) 
     onSuccess: () => { setBody(""); void queries.invalidateQueries({ queryKey: ["task-timeline", ws] }); },
   });
   return (
-    <div className="card mb-4 space-y-2">
+    <div className="card space-y-2">
       <ErrorBox error={add.error ? errorMessage(add.error) : null} />
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="text-fg-muted">{t("Thêm")}</span>

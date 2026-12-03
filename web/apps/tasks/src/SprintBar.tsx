@@ -12,7 +12,7 @@ export function SprintBar({ projectId, field, iterations }: { projectId: string;
   const [editing, setEditing] = useState<TaskSprint | "new" | null>(null);
   const open = iterations.filter((s) => s.state !== "closed").sort((a, b) => a.startsOn.localeCompare(b.startsOn));
   return (
-    <div className="mb-3 flex flex-wrap items-center gap-1.5 text-xs">
+    <div className="flex flex-wrap items-center gap-1.5 text-xs">
       <span className="font-semibold text-fg-subtle">{field.name}</span>
       {open.map((s) => (
         <button key={s.id} disabled={!write} onClick={() => setEditing(s)} title={`${sprintRange(s)} · ${sprintStateLabel(s.state)}`}

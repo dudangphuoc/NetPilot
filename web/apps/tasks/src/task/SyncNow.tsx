@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { timestampMs } from "@bufbuild/protobuf/wkt";
 import { AlertCircle, Check, Loader2, RefreshCw } from "lucide-react";
 import { api, errorMessage, type ProjectSyncSourceState } from "@copilot/client";
-import { cx, t } from "@copilot/ui";
+import { cx, InfoTip, t } from "@copilot/ui";
 
 const ACTIVE = new Set(["queued", "running"]);
 
@@ -58,13 +58,14 @@ function SourceButton({ source, projectId, onStart, onFinish }: { source: Projec
 
 function StateChip({ state, error }: { state: ProjectSyncSourceState; error: string }) {
   const failed = error || (state.state === "failed" ? state.error || t("Đồng bộ lỗi") : "");
-  if (failed) return <span className="badge inline-flex items-center gap-1 bg-rose-100 text-rose-700" title={failed}><AlertCircle size={12} />{t("Đồng bộ lỗi")}</span>;
+  if (failed) return <span className="inline-flex items-center gap-0.5"><span className="badge inline-flex items-center gap-1 bg-rose-100 text-rose-700"><AlertCircle size={12} />{t("Đồng bộ lỗi")}</span><InfoTip label={t("Đồng bộ lỗi")} align="right">{failed}</InfoTip></span>;
   if (state.state === "queued") return <span className="badge inline-flex items-center gap-1 bg-slate-200 text-slate-700"><Loader2 size={12} className="animate-spin" />{t("Đang chờ")}</span>;
   if (state.state === "running") return <span className="badge inline-flex items-center gap-1 bg-sky-100 text-sky-700"><Loader2 size={12} className="animate-spin" />{t("Đang đồng bộ")}</span>;
   if (state.state === "succeeded") {
     return (
-      <span className="badge inline-flex items-center gap-1 bg-emerald-100 text-emerald-700" title={state.error || undefined}>
-        <Check size={12} />{t("Xong · {n}", { n: state.count })}
+      <span className="inline-flex items-center gap-0.5">
+        <span className="badge inline-flex items-center gap-1 bg-emerald-100 text-emerald-700"><Check size={12} />{t("Xong · {n}", { n: state.count })}</span>
+        {state.error && <InfoTip label={t("Đồng bộ lỗi")} align="right">{state.error}</InfoTip>}
       </span>
     );
   }

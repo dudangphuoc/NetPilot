@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { Link } from "@tanstack/react-router";
 import type { ProjectField, ProjectItemGroup, ProjectView, TaskItem, TaskSprint } from "@copilot/client";
-import { cx, t } from "@copilot/ui";
+import { cx, Empty, t } from "@copilot/ui";
 import { ViewFieldCell } from "./ViewFieldCell";
 import type { FieldInput } from "./taskData";
 
@@ -53,7 +53,7 @@ export function ViewTable({ projectId, view, groups, fields, sprints, activeId, 
           ))}
         </tbody>
       </table>
-      {groups.every((g) => g.items.length === 0) && <div className="p-4 text-sm text-fg-subtle">{t("Chưa có task nào khớp view này.")}</div>}
+      {groups.every((g) => g.items.length === 0) && <Empty>{t("Chưa có task nào khớp view này.")}</Empty>}
     </div>
   );
 }

@@ -42,7 +42,7 @@ function AiChoice({ saved, connections }: { saved?: ProjectAi; connections: Conn
   });
   return (
     <form className="space-y-3 text-sm" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
-      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="form-grid">
         <Field label={t("Kết nối")}>
           <select className="input" value={connectionId} onChange={(e) => { setConnectionId(e.target.value); setModel(""); }}>
             <option value="">{t("Chưa chọn")}</option>

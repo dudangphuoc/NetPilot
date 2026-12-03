@@ -66,7 +66,7 @@ function NewField({ projectId }: { projectId: string }) {
   return (
     <form className="space-y-2 text-sm" onSubmit={(e) => { e.preventDefault(); add.mutate(); }}>
       <ErrorBox error={add.error ? errorMessage(add.error) : null} />
-      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_12rem_auto]">
+      <div className="form-row">
         <input className="input" placeholder={t("Tên trường")} value={name} onChange={(e) => setName(e.target.value)} aria-label={t("Tên trường")} maxLength={100} />
         <select className="input" value={kind} onChange={(e) => setKind(e.target.value)} aria-label={t("Kiểu")}>
           {creatable.map((k) => <option key={k} value={k}>{t(kinds[k])}</option>)}

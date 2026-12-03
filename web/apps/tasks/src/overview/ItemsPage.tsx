@@ -81,7 +81,7 @@ export function ItemsPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 p-4">
       <PageHeader title={t("Task")}>{t("Task của mọi project bạn tham gia, tối đa 2000 dòng mới nhất.")}</PageHeader>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="filter-row">
         <select className={control} value={projectId} onChange={(e) => setProjectId(e.target.value)} aria-label={t("Project")}>
           <option value="">{t("Mọi project")}</option>
           {projects.map((p) => <option key={p.projectId} value={p.projectId}>{p.key} · {p.name}</option>)}

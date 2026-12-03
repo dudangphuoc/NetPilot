@@ -36,10 +36,11 @@ function McpKeys() {
   const rows = (keys.data?.keys ?? []).filter((k) => k.keyWorkspaceId === project.workspaceId && !k.revokedAt);
   return (
     <Card title={t("MCP của project")}>
+      <div className="flex flex-col gap-3">
       <Field label={t("URL MCP")}><code className="input mono block select-all">{mcpUrl()}</code></Field>
       <ErrorBox error={keys.error ? errorMessage(keys.error) : create.error ? errorMessage(create.error) : revoke.error ? errorMessage(revoke.error) : null} />
-      {token && <div className="my-3"><OnceSecret value={token} onDone={() => setToken("")} /></div>}
-      <form className="my-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (name.trim()) create.mutate(); }}>
+      {token && <OnceSecret value={token} onDone={() => setToken("")} />}
+      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (name.trim()) create.mutate(); }}>
         <input className="input flex-1" value={name} placeholder={t("Tên key, ví dụ: laptop Claude Code")} onChange={(e) => setName(e.target.value)} />
         <button className="btn-primary" disabled={!name.trim() || create.isPending}>{t("Tạo key")}</button>
       </form>
@@ -55,6 +56,7 @@ function McpKeys() {
           ))}
         </ul>
       )}
+      </div>
     </Card>
   );
 }

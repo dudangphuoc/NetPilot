@@ -14,8 +14,8 @@ export function TemplatesPage() {
   const builtin = all.filter((x) => x.kind !== "user");
   const error = projects.error ?? layouts.error;
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4">
-      <div className="flex flex-col gap-4">
+    <div className="page">
+      <div className="page-body">
         <PageHeader title={t("Mẫu")}>{t("Mẫu project dùng khi Tạo project; mẫu layout dùng khi tạo layout báo cáo Từ mẫu.")}</PageHeader>
         <ErrorBox error={error ? errorMessage(error) : null} />
         <Card title={t("Mẫu của bạn")}>

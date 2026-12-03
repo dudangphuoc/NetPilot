@@ -30,9 +30,9 @@ export function TaskList({ viewId, activeId }: { viewId?: string; activeId?: str
   const admin = isProjectAdmin(project.myRole);
   const { view, loading, error } = useCurrentView(viewId);
   return (
-    <div className="flex min-h-0 flex-1 flex-col p-3">
-      <div className="mb-2 flex flex-wrap items-center gap-2 border-b border-line pb-2">
-        <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">{view?.name ?? ""}</h1>
+    <div className="flex min-h-0 flex-1 flex-col gap-4 p-4">
+      <div className="flex min-h-9 flex-wrap items-center gap-2">
+        <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{view?.name ?? ""}</h1>
         {can("tasks.admin") && <SyncNow projectId={project.id} />}
         {can("tasks.admin") && <JiraButtons />}
       </div>
@@ -60,7 +60,7 @@ function ViewBody({ view, admin, canWrite, activeId }: { view: ProjectView; admi
   const writeError = set.error ?? patch.error;
   const common = { projectId: project.id, view, groups: shown, fields, activeId, canWrite, name, onSet };
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
       <ViewFilterBar projectId={project.id} view={view} fields={fields} admin={admin} search={search} onSearch={setSearch} />
       {iteration && <SprintBar projectId={project.id} field={iteration} iterations={iterationsOf(sprints, iteration)} />}
       {canWrite && <NewTask />}
@@ -68,7 +68,7 @@ function ViewBody({ view, admin, canWrite, activeId }: { view: ProjectView; admi
       <ErrorBox error={writeError && errorReason(writeError) === "CONCURRENCY_CONFLICT" ? t("Task vừa được sửa ở nơi khác; bảng đã tải lại, thử lại.") : writeError ? errorMessage(writeError) : null} />
       {query.isLoading ? <Skeleton rows={6} /> : view.layout === "board" ? <ViewBoard {...common} onPatch={onPatch} />
         : view.layout === "roadmap" ? <RoadmapView {...common} /> : <ViewTable {...common} sprints={sprints} />}
-      {query.hasNextPage && <button className="btn-ghost mt-2 w-full" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>{t("Tải thêm")}</button>}
+      {query.hasNextPage && <button className="btn-ghost w-full" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>{t("Tải thêm")}</button>}
     </div>
   );
 }
@@ -91,7 +91,7 @@ function NewTask() {
     onSettled: () => box.current?.focus(),
   });
   return (
-    <form className="mb-3" onSubmit={(e) => { e.preventDefault(); if (title.trim() && !create.isPending) create.mutate(title.trim()); }}>
+    <form onSubmit={(e) => { e.preventDefault(); if (title.trim() && !create.isPending) create.mutate(title.trim()); }}>
       <ErrorBox error={create.error ? errorMessage(create.error) : null} />
       <div className="flex gap-2">
         <input ref={box} className="input flex-1" placeholder={t("Task mới… (Enter để tạo)")} aria-label={t("Tiêu đề task mới")} value={title} onChange={(e) => setTitle(e.target.value)} />
