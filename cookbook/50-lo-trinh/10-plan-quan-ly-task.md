@@ -542,3 +542,10 @@ Review chỉ trả lỗi chặn; nit vào BACKLOG. Một vòng sửa ở commit 
 - Kịch bản (Postgres `copilot/postgres:age` tạm `tasks-jira-fix-pg`, đã xoá): `PASS db_migrations_applied` (48), `PASS tasks_jira_fix_site_change_refused_with_links`, `PASS tasks_jira_fix_journal_refusals_do_not_block_outbox`, `PASS tasks_jira_fix_conflicts_filtered_by_item`, mọi `tasks_*` PASS (38); tổng 233/246, 13 FAIL môi trường (model `bge-m3`, `knowledge_context_*`), không thuộc Tasks.
 - DEVIATION: sửa journal mà không chạm `Journal/` của lõi (agent khác đang sửa): thêm `MarkCommentSkipped.sql`/`MarkWorklogSkipped.sql` + 2 hàm trong `TasksSql.cs`, Jira gọi thẳng qua `IWriteSession`; nên chuyển vào `TaskJournal` sau. `push_error` chưa hiện trên UI.
 - Chưa kiểm: Jira Cloud thật (mã lỗi thật khi tắt time tracking), lượt `(stack)`.
+### Sửa backlog Web + gác — 2026-12-03 (TASK-07, 08, 09, 11, 13, 36)
+- TASK-07 `ChatWidget` nối lại run `running`/`suspended` qua `ListRuns` + `Resume` từ seq 0; TASK-09 Markdown Chat chỉ render ảnh file nội bộ; TASK-11 khoá xem trước có `version`; TASK-13 hậu tố loại mục qua `t()` (+6 khoá EN).
+- TASK-08 `strip-comments.mjs` duyệt cả token (`getChildren`) ⇒ bắt thêm 14 comment trong khối rỗng/cuối dòng (Chat, Admin, Landing, `@copilot/ui`), đã gỡ.
+- TASK-36 luật `CPSLN001` (ép): csproj được git theo dõi phải có trong `Copilot.slnx`, slnx không trỏ file thiếu; loại `tools/prototypes/**`, `.claude/**`; không có `.git` (CI) thì quét thư mục.
+- Kiểm: build `0 Error(s)`; CodeGate `gate: 0 enforced violations`; `buf lint` OK; `i18n: 1507 keys, 146 files, ok` / `comments: 0 (--assert)` / 4 × `✓ built`. Thử luật: bỏ Evals khỏi slnx + thêm `src/Ghost/Ghost.csproj` ⇒ 2 `FAIL CPSLN001`; bản sao không `.git` có `src/Extra/Extra.csproj` (và csproj trong `tools/prototypes`, `obj/`) ⇒ chỉ 1 `FAIL`. Render SSR Markdown Chat: `![leak](https://evil…)` ⇒ `<a href=…>leak</a>`, `files/<uuid>` ⇒ `<img src="/files/<uuid>">`.
+- DEVIATION: không thêm kịch bản `TasksScenarios` và không chạy `tasks_*` — chỉ đổi web và CodeGate, không đổi hành vi server.
+- Chưa kiểm: nối lại run trong widget trên trình duyệt với stack thật.

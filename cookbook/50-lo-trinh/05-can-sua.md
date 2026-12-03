@@ -119,13 +119,13 @@ Mục đã sửa trong các vòng fix không ghi ở đây.
 | **TASK-04** | Lõi | `LinkTaskPerson` không kiểm user có là thành viên workspace | `People/LinkTaskPerson.cs:26-28` | Kiểm membership trước khi nối |
 | **TASK-05** | Lõi | Sự kiện `task.created` thiếu reporter | `Items/ItemDiff.cs:11-23` | Thêm trường vào sự kiện tạo |
 | **TASK-06** | Lõi, Reports | Không có truy vấn task theo danh sách id; báo cáo đọc từng task (≤ 100) | `ReportComposer` | Thêm `GetItemsByIds` vào lõi rồi thay vòng lặp |
-| **TASK-07** | Web | Widget Chat không nối lại run đang chạy khi tải lại trang | `web/apps/tasks/src/ChatWidget.tsx` | Dùng `ListRuns` như app Chat |
-| **TASK-08** | Web, gác | `strip-comments.mjs --assert` không thấy comment trong khối rỗng (`catch { /* … */ }`) | `apps/chat/src/useLiveRun.ts`, `packages/ui/src/session.tsx`, `packages/ui/src/index.tsx` | Sửa script và xoá các comment đó |
-| **TASK-09** | Web, bảo mật | App Chat render `<img>` từ URL ngoài (lộ dữ liệu qua URL ảnh); app Task đã chặn | `web/apps/chat/src/Markdown.tsx:22` | Làm như `web/apps/tasks/src/Markdown.tsx`: chỉ ảnh file nội bộ |
+| **TASK-07** | Web | Widget Chat không nối lại run đang chạy khi tải lại trang ✅ đã sửa (1ef4295) | `web/apps/tasks/src/ChatWidget.tsx` | Dùng `ListRuns` như app Chat |
+| **TASK-08** | Web, gác | `strip-comments.mjs --assert` không thấy comment trong khối rỗng (`catch { /* … */ }`) ✅ đã sửa (1ef4295) | `apps/chat/src/useLiveRun.ts`, `packages/ui/src/session.tsx`, `packages/ui/src/index.tsx` | Sửa script và xoá các comment đó |
+| **TASK-09** | Web, bảo mật | App Chat render `<img>` từ URL ngoài (lộ dữ liệu qua URL ảnh); app Task đã chặn ✅ đã sửa (1ef4295) | `web/apps/chat/src/Markdown.tsx:22` | Làm như `web/apps/tasks/src/Markdown.tsx`: chỉ ảnh file nội bộ |
 | **TASK-10** | Web | Nhiều thẻ PR cùng hiện nút nối GitHub ⇒ có thể mở nhiều device flow song song | `web/apps/tasks/src/PrCard.tsx:137` | Một nút nối chung cho trang |
-| **TASK-11** | Web | Khoá xem trước template thiếu version (xem bản cũ sau khi lưu) | `web/apps/tasks/src/TemplatesPage.tsx:153` | Thêm version vào key |
+| **TASK-11** | Web | Khoá xem trước template thiếu version (xem bản cũ sau khi lưu) ✅ đã sửa (1ef4295) | `web/apps/tasks/src/TemplatesPage.tsx:153` | Thêm version vào key |
 | **TASK-12** | Web, Admin | Private key PEM hiện rõ khi nhập | `web/apps/admin-dashboard/src/pages/Tasks.tsx:104` | Ô nhập kiểu ẩn hoặc tải file |
-| **TASK-13** | Web | Hậu tố loại mục dòng thời gian không qua `t()` | `web/apps/tasks/src/HistoryPage.tsx:17` | Bọc `t()` + bản EN |
+| **TASK-13** | Web | Hậu tố loại mục dòng thời gian không qua `t()` ✅ đã sửa (1ef4295) | `web/apps/tasks/src/HistoryPage.tsx:17` | Bọc `t()` + bản EN |
 | **TASK-14** | GitHub, Admin | Installation id nhập tay | `SaveTaskGitHubRepo` | Thêm RPC liệt kê installation của người dùng |
 | **TASK-15** | History | `HistorySink` ném lỗi với kind lạ hoặc `refJson` hỏng ⇒ rollback giao dịch của bên gọi | `HistorySink.cs:15-17` | Kiểm ở bên gửi; sink ghi log và bỏ qua thay vì rollback |
 | **TASK-16** | History | `ListTouchedTasks` tính cả `task.pdf_exported` là task được động tới | `ListTouchedTasks.sql:9` | Loại kind này |
@@ -148,7 +148,7 @@ Mục đã sửa trong các vòng fix không ghi ở đây.
 | **TASK-33** | Jira | Ước lượng dưới 60 giây thành `0m` | `JiraRemoteFields.cs:21` | Làm tròn lên 1 phút |
 | **TASK-34** | Quality | `LIMIT 5000` cắt dữ liệu không báo | `ListTaskQuality.cs:424` | Phân trang hoặc báo cắt |
 | **TASK-35** | Quality | Tính tay song song với worker có thể vi phạm khoá chính (chạy lại được) | `ComputeTaskQuality.cs:360-362` | Khoá theo workspace + tháng |
-| **TASK-36** | Gác | CodeGate chưa kiểm mọi csproj có trong `Copilot.slnx` (D14) | `tools/Copilot.CodeGate` | Thêm luật slnx |
+| **TASK-36** | Gác | CodeGate chưa kiểm mọi csproj có trong `Copilot.slnx` (D14) ✅ đã sửa (1ef4295) | `tools/Copilot.CodeGate` | Thêm luật slnx |
 | **TASK-37** | History | Dòng thời gian chưa nạp vào Knowledge | — | Làm khi có plan tri thức tiếp theo |
 | **TASK-38** | Jira | Trạng thái cũ không có trong `/status` bị gán `todo` khi phát lại changelog, có thể sinh done→todo giả | `JiraHistoryFetch.cs` | Giữ nguyên trạng thái trước khi không ánh xạ được |
 | **TASK-39** | Jira | Đổi key sau khi tạo issue, lỗi khác `KEY_TAKEN` thì không thử lại | `JiraPusher.cs` | Cho nhánh cập nhật thử lại đổi key |
