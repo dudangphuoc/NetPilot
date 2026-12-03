@@ -1,6 +1,6 @@
 # PLAN-quan-ly-task — Quản lý task: Jira hai chiều, PR GitHub + review + merge, site lịch sử/release, PDF theo template, chất lượng nhân viên
 
-> Trạng thái: **đã duyệt 2026-12-03**. Người dùng chọn "theo đề xuất" cho mọi câu Q1–Q22 (D27). Chưa có mã. Mọi wave đã mở khoá; ghi `chờ Qn` ở tiêu đề wave chỉ còn để truy nguồn.
+> Trạng thái: **đang thực hiện** (duyệt 2026-12-03). Người dùng chọn "theo đề xuất" cho mọi câu Q1–Q22 (D27). Mọi wave đã mở khoá; ghi `chờ Qn` ở tiêu đề wave chỉ còn để truy nguồn. Tài liệu: [20/13](../20-kien-truc/13-quan-ly-task.md), [30/04](../30-ui/04-trang-task.md); việc còn lại: [50/05 §7](05-can-sua.md#7-quản-lý-task-c-57).
 
 ## Mục tiêu
 Một trang **Task** (`/tasks`) là bề mặt chính của chức năng; **Chat chỉ là widget hỗ trợ** nhúng bên phải trang (người dùng chốt 2026-12-03).

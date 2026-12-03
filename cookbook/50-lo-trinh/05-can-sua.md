@@ -105,3 +105,48 @@ mở thẻ ngầm (QwQ, DeepSeek-R1: chỉ có `</think>`) được tách đúng
 mặc định trên `qwen3:4b/8b` (GPU infra) để chốt mức ≥ 90%.
 
 Tính năng mới cùng đợt — **hướng ngược** (app chính chủ gọi vào harness qua MCP, C-37): [20/10 §5](../20-kien-truc/10-connector-tai-khoan.md), MCP-01…07.
+
+## 7. Quản lý task (C-57)
+
+Việc còn lại sau review các wave của [plan 50/10](10-plan-quan-ly-task.md). Kiến trúc: [20/13](../20-kien-truc/13-quan-ly-task.md).
+Mục đã sửa trong các vòng fix không ghi ở đây.
+
+| Mã | Phần | Vấn đề | Vị trí | Hướng sửa |
+|---|---|---|---|---|
+| **TASK-01** | Lõi | `ItemWriter` không tự kiểm đang ở trong transaction | `Items/ItemWriter.cs:11,24` | Kiểm transaction đang mở, ném lỗi lập trình nếu không |
+| **TASK-02** | Lõi | Key trùng lúc nhập có thể lộ lỗi 23505 thô | `Items/ItemWriter.cs:16` | Đổi mọi đường ra `TASKS_ITEM_KEY_TAKEN` |
+| **TASK-03** | Lõi | `ItemRules.Normalize` kiểm cả các trường cũ không đổi | `Items/ItemWriter.cs:29` | Chỉ kiểm trường trong patch |
+| **TASK-04** | Lõi | `LinkTaskPerson` không kiểm user có là thành viên workspace | `People/LinkTaskPerson.cs:26-28` | Kiểm membership trước khi nối |
+| **TASK-05** | Lõi | Sự kiện `task.created` thiếu reporter | `Items/ItemDiff.cs:11-23` | Thêm trường vào sự kiện tạo |
+| **TASK-06** | Lõi, Reports | Không có truy vấn task theo danh sách id; báo cáo đọc từng task (≤ 100) | `ReportComposer` | Thêm `GetItemsByIds` vào lõi rồi thay vòng lặp |
+| **TASK-07** | Web | Widget Chat không nối lại run đang chạy khi tải lại trang | `web/apps/tasks/src/ChatWidget.tsx` | Dùng `ListRuns` như app Chat |
+| **TASK-08** | Web, gác | `strip-comments.mjs --assert` không thấy comment trong khối rỗng (`catch { /* … */ }`) | `apps/chat/src/useLiveRun.ts`, `packages/ui/src/session.tsx`, `packages/ui/src/index.tsx` | Sửa script và xoá các comment đó |
+| **TASK-09** | Web, bảo mật | App Chat render `<img>` từ URL ngoài (lộ dữ liệu qua URL ảnh); app Task đã chặn | `web/apps/chat/src/Markdown.tsx:22` | Làm như `web/apps/tasks/src/Markdown.tsx`: chỉ ảnh file nội bộ |
+| **TASK-10** | Web | Nhiều thẻ PR cùng hiện nút nối GitHub ⇒ có thể mở nhiều device flow song song | `web/apps/tasks/src/PrCard.tsx:137` | Một nút nối chung cho trang |
+| **TASK-11** | Web | Khoá xem trước template thiếu version (xem bản cũ sau khi lưu) | `web/apps/tasks/src/TemplatesPage.tsx:153` | Thêm version vào key |
+| **TASK-12** | Web, Admin | Private key PEM hiện rõ khi nhập | `web/apps/admin-dashboard/src/pages/Tasks.tsx:104` | Ô nhập kiểu ẩn hoặc tải file |
+| **TASK-13** | Web | Hậu tố loại mục dòng thời gian không qua `t()` | `web/apps/tasks/src/HistoryPage.tsx:17` | Bọc `t()` + bản EN |
+| **TASK-14** | GitHub, Admin | Installation id nhập tay | `SaveTaskGitHubRepo` | Thêm RPC liệt kê installation của người dùng |
+| **TASK-15** | History | `HistorySink` ném lỗi với kind lạ hoặc `refJson` hỏng ⇒ rollback giao dịch của bên gọi | `HistorySink.cs:15-17` | Kiểm ở bên gửi; sink ghi log và bỏ qua thay vì rollback |
+| **TASK-16** | History | `ListTouchedTasks` tính cả `task.pdf_exported` là task được động tới | `ListTouchedTasks.sql:9` | Loại kind này |
+| **TASK-17** | History | Nghĩa `project_id` null lệch nhau | `ListReleases.sql:7`, `LastPublishedRelease.sql:6` | Thống nhất: null = cả workspace |
+| **TASK-18** | History | `release_draft` gọi `IChatClient` thẳng thay vì chuyên gia `auto` (chưa ghi DEVIATION) | `ReleaseComposer` | Gọi qua chuyên gia `auto` hoặc ghi quyết định |
+| **TASK-19** | History | `release_draft` trả nội dung do LLM viết vào ngữ cảnh agent (rủi ro injection; đã cần duyệt) | `HistoryTools` | Bọc nhãn nội dung không tin cậy |
+| **TASK-20** | Reports | File PDF mồ côi nếu bước sau khi lưu file lỗi | `PdfTaskExporter.cs:28` | Lưu file và dòng `exports` cùng transaction hoặc dọn khi lỗi |
+| **TASK-21** | Reports | Tên template/file không escape trong Markdown của mục dòng thời gian | `PdfTaskExporter.cs:46` | Escape Markdown |
+| **TASK-22** | Reports | `RequireEnabledAsync` gọi hai lần | `ExportTaskPdf.cs:13` | Bỏ một lần |
+| **TASK-23** | Reports | `status_category` không HTML-escape | `ReportData.cs:22` | Escape như các trường khác |
+| **TASK-24** | GitHub | Webhook đọc cả body vào RAM trước khi kiểm chữ ký (giới hạn Kestrel 30 MB) | `GitHubWebhookEndpoints.cs:12` | Giới hạn kích thước body trước khi đọc |
+| **TASK-25** | GitHub | Delivery id không nằm trong phần ký; `SetChecksByHead` không kiểm thứ tự (phát lại `check_suite` cũ ghi đè) | `ReceiveGitHubWebhook.cs:29`, `SetChecksByHead.sql` | Chống phát lại theo thời điểm sự kiện |
+| **TASK-26** | GitHub | Merge giữ khoá dòng PR khi gọi GitHub; merge thành công mà commit DB lỗi thì webhook ghi `via=github` | `MergeTaskPr.cs:26-36` | Ghi ý định merge trước, gọi GitHub ngoài khoá |
+| **TASK-27** | GitHub | `pr_get` trả mô tả/diff thô, chưa bọc nhãn nội dung không tin cậy | `PrTools.cs:51-55` | Bọc nhãn như nội dung ngoài khác |
+| **TASK-28** | GitHub | `FilesAsync` chỉ lấy 100 file đầu, không báo bị cắt | `GitHubClient.cs:39` | Phân trang hoặc báo `truncated` |
+| **TASK-29** | GitHub | `SetUserLoginPoll.sql` thiếu `AND user_id` (phòng thủ) | `SetUserLoginPoll.sql:2` | Thêm điều kiện |
+| **TASK-30** | GitHub | Gắn được repo public nằm ngoài installation | `SaveTaskGitHubRepo.cs:31` | Kiểm repo thuộc installation |
+| **TASK-31** | Jira | Webhook áp dụng với `force: true`, không bỏ qua webhook có `updated` ≤ mốc (GET dư; chưa ghi DEVIATION) | `JiraInbox.cs:50` | So mốc trước khi đọc lại issue |
+| **TASK-32** | Jira | Body chunked chép hết vào RAM trước khi so giới hạn 1 MB | `JiraWebhookEndpoints.cs:13` | Đọc có giới hạn |
+| **TASK-33** | Jira | Ước lượng dưới 60 giây thành `0m` | `JiraRemoteFields.cs:21` | Làm tròn lên 1 phút |
+| **TASK-34** | Quality | `LIMIT 5000` cắt dữ liệu không báo | `ListTaskQuality.cs:424` | Phân trang hoặc báo cắt |
+| **TASK-35** | Quality | Tính tay song song với worker có thể vi phạm khoá chính (chạy lại được) | `ComputeTaskQuality.cs:360-362` | Khoá theo workspace + tháng |
+| **TASK-36** | Gác | CodeGate chưa kiểm mọi csproj có trong `Copilot.slnx` (D14) | `tools/Copilot.CodeGate` | Thêm luật slnx |
+| **TASK-37** | History | Dòng thời gian chưa nạp vào Knowledge | — | Làm khi có plan tri thức tiếp theo |
