@@ -1,0 +1,213 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Task management core (C-57): projects, tasks, field history, people and per-workspace feature policies.
+// Every call except the policy ones fails with TASKS_FEATURE_DISABLED until the "tasks" policy is enabled.
+service TasksService {
+  rpc ListTaskProjects(ListTaskProjectsRequest) returns (ListTaskProjectsResponse);
+  rpc ListTaskItems(ListTaskItemsRequest) returns (ListTaskItemsResponse);
+  rpc GetTaskItem(GetTaskItemRequest) returns (GetTaskItemResponse);
+  rpc CreateTaskItem(CreateTaskItemRequest) returns (CreateTaskItemResponse);
+  rpc UpdateTaskItem(UpdateTaskItemRequest) returns (UpdateTaskItemResponse);
+  rpc ListTaskItemEvents(ListTaskItemEventsRequest) returns (ListTaskItemEventsResponse);
+  rpc ListTaskPeople(ListTaskPeopleRequest) returns (ListTaskPeopleResponse);
+  rpc LinkTaskPerson(LinkTaskPersonRequest) returns (LinkTaskPersonResponse);
+  rpc ListTaskPolicies(ListTaskPoliciesRequest) returns (ListTaskPoliciesResponse);
+  rpc SetTaskPolicy(SetTaskPolicyRequest) returns (SetTaskPolicyResponse);
+}
+
+message TaskProject {
+  string id = 1;
+  string key = 2;
+  string name = 3;
+  google.protobuf.Timestamp updated_at = 4;
+}
+
+message TaskItem {
+  string id = 1;
+  string project_id = 2;
+  string key = 3;
+  string title = 4;
+  string description = 5;
+  string status = 6;
+  // todo | in_progress | done
+  string status_category = 7;
+  string assignee_person_id = 8;
+  string reporter_person_id = 9;
+  string priority = 10;
+  google.protobuf.Timestamp due_at = 11;
+  optional int32 estimate_seconds = 12;
+  optional double story_points = 13;
+  repeated string labels = 14;
+  // Set when the linked remote issue was deleted; nothing is deleted across systems (Q20).
+  google.protobuf.Timestamp deleted_remote_at = 15;
+  google.protobuf.Timestamp created_at = 16;
+  google.protobuf.Timestamp updated_at = 17;
+  int32 version = 18;
+}
+
+message TaskItemEvent {
+  string id = 1;
+  string item_id = 2;
+  string field = 3;
+  // JSON of the value before and after; empty when the value was or became null.
+  string old_json = 4;
+  string new_json = 5;
+  // copilot | jira | github
+  string source = 6;
+  string actor_person_id = 7;
+  google.protobuf.Timestamp at = 8;
+}
+
+message TaskPerson {
+  string id = 1;
+  string user_id = 2;
+  string display_name = 3;
+  string email = 4;
+  string jira_account_id = 5;
+  string github_login = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+message TaskFeaturePolicy {
+  // tasks | tasks-jira | tasks-github | tasks-history | tasks-reports | tasks-quality
+  string feature = 1;
+  bool enabled = 2;
+  string settings_json = 3;
+  string updated_by = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+message TaskLabels {
+  repeated string values = 1;
+}
+
+message ListTaskProjectsRequest {
+  string workspace_id = 1;
+}
+
+message ListTaskProjectsResponse {
+  repeated TaskProject projects = 1;
+}
+
+message ListTaskItemsRequest {
+  string workspace_id = 1;
+  string project_id = 2;
+  string status = 3;
+  string assignee_person_id = 4;
+  // Keyset: the id of the last item of the previous page (newest first).
+  string after_id = 5;
+  int32 limit = 6;
+}
+
+message ListTaskItemsResponse {
+  repeated TaskItem items = 1;
+}
+
+message GetTaskItemRequest {
+  string workspace_id = 1;
+  string id = 2;
+}
+
+message GetTaskItemResponse {
+  TaskItem item = 1;
+}
+
+message CreateTaskItemRequest {
+  string workspace_id = 1;
+  string title = 2;
+  string description = 3;
+  string project_id = 4;
+  string status = 5;
+  string status_category = 6;
+  string assignee_person_id = 7;
+  string priority = 8;
+  google.protobuf.Timestamp due_at = 9;
+  optional int32 estimate_seconds = 10;
+  optional double story_points = 11;
+  repeated string labels = 12;
+}
+
+message CreateTaskItemResponse {
+  TaskItem item = 1;
+}
+
+message UpdateTaskItemRequest {
+  string workspace_id = 1;
+  string id = 2;
+  // The version the client edited; a newer stored version fails with CONCURRENCY_CONFLICT. 0 = do not check.
+  int32 expected_version = 3;
+  optional string title = 4;
+  optional string description = 5;
+  optional string status = 6;
+  optional string status_category = 7;
+  optional string project_id = 8;
+  optional string assignee_person_id = 9;
+  optional string priority = 10;
+  google.protobuf.Timestamp due_at = 11;
+  optional int32 estimate_seconds = 12;
+  optional double story_points = 13;
+  TaskLabels labels = 14;
+  // Fields to set to null: project_id, assignee_person_id, priority, due_at, estimate_seconds, story_points.
+  repeated string clear_fields = 15;
+}
+
+message UpdateTaskItemResponse {
+  TaskItem item = 1;
+}
+
+message ListTaskItemEventsRequest {
+  string workspace_id = 1;
+  string item_id = 2;
+  int32 limit = 3;
+}
+
+message ListTaskItemEventsResponse {
+  repeated TaskItemEvent events = 1;
+}
+
+message ListTaskPeopleRequest {
+  string workspace_id = 1;
+}
+
+message ListTaskPeopleResponse {
+  repeated TaskPerson people = 1;
+}
+
+message LinkTaskPersonRequest {
+  string workspace_id = 1;
+  // Empty = create a person.
+  string person_id = 2;
+  string display_name = 3;
+  string email = 4;
+  string user_id = 5;
+  string jira_account_id = 6;
+  string github_login = 7;
+}
+
+message LinkTaskPersonResponse {
+  string person_id = 1;
+}
+
+message ListTaskPoliciesRequest {
+  string workspace_id = 1;
+}
+
+message ListTaskPoliciesResponse {
+  repeated TaskFeaturePolicy policies = 1;
+}
+
+message SetTaskPolicyRequest {
+  string workspace_id = 1;
+  string feature = 2;
+  bool enabled = 3;
+  // JSON object; empty = {}.
+  string settings_json = 4;
+}
+
+message SetTaskPolicyResponse {}

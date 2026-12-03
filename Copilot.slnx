@@ -27,6 +27,7 @@
     <Project Path="src/Modules/Copilot.Modules.Tools/Copilot.Modules.Tools.csproj" />
     <Project Path="src/Modules/Copilot.Modules.Files/Copilot.Modules.Files.csproj" />
     <Project Path="src/Modules/Copilot.Modules.Evals/Copilot.Modules.Evals.csproj" />
+    <Project Path="src/Modules/Copilot.Modules.Tasks/Copilot.Modules.Tasks.csproj" />
     <Project Path="src/Modules/Copilot.Modules.Knowledge/Copilot.Modules.Knowledge.csproj" />
     <Project Path="src/Modules/Copilot.Modules.Knowledge.Qdrant/Copilot.Modules.Knowledge.Qdrant.csproj" />
   </Folder>
