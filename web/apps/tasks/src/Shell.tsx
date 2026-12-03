@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, BarChart3, Bot, LineChart, FileText, FolderKanban, GitPullRequest, History, ListTodo, LogOut, Menu, Rocket, Settings } from "lucide-react";
 import { api } from "@copilot/client";
 import { cx, LanguageSwitch, Logo, t, ThemeToggle, useSession } from "@copilot/ui";
-import { isProjectAdmin, sections } from "./features";
+import { isProjectAdmin, sections, settingsLabels, settingsSections } from "./features";
 import { useProjectQuery } from "./ProjectScope";
 
 const icons: Record<string, ReactNode> = {
@@ -59,6 +59,7 @@ function ProjectNav({ projectId }: { projectId: string }) {
   const rest = path.startsWith(base) ? path.slice(base.length).replace(/^\//, "") : "";
   const active = (to: string) => to === "" ? rest === "" || rest.startsWith("i/") || rest.startsWith("v/") : rest === to || rest.startsWith(to + "/");
   const visible = sections.filter((s) => s.to !== "settings" || (project && isProjectAdmin(project.myRole)));
+  if (rest === "settings" || rest.startsWith("settings/")) return <SettingsNav projectId={projectId} current={rest.split("/")[1] ?? "general"} />;
   return <>
     <Link to="/" className="mb-1 flex items-center gap-1 px-2 py-1 text-xs text-fg-muted hover:text-fg"><ArrowLeft size={12} />{t("Tất cả project")}</Link>
     <div className="mb-2 truncate px-2 text-sm font-semibold" title={project?.name}>
@@ -67,6 +68,18 @@ function ProjectNav({ projectId }: { projectId: string }) {
     {visible.map((s) => (
       <Link key={s.to} to={routes[s.to as keyof typeof routes]} params={{ projectId }} className={linkClass(active(s.to))}>
         {icons[s.to]}<span>{t(s.label)}</span>
+      </Link>
+    ))}
+  </>;
+}
+
+function SettingsNav({ projectId, current }: { projectId: string; current: string }) {
+  return <>
+    <Link to="/p/$projectId" params={{ projectId }} className="mb-1 flex items-center gap-1 px-2 py-1 text-xs text-fg-muted hover:text-fg"><ArrowLeft size={12} />{t("Về project")}</Link>
+    <div className="mb-2 flex items-center gap-2 px-2 text-sm font-semibold"><Settings size={14} />{t("Cài đặt project")}</div>
+    {settingsSections.map((s) => (
+      <Link key={s} to="/p/$projectId/settings/$section" params={{ projectId, section: s }} className={linkClass(s === current)}>
+        <span>{t(settingsLabels[s])}</span>
       </Link>
     ))}
   </>;

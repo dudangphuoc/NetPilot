@@ -68,10 +68,10 @@ public static class TasksJiraScenarios
     private static async Task<string?> Gate(RunsFixture f, JiraScenarioState s)
     {
         var member = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(Connection(f, s, s.Jira)).AsTask()));
-        var order = await Throws<ValidationException>(() => f.As(f.Gina, m => m.Send(Connection(f, s, s.Jira) with { Jql = "project = JRA ORDER BY key" }).AsTask()));
+        var order = await Throws<ValidationException>(() => f.As(f.Gina, m => m.Send(Connection(f, s, s.Jira) with { Jql = "ORDER BY key" }).AsTask()));
         var noToken = await Throws<ValidationException>(() => f.As(f.Gina, m => m.Send(Connection(f, s, s.Jira) with { ApiToken = null }).AsTask()));
         return Expect(member?.Reason == "IAM_PERMISSION_DENIED", $"member saved a connection: {member?.Reason ?? "allowed"}")
-            ?? Expect(order?.Metadata.ContainsKey("jql") == true, "JQL with ORDER BY accepted")
+            ?? Expect(order?.Metadata.ContainsKey("jql") == true, "JQL without a filter accepted")
             ?? Expect(noToken?.Metadata.ContainsKey("api_token") == true, "new connection without token accepted");
     }
 

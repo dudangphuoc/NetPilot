@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { Info, X } from "lucide-react";
 import { locale, t } from "./i18n";
 import "./errors";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
@@ -33,12 +33,17 @@ export function Badge({ children, tone = "slate" }: { children: ReactNode; tone?
 
 export function PageHeader({ title, actions, children }: { title: string; actions?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h1 className="text-lg font-semibold">{title}</h1>
-        {children && <div className="mt-1 text-sm text-fg-muted">{children}</div>}
+    <div className="mb-3 flex min-h-9 flex-wrap items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-1.5">
+        <h1 className="truncate text-lg font-semibold">{title}</h1>
+        {children && (
+          <span className="group relative inline-flex">
+            <button type="button" className="rounded p-0.5 text-fg-subtle hover:text-fg focus:text-fg" aria-label={title}><Info size={14} /></button>
+            <span role="tooltip" className="pointer-events-none absolute left-0 top-full z-50 mt-1 hidden w-72 rounded-md border border-line bg-surface p-2 text-xs text-fg-muted shadow-lg group-focus-within:block group-hover:block">{children}</span>
+          </span>
+        )}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
