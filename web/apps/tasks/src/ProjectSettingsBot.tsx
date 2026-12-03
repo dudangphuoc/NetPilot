@@ -10,6 +10,7 @@ const kinds: { key: string; label: string; hint: string; cron: string }[] = [
   { key: "pr_review", label: "Review pull request", hint: "Review các pull request đang mở liên kết với task, tóm tắt kết quả bằng bình luận trên task.", cron: "0 */2 * * *" },
   { key: "release_draft", label: "Soạn bản nháp release", hint: "Cài đặt JSON: version, instructions.", cron: "0 8 * * 5" },
   { key: "sprint_report", label: "Báo cáo iteration", hint: "Cài đặt JSON: template_id (bắt buộc), iteration_id.", cron: "0 17 * * 5" },
+  { key: "weekly_report", label: "Báo cáo tuần", hint: "Cài đặt JSON: layout_key, period_days (7 hoặc 14).", cron: "0 17 * * 5" },
 ];
 
 export { kinds as botKinds };
@@ -63,7 +64,7 @@ function JobRow({ kind, saved }: { kind: (typeof kinds)[number]; saved?: Project
         <Field label={t("Cron")}><input className="input mono" value={cron} onChange={(e) => setCron(e.target.value)} /></Field>
         <Field label={t("Múi giờ")}><input className="input mono" value={timezone} onChange={(e) => setTimezone(e.target.value)} /></Field>
       </div>
-      {(kind.key === "release_draft" || kind.key === "sprint_report") && (
+      {(kind.key === "release_draft" || kind.key === "sprint_report" || kind.key === "weekly_report") && (
         <Field label={t("Cài đặt (JSON)")}><textarea className="input mono h-20" value={settings} onChange={(e) => setSettings(e.target.value)} /></Field>
       )}
       <ErrorBox error={error ? errorMessage(error) : null} />

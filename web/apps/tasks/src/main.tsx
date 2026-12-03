@@ -11,8 +11,6 @@ import { PrsPage } from "./PrsPage";
 import { HistoryPage } from "./HistoryPage";
 import { ReleasesPage } from "./ReleasesPage";
 import { ReleasePage } from "./ReleasePage";
-import { TemplatesPage } from "./TemplatesPage";
-import { StatsPage } from "./StatsPage";
 import { ProjectList } from "./ProjectList";
 import { ProjectScope } from "./ProjectScope";
 import { ProjectSettings } from "./ProjectSettings";
@@ -20,6 +18,8 @@ import { InsightsPage } from "./InsightsPage";
 import { BotPage } from "./BotPage";
 import { lastProject } from "./features";
 import { PendingPage } from "./PendingPage";
+import { ReportsHome } from "./reports/ReportsHome";
+import { LayoutEditor } from "./reports/LayoutEditor";
 import { InvitePage } from "./access/InvitePage";
 import { JoinPage } from "./access/JoinPage";
 import { MePage } from "./me/MePage";
@@ -35,8 +35,8 @@ const app = createRoute({
 const projects = createRoute({ getParentRoute: () => app, path: "/", component: () => <ProjectList /> });
 const overviewHome = createRoute({ getParentRoute: () => app, path: "/overview", beforeLoad: () => { throw redirect({ to: "/" }); } });
 const overviewConnections = createRoute({ getParentRoute: () => app, path: "/overview/connections", component: () => <ConnectionsPage /> });
-const overviewReport = createRoute({ getParentRoute: () => app, path: "/overview/reports/$layoutId", component: () => <PendingPage title="Báo cáo hợp nhất" /> });
-const overview = createRoute({ getParentRoute: () => app, path: "/overview/$section", component: () => <PendingPage overview={overview.useParams().section} /> });
+const overviewReport = createRoute({ getParentRoute: () => app, path: "/overview/reports/$layoutId", component: () => <LayoutEditor key={overviewReport.useParams().layoutId} projectId="" layoutId={overviewReport.useParams().layoutId} /> });
+const overview = createRoute({ getParentRoute: () => app, path: "/overview/$section", component: () => { const { section } = overview.useParams(); return section === "reports" ? <ReportsHome projectId="" /> : <PendingPage overview={section} />; } });
 const meHome = createRoute({
   getParentRoute: () => app, path: "/me",
   beforeLoad: () => { throw redirect({ to: "/me/$section", params: { section: "appearance" } }); },
@@ -52,15 +52,13 @@ const view = createRoute({ getParentRoute: () => project, path: "/v/$viewId", co
 const item = createRoute({ getParentRoute: () => project, path: "/i/$itemId", component: () => <TasksPage itemId={item.useParams().itemId} /> });
 const prs = createRoute({ getParentRoute: () => project, path: "/prs", component: () => <PrsPage /> });
 const history = createRoute({ getParentRoute: () => project, path: "/history", component: () => <HistoryPage /> });
-const reports = createRoute({ getParentRoute: () => project, path: "/reports", component: () => <PendingPage title="Layout báo cáo" /> });
-const report = createRoute({ getParentRoute: () => project, path: "/reports/$layoutId", component: () => <PendingPage title="Layout báo cáo" /> });
+const reports = createRoute({ getParentRoute: () => project, path: "/reports", component: () => <ReportsHome projectId={reports.useParams().projectId} /> });
+const report = createRoute({ getParentRoute: () => project, path: "/reports/$layoutId", component: () => { const { projectId, layoutId } = report.useParams(); return <LayoutEditor key={layoutId} projectId={projectId} layoutId={layoutId} />; } });
 const releases = createRoute({ getParentRoute: () => project, path: "/releases", component: () => <ReleasesPage /> });
 const release = createRoute({
   getParentRoute: () => project, path: "/releases/$releaseId",
   component: () => <ReleasePage key={release.useParams().releaseId} releaseId={release.useParams().releaseId} />,
 });
-const templates = createRoute({ getParentRoute: () => project, path: "/templates", component: () => <TemplatesPage /> });
-const stats = createRoute({ getParentRoute: () => project, path: "/stats", component: () => <StatsPage /> });
 const insights = createRoute({ getParentRoute: () => project, path: "/insights", component: () => <InsightsPage /> });
 const bot = createRoute({ getParentRoute: () => project, path: "/bot", component: () => <BotPage /> });
 const settingsHome = createRoute({
@@ -102,7 +100,7 @@ const router = createRouter({
   routeTree: root.addChildren([
     app.addChildren([
       projects, overviewHome, overviewConnections, overviewReport, overview, meHome, me, join,
-      project.addChildren([items, view, item, prs, history, reports, report, releases, release, templates, stats, insights, bot, settingsHome, settings]),
+      project.addChildren([items, view, item, prs, history, reports, report, releases, release, insights, bot, settingsHome, settings]),
       legacyItem, legacyReleases, legacyRelease,
     ]),
     invite, publicProject, publicItem,

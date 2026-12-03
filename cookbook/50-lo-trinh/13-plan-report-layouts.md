@@ -1670,3 +1670,16 @@ Chưa làm (wave web W9): Login.tsx chưa hiện thông báo `pending_approval`/
 - DEVIATION: khoảng mặc định `to` = ngày mai, `from` = `to` − 28 ngày; `to` loại trừ; quá 182 ngày → `ValidationException`. PDF lưu vào workspace của project đầu tiên trong tập (mới nhất); tập rỗng → `TASKS_PORTFOLIO_EMPTY`.
 - DEVIATION: bulk với `project_ids` rỗng không làm gì (không hiểu là "mọi project"); mọi project trong tập phải admin trước khi ghi (`TASKS_PROJECT_ROLE`, không ghi gì). `BulkInvite` bỏ qua người đã là member (`already_member`); `BulkSetRole`/`BulkRemove` trả `not_member`/`owner` trong `skipped`. CSV có BOM UTF-8, ô bắt đầu `= + - @` thêm `'`.
 - DEVIATION: `ListPortfolioItems` thêm `writable` (role ≥ write) cho D30 kéo trên board; `assignee` là user id (qua `people.user_id`), không phải person id.
+
+### W10 — 2026-12-04, base 6c3277c (merge lại 34425e1 trước commit)
+
+- `RB "$WEB" 2>&1 | grep -c WEB_OK` → `1` PASS (i18n 2078 keys ok, comments 0, tsc tasks + admin-dashboard), chạy lại sau merge W7
+- `test ! -e web/apps/tasks/src/TemplatesPage.tsx && echo GONE` → `GONE` PASS
+- `grep -cE 'to: "templates"|to: "stats"' web/apps/tasks/src/features.ts` → `0` PASS
+- `grep -c 'allow-same-origin' web/apps/tasks/src/reports/LayoutPreview.tsx` → `0` PASS
+- Chưa chạy trên stack (W13).
+- DEVIATION: thay `PendingPage` ở `/p/$id/reports`, `/p/$id/reports/$layoutId`, `/overview/reports` (`ReportsHome projectId=""`) và `/overview/reports/$layoutId` (`LayoutEditor projectId=""`); các mục Tổng quan khác vẫn `PendingPage` cho W11. Route `/p/$id/stats` bị gỡ cùng `/templates` (`StatsPage.tsx` còn cho W11 chuyển sang Chất lượng).
+- DEVIATION: Từ preset / Từ mẫu / Nhập từ file / Trống mở editor `.../reports/new` với bản nháp chưa lưu (sessionStorage `copilot.tasks.layout-draft`); Lưu đầu tiên tạo `layout_key`. Xuất PDF lưu version mới rồi mới xuất.
+- DEVIATION: `LayoutRenderer` chỉ gửi `{blockId}`; preview đã nhận `{itemId}` và mở `/p/$projectId/i/$itemId`, nhưng renderer chưa gắn id item vào dòng (file W3) — bấm dòng item chưa mở được.
+- DEVIATION: `ProjectSettingsBot.tsx` (ngoài Ownership) thêm kind `weekly_report` "Báo cáo tuần" kèm ô cài đặt JSON (`layout_key`, `period_days`), vì không wave nào giữ UI chọn kind này.
+- DEVIATION: "Thêm trường báo cáo" tạo các trường D41 còn thiếu (so tên không phân biệt hoa thường; Status bỏ qua khi đã có trường status), Health là single_select 4 lựa chọn, Owner/Workstream là text; chỉ hiện với admin project.

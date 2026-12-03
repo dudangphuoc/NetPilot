@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { Link, Outlet, useLocation, useParams } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, BarChart3, Bot, ClipboardList, LayoutTemplate, LineChart, FileText, FolderKanban, Gauge, GitPullRequest, History, ListTodo, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plug, Rocket, Settings, ShieldCheck, Users } from "lucide-react";
+import { ArrowLeft, Bot, ClipboardList, LayoutTemplate, LineChart, FileText, FolderKanban, Gauge, GitPullRequest, History, ListTodo, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plug, Rocket, Settings, ShieldCheck, Users } from "lucide-react";
 import { api } from "@copilot/client";
 import { Avatar, cx, Logo, t, useSession } from "@copilot/ui";
 import { isIntegrationsAdmin, isProjectAdmin, mainSections, meLabels, meSections, moreSections, overviewLabels, overviewSections, settings, settingsLabels, settingsSections, type OverviewSection, type Section } from "./features";
@@ -12,7 +12,7 @@ import { lastViewKey, readBool, readNumber, readString, sidebarCollapsedKey, sid
 
 const icons: Record<string, ReactNode> = {
   "": <ListTodo size={16} />, prs: <GitPullRequest size={16} />, history: <History size={16} />,
-  releases: <Rocket size={16} />, templates: <FileText size={16} />, stats: <BarChart3 size={16} />, settings: <Settings size={16} />,
+  releases: <Rocket size={16} />, settings: <Settings size={16} />,
   insights: <LineChart size={16} />, bot: <Bot size={16} />, reports: <LayoutTemplate size={16} />,
 };
 
@@ -23,7 +23,7 @@ const overviewIcons: Record<OverviewSection, ReactNode> = {
 
 const routes = {
   "": "/p/$projectId", prs: "/p/$projectId/prs", history: "/p/$projectId/history", releases: "/p/$projectId/releases",
-  templates: "/p/$projectId/templates", stats: "/p/$projectId/stats", settings: "/p/$projectId/settings",
+  settings: "/p/$projectId/settings",
   insights: "/p/$projectId/insights", bot: "/p/$projectId/bot", reports: "/p/$projectId/reports",
 } as const;
 
