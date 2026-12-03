@@ -1,6 +1,7 @@
 using Copilot.Cqrs;
 using Copilot.Modules.Tasks.Access;
 using Copilot.Modules.Tasks.Ai;
+using Copilot.Modules.Tasks.Bot;
 using Copilot.Modules.Tasks.Fields;
 using Copilot.Modules.Tasks.Insights;
 using Copilot.Modules.Tasks.Items;
@@ -376,6 +377,27 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
     public override async Task<V1.SetProjectAiResponse> SetProjectAi(V1.SetProjectAiRequest r, ServerCallContext context) =>
         new() { Ai = ProjectAiProto(await mediator.Send(new SetProjectAiCommand(Project(r.ProjectId), TaskInsightProto.OptionalId(r.ConnectionId, "connection_id"),
             r.Model), context.CancellationToken)) };
+
+    public override async Task<V1.ListProjectBotJobsResponse> ListProjectBotJobs(V1.ListProjectBotJobsRequest r, ServerCallContext context)
+    {
+        var response = new V1.ListProjectBotJobsResponse();
+        response.Jobs.AddRange((await mediator.Query(new ListProjectBotJobsQuery(Project(r.ProjectId)), context.CancellationToken)).Select(TaskBotProto.From));
+        return response;
+    }
+
+    public override async Task<V1.SaveProjectBotJobResponse> SaveProjectBotJob(V1.SaveProjectBotJobRequest r, ServerCallContext context) =>
+        new() { Job = TaskBotProto.From(await mediator.Send(new SaveProjectBotJobCommand(Project(r.ProjectId), r.Kind, r.Cron, r.Timezone, r.Enabled, r.SettingsJson),
+            context.CancellationToken)) };
+
+    public override async Task<V1.RunProjectBotResponse> RunProjectBot(V1.RunProjectBotRequest r, ServerCallContext context) =>
+        new() { Run = TaskBotProto.From(await mediator.Send(new RunProjectBotCommand(Project(r.ProjectId), r.Kind), context.CancellationToken)) };
+
+    public override async Task<V1.ListProjectBotRunsResponse> ListProjectBotRuns(V1.ListProjectBotRunsRequest r, ServerCallContext context)
+    {
+        var response = new V1.ListProjectBotRunsResponse();
+        response.Runs.AddRange((await mediator.Query(new ListProjectBotRunsQuery(Project(r.ProjectId)), context.CancellationToken)).Select(TaskBotProto.From));
+        return response;
+    }
 
     private static V1.ProjectAi ProjectAiProto(ProjectAiRow ai) =>
         new() { ProjectId = ai.Id.ToString(), ConnectionId = ai.BotConnectionId?.ToString() ?? "", Model = ai.BotModel ?? "" };

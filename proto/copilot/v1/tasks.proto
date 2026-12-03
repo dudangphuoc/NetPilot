@@ -62,6 +62,11 @@ service TasksService {
   // AI provider of the project (D27), admin role. Connections are created with ProvidersService using the hidden workspace_id.
   rpc GetProjectAi(GetProjectAiRequest) returns (GetProjectAiResponse);
   rpc SetProjectAi(SetProjectAiRequest) returns (SetProjectAiResponse);
+  // Project bot (D28): jobs are admin, a manual run is write, the run list is read. Runs post into the fixed BOT thread.
+  rpc ListProjectBotJobs(ListProjectBotJobsRequest) returns (ListProjectBotJobsResponse);
+  rpc SaveProjectBotJob(SaveProjectBotJobRequest) returns (SaveProjectBotJobResponse);
+  rpc RunProjectBot(RunProjectBotRequest) returns (RunProjectBotResponse);
+  rpc ListProjectBotRuns(ListProjectBotRunsRequest) returns (ListProjectBotRunsResponse);
 }
 
 message TaskProject {
@@ -860,4 +865,76 @@ message SetProjectAiRequest {
 
 message SetProjectAiResponse {
   ProjectAi ai = 1;
+}
+
+message ProjectBotJob {
+  string id = 1;
+  string project_id = 2;
+  // daily_digest, triage, pr_review, release_draft, sprint_report.
+  string kind = 3;
+  // Five-field cron, runs at least 15 minutes apart.
+  string cron = 4;
+  // IANA time zone of the cron.
+  string timezone = 5;
+  bool enabled = 6;
+  // JSON object: release_draft reads version, instructions; sprint_report reads template_id, iteration_id.
+  string settings_json = 7;
+  google.protobuf.Timestamp next_run_at = 8;
+  string last_run_id = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+message ProjectBotRun {
+  string id = 1;
+  string kind = 2;
+  // schedule or manual.
+  string trigger = 3;
+  // pending, missing_provider, failed, or the agent run status (running, suspended, completed, failed, cancelled, interrupted).
+  string status = 4;
+  string run_id = 5;
+  // The bot answer posted in the BOT thread.
+  string answer = 6;
+  string error = 7;
+  string thread_id = 8;
+  google.protobuf.Timestamp created_at = 9;
+}
+
+message ListProjectBotJobsRequest {
+  string project_id = 1;
+}
+
+message ListProjectBotJobsResponse {
+  repeated ProjectBotJob jobs = 1;
+}
+
+message SaveProjectBotJobRequest {
+  string project_id = 1;
+  string kind = 2;
+  string cron = 3;
+  // Empty = UTC.
+  string timezone = 4;
+  bool enabled = 5;
+  string settings_json = 6;
+}
+
+message SaveProjectBotJobResponse {
+  ProjectBotJob job = 1;
+}
+
+message RunProjectBotRequest {
+  string project_id = 1;
+  string kind = 2;
+}
+
+message RunProjectBotResponse {
+  ProjectBotRun run = 1;
+}
+
+message ListProjectBotRunsRequest {
+  string project_id = 1;
+}
+
+message ListProjectBotRunsResponse {
+  // The 50 newest runs, newest first.
+  repeated ProjectBotRun runs = 1;
 }

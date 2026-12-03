@@ -23,6 +23,7 @@ public sealed class ReportsModule : IHarnessModule
         services.AddScoped<ITaskExporter, PdfTaskExporter>();
         services.AddScoped<ITaskDocumentExporter, HtmlDocumentExporter>();
         services.AddScoped<ProjectReportData>();
+        services.AddSingleton<Copilot.Modules.Tasks.Bot.IBotJobStep, BotSprintReportStep>();
         services.AddScoped<ProjectReportExporter>();
         services.AddSingleton<ReportToolRunner>();
         services.AddSingleton(TaskReportTools.Plugin);

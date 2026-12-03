@@ -1,6 +1,7 @@
 using Copilot.Harness;
 using Copilot.Modules.Tasks.Access;
 using Copilot.Modules.Tasks.Ai;
+using Copilot.Modules.Tasks.Bot;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Generated;
 using Copilot.Modules.Tasks.Insights;
@@ -33,6 +34,11 @@ public sealed class TasksModule : IHarnessModule
         services.AddScoped<ProjectAiChoices>();
         services.AddScoped<ProjectChatClients>();
         services.AddScoped<ItemWriter>();
+        services.AddScoped<BotPerson>();
+        services.AddScoped<BotRuns>();
+        services.AddSingleton<BotRunner>();
+        services.AddSingleton<BotJobSteps>();
+        services.AddHostedService<BotJobWorker>();
         services.AddScoped<ITaskWorkflowTrigger, WorkflowTrigger>();
         services.AddScoped<TaskDirectory>();
         services.AddScoped<TaskJournal>();

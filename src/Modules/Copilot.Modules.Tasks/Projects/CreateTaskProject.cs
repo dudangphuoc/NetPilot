@@ -2,6 +2,7 @@ using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.Access;
+using Copilot.Modules.Tasks.Bot;
 using Copilot.Modules.Tasks.Persistence;
 using Copilot.Modules.Tasks.Templates;
 using Copilot.Security;
@@ -11,7 +12,8 @@ namespace Copilot.Modules.Tasks.Projects;
 [Access(AccessKind.Authenticated)]
 public sealed record CreateTaskProjectCommand(string Key, string Name, string? ShortDescription, string? Template = null) : ICommand<ProjectDetailRow>;
 
-public sealed class CreateTaskProjectCommandHandler(IWriteSession db, ICurrentUser user, IClock clock, ProjectMembers members, ProjectTemplateApplier templates)
+public sealed class CreateTaskProjectCommandHandler(IWriteSession db, ICurrentUser user, IClock clock, ProjectMembers members, ProjectTemplateApplier templates,
+    BotPerson bot)
     : ICommandHandler<CreateTaskProjectCommand, ProjectDetailRow>
 {
     public async ValueTask<ProjectDetailRow> Handle(CreateTaskProjectCommand c, CancellationToken ct)
@@ -44,6 +46,7 @@ public sealed class CreateTaskProjectCommandHandler(IWriteSession db, ICurrentUs
         await db.ProjectInsertAsync(projectId, workspaceId, key, name, summary, template, owner, now, ct);
         await db.ProjectUpsertMemberAsync(projectId, owner, ProjectRoles.Owner, owner, now, ct);
         await members.SyncAsync(workspaceId, owner, ProjectRole.Owner, ct);
+        await bot.EnsureAsync(workspaceId, projectId, ct);
         return await db.ProjectGetAsync(projectId, owner, ct) ?? throw ProjectAccess.NotFound();
     }
 }

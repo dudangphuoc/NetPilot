@@ -24,6 +24,7 @@ public sealed class HistoryModule : IHarnessModule
         services.AddHostedService<ProjectKnowledgeFeed>();
         services.AddScoped<ReleaseCollector>();
         services.AddScoped<ReleaseDrafts>();
+        services.AddSingleton<Copilot.Modules.Tasks.Bot.IBotJobStep, BotReleaseDraftStep>();
         services.AddScoped<ReleaseDocuments>();
         services.AddSingleton(sp => ActivatorUtilities.CreateInstance<ReleaseComposer>(sp, configuration["Tasks:ReleaseDraftSuffix"] ?? "/no_think"));
         services.AddSingleton(HistoryTools.Plugin);
