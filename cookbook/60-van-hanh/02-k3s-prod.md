@@ -93,7 +93,7 @@ mặc định `TasksGitHub:ApiUrl` (`https://api.github.com/`), `BaseUrl` (`http
 GitHub Enterprise. Bản trước có env `TasksGitHub__AppId/ClientId`: bỏ khỏi gitops và `.env`, nhập lại App ID, Client ID ở Admin.
 
 Mỗi workspace chọn một trong hai chế độ ở mục **Cách kết nối GitHub** của `/tasks/settings` (`tasks.admin`); chưa chọn = App.
-Bật `tasks-github` vẫn ở Admin Dashboard → Task.
+`tasks-github` bật sẵn như mọi tính năng task (D37); muốn tắt thì vào khối **Tính năng** của `/tasks/settings`.
 
 **Chế độ token** (không cần GitHub App, không device flow):
 1. Trên GitHub tạo personal access token: fine-grained `github_pat_…` (khuyên dùng; chủ sở hữu là tổ chức, chỉ chọn repo cần
@@ -114,7 +114,7 @@ Bật `tasks-github` vẫn ở Admin Dashboard → Task.
    - Ghi **App ID**, **Client ID**; sinh **private key (.pem)**; tạo **client secret** (làm mới token người dùng).
 2. Admin → Task → **GitHub App** (một App cho cả instance, chỉ quản trị viên hệ thống): nhập App ID, Client ID, chọn file `.pem`,
    webhook secret, client secret, **Lưu cấu hình App**. Lần sau để trống ô bí mật là giữ giá trị cũ.
-3. **Install App** vào tổ chức, chọn repo được phép. Admin → Task: bật `tasks-github`. Ở `/tasks/settings` (`tasks.admin`):
+3. **Install App** vào tổ chức, chọn repo được phép. Ở `/tasks/settings` (`tasks.admin`; `tasks-github` bật sẵn):
    chọn chế độ **GitHub App**, nối GitHub, chọn installation, gắn từng `owner/repo`. **Thử kết nối** tạo JWT và gọi `GET /app`.
 
 **Kiểm** (cả hai chế độ): mở một PR ở repo đã gắn → `/tasks/prs` hiện PR trong vài giây (webhook) hoặc ≤ 5 phút (đồng bộ định kỳ).

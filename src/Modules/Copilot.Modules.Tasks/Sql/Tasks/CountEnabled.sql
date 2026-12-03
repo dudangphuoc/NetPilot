@@ -1,4 +1,5 @@
 -- copilot:query CountEnabled :scalar
--- Enabled rows among the core key and @feature (1 or 2 distinct keys); a missing row counts as disabled (D5, D24).
-SELECT count(*)::int FROM tasks.feature_policies
-WHERE workspace_id = @workspace_id AND enabled AND feature IN ('tasks', @feature);
+-- Keys among the core key and @feature that are not switched off (1 for the core key alone, 2 otherwise).
+-- A missing row counts as enabled; only a row with enabled = false turns a feature off (D37).
+SELECT (CASE WHEN @feature = 'tasks' THEN 1 ELSE 2 END) - count(*)::int FROM tasks.feature_policies
+WHERE workspace_id = @workspace_id AND NOT enabled AND feature IN ('tasks', @feature);

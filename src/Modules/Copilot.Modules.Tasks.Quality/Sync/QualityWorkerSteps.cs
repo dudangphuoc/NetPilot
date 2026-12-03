@@ -1,6 +1,8 @@
 using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Identity.Access;
+using Copilot.Modules.Tasks.Extensibility;
+using Copilot.Modules.Tasks.Policies;
 using Copilot.Modules.Tasks.Quality.Metrics;
 using Copilot.Modules.Tasks.Quality.Persistence;
 using Copilot.Modules.Tasks.Quality.Snapshots;
@@ -15,9 +17,8 @@ public sealed class QualityWorkerSteps(IServiceScopeFactory scopes, IClock clock
     public async Task<bool> RunNextAsync(CancellationToken ct)
     {
         var (now, lease) = (clock.UtcNow, Ids.New());
-        var enabled = await UseAsync<IReadSession, List<QualityWorkspaceRow>>(db => db.ListQualityWorkspacesAsync(ct));
-        if (enabled.Count == 0) return false;
-        Guid[] ids = [.. enabled.Select(w => w.WorkspaceId)];
+        var ids = await UseAsync<TaskPolicies, Guid[]>(policies => policies.ListEnabledWorkspacesAsync(TaskFeatures.Quality, ct));
+        if (ids.Length == 0) return false;
         var claimed = await UseAsync<IWriteSession, Guid?>(async db =>
         {
             await db.EnsureSchedulesAsync(ids, now, ct);

@@ -3,8 +3,8 @@ import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { BarChart3, FileText, GitPullRequest, History, ListTodo, LogOut, Menu, Rocket, Settings } from "lucide-react";
 import { api, errorMessage } from "@copilot/client";
-import { cx, ErrorBox, LanguageSwitch, Logo, Skeleton, t, ThemeToggle, useSession } from "@copilot/ui";
-import { usePolicies, type FeatureKey } from "./features";
+import { cx, ErrorBox, LanguageSwitch, Logo, Skeleton, t, ThemeToggle, useCan, useSession } from "@copilot/ui";
+import { usePolicies, useSetPolicy, type FeatureKey } from "./features";
 
 const icons: Record<string, ReactNode> = {
   "/": <ListTodo size={16} />, "/prs": <GitPullRequest size={16} />, "/history": <History size={16} />,
@@ -15,8 +15,10 @@ const icons: Record<string, ReactNode> = {
 export function Shell() {
   const { me, workspace, setWorkspace } = useSession();
   const { query, on, visible } = usePolicies();
+  const can = useCan();
   const [nav, setNav] = useState(false);
   const path = useLocation({ select: (l) => l.pathname });
+  const settings = can("tasks.admin") && (path === "/settings" || path.startsWith("/settings/"));
   const active = (to: string) => to === "/" ? path === "/" || path.startsWith("/i/") : path === to || path.startsWith(to + "/");
   const queries = useQueryClient();
   const logout = async () => { await api.auth.logout({}); await queries.invalidateQueries({ queryKey: ["me"] }); };
@@ -49,7 +51,7 @@ export function Shell() {
         <button className="btn-ghost m-2 self-start px-2 md:hidden" onClick={() => setNav(true)} aria-label={t("Mở menu")}><Menu size={16} /></button>
         {query.isLoading ? <div className="p-6"><Skeleton /></div>
           : query.error ? <div className="p-6"><ErrorBox error={errorMessage(query.error)} /></div>
-          : !on("tasks") ? <Disabled />
+          : !on("tasks") && !settings ? <Disabled settingsJson={query.data?.policies.find((p) => p.feature === "tasks")?.settingsJson ?? ""} />
           : <Outlet />}
       </main>
     </div>
@@ -61,17 +63,26 @@ export function FeatureGate({ feature, children }: { feature: FeatureKey; childr
   if (on(feature)) return <>{children}</>;
   return (
     <div className="grid flex-1 place-items-center p-6">
-      <div className="max-w-md rounded-xl border border-line bg-surface p-6 text-center text-sm text-fg-muted">{t("Tính năng này chưa bật cho workspace này.")}</div>
+      <div className="max-w-md rounded-xl border border-line bg-surface p-6 text-center text-sm text-fg-muted">{t("Tính năng này đang tắt. Quản trị task của workspace bật lại ở Cài đặt.")}</div>
     </div>
   );
 }
 
-function Disabled() {
+function Disabled({ settingsJson }: { settingsJson: string }) {
+  const can = useCan();
+  const set = useSetPolicy();
   return (
     <div className="grid flex-1 place-items-center p-6">
-      <div className="max-w-md space-y-2 rounded-xl border border-line bg-surface p-6 text-center">
-        <h1 className="font-semibold">{t("Quản lý task chưa bật cho workspace này")}</h1>
-        <p className="text-sm text-fg-muted">{t("Quản trị viên bật ở Admin Dashboard → Task.")}</p>
+      <div className="max-w-md space-y-3 rounded-xl border border-line bg-surface p-6 text-center">
+        <h1 className="font-semibold">{t("Quản lý task đang tắt cho workspace này")}</h1>
+        {can("tasks.admin") ? <>
+          <p className="text-sm text-fg-muted">{t("Bật lại để mọi người trong workspace dùng trang Task. Dữ liệu cũ vẫn còn nguyên.")}</p>
+          <ErrorBox error={set.error ? errorMessage(set.error) : null} />
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <button className="btn-primary" disabled={set.isPending} onClick={() => set.mutate({ feature: "tasks", enabled: true, settingsJson })}>{t("Bật quản lý task")}</button>
+            <Link className="btn-ghost" to="/settings">{t("Cài đặt")}</Link>
+          </div>
+        </> : <p className="text-sm text-fg-muted">{t("Quản trị task của workspace đã tắt tính năng này.")}</p>}
       </div>
     </div>
   );

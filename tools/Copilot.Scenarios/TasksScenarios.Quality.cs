@@ -126,13 +126,14 @@ public static class TasksQualityScenarios
             VALUES (@ws, @person, @purged, 'done_count', 7, 7, now()), (@ws, @person, @kept, 'done_count', 8, 8, now())
             """, ("ws", f.Workspace), ("person", person), ("purged", purged), ("kept", kept));
         var steps = f.Get<QualityWorkerSteps>();
-        var (first, second) = (await steps.RunNextAsync(CancellationToken.None), await steps.RunNextAsync(CancellationToken.None));
+        var claims = 0;
+        while (claims < 500 && await steps.RunNextAsync(CancellationToken.None)) claims++;
         var months = (await f.As(f.Erin, m => m.Query(new ListTaskQualityQuery(f.Workspace, person, purged, current)).AsTask())).Snapshots.Select(s => s.Month).ToList();
         var schedule = await ScheduleAsync(f);
         await SetAsync(f, TaskFeatures.Quality, false);
         var off = await Throws<ForbiddenException>(() => f.As(f.Erin, m => m.Query(new ListTaskQualityQuery(f.Workspace, null, null, null)).AsTask()));
         var idle = await steps.RunNextAsync(CancellationToken.None);
-        return Expect(first && !second, $"worker claims: {first}, {second}")
+        return Expect(claims is > 0 and < 500, $"worker claims until idle: {claims}")
             ?? Expect(!months.Contains(purged) && months.Contains(kept), $"retention: {string.Join(",", months)}")
             ?? Expect(schedule is { Error: null } && schedule.Value.Next > f.Get<IClock>().UtcNow.AddHours(23), $"schedule: {schedule}")
             ?? Expect(off?.Reason == "TASKS_FEATURE_DISABLED" && !idle, $"after disabling: {off?.Reason ?? "allowed"}, worker ran {idle}");

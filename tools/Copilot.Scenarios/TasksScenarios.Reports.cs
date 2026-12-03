@@ -24,6 +24,7 @@ public static class TasksReportsScenarios
     private static async Task<string?> Flow(RunsFixture f)
     {
         await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Core, true, "")).AsTask());
+        await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Reports, false, "")).AsTask());
         var disabled = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Query(new ListTaskTemplatesQuery(f.Workspace)).AsTask()));
         await f.As(f.Gina, m => m.Send(new SetTaskPolicyCommand(f.Workspace, TaskFeatures.Reports, true, "")).AsTask());
         var bytes = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "task-template.docx"));

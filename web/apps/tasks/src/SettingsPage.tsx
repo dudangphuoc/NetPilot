@@ -1,6 +1,7 @@
 import { PageHeader, t, useCan } from "@copilot/ui";
 import { usePolicies } from "./features";
 import { SettingsFeatureOff } from "./SettingsFeatureOff";
+import { SettingsFeatures } from "./SettingsFeatures";
 import { SettingsGitHubMode } from "./SettingsGitHubMode";
 import { SettingsGitHubRepos } from "./SettingsGitHubRepos";
 import { SettingsJiraConflict } from "./SettingsJiraConflict";
@@ -22,8 +23,9 @@ export function SettingsPage() {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-4">
       <div className="mx-auto max-w-4xl">
-        <PageHeader title={t("Cài đặt")}>{t("Kết nối Jira, GitHub và repo của workspace. Bật hoặc tắt tính năng ở Admin Dashboard → Task.")}</PageHeader>
+        <PageHeader title={t("Cài đặt")}>{t("Bật hoặc tắt từng tính năng, kết nối Jira, GitHub và repo của workspace.")}</PageHeader>
         <div className="space-y-4">
+          <SettingsFeatures />
           {jira ? <>
             <SettingsJiraConflict policy={query.data?.policies.find((p) => p.feature === "tasks-jira")} />
             <SettingsJiraConnections />

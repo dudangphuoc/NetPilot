@@ -1,7 +1,7 @@
 # 30/04 — Trang Task
 
 App web `/tasks` (mã ở `web/apps/tasks/src`) là nơi người dùng làm việc với task, PR, lịch sử, release, template và thống kê.
-Quản trị viên bật tính năng ở Admin Dashboard → Task; quản trị task của workspace (`tasks.admin`) nối Jira, GitHub và gắn repo ở trang Cài đặt `/tasks/settings` (D34). App Chat có mục "Task" ở thanh bên khi workspace bật `tasks` (D35). Kiến trúc phía server: [20/13](../20-kien-truc/13-quan-ly-task.md).
+Mọi tính năng bật sẵn cho mọi workspace (D37): người dùng vào `/tasks/` là tạo được sprint và task, không qua Admin. Quản trị task của workspace (`tasks.admin`) bật/tắt từng tính năng, nối Jira, GitHub và gắn repo ở trang Cài đặt `/tasks/settings` (D34). App Chat có mục "Task" ở thanh bên khi `tasks` không bị tắt (D35). Kiến trúc phía server: [20/13](../20-kien-truc/13-quan-ly-task.md).
 
 ## 1. Bố cục
 
@@ -23,10 +23,13 @@ Chưa mở task: board chiếm hết chiều ngang, ba cột đứng cạnh nhau
 trái (`lg:w-80`, `xl:w-96`), ba cột xếp chồng; chi tiết luôn là `flex-1` (đo: 1024px → board 320, chi tiết 480;
 1440px → board 384, chi tiết 832 gồm cả chat). Dưới `lg` chỉ hiện một bên (board hoặc chi tiết).
 
-Mỗi mục ở thanh bên chỉ hiện khi chính sách `tasks` **và** feature tương ứng đang bật cho workspace (`features.ts`);
-mục "Cài đặt" còn cần quyền `tasks.admin` (trường `permission` của `Section`).
-Khi `tasks` tắt, cả app hiện thông báo "Quản lý task chưa bật cho workspace này". Mở thẳng một trang của feature đang
-tắt thì thấy "Tính năng này chưa bật cho workspace này".
+Mỗi mục ở thanh bên hiện khi `tasks` **và** feature tương ứng không bị tắt (`features.ts`; feature thiếu trong
+phản hồi coi như bật); mục "Cài đặt" cần quyền `tasks.admin` (trường `permission` của `Section`) và luôn hiện với người có
+quyền đó, kể cả khi `tasks` tắt (trường `always`).
+Khi `tasks` tắt, cả app hiện "Quản lý task đang tắt cho workspace này" (`Shell.tsx`): người có `tasks.admin` thấy nút
+**Bật quản lý task** ngay tại chỗ và link Cài đặt, vẫn mở được `/tasks/settings`; người khác thấy "Quản trị task của
+workspace đã tắt tính năng này.". Mở thẳng một trang của feature đang tắt thì thấy "Tính năng này đang tắt. Quản trị task
+của workspace bật lại ở Cài đặt.".
 
 ## 2. Các trang
 
@@ -119,11 +122,12 @@ và tên client (ví dụ `claude-code`), hiện trong thẻ PR và dòng thời
 
 Chỉ `tasks.admin` của workspace thấy mục "Cài đặt" và mở được trang (người khác thấy "Chỉ quản trị task của workspace mở
 được trang Cài đặt."); không cần quyền quản trị workspace hay Admin Dashboard. Mọi RPC trang dùng đòi `tasks.admin` (đọc:
-`tasks.read`), kịch bản `tasks_w11_settings_*`. Khối nào cần feature đang tắt thì hiện "Tính năng X đang tắt, nhờ quản trị
-viên bật ở Admin Dashboard." (`SettingsFeatureOff.tsx`). Bố cục một cột `max-w-4xl`; đo không tràn ngang ở 1024px và 375px.
+`tasks.read`), kịch bản `tasks_w11_settings_*`. Khối nào cần feature đang tắt thì hiện "Tính năng X đang tắt. Bật ở khối
+Tính năng phía trên." (`SettingsFeatureOff.tsx`). Bố cục một cột `max-w-4xl`; đo không tràn ngang ở 1024px và 375px.
 
 | Khối | File | Nội dung |
 |---|---|---|
+| Tính năng | `SettingsFeatures.tsx` (hook `useSetPolicy` ở `features.ts`) | Đầu trang. Bật/tắt `tasks` và năm feature (D37; ngoại lệ có chủ đích của luật 9); mọi mục bật sẵn. Tắt `tasks` hỏi xác nhận; feature con ghi "Chưa có hiệu lực" khi `tasks` tắt. Gợi ý dưới `tasks-history`: muốn nạp dòng thời gian vào Tri thức thì tạo ở Admin → Tri thức một connector loại **API đẩy** (`push`), phạm vi workspace, tên đúng `tasks-history`; không có connector thì không nạp gì (chỉ cảnh báo ở log máy chủ). Mỗi dự án × tháng là một tài liệu `tasks-history/<KEY>/<yyyy-MM>.md` (task không dự án: `workspace`); mọi thành viên đọc tri thức thấy được (C-59) |
 | Chính sách xung đột Jira | `SettingsJiraConflict.tsx` | Thủ công (người dùng chọn trong task), Jira thắng, Copilot thắng (`settings.conflict` của policy `tasks-jira`) |
 | Kết nối Jira | `SettingsJiraConnections.tsx`, `SettingsJiraForm.tsx`, `SettingsJiraRuns.tsx` | Thêm/sửa kết nối: địa chỉ `https://<site>.atlassian.net`, email tài khoản dịch vụ, API token, JQL, loại issue khi tạo từ Copilot, trường story point, lịch cron + múi giờ, webhook secret. Thử kết nối, "Chạy nhập ngay", xem các lần đồng bộ, Webhook URL từng kết nối |
 | Cách kết nối GitHub | `SettingsGitHubMode.tsx`, `SettingsGitHubTest.tsx` | Chế độ của workspace: **GitHub App** (App của máy chủ) hoặc **Personal access token** (token + webhook secret); nút Thử kết nối. Chế độ token ẩn nút "Nối GitHub" ở `/tasks/` |
@@ -133,12 +137,11 @@ viên bật ở Admin Dashboard." (`SettingsFeatureOff.tsx`). Bố cục một c
 ## 5. Admin Dashboard → Task
 
 Trang `/tasks` của Admin Dashboard (`web/apps/admin-dashboard/src/pages/Tasks.tsx`, `TasksGitHub.tsx`), cần `tasks.admin`.
+Không còn bật/tắt feature ở đây (D37).
 
 | Phần | Nội dung |
 |---|---|
-| Tính năng | Bật/tắt `tasks` và năm feature cho workspace (mặc định tắt, luật 9: chính sách ở dashboard quản trị); feature hiện "chưa có hiệu lực" khi `tasks` tắt; link mở trang Task |
-| Nạp lịch sử vào Tri thức | Gợi ý dưới `tasks-history`: muốn nạp dòng thời gian vào Tri thức thì tạo ở Admin → Tri thức một connector loại **API đẩy** (`push`), phạm vi workspace, tên đúng `tasks-history`, để bật. Không có connector này thì không nạp gì (chỉ cảnh báo ở log máy chủ). Mỗi dự án × tháng là một tài liệu `tasks-history/<KEY>/<yyyy-MM>.md` (task không dự án: `workspace`); mọi thành viên đọc tri thức thấy được (C-59) |
-| Kết nối Jira, GitHub và repo | Link "Cấu hình Jira, GitHub, repo ở trang Task" tới `/tasks/settings` |
+| Tính năng, Jira, GitHub và repo | Link "Mở Cài đặt ở trang Task" tới `/tasks/settings`; link mở trang Task ở đầu trang |
 | GitHub App của máy chủ | Trạng thái App; quản trị viên hệ thống nhập App ID, Client ID, private key, webhook secret, client secret (chỉ ghi) và xem hướng dẫn tạo App (Webhook URL `/hooks/github`) |
 
 Token, khoá và secret không bao giờ hiện lại sau khi lưu; để trống khi sửa là giữ giá trị cũ.

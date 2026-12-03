@@ -26,7 +26,7 @@ export function Sidebar({ activeId, onNavigate }: { activeId?: string; onNavigat
   const navigate = useNavigate();
   const threads = useQuery({ queryKey: ["threads", ws, search], queryFn: () => api.threads.listThreads({ workspaceId: ws, search, limit: 200 }) });
   const policies = useQuery({ queryKey: ["task-policies", ws], queryFn: () => api.tasks.listTaskPolicies({ workspaceId: ws }), enabled: !!ws, retry: false, staleTime: 60_000 });
-  const tasksOn = !!policies.data?.policies.some((p) => p.feature === "tasks" && p.enabled);
+  const tasksOn = !!policies.data && !policies.data.policies.some((p) => p.feature === "tasks" && !p.enabled);
   const update = useMutation({
     mutationFn: async ({ t, kind }: { t: Thread; kind: "pin" | "rename" | "delete" }) => {
       if (kind === "delete") { await api.threads.deleteThread({ threadId: t.id }); if (t.id === activeId) await navigate({ to: "/" }); return; }

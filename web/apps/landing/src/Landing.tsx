@@ -82,7 +82,7 @@ function Faq() {
     { q: t("Copilot khác ChatGPT hay Claude ở điểm nào?"), a: t("Những app đó chạy trên hạ tầng của hãng. Copilot chạy trên máy chủ của bạn, làm việc với tài liệu và công cụ của tổ chức, và mọi hành động đi qua quy tắc của bạn — bên trong vẫn dùng được model của các hãng đó.") },
     { q: t("Dữ liệu của tôi nằm ở đâu?"), a: t("Trên máy chủ Copilot của tổ chức bạn. Nội dung chỉ đi tới model bạn chọn để trả lời.") },
     { q: t("Task có cần Jira hay GitHub không?"), a: t("Không. Task dùng được một mình; nếu đội đang dùng Jira hoặc GitHub thì nối vào để nhập issue, gắn PR và merge ngay trong task.") },
-    { q: t("Ai bật Task cho workspace?"), a: t("Quản trị viên bật Task và từng phần của nó (Jira, GitHub, lịch sử và release, báo cáo, thống kê) cho từng workspace.") },
+    { q: t("Task có cần ai bật trước không?"), a: t("Không. Task bật sẵn cho mọi workspace: vào trang Task là tạo được sprint và task. Quản trị task của workspace tắt hoặc bật lại từng phần (Jira, GitHub, lịch sử và release, báo cáo, thống kê) ở trang Cài đặt.") },
     { q: t("Có cần API key không?"), a: t("Không bắt buộc: hệ thống có model mặc định. Bạn có thể thêm key riêng hoặc nối gói GitHub Copilot.") },
     { q: t("Trợ lý có tự ý làm gì không?"), a: t("Không. Công cụ có tác động luôn qua quy tắc của workspace và chờ người duyệt.") },
   ];
