@@ -143,13 +143,13 @@ Mục đã sửa trong các vòng fix không ghi ở đây.
 | **TASK-28** | GitHub | `FilesAsync` chỉ lấy 100 file đầu, không báo bị cắt | `GitHubClient.cs:39` | Phân trang hoặc báo `truncated` |
 | **TASK-29** | GitHub | `SetUserLoginPoll.sql` thiếu `AND user_id` (phòng thủ) | `SetUserLoginPoll.sql:2` | Thêm điều kiện |
 | **TASK-30** | GitHub | Gắn được repo public nằm ngoài installation | `SaveTaskGitHubRepo.cs:31` | Kiểm repo thuộc installation |
-| **TASK-31** | Jira | Webhook áp dụng với `force: true`, không bỏ qua webhook có `updated` ≤ mốc (GET dư; chưa ghi DEVIATION) | `JiraInbox.cs:50` | So mốc trước khi đọc lại issue |
-| **TASK-32** | Jira | Body chunked chép hết vào RAM trước khi so giới hạn 1 MB | `JiraWebhookEndpoints.cs:13` | Đọc có giới hạn |
-| **TASK-33** | Jira | Ước lượng dưới 60 giây thành `0m` | `JiraRemoteFields.cs:21` | Làm tròn lên 1 phút |
+| **TASK-31** | Jira | Webhook áp dụng với `force: true`, không bỏ qua webhook có `updated` ≤ mốc (GET dư; chưa ghi DEVIATION) ✅ đã sửa (9bd5fb5) | `JiraInbox.cs:50` | So mốc trước khi đọc lại issue |
+| **TASK-32** | Jira | Body chunked chép hết vào RAM trước khi so giới hạn 1 MB ✅ đã sửa (9bd5fb5) | `JiraWebhookEndpoints.cs:13` | Đọc có giới hạn |
+| **TASK-33** | Jira | Ước lượng dưới 60 giây thành `0m` ✅ đã sửa (9bd5fb5) | `JiraRemoteFields.cs:21` | Làm tròn lên 1 phút |
 | **TASK-34** | Quality | `LIMIT 5000` cắt dữ liệu không báo | `ListTaskQuality.cs:424` | Phân trang hoặc báo cắt |
 | **TASK-35** | Quality | Tính tay song song với worker có thể vi phạm khoá chính (chạy lại được) | `ComputeTaskQuality.cs:360-362` | Khoá theo workspace + tháng |
 | **TASK-36** | Gác | CodeGate chưa kiểm mọi csproj có trong `Copilot.slnx` (D14) | `tools/Copilot.CodeGate` | Thêm luật slnx |
 | **TASK-37** | History | Dòng thời gian chưa nạp vào Knowledge | — | Làm khi có plan tri thức tiếp theo |
-| **TASK-38** | Jira | Trạng thái cũ không có trong `/status` bị gán `todo` khi phát lại changelog, có thể sinh done→todo giả | `JiraHistoryFetch.cs` | Giữ nguyên trạng thái trước khi không ánh xạ được |
-| **TASK-39** | Jira | Đổi key sau khi tạo issue, lỗi khác `KEY_TAKEN` thì không thử lại | `JiraPusher.cs` | Cho nhánh cập nhật thử lại đổi key |
-| **TASK-40** | Jira | Baseline sau khi tạo lấy giá trị local, không lấy giá trị Jira trả về (nhãn có dấu cách, ước lượng lẻ giây) | `JiraLinker.cs` | Đọc lại issue sau khi tạo |
+| **TASK-38** | Jira | Trạng thái cũ không có trong `/status` bị gán `todo` khi phát lại changelog, có thể sinh done→todo giả ✅ đã sửa (9bd5fb5) | `JiraHistoryFetch.cs` | Giữ nguyên trạng thái trước khi không ánh xạ được |
+| **TASK-39** | Jira | Đổi key sau khi tạo issue, lỗi khác `KEY_TAKEN` thì không thử lại ✅ đã sửa (9bd5fb5) | `JiraPusher.cs` | Cho nhánh cập nhật thử lại đổi key |
+| **TASK-40** | Jira | Baseline sau khi tạo lấy giá trị local, không lấy giá trị Jira trả về (nhãn có dấu cách, ước lượng lẻ giây) ✅ đã sửa (9bd5fb5) | `JiraLinker.cs` | Đọc lại issue sau khi tạo |
