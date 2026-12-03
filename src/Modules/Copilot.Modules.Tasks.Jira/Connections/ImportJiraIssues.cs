@@ -1,19 +1,21 @@
 using Copilot.Cqrs;
 using Copilot.Data;
+using Copilot.Modules.Tasks.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Jira.Persistence;
 using Copilot.Modules.Tasks.Jira.Sync;
 
 namespace Copilot.Modules.Tasks.Jira.Connections;
 
-[RequiresPermission("tasks.admin")]
+[RequiresPermission("tasks.write")]
 public sealed record ImportJiraIssuesCommand(Guid WorkspaceId, Guid ConnectionId, string? Jql) : ICommand<JiraSyncRunRow>;
 
-public sealed class ImportJiraIssuesCommandHandler(IWriteSession db, JiraManualImport import)
+public sealed class ImportJiraIssuesCommandHandler(ProjectAccess access, IWriteSession db, JiraManualImport import)
     : ICommandHandler<ImportJiraIssuesCommand, JiraSyncRunRow>
 {
     public async ValueTask<JiraSyncRunRow> Handle(ImportJiraIssuesCommand c, CancellationToken ct)
     {
+        await access.RequireWorkspaceAsync(c.WorkspaceId, ProjectRole.Write, ct);
         var connection = await db.GetConnectionAsync(c.WorkspaceId, c.ConnectionId, ct)
             ?? throw new NotFoundException("TASKS_JIRA_CONNECTION_NOT_FOUND", "No such Jira connection");
         var jql = c.Jql?.Trim() is { Length: > 0 } custom ? JiraConnectionRules.Jql(custom) : connection.Jql;

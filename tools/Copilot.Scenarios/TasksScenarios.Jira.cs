@@ -1,6 +1,7 @@
 using Copilot.Cqrs;
 using Copilot.Data;
 using Microsoft.Extensions.DependencyInjection;
+using Copilot.Modules.Tasks.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Persistence;
@@ -19,37 +20,56 @@ public static class TasksJiraScenarios
     {
         var jira = new FakeJira().Start();
         var state = new JiraScenarioState(jira);
+        yield return new("tasks_jira_project_setup", () => SetupAsync(f, state));
         yield return new("tasks_jira_disabled_and_admin_only", () => Gate(f, state));
         yield return new("tasks_jira_imports_issues", () => Import(f, state));
         yield return new("tasks_jira_reimport_no_duplicates", () => Reimport(f, state));
         yield return new("tasks_jira_secret_never_listed", () => Secret(f, state));
         foreach (var s in TasksJiraSyncScenarios.All(f, state)) yield return s;
         foreach (var s in TasksW10JiraScenarios.All(f, state)) yield return s;
-        yield return new("tasks_jira_cleanup", async () => { await jira.DisposeAsync(); return null; });
+        foreach (var s in TasksP11W6Scenarios.All(f, state)) yield return s;
+        yield return new("tasks_jira_cleanup", () => CleanupAsync(f, state));
     }
 
-    public static SaveJiraConnectionCommand Connection(RunsFixture f, FakeJira jira, Guid? id = null, string? token = null) =>
-        new(f.Workspace, id, "Scenario Jira", jira.BaseUrl, jira.Email, token ?? jira.Token, "project = JRA", FakeJira.StoryPoints, "Task", "", "UTC", true);
-
-    public static async Task<JiraSyncRunRow> RunAsync(RunsFixture f, Guid connection)
+    private static async Task<string?> SetupAsync(RunsFixture f, JiraScenarioState s)
     {
-        await f.As(f.Gina, m => m.Send(new RunJiraImportCommand(f.Workspace, connection)).AsTask());
+        var project = await f.As(f.Gina, m => m.Send(new CreateTaskProjectCommand("JRA", "Jira", "")).AsTask());
+        await f.As(f.Gina, m => m.Send(new SetProjectMemberCommand(project.Id, "frank@copilot.local", "write")).AsTask());
+        await f.As(f.Gina, m => m.Send(new SetProjectMemberCommand(project.Id, "erin@copilot.local", "read")).AsTask());
+        s.Workspace = project.WorkspaceId;
+        s.Project = project.Id;
+        return null;
+    }
+
+    private static async Task<string?> CleanupAsync(RunsFixture f, JiraScenarioState s)
+    {
+        await s.Jira.DisposeAsync();
+        if (s.Project != Guid.Empty) await f.As(f.Gina, m => m.Send(new DeleteTaskProjectCommand(s.Project)).AsTask());
+        return null;
+    }
+
+    public static SaveJiraConnectionCommand Connection(RunsFixture f, JiraScenarioState s, FakeJira jira, Guid? id = null, string? token = null) =>
+        new(s.Workspace, id, "Scenario Jira", jira.BaseUrl, jira.Email, token ?? jira.Token, "project = JRA", FakeJira.StoryPoints, "Task", "", "UTC", true);
+
+    public static async Task<JiraSyncRunRow> RunAsync(RunsFixture f, JiraScenarioState s, Guid connection)
+    {
+        await f.As(f.Gina, m => m.Send(new RunJiraImportCommand(s.Workspace, connection)).AsTask());
         var runner = f.Get<JiraRunner>();
         var claim = await runner.ClaimAsync(CancellationToken.None) ?? throw new InvalidOperationException("no claim");
         return await runner.RunAsync(claim, CancellationToken.None);
     }
 
-    public static async Task<List<ItemRow>> ItemsAsync(RunsFixture f, Guid project) =>
-        await f.As(f.Frank, m => m.Query(new ListTaskItemsQuery(f.Workspace, project, null, null, null, 200)).AsTask());
+    public static async Task<List<ItemRow>> ItemsAsync(RunsFixture f, JiraScenarioState s, Guid project) =>
+        await f.As(f.Frank, m => m.Query(new ListTaskItemsQuery(s.Workspace, project, null, null, null, 200)).AsTask());
 
-    public static async Task<Guid> ProjectAsync(RunsFixture f, string key) =>
-        (await f.InScope(f.Frank, sp => sp.GetRequiredService<IReadSession>().ListProjectsAsync(f.Workspace, CancellationToken.None))).Single(p => p.Key == key).Id;
+    public static async Task<Guid> ProjectAsync(RunsFixture f, JiraScenarioState s, string key) =>
+        (await f.InScope(f.Frank, sp => sp.GetRequiredService<IReadSession>().ListProjectsAsync(s.Workspace, CancellationToken.None))).Single(p => p.Key == key).Id;
 
     private static async Task<string?> Gate(RunsFixture f, JiraScenarioState s)
     {
-        var member = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(Connection(f, s.Jira)).AsTask()));
-        var order = await Throws<ValidationException>(() => f.As(f.Gina, m => m.Send(Connection(f, s.Jira) with { Jql = "project = JRA ORDER BY key" }).AsTask()));
-        var noToken = await Throws<ValidationException>(() => f.As(f.Gina, m => m.Send(Connection(f, s.Jira) with { ApiToken = null }).AsTask()));
+        var member = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(Connection(f, s, s.Jira)).AsTask()));
+        var order = await Throws<ValidationException>(() => f.As(f.Gina, m => m.Send(Connection(f, s, s.Jira) with { Jql = "project = JRA ORDER BY key" }).AsTask()));
+        var noToken = await Throws<ValidationException>(() => f.As(f.Gina, m => m.Send(Connection(f, s, s.Jira) with { ApiToken = null }).AsTask()));
         return Expect(member?.Reason == "IAM_PERMISSION_DENIED", $"member saved a connection: {member?.Reason ?? "allowed"}")
             ?? Expect(order?.Metadata.ContainsKey("jql") == true, "JQL with ORDER BY accepted")
             ?? Expect(noToken?.Metadata.ContainsKey("api_token") == true, "new connection without token accepted");
@@ -68,13 +88,13 @@ public static class TasksJiraScenarios
         jira.Add("JRA", new string('T', 600), i => { i.Status = "In Progress"; i.Due = "2026-12-24"; i.Estimate = 7200; });
         jira.Add("JRA", "Đã xong", i => { i.Status = "Done"; i.Assignee = null; i.Priority = null; });
         jira.Throttle = 1;
-        s.Connection = await f.As(f.Gina, m => m.Send(Connection(f, jira)).AsTask());
-        var account = await f.As(f.Gina, m => m.Query(new TestJiraConnectionQuery(f.Workspace, s.Connection)).AsTask());
-        var run = await RunAsync(f, s.Connection);
-        s.Project = await ProjectAsync(f, "JRA");
-        var items = (await ItemsAsync(f, s.Project)).OrderBy(i => i.Key, StringComparer.Ordinal).ToList();
-        var people = await f.As(f.Frank, m => m.Query(new ListTaskPeopleQuery(f.Workspace)).AsTask());
-        var events = await f.As(f.Frank, m => m.Query(new ListTaskItemEventsQuery(f.Workspace, items[0].Id, 50)).AsTask());
+        s.Connection = await f.As(f.Gina, m => m.Send(Connection(f, s, jira)).AsTask());
+        var account = await f.As(f.Gina, m => m.Query(new TestJiraConnectionQuery(s.Workspace, s.Connection)).AsTask());
+        var run = await RunAsync(f, s, s.Connection);
+        s.Project = await ProjectAsync(f, s, "JRA");
+        var items = (await ItemsAsync(f, s, s.Project)).OrderBy(i => i.Key, StringComparer.Ordinal).ToList();
+        var people = await f.As(f.Frank, m => m.Query(new ListTaskPeopleQuery(s.Workspace)).AsTask());
+        var events = await f.As(f.Frank, m => m.Query(new ListTaskItemEventsQuery(s.Workspace, items[0].Id, 50)).AsTask());
         var ann = people.SingleOrDefault(p => p.JiraAccountId == "acc-ann");
         return Expect(account == "Copilot Bot", $"test connection: {account}")
             ?? Expect(run is { Status: "succeeded", Created: 3, Failed: 0 }, $"run: {run.Status} created={run.Created} failed={run.Failed} {run.Error}")
@@ -90,9 +110,9 @@ public static class TasksJiraScenarios
 
     private static async Task<string?> Reimport(RunsFixture f, JiraScenarioState s)
     {
-        var run = await RunAsync(f, s.Connection);
-        var items = await ItemsAsync(f, s.Project);
-        var local = await f.As(f.Frank, m => m.Send(new CreateTaskItemCommand(f.Workspace, "Việc tạo ở Copilot", "", s.Project, null, null, null, null, null, null,
+        var run = await RunAsync(f, s, s.Connection);
+        var items = await ItemsAsync(f, s, s.Project);
+        var local = await f.As(f.Frank, m => m.Send(new CreateTaskItemCommand(s.Workspace, "Việc tạo ở Copilot", "", s.Project, null, null, null, null, null, null,
             null, [])).AsTask());
         s.LocalItem = local.Id;
         return Expect(run is { Status: "succeeded", Created: 0, Updated: 0, Unchanged: 3 }, $"rerun: {run.Status} c={run.Created} u={run.Updated} n={run.Unchanged}")
@@ -102,11 +122,11 @@ public static class TasksJiraScenarios
 
     private static async Task<string?> Secret(RunsFixture f, JiraScenarioState s)
     {
-        var list = await f.As(f.Frank, m => m.Query(new ListJiraConnectionsQuery(f.Workspace)).AsTask());
-        await f.As(f.Gina, m => m.Send(Connection(f, s.Jira, s.Connection, "wrong-token-xyz")).AsTask());
-        var denied = await Throws<PreconditionException>(() => f.As(f.Gina, m => m.Query(new TestJiraConnectionQuery(f.Workspace, s.Connection)).AsTask()));
-        await f.As(f.Gina, m => m.Send(Connection(f, s.Jira, s.Connection)).AsTask());
-        var restored = await f.As(f.Gina, m => m.Query(new TestJiraConnectionQuery(f.Workspace, s.Connection)).AsTask());
+        var list = await f.As(f.Frank, m => m.Query(new ListJiraConnectionsQuery(s.Workspace)).AsTask());
+        await f.As(f.Gina, m => m.Send(Connection(f, s, s.Jira, s.Connection, "wrong-token-xyz")).AsTask());
+        var denied = await Throws<PreconditionException>(() => f.As(f.Gina, m => m.Query(new TestJiraConnectionQuery(s.Workspace, s.Connection)).AsTask()));
+        await f.As(f.Gina, m => m.Send(Connection(f, s, s.Jira, s.Connection)).AsTask());
+        var restored = await f.As(f.Gina, m => m.Query(new TestJiraConnectionQuery(s.Workspace, s.Connection)).AsTask());
         long plain;
         await using (var conn = new NpgsqlConnection(f.Connection))
         {
