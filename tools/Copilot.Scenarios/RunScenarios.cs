@@ -71,6 +71,7 @@ public static partial class RunScenarios
         foreach (var scenario in TasksReportsScenarios.All(f)) yield return scenario;
         foreach (var scenario in TasksGitHubScenarios.All(f)) yield return scenario;
         foreach (var scenario in TasksJiraScenarios.All(f)) yield return scenario;
+        foreach (var scenario in TasksHistoryCrossScenarios.All(f, id => TasksGitHubScenarios.MergeOnFakeGitHubAsync(f, id))) yield return scenario;
     }
 
     private static Dictionary<string, object?> Args(params (string K, object? V)[] kv) => kv.ToDictionary(x => x.K, x => x.V);

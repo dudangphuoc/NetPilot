@@ -358,6 +358,7 @@ def template_split(req: SplitReq):
     import docx
     import mammoth
     data = raw(req.file)
+    check_docx_archive(data)
     converted = mammoth.convert_to_html(io.BytesIO(data), convert_image=mammoth.images.data_uri)
     document = docx.Document(io.BytesIO(data))
     header = part_html(document.sections[0].header) if document.sections else ""
@@ -374,6 +375,19 @@ def template_split(req: SplitReq):
         s["key"] = f"s{i + 1}"
     warnings = [m.message for m in converted.messages][:20]
     return Result(text=f"{len(sections)} sections", data={"sections": sections, "warnings": warnings})
+
+
+def check_docx_archive(data: bytes) -> None:
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            entries = z.infolist()
+    except zipfile.BadZipFile:
+        raise HTTPException(400, "template is not a valid .docx archive")
+    if len(entries) > MAX_UNZIP_FILES:
+        raise HTTPException(400, f"template archive has {len(entries)} entries (max {MAX_UNZIP_FILES})")
+    total = sum(i.file_size for i in entries)
+    if total > MAX_UNZIP_BYTES:
+        raise HTTPException(400, f"template expands to {total} bytes (max {MAX_UNZIP_BYTES})")
 
 
 def part_html(part) -> str:

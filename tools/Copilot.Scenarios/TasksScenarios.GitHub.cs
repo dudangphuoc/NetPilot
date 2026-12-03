@@ -180,6 +180,24 @@ public static class TasksGitHubScenarios
                 $"merged PR source: {string.Join(";", merged.Select(p => $"#{p.Number} r{p.ReviewRounds} c{p.ChangesRequestedRounds}"))}");
     }
 
+    public static async Task<(string Repo, int Number)> MergeOnFakeGitHubAsync(RunsFixture f, Guid itemId)
+    {
+        const int number = 40;
+        const string sha = "5eed000000000000000000000000000000000040";
+        var item = await f.As(f.Frank, m => m.Query(new GetTaskItemQuery(f.Workspace, itemId)).AsTask());
+        f.GitHub.AddPull(number, $"{item.Key}: cross feature", "feat/cross", sha);
+        var payload = f.GitHub.Envelope();
+        payload["action"] = "opened";
+        payload["pull_request"] = f.GitHub.PullJson(number);
+        var body = Encoding.UTF8.GetBytes(payload.ToJsonString());
+        await Deliver(f, "pull_request", "d-cross-opened", WebhookSignature.Sign(WebhookSecret, body), body);
+        await f.Get<GitHubWorkerSteps>().ApplyNextDeliveryAsync(CancellationToken.None);
+        var prs = await f.As(f.Frank, m => m.Query(new ListTaskPrsQuery(f.Workspace, itemId)).AsTask());
+        var pr = prs.Single(p => p.Number == number);
+        await f.As(f.Gina, m => m.Send(new MergeTaskPrCommand(f.Workspace, pr.Id, "squash", sha)).AsTask(), instanceAdmin: true);
+        return ($"{FakeGitHub.Owner}/{FakeGitHub.Repo}", number);
+    }
+
     private static async Task<string> ConnectAsync(RunsFixture f, Guid user, string login)
     {
         var started = await f.As(user, m => m.Send(new StartTaskGitHubLoginCommand()).AsTask());
