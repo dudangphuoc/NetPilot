@@ -2,6 +2,7 @@ using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.Access;
+using Copilot.Modules.Tasks.Live;
 using Copilot.Modules.Tasks.Persistence;
 using Copilot.Security;
 
@@ -10,7 +11,7 @@ namespace Copilot.Modules.Tasks.Fields;
 [Access(AccessKind.Authenticated)]
 public sealed record SetFieldOptionsCommand(Guid ProjectId, Guid FieldId, List<FieldOptionInput> Options) : ICommand<ProjectFieldView>;
 
-public sealed class SetFieldOptionsCommandHandler(IWriteSession db, ProjectAccess access) : ICommandHandler<SetFieldOptionsCommand, ProjectFieldView>
+public sealed class SetFieldOptionsCommandHandler(IWriteSession db, ProjectAccess access, TaskNotifier notifier) : ICommandHandler<SetFieldOptionsCommand, ProjectFieldView>
 {
     private static readonly string[] Categories = ["todo", "in_progress", "done"];
 
@@ -22,6 +23,7 @@ public sealed class SetFieldOptionsCommandHandler(IWriteSession db, ProjectAcces
         var options = Clean(c.Options, field.Kind == FieldKinds.Status);
         await db.FieldOptionsReplaceAsync(project.WorkspaceId, field.Id, [.. options.Select(o => o.Id ?? Ids.New())], [.. options.Select(o => o.Name)],
             [.. options.Select(o => o.Color ?? "gray")], [.. options.Select(o => o.Category)], ct);
+        await notifier.NotifyAsync(db, project.WorkspaceId.ToString(), "", "field", ct);
         return await ProjectFieldsReader.GetAsync(db, project, field.Id, ct);
     }
 

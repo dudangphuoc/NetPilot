@@ -67,6 +67,7 @@ service TasksService {
   rpc SaveProjectBotJob(SaveProjectBotJobRequest) returns (SaveProjectBotJobResponse);
   rpc RunProjectBot(RunProjectBotRequest) returns (RunProjectBotResponse);
   rpc ListProjectBotRuns(ListProjectBotRunsRequest) returns (ListProjectBotRunsResponse);
+  rpc WatchProject(WatchProjectRequest) returns (stream WatchProjectResponse);
 }
 
 message TaskProject {
@@ -937,4 +938,13 @@ message ListProjectBotRunsRequest {
 message ListProjectBotRunsResponse {
   // The 50 newest runs, newest first.
   repeated ProjectBotRun runs = 1;
+}
+
+message WatchProjectRequest {
+  string project_id = 1;
+}
+
+message WatchProjectResponse {
+  string item_id = 1;
+  string kind = 2;
 }

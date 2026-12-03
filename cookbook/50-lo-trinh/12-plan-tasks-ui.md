@@ -266,3 +266,12 @@ Reviewer đọc diff theo commit range, không build lại. Chỉ trả lỗi ch
 - `RB "$BE" | grep -cE "0 Error\(s\)|0 enforced violations|BUF_OK"` → `3` PASS (`0 Error(s)`, `gate: 0 enforced violations`, `BUF_OK`)
 - `RB "$WEB" | grep -c WEB_OK` → `1` PASS (`i18n: 1928 keys, 194 files, ok`, `comments: 0 (--assert)`)
 - DEVIATION: máy build thiếu `buf` (lần đầu `buf: command not found`, in `2`) — cài `buf` 1.75.0 vào `~/.local/bin` trong WSL, không sửa mã — luật W0 bước 2.
+
+### W1 — 2026-12-03, base 8011789 (merge feat/task-projects)
+
+- `RB "$BE"` → `3` PASS (`0 Error(s)`, `gate: 0 enforced violations`, `BUF_OK`)
+- `rpc WatchProject` → `1`; `pg_notify('copilot_task_event'` → `1`; `Notify` trong `ItemWriter.cs` → `3`; file có `NotifyAsync` trong Views/Fields/Workflows/Projects → `11`; `WatchProject` trong `TasksGrpcService.cs` → `3`; `watchProject` trong `tasks_pb.ts` sinh → `1` (đã commit). Tất cả PASS.
+- `(stack)` S-RT: chưa chạy, để lượt stack W5.
+- DEVIATION: member thêm/đổi role/gỡ/chuyển owner đi qua `Access/ProjectMembers.cs` (không nằm trong Ownership) — notify `member` đặt ở `SetAsync`/`RemoveAsync` của file này — một chỗ phủ cả ba handler, không wave nào khác chạm `Access/*.cs`.
+- DEVIATION: `UpdateTaskProject`/`CloseTaskProject` phát kind `member` — D6 không có kind `project`; web map `member` → `["task-project", projectId]` đúng key cần làm mới — ít bề mặt hơn thêm kind mới.
+- DEVIATION: `WatchProject` kiểm quyền qua `GetTaskProjectQuery` (chính là `ProjectAccess.RequireAsync(Read)`) — endpoint chỉ dispatch qua mediator. `[SqlQuery]` khai ở `Live/TaskEventSql.cs` (file mới trong `Live/`).

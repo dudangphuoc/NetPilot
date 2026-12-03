@@ -2,6 +2,7 @@ using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Fields;
+using Copilot.Modules.Tasks.Live;
 using Copilot.Modules.Tasks.Persistence;
 using Copilot.Modules.Tasks.Workflows;
 using Copilot.Security;
@@ -9,7 +10,7 @@ using Copilot.Security;
 namespace Copilot.Modules.Tasks.Items;
 
 public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITaskSyncTarget> targets, IEnumerable<ITaskTimelineSink> sinks,
-    WorkflowEngine workflows)
+    WorkflowEngine workflows, TaskNotifier notifier)
 {
     public async Task<TaskItemChange> CreateAsync(TaskItemDraft d, string source, CancellationToken ct)
     {
@@ -74,6 +75,7 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
         if (value is null) await db.FieldValueDeleteAsync(workspaceId, itemId, fieldId, ct);
         else await db.FieldValueUpsertAsync(workspaceId, itemId, fieldId, value.TextValue, value.NumberValue, value.DateValue, value.OptionId, at, ct);
         await db.InsertItemEventsAsync(workspaceId, itemId, [Ids.New()], [$"field:{fieldId}"], [oldJson], [newJson], source, actor, at, ct);
+        await notifier.NotifyAsync(db, workspaceId.ToString(), itemId.ToString(), "item", ct);
     }
 
     public async Task SetParentAsync(Guid workspaceId, Guid itemId, Guid? parentId, string source, Guid? actor, CancellationToken ct)
@@ -85,6 +87,7 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
         var at = clock.UtcNow;
         await db.FieldSetParentAsync(workspaceId, itemId, parentId, at, ct);
         await db.InsertItemEventsAsync(workspaceId, itemId, [Ids.New()], ["parent_id"], [TasksJson.Of(old)], [TasksJson.Of(parentId)], source, actor, at, ct);
+        await notifier.NotifyAsync(db, workspaceId.ToString(), itemId.ToString(), "item", ct);
     }
 
     private async Task<ItemRow> StatusOptionAsync(ItemRow row, string source, bool created, CancellationToken ct)
@@ -103,6 +106,7 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
     {
         await db.InsertItemEventsAsync(row.WorkspaceId, row.Id, [.. fields.Select(_ => Ids.New())], [.. fields.Select(f => f.Field)],
             [.. fields.Select(f => f.OldJson)], [.. fields.Select(f => f.NewJson)], source, actor, at, ct);
+        await notifier.NotifyAsync(db, row.WorkspaceId.ToString(), row.Id.ToString(), "item", ct);
         var change = new TaskItemChange(row.WorkspaceId, row.Id, row.ProjectId, row.Key, row.Title, row.Version, created, fields, actor, at);
         foreach (var target in targets) await target.EnqueueAsync(change, source, ct);
         var reference = TasksJson.Of(new TaskTimelineRef(row.Id, row.Key, row.Version, [.. fields.Select(f => f.Field)]));

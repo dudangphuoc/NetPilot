@@ -7,6 +7,7 @@ using Copilot.Modules.Tasks.Generated;
 using Copilot.Modules.Tasks.Insights;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Journal;
+using Copilot.Modules.Tasks.Live;
 using Copilot.Modules.Tasks.Plugin;
 using Copilot.Modules.Tasks.Projects;
 using Copilot.Security;
@@ -25,6 +26,9 @@ public sealed class TasksModule : IHarnessModule
 {
     public static void Register(IServiceCollection services, IConfiguration configuration)
     {
+        services.AddSingleton<TaskEventHub>();
+        services.AddSingleton<TaskNotifier>();
+        services.AddHostedService<TaskNotifications>();
         services.AddScoped<ProjectAccess>();
         services.AddScoped<ProjectMembers>();
         services.AddScoped<TaskWorkspaces>();

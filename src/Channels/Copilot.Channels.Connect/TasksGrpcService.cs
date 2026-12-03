@@ -6,6 +6,7 @@ using Copilot.Modules.Tasks.Fields;
 using Copilot.Modules.Tasks.Insights;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Journal;
+using Copilot.Modules.Tasks.Live;
 using Copilot.Modules.Tasks.People;
 using Copilot.Modules.Tasks.Persistence;
 using Copilot.Modules.Tasks.Projects;
@@ -19,7 +20,7 @@ using V1 = Copilot.Contracts.V1;
 
 namespace Copilot.Channels.Connect;
 
-public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.TasksServiceBase
+public sealed class TasksGrpcService(IMediator mediator, TaskEventHub hub) : V1.TasksService.TasksServiceBase
 {
     public override async Task<V1.CreateTaskProjectResponse> CreateTaskProject(V1.CreateTaskProjectRequest r, ServerCallContext context) =>
         new() { Project = TaskProjectProto.From(await mediator.Send(new CreateTaskProjectCommand(r.Key, r.Name, r.ShortDescription,
@@ -66,6 +67,33 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
     {
         await mediator.Send(new TransferProjectOwnerCommand(Project(r.ProjectId), ProtoIds.Parse(r.UserId, "user_id")), context.CancellationToken);
         return new V1.TransferProjectOwnerResponse();
+    }
+
+    public override async Task WatchProject(V1.WatchProjectRequest r, IServerStreamWriter<V1.WatchProjectResponse> stream, ServerCallContext context)
+    {
+        var ct = context.CancellationToken;
+        var project = await mediator.Query(new GetTaskProjectQuery(Project(r.ProjectId)), ct);
+        var events = hub.Subscribe(project.WorkspaceId.ToString(), out var unsubscribe);
+        try
+        {
+            while (!ct.IsCancellationRequested)
+            {
+                using var ping = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                ping.CancelAfter(TimeSpan.FromSeconds(25));
+                bool ready;
+                try { ready = await events.WaitToReadAsync(ping.Token); }
+                catch (OperationCanceledException) when (!ct.IsCancellationRequested) { ready = true; }
+                if (!ready) return;
+                if (!events.TryPeek(out _))
+                {
+                    await stream.WriteAsync(new V1.WatchProjectResponse { Kind = "ping" }, ct);
+                    continue;
+                }
+                while (events.TryRead(out var e))
+                    await stream.WriteAsync(new V1.WatchProjectResponse { ItemId = e.ItemId, Kind = e.Kind }, ct);
+            }
+        }
+        finally { unsubscribe(); }
     }
 
     public override async Task<V1.ListTaskProjectsResponse> ListTaskProjects(V1.ListTaskProjectsRequest r, ServerCallContext context)

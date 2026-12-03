@@ -2,6 +2,7 @@ using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.Access;
+using Copilot.Modules.Tasks.Live;
 using Copilot.Modules.Tasks.Fields;
 using Copilot.Modules.Tasks.Persistence;
 using Copilot.Security;
@@ -11,7 +12,7 @@ namespace Copilot.Modules.Tasks.Workflows;
 [Access(AccessKind.Authenticated)]
 public sealed record SaveProjectWorkflowCommand(Guid ProjectId, string Trigger, Guid FieldId, Guid OptionId, bool Enabled) : ICommand<ProjectWorkflow>;
 
-public sealed class SaveProjectWorkflowCommandHandler(IWriteSession db, IClock clock, ProjectAccess access)
+public sealed class SaveProjectWorkflowCommandHandler(IWriteSession db, IClock clock, ProjectAccess access, TaskNotifier notifier)
     : ICommandHandler<SaveProjectWorkflowCommand, ProjectWorkflow>
 {
     public async ValueTask<ProjectWorkflow> Handle(SaveProjectWorkflowCommand c, CancellationToken ct)
@@ -24,6 +25,7 @@ public sealed class SaveProjectWorkflowCommandHandler(IWriteSession db, IClock c
             throw FieldRules.Invalid("option_id", "Not an option (or iteration) of this field");
         await db.WorkflowUpsertAsync(Ids.New(), project.WorkspaceId, project.Id, trigger, field.Id, c.OptionId, c.Enabled, clock.UtcNow, ct);
         var saved = await db.WorkflowListAsync(project.WorkspaceId, project.Id, ct);
+        await notifier.NotifyAsync(db, project.WorkspaceId.ToString(), "", "workflow", ct);
         return saved.Single(w => w.Trigger == trigger);
     }
 
