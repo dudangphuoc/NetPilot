@@ -52,6 +52,8 @@ service TasksService {
   rpc ListProjectItems(ListProjectItemsRequest) returns (ListProjectItemsResponse);
   rpc ListProjectWorkflows(ListProjectWorkflowsRequest) returns (ListProjectWorkflowsResponse);
   rpc SaveProjectWorkflow(SaveProjectWorkflowRequest) returns (SaveProjectWorkflowResponse);
+  // Templates are static (D20); CreateTaskProject.template picks one, empty means blank_table.
+  rpc ListTaskProjectTemplates(ListTaskProjectTemplatesRequest) returns (ListTaskProjectTemplatesResponse);
 }
 
 message TaskProject {
@@ -405,6 +407,7 @@ message CreateTaskProjectRequest {
   string key = 1;
   string name = 2;
   string short_description = 3;
+  string template = 4;
 }
 
 message CreateTaskProjectResponse {
@@ -729,4 +732,19 @@ message SaveProjectWorkflowRequest {
 
 message SaveProjectWorkflowResponse {
   ProjectWorkflow workflow = 1;
+}
+
+message TaskProjectTemplate {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  repeated string fields = 4;
+  repeated string views = 5;
+  int32 workflow_count = 6;
+}
+
+message ListTaskProjectTemplatesRequest {}
+
+message ListTaskProjectTemplatesResponse {
+  repeated TaskProjectTemplate templates = 1;
 }

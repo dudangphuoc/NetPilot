@@ -7,6 +7,7 @@ using Copilot.Modules.Tasks.People;
 using Copilot.Modules.Tasks.Persistence;
 using Copilot.Modules.Tasks.Projects;
 using Copilot.Modules.Tasks.Sprints;
+using Copilot.Modules.Tasks.Templates;
 using Copilot.Modules.Tasks.Views;
 using Copilot.Modules.Tasks.Workflows;
 using Google.Protobuf.WellKnownTypes;
@@ -18,7 +19,8 @@ namespace Copilot.Channels.Connect;
 public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.TasksServiceBase
 {
     public override async Task<V1.CreateTaskProjectResponse> CreateTaskProject(V1.CreateTaskProjectRequest r, ServerCallContext context) =>
-        new() { Project = TaskProjectProto.From(await mediator.Send(new CreateTaskProjectCommand(r.Key, r.Name, r.ShortDescription), context.CancellationToken)) };
+        new() { Project = TaskProjectProto.From(await mediator.Send(new CreateTaskProjectCommand(r.Key, r.Name, r.ShortDescription,
+            r.Template.Length == 0 ? ProjectTemplates.Default : r.Template), context.CancellationToken)) };
 
     public override async Task<V1.GetTaskProjectResponse> GetTaskProject(V1.GetTaskProjectRequest r, ServerCallContext context) =>
         new() { Project = TaskProjectProto.From(await mediator.Query(new GetTaskProjectQuery(Project(r.ProjectId)), context.CancellationToken)) };
@@ -185,6 +187,18 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
         var workflows = await mediator.Query(new ListProjectWorkflowsQuery(Project(r.ProjectId)), context.CancellationToken);
         var response = new V1.ListProjectWorkflowsResponse();
         response.Workflows.AddRange(workflows.Select(Workflow));
+        return response;
+    }
+
+    public override async Task<V1.ListTaskProjectTemplatesResponse> ListTaskProjectTemplates(V1.ListTaskProjectTemplatesRequest r, ServerCallContext context)
+    {
+        var templates = await mediator.Query(new ListTaskProjectTemplatesQuery(), context.CancellationToken);
+        var response = new V1.ListTaskProjectTemplatesResponse();
+        response.Templates.AddRange(templates.Select(t => new V1.TaskProjectTemplate
+        {
+            Id = t.Id, Name = t.Name, Description = t.Description, Fields = { t.Fields.Select(f => f.Name) }, Views = { t.Views.Select(v => v.Name) },
+            WorkflowCount = t.Workflows.Length,
+        }));
         return response;
     }
 

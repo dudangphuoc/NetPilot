@@ -89,7 +89,7 @@ public static class TasksP11W3Scenarios
             var empty = await Throws<ValidationException>(() => View(f, p, "A", "table", new ViewConfig(Filter: "is:open status:")));
             var quote = await Throws<ValidationException>(() => View(f, p, "B", "table", new ViewConfig(Filter: "label:\"bug")));
             var unknown = await Throws<ValidationException>(() => View(f, p, "C", "table", new ViewConfig(Filter: "bogus:x")));
-            var only = await View(f, p, "Only", "table", null);
+            var only = (await f.As(f.Frank, m => m.Query(new ListProjectViewsQuery(p.Id)).AsTask())).Single();
             var last = await Throws<ConflictException>(() => f.As(f.Frank, m => m.Send(new DeleteProjectViewCommand(p.Id, only.Row.Id)).AsTask()));
             return Expect(Message(empty) == "Position 16: missing value after \"status:\"", $"empty value: {Message(empty)}")
                 ?? Expect(Message(quote) == "Position 7: unclosed quote", $"quote: {Message(quote)}")
