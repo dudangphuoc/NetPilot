@@ -84,26 +84,39 @@ Mặc định tắt (`connector.enabled: false`): thẻ "GitHub Copilot" trong C
 
 Ảnh `connector` nặng ~400 MB (runtime Copilot) nhưng lớp native chỉ đổi khi nâng `Microsoft.Copilot.SDK`.
 
-## 7. Bật GitHub App cho quản lý task (C-57)
+## 7. Nối GitHub cho quản lý task (C-57, C-60)
 
-Khác App của connector Copilot ở §6: App này đọc PR, nhận webhook và merge. Thiếu cấu hình thì gắn repo báo
-`TASKS_GITHUB_APP_NOT_CONFIGURED`.
+Khác App của connector Copilot ở §6: phần này đọc PR, nhận webhook, đăng review và merge. **Mọi cấu hình nằm ở Admin
+Dashboard → Task** (không env, không gitops); bí mật lưu bằng `SecretBox`, chỉ ghi, API không trả lại. Server chỉ còn cấu hình
+mặc định `TasksGitHub:ApiUrl` (`https://api.github.com/`), `BaseUrl` (`https://github.com/`), `PollMinutes` (5) — chỉ đổi khi dùng
+GitHub Enterprise. Bản trước có env `TasksGitHub__AppId/ClientId`: bỏ khỏi gitops và `.env`, nhập lại App ID, Client ID ở Admin.
 
-1. **Tạo App** (người dùng tự làm trên github.com → Settings → Developer settings → GitHub Apps → New, của tổ chức hoặc cá nhân):
+Mỗi workspace chọn một trong hai chế độ ở mục **Cách kết nối GitHub** (`tasks.admin`); chưa chọn = App.
+
+**Chế độ token** (không cần GitHub App, không device flow):
+1. Trên GitHub tạo personal access token: fine-grained `github_pat_…` (khuyên dùng; chủ sở hữu là tổ chức, chỉ chọn repo cần
+   gắn; quyền Pull requests đọc/ghi, Contents đọc/ghi, Checks chỉ đọc, Metadata chỉ đọc) hoặc classic `ghp_…` có scope `repo`.
+2. Admin → Task → Cách kết nối GitHub: chọn **Personal access token**, dán token và một webhook secret ngẫu nhiên ≥ 16 ký tự,
+   **Lưu** (server gọi `GET /user`, ghi chủ token), rồi **Thử kết nối** (`GET /user` + quyền ghi của từng repo đã gắn).
+3. Gắn từng `owner/repo` (token phải đọc được repo, sai thì `TASKS_GITHUB_TOKEN_CANNOT_READ_REPO`).
+4. Ở mỗi repo trên GitHub: Settings → Webhooks → Add, URL `https://copilot.<domain>/hooks/github?workspace=<id workspace>`
+   (Admin hiện sẵn URL để chép), content type `application/json`, cùng webhook secret; sự kiện Pull requests, Pull request
+   reviews, Check suites. Webhook này chỉ vào đúng workspace đó.
+5. Merge và review đăng lên GitHub chạy dưới tài khoản chủ token (`merged_by` = chủ token); dòng thời gian ghi người bấm.
+
+**Chế độ GitHub App** (merge nhân danh từng người qua device flow):
+1. **Tạo App** (github.com → Settings → Developer settings → GitHub Apps → New, của tổ chức hoặc cá nhân):
    - Webhook: Active, URL `https://copilot.<domain>/hooks/github`, secret ngẫu nhiên ≥ 16 ký tự.
    - Quyền repository: Pull requests đọc/ghi, Contents đọc/ghi, Checks chỉ đọc, Metadata chỉ đọc.
    - Sự kiện: Pull request, Pull request review, Check suite. Bật **Enable Device Flow**.
-   - Ghi **App ID** và **Client ID**; sinh **private key (.pem)**; tạo **client secret** (làm mới token người dùng).
-2. **Cấu hình server**: env `TasksGitHub__AppId` và `TasksGitHub__ClientId` (không phải bí mật).
-   - Prod: thêm hai biến vào env server trong gitops-org `apps/copilot/values.yaml`, đẩy lên để ArgoCD áp.
-   - Node/laptop: `COPILOT_TASKS_GITHUB_APP_ID`, `COPILOT_TASKS_GITHUB_CLIENT_ID` trong `deploy/node/.env` hoặc
-     `deploy/local/.env`, rồi `docker compose up -d`.
-3. **Bí mật** (private key, webhook secret, client secret): nhập ở Admin Dashboard → Task → GitHub App, chỉ quản trị viên
-   hệ thống; lưu mã hoá bằng `SecretBox`, không đặt trong env hay gitops.
-4. **Install App** vào tổ chức, chọn repo được phép. Trong Admin → Task: bật `tasks-github`, nối GitHub, chọn installation,
-   gắn từng `owner/repo`.
-5. **Kiểm**: mở một PR ở repo đã gắn → trang `/tasks/prs` hiện PR trong vài giây (webhook) hoặc ≤ 5 phút (đồng bộ định kỳ).
-   Log: `kubectl -n copilot logs deploy/copilot -c copilot | grep -i github`.
+   - Ghi **App ID**, **Client ID**; sinh **private key (.pem)**; tạo **client secret** (làm mới token người dùng).
+2. Admin → Task → **GitHub App** (một App cho cả instance, chỉ quản trị viên hệ thống): nhập App ID, Client ID, chọn file `.pem`,
+   webhook secret, client secret, **Lưu cấu hình App**. Lần sau để trống ô bí mật là giữ giá trị cũ.
+3. **Install App** vào tổ chức, chọn repo được phép. Ở workspace: chọn chế độ **GitHub App**, bật `tasks-github`, nối GitHub,
+   chọn installation, gắn từng `owner/repo`. **Thử kết nối** tạo JWT và gọi `GET /app`.
+
+**Kiểm** (cả hai chế độ): mở một PR ở repo đã gắn → `/tasks/prs` hiện PR trong vài giây (webhook) hoặc ≤ 5 phút (đồng bộ định kỳ).
+Log: `kubectl -n copilot logs deploy/copilot -c copilot | grep -i github`.
 
 ## 5. Landing ở `example.com` (C-47)
 

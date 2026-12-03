@@ -2,6 +2,7 @@ using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.GitHub.Api;
+using Copilot.Modules.Tasks.GitHub.App;
 using Copilot.Modules.Tasks.GitHub.Persistence;
 using Copilot.Security;
 
@@ -11,7 +12,7 @@ namespace Copilot.Modules.Tasks.GitHub.Login;
 public sealed record PollTaskGitHubLoginCommand(Guid LoginId) : ICommand<TaskGitHubLoginPolled>;
 
 public sealed class PollTaskGitHubLoginCommandHandler(IWriteSession db, IClock clock, ICurrentUser user, GitHubDeviceFlow flow, GitHubClient client,
-    UserTokens tokens, SecretBox box) : ICommandHandler<PollTaskGitHubLoginCommand, TaskGitHubLoginPolled>
+    UserTokens tokens, SecretBox box, AppSecretStore secrets) : ICommandHandler<PollTaskGitHubLoginCommand, TaskGitHubLoginPolled>
 {
     public async ValueTask<TaskGitHubLoginPolled> Handle(PollTaskGitHubLoginCommand c, CancellationToken ct)
     {
@@ -20,7 +21,8 @@ public sealed class PollTaskGitHubLoginCommandHandler(IWriteSession db, IClock c
         var now = clock.UtcNow;
         if (login.ExpiresAt <= now) return await EndAsync(userId, login.Id, TaskGitHubLoginPolled.Expired, ct);
         if (login.NextPollAt > now) return new(TaskGitHubLoginPolled.Pending, "");
-        var result = await GitHubCall.RunAsync(() => flow.PollAsync(box.Open(login.DeviceCode, login.KeyVersion, login.Id), now, ct));
+        var app = await secrets.RequireAsync(db, ct);
+        var result = await GitHubCall.RunAsync(() => flow.PollAsync(app.ClientId, box.Open(login.DeviceCode, login.KeyVersion, login.Id), now, ct));
         switch (result.Outcome)
         {
             case "Pending":

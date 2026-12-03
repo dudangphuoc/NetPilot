@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/tasks_github.proto.
  */
 export const file_copilot_v1_tasks_github: GenFile = /*@__PURE__*/
-  fileDesc("Ch1jb3BpbG90L3YxL3Rhc2tzX2dpdGh1Yi5wcm90bxIKY29waWxvdC52MSL6AQoOVGFza0dpdEh1YlJlcG8SCgoCaWQYASABKAkSFwoPaW5zdGFsbGF0aW9uX2lkGAIgASgDEg0KBW93bmVyGAMgASgJEgwKBG5hbWUYBCABKAkSFwoPYWxsb3dlZF9tZXRob2RzGAUgAygJEjAKDG5leHRfc3luY19hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEwoLbGFzdF9zdGF0dXMYByABKAkSEgoKbGFzdF9lcnJvchgIIAEoCRIyCg5sYXN0X3N5bmNlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAi1AMKBlRhc2tQchIKCgJpZBgBIAEoCRIPCgdyZXBvX2lkGAIgASgJEgwKBHJlcG8YAyABKAkSDgoGbnVtYmVyGAQgASgFEg0KBXRpdGxlGAUgASgJEhAKCGhlYWRfcmVmGAYgASgJEhAKCGhlYWRfc2hhGAcgASgJEg0KBXN0YXRlGAggASgJEg0KBWRyYWZ0GAkgASgIEhYKCW1lcmdlYWJsZRgKIAEoCEgAiAEBEg4KBmNoZWNrcxgLIAEoCRIUCgxhdXRob3JfbG9naW4YDCABKAkSCwoDdXJsGA0gASgJEhEKCWxpbmtlZF9ieRgOIAEoCRIRCgltZXJnZV92aWEYDyABKAkSFAoMbWVyZ2VfbWV0aG9kGBAgASgJEhEKCW1lcmdlZF9ieRgRIAEoCRItCgltZXJnZWRfYXQYEiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhUKDXJldmlld19yb3VuZHMYEyABKAUSIAoYY2hhbmdlc19yZXF1ZXN0ZWRfcm91bmRzGBQgASgFEi4KCnVwZGF0ZWRfYXQYFSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgwKCl9tZXJnZWFibGUi2wEKDFRhc2tQclJldmlldxIKCgJpZBgBIAEoCRINCgVwcl9pZBgCIAEoCRIOCgZzb3VyY2UYAyABKAkSDgoGYXV0aG9yGAQgASgJEhYKDmF1dGhvcl91c2VyX2lkGAUgASgJEg8KB3ZlcmRpY3QYBiABKAkSDAoEYm9keRgHIAEoCRIVCg1maW5kaW5nc19qc29uGAggASgJEhAKCGhlYWRfc2hhGAkgASgJEjAKDHN1Ym1pdHRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiHAoaR2V0VGFza0dpdEh1YlN0YXR1c1JlcXVlc3QikgEKG0dldFRhc2tHaXRIdWJTdGF0dXNSZXNwb25zZRIWCg5hcHBfY29uZmlndXJlZBgBIAEoCBISCgprZXlzX3NhdmVkGAIgASgIEjMKD2tleXNfdXBkYXRlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEgoKdXNlcl9sb2dpbhgEIAEoCSJiChhTYXZlVGFza0dpdEh1YkFwcFJlcXVlc3QSFwoPcHJpdmF0ZV9rZXlfcGVtGAEgASgJEhYKDndlYmhvb2tfc2VjcmV0GAIgASgJEhUKDWNsaWVudF9zZWNyZXQYAyABKAkiGwoZU2F2ZVRhc2tHaXRIdWJBcHBSZXNwb25zZSIdChtTdGFydFRhc2tHaXRIdWJMb2dpblJlcXVlc3QipwEKHFN0YXJ0VGFza0dpdEh1YkxvZ2luUmVzcG9uc2USEAoIbG9naW5faWQYASABKAkSEQoJdXNlcl9jb2RlGAIgASgJEhgKEHZlcmlmaWNhdGlvbl91cmkYAyABKAkSGAoQaW50ZXJ2YWxfc2Vjb25kcxgEIAEoBRIuCgpleHBpcmVzX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCIuChpQb2xsVGFza0dpdEh1YkxvZ2luUmVxdWVzdBIQCghsb2dpbl9pZBgBIAEoCSI8ChtQb2xsVGFza0dpdEh1YkxvZ2luUmVzcG9uc2USDgoGc3RhdHVzGAEgASgJEg0KBWxvZ2luGAIgASgJIjIKGkxpc3RUYXNrR2l0SHViUmVwb3NSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSJIChtMaXN0VGFza0dpdEh1YlJlcG9zUmVzcG9uc2USKQoFcmVwb3MYASADKAsyGi5jb3BpbG90LnYxLlRhc2tHaXRIdWJSZXBvIjUKFlRhc2tHaXRIdWJJbnN0YWxsYXRpb24SCgoCaWQYASABKAMSDwoHYWNjb3VudBgCIAEoCSI6CiJMaXN0VGFza0dpdEh1Ykluc3RhbGxhdGlvbnNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSJgCiNMaXN0VGFza0dpdEh1Ykluc3RhbGxhdGlvbnNSZXNwb25zZRI5Cg1pbnN0YWxsYXRpb25zGAEgAygLMiIuY29waWxvdC52MS5UYXNrR2l0SHViSW5zdGFsbGF0aW9uImcKGVNhdmVUYXNrR2l0SHViUmVwb1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhcKD2luc3RhbGxhdGlvbl9pZBgCIAEoAxINCgVvd25lchgDIAEoCRIMCgRuYW1lGAQgASgJIkYKGlNhdmVUYXNrR2l0SHViUmVwb1Jlc3BvbnNlEigKBHJlcG8YASABKAsyGi5jb3BpbG90LnYxLlRhc2tHaXRIdWJSZXBvIlkKEkxpc3RUYXNrUHJzUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDwoHaXRlbV9pZBgCIAEoCRINCgVzdGF0ZRgDIAEoCRINCgVsaW1pdBgEIAEoBSI2ChNMaXN0VGFza1Byc1Jlc3BvbnNlEh8KA3BycxgBIAMoCzISLmNvcGlsb3QudjEuVGFza1ByIlsKEUxpbmtUYXNrUHJSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIPCgdpdGVtX2lkGAIgASgJEg8KB3JlcG9faWQYAyABKAkSDgoGbnVtYmVyGAQgASgFIjUKEkxpbmtUYXNrUHJSZXNwb25zZRIfCgNwcnMYASADKAsyEi5jb3BpbG90LnYxLlRhc2tQciJLChNVbmxpbmtUYXNrUHJSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIPCgdpdGVtX2lkGAIgASgJEg0KBXByX2lkGAMgASgJIjcKFFVubGlua1Rhc2tQclJlc3BvbnNlEh8KA3BycxgBIAMoCzISLmNvcGlsb3QudjEuVGFza1ByIj8KGExpc3RUYXNrUHJSZXZpZXdzUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDQoFcHJfaWQYAiABKAkiRgoZTGlzdFRhc2tQclJldmlld3NSZXNwb25zZRIpCgdyZXZpZXdzGAEgAygLMhguY29waWxvdC52MS5UYXNrUHJSZXZpZXcijgEKGVN1Ym1pdFRhc2tQclJldmlld1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg0KBXByX2lkGAIgASgJEg8KB3ZlcmRpY3QYAyABKAkSDAoEYm9keRgEIAEoCRIVCg1maW5kaW5nc19qc29uGAUgASgJEhYKDnBvc3RfdG9fZ2l0aHViGAYgASgIIkYKGlN1Ym1pdFRhc2tQclJldmlld1Jlc3BvbnNlEigKBnJldmlldxgBIAEoCzIYLmNvcGlsb3QudjEuVGFza1ByUmV2aWV3ImQKEk1lcmdlVGFza1ByUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDQoFcHJfaWQYAiABKAkSDgoGbWV0aG9kGAMgASgJEhkKEWV4cGVjdGVkX2hlYWRfc2hhGAQgASgJIokBChNNZXJnZVRhc2tQclJlc3BvbnNlEg0KBXByX2lkGAEgASgJEg4KBm1ldGhvZBgCIAEoCRIRCgltZXJnZV9zaGEYAyABKAkSEQoJbWVyZ2VkX2J5GAQgASgJEi0KCW1lcmdlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAyhQoKElRhc2tzR2l0SHViU2VydmljZRJmChNHZXRUYXNrR2l0SHViU3RhdHVzEiYuY29waWxvdC52MS5HZXRUYXNrR2l0SHViU3RhdHVzUmVxdWVzdBonLmNvcGlsb3QudjEuR2V0VGFza0dpdEh1YlN0YXR1c1Jlc3BvbnNlEmAKEVNhdmVUYXNrR2l0SHViQXBwEiQuY29waWxvdC52MS5TYXZlVGFza0dpdEh1YkFwcFJlcXVlc3QaJS5jb3BpbG90LnYxLlNhdmVUYXNrR2l0SHViQXBwUmVzcG9uc2USaQoUU3RhcnRUYXNrR2l0SHViTG9naW4SJy5jb3BpbG90LnYxLlN0YXJ0VGFza0dpdEh1YkxvZ2luUmVxdWVzdBooLmNvcGlsb3QudjEuU3RhcnRUYXNrR2l0SHViTG9naW5SZXNwb25zZRJmChNQb2xsVGFza0dpdEh1YkxvZ2luEiYuY29waWxvdC52MS5Qb2xsVGFza0dpdEh1YkxvZ2luUmVxdWVzdBonLmNvcGlsb3QudjEuUG9sbFRhc2tHaXRIdWJMb2dpblJlc3BvbnNlEmYKE0xpc3RUYXNrR2l0SHViUmVwb3MSJi5jb3BpbG90LnYxLkxpc3RUYXNrR2l0SHViUmVwb3NSZXF1ZXN0GicuY29waWxvdC52MS5MaXN0VGFza0dpdEh1YlJlcG9zUmVzcG9uc2USfgobTGlzdFRhc2tHaXRIdWJJbnN0YWxsYXRpb25zEi4uY29waWxvdC52MS5MaXN0VGFza0dpdEh1Ykluc3RhbGxhdGlvbnNSZXF1ZXN0Gi8uY29waWxvdC52MS5MaXN0VGFza0dpdEh1Ykluc3RhbGxhdGlvbnNSZXNwb25zZRJjChJTYXZlVGFza0dpdEh1YlJlcG8SJS5jb3BpbG90LnYxLlNhdmVUYXNrR2l0SHViUmVwb1JlcXVlc3QaJi5jb3BpbG90LnYxLlNhdmVUYXNrR2l0SHViUmVwb1Jlc3BvbnNlEk4KC0xpc3RUYXNrUHJzEh4uY29waWxvdC52MS5MaXN0VGFza1Byc1JlcXVlc3QaHy5jb3BpbG90LnYxLkxpc3RUYXNrUHJzUmVzcG9uc2USSwoKTGlua1Rhc2tQchIdLmNvcGlsb3QudjEuTGlua1Rhc2tQclJlcXVlc3QaHi5jb3BpbG90LnYxLkxpbmtUYXNrUHJSZXNwb25zZRJRCgxVbmxpbmtUYXNrUHISHy5jb3BpbG90LnYxLlVubGlua1Rhc2tQclJlcXVlc3QaIC5jb3BpbG90LnYxLlVubGlua1Rhc2tQclJlc3BvbnNlEmAKEUxpc3RUYXNrUHJSZXZpZXdzEiQuY29waWxvdC52MS5MaXN0VGFza1ByUmV2aWV3c1JlcXVlc3QaJS5jb3BpbG90LnYxLkxpc3RUYXNrUHJSZXZpZXdzUmVzcG9uc2USYwoSU3VibWl0VGFza1ByUmV2aWV3EiUuY29waWxvdC52MS5TdWJtaXRUYXNrUHJSZXZpZXdSZXF1ZXN0GiYuY29waWxvdC52MS5TdWJtaXRUYXNrUHJSZXZpZXdSZXNwb25zZRJOCgtNZXJnZVRhc2tQchIeLmNvcGlsb3QudjEuTWVyZ2VUYXNrUHJSZXF1ZXN0Gh8uY29waWxvdC52MS5NZXJnZVRhc2tQclJlc3BvbnNlQheqAhRDb3BpbG90LkNvbnRyYWN0cy5WMWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Ch1jb3BpbG90L3YxL3Rhc2tzX2dpdGh1Yi5wcm90bxIKY29waWxvdC52MSL6AQoOVGFza0dpdEh1YlJlcG8SCgoCaWQYASABKAkSFwoPaW5zdGFsbGF0aW9uX2lkGAIgASgDEg0KBW93bmVyGAMgASgJEgwKBG5hbWUYBCABKAkSFwoPYWxsb3dlZF9tZXRob2RzGAUgAygJEjAKDG5leHRfc3luY19hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEwoLbGFzdF9zdGF0dXMYByABKAkSEgoKbGFzdF9lcnJvchgIIAEoCRIyCg5sYXN0X3N5bmNlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAi1AMKBlRhc2tQchIKCgJpZBgBIAEoCRIPCgdyZXBvX2lkGAIgASgJEgwKBHJlcG8YAyABKAkSDgoGbnVtYmVyGAQgASgFEg0KBXRpdGxlGAUgASgJEhAKCGhlYWRfcmVmGAYgASgJEhAKCGhlYWRfc2hhGAcgASgJEg0KBXN0YXRlGAggASgJEg0KBWRyYWZ0GAkgASgIEhYKCW1lcmdlYWJsZRgKIAEoCEgAiAEBEg4KBmNoZWNrcxgLIAEoCRIUCgxhdXRob3JfbG9naW4YDCABKAkSCwoDdXJsGA0gASgJEhEKCWxpbmtlZF9ieRgOIAEoCRIRCgltZXJnZV92aWEYDyABKAkSFAoMbWVyZ2VfbWV0aG9kGBAgASgJEhEKCW1lcmdlZF9ieRgRIAEoCRItCgltZXJnZWRfYXQYEiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhUKDXJldmlld19yb3VuZHMYEyABKAUSIAoYY2hhbmdlc19yZXF1ZXN0ZWRfcm91bmRzGBQgASgFEi4KCnVwZGF0ZWRfYXQYFSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgwKCl9tZXJnZWFibGUi2wEKDFRhc2tQclJldmlldxIKCgJpZBgBIAEoCRINCgVwcl9pZBgCIAEoCRIOCgZzb3VyY2UYAyABKAkSDgoGYXV0aG9yGAQgASgJEhYKDmF1dGhvcl91c2VyX2lkGAUgASgJEg8KB3ZlcmRpY3QYBiABKAkSDAoEYm9keRgHIAEoCRIVCg1maW5kaW5nc19qc29uGAggASgJEhAKCGhlYWRfc2hhGAkgASgJEjAKDHN1Ym1pdHRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiHAoaR2V0VGFza0dpdEh1YlN0YXR1c1JlcXVlc3Qi0gEKG0dldFRhc2tHaXRIdWJTdGF0dXNSZXNwb25zZRIWCg5hcHBfY29uZmlndXJlZBgBIAEoCBISCgprZXlzX3NhdmVkGAIgASgIEjMKD2tleXNfdXBkYXRlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEgoKdXNlcl9sb2dpbhgEIAEoCRIOCgZhcHBfaWQYBSABKAkSEQoJY2xpZW50X2lkGAYgASgJEhsKE2NsaWVudF9zZWNyZXRfc2F2ZWQYByABKAgihQEKGFNhdmVUYXNrR2l0SHViQXBwUmVxdWVzdBIXCg9wcml2YXRlX2tleV9wZW0YASABKAkSFgoOd2ViaG9va19zZWNyZXQYAiABKAkSFQoNY2xpZW50X3NlY3JldBgDIAEoCRIOCgZhcHBfaWQYBCABKAkSEQoJY2xpZW50X2lkGAUgASgJIhsKGVNhdmVUYXNrR2l0SHViQXBwUmVzcG9uc2UimgEKElRhc2tHaXRIdWJTZXR0aW5ncxIMCgRtb2RlGAEgASgJEhMKC3Rva2VuX3NhdmVkGAIgASgIEhMKC3Rva2VuX2xvZ2luGAMgASgJEhwKFHdlYmhvb2tfc2VjcmV0X3NhdmVkGAQgASgIEi4KCnVwZGF0ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIjQKHEdldFRhc2tHaXRIdWJTZXR0aW5nc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIlEKHUdldFRhc2tHaXRIdWJTZXR0aW5nc1Jlc3BvbnNlEjAKCHNldHRpbmdzGAEgASgLMh4uY29waWxvdC52MS5UYXNrR2l0SHViU2V0dGluZ3MiagodU2F2ZVRhc2tHaXRIdWJTZXR0aW5nc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgwKBG1vZGUYAiABKAkSDQoFdG9rZW4YAyABKAkSFgoOd2ViaG9va19zZWNyZXQYBCABKAkiUgoeU2F2ZVRhc2tHaXRIdWJTZXR0aW5nc1Jlc3BvbnNlEjAKCHNldHRpbmdzGAEgASgLMh4uY29waWxvdC52MS5UYXNrR2l0SHViU2V0dGluZ3MiNwofVGVzdFRhc2tHaXRIdWJDb25uZWN0aW9uUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkiXwogVGVzdFRhc2tHaXRIdWJDb25uZWN0aW9uUmVzcG9uc2USCgoCb2sYASABKAgSDAoEbW9kZRgCIAEoCRIPCgdhY2NvdW50GAMgASgJEhAKCHByb2JsZW1zGAQgAygJIh0KG1N0YXJ0VGFza0dpdEh1YkxvZ2luUmVxdWVzdCKnAQocU3RhcnRUYXNrR2l0SHViTG9naW5SZXNwb25zZRIQCghsb2dpbl9pZBgBIAEoCRIRCgl1c2VyX2NvZGUYAiABKAkSGAoQdmVyaWZpY2F0aW9uX3VyaRgDIAEoCRIYChBpbnRlcnZhbF9zZWNvbmRzGAQgASgFEi4KCmV4cGlyZXNfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIi4KGlBvbGxUYXNrR2l0SHViTG9naW5SZXF1ZXN0EhAKCGxvZ2luX2lkGAEgASgJIjwKG1BvbGxUYXNrR2l0SHViTG9naW5SZXNwb25zZRIOCgZzdGF0dXMYASABKAkSDQoFbG9naW4YAiABKAkiMgoaTGlzdFRhc2tHaXRIdWJSZXBvc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIkgKG0xpc3RUYXNrR2l0SHViUmVwb3NSZXNwb25zZRIpCgVyZXBvcxgBIAMoCzIaLmNvcGlsb3QudjEuVGFza0dpdEh1YlJlcG8iNQoWVGFza0dpdEh1Ykluc3RhbGxhdGlvbhIKCgJpZBgBIAEoAxIPCgdhY2NvdW50GAIgASgJIjoKIkxpc3RUYXNrR2l0SHViSW5zdGFsbGF0aW9uc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJImAKI0xpc3RUYXNrR2l0SHViSW5zdGFsbGF0aW9uc1Jlc3BvbnNlEjkKDWluc3RhbGxhdGlvbnMYASADKAsyIi5jb3BpbG90LnYxLlRhc2tHaXRIdWJJbnN0YWxsYXRpb24iZwoZU2F2ZVRhc2tHaXRIdWJSZXBvUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSFwoPaW5zdGFsbGF0aW9uX2lkGAIgASgDEg0KBW93bmVyGAMgASgJEgwKBG5hbWUYBCABKAkiRgoaU2F2ZVRhc2tHaXRIdWJSZXBvUmVzcG9uc2USKAoEcmVwbxgBIAEoCzIaLmNvcGlsb3QudjEuVGFza0dpdEh1YlJlcG8iWQoSTGlzdFRhc2tQcnNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIPCgdpdGVtX2lkGAIgASgJEg0KBXN0YXRlGAMgASgJEg0KBWxpbWl0GAQgASgFIjYKE0xpc3RUYXNrUHJzUmVzcG9uc2USHwoDcHJzGAEgAygLMhIuY29waWxvdC52MS5UYXNrUHIiWwoRTGlua1Rhc2tQclJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg8KB2l0ZW1faWQYAiABKAkSDwoHcmVwb19pZBgDIAEoCRIOCgZudW1iZXIYBCABKAUiNQoSTGlua1Rhc2tQclJlc3BvbnNlEh8KA3BycxgBIAMoCzISLmNvcGlsb3QudjEuVGFza1ByIksKE1VubGlua1Rhc2tQclJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEg8KB2l0ZW1faWQYAiABKAkSDQoFcHJfaWQYAyABKAkiNwoUVW5saW5rVGFza1ByUmVzcG9uc2USHwoDcHJzGAEgAygLMhIuY29waWxvdC52MS5UYXNrUHIiPwoYTGlzdFRhc2tQclJldmlld3NSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRINCgVwcl9pZBgCIAEoCSJGChlMaXN0VGFza1ByUmV2aWV3c1Jlc3BvbnNlEikKB3Jldmlld3MYASADKAsyGC5jb3BpbG90LnYxLlRhc2tQclJldmlldyKOAQoZU3VibWl0VGFza1ByUmV2aWV3UmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDQoFcHJfaWQYAiABKAkSDwoHdmVyZGljdBgDIAEoCRIMCgRib2R5GAQgASgJEhUKDWZpbmRpbmdzX2pzb24YBSABKAkSFgoOcG9zdF90b19naXRodWIYBiABKAgiRgoaU3VibWl0VGFza1ByUmV2aWV3UmVzcG9uc2USKAoGcmV2aWV3GAEgASgLMhguY29waWxvdC52MS5UYXNrUHJSZXZpZXciZAoSTWVyZ2VUYXNrUHJSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRINCgVwcl9pZBgCIAEoCRIOCgZtZXRob2QYAyABKAkSGQoRZXhwZWN0ZWRfaGVhZF9zaGEYBCABKAkiiQEKE01lcmdlVGFza1ByUmVzcG9uc2USDQoFcHJfaWQYASABKAkSDgoGbWV0aG9kGAIgASgJEhEKCW1lcmdlX3NoYRgDIAEoCRIRCgltZXJnZWRfYnkYBCABKAkSLQoJbWVyZ2VkX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcDLbDAoSVGFza3NHaXRIdWJTZXJ2aWNlEmYKE0dldFRhc2tHaXRIdWJTdGF0dXMSJi5jb3BpbG90LnYxLkdldFRhc2tHaXRIdWJTdGF0dXNSZXF1ZXN0GicuY29waWxvdC52MS5HZXRUYXNrR2l0SHViU3RhdHVzUmVzcG9uc2USYAoRU2F2ZVRhc2tHaXRIdWJBcHASJC5jb3BpbG90LnYxLlNhdmVUYXNrR2l0SHViQXBwUmVxdWVzdBolLmNvcGlsb3QudjEuU2F2ZVRhc2tHaXRIdWJBcHBSZXNwb25zZRJsChVHZXRUYXNrR2l0SHViU2V0dGluZ3MSKC5jb3BpbG90LnYxLkdldFRhc2tHaXRIdWJTZXR0aW5nc1JlcXVlc3QaKS5jb3BpbG90LnYxLkdldFRhc2tHaXRIdWJTZXR0aW5nc1Jlc3BvbnNlEm8KFlNhdmVUYXNrR2l0SHViU2V0dGluZ3MSKS5jb3BpbG90LnYxLlNhdmVUYXNrR2l0SHViU2V0dGluZ3NSZXF1ZXN0GiouY29waWxvdC52MS5TYXZlVGFza0dpdEh1YlNldHRpbmdzUmVzcG9uc2USdQoYVGVzdFRhc2tHaXRIdWJDb25uZWN0aW9uEisuY29waWxvdC52MS5UZXN0VGFza0dpdEh1YkNvbm5lY3Rpb25SZXF1ZXN0GiwuY29waWxvdC52MS5UZXN0VGFza0dpdEh1YkNvbm5lY3Rpb25SZXNwb25zZRJpChRTdGFydFRhc2tHaXRIdWJMb2dpbhInLmNvcGlsb3QudjEuU3RhcnRUYXNrR2l0SHViTG9naW5SZXF1ZXN0GiguY29waWxvdC52MS5TdGFydFRhc2tHaXRIdWJMb2dpblJlc3BvbnNlEmYKE1BvbGxUYXNrR2l0SHViTG9naW4SJi5jb3BpbG90LnYxLlBvbGxUYXNrR2l0SHViTG9naW5SZXF1ZXN0GicuY29waWxvdC52MS5Qb2xsVGFza0dpdEh1YkxvZ2luUmVzcG9uc2USZgoTTGlzdFRhc2tHaXRIdWJSZXBvcxImLmNvcGlsb3QudjEuTGlzdFRhc2tHaXRIdWJSZXBvc1JlcXVlc3QaJy5jb3BpbG90LnYxLkxpc3RUYXNrR2l0SHViUmVwb3NSZXNwb25zZRJ+ChtMaXN0VGFza0dpdEh1Ykluc3RhbGxhdGlvbnMSLi5jb3BpbG90LnYxLkxpc3RUYXNrR2l0SHViSW5zdGFsbGF0aW9uc1JlcXVlc3QaLy5jb3BpbG90LnYxLkxpc3RUYXNrR2l0SHViSW5zdGFsbGF0aW9uc1Jlc3BvbnNlEmMKElNhdmVUYXNrR2l0SHViUmVwbxIlLmNvcGlsb3QudjEuU2F2ZVRhc2tHaXRIdWJSZXBvUmVxdWVzdBomLmNvcGlsb3QudjEuU2F2ZVRhc2tHaXRIdWJSZXBvUmVzcG9uc2USTgoLTGlzdFRhc2tQcnMSHi5jb3BpbG90LnYxLkxpc3RUYXNrUHJzUmVxdWVzdBofLmNvcGlsb3QudjEuTGlzdFRhc2tQcnNSZXNwb25zZRJLCgpMaW5rVGFza1ByEh0uY29waWxvdC52MS5MaW5rVGFza1ByUmVxdWVzdBoeLmNvcGlsb3QudjEuTGlua1Rhc2tQclJlc3BvbnNlElEKDFVubGlua1Rhc2tQchIfLmNvcGlsb3QudjEuVW5saW5rVGFza1ByUmVxdWVzdBogLmNvcGlsb3QudjEuVW5saW5rVGFza1ByUmVzcG9uc2USYAoRTGlzdFRhc2tQclJldmlld3MSJC5jb3BpbG90LnYxLkxpc3RUYXNrUHJSZXZpZXdzUmVxdWVzdBolLmNvcGlsb3QudjEuTGlzdFRhc2tQclJldmlld3NSZXNwb25zZRJjChJTdWJtaXRUYXNrUHJSZXZpZXcSJS5jb3BpbG90LnYxLlN1Ym1pdFRhc2tQclJldmlld1JlcXVlc3QaJi5jb3BpbG90LnYxLlN1Ym1pdFRhc2tQclJldmlld1Jlc3BvbnNlEk4KC01lcmdlVGFza1ByEh4uY29waWxvdC52MS5NZXJnZVRhc2tQclJlcXVlc3QaHy5jb3BpbG90LnYxLk1lcmdlVGFza1ByUmVzcG9uc2VCF6oCFENvcGlsb3QuQ29udHJhY3RzLlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message copilot.v1.TaskGitHubRepo
@@ -24,6 +24,8 @@ export type TaskGitHubRepo = Message<"copilot.v1.TaskGitHubRepo"> & {
   id: string;
 
   /**
+   * 0 for a repo bound in token mode.
+   *
    * @generated from field: int64 installation_id = 2;
    */
   installationId: bigint;
@@ -308,6 +310,21 @@ export type GetTaskGitHubStatusResponse = Message<"copilot.v1.GetTaskGitHubStatu
    * @generated from field: string user_login = 4;
    */
   userLogin: string;
+
+  /**
+   * @generated from field: string app_id = 5;
+   */
+  appId: string;
+
+  /**
+   * @generated from field: string client_id = 6;
+   */
+  clientId: string;
+
+  /**
+   * @generated from field: bool client_secret_saved = 7;
+   */
+  clientSecretSaved: boolean;
 };
 
 /**
@@ -332,11 +349,21 @@ export type SaveTaskGitHubAppRequest = Message<"copilot.v1.SaveTaskGitHubAppRequ
   webhookSecret: string;
 
   /**
-   * Needed to refresh expiring user tokens; optional.
+   * Needed to refresh expiring user tokens; optional. Empty private key, webhook secret or client secret keeps the saved value.
    *
    * @generated from field: string client_secret = 3;
    */
   clientSecret: string;
+
+  /**
+   * @generated from field: string app_id = 4;
+   */
+  appId: string;
+
+  /**
+   * @generated from field: string client_id = 5;
+   */
+  clientId: string;
 };
 
 /**
@@ -360,6 +387,187 @@ export const SaveTaskGitHubAppResponseSchema: GenMessage<SaveTaskGitHubAppRespon
   messageDesc(file_copilot_v1_tasks_github, 6);
 
 /**
+ * @generated from message copilot.v1.TaskGitHubSettings
+ */
+export type TaskGitHubSettings = Message<"copilot.v1.TaskGitHubSettings"> & {
+  /**
+   * app | token
+   *
+   * @generated from field: string mode = 1;
+   */
+  mode: string;
+
+  /**
+   * @generated from field: bool token_saved = 2;
+   */
+  tokenSaved: boolean;
+
+  /**
+   * GitHub login that owns the token; merges and reviews in token mode run as this account.
+   *
+   * @generated from field: string token_login = 3;
+   */
+  tokenLogin: string;
+
+  /**
+   * @generated from field: bool webhook_secret_saved = 4;
+   */
+  webhookSecretSaved: boolean;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp updated_at = 5;
+   */
+  updatedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.TaskGitHubSettings.
+ * Use `create(TaskGitHubSettingsSchema)` to create a new message.
+ */
+export const TaskGitHubSettingsSchema: GenMessage<TaskGitHubSettings> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_github, 7);
+
+/**
+ * @generated from message copilot.v1.GetTaskGitHubSettingsRequest
+ */
+export type GetTaskGitHubSettingsRequest = Message<"copilot.v1.GetTaskGitHubSettingsRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+};
+
+/**
+ * Describes the message copilot.v1.GetTaskGitHubSettingsRequest.
+ * Use `create(GetTaskGitHubSettingsRequestSchema)` to create a new message.
+ */
+export const GetTaskGitHubSettingsRequestSchema: GenMessage<GetTaskGitHubSettingsRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_github, 8);
+
+/**
+ * @generated from message copilot.v1.GetTaskGitHubSettingsResponse
+ */
+export type GetTaskGitHubSettingsResponse = Message<"copilot.v1.GetTaskGitHubSettingsResponse"> & {
+  /**
+   * @generated from field: copilot.v1.TaskGitHubSettings settings = 1;
+   */
+  settings?: TaskGitHubSettings | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.GetTaskGitHubSettingsResponse.
+ * Use `create(GetTaskGitHubSettingsResponseSchema)` to create a new message.
+ */
+export const GetTaskGitHubSettingsResponseSchema: GenMessage<GetTaskGitHubSettingsResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_github, 9);
+
+/**
+ * @generated from message copilot.v1.SaveTaskGitHubSettingsRequest
+ */
+export type SaveTaskGitHubSettingsRequest = Message<"copilot.v1.SaveTaskGitHubSettingsRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * app | token
+   *
+   * @generated from field: string mode = 2;
+   */
+  mode: string;
+
+  /**
+   * ghp_… or github_pat_…; empty keeps the saved token.
+   *
+   * @generated from field: string token = 3;
+   */
+  token: string;
+
+  /**
+   * 16–256 characters; empty keeps the saved secret.
+   *
+   * @generated from field: string webhook_secret = 4;
+   */
+  webhookSecret: string;
+};
+
+/**
+ * Describes the message copilot.v1.SaveTaskGitHubSettingsRequest.
+ * Use `create(SaveTaskGitHubSettingsRequestSchema)` to create a new message.
+ */
+export const SaveTaskGitHubSettingsRequestSchema: GenMessage<SaveTaskGitHubSettingsRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_github, 10);
+
+/**
+ * @generated from message copilot.v1.SaveTaskGitHubSettingsResponse
+ */
+export type SaveTaskGitHubSettingsResponse = Message<"copilot.v1.SaveTaskGitHubSettingsResponse"> & {
+  /**
+   * @generated from field: copilot.v1.TaskGitHubSettings settings = 1;
+   */
+  settings?: TaskGitHubSettings | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.SaveTaskGitHubSettingsResponse.
+ * Use `create(SaveTaskGitHubSettingsResponseSchema)` to create a new message.
+ */
+export const SaveTaskGitHubSettingsResponseSchema: GenMessage<SaveTaskGitHubSettingsResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_github, 11);
+
+/**
+ * @generated from message copilot.v1.TestTaskGitHubConnectionRequest
+ */
+export type TestTaskGitHubConnectionRequest = Message<"copilot.v1.TestTaskGitHubConnectionRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+};
+
+/**
+ * Describes the message copilot.v1.TestTaskGitHubConnectionRequest.
+ * Use `create(TestTaskGitHubConnectionRequestSchema)` to create a new message.
+ */
+export const TestTaskGitHubConnectionRequestSchema: GenMessage<TestTaskGitHubConnectionRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_github, 12);
+
+/**
+ * @generated from message copilot.v1.TestTaskGitHubConnectionResponse
+ */
+export type TestTaskGitHubConnectionResponse = Message<"copilot.v1.TestTaskGitHubConnectionResponse"> & {
+  /**
+   * @generated from field: bool ok = 1;
+   */
+  ok: boolean;
+
+  /**
+   * @generated from field: string mode = 2;
+   */
+  mode: string;
+
+  /**
+   * Token owner login (token) or App slug (app).
+   *
+   * @generated from field: string account = 3;
+   */
+  account: string;
+
+  /**
+   * @generated from field: repeated string problems = 4;
+   */
+  problems: string[];
+};
+
+/**
+ * Describes the message copilot.v1.TestTaskGitHubConnectionResponse.
+ * Use `create(TestTaskGitHubConnectionResponseSchema)` to create a new message.
+ */
+export const TestTaskGitHubConnectionResponseSchema: GenMessage<TestTaskGitHubConnectionResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_github, 13);
+
+/**
  * @generated from message copilot.v1.StartTaskGitHubLoginRequest
  */
 export type StartTaskGitHubLoginRequest = Message<"copilot.v1.StartTaskGitHubLoginRequest"> & {
@@ -370,7 +578,7 @@ export type StartTaskGitHubLoginRequest = Message<"copilot.v1.StartTaskGitHubLog
  * Use `create(StartTaskGitHubLoginRequestSchema)` to create a new message.
  */
 export const StartTaskGitHubLoginRequestSchema: GenMessage<StartTaskGitHubLoginRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 7);
+  messageDesc(file_copilot_v1_tasks_github, 14);
 
 /**
  * @generated from message copilot.v1.StartTaskGitHubLoginResponse
@@ -407,7 +615,7 @@ export type StartTaskGitHubLoginResponse = Message<"copilot.v1.StartTaskGitHubLo
  * Use `create(StartTaskGitHubLoginResponseSchema)` to create a new message.
  */
 export const StartTaskGitHubLoginResponseSchema: GenMessage<StartTaskGitHubLoginResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 8);
+  messageDesc(file_copilot_v1_tasks_github, 15);
 
 /**
  * @generated from message copilot.v1.PollTaskGitHubLoginRequest
@@ -424,7 +632,7 @@ export type PollTaskGitHubLoginRequest = Message<"copilot.v1.PollTaskGitHubLogin
  * Use `create(PollTaskGitHubLoginRequestSchema)` to create a new message.
  */
 export const PollTaskGitHubLoginRequestSchema: GenMessage<PollTaskGitHubLoginRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 9);
+  messageDesc(file_copilot_v1_tasks_github, 16);
 
 /**
  * @generated from message copilot.v1.PollTaskGitHubLoginResponse
@@ -448,7 +656,7 @@ export type PollTaskGitHubLoginResponse = Message<"copilot.v1.PollTaskGitHubLogi
  * Use `create(PollTaskGitHubLoginResponseSchema)` to create a new message.
  */
 export const PollTaskGitHubLoginResponseSchema: GenMessage<PollTaskGitHubLoginResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 10);
+  messageDesc(file_copilot_v1_tasks_github, 17);
 
 /**
  * @generated from message copilot.v1.ListTaskGitHubReposRequest
@@ -465,7 +673,7 @@ export type ListTaskGitHubReposRequest = Message<"copilot.v1.ListTaskGitHubRepos
  * Use `create(ListTaskGitHubReposRequestSchema)` to create a new message.
  */
 export const ListTaskGitHubReposRequestSchema: GenMessage<ListTaskGitHubReposRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 11);
+  messageDesc(file_copilot_v1_tasks_github, 18);
 
 /**
  * @generated from message copilot.v1.ListTaskGitHubReposResponse
@@ -482,7 +690,7 @@ export type ListTaskGitHubReposResponse = Message<"copilot.v1.ListTaskGitHubRepo
  * Use `create(ListTaskGitHubReposResponseSchema)` to create a new message.
  */
 export const ListTaskGitHubReposResponseSchema: GenMessage<ListTaskGitHubReposResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 12);
+  messageDesc(file_copilot_v1_tasks_github, 19);
 
 /**
  * @generated from message copilot.v1.TaskGitHubInstallation
@@ -506,7 +714,7 @@ export type TaskGitHubInstallation = Message<"copilot.v1.TaskGitHubInstallation"
  * Use `create(TaskGitHubInstallationSchema)` to create a new message.
  */
 export const TaskGitHubInstallationSchema: GenMessage<TaskGitHubInstallation> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 13);
+  messageDesc(file_copilot_v1_tasks_github, 20);
 
 /**
  * @generated from message copilot.v1.ListTaskGitHubInstallationsRequest
@@ -523,7 +731,7 @@ export type ListTaskGitHubInstallationsRequest = Message<"copilot.v1.ListTaskGit
  * Use `create(ListTaskGitHubInstallationsRequestSchema)` to create a new message.
  */
 export const ListTaskGitHubInstallationsRequestSchema: GenMessage<ListTaskGitHubInstallationsRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 14);
+  messageDesc(file_copilot_v1_tasks_github, 21);
 
 /**
  * @generated from message copilot.v1.ListTaskGitHubInstallationsResponse
@@ -540,7 +748,7 @@ export type ListTaskGitHubInstallationsResponse = Message<"copilot.v1.ListTaskGi
  * Use `create(ListTaskGitHubInstallationsResponseSchema)` to create a new message.
  */
 export const ListTaskGitHubInstallationsResponseSchema: GenMessage<ListTaskGitHubInstallationsResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 15);
+  messageDesc(file_copilot_v1_tasks_github, 22);
 
 /**
  * @generated from message copilot.v1.SaveTaskGitHubRepoRequest
@@ -572,7 +780,7 @@ export type SaveTaskGitHubRepoRequest = Message<"copilot.v1.SaveTaskGitHubRepoRe
  * Use `create(SaveTaskGitHubRepoRequestSchema)` to create a new message.
  */
 export const SaveTaskGitHubRepoRequestSchema: GenMessage<SaveTaskGitHubRepoRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 16);
+  messageDesc(file_copilot_v1_tasks_github, 23);
 
 /**
  * @generated from message copilot.v1.SaveTaskGitHubRepoResponse
@@ -589,7 +797,7 @@ export type SaveTaskGitHubRepoResponse = Message<"copilot.v1.SaveTaskGitHubRepoR
  * Use `create(SaveTaskGitHubRepoResponseSchema)` to create a new message.
  */
 export const SaveTaskGitHubRepoResponseSchema: GenMessage<SaveTaskGitHubRepoResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 17);
+  messageDesc(file_copilot_v1_tasks_github, 24);
 
 /**
  * @generated from message copilot.v1.ListTaskPrsRequest
@@ -627,7 +835,7 @@ export type ListTaskPrsRequest = Message<"copilot.v1.ListTaskPrsRequest"> & {
  * Use `create(ListTaskPrsRequestSchema)` to create a new message.
  */
 export const ListTaskPrsRequestSchema: GenMessage<ListTaskPrsRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 18);
+  messageDesc(file_copilot_v1_tasks_github, 25);
 
 /**
  * @generated from message copilot.v1.ListTaskPrsResponse
@@ -644,7 +852,7 @@ export type ListTaskPrsResponse = Message<"copilot.v1.ListTaskPrsResponse"> & {
  * Use `create(ListTaskPrsResponseSchema)` to create a new message.
  */
 export const ListTaskPrsResponseSchema: GenMessage<ListTaskPrsResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 19);
+  messageDesc(file_copilot_v1_tasks_github, 26);
 
 /**
  * @generated from message copilot.v1.LinkTaskPrRequest
@@ -676,7 +884,7 @@ export type LinkTaskPrRequest = Message<"copilot.v1.LinkTaskPrRequest"> & {
  * Use `create(LinkTaskPrRequestSchema)` to create a new message.
  */
 export const LinkTaskPrRequestSchema: GenMessage<LinkTaskPrRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 20);
+  messageDesc(file_copilot_v1_tasks_github, 27);
 
 /**
  * @generated from message copilot.v1.LinkTaskPrResponse
@@ -693,7 +901,7 @@ export type LinkTaskPrResponse = Message<"copilot.v1.LinkTaskPrResponse"> & {
  * Use `create(LinkTaskPrResponseSchema)` to create a new message.
  */
 export const LinkTaskPrResponseSchema: GenMessage<LinkTaskPrResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 21);
+  messageDesc(file_copilot_v1_tasks_github, 28);
 
 /**
  * @generated from message copilot.v1.UnlinkTaskPrRequest
@@ -720,7 +928,7 @@ export type UnlinkTaskPrRequest = Message<"copilot.v1.UnlinkTaskPrRequest"> & {
  * Use `create(UnlinkTaskPrRequestSchema)` to create a new message.
  */
 export const UnlinkTaskPrRequestSchema: GenMessage<UnlinkTaskPrRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 22);
+  messageDesc(file_copilot_v1_tasks_github, 29);
 
 /**
  * @generated from message copilot.v1.UnlinkTaskPrResponse
@@ -737,7 +945,7 @@ export type UnlinkTaskPrResponse = Message<"copilot.v1.UnlinkTaskPrResponse"> & 
  * Use `create(UnlinkTaskPrResponseSchema)` to create a new message.
  */
 export const UnlinkTaskPrResponseSchema: GenMessage<UnlinkTaskPrResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 23);
+  messageDesc(file_copilot_v1_tasks_github, 30);
 
 /**
  * @generated from message copilot.v1.ListTaskPrReviewsRequest
@@ -759,7 +967,7 @@ export type ListTaskPrReviewsRequest = Message<"copilot.v1.ListTaskPrReviewsRequ
  * Use `create(ListTaskPrReviewsRequestSchema)` to create a new message.
  */
 export const ListTaskPrReviewsRequestSchema: GenMessage<ListTaskPrReviewsRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 24);
+  messageDesc(file_copilot_v1_tasks_github, 31);
 
 /**
  * @generated from message copilot.v1.ListTaskPrReviewsResponse
@@ -776,7 +984,7 @@ export type ListTaskPrReviewsResponse = Message<"copilot.v1.ListTaskPrReviewsRes
  * Use `create(ListTaskPrReviewsResponseSchema)` to create a new message.
  */
 export const ListTaskPrReviewsResponseSchema: GenMessage<ListTaskPrReviewsResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 25);
+  messageDesc(file_copilot_v1_tasks_github, 32);
 
 /**
  * @generated from message copilot.v1.SubmitTaskPrReviewRequest
@@ -820,7 +1028,7 @@ export type SubmitTaskPrReviewRequest = Message<"copilot.v1.SubmitTaskPrReviewRe
  * Use `create(SubmitTaskPrReviewRequestSchema)` to create a new message.
  */
 export const SubmitTaskPrReviewRequestSchema: GenMessage<SubmitTaskPrReviewRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 26);
+  messageDesc(file_copilot_v1_tasks_github, 33);
 
 /**
  * @generated from message copilot.v1.SubmitTaskPrReviewResponse
@@ -837,7 +1045,7 @@ export type SubmitTaskPrReviewResponse = Message<"copilot.v1.SubmitTaskPrReviewR
  * Use `create(SubmitTaskPrReviewResponseSchema)` to create a new message.
  */
 export const SubmitTaskPrReviewResponseSchema: GenMessage<SubmitTaskPrReviewResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 27);
+  messageDesc(file_copilot_v1_tasks_github, 34);
 
 /**
  * @generated from message copilot.v1.MergeTaskPrRequest
@@ -873,7 +1081,7 @@ export type MergeTaskPrRequest = Message<"copilot.v1.MergeTaskPrRequest"> & {
  * Use `create(MergeTaskPrRequestSchema)` to create a new message.
  */
 export const MergeTaskPrRequestSchema: GenMessage<MergeTaskPrRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 28);
+  messageDesc(file_copilot_v1_tasks_github, 35);
 
 /**
  * @generated from message copilot.v1.MergeTaskPrResponse
@@ -910,12 +1118,14 @@ export type MergeTaskPrResponse = Message<"copilot.v1.MergeTaskPrResponse"> & {
  * Use `create(MergeTaskPrResponseSchema)` to create a new message.
  */
 export const MergeTaskPrResponseSchema: GenMessage<MergeTaskPrResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_github, 29);
+  messageDesc(file_copilot_v1_tasks_github, 36);
 
 /**
- * GitHub pull requests of tasks (C-57, W5): one GitHub App per instance, repos bound per workspace, reviews from GitHub or the
- * site, merge from the site as the person who clicks (their GitHub sign-in). Every workspace call fails with TASKS_FEATURE_DISABLED
- * until the "tasks" and "tasks-github" policies are enabled. Webhooks arrive on POST /hooks/github (HMAC X-Hub-Signature-256).
+ * GitHub pull requests of tasks (C-57, W5, W10c): each workspace reaches GitHub either through the instance GitHub App (mode app:
+ * installation tokens, merge as the person who clicks after their GitHub sign-in) or through its own personal access token (mode
+ * token: reads, reviews and merges run as the token owner, no sign-in). Repos are bound per workspace, reviews come from GitHub or
+ * the site. Every workspace call fails with TASKS_FEATURE_DISABLED until the "tasks" and "tasks-github" policies are enabled.
+ * Webhooks arrive on POST /hooks/github (App) or /hooks/github?workspace=<id> (token mode), HMAC X-Hub-Signature-256.
  *
  * @generated from service copilot.v1.TasksGitHubService
  */
@@ -937,6 +1147,36 @@ export const TasksGitHubService: GenService<{
     methodKind: "unary";
     input: typeof SaveTaskGitHubAppRequestSchema;
     output: typeof SaveTaskGitHubAppResponseSchema;
+  },
+  /**
+   * Mode of the workspace (tasks.read); the token and webhook secret are never returned.
+   *
+   * @generated from rpc copilot.v1.TasksGitHubService.GetTaskGitHubSettings
+   */
+  getTaskGitHubSettings: {
+    methodKind: "unary";
+    input: typeof GetTaskGitHubSettingsRequestSchema;
+    output: typeof GetTaskGitHubSettingsResponseSchema;
+  },
+  /**
+   * tasks.admin; an empty token or webhook secret keeps the saved one.
+   *
+   * @generated from rpc copilot.v1.TasksGitHubService.SaveTaskGitHubSettings
+   */
+  saveTaskGitHubSettings: {
+    methodKind: "unary";
+    input: typeof SaveTaskGitHubSettingsRequestSchema;
+    output: typeof SaveTaskGitHubSettingsResponseSchema;
+  },
+  /**
+   * tasks.admin. Token: GET /user and every bound repo with its write permission. App: a JWT and GET /app.
+   *
+   * @generated from rpc copilot.v1.TasksGitHubService.TestTaskGitHubConnection
+   */
+  testTaskGitHubConnection: {
+    methodKind: "unary";
+    input: typeof TestTaskGitHubConnectionRequestSchema;
+    output: typeof TestTaskGitHubConnectionResponseSchema;
   },
   /**
    * @generated from rpc copilot.v1.TasksGitHubService.StartTaskGitHubLogin

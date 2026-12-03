@@ -3,18 +3,19 @@ using Copilot.Data;
 using Copilot.Modules.Tasks.GitHub.Api;
 using Copilot.Modules.Tasks.GitHub.Linking;
 using Copilot.Modules.Tasks.GitHub.Persistence;
+using Copilot.Modules.Tasks.GitHub.Settings;
 using Copilot.Security;
 
 namespace Copilot.Modules.Tasks.GitHub.Sync;
 
-public sealed class RepoSync(IWriteSession db, IClock clock, GitHubClient client, GitHubAppAuth auth, PrStore prs, ReviewStore reviews)
+public sealed class RepoSync(IWriteSession db, IClock clock, GitHubClient client, GitHubAccess access, PrStore prs, ReviewStore reviews)
 {
     public const int MaxDetails = 50;
 
     public async Task<int> SyncAsync(Guid workspaceId, Guid repoId, CancellationToken ct)
     {
         var repo = await db.GetRepoAsync(workspaceId, repoId, ct) ?? throw new NotFoundException("TASKS_GITHUB_REPO_NOT_FOUND", "No such repo");
-        var token = await auth.InstallationTokenAsync(db, repo.InstallationId, ct);
+        var token = await access.RepoTokenAsync(db, workspaceId, repo, ct);
         var pulls = await GitHubCall.RunAsync(() => client.OpenPullsAsync(token, repo.Owner, repo.Name, ct));
         var open = pulls.Select(p => p.Number).ToHashSet();
         foreach (var gone in (await db.ListOpenPrsAsync(workspaceId, repoId, ct)).Where(p => !open.Contains(p.Number)).Take(MaxDetails))

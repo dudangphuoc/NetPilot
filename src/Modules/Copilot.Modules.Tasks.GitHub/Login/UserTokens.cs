@@ -32,10 +32,10 @@ public sealed class UserTokens(SecretBox box, IClock clock, GitHubDeviceFlow flo
             if (!Fresh(tokens))
             {
                 var now = clock.UtcNow;
-                var client = (await secrets.FindAsync(db, ct))?.ClientSecret;
-                if (tokens.RefreshToken is null || client is null || tokens.RefreshExpiresAt is { } r && r <= now)
+                var app = await secrets.FindAsync(db, ct);
+                if (tokens.RefreshToken is null || app is not { Available: true, ClientSecret: { } client } || tokens.RefreshExpiresAt is { } r && r <= now)
                     throw new PreconditionException("TASKS_GITHUB_USER_EXPIRED", "Your GitHub sign-in expired: connect GitHub again");
-                tokens = await GitHubCall.RunAsync(() => flow.RefreshAsync(tokens, client, now, ct));
+                tokens = await GitHubCall.RunAsync(() => flow.RefreshAsync(tokens, app.ClientId, client, now, ct));
                 await SaveAsync(db, userId, row.Login, tokens, ct);
             }
             await db.CommitAsync(ct);

@@ -6,13 +6,21 @@ import "google/protobuf/timestamp.proto";
 
 option csharp_namespace = "Copilot.Contracts.V1";
 
-// GitHub pull requests of tasks (C-57, W5): one GitHub App per instance, repos bound per workspace, reviews from GitHub or the
-// site, merge from the site as the person who clicks (their GitHub sign-in). Every workspace call fails with TASKS_FEATURE_DISABLED
-// until the "tasks" and "tasks-github" policies are enabled. Webhooks arrive on POST /hooks/github (HMAC X-Hub-Signature-256).
+// GitHub pull requests of tasks (C-57, W5, W10c): each workspace reaches GitHub either through the instance GitHub App (mode app:
+// installation tokens, merge as the person who clicks after their GitHub sign-in) or through its own personal access token (mode
+// token: reads, reviews and merges run as the token owner, no sign-in). Repos are bound per workspace, reviews come from GitHub or
+// the site. Every workspace call fails with TASKS_FEATURE_DISABLED until the "tasks" and "tasks-github" policies are enabled.
+// Webhooks arrive on POST /hooks/github (App) or /hooks/github?workspace=<id> (token mode), HMAC X-Hub-Signature-256.
 service TasksGitHubService {
   rpc GetTaskGitHubStatus(GetTaskGitHubStatusRequest) returns (GetTaskGitHubStatusResponse);
   // Instance administrators only; the secrets are sealed and never returned.
   rpc SaveTaskGitHubApp(SaveTaskGitHubAppRequest) returns (SaveTaskGitHubAppResponse);
+  // Mode of the workspace (tasks.read); the token and webhook secret are never returned.
+  rpc GetTaskGitHubSettings(GetTaskGitHubSettingsRequest) returns (GetTaskGitHubSettingsResponse);
+  // tasks.admin; an empty token or webhook secret keeps the saved one.
+  rpc SaveTaskGitHubSettings(SaveTaskGitHubSettingsRequest) returns (SaveTaskGitHubSettingsResponse);
+  // tasks.admin. Token: GET /user and every bound repo with its write permission. App: a JWT and GET /app.
+  rpc TestTaskGitHubConnection(TestTaskGitHubConnectionRequest) returns (TestTaskGitHubConnectionResponse);
   rpc StartTaskGitHubLogin(StartTaskGitHubLoginRequest) returns (StartTaskGitHubLoginResponse);
   rpc PollTaskGitHubLogin(PollTaskGitHubLoginRequest) returns (PollTaskGitHubLoginResponse);
   rpc ListTaskGitHubRepos(ListTaskGitHubReposRequest) returns (ListTaskGitHubReposResponse);
@@ -31,6 +39,7 @@ service TasksGitHubService {
 
 message TaskGitHubRepo {
   string id = 1;
+  // 0 for a repo bound in token mode.
   int64 installation_id = 2;
   string owner = 3;
   string name = 4;
@@ -96,16 +105,65 @@ message GetTaskGitHubStatusResponse {
   google.protobuf.Timestamp keys_updated_at = 3;
   // GitHub login of the caller, empty when not connected.
   string user_login = 4;
+  string app_id = 5;
+  string client_id = 6;
+  bool client_secret_saved = 7;
 }
 
 message SaveTaskGitHubAppRequest {
   string private_key_pem = 1;
   string webhook_secret = 2;
-  // Needed to refresh expiring user tokens; optional.
+  // Needed to refresh expiring user tokens; optional. Empty private key, webhook secret or client secret keeps the saved value.
   string client_secret = 3;
+  string app_id = 4;
+  string client_id = 5;
 }
 
 message SaveTaskGitHubAppResponse {}
+
+message TaskGitHubSettings {
+  // app | token
+  string mode = 1;
+  bool token_saved = 2;
+  // GitHub login that owns the token; merges and reviews in token mode run as this account.
+  string token_login = 3;
+  bool webhook_secret_saved = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+message GetTaskGitHubSettingsRequest {
+  string workspace_id = 1;
+}
+
+message GetTaskGitHubSettingsResponse {
+  TaskGitHubSettings settings = 1;
+}
+
+message SaveTaskGitHubSettingsRequest {
+  string workspace_id = 1;
+  // app | token
+  string mode = 2;
+  // ghp_… or github_pat_…; empty keeps the saved token.
+  string token = 3;
+  // 16–256 characters; empty keeps the saved secret.
+  string webhook_secret = 4;
+}
+
+message SaveTaskGitHubSettingsResponse {
+  TaskGitHubSettings settings = 1;
+}
+
+message TestTaskGitHubConnectionRequest {
+  string workspace_id = 1;
+}
+
+message TestTaskGitHubConnectionResponse {
+  bool ok = 1;
+  string mode = 2;
+  // Token owner login (token) or App slug (app).
+  string account = 3;
+  repeated string problems = 4;
+}
 
 message StartTaskGitHubLoginRequest {}
 

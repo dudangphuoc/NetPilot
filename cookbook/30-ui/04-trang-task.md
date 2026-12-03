@@ -121,7 +121,7 @@ Trang `/tasks` của Admin Dashboard (`web/apps/admin-dashboard/src/pages/Tasks.
 |---|---|
 | Tính năng | Bật/tắt `tasks` và năm feature cho workspace (mặc định tắt); feature hiện "chưa có hiệu lực" khi `tasks` tắt; link mở trang Task |
 | Nạp lịch sử vào Tri thức | Gợi ý dưới `tasks-history`: muốn nạp dòng thời gian vào Tri thức thì tạo ở Admin → Tri thức một connector loại **API đẩy** (`push`), phạm vi workspace, tên đúng `tasks-history`, để bật. Không có connector này thì không nạp gì (chỉ cảnh báo ở log máy chủ). Mỗi dự án × tháng là một tài liệu `tasks-history/<KEY>/<yyyy-MM>.md` (task không dự án: `workspace`); mọi thành viên đọc tri thức thấy được (C-59) |
-| GitHub App | Hướng dẫn tạo App (quyền, sự kiện, Webhook URL); nhập private key, webhook secret, client secret (chỉ ghi, chỉ quản trị viên hệ thống). App id, Client id đặt trong cấu hình máy chủ (`TasksGitHub__AppId`, `TasksGitHub__ClientId`) |
+| GitHub | Chọn chế độ của workspace (`tasks.admin`): **Personal access token** (dán token + webhook secret, nút Thử kết nối, URL webhook repo `/hooks/github?workspace=<id>`) hoặc **GitHub App** (App ID, Client ID, private key, webhook secret, client secret — chỉ quản trị viên hệ thống, chỉ ghi). Chế độ token ẩn nút "Nối GitHub" ở `/tasks/` |
 | Tài khoản GitHub của bạn | Nối tài khoản qua device flow (cần để gắn repo và merge) |
 | Repo GitHub của workspace | Gắn repo bằng installation id + `owner/repo`; mỗi repo hiện lần đối soát cuối |
 | Kết nối Jira | Thêm/sửa kết nối: địa chỉ `https://<site>.atlassian.net`, email tài khoản dịch vụ, API token, JQL, loại issue khi tạo từ Copilot, trường story point, lịch cron + múi giờ, webhook secret. Thử kết nối, "Chạy nhập ngay", xem các lần đồng bộ |

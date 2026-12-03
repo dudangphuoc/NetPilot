@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, ChevronRight, ExternalLink, GitMerge } from "lucide-react";
 import { api, errorMessage, errorReason, type TaskGitHubRepo, type TaskPr, type TaskPrReview } from "@copilot/client";
-import { Badge, ConfirmDialog, Empty, ErrorBox, GitHubConnect, RelTime, Skeleton, t, useCan, useGitHubStatus, useWorkspaceId } from "@copilot/ui";
+import { Badge, ConfirmDialog, Empty, ErrorBox, GitHubConnect, RelTime, Skeleton, t, useCan, useGitHubSettings, useGitHubStatus, useWorkspaceId } from "@copilot/ui";
 import { Markdown } from "./Markdown";
 
 type Tone = "slate" | "sky" | "amber" | "rose" | "emerald" | "violet";
@@ -37,7 +37,9 @@ function verdictLabel(verdict: string): string {
 export function PrConnectNotice({ show }: { show: boolean }) {
   const can = useCan();
   const status = useGitHubStatus();
-  if (!show || !can("tasks.merge") || !status.data || status.data.userLogin) return null;
+  const settings = useGitHubSettings();
+  const tokenMode = settings.data?.settings?.mode === "token";
+  if (!show || tokenMode || !settings.data || !can("tasks.merge") || !status.data || status.data.userLogin) return null;
   return (
     <div className="mb-3 rounded-md border border-line bg-surface p-3 text-sm">
       <div className="mb-2 text-fg-muted">{t("Nối tài khoản GitHub để merge nhân danh bạn.")}</div>
@@ -131,6 +133,9 @@ function MergeButton({ pr, repo }: { pr: TaskPr; repo?: TaskGitHubRepo }) {
   const ws = useWorkspaceId();
   const can = useCan();
   const status = useGitHubStatus();
+  const settings = useGitHubSettings();
+  const tokenLogin = settings.data?.settings?.mode === "token" ? settings.data.settings.tokenLogin : "";
+  const actor = tokenLogin || status.data?.userLogin || "";
   const queries = useQueryClient();
   const methods = repo?.allowedMethods ?? [];
   const [method, setMethod] = useState("");
@@ -146,16 +151,17 @@ function MergeButton({ pr, repo }: { pr: TaskPr; repo?: TaskGitHubRepo }) {
     onError: (e) => { if (errorReason(e) === "TASKS_GITHUB_HEAD_CHANGED") { setAsking(false); void reload(); } },
   });
   if (!can("tasks.merge") || pr.state !== "open" || pr.draft || pr.mergeable === false || methods.length === 0) return null;
-  if (status.data && !status.data.userLogin) return <button className="btn-primary" disabled title={t("Nối GitHub ở đầu trang để merge.")}><GitMerge size={14} />{t("Đồng ý merge")}</button>;
+  if (!tokenLogin && status.data && !status.data.userLogin) return <button className="btn-primary" disabled title={t("Nối GitHub ở đầu trang để merge.")}><GitMerge size={14} />{t("Đồng ý merge")}</button>;
   const headChanged = merge.error && errorReason(merge.error) === "TASKS_GITHUB_HEAD_CHANGED";
   return (
     <>
-      <button className="btn-primary" disabled={!status.data || merge.isPending} onClick={() => { merge.reset(); setAsking(true); }}><GitMerge size={14} />{t("Đồng ý merge")}</button>
+      <button className="btn-primary" disabled={!actor || merge.isPending} onClick={() => { merge.reset(); setAsking(true); }}><GitMerge size={14} />{t("Đồng ý merge")}</button>
       {headChanged && <div className="w-full text-xs text-danger">{t("PR vừa có commit mới nên chưa merge. Danh sách đã tải lại; xem lại thay đổi rồi bấm merge lần nữa.")}</div>}
       {asking && (
         <ConfirmDialog title={t("Merge pull request?")} action={t("Merge")} busy={merge.isPending} onConfirm={() => merge.mutate()} onClose={() => setAsking(false)}>
           <div className="space-y-3">
-            <div>{t("Merge {repo}#{n} vào nhánh đích trên GitHub, nhân danh @{login}.", { repo: pr.repo, n: pr.number, login: status.data?.userLogin ?? "" })}</div>
+            <div>{t("Merge {repo}#{n} vào nhánh đích trên GitHub, nhân danh @{login}.", { repo: pr.repo, n: pr.number, login: actor })}</div>
+            {tokenLogin && <div className="text-xs text-fg-muted">{t("Workspace dùng token GitHub: merge chạy dưới tài khoản chủ token, dòng thời gian ghi người bấm.")}</div>}
             <div className="mono text-xs">{pr.title}</div>
             <label className="block space-y-1">
               <span>{t("Cách merge")}</span>
