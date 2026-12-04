@@ -9,6 +9,7 @@ FROM (
       AND e.item_id IS NOT NULL
       AND split_part(e.kind, '.', 1) = 'task'
       AND e.kind <> 'task.pdf_exported'
+      AND EXISTS (SELECT 1 FROM tasks.items i WHERE i.workspace_id = e.workspace_id AND i.id = e.item_id AND i.deleted_at IS NULL)
       AND (@project_id::uuid IS NULL OR e.project_id = @project_id)
       AND (@range_from::timestamptz IS NULL OR e.at > @range_from)
       AND e.at <= @range_to

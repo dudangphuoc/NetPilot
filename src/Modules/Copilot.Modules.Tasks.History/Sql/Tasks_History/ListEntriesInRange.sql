@@ -5,6 +5,7 @@ FROM tasks_history.entries e
 WHERE e.workspace_id = @workspace_id
   AND (@project_id::uuid IS NULL OR e.project_id = @project_id)
   AND e.kind = @kind
+  AND (e.item_id IS NULL OR EXISTS (SELECT 1 FROM tasks.items i WHERE i.workspace_id = e.workspace_id AND i.id = e.item_id AND i.deleted_at IS NULL))
   AND (@range_from::timestamptz IS NULL OR e.at > @range_from)
   AND e.at <= @range_to
 ORDER BY e.at, e.id
