@@ -31,6 +31,8 @@ import { MePage } from "./me/MePage";
 import { GlobalSettings } from "./GlobalSettings";
 import { PublicProject } from "./public/PublicProject";
 import { PublicItem } from "./public/PublicItem";
+import { publicLocate } from "./public/publicApi";
+import { api } from "@copilot/client";
 
 const root = createRootRoute({ component: () => <Outlet /> });
 const app = createRoute({
@@ -74,7 +76,14 @@ const project = createRoute({
 });
 const items = createRoute({ getParentRoute: () => project, path: "/", component: () => <TasksPage /> });
 const view = createRoute({ getParentRoute: () => project, path: "/v/$viewId", component: () => <TasksPage viewId={view.useParams().viewId} /> });
-const item = createRoute({ getParentRoute: () => project, path: "/i/$itemId", component: () => <TasksPage itemId={item.useParams().itemId} /> });
+const item = createRoute({
+  getParentRoute: () => project, path: "/i/$itemId",
+  beforeLoad: async ({ params }) => {
+    if (await api.tasks.getTaskProject({ projectId: params.projectId }).then(() => true, () => false)) return;
+    const at = await publicLocate(params.projectId, params.itemId);
+    if (at) throw redirect({ to: "/public/$slug/i/$number", params: { slug: at.slug, number: String(at.number) } });
+  },
+  component: () => <TasksPage itemId={item.useParams().itemId} /> });
 const prs = createRoute({ getParentRoute: () => project, path: "/prs", component: () => <PrsPage /> });
 const history = createRoute({ getParentRoute: () => project, path: "/history", component: () => <HistoryPage /> });
 const reports = createRoute({ getParentRoute: () => project, path: "/reports", component: () => <ReportsHome projectId={reports.useParams().projectId} /> });
