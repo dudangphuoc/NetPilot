@@ -1,6 +1,6 @@
-# CI/CD (C-35), target ≤ 5 min: one job on the self-hosted runner `netpilot-infra` (i7-11700 at home, Docker-in-Docker,
-# persistent cache). deploy/ci/pipeline.sh: web + AOT publish in parallel with build + CodeGate + buf + scenarios;
-# push to main → images ghcr.io/dudangphuoc/netpilot/*:<sha> → gitops-org apps/copilot tag → ArgoCD on the k3s cluster.
+# CI/CD (C-35): jobs on the self-hosted runner `netpilot-infra` (i7-11700 at home, Docker-in-Docker, persistent cache),
+# one script per job in deploy/ci/ (shared helpers in common.sh). gates and web run in parallel, images needs both, deploy needs images; scenarios run on pull requests only (or dispatch input) and never block deploy;
+# push to main → images ghcr.io/dudangphuoc/netpilot/*:<sha> → deploy (release.sh: gitops-org apps/copilot tag) → ArgoCD.
 # Secret CI_TOKEN: fine-grained PAT — agentic-assistant contents:read (scenario prompts), gitops-org contents:write (CD).
 name: ci
 on:
@@ -8,14 +8,51 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      skip_verify: { type: boolean, default: false, description: "Deploy even if scenarios fail" }
+      scenarios: { type: boolean, default: false, description: "Also run scenarios" }
 concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+env:
+  COPILOT_CACHE: /cache
+  MAIN: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
 jobs:
-  ci:
+  gates:
     runs-on: [self-hosted, netpilot-infra]
     timeout-minutes: 15
-    permissions: { contents: read, packages: write }
-    env: { COPILOT_CACHE: /cache, SKIP_VERIFY: "${{ inputs.skip_verify && '1' || '' }}" }
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: copilot }
+      - name: Toolbox + sync
+        run: copilot/deploy/ci/gates.sh prepare
+      - name: dotnet build
+        run: copilot/deploy/ci/gates.sh build
+      - name: CodeGate
+        run: copilot/deploy/ci/gates.sh codegate
+      - name: buf lint
+        run: copilot/deploy/ci/gates.sh buf
+
+  web:
+    runs-on: [self-hosted, netpilot-infra]
+    timeout-minutes: 15
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: copilot }
+      - name: Toolbox + sync
+        run: copilot/deploy/ci/web.sh prepare
+      - name: npm ci
+        run: copilot/deploy/ci/web.sh install
+      - name: Checks (i18n, strip-comments, layout, email, perm)
+        run: copilot/deploy/ci/web.sh checks
+      - name: tsc
+        run: copilot/deploy/ci/web.sh tsc
+      - name: vite build
+        run: copilot/deploy/ci/web.sh build
+
+  scenarios:
+    if: ${{ github.event_name == 'pull_request' || inputs.scenarios }}
+    runs-on: [self-hosted, netpilot-infra]
+    timeout-minutes: 15
+    permissions: { contents: read }
     steps:
       - uses: actions/checkout@v4
         with: { path: copilot }
@@ -29,10 +66,46 @@ jobs:
             src/be/AgenticAssistant.SelfHosted/policies
       - uses: docker/login-action@v3
         with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
-      - name: Pipeline
-        run: copilot/deploy/ci/pipeline.sh "$GITHUB_SHA" ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && '--push' || '' }}
+      - name: Services (postgres AGE, ollama, s3, sandbox) + sync
+        run: copilot/deploy/ci/scenarios.sh services "$GITHUB_SHA"
+      - name: dotnet build
+        run: copilot/deploy/ci/scenarios.sh build "$GITHUB_SHA"
+      - name: Scenarios
+        run: copilot/deploy/ci/scenarios.sh run "$GITHUB_SHA"
+      - name: Cleanup
+        if: always()
+        run: copilot/deploy/ci/scenarios.sh cleanup "$GITHUB_SHA"
+
+  images:
+    needs: [gates, web]
+    runs-on: [self-hosted, netpilot-infra]
+    timeout-minutes: 15
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: copilot }
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - name: AOT publish
+        run: copilot/deploy/ci/images.sh publish "$GITHUB_SHA"
+      - name: docker build
+        run: copilot/deploy/ci/images.sh build "$GITHUB_SHA"
+      - name: Connector smoke
+        run: copilot/deploy/ci/images.sh smoke "$GITHUB_SHA"
+      - name: Push
+        if: env.MAIN == 'true'
+        run: copilot/deploy/ci/images.sh push "$GITHUB_SHA"
+
+  deploy:
+    needs: [images]
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, netpilot-infra]
+    timeout-minutes: 5
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: copilot }
       - name: Deploy (gitops)
-        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         env:
           GITOPS_TOKEN: ${{ secrets.CI_TOKEN }}
           SUBJECT: ${{ github.event.head_commit.message }}

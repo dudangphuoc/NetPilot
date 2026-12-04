@@ -31,6 +31,9 @@ public static partial class ProjectsSql
     [SqlQuery("Iam/ProjectDeleteWorkspace.sql")]
     public static partial Task ProjectDeleteWorkspaceAsync(this IWriteSession db, Guid workspaceId, DateTimeOffset now, CancellationToken ct);
 
+    [SqlQuery("Tasks/ProjectUnpublish.sql")]
+    public static partial Task ProjectUnpublishAsync(this IWriteSession db, Guid projectId, CancellationToken ct);
+
     [SqlQuery("Tasks/ProjectListMembers.sql")]
     public static partial Task<List<ProjectMemberRoleRow>> ProjectListMembersAsync(this IReadSession db, Guid projectId, CancellationToken ct);
 

@@ -1,3 +1,4 @@
+using Copilot.Cqrs;
 using Copilot.Modules.Tasks.Comments;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Jira.Connections;
@@ -16,6 +17,7 @@ public static class TasksJiraKeysScenarios
         yield return new("tasks_jira_global_without_project_saves_and_tests", () => WithoutProject(f));
         yield return new("tasks_jira_pull_by_key_creates_issue", () => PullByKey(f));
         yield return new("tasks_jira_first_run_is_full_import", () => FirstRunFull(f));
+        yield return new("tasks_jira_project_dialog_imports_via_global", () => ProjectImport(f));
     }
 
     private static string Suffix() => Guid.CreateVersion7().ToString("N")[^6..].ToUpperInvariant();
@@ -103,6 +105,31 @@ public static class TasksJiraKeysScenarios
             return Expect(run is { Status: "succeeded", Created: 3 }, $"first run: {run.Status} c={run.Created} {run.Error}")
                 ?? Expect(!jql.Contains("updated >=", StringComparison.Ordinal) && jql.Contains("project = \"FRK\"", StringComparison.Ordinal), $"first JQL: {jql}")
                 ?? Expect(cursor is not null, "cursor not stored after the first run");
+        }
+        finally
+        {
+            await f.As(f.Gina, m => m.Send(new DeleteTaskProjectCommand(p.Id)).AsTask());
+            await IntegrationsCleanup.JiraAsync(f.Connection, [p.WorkspaceId], global is { } g ? [g] : []);
+        }
+    }
+
+    private static async Task<string?> ProjectImport(RunsFixture f)
+    {
+        await using var jira = new FakeJira().Start();
+        var p = await f.As(f.Gina, m => m.Send(new CreateTaskProjectCommand("PDI" + Suffix(), "Project import", "")).AsTask());
+        Guid? global = null;
+        try
+        {
+            jira.Add("PDI", "Một");
+            jira.Add("PDI", "Hai");
+            global = await GlobalAsync(f, jira, "Dialog " + p.Key);
+            var unbound = await Throws<PreconditionException>(() => f.As(f.Gina, m => m.Send(new ImportProjectJiraCommand(p.Id, null)).AsTask()));
+            await f.As(f.Gina, m => m.Send(new SetProjectJiraCommand(p.Id, global.Value, "PDI", "", "", "Task", "", "UTC", false)).AsTask());
+            var run = await f.As(f.Gina, m => m.Send(new ImportProjectJiraCommand(p.Id, null)).AsTask());
+            var items = await f.As(f.Gina, m => m.Query(new ListTaskItemsQuery(p.WorkspaceId, p.Id, null, null, null, 50)).AsTask());
+            return Expect(unbound?.Reason == "TASKS_JIRA_PROJECT_UNBOUND", $"unbound import: {unbound?.Reason ?? "allowed"}")
+                ?? Expect(run is { Status: "succeeded", Created: 2 }, $"dialog import: {run.Status} c={run.Created} {run.Error}")
+                ?? Expect(items.Count == 2, $"items: {items.Count}");
         }
         finally
         {

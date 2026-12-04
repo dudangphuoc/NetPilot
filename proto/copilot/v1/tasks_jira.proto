@@ -25,6 +25,9 @@ service TasksJiraService {
   // (project write role) they land in that project; otherwise (integrations administrators) in every project bound to the Jira
   // project key of each issue through global_connection_id.
   rpc PullJiraIssues(PullJiraIssuesRequest) returns (PullJiraIssuesResponse);
+  // Project admin role: full import for the project through its global connection (TASKS_JIRA_PROJECT_UNBOUND when not bound);
+  // empty jql = the project's JQL. Waits for the run and returns it; does not move the poll cursor.
+  rpc ImportProjectJira(ImportProjectJiraRequest) returns (ImportProjectJiraResponse);
   // Project read role.
   rpc GetProjectJira(GetProjectJiraRequest) returns (GetProjectJiraResponse);
   // Project admin role: pick the global connection and the sync settings of the project.
@@ -167,6 +170,15 @@ message JiraProjectOption {
 
 message ListGlobalJiraProjectsResponse {
   repeated JiraProjectOption projects = 1;
+}
+
+message ImportProjectJiraRequest {
+  string project_id = 1;
+  string jql = 2;
+}
+
+message ImportProjectJiraResponse {
+  JiraSyncRun run = 1;
 }
 
 message PullJiraIssuesRequest {

@@ -17,7 +17,7 @@ Dev hằng ngày vẫn chạy **infra + node** ([60/01](01-infra-va-node.md)). P
 
 | Thứ | Nơi |
 |---|---|
-| Workflow | `.github/workflows/ci.yml` → `deploy/ci/pipeline.sh` (toolbox `deploy/ci/Dockerfile`) + `release.sh` |
+| Workflow | `.github/workflows/ci.yml` → job `gates`, `web` (song song) → `images` (cần `gates` + `web`) → `deploy` (cần `images`); `scenarios` chỉ chạy ở pull request hoặc khi dispatch bật `scenarios`, không chặn deploy, mỗi job một script `deploy/ci/<job>.sh` (chung `common.sh`, toolbox `deploy/ci/Dockerfile`), `deploy` gọi `release.sh` |
 | Manifest prod | repo `dudangphuoc/gitops-org`, `apps/copilot` (Helm chart) + `copilot.yaml` (Application ArgoCD) |
 | Runner | `infra-i7` (label `netpilot-infra`) trên máy infra: `deploy/infra/runner/` (runner + dind riêng, volume cache), cài bằng `deploy/infra/runner.sh` |
 | Secret | Trên prod: `copilot/copilot-env` (db-password, token-pepper, secret-keys, plugin-token, admin-password, mail-smtp-password — mật khẩu `no-reply@example.com`, C-46; khi bật connector thêm github-client-id, github-client-secret), `copilot/copilot-wg` (key WireGuard). Repo NetPilot: secret Actions `CI_TOKEN`. Không secret nào nằm trong git. |
