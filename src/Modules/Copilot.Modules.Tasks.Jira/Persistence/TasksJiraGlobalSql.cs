@@ -40,11 +40,12 @@ public static partial class TasksJiraGlobalSql
     [SqlQuery("Tasks_Jira/InsertProjectConnection.sql")]
     public static partial Task InsertProjectConnectionAsync(this IWriteSession db, Guid id, Guid workspaceId, string name, string jql, string storyPointField,
         string issueType, string cron, string timezone, bool enabled, DateTimeOffset? nextRunAt, Guid globalConnectionId, Guid? createdBy, DateTimeOffset now,
-        CancellationToken ct);
+        string syncScope, CancellationToken ct);
 
     [SqlQuery("Tasks_Jira/UpdateProjectConnection.sql")]
     public static partial Task<int?> UpdateProjectConnectionAsync(this IWriteSession db, Guid workspaceId, Guid id, Guid globalConnectionId, string jql,
-        string storyPointField, string issueType, string cron, string timezone, bool enabled, DateTimeOffset? nextRunAt, DateTimeOffset now, CancellationToken ct);
+        string storyPointField, string issueType, string cron, string timezone, bool enabled, DateTimeOffset? nextRunAt, string syncScope, DateTimeOffset now,
+        CancellationToken ct);
 
     [SqlQuery("Tasks_Jira/UpsertProjectLink.sql")]
     public static partial Task UpsertProjectLinkAsync(this IWriteSession db, Guid workspaceId, Guid connectionId, Guid projectId, string jiraProjectKey,

@@ -102,6 +102,9 @@ public static partial class TasksJiraSql
     [SqlQuery("Tasks_Jira/GetItemJiraLink.sql")]
     public static partial Task<JiraItemLinkRow?> GetItemJiraLinkAsync(this IReadSession db, Guid workspaceId, Guid itemId, CancellationToken ct);
 
+    [SqlQuery("Tasks_Jira/ListTrackedKeys.sql")]
+    public static partial Task<List<JiraTrackedKeyRow>> ListTrackedKeysAsync(this IReadSession db, Guid workspaceId, Guid connectionId, CancellationToken ct);
+
     [SqlQuery("Tasks_Jira/ListLinksToPull.sql")]
     public static partial Task<List<JiraPullLinkRow>> ListLinksToPullAsync(this IReadSession db, Guid workspaceId, bool all, Guid[] itemIds, int limit,
         CancellationToken ct);

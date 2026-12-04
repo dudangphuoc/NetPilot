@@ -7,6 +7,8 @@ public static class JiraQuery
     private static readonly TimeSpan Margin = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan UnknownZoneMargin = TimeSpan.FromHours(14);
 
+    public static string Keys(IEnumerable<string> keys) => $"key in ({string.Join(", ", keys)})";
+
     public static string Since(string jql, DateTimeOffset? cursor, TimeZoneInfo? accountZone)
     {
         const string order = " ORDER BY updated ASC";

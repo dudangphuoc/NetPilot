@@ -14,6 +14,9 @@ public sealed class JiraManualImport(JiraTransactions tx, JiraClientFactory clie
 
     public async Task<JiraSyncRunRow> ImportAsync(JiraConnectionRow connection, string jql, CancellationToken ct)
     {
+        if (connection.SyncScope == JiraSyncScopes.Selected)
+            throw new PreconditionException("TASKS_JIRA_SCOPE_SELECTED",
+                "This project syncs only the Jira issues pulled by key; switch it to sync the whole Jira project before importing");
         var (ws, runId) = (connection.WorkspaceId, Ids.New());
         await Write(db => db.StartImportRunAsync(runId, ws, connection.Id, clock.UtcNow, CancellationToken.None));
         var tally = new JiraTally();

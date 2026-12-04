@@ -6,6 +6,7 @@ using Copilot.Modules.Tasks.Jira.Global;
 using Copilot.Modules.Tasks.Jira.Persistence;
 using Copilot.Modules.Tasks.Jira.Sync;
 using Copilot.Modules.Tasks.Projects;
+using Copilot.Security;
 using static Copilot.Scenarios.TasksJiraScenarios;
 
 namespace Copilot.Scenarios;
@@ -18,6 +19,7 @@ public static class TasksJiraKeysScenarios
         yield return new("tasks_jira_pull_by_key_creates_issue", () => PullByKey(f));
         yield return new("tasks_jira_first_run_is_full_import", () => FirstRunFull(f));
         yield return new("tasks_jira_project_dialog_imports_via_global", () => ProjectImport(f));
+        yield return new("tasks_jira_selected_scope_tracks_only_pulled_keys", () => SelectedScope(f));
     }
 
     private static string Suffix() => Guid.CreateVersion7().ToString("N")[^6..].ToUpperInvariant();
@@ -77,6 +79,7 @@ public static class TasksJiraKeysScenarios
         var two = items.SingleOrDefault(i => i.Key == "PS-2");
         var comments = two is null ? [] : await f.As(f.Gina, m => m.Query(new ListTaskCommentsV2Query(workspace, two.Id, 50)).AsTask());
         return Expect(jira.Jql == "project = \"PS\"" && jira.JiraProjectKey == "PS", $"default JQL: {jira.Jql} key {jira.JiraProjectKey}")
+            ?? Expect(jira.SyncScope == JiraSyncScopes.Selected, $"default scope: {jira.SyncScope}")
             ?? Expect(routed is { Requested: 3, Created: 1, Missing: 1, Failed: 1 }, $"routed pull: {routed}")
             ?? Expect(routed.Error.Contains("TASKS_JIRA_ISSUE_NOT_FOUND", StringComparison.Ordinal)
                 && routed.Error.Contains("TASKS_JIRA_PROJECT_UNBOUND", StringComparison.Ordinal), $"routed errors: {routed.Error}")
@@ -98,7 +101,8 @@ public static class TasksJiraKeysScenarios
             jira.Advance(60 * 24 * 30);
             jira.Add("FRK", "Mới");
             global = await GlobalAsync(f, jira, "First " + p.Key);
-            var connection = await f.As(f.Gina, m => m.Send(new SetProjectJiraCommand(p.Id, global.Value, "FRK", "", "", "Task", "", "UTC", true)).AsTask());
+            var connection = await f.As(f.Gina, m => m.Send(new SetProjectJiraCommand(p.Id, global.Value, "FRK", "", "", "Task", "", "UTC", true,
+                JiraSyncScopes.All)).AsTask());
             var run = await RunOwnAsync(f, p.WorkspaceId, connection);
             var cursor = (await f.As(f.Gina, m => m.Query(new ListJiraConnectionsQuery(p.WorkspaceId)).AsTask())).Single(c => c.Id == connection).Cursor;
             var jql = jira.Queries.FirstOrDefault() ?? "";
@@ -124,7 +128,8 @@ public static class TasksJiraKeysScenarios
             jira.Add("PDI", "Hai");
             global = await GlobalAsync(f, jira, "Dialog " + p.Key);
             var unbound = await Throws<PreconditionException>(() => f.As(f.Gina, m => m.Send(new ImportProjectJiraCommand(p.Id, null)).AsTask()));
-            await f.As(f.Gina, m => m.Send(new SetProjectJiraCommand(p.Id, global.Value, "pdi-1156", "", "", "Task", "", "UTC", false)).AsTask());
+            await f.As(f.Gina, m => m.Send(new SetProjectJiraCommand(p.Id, global.Value, "pdi-1156", "", "", "Task", "", "UTC", false,
+                JiraSyncScopes.All)).AsTask());
             var run = await f.As(f.Gina, m => m.Send(new ImportProjectJiraCommand(p.Id, null)).AsTask());
             var bound = await f.As(f.Gina, m => m.Query(new GetProjectJiraQuery(p.Id)).AsTask());
             var options = await f.As(f.Gina, m => m.Query(new ListGlobalJiraProjectsQuery(global.Value, p.Id)).AsTask());
@@ -134,6 +139,39 @@ public static class TasksJiraKeysScenarios
                 ?? Expect(items.Count == 2, $"items: {items.Count}")
                 ?? Expect(bound.JiraProjectKey == "PDI", $"issue key not reduced to project key: {bound.JiraProjectKey}")
                 ?? Expect(options.Any(o => o.Key == "PDI"), "project admin cannot list Jira projects");
+        }
+        finally
+        {
+            await f.As(f.Gina, m => m.Send(new DeleteTaskProjectCommand(p.Id)).AsTask());
+            await IntegrationsCleanup.JiraAsync(f.Connection, [p.WorkspaceId], global is { } g ? [g] : []);
+        }
+    }
+
+    private static async Task<string?> SelectedScope(RunsFixture f)
+    {
+        await using var jira = new FakeJira().Start();
+        var p = await f.As(f.Gina, m => m.Send(new CreateTaskProjectCommand("SEL" + Suffix(), "Selected scope", "")).AsTask());
+        Guid? global = null;
+        try
+        {
+            for (var i = 0; i < 5; i++) jira.Add("PS", $"Issue {i}");
+            global = await GlobalAsync(f, jira, "Selected " + p.Key);
+            var connection = await f.As(f.Gina, m => m.Send(new SetProjectJiraCommand(p.Id, global.Value, "PS", "", "", "Task", "", "UTC", true)).AsTask());
+            var listed = (await f.As(f.Gina, m => m.Query(new ListJiraConnectionsQuery(p.WorkspaceId)).AsTask())).Single(c => c.Id == connection);
+            var pulled = await f.As(f.Gina, m => m.Send(new PullJiraIssuesCommand(null, p.Id, "PS-3")).AsTask());
+            jira.Edit("PS-3", i => i.Summary = "Issue 2 sửa trên Jira");
+            var run = await RunOwnAsync(f, p.WorkspaceId, connection);
+            var import = await Throws<PreconditionException>(() => f.As(f.Gina, m => m.Send(new ImportProjectJiraCommand(p.Id, null)).AsTask()));
+            var count = await f.As(f.Gina, m => m.Query(new CountGlobalJiraIssuesQuery(global.Value, p.Id, "PS", "")).AsTask());
+            var items = await f.As(f.Gina, m => m.Query(new ListTaskItemsQuery(p.WorkspaceId, p.Id, null, null, null, 50)).AsTask());
+            var jql = jira.Queries.LastOrDefault() ?? "";
+            return Expect(listed.NextRunAt is { } n && n > f.Get<IClock>().UtcNow.AddSeconds(30), $"bind scheduled an immediate run: {listed.NextRunAt}")
+                ?? Expect(pulled is { Created: 1 }, $"pull: {pulled}")
+                ?? Expect(run is { Status: "succeeded", Created: 0, Updated: 1 }, $"poll run: {run.Status} c={run.Created} u={run.Updated} {run.Error}")
+                ?? Expect(jql.StartsWith("(key in (PS-3))", StringComparison.Ordinal), $"poll JQL: {jql}")
+                ?? Expect(items.Count == 1 && items[0].Title == "Issue 2 sửa trên Jira", $"items: {string.Join(",", items.Select(i => $"{i.Key}:{i.Title}"))}")
+                ?? Expect(import?.Reason == "TASKS_JIRA_SCOPE_SELECTED", $"import in selected scope: {import?.Reason ?? "allowed"}")
+                ?? Expect(count == 5, $"approximate count: {count}");
         }
         finally
         {

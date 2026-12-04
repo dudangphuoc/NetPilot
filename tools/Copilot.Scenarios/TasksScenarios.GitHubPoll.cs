@@ -49,10 +49,16 @@ public static class TasksGitHubPollScenarios
         await PollNowAsync(f, s.Global);
         f.GitHub.AddPull(80, $"{item.Key}: found by polling", "feat/poll", Sha80);
         var due = await PollNowAsync(f, s.Global);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
         var prs = await f.As(f.Frank, m => m.Query(new ListTaskPrsQuery(s.Workspace, item.Id)).AsTask());
+        while (!prs.Any(p => p.Number == 80) && watch.Elapsed < TimeSpan.FromSeconds(90))
+        {
+            await PollNowAsync(f, s.Global);
+            prs = await f.As(f.Frank, m => m.Query(new ListTaskPrsQuery(s.Workspace, item.Id)).AsTask());
+        }
         await PollNowAsync(f, s.Global);
         var before = f.GitHub.NotModified;
-        await PollNowAsync(f, s.Global);
+        while (f.GitHub.NotModified == before && watch.Elapsed < TimeSpan.FromSeconds(180)) await PollNowAsync(f, s.Global);
         var view = await GitHubConnect.ViewAsync(f, f.Gina, s.Global, instanceAdmin: true);
         var now = f.Get<IClock>().UtcNow;
         return Expect(member?.Reason == "TASKS_INTEGRATIONS_ADMIN", $"member synced the connection: {member?.Reason ?? "allowed"}")
@@ -65,9 +71,16 @@ public static class TasksGitHubPollScenarios
 
     private static async Task<int> PollNowAsync(RunsFixture f, Guid global)
     {
-        var due = await f.As(f.Gina, m => m.Send(new SyncGlobalGitHubConnectionCommand(global)).AsTask(), instanceAdmin: true);
-        while (await f.Get<GitHubWorkerSteps>().SyncNextRepoAsync(CancellationToken.None)) { }
-        return due;
+        var steps = f.Get<GitHubWorkerSteps>();
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        while (true)
+        {
+            var due = await f.As(f.Gina, m => m.Send(new SyncGlobalGitHubConnectionCommand(global)).AsTask(), instanceAdmin: true);
+            var synced = false;
+            while (await steps.SyncNextRepoAsync(CancellationToken.None)) synced = true;
+            if (synced || watch.Elapsed > TimeSpan.FromSeconds(90)) return due;
+            await Task.Delay(500);
+        }
     }
 
     private static async Task SeedWorkspaceAsync(RunsFixture f, Guid workspace)

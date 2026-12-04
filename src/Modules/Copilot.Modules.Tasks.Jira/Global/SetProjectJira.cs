@@ -12,7 +12,7 @@ namespace Copilot.Modules.Tasks.Jira.Global;
 
 [Access(AccessKind.Authenticated)]
 public sealed record SetProjectJiraCommand(Guid ProjectId, Guid GlobalConnectionId, string JiraProjectKey, string Jql, string StoryPointField, string IssueType,
-    string Cron, string Timezone, bool Enabled) : ICommand<Guid>;
+    string Cron, string Timezone, bool Enabled, string SyncScope = "") : ICommand<Guid>;
 
 public sealed class SetProjectJiraCommandHandler(IWriteSession db, ProjectAccess access, ICurrentUser user, JiraOptions options, IClock clock)
     : ICommandHandler<SetProjectJiraCommand, Guid>
@@ -30,13 +30,22 @@ public sealed class SetProjectJiraCommandHandler(IWriteSession db, ProjectAccess
             throw new ConflictException("TASKS_JIRA_SITE_CHANGE_HAS_LINKS",
                 "This project already mirrors Jira issues through its connection (or a sync is running); it cannot switch to another Jira connection");
         var id = existing?.Id ?? Ids.New();
-        var next = c.Enabled ? existing is null ? now : JiraSchedule.NextRun(c.Cron, c.Timezone, global.PollMinutes, now) : (DateTimeOffset?)null;
+        var scope = ScopeOf(command.SyncScope, existing);
+        var next = c.Enabled ? JiraSchedule.NextRun(c.Cron, c.Timezone, global.PollMinutes, now) : (DateTimeOffset?)null;
         if (existing is null)
             await db.InsertProjectConnectionAsync(id, p.WorkspaceId, global.Name, c.Jql, c.StoryPointField, c.IssueType, c.Cron, c.Timezone, c.Enabled, next,
-                global.Id, user.UserId, now, ct);
+                global.Id, user.UserId, now, scope, ct);
         else
-            await db.UpdateProjectConnectionAsync(p.WorkspaceId, id, global.Id, c.Jql, c.StoryPointField, c.IssueType, c.Cron, c.Timezone, c.Enabled, next, now, ct);
+            await db.UpdateProjectConnectionAsync(p.WorkspaceId, id, global.Id, c.Jql, c.StoryPointField, c.IssueType, c.Cron, c.Timezone, c.Enabled, next, scope,
+                now, ct);
         if (c.JiraProjectKey.Length > 0) await db.UpsertProjectLinkAsync(p.WorkspaceId, id, p.Id, c.JiraProjectKey, now, ct);
         return id;
     }
+
+    private static string ScopeOf(string requested, JiraProjectConnectionRow? existing) => requested.Trim() switch
+    {
+        "" => existing?.SyncScope ?? JiraSyncScopes.Selected,
+        var s when JiraSyncScopes.Valid(s) => s,
+        _ => throw new ValidationException(new Dictionary<string, string> { ["sync_scope"] = "selected or all" }),
+    };
 }
