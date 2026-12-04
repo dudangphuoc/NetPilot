@@ -53,7 +53,6 @@ public static class LayoutBlockWriter
 
     private static string Item(Dictionary<string, string> row)
     {
-        var id = row.GetValueOrDefault(LayoutItem.ItemIdKey);
-        return id is { Length: > 0 } ? $"<li data-item-id=\"{HtmlText.Escape(id)}\">{LayoutText.Line(row)}</li>" : $"<li>{LayoutText.Line(row)}</li>";
+        return $"<li{LayoutItem.Attributes(row)}>{LayoutText.Line(row)}</li>";
     }
 }

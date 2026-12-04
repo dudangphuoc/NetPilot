@@ -12,9 +12,9 @@ public static class LayoutTable
         foreach (var c in columns) sb.Append("<th>").Append(LayoutText.Fill(c.Header, data, warnings)).Append("</th>");
         sb.Append("</tr></thead><tbody>");
         var rows = Rows(b, columns, data, warnings);
-        foreach (var (id, cells) in rows)
+        foreach (var (attributes, cells) in rows)
         {
-            sb.Append(id is { Length: > 0 } ? $"<tr data-item-id=\"{HtmlText.Escape(id)}\">" : "<tr>");
+            sb.Append("<tr").Append(attributes).Append('>');
             foreach (var cell in cells) sb.Append("<td>").Append(cell).Append("</td>");
             sb.Append("</tr>");
         }
@@ -22,12 +22,12 @@ public static class LayoutTable
         return sb.Append("</tbody></table>").ToString();
     }
 
-    private static List<(string? Id, List<string> Cells)> Rows(LayoutBlock b, List<LayoutColumn> columns, LayoutDataSet data, List<string> warnings)
+    private static List<(string Attributes, List<string> Cells)> Rows(LayoutBlock b, List<LayoutColumn> columns, LayoutDataSet data, List<string> warnings)
     {
-        if (b.Binding is not { } bind) return [.. (b.Rows ?? []).Select(r => ((string?)null, r.Select(cell => LayoutText.Fill(cell, data, warnings)).ToList()))];
+        if (b.Binding is not { } bind) return [.. (b.Rows ?? []).Select(r => ("", r.Select(cell => LayoutText.Fill(cell, data, warnings)).ToList()))];
         if (LayoutDataSet.ItemSources.Contains(bind.Source))
             foreach (var c in columns) data.RequireField(c.Field ?? c.Header, warnings);
-        return [.. data.Rows(bind, warnings).Select(r => (r.GetValueOrDefault(LayoutItem.ItemIdKey),
+        return [.. data.Rows(bind, warnings).Select(r => (LayoutItem.Attributes(r),
             columns.Select(c => HtmlText.Escape(r.GetValueOrDefault((c.Field ?? c.Header).Trim()) ?? "")).ToList()))];
     }
 

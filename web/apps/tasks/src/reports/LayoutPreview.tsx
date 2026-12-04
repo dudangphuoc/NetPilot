@@ -27,9 +27,10 @@ export function LayoutPreview({ projectId, body, periodEnd, periodDays, onSelect
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
       if (e.source !== frame.current?.contentWindow) return;
-      const data = e.data as { blockId?: unknown; itemId?: unknown } | null;
-      if (data && typeof data.itemId === "string" && projectId) {
-        void navigate({ to: "/p/$projectId/i/$itemId", params: { projectId, itemId: data.itemId } });
+      const data = e.data as { blockId?: unknown; itemId?: unknown; projectId?: unknown } | null;
+      const owner = projectId || (typeof data?.projectId === "string" ? data.projectId : "");
+      if (data && typeof data.itemId === "string" && owner) {
+        void navigate({ to: "/p/$projectId/i/$itemId", params: { projectId: owner, itemId: data.itemId } });
         return;
       }
       if (data && typeof data.blockId === "string") onSelect(data.blockId);
