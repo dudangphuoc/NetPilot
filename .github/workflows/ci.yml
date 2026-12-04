@@ -1,5 +1,5 @@
 # CI/CD (C-35): jobs on the self-hosted runner `netpilot-infra` (i7-11700 at home, Docker-in-Docker, persistent cache),
-# one script per job in deploy/ci/ (shared helpers in common.sh). gates, web, scenarios run in parallel; images needs web;
+# one script per job in deploy/ci/ (shared helpers in common.sh). gates, web, scenarios run in parallel; images needs gates and web;
 # push to main → images ghcr.io/dudangphuoc/netpilot/*:<sha> → deploy (release.sh: gitops-org apps/copilot tag) → ArgoCD.
 # Secret CI_TOKEN: fine-grained PAT — agentic-assistant contents:read (scenario prompts), gitops-org contents:write (CD).
 name: ci
@@ -77,7 +77,7 @@ jobs:
         run: copilot/deploy/ci/scenarios.sh cleanup "$GITHUB_SHA"
 
   images:
-    needs: web
+    needs: [gates, web]
     runs-on: [self-hosted, netpilot-infra]
     timeout-minutes: 15
     permissions: { contents: read, packages: write }
