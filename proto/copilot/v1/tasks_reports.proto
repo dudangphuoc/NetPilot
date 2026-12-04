@@ -44,7 +44,7 @@ message ReportLayout {
   string layout_key = 2;
   int32 version = 3;
   string name = 4;
-  // JSON of schema 1 (D34).
+  // JSON of schema 1 (D34); its optional "language" ("vi" | "en") is the default presentation language.
   string body_json = 5;
   bool is_template = 6;
   string scope = 7;
@@ -126,6 +126,8 @@ message RenderReportLayoutRequest {
   int32 period_days = 4;
   // Adds the click script that posts {blockId} to the parent frame.
   bool preview = 5;
+  // Presentation language "vi" or "en" for labels and the AI summary; empty: the "language" of body_json, else "en".
+  string language = 6;
 }
 
 message RenderReportLayoutResponse {
@@ -141,6 +143,8 @@ message ExportReportLayoutPdfRequest {
   string period_end = 3;
   int32 period_days = 4;
   bool snapshot = 5;
+  // Presentation language "vi" or "en"; empty: the "language" stored in the layout body, else "en".
+  string language = 6;
 }
 
 message ExportReportLayoutPdfResponse {

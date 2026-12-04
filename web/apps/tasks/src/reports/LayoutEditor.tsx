@@ -6,7 +6,7 @@ import { Badge, Card, cx, Empty, ErrorBox, Skeleton, t } from "@copilot/ui";
 import { LayoutBlockForm } from "./LayoutBlockForm";
 import { LayoutPreview } from "./LayoutPreview";
 import { ReportFieldsButton } from "./ReportFieldsButton";
-import { blockLabels, blockTypes, latestSunday, newBlock, newLayoutId, parseBody, readDraft, type Block, type BlockType, type LayoutBody } from "./layoutTypes";
+import { blockLabels, blockTypes, latestSunday, newBlock, newLayoutId, parseBody, readDraft, reportLangs, type Block, type BlockType, type LayoutBody, type ReportLang } from "./layoutTypes";
 import { useReportScope } from "./useReportScope";
 
 export function LayoutEditor({ projectId, layoutId }: { projectId: string; layoutId: string }) {
@@ -36,6 +36,7 @@ function Editor({ projectId, layoutKey, initialName, initialBody, initialWarning
   const [selected, setSelected] = useState(body.blocks[0]?.id ?? "");
   const [periodEnd, setPeriodEnd] = useState(latestSunday());
   const [periodDays, setPeriodDays] = useState(7);
+  const [language, setLanguage] = useState<ReportLang>(body.language ?? "en");
   const [snapshot, setSnapshot] = useState(false);
   const [adding, setAdding] = useState<BlockType>("paragraph");
   const [dragging, setDragging] = useState(-1);
@@ -61,7 +62,7 @@ function Editor({ projectId, layoutKey, initialName, initialBody, initialWarning
     mutationFn: async () => {
       const saved = await saveAs(false, layoutKey);
       const key = saved.layout?.layoutKey ?? layoutKey;
-      return { key, file: await api.tasksReports.exportReportLayoutPdf({ projectId, layoutKey: key, periodEnd, periodDays, snapshot }) };
+      return { key, file: await api.tasksReports.exportReportLayoutPdf({ projectId, layoutKey: key, periodEnd, periodDays, snapshot, language }) };
     },
     onSuccess: ({ key, file }) => {
       setExported({ fileId: file.fileId, fileName: file.fileName });
@@ -98,6 +99,12 @@ function Editor({ projectId, layoutKey, initialName, initialBody, initialWarning
             <option value={7}>{t("7 ngày")}</option>
             <option value={14}>{t("14 ngày")}</option>
           </select>
+          <select className="input w-auto" value={language} onChange={(e) => setLanguage(e.target.value as ReportLang)} aria-label={t("Ngôn ngữ báo cáo")} title={t("Ngôn ngữ báo cáo")}>
+            {reportLangs.map((l) => <option key={l} value={l}>{l === "vi" ? t("Tiếng Việt") : t("Tiếng Anh")}</option>)}
+          </select>
+          {scope.canWrite && language !== (body.language ?? "en") && (
+            <button className="btn-ghost" onClick={() => setBody({ ...body, language })}>{t("Đặt làm ngôn ngữ mặc định")}</button>
+          )}
           {scope.canWrite && <>
             <button className="btn-primary" disabled={save.isPending} onClick={() => save.mutate()}><Save size={14} />{t("Lưu")}</button>
             <button className="btn-ghost" disabled={exportPdf.isPending} onClick={() => exportPdf.mutate()}><Download size={14} />{exportPdf.isPending ? t("Đang xuất…") : t("Xuất PDF")}</button>
@@ -150,7 +157,7 @@ function Editor({ projectId, layoutKey, initialName, initialBody, initialWarning
               </Card>
             )}
           </div>
-          <LayoutPreview projectId={projectId} body={json} periodEnd={periodEnd} periodDays={periodDays} onSelect={select} />
+          <LayoutPreview projectId={projectId} body={json} periodEnd={periodEnd} periodDays={periodDays} language={language} onSelect={select} />
         </div>
       </div>
     </div>

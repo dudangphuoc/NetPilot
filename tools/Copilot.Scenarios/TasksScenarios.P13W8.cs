@@ -37,6 +37,7 @@ public static class TasksP13W8Scenarios
         yield return new("tasks_p13w8_broken_ai_json_falls_back", () => Broken(f));
         yield return new("tasks_p13w8_script_block_dropped", () => Script(f));
         yield return new("tasks_p13w8_summary_with_unknown_number_rejected", () => Summary(f));
+        yield return new("tasks_p13w8_report_language_vi_and_en", () => Language(f));
         yield return new("tasks_p13w8_portfolio_overview_only_my_projects", () => Portfolio(f));
         yield return new("tasks_p13w8_duplicate_copies_layout", () => Duplicate(f));
         yield return new("tasks_p13w8_bot_weekly_report_snapshot_and_pdf", () => Bot(f));
@@ -116,6 +117,36 @@ public static class TasksP13W8Scenarios
                 $"rejected: {string.Join(",", rejected.Warnings)} {Cut(rejected.Html)}")
             ?? Expect(accepted.Html.Contains("steady pace", StringComparison.Ordinal) && accepted.Warnings.Length == 0,
                 $"accepted: {string.Join(",", accepted.Warnings)} {Cut(accepted.Html)}");
+    }
+
+    private static async Task<string?> Language(RunsFixture f)
+    {
+        var p = project ?? throw new InvalidOperationException("no project");
+        const string body = """
+            {"schema":1,"language":"vi","blocks":[{"id":"sum","type":"summary"},{"id":"t","type":"table","binding":{"source":"changes"}},{"id":"s","type":"stat_line"}]}
+            """;
+        var vi = new ScriptedChatClient(ScriptedTurn.Say("Nhóm giữ nhịp ổn định."));
+        f.Model.Current = vi;
+        var stored = await f.As(f.Frank, m => m.Query(new RenderReportLayoutQuery(p.Id, body, null, 7, false)).AsTask());
+        var en = new ScriptedChatClient(ScriptedTurn.Say("The team keeps a steady pace."));
+        f.Model.Current = en;
+        var overridden = await f.As(f.Frank, m => m.Query(new RenderReportLayoutQuery(p.Id, body, null, 7, false, "en")).AsTask());
+        var failing = new ScriptedChatClient { FailNext = new InvalidOperationException("fake model down") };
+        f.Model.Current = failing;
+        var fallback = await f.As(f.Frank, m => m.Query(new RenderReportLayoutQuery(p.Id, body, null, 7, false)).AsTask());
+        f.Model.Current = new ScriptedChatClient();
+        var bad = await Throws<ValidationException>(() => f.As(f.Frank, m => m.Query(new RenderReportLayoutQuery(p.Id, body, null, 7, false, "fr")).AsTask()));
+        static string Prompt(ScriptedChatClient c) => c.Requests.FirstOrDefault().Messages?.FirstOrDefault()?.Text ?? "";
+        return Expect(stored.Html.Contains("lang=\"vi\"", StringComparison.Ordinal) && stored.Html.Contains("<th>Mã</th>", StringComparison.Ordinal)
+                && stored.Html.Contains("Đúng tiến độ", StringComparison.Ordinal) && stored.Html.Contains("Nhóm giữ nhịp", StringComparison.Ordinal)
+                && Prompt(vi).EndsWith("Write the summary in Vietnamese.", StringComparison.Ordinal),
+                $"vi: {string.Join(",", stored.Warnings)} {Prompt(vi)} {Cut(stored.Html)}")
+            ?? Expect(overridden.Html.Contains("lang=\"en\"", StringComparison.Ordinal) && overridden.Html.Contains("<th>Key</th>", StringComparison.Ordinal)
+                && overridden.Html.Contains("On track", StringComparison.Ordinal) && Prompt(en).EndsWith("Write the summary in English.", StringComparison.Ordinal),
+                $"en: {Prompt(en)} {Cut(overridden.Html)}")
+            ?? Expect(fallback.Warnings.Contains(LlmSummaryWriter.Failed) && fallback.Html.Contains("đúng tiến độ", StringComparison.Ordinal),
+                $"fallback: {string.Join(",", fallback.Warnings)} {Cut(fallback.Html)}")
+            ?? Expect(bad is not null, "language fr was accepted");
     }
 
     private static async Task<string?> Portfolio(RunsFixture f)
@@ -256,6 +287,19 @@ public static class TasksP13W8Scenarios
     private static string Key() => "W" + new string([.. Guid.CreateVersion7().ToString("N")[^7..].Select(c => (char)('A' + c % 26))]);
 
     private static string Cut(string text) => text.Length > 600 ? text[..600] : text;
+
+    private static async Task<T?> Throws<T>(Func<Task> body) where T : Exception
+    {
+        try
+        {
+            await body();
+            return null;
+        }
+        catch (T e)
+        {
+            return e;
+        }
+    }
 
     private static string? Expect(bool condition, string message) => condition ? null : message;
 }

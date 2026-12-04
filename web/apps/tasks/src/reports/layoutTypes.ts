@@ -49,7 +49,9 @@ export type LayoutPage = {
   accent?: string;
 };
 
-export type LayoutBody = { schema: 1; page: LayoutPage; blocks: Block[] };
+export type ReportLang = "vi" | "en";
+export const reportLangs: ReportLang[] = ["vi", "en"];
+export type LayoutBody = { schema: 1; page: LayoutPage; blocks: Block[]; language?: ReportLang };
 
 export function emptyBody(): LayoutBody {
   return { schema: 1, page: { size: "A4", orientation: "portrait", margin_mm: 16, header: [], footer: [], page_numbers: "page_x_of_y", accent: "#1f3a5f" }, blocks: [] };
@@ -58,7 +60,8 @@ export function emptyBody(): LayoutBody {
 export function parseBody(json: string): LayoutBody {
   try {
     const raw = JSON.parse(json) as Partial<LayoutBody>;
-    return { schema: 1, page: { ...emptyBody().page, ...(raw.page ?? {}) }, blocks: Array.isArray(raw.blocks) ? raw.blocks : [] };
+    const language = raw.language === "vi" || raw.language === "en" ? raw.language : undefined;
+    return { schema: 1, page: { ...emptyBody().page, ...(raw.page ?? {}) }, blocks: Array.isArray(raw.blocks) ? raw.blocks : [], ...(language ? { language } : {}) };
   } catch {
     return emptyBody();
   }

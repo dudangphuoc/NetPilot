@@ -105,7 +105,7 @@ public sealed class TasksReportsGrpcService(IMediator mediator) : V1.TasksReport
     public override async Task<V1.RenderReportLayoutResponse> RenderReportLayout(V1.RenderReportLayoutRequest r, ServerCallContext context)
     {
         var rendered = await mediator.Query(new RenderReportLayoutQuery(Optional(r.ProjectId, "project_id"), r.BodyJson, LayoutPeriod.Parse(r.PeriodEnd), r.PeriodDays,
-            r.Preview), context.CancellationToken);
+            r.Preview, r.Language), context.CancellationToken);
         var response = new V1.RenderReportLayoutResponse { Html = rendered.Html, Css = rendered.Css };
         response.Warnings.AddRange(rendered.Warnings);
         return response;
@@ -114,7 +114,7 @@ public sealed class TasksReportsGrpcService(IMediator mediator) : V1.TasksReport
     public override async Task<V1.ExportReportLayoutPdfResponse> ExportReportLayoutPdf(V1.ExportReportLayoutPdfRequest r, ServerCallContext context)
     {
         var file = await mediator.Send(new ExportReportLayoutPdfCommand(Optional(r.ProjectId, "project_id"), r.LayoutKey, LayoutPeriod.Parse(r.PeriodEnd),
-            r.PeriodDays, r.Snapshot), context.CancellationToken);
+            r.PeriodDays, r.Snapshot, r.Language), context.CancellationToken);
         var response = new V1.ExportReportLayoutPdfResponse { FileId = file.FileId.ToString(), FileName = file.FileName, ContentType = file.ContentType };
         response.Warnings.AddRange(file.Warnings);
         return response;
