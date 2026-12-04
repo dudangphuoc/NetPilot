@@ -38,7 +38,7 @@ export function TaskDetail({ itemId }: { itemId: string }) {
                 <TaskActivity itemId={row.id} version={row.version} canWrite={canWrite} />
               </div>
               <div className="flex min-w-0 flex-col gap-4">
-                <TaskProperties item={row} projectId={project.id} canWrite={canWrite} />
+                <TaskProperties item={row} projectId={project.id} />
                 <TaskSideCards item={row} projectId={project.id} canWrite={canWrite} onChanged={reload} />
               </div>
             </div>

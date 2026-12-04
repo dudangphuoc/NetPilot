@@ -8,16 +8,28 @@ import { usePeople, useFields } from "../taskData";
 import { TaskFieldRows, ParentRow } from "../TaskFields";
 import { useUpdateItem, type ItemChange } from "./useUpdateItem";
 import { CONTROL, PropertyRow } from "./PropertyRow";
+import { TaskPropertiesView } from "./TaskPropertiesView";
+import { useProjectCan } from "../projectCan";
 
 function isPriority(f: ProjectField): boolean {
   return f.kind === "single_select" && f.name.trim().toLowerCase() === "priority";
 }
 
-export function TaskProperties({ item, projectId, canWrite }: { item: TaskItem; projectId: string; canWrite: boolean }) {
+function skipBuiltin(f: ProjectField): boolean {
+  return f.kind === "status" || f.kind === "iteration" || isPriority(f);
+}
+
+export function TaskProperties({ item, projectId }: { item: TaskItem; projectId: string }) {
+  const can = useProjectCan();
+  if (!can("tasks.write")) return <TaskPropertiesView item={item} projectId={projectId} skip={skipBuiltin} />;
+  return <TaskPropertiesEdit item={item} projectId={projectId} />;
+}
+
+function TaskPropertiesEdit({ item, projectId }: { item: TaskItem; projectId: string }) {
   const { fields } = useFields(projectId);
   const status = fields.find((f) => f.kind === "status");
   const priority = fields.find(isPriority);
-  const shared = { item, disabled: !canWrite };
+  const shared = { item, disabled: false };
   return (
     <section className="card" aria-label={t("Thuộc tính")}>
       <div className="grid grid-cols-[minmax(6rem,auto)_minmax(0,1fr)] gap-x-3 gap-y-2">
@@ -31,8 +43,8 @@ export function TaskProperties({ item, projectId, canWrite }: { item: TaskItem; 
         <NumberRow {...shared} label={t("Story point")} value={item.storyPoints}
           toChange={(v) => (v === undefined ? { clearFields: ["story_points"] } : { storyPoints: v })} />
         <LabelsRow {...shared} />
-        <TaskFieldRows item={item} projectId={projectId} canWrite={canWrite} skip={(f) => f.kind === "status" || f.kind === "iteration" || isPriority(f)} />
-        <ParentRow item={item} projectId={projectId} canWrite={canWrite} />
+        <TaskFieldRows item={item} projectId={projectId} canWrite skip={skipBuiltin} />
+        <ParentRow item={item} projectId={projectId} canWrite />
       </div>
     </section>
   );
