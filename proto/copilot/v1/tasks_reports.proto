@@ -27,6 +27,14 @@ service TasksReportsService {
   rpc ListReportSnapshots(ListReportSnapshotsRequest) returns (ListReportSnapshotsResponse);
   rpc SetReportSnapshotPublished(SetReportSnapshotPublishedRequest) returns (SetReportSnapshotPublishedResponse);
   rpc ImportReportLayout(ImportReportLayoutRequest) returns (ImportReportLayoutResponse);
+  rpc GetSprintReport(GetSprintReportRequest) returns (GetSprintReportResponse);
+  rpc SnapshotSprintReport(SnapshotSprintReportRequest) returns (SnapshotSprintReportResponse);
+  rpc GetTaskReleaseNote(GetTaskReleaseNoteRequest) returns (GetTaskReleaseNoteResponse);
+  rpc SetTaskReleaseNote(SetTaskReleaseNoteRequest) returns (SetTaskReleaseNoteResponse);
+  rpc SetSprintGoal(SetSprintGoalRequest) returns (SetSprintGoalResponse);
+  rpc ListReportTemplates(ListReportTemplatesRequest) returns (ListReportTemplatesResponse);
+  rpc SaveReportTemplate(SaveReportTemplateRequest) returns (SaveReportTemplateResponse);
+  rpc DeleteReportTemplate(DeleteReportTemplateRequest) returns (DeleteReportTemplateResponse);
 }
 
 // Plan 13 D33: a declarative report layout. Every save is a new version of layout_key; reads return the latest version.
@@ -286,3 +294,129 @@ message ExportTaskProjectReportResponse {
   string file_name = 2;
   string content_type = 3;
 }
+
+// Plan 13 W9: a sprint of the project with its goal.
+message SprintReportSprint {
+  string id = 1;
+  string name = 2;
+  // YYYY-MM-DD
+  string starts_on = 3;
+  // YYYY-MM-DD
+  string ends_on = 4;
+  string state = 5;
+  string goal = 6;
+}
+
+// One task of the sprint. reason is empty when released, else one of blocked, in_review, failed_qa, carried_over,
+// no_release, release_draft, released_later, in_progress, not_started.
+message SprintReportItem {
+  string id = 1;
+  string key = 2;
+  string title = 3;
+  string status = 4;
+  string status_category = 5;
+  string assignee = 6;
+  repeated string labels = 7;
+  bool has_story_points = 8;
+  double story_points = 9;
+  double hours = 10;
+  int32 progress = 11;
+  bool released = 12;
+  string reason = 13;
+  string release_note = 14;
+  string release_version = 15;
+  string release_title = 16;
+  google.protobuf.Timestamp release_at = 17;
+}
+
+message SprintReportRisk {
+  string code = 1;
+  repeated string item_keys = 2;
+}
+
+// Live data computed from the current tasks on every call. An empty sprint_id picks the active sprint.
+message GetSprintReportRequest {
+  string project_id = 1;
+  string sprint_id = 2;
+}
+
+message GetSprintReportResponse {
+  SprintReportSprint sprint = 1;
+  repeated SprintReportSprint sprints = 2;
+  repeated SprintReportItem items = 3;
+  repeated SprintReportRisk risks = 4;
+  string next_sprint = 5;
+  google.protobuf.Timestamp generated_at = 6;
+}
+
+// Needs the write role; stores the live data as a snapshot with layout_key "sprint-report".
+message SnapshotSprintReportRequest {
+  string project_id = 1;
+  string sprint_id = 2;
+}
+
+message SnapshotSprintReportResponse {
+  ReportSnapshot snapshot = 1;
+}
+
+message GetTaskReleaseNoteRequest {
+  string item_id = 1;
+}
+
+message GetTaskReleaseNoteResponse {
+  string note = 1;
+}
+
+// The "why not released" note of a task; needs the write role in its project.
+message SetTaskReleaseNoteRequest {
+  string item_id = 1;
+  string note = 2;
+}
+
+message SetTaskReleaseNoteResponse {
+  string note = 1;
+}
+
+message SetSprintGoalRequest {
+  string project_id = 1;
+  string sprint_id = 2;
+  string goal = 3;
+}
+
+message SetSprintGoalResponse {
+  string goal = 1;
+}
+
+// A saved report template of the caller. kind: sprint | weekly | release_notes; config_json is the editor options.
+message ReportTemplate {
+  string id = 1;
+  string kind = 2;
+  string name = 3;
+  string config_json = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+}
+
+message ListReportTemplatesRequest {}
+
+message ListReportTemplatesResponse {
+  repeated ReportTemplate templates = 1;
+}
+
+// An empty id creates a new template.
+message SaveReportTemplateRequest {
+  string id = 1;
+  string kind = 2;
+  string name = 3;
+  string config_json = 4;
+}
+
+message SaveReportTemplateResponse {
+  ReportTemplate template = 1;
+}
+
+message DeleteReportTemplateRequest {
+  string id = 1;
+}
+
+message DeleteReportTemplateResponse {}

@@ -66,6 +66,10 @@ public static partial class HistorySql
     public static partial Task<List<ReleaseRow>> ListReleasesAsync(this IReadSession db, Guid workspaceId, Guid? projectId, string? version, int limit,
         CancellationToken ct);
 
+    [SqlQuery("Tasks_History/LatestReleasesForItems.sql")]
+    public static partial Task<List<Copilot.Modules.Tasks.Extensibility.TaskItemRelease>> LatestReleasesForItemsAsync(this IReadSession db, Guid workspaceId,
+        Guid projectId, Guid[] itemIds, CancellationToken ct);
+
     [SqlQuery("Tasks_History/ListReleasesForItem.sql")]
     public static partial Task<List<ItemReleaseRow>> ListReleasesForItemAsync(this IReadSession db, Guid workspaceId, Guid itemId, int limit, CancellationToken ct);
 

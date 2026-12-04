@@ -23,6 +23,7 @@ public sealed class HistoryModule : IHarnessModule
         services.AddSingleton<ProjectKnowledgeSteps>();
         services.AddHostedService<ProjectKnowledgeFeed>();
         services.AddScoped<ReleaseCollector>();
+        services.AddScoped<ITaskReleaseSource, HistoryReleaseSource>();
         services.AddScoped<ReleaseDrafts>();
         services.AddSingleton<Copilot.Modules.Tasks.Bot.IBotJobStep, BotReleaseDraftStep>();
         services.AddScoped<ReleaseDocuments>();

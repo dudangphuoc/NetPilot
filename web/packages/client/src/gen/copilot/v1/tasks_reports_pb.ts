@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/tasks_reports.proto.
  */
 export const file_copilot_v1_tasks_reports: GenFile = /*@__PURE__*/
-  fileDesc("Ch5jb3BpbG90L3YxL3Rhc2tzX3JlcG9ydHMucHJvdG8SCmNvcGlsb3QudjEiyAEKDFJlcG9ydExheW91dBIKCgJpZBgBIAEoCRISCgpsYXlvdXRfa2V5GAIgASgJEg8KB3ZlcnNpb24YAyABKAUSDAoEbmFtZRgEIAEoCRIRCglib2R5X2pzb24YBSABKAkSEwoLaXNfdGVtcGxhdGUYBiABKAgSDQoFc2NvcGUYByABKAkSLgoKY3JlYXRlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEgoKcHJvamVjdF9pZBgJIAEoCSJCChJSZXBvcnRMYXlvdXRQcmVzZXQSCwoDa2V5GAEgASgJEgwKBG5hbWUYAiABKAkSEQoJYm9keV9qc29uGAMgASgJIs8BCg5SZXBvcnRTbmFwc2hvdBIKCgJpZBgBIAEoCRISCgpsYXlvdXRfa2V5GAIgASgJEhQKDHBlcmlvZF9zdGFydBgDIAEoCRISCgpwZXJpb2RfZW5kGAQgASgJEhEKCXB1Ymxpc2hlZBgFIAEoCBIwCgxwdWJsaXNoZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmNyZWF0ZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkYKGExpc3RSZXBvcnRMYXlvdXRzUmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEhYKDnRlbXBsYXRlc19vbmx5GAIgASgIIkYKGUxpc3RSZXBvcnRMYXlvdXRzUmVzcG9uc2USKQoHbGF5b3V0cxgBIAMoCzIYLmNvcGlsb3QudjEuUmVwb3J0TGF5b3V0IkAKFkdldFJlcG9ydExheW91dFJlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCRISCgpsYXlvdXRfa2V5GAIgASgJIkMKF0dldFJlcG9ydExheW91dFJlc3BvbnNlEigKBmxheW91dBgBIAEoCzIYLmNvcGlsb3QudjEuUmVwb3J0TGF5b3V0IncKF1NhdmVSZXBvcnRMYXlvdXRSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSEgoKbGF5b3V0X2tleRgCIAEoCRIMCgRuYW1lGAMgASgJEhEKCWJvZHlfanNvbhgEIAEoCRITCgtpc190ZW1wbGF0ZRgFIAEoCCJEChhTYXZlUmVwb3J0TGF5b3V0UmVzcG9uc2USKAoGbGF5b3V0GAEgASgLMhguY29waWxvdC52MS5SZXBvcnRMYXlvdXQiQwoZRGVsZXRlUmVwb3J0TGF5b3V0UmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEhIKCmxheW91dF9rZXkYAiABKAkiHAoaRGVsZXRlUmVwb3J0TGF5b3V0UmVzcG9uc2UiIAoeTGlzdFJlcG9ydExheW91dFByZXNldHNSZXF1ZXN0IlIKH0xpc3RSZXBvcnRMYXlvdXRQcmVzZXRzUmVzcG9uc2USLwoHcHJlc2V0cxgBIAMoCzIeLmNvcGlsb3QudjEuUmVwb3J0TGF5b3V0UHJlc2V0InwKGVJlbmRlclJlcG9ydExheW91dFJlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCRIRCglib2R5X2pzb24YAiABKAkSEgoKcGVyaW9kX2VuZBgDIAEoCRITCgtwZXJpb2RfZGF5cxgEIAEoBRIPCgdwcmV2aWV3GAUgASgIIkkKGlJlbmRlclJlcG9ydExheW91dFJlc3BvbnNlEgwKBGh0bWwYASABKAkSCwoDY3NzGAIgASgJEhAKCHdhcm5pbmdzGAMgAygJIoEBChxFeHBvcnRSZXBvcnRMYXlvdXRQZGZSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSEgoKbGF5b3V0X2tleRgCIAEoCRISCgpwZXJpb2RfZW5kGAMgASgJEhMKC3BlcmlvZF9kYXlzGAQgASgFEhAKCHNuYXBzaG90GAUgASgIImsKHUV4cG9ydFJlcG9ydExheW91dFBkZlJlc3BvbnNlEg8KB2ZpbGVfaWQYASABKAkSEQoJZmlsZV9uYW1lGAIgASgJEhQKDGNvbnRlbnRfdHlwZRgDIAEoCRIQCgh3YXJuaW5ncxgEIAMoCSIwChpMaXN0UmVwb3J0U25hcHNob3RzUmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJIkwKG0xpc3RSZXBvcnRTbmFwc2hvdHNSZXNwb25zZRItCglzbmFwc2hvdHMYASADKAsyGi5jb3BpbG90LnYxLlJlcG9ydFNuYXBzaG90IksKIVNldFJlcG9ydFNuYXBzaG90UHVibGlzaGVkUmVxdWVzdBITCgtzbmFwc2hvdF9pZBgBIAEoCRIRCglwdWJsaXNoZWQYAiABKAgiUgoiU2V0UmVwb3J0U25hcHNob3RQdWJsaXNoZWRSZXNwb25zZRIsCghzbmFwc2hvdBgBIAEoCzIaLmNvcGlsb3QudjEuUmVwb3J0U25hcHNob3QiQAoZSW1wb3J0UmVwb3J0TGF5b3V0UmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEg8KB2ZpbGVfaWQYAiABKAkiQQoaSW1wb3J0UmVwb3J0TGF5b3V0UmVzcG9uc2USEQoJYm9keV9qc29uGAEgASgJEhAKCHdhcm5pbmdzGAIgAygJIssBCgxUYXNrVGVtcGxhdGUSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIWCg5zb3VyY2VfZmlsZV9pZBgDIAEoCRIVCg1zZWN0aW9uX2NvdW50GAQgASgFEhIKCmNyZWF0ZWRfYnkYBSABKAkSLgoKY3JlYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAi1QEKE1Rhc2tUZW1wbGF0ZVNlY3Rpb24SCgoCaWQYASABKAkSEwoLdGVtcGxhdGVfaWQYAiABKAkSCwoDa2V5GAMgASgJEg8KB3ZlcnNpb24YBCABKAUSEAoIcG9zaXRpb24YBSABKAUSDAoEa2luZBgGIAEoCRINCgV0aXRsZRgHIAEoCRIMCgRodG1sGAggASgJEhIKCmNyZWF0ZWRfYnkYCSABKAkSLgoKY3JlYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiUAoZVXBsb2FkVGFza1RlbXBsYXRlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDAoEbmFtZRgCIAEoCRIPCgdmaWxlX2lkGAMgASgJInsKGlVwbG9hZFRhc2tUZW1wbGF0ZVJlc3BvbnNlEioKCHRlbXBsYXRlGAEgASgLMhguY29waWxvdC52MS5UYXNrVGVtcGxhdGUSMQoIc2VjdGlvbnMYAiADKAsyHy5jb3BpbG90LnYxLlRhc2tUZW1wbGF0ZVNlY3Rpb24iMAoYTGlzdFRhc2tUZW1wbGF0ZXNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSJIChlMaXN0VGFza1RlbXBsYXRlc1Jlc3BvbnNlEisKCXRlbXBsYXRlcxgBIAMoCzIYLmNvcGlsb3QudjEuVGFza1RlbXBsYXRlIkwKH0xpc3RUYXNrVGVtcGxhdGVTZWN0aW9uc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhMKC3RlbXBsYXRlX2lkGAIgASgJIlUKIExpc3RUYXNrVGVtcGxhdGVTZWN0aW9uc1Jlc3BvbnNlEjEKCHNlY3Rpb25zGAEgAygLMh8uY29waWxvdC52MS5UYXNrVGVtcGxhdGVTZWN0aW9uIpEBCiBVcGRhdGVUYXNrVGVtcGxhdGVTZWN0aW9uUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEwoLdGVtcGxhdGVfaWQYAiABKAkSCwoDa2V5GAMgASgJEg0KBXRpdGxlGAQgASgJEgwKBGh0bWwYBSABKAkSGAoQZXhwZWN0ZWRfdmVyc2lvbhgGIAEoBSJVCiFVcGRhdGVUYXNrVGVtcGxhdGVTZWN0aW9uUmVzcG9uc2USMAoHc2VjdGlvbhgBIAEoCzIfLmNvcGlsb3QudjEuVGFza1RlbXBsYXRlU2VjdGlvbiJtCiFQcmV2aWV3VGFza1RlbXBsYXRlU2VjdGlvblJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhMKC3RlbXBsYXRlX2lkGAIgASgJEgsKA2tleRgDIAEoCRIQCghpdGVtX2lkcxgEIAMoCSIyCiJQcmV2aWV3VGFza1RlbXBsYXRlU2VjdGlvblJlc3BvbnNlEgwKBGh0bWwYASABKAkiUwoURXhwb3J0VGFza1BkZlJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhMKC3RlbXBsYXRlX2lkGAIgASgJEhAKCGl0ZW1faWRzGAMgAygJIlEKFUV4cG9ydFRhc2tQZGZSZXNwb25zZRIPCgdmaWxlX2lkGAEgASgJEhEKCWZpbGVfbmFtZRgCIAEoCRIUCgxjb250ZW50X3R5cGUYAyABKAkijgEKHkV4cG9ydFRhc2tQcm9qZWN0UmVwb3J0UmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEgwKBGtpbmQYAiABKAkSFAoMaXRlcmF0aW9uX2lkGAMgASgJEg8KB3ZpZXdfaWQYBCABKAkSEwoLdGVtcGxhdGVfaWQYBSABKAkSDgoGbGFiZWxzGAYgAygJIlsKH0V4cG9ydFRhc2tQcm9qZWN0UmVwb3J0UmVzcG9uc2USDwoHZmlsZV9pZBgBIAEoCRIRCglmaWxlX25hbWUYAiABKAkSFAoMY29udGVudF90eXBlGAMgASgJMqcOChNUYXNrc1JlcG9ydHNTZXJ2aWNlEmMKElVwbG9hZFRhc2tUZW1wbGF0ZRIlLmNvcGlsb3QudjEuVXBsb2FkVGFza1RlbXBsYXRlUmVxdWVzdBomLmNvcGlsb3QudjEuVXBsb2FkVGFza1RlbXBsYXRlUmVzcG9uc2USYAoRTGlzdFRhc2tUZW1wbGF0ZXMSJC5jb3BpbG90LnYxLkxpc3RUYXNrVGVtcGxhdGVzUmVxdWVzdBolLmNvcGlsb3QudjEuTGlzdFRhc2tUZW1wbGF0ZXNSZXNwb25zZRJ1ChhMaXN0VGFza1RlbXBsYXRlU2VjdGlvbnMSKy5jb3BpbG90LnYxLkxpc3RUYXNrVGVtcGxhdGVTZWN0aW9uc1JlcXVlc3QaLC5jb3BpbG90LnYxLkxpc3RUYXNrVGVtcGxhdGVTZWN0aW9uc1Jlc3BvbnNlEngKGVVwZGF0ZVRhc2tUZW1wbGF0ZVNlY3Rpb24SLC5jb3BpbG90LnYxLlVwZGF0ZVRhc2tUZW1wbGF0ZVNlY3Rpb25SZXF1ZXN0Gi0uY29waWxvdC52MS5VcGRhdGVUYXNrVGVtcGxhdGVTZWN0aW9uUmVzcG9uc2USewoaUHJldmlld1Rhc2tUZW1wbGF0ZVNlY3Rpb24SLS5jb3BpbG90LnYxLlByZXZpZXdUYXNrVGVtcGxhdGVTZWN0aW9uUmVxdWVzdBouLmNvcGlsb3QudjEuUHJldmlld1Rhc2tUZW1wbGF0ZVNlY3Rpb25SZXNwb25zZRJUCg1FeHBvcnRUYXNrUGRmEiAuY29waWxvdC52MS5FeHBvcnRUYXNrUGRmUmVxdWVzdBohLmNvcGlsb3QudjEuRXhwb3J0VGFza1BkZlJlc3BvbnNlEnIKF0V4cG9ydFRhc2tQcm9qZWN0UmVwb3J0EiouY29waWxvdC52MS5FeHBvcnRUYXNrUHJvamVjdFJlcG9ydFJlcXVlc3QaKy5jb3BpbG90LnYxLkV4cG9ydFRhc2tQcm9qZWN0UmVwb3J0UmVzcG9uc2USYAoRTGlzdFJlcG9ydExheW91dHMSJC5jb3BpbG90LnYxLkxpc3RSZXBvcnRMYXlvdXRzUmVxdWVzdBolLmNvcGlsb3QudjEuTGlzdFJlcG9ydExheW91dHNSZXNwb25zZRJaCg9HZXRSZXBvcnRMYXlvdXQSIi5jb3BpbG90LnYxLkdldFJlcG9ydExheW91dFJlcXVlc3QaIy5jb3BpbG90LnYxLkdldFJlcG9ydExheW91dFJlc3BvbnNlEl0KEFNhdmVSZXBvcnRMYXlvdXQSIy5jb3BpbG90LnYxLlNhdmVSZXBvcnRMYXlvdXRSZXF1ZXN0GiQuY29waWxvdC52MS5TYXZlUmVwb3J0TGF5b3V0UmVzcG9uc2USYwoSRGVsZXRlUmVwb3J0TGF5b3V0EiUuY29waWxvdC52MS5EZWxldGVSZXBvcnRMYXlvdXRSZXF1ZXN0GiYuY29waWxvdC52MS5EZWxldGVSZXBvcnRMYXlvdXRSZXNwb25zZRJyChdMaXN0UmVwb3J0TGF5b3V0UHJlc2V0cxIqLmNvcGlsb3QudjEuTGlzdFJlcG9ydExheW91dFByZXNldHNSZXF1ZXN0GisuY29waWxvdC52MS5MaXN0UmVwb3J0TGF5b3V0UHJlc2V0c1Jlc3BvbnNlEmMKElJlbmRlclJlcG9ydExheW91dBIlLmNvcGlsb3QudjEuUmVuZGVyUmVwb3J0TGF5b3V0UmVxdWVzdBomLmNvcGlsb3QudjEuUmVuZGVyUmVwb3J0TGF5b3V0UmVzcG9uc2USbAoVRXhwb3J0UmVwb3J0TGF5b3V0UGRmEiguY29waWxvdC52MS5FeHBvcnRSZXBvcnRMYXlvdXRQZGZSZXF1ZXN0GikuY29waWxvdC52MS5FeHBvcnRSZXBvcnRMYXlvdXRQZGZSZXNwb25zZRJmChNMaXN0UmVwb3J0U25hcHNob3RzEiYuY29waWxvdC52MS5MaXN0UmVwb3J0U25hcHNob3RzUmVxdWVzdBonLmNvcGlsb3QudjEuTGlzdFJlcG9ydFNuYXBzaG90c1Jlc3BvbnNlEnsKGlNldFJlcG9ydFNuYXBzaG90UHVibGlzaGVkEi0uY29waWxvdC52MS5TZXRSZXBvcnRTbmFwc2hvdFB1Ymxpc2hlZFJlcXVlc3QaLi5jb3BpbG90LnYxLlNldFJlcG9ydFNuYXBzaG90UHVibGlzaGVkUmVzcG9uc2USYwoSSW1wb3J0UmVwb3J0TGF5b3V0EiUuY29waWxvdC52MS5JbXBvcnRSZXBvcnRMYXlvdXRSZXF1ZXN0GiYuY29waWxvdC52MS5JbXBvcnRSZXBvcnRMYXlvdXRSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("Ch5jb3BpbG90L3YxL3Rhc2tzX3JlcG9ydHMucHJvdG8SCmNvcGlsb3QudjEiyAEKDFJlcG9ydExheW91dBIKCgJpZBgBIAEoCRISCgpsYXlvdXRfa2V5GAIgASgJEg8KB3ZlcnNpb24YAyABKAUSDAoEbmFtZRgEIAEoCRIRCglib2R5X2pzb24YBSABKAkSEwoLaXNfdGVtcGxhdGUYBiABKAgSDQoFc2NvcGUYByABKAkSLgoKY3JlYXRlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEgoKcHJvamVjdF9pZBgJIAEoCSJCChJSZXBvcnRMYXlvdXRQcmVzZXQSCwoDa2V5GAEgASgJEgwKBG5hbWUYAiABKAkSEQoJYm9keV9qc29uGAMgASgJIs8BCg5SZXBvcnRTbmFwc2hvdBIKCgJpZBgBIAEoCRISCgpsYXlvdXRfa2V5GAIgASgJEhQKDHBlcmlvZF9zdGFydBgDIAEoCRISCgpwZXJpb2RfZW5kGAQgASgJEhEKCXB1Ymxpc2hlZBgFIAEoCBIwCgxwdWJsaXNoZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmNyZWF0ZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkYKGExpc3RSZXBvcnRMYXlvdXRzUmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEhYKDnRlbXBsYXRlc19vbmx5GAIgASgIIkYKGUxpc3RSZXBvcnRMYXlvdXRzUmVzcG9uc2USKQoHbGF5b3V0cxgBIAMoCzIYLmNvcGlsb3QudjEuUmVwb3J0TGF5b3V0IkAKFkdldFJlcG9ydExheW91dFJlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCRISCgpsYXlvdXRfa2V5GAIgASgJIkMKF0dldFJlcG9ydExheW91dFJlc3BvbnNlEigKBmxheW91dBgBIAEoCzIYLmNvcGlsb3QudjEuUmVwb3J0TGF5b3V0IncKF1NhdmVSZXBvcnRMYXlvdXRSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSEgoKbGF5b3V0X2tleRgCIAEoCRIMCgRuYW1lGAMgASgJEhEKCWJvZHlfanNvbhgEIAEoCRITCgtpc190ZW1wbGF0ZRgFIAEoCCJEChhTYXZlUmVwb3J0TGF5b3V0UmVzcG9uc2USKAoGbGF5b3V0GAEgASgLMhguY29waWxvdC52MS5SZXBvcnRMYXlvdXQiQwoZRGVsZXRlUmVwb3J0TGF5b3V0UmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEhIKCmxheW91dF9rZXkYAiABKAkiHAoaRGVsZXRlUmVwb3J0TGF5b3V0UmVzcG9uc2UiIAoeTGlzdFJlcG9ydExheW91dFByZXNldHNSZXF1ZXN0IlIKH0xpc3RSZXBvcnRMYXlvdXRQcmVzZXRzUmVzcG9uc2USLwoHcHJlc2V0cxgBIAMoCzIeLmNvcGlsb3QudjEuUmVwb3J0TGF5b3V0UHJlc2V0InwKGVJlbmRlclJlcG9ydExheW91dFJlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCRIRCglib2R5X2pzb24YAiABKAkSEgoKcGVyaW9kX2VuZBgDIAEoCRITCgtwZXJpb2RfZGF5cxgEIAEoBRIPCgdwcmV2aWV3GAUgASgIIkkKGlJlbmRlclJlcG9ydExheW91dFJlc3BvbnNlEgwKBGh0bWwYASABKAkSCwoDY3NzGAIgASgJEhAKCHdhcm5pbmdzGAMgAygJIoEBChxFeHBvcnRSZXBvcnRMYXlvdXRQZGZSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSEgoKbGF5b3V0X2tleRgCIAEoCRISCgpwZXJpb2RfZW5kGAMgASgJEhMKC3BlcmlvZF9kYXlzGAQgASgFEhAKCHNuYXBzaG90GAUgASgIImsKHUV4cG9ydFJlcG9ydExheW91dFBkZlJlc3BvbnNlEg8KB2ZpbGVfaWQYASABKAkSEQoJZmlsZV9uYW1lGAIgASgJEhQKDGNvbnRlbnRfdHlwZRgDIAEoCRIQCgh3YXJuaW5ncxgEIAMoCSIwChpMaXN0UmVwb3J0U25hcHNob3RzUmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJIkwKG0xpc3RSZXBvcnRTbmFwc2hvdHNSZXNwb25zZRItCglzbmFwc2hvdHMYASADKAsyGi5jb3BpbG90LnYxLlJlcG9ydFNuYXBzaG90IksKIVNldFJlcG9ydFNuYXBzaG90UHVibGlzaGVkUmVxdWVzdBITCgtzbmFwc2hvdF9pZBgBIAEoCRIRCglwdWJsaXNoZWQYAiABKAgiUgoiU2V0UmVwb3J0U25hcHNob3RQdWJsaXNoZWRSZXNwb25zZRIsCghzbmFwc2hvdBgBIAEoCzIaLmNvcGlsb3QudjEuUmVwb3J0U25hcHNob3QiQAoZSW1wb3J0UmVwb3J0TGF5b3V0UmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEg8KB2ZpbGVfaWQYAiABKAkiQQoaSW1wb3J0UmVwb3J0TGF5b3V0UmVzcG9uc2USEQoJYm9keV9qc29uGAEgASgJEhAKCHdhcm5pbmdzGAIgAygJIssBCgxUYXNrVGVtcGxhdGUSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIWCg5zb3VyY2VfZmlsZV9pZBgDIAEoCRIVCg1zZWN0aW9uX2NvdW50GAQgASgFEhIKCmNyZWF0ZWRfYnkYBSABKAkSLgoKY3JlYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAi1QEKE1Rhc2tUZW1wbGF0ZVNlY3Rpb24SCgoCaWQYASABKAkSEwoLdGVtcGxhdGVfaWQYAiABKAkSCwoDa2V5GAMgASgJEg8KB3ZlcnNpb24YBCABKAUSEAoIcG9zaXRpb24YBSABKAUSDAoEa2luZBgGIAEoCRINCgV0aXRsZRgHIAEoCRIMCgRodG1sGAggASgJEhIKCmNyZWF0ZWRfYnkYCSABKAkSLgoKY3JlYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiUAoZVXBsb2FkVGFza1RlbXBsYXRlUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSDAoEbmFtZRgCIAEoCRIPCgdmaWxlX2lkGAMgASgJInsKGlVwbG9hZFRhc2tUZW1wbGF0ZVJlc3BvbnNlEioKCHRlbXBsYXRlGAEgASgLMhguY29waWxvdC52MS5UYXNrVGVtcGxhdGUSMQoIc2VjdGlvbnMYAiADKAsyHy5jb3BpbG90LnYxLlRhc2tUZW1wbGF0ZVNlY3Rpb24iMAoYTGlzdFRhc2tUZW1wbGF0ZXNSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSJIChlMaXN0VGFza1RlbXBsYXRlc1Jlc3BvbnNlEisKCXRlbXBsYXRlcxgBIAMoCzIYLmNvcGlsb3QudjEuVGFza1RlbXBsYXRlIkwKH0xpc3RUYXNrVGVtcGxhdGVTZWN0aW9uc1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhMKC3RlbXBsYXRlX2lkGAIgASgJIlUKIExpc3RUYXNrVGVtcGxhdGVTZWN0aW9uc1Jlc3BvbnNlEjEKCHNlY3Rpb25zGAEgAygLMh8uY29waWxvdC52MS5UYXNrVGVtcGxhdGVTZWN0aW9uIpEBCiBVcGRhdGVUYXNrVGVtcGxhdGVTZWN0aW9uUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEwoLdGVtcGxhdGVfaWQYAiABKAkSCwoDa2V5GAMgASgJEg0KBXRpdGxlGAQgASgJEgwKBGh0bWwYBSABKAkSGAoQZXhwZWN0ZWRfdmVyc2lvbhgGIAEoBSJVCiFVcGRhdGVUYXNrVGVtcGxhdGVTZWN0aW9uUmVzcG9uc2USMAoHc2VjdGlvbhgBIAEoCzIfLmNvcGlsb3QudjEuVGFza1RlbXBsYXRlU2VjdGlvbiJtCiFQcmV2aWV3VGFza1RlbXBsYXRlU2VjdGlvblJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhMKC3RlbXBsYXRlX2lkGAIgASgJEgsKA2tleRgDIAEoCRIQCghpdGVtX2lkcxgEIAMoCSIyCiJQcmV2aWV3VGFza1RlbXBsYXRlU2VjdGlvblJlc3BvbnNlEgwKBGh0bWwYASABKAkiUwoURXhwb3J0VGFza1BkZlJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhMKC3RlbXBsYXRlX2lkGAIgASgJEhAKCGl0ZW1faWRzGAMgAygJIlEKFUV4cG9ydFRhc2tQZGZSZXNwb25zZRIPCgdmaWxlX2lkGAEgASgJEhEKCWZpbGVfbmFtZRgCIAEoCRIUCgxjb250ZW50X3R5cGUYAyABKAkijgEKHkV4cG9ydFRhc2tQcm9qZWN0UmVwb3J0UmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEgwKBGtpbmQYAiABKAkSFAoMaXRlcmF0aW9uX2lkGAMgASgJEg8KB3ZpZXdfaWQYBCABKAkSEwoLdGVtcGxhdGVfaWQYBSABKAkSDgoGbGFiZWxzGAYgAygJIlsKH0V4cG9ydFRhc2tQcm9qZWN0UmVwb3J0UmVzcG9uc2USDwoHZmlsZV9pZBgBIAEoCRIRCglmaWxlX25hbWUYAiABKAkSFAoMY29udGVudF90eXBlGAMgASgJIm8KElNwcmludFJlcG9ydFNwcmludBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhEKCXN0YXJ0c19vbhgDIAEoCRIPCgdlbmRzX29uGAQgASgJEg0KBXN0YXRlGAUgASgJEgwKBGdvYWwYBiABKAki7gIKEFNwcmludFJlcG9ydEl0ZW0SCgoCaWQYASABKAkSCwoDa2V5GAIgASgJEg0KBXRpdGxlGAMgASgJEg4KBnN0YXR1cxgEIAEoCRIXCg9zdGF0dXNfY2F0ZWdvcnkYBSABKAkSEAoIYXNzaWduZWUYBiABKAkSDgoGbGFiZWxzGAcgAygJEhgKEGhhc19zdG9yeV9wb2ludHMYCCABKAgSFAoMc3RvcnlfcG9pbnRzGAkgASgBEg0KBWhvdXJzGAogASgBEhAKCHByb2dyZXNzGAsgASgFEhAKCHJlbGVhc2VkGAwgASgIEg4KBnJlYXNvbhgNIAEoCRIUCgxyZWxlYXNlX25vdGUYDiABKAkSFwoPcmVsZWFzZV92ZXJzaW9uGA8gASgJEhUKDXJlbGVhc2VfdGl0bGUYECABKAkSLgoKcmVsZWFzZV9hdBgRIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiMwoQU3ByaW50UmVwb3J0UmlzaxIMCgRjb2RlGAEgASgJEhEKCWl0ZW1fa2V5cxgCIAMoCSI/ChZHZXRTcHJpbnRSZXBvcnRSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSEQoJc3ByaW50X2lkGAIgASgJIpsCChdHZXRTcHJpbnRSZXBvcnRSZXNwb25zZRIuCgZzcHJpbnQYASABKAsyHi5jb3BpbG90LnYxLlNwcmludFJlcG9ydFNwcmludBIvCgdzcHJpbnRzGAIgAygLMh4uY29waWxvdC52MS5TcHJpbnRSZXBvcnRTcHJpbnQSKwoFaXRlbXMYAyADKAsyHC5jb3BpbG90LnYxLlNwcmludFJlcG9ydEl0ZW0SKwoFcmlza3MYBCADKAsyHC5jb3BpbG90LnYxLlNwcmludFJlcG9ydFJpc2sSEwoLbmV4dF9zcHJpbnQYBSABKAkSMAoMZ2VuZXJhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJEChtTbmFwc2hvdFNwcmludFJlcG9ydFJlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCRIRCglzcHJpbnRfaWQYAiABKAkiTAocU25hcHNob3RTcHJpbnRSZXBvcnRSZXNwb25zZRIsCghzbmFwc2hvdBgBIAEoCzIaLmNvcGlsb3QudjEuUmVwb3J0U25hcHNob3QiLAoZR2V0VGFza1JlbGVhc2VOb3RlUmVxdWVzdBIPCgdpdGVtX2lkGAEgASgJIioKGkdldFRhc2tSZWxlYXNlTm90ZVJlc3BvbnNlEgwKBG5vdGUYASABKAkiOgoZU2V0VGFza1JlbGVhc2VOb3RlUmVxdWVzdBIPCgdpdGVtX2lkGAEgASgJEgwKBG5vdGUYAiABKAkiKgoaU2V0VGFza1JlbGVhc2VOb3RlUmVzcG9uc2USDAoEbm90ZRgBIAEoCSJLChRTZXRTcHJpbnRHb2FsUmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEhEKCXNwcmludF9pZBgCIAEoCRIMCgRnb2FsGAMgASgJIiUKFVNldFNwcmludEdvYWxSZXNwb25zZRIMCgRnb2FsGAEgASgJIq0BCg5SZXBvcnRUZW1wbGF0ZRIKCgJpZBgBIAEoCRIMCgRraW5kGAIgASgJEgwKBG5hbWUYAyABKAkSEwoLY29uZmlnX2pzb24YBCABKAkSLgoKY3JlYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiHAoaTGlzdFJlcG9ydFRlbXBsYXRlc1JlcXVlc3QiTAobTGlzdFJlcG9ydFRlbXBsYXRlc1Jlc3BvbnNlEi0KCXRlbXBsYXRlcxgBIAMoCzIaLmNvcGlsb3QudjEuUmVwb3J0VGVtcGxhdGUiWAoZU2F2ZVJlcG9ydFRlbXBsYXRlUmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRraW5kGAIgASgJEgwKBG5hbWUYAyABKAkSEwoLY29uZmlnX2pzb24YBCABKAkiSgoaU2F2ZVJlcG9ydFRlbXBsYXRlUmVzcG9uc2USLAoIdGVtcGxhdGUYASABKAsyGi5jb3BpbG90LnYxLlJlcG9ydFRlbXBsYXRlIikKG0RlbGV0ZVJlcG9ydFRlbXBsYXRlUmVxdWVzdBIKCgJpZBgBIAEoCSIeChxEZWxldGVSZXBvcnRUZW1wbGF0ZVJlc3BvbnNlMsYUChNUYXNrc1JlcG9ydHNTZXJ2aWNlEmMKElVwbG9hZFRhc2tUZW1wbGF0ZRIlLmNvcGlsb3QudjEuVXBsb2FkVGFza1RlbXBsYXRlUmVxdWVzdBomLmNvcGlsb3QudjEuVXBsb2FkVGFza1RlbXBsYXRlUmVzcG9uc2USYAoRTGlzdFRhc2tUZW1wbGF0ZXMSJC5jb3BpbG90LnYxLkxpc3RUYXNrVGVtcGxhdGVzUmVxdWVzdBolLmNvcGlsb3QudjEuTGlzdFRhc2tUZW1wbGF0ZXNSZXNwb25zZRJ1ChhMaXN0VGFza1RlbXBsYXRlU2VjdGlvbnMSKy5jb3BpbG90LnYxLkxpc3RUYXNrVGVtcGxhdGVTZWN0aW9uc1JlcXVlc3QaLC5jb3BpbG90LnYxLkxpc3RUYXNrVGVtcGxhdGVTZWN0aW9uc1Jlc3BvbnNlEngKGVVwZGF0ZVRhc2tUZW1wbGF0ZVNlY3Rpb24SLC5jb3BpbG90LnYxLlVwZGF0ZVRhc2tUZW1wbGF0ZVNlY3Rpb25SZXF1ZXN0Gi0uY29waWxvdC52MS5VcGRhdGVUYXNrVGVtcGxhdGVTZWN0aW9uUmVzcG9uc2USewoaUHJldmlld1Rhc2tUZW1wbGF0ZVNlY3Rpb24SLS5jb3BpbG90LnYxLlByZXZpZXdUYXNrVGVtcGxhdGVTZWN0aW9uUmVxdWVzdBouLmNvcGlsb3QudjEuUHJldmlld1Rhc2tUZW1wbGF0ZVNlY3Rpb25SZXNwb25zZRJUCg1FeHBvcnRUYXNrUGRmEiAuY29waWxvdC52MS5FeHBvcnRUYXNrUGRmUmVxdWVzdBohLmNvcGlsb3QudjEuRXhwb3J0VGFza1BkZlJlc3BvbnNlEnIKF0V4cG9ydFRhc2tQcm9qZWN0UmVwb3J0EiouY29waWxvdC52MS5FeHBvcnRUYXNrUHJvamVjdFJlcG9ydFJlcXVlc3QaKy5jb3BpbG90LnYxLkV4cG9ydFRhc2tQcm9qZWN0UmVwb3J0UmVzcG9uc2USYAoRTGlzdFJlcG9ydExheW91dHMSJC5jb3BpbG90LnYxLkxpc3RSZXBvcnRMYXlvdXRzUmVxdWVzdBolLmNvcGlsb3QudjEuTGlzdFJlcG9ydExheW91dHNSZXNwb25zZRJaCg9HZXRSZXBvcnRMYXlvdXQSIi5jb3BpbG90LnYxLkdldFJlcG9ydExheW91dFJlcXVlc3QaIy5jb3BpbG90LnYxLkdldFJlcG9ydExheW91dFJlc3BvbnNlEl0KEFNhdmVSZXBvcnRMYXlvdXQSIy5jb3BpbG90LnYxLlNhdmVSZXBvcnRMYXlvdXRSZXF1ZXN0GiQuY29waWxvdC52MS5TYXZlUmVwb3J0TGF5b3V0UmVzcG9uc2USYwoSRGVsZXRlUmVwb3J0TGF5b3V0EiUuY29waWxvdC52MS5EZWxldGVSZXBvcnRMYXlvdXRSZXF1ZXN0GiYuY29waWxvdC52MS5EZWxldGVSZXBvcnRMYXlvdXRSZXNwb25zZRJyChdMaXN0UmVwb3J0TGF5b3V0UHJlc2V0cxIqLmNvcGlsb3QudjEuTGlzdFJlcG9ydExheW91dFByZXNldHNSZXF1ZXN0GisuY29waWxvdC52MS5MaXN0UmVwb3J0TGF5b3V0UHJlc2V0c1Jlc3BvbnNlEmMKElJlbmRlclJlcG9ydExheW91dBIlLmNvcGlsb3QudjEuUmVuZGVyUmVwb3J0TGF5b3V0UmVxdWVzdBomLmNvcGlsb3QudjEuUmVuZGVyUmVwb3J0TGF5b3V0UmVzcG9uc2USbAoVRXhwb3J0UmVwb3J0TGF5b3V0UGRmEiguY29waWxvdC52MS5FeHBvcnRSZXBvcnRMYXlvdXRQZGZSZXF1ZXN0GikuY29waWxvdC52MS5FeHBvcnRSZXBvcnRMYXlvdXRQZGZSZXNwb25zZRJmChNMaXN0UmVwb3J0U25hcHNob3RzEiYuY29waWxvdC52MS5MaXN0UmVwb3J0U25hcHNob3RzUmVxdWVzdBonLmNvcGlsb3QudjEuTGlzdFJlcG9ydFNuYXBzaG90c1Jlc3BvbnNlEnsKGlNldFJlcG9ydFNuYXBzaG90UHVibGlzaGVkEi0uY29waWxvdC52MS5TZXRSZXBvcnRTbmFwc2hvdFB1Ymxpc2hlZFJlcXVlc3QaLi5jb3BpbG90LnYxLlNldFJlcG9ydFNuYXBzaG90UHVibGlzaGVkUmVzcG9uc2USYwoSSW1wb3J0UmVwb3J0TGF5b3V0EiUuY29waWxvdC52MS5JbXBvcnRSZXBvcnRMYXlvdXRSZXF1ZXN0GiYuY29waWxvdC52MS5JbXBvcnRSZXBvcnRMYXlvdXRSZXNwb25zZRJaCg9HZXRTcHJpbnRSZXBvcnQSIi5jb3BpbG90LnYxLkdldFNwcmludFJlcG9ydFJlcXVlc3QaIy5jb3BpbG90LnYxLkdldFNwcmludFJlcG9ydFJlc3BvbnNlEmkKFFNuYXBzaG90U3ByaW50UmVwb3J0EicuY29waWxvdC52MS5TbmFwc2hvdFNwcmludFJlcG9ydFJlcXVlc3QaKC5jb3BpbG90LnYxLlNuYXBzaG90U3ByaW50UmVwb3J0UmVzcG9uc2USYwoSR2V0VGFza1JlbGVhc2VOb3RlEiUuY29waWxvdC52MS5HZXRUYXNrUmVsZWFzZU5vdGVSZXF1ZXN0GiYuY29waWxvdC52MS5HZXRUYXNrUmVsZWFzZU5vdGVSZXNwb25zZRJjChJTZXRUYXNrUmVsZWFzZU5vdGUSJS5jb3BpbG90LnYxLlNldFRhc2tSZWxlYXNlTm90ZVJlcXVlc3QaJi5jb3BpbG90LnYxLlNldFRhc2tSZWxlYXNlTm90ZVJlc3BvbnNlElQKDVNldFNwcmludEdvYWwSIC5jb3BpbG90LnYxLlNldFNwcmludEdvYWxSZXF1ZXN0GiEuY29waWxvdC52MS5TZXRTcHJpbnRHb2FsUmVzcG9uc2USZgoTTGlzdFJlcG9ydFRlbXBsYXRlcxImLmNvcGlsb3QudjEuTGlzdFJlcG9ydFRlbXBsYXRlc1JlcXVlc3QaJy5jb3BpbG90LnYxLkxpc3RSZXBvcnRUZW1wbGF0ZXNSZXNwb25zZRJjChJTYXZlUmVwb3J0VGVtcGxhdGUSJS5jb3BpbG90LnYxLlNhdmVSZXBvcnRUZW1wbGF0ZVJlcXVlc3QaJi5jb3BpbG90LnYxLlNhdmVSZXBvcnRUZW1wbGF0ZVJlc3BvbnNlEmkKFERlbGV0ZVJlcG9ydFRlbXBsYXRlEicuY29waWxvdC52MS5EZWxldGVSZXBvcnRUZW1wbGF0ZVJlcXVlc3QaKC5jb3BpbG90LnYxLkRlbGV0ZVJlcG9ydFRlbXBsYXRlUmVzcG9uc2VCF6oCFENvcGlsb3QuQ29udHJhY3RzLlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * Plan 13 D33: a declarative report layout. Every save is a new version of layout_key; reads return the latest version.
@@ -1110,6 +1110,557 @@ export const ExportTaskProjectReportResponseSchema: GenMessage<ExportTaskProject
   messageDesc(file_copilot_v1_tasks_reports, 38);
 
 /**
+ * Plan 13 W9: a sprint of the project with its goal.
+ *
+ * @generated from message copilot.v1.SprintReportSprint
+ */
+export type SprintReportSprint = Message<"copilot.v1.SprintReportSprint"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * YYYY-MM-DD
+   *
+   * @generated from field: string starts_on = 3;
+   */
+  startsOn: string;
+
+  /**
+   * YYYY-MM-DD
+   *
+   * @generated from field: string ends_on = 4;
+   */
+  endsOn: string;
+
+  /**
+   * @generated from field: string state = 5;
+   */
+  state: string;
+
+  /**
+   * @generated from field: string goal = 6;
+   */
+  goal: string;
+};
+
+/**
+ * Describes the message copilot.v1.SprintReportSprint.
+ * Use `create(SprintReportSprintSchema)` to create a new message.
+ */
+export const SprintReportSprintSchema: GenMessage<SprintReportSprint> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 39);
+
+/**
+ * One task of the sprint. reason is empty when released, else one of blocked, in_review, failed_qa, carried_over,
+ * no_release, release_draft, released_later, in_progress, not_started.
+ *
+ * @generated from message copilot.v1.SprintReportItem
+ */
+export type SprintReportItem = Message<"copilot.v1.SprintReportItem"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string key = 2;
+   */
+  key: string;
+
+  /**
+   * @generated from field: string title = 3;
+   */
+  title: string;
+
+  /**
+   * @generated from field: string status = 4;
+   */
+  status: string;
+
+  /**
+   * @generated from field: string status_category = 5;
+   */
+  statusCategory: string;
+
+  /**
+   * @generated from field: string assignee = 6;
+   */
+  assignee: string;
+
+  /**
+   * @generated from field: repeated string labels = 7;
+   */
+  labels: string[];
+
+  /**
+   * @generated from field: bool has_story_points = 8;
+   */
+  hasStoryPoints: boolean;
+
+  /**
+   * @generated from field: double story_points = 9;
+   */
+  storyPoints: number;
+
+  /**
+   * @generated from field: double hours = 10;
+   */
+  hours: number;
+
+  /**
+   * @generated from field: int32 progress = 11;
+   */
+  progress: number;
+
+  /**
+   * @generated from field: bool released = 12;
+   */
+  released: boolean;
+
+  /**
+   * @generated from field: string reason = 13;
+   */
+  reason: string;
+
+  /**
+   * @generated from field: string release_note = 14;
+   */
+  releaseNote: string;
+
+  /**
+   * @generated from field: string release_version = 15;
+   */
+  releaseVersion: string;
+
+  /**
+   * @generated from field: string release_title = 16;
+   */
+  releaseTitle: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp release_at = 17;
+   */
+  releaseAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.SprintReportItem.
+ * Use `create(SprintReportItemSchema)` to create a new message.
+ */
+export const SprintReportItemSchema: GenMessage<SprintReportItem> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 40);
+
+/**
+ * @generated from message copilot.v1.SprintReportRisk
+ */
+export type SprintReportRisk = Message<"copilot.v1.SprintReportRisk"> & {
+  /**
+   * @generated from field: string code = 1;
+   */
+  code: string;
+
+  /**
+   * @generated from field: repeated string item_keys = 2;
+   */
+  itemKeys: string[];
+};
+
+/**
+ * Describes the message copilot.v1.SprintReportRisk.
+ * Use `create(SprintReportRiskSchema)` to create a new message.
+ */
+export const SprintReportRiskSchema: GenMessage<SprintReportRisk> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 41);
+
+/**
+ * Live data computed from the current tasks on every call. An empty sprint_id picks the active sprint.
+ *
+ * @generated from message copilot.v1.GetSprintReportRequest
+ */
+export type GetSprintReportRequest = Message<"copilot.v1.GetSprintReportRequest"> & {
+  /**
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+
+  /**
+   * @generated from field: string sprint_id = 2;
+   */
+  sprintId: string;
+};
+
+/**
+ * Describes the message copilot.v1.GetSprintReportRequest.
+ * Use `create(GetSprintReportRequestSchema)` to create a new message.
+ */
+export const GetSprintReportRequestSchema: GenMessage<GetSprintReportRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 42);
+
+/**
+ * @generated from message copilot.v1.GetSprintReportResponse
+ */
+export type GetSprintReportResponse = Message<"copilot.v1.GetSprintReportResponse"> & {
+  /**
+   * @generated from field: copilot.v1.SprintReportSprint sprint = 1;
+   */
+  sprint?: SprintReportSprint | undefined;
+
+  /**
+   * @generated from field: repeated copilot.v1.SprintReportSprint sprints = 2;
+   */
+  sprints: SprintReportSprint[];
+
+  /**
+   * @generated from field: repeated copilot.v1.SprintReportItem items = 3;
+   */
+  items: SprintReportItem[];
+
+  /**
+   * @generated from field: repeated copilot.v1.SprintReportRisk risks = 4;
+   */
+  risks: SprintReportRisk[];
+
+  /**
+   * @generated from field: string next_sprint = 5;
+   */
+  nextSprint: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp generated_at = 6;
+   */
+  generatedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.GetSprintReportResponse.
+ * Use `create(GetSprintReportResponseSchema)` to create a new message.
+ */
+export const GetSprintReportResponseSchema: GenMessage<GetSprintReportResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 43);
+
+/**
+ * Needs the write role; stores the live data as a snapshot with layout_key "sprint-report".
+ *
+ * @generated from message copilot.v1.SnapshotSprintReportRequest
+ */
+export type SnapshotSprintReportRequest = Message<"copilot.v1.SnapshotSprintReportRequest"> & {
+  /**
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+
+  /**
+   * @generated from field: string sprint_id = 2;
+   */
+  sprintId: string;
+};
+
+/**
+ * Describes the message copilot.v1.SnapshotSprintReportRequest.
+ * Use `create(SnapshotSprintReportRequestSchema)` to create a new message.
+ */
+export const SnapshotSprintReportRequestSchema: GenMessage<SnapshotSprintReportRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 44);
+
+/**
+ * @generated from message copilot.v1.SnapshotSprintReportResponse
+ */
+export type SnapshotSprintReportResponse = Message<"copilot.v1.SnapshotSprintReportResponse"> & {
+  /**
+   * @generated from field: copilot.v1.ReportSnapshot snapshot = 1;
+   */
+  snapshot?: ReportSnapshot | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.SnapshotSprintReportResponse.
+ * Use `create(SnapshotSprintReportResponseSchema)` to create a new message.
+ */
+export const SnapshotSprintReportResponseSchema: GenMessage<SnapshotSprintReportResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 45);
+
+/**
+ * @generated from message copilot.v1.GetTaskReleaseNoteRequest
+ */
+export type GetTaskReleaseNoteRequest = Message<"copilot.v1.GetTaskReleaseNoteRequest"> & {
+  /**
+   * @generated from field: string item_id = 1;
+   */
+  itemId: string;
+};
+
+/**
+ * Describes the message copilot.v1.GetTaskReleaseNoteRequest.
+ * Use `create(GetTaskReleaseNoteRequestSchema)` to create a new message.
+ */
+export const GetTaskReleaseNoteRequestSchema: GenMessage<GetTaskReleaseNoteRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 46);
+
+/**
+ * @generated from message copilot.v1.GetTaskReleaseNoteResponse
+ */
+export type GetTaskReleaseNoteResponse = Message<"copilot.v1.GetTaskReleaseNoteResponse"> & {
+  /**
+   * @generated from field: string note = 1;
+   */
+  note: string;
+};
+
+/**
+ * Describes the message copilot.v1.GetTaskReleaseNoteResponse.
+ * Use `create(GetTaskReleaseNoteResponseSchema)` to create a new message.
+ */
+export const GetTaskReleaseNoteResponseSchema: GenMessage<GetTaskReleaseNoteResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 47);
+
+/**
+ * The "why not released" note of a task; needs the write role in its project.
+ *
+ * @generated from message copilot.v1.SetTaskReleaseNoteRequest
+ */
+export type SetTaskReleaseNoteRequest = Message<"copilot.v1.SetTaskReleaseNoteRequest"> & {
+  /**
+   * @generated from field: string item_id = 1;
+   */
+  itemId: string;
+
+  /**
+   * @generated from field: string note = 2;
+   */
+  note: string;
+};
+
+/**
+ * Describes the message copilot.v1.SetTaskReleaseNoteRequest.
+ * Use `create(SetTaskReleaseNoteRequestSchema)` to create a new message.
+ */
+export const SetTaskReleaseNoteRequestSchema: GenMessage<SetTaskReleaseNoteRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 48);
+
+/**
+ * @generated from message copilot.v1.SetTaskReleaseNoteResponse
+ */
+export type SetTaskReleaseNoteResponse = Message<"copilot.v1.SetTaskReleaseNoteResponse"> & {
+  /**
+   * @generated from field: string note = 1;
+   */
+  note: string;
+};
+
+/**
+ * Describes the message copilot.v1.SetTaskReleaseNoteResponse.
+ * Use `create(SetTaskReleaseNoteResponseSchema)` to create a new message.
+ */
+export const SetTaskReleaseNoteResponseSchema: GenMessage<SetTaskReleaseNoteResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 49);
+
+/**
+ * @generated from message copilot.v1.SetSprintGoalRequest
+ */
+export type SetSprintGoalRequest = Message<"copilot.v1.SetSprintGoalRequest"> & {
+  /**
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+
+  /**
+   * @generated from field: string sprint_id = 2;
+   */
+  sprintId: string;
+
+  /**
+   * @generated from field: string goal = 3;
+   */
+  goal: string;
+};
+
+/**
+ * Describes the message copilot.v1.SetSprintGoalRequest.
+ * Use `create(SetSprintGoalRequestSchema)` to create a new message.
+ */
+export const SetSprintGoalRequestSchema: GenMessage<SetSprintGoalRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 50);
+
+/**
+ * @generated from message copilot.v1.SetSprintGoalResponse
+ */
+export type SetSprintGoalResponse = Message<"copilot.v1.SetSprintGoalResponse"> & {
+  /**
+   * @generated from field: string goal = 1;
+   */
+  goal: string;
+};
+
+/**
+ * Describes the message copilot.v1.SetSprintGoalResponse.
+ * Use `create(SetSprintGoalResponseSchema)` to create a new message.
+ */
+export const SetSprintGoalResponseSchema: GenMessage<SetSprintGoalResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 51);
+
+/**
+ * A saved report template of the caller. kind: sprint | weekly | release_notes; config_json is the editor options.
+ *
+ * @generated from message copilot.v1.ReportTemplate
+ */
+export type ReportTemplate = Message<"copilot.v1.ReportTemplate"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string kind = 2;
+   */
+  kind: string;
+
+  /**
+   * @generated from field: string name = 3;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string config_json = 4;
+   */
+  configJson: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 5;
+   */
+  createdAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp updated_at = 6;
+   */
+  updatedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.ReportTemplate.
+ * Use `create(ReportTemplateSchema)` to create a new message.
+ */
+export const ReportTemplateSchema: GenMessage<ReportTemplate> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 52);
+
+/**
+ * @generated from message copilot.v1.ListReportTemplatesRequest
+ */
+export type ListReportTemplatesRequest = Message<"copilot.v1.ListReportTemplatesRequest"> & {
+};
+
+/**
+ * Describes the message copilot.v1.ListReportTemplatesRequest.
+ * Use `create(ListReportTemplatesRequestSchema)` to create a new message.
+ */
+export const ListReportTemplatesRequestSchema: GenMessage<ListReportTemplatesRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 53);
+
+/**
+ * @generated from message copilot.v1.ListReportTemplatesResponse
+ */
+export type ListReportTemplatesResponse = Message<"copilot.v1.ListReportTemplatesResponse"> & {
+  /**
+   * @generated from field: repeated copilot.v1.ReportTemplate templates = 1;
+   */
+  templates: ReportTemplate[];
+};
+
+/**
+ * Describes the message copilot.v1.ListReportTemplatesResponse.
+ * Use `create(ListReportTemplatesResponseSchema)` to create a new message.
+ */
+export const ListReportTemplatesResponseSchema: GenMessage<ListReportTemplatesResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 54);
+
+/**
+ * An empty id creates a new template.
+ *
+ * @generated from message copilot.v1.SaveReportTemplateRequest
+ */
+export type SaveReportTemplateRequest = Message<"copilot.v1.SaveReportTemplateRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string kind = 2;
+   */
+  kind: string;
+
+  /**
+   * @generated from field: string name = 3;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string config_json = 4;
+   */
+  configJson: string;
+};
+
+/**
+ * Describes the message copilot.v1.SaveReportTemplateRequest.
+ * Use `create(SaveReportTemplateRequestSchema)` to create a new message.
+ */
+export const SaveReportTemplateRequestSchema: GenMessage<SaveReportTemplateRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 55);
+
+/**
+ * @generated from message copilot.v1.SaveReportTemplateResponse
+ */
+export type SaveReportTemplateResponse = Message<"copilot.v1.SaveReportTemplateResponse"> & {
+  /**
+   * @generated from field: copilot.v1.ReportTemplate template = 1;
+   */
+  template?: ReportTemplate | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.SaveReportTemplateResponse.
+ * Use `create(SaveReportTemplateResponseSchema)` to create a new message.
+ */
+export const SaveReportTemplateResponseSchema: GenMessage<SaveReportTemplateResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 56);
+
+/**
+ * @generated from message copilot.v1.DeleteReportTemplateRequest
+ */
+export type DeleteReportTemplateRequest = Message<"copilot.v1.DeleteReportTemplateRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message copilot.v1.DeleteReportTemplateRequest.
+ * Use `create(DeleteReportTemplateRequestSchema)` to create a new message.
+ */
+export const DeleteReportTemplateRequestSchema: GenMessage<DeleteReportTemplateRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 57);
+
+/**
+ * @generated from message copilot.v1.DeleteReportTemplateResponse
+ */
+export type DeleteReportTemplateResponse = Message<"copilot.v1.DeleteReportTemplateResponse"> & {
+};
+
+/**
+ * Describes the message copilot.v1.DeleteReportTemplateResponse.
+ * Use `create(DeleteReportTemplateResponseSchema)` to create a new message.
+ */
+export const DeleteReportTemplateResponseSchema: GenMessage<DeleteReportTemplateResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_reports, 58);
+
+/**
  * Task reports (C-57, W4): a DOCX template (uploaded first with FilesService.Upload) is cut into sections; every section
  * edit is a new immutable version; an export renders the latest versions with the chosen tasks and returns a PDF file.
  * Every call fails with TASKS_FEATURE_DISABLED until both the "tasks" and "tasks-reports" policies are enabled.
@@ -1252,6 +1803,70 @@ export const TasksReportsService: GenService<{
     methodKind: "unary";
     input: typeof ImportReportLayoutRequestSchema;
     output: typeof ImportReportLayoutResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.TasksReportsService.GetSprintReport
+   */
+  getSprintReport: {
+    methodKind: "unary";
+    input: typeof GetSprintReportRequestSchema;
+    output: typeof GetSprintReportResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.TasksReportsService.SnapshotSprintReport
+   */
+  snapshotSprintReport: {
+    methodKind: "unary";
+    input: typeof SnapshotSprintReportRequestSchema;
+    output: typeof SnapshotSprintReportResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.TasksReportsService.GetTaskReleaseNote
+   */
+  getTaskReleaseNote: {
+    methodKind: "unary";
+    input: typeof GetTaskReleaseNoteRequestSchema;
+    output: typeof GetTaskReleaseNoteResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.TasksReportsService.SetTaskReleaseNote
+   */
+  setTaskReleaseNote: {
+    methodKind: "unary";
+    input: typeof SetTaskReleaseNoteRequestSchema;
+    output: typeof SetTaskReleaseNoteResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.TasksReportsService.SetSprintGoal
+   */
+  setSprintGoal: {
+    methodKind: "unary";
+    input: typeof SetSprintGoalRequestSchema;
+    output: typeof SetSprintGoalResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.TasksReportsService.ListReportTemplates
+   */
+  listReportTemplates: {
+    methodKind: "unary";
+    input: typeof ListReportTemplatesRequestSchema;
+    output: typeof ListReportTemplatesResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.TasksReportsService.SaveReportTemplate
+   */
+  saveReportTemplate: {
+    methodKind: "unary";
+    input: typeof SaveReportTemplateRequestSchema;
+    output: typeof SaveReportTemplateResponseSchema;
+  },
+  /**
+   * @generated from rpc copilot.v1.TasksReportsService.DeleteReportTemplate
+   */
+  deleteReportTemplate: {
+    methodKind: "unary";
+    input: typeof DeleteReportTemplateRequestSchema;
+    output: typeof DeleteReportTemplateResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_copilot_v1_tasks_reports, 0);
