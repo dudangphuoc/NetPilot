@@ -59,8 +59,8 @@ public static class TasksItemDeleteScenarios
         JiraSyncRunRow? run = null;
         var runner = f.Get<JiraRunner>();
         var before = jira.Queries.Count;
-        var until = DateTime.UtcNow.AddSeconds(60);
-        while (run is null && DateTime.UtcNow < until)
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        while (run is null && watch.Elapsed < TimeSpan.FromSeconds(60))
         {
             var claim = await runner.ClaimAsync(CancellationToken.None);
             if (claim is null)
