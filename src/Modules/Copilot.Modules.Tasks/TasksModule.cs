@@ -49,7 +49,6 @@ public sealed class TasksModule : IHarnessModule
         services.TryAddScoped<ITaskReleaseSource, EmptyTaskReleaseSource>();
         services.TryAddScoped<ITaskExporter, EmptyTaskExporter>();
         services.TryAddScoped<ITaskDocumentExporter, EmptyTaskDocumentExporter>();
-        services.AddSingleton<TaskToolRunner>();
         services.AddSingleton(TaskTools.Plugin);
         services.AddSingleton<AITool>(sp => TaskTools.List(sp.GetRequiredService<TaskToolRunner>()));
         services.AddSingleton<AITool>(sp => TaskTools.Get(sp.GetRequiredService<TaskToolRunner>()));
@@ -60,6 +59,7 @@ public sealed class TasksModule : IHarnessModule
         services.AddSingleton<AITool>(sp => TaskTools.WorklogAdd(sp.GetRequiredService<TaskToolRunner>(), sp.GetRequiredService<IClock>()));
         services.AddSingleton<AITool>(sp => TaskTools.Fields(sp.GetRequiredService<TaskToolRunner>()));
         services.AddSingleton<AITool>(sp => TaskTools.Insights(sp.GetRequiredService<TaskToolRunner>()));
+        services.AddProjectTaskTools();
         services.AddTaskHandover();
         services.AddProjectDuplicates();
         services.AddGeneratedHandlers();

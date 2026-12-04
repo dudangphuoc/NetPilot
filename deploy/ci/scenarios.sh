@@ -43,7 +43,7 @@ case "${1:?stage}" in
         && [ -n "$d" ] && [ "$(docker exec "$PG" psql -U copilot -d "$d" -Atc 'SELECT count(*) FROM platform.migrations' 2>/dev/null)" = "$n" ]; do sleep 1; done
       docker run -d --label "$LABEL" --name "$HOST" --network "$NET" -v "$C:$C" -w "$C/ws/scn" "${files[@]}" \
         -e ConnectionStrings__Copilot="Host=$PG;Port=5432;Username=copilot;Password=$PW;Database=$d" -e Urls=http://0.0.0.0:8080 \
-        -e Security__TokenPepper="$(openssl rand -hex 32)" -e Security__SecretKeys="1:$(openssl rand -base64 32)" \
+        -e Security__TokenPepper=scenario-pepper-0123456789-0123456789 -e Security__SecretKeys="1:$(openssl rand -base64 32)" \
         -e Providers__Default__Endpoint="http://$OL:11434/v1" -e Providers__Default__ApiKey=ollama -e Sandbox__Url="http://$SB:8090/" \
         "$IMG" dotnet src/Hosts/Copilot.Server/bin/Debug/net11.0/copilot-server.dll >/dev/null
       docker network connect "$SNET" "$HOST"

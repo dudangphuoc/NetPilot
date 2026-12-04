@@ -6,6 +6,7 @@ using Copilot.Harness;
 using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.Access;
 using Copilot.Modules.Tasks.Persistence;
+using Copilot.Modules.Tasks.Projects;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -26,6 +27,43 @@ public sealed class TaskToolRunner(IServiceScopeFactory scopes)
             if (found is null) return Error("TASKS_PROJECT_NOT_FOUND: this workspace is not a task project");
             var project = await sp.GetRequiredService<ProjectAccess>().RequireAsync(found.Id, ProjectRole.Read, ct);
             return Json(await body(sp.GetRequiredService<IMediator>(), project));
+        }
+        catch (ValidationException e)
+        {
+            return Error($"{e.Reason}: {string.Join("; ", e.Metadata.Select(kv => $"{kv.Key}: {kv.Value}"))}");
+        }
+        catch (AppException e)
+        {
+            return Error($"{e.Reason}: {e.Message}");
+        }
+    }
+
+    public Task<JsonElement> RunUserAsync(AIFunctionArguments args, Func<IMediator, Task<JsonObject>> body, CancellationToken ct) =>
+        RunScopedAsync(args, (_, m) => body(m), ct);
+
+    public Task<JsonElement> RunProjectAsync(AIFunctionArguments args, string project, Func<IServiceProvider, IMediator, ProjectDetailRow, Task<JsonObject>> body,
+        CancellationToken ct) =>
+        RunScopedAsync(args, async (sp, m) =>
+        {
+            var projects = await m.Query(new ListTaskProjectsQuery(), ct);
+            var key = project.Trim();
+            var found = key.Length == 0
+                ? projects.Count == 1 ? projects[0] : throw new ValidationException(new Dictionary<string, string> { ["project"] = "Pass a project id or key; call list_projects" })
+                : projects.FirstOrDefault(p => p.Id.ToString() == key || string.Equals(p.Key, key, StringComparison.OrdinalIgnoreCase))
+                    ?? throw ProjectAccess.NotFound();
+            return await body(sp, m, found.Detail);
+        }, ct);
+
+    private async Task<JsonElement> RunScopedAsync(AIFunctionArguments args, Func<IServiceProvider, IMediator, Task<JsonObject>> body, CancellationToken ct)
+    {
+        var scope = args.Context?.TryGetValue(ProviderScope.Key, out var v) == true && v is ProviderScope s ? s : ProviderScope.Instance;
+        if (scope.UserId is not { } user) return Error("task tools need a signed-in user");
+        await using var services = scopes.CreateAsyncScope();
+        var sp = services.ServiceProvider;
+        sp.GetRequiredService<CurrentUser>().SignIn(user, false, scope.WorkspaceId);
+        try
+        {
+            return Json(await body(sp, sp.GetRequiredService<IMediator>()));
         }
         catch (ValidationException e)
         {
