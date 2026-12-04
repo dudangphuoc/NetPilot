@@ -5,6 +5,7 @@ using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Jira.Persistence;
 using Copilot.Modules.Tasks.Persistence;
+using Copilot.Modules.Tasks.Workflows;
 using Copilot.Security;
 
 namespace Copilot.Modules.Tasks.Jira.Sync;
@@ -36,7 +37,7 @@ public sealed partial class JiraIssueSync(IWriteSession db, ItemWriter writer, T
                 TaskSources.Jira, ct);
         }
         await db.UpdateLinkAsync(ws, link.Id, issue.Key, issue.Updated, JiraJson.Of(merge.Base), JiraJson.Of(merge.Conflicts), clock.UtcNow, ct);
-        await RememberStatusAsync(ws, link.Id, issue, ct);
+        if (await RememberStatusAsync(ws, link.Id, issue, ct)) await writer.FireWorkflowAsync(ws, item.Id, WorkflowTriggers.JiraStatusChanged, ct);
         if (enqueue && merge.Push.Count > 0) await db.EnqueueOutboxAsync(Ids.New(), ws, item.Id, item.ProjectId, [.. merge.Push], clock.UtcNow, ct);
         await journal.PullAsync(ws, item.Id, issue.Journal, ct);
         return new JiraReconciled(change is null ? JiraOutcome.Unchanged : JiraOutcome.Updated, merge, local, item);
@@ -75,7 +76,7 @@ public sealed partial class JiraIssueSync(IWriteSession db, ItemWriter writer, T
         return await directory.KeyTakenAsync(workspaceId, next, Guid.Empty, ct) ? null : next;
     }
 
-    private Task RememberStatusAsync(Guid workspaceId, Guid linkId, JiraIssue issue, CancellationToken ct) =>
+    private Task<bool> RememberStatusAsync(Guid workspaceId, Guid linkId, JiraIssue issue, CancellationToken ct) =>
         db.SetLinkJiraStatusAsync(workspaceId, linkId, issue.Fields.GetValueOrDefault(JiraField.Status) ?? "", issue.StatusCategory, issue.Updated, ct);
 
     private static Dictionary<string, string?> Baseline(string json, JiraIssue issue)

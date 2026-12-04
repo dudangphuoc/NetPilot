@@ -23,6 +23,10 @@ public static partial class DuplicateSql
     public static partial Task DuplicateWorkflowsAsync(this IWriteSession db, Guid sourceWorkspaceId, Guid sourceProjectId, Guid targetWorkspaceId,
         Guid targetProjectId, DateTimeOffset now, CancellationToken ct);
 
+    [SqlQuery("Tasks/DuplicateTransitions.sql")]
+    public static partial Task DuplicateTransitionsAsync(this IWriteSession db, Guid sourceWorkspaceId, Guid sourceProjectId, Guid targetWorkspaceId,
+        Guid targetProjectId, CancellationToken ct);
+
     [SqlQuery("Tasks/DuplicateSprints.sql")]
     public static partial Task DuplicateSprintsAsync(this IWriteSession db, Guid sourceWorkspaceId, Guid sourceProjectId, Guid targetWorkspaceId,
         Guid targetProjectId, DateTimeOffset now, CancellationToken ct);

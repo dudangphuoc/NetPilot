@@ -54,7 +54,7 @@ function ProjectBound({ section, projectId }: { section: GlobalSection; projectI
       <ErrorBox error={list.error ? errorMessage(list.error) : null} />
       {list.isLoading ? <Skeleton rows={1} /> : rows.length === 0 ? <Empty>{section === "jira" ? t("Bạn chưa quản trị project nào. Thêm kết nối Jira bên dưới rồi bấm “Gắn project” để tạo project từ Jira.") : t("Bạn chưa quản trị project nào.")}</Empty> : (
         <Field label={t("Áp dụng cho project")}>
-          <select className="input" value={picked} onChange={(e) => pick(e.target.value)}>
+          <select className="input w-auto max-w-xs" value={picked} onChange={(e) => pick(e.target.value)}>
             {rows.map((p) => <option key={p.id} value={p.id}>{p.key} · {p.name}</option>)}
           </select>
         </Field>
