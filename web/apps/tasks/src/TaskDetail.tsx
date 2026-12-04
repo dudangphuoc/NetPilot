@@ -26,8 +26,10 @@ export function TaskDetail({ itemId }: { itemId: string }) {
   const loaded = !!row;
   useEffect(() => {
     if (!loaded || new URLSearchParams(window.location.search).get("pixelcheck") !== "1") return;
-    const timer = setTimeout(() => runPixelCheck(), 1500);
-    return () => clearTimeout(timer);
+    let timer = setTimeout(() => runPixelCheck(), 1500);
+    const again = () => { clearTimeout(timer); timer = setTimeout(() => runPixelCheck(), 500); };
+    window.addEventListener("resize", again);
+    return () => { clearTimeout(timer); window.removeEventListener("resize", again); };
   }, [loaded]);
   return (
     <div className="flex min-h-0 min-w-0 flex-1">

@@ -24,13 +24,13 @@ export function TaskComments({ itemId, version, canWrite }: { itemId: string; ve
   const submit = () => { if (body.trim() && !add.isPending) add.mutate(); };
   const activity = useTaskActivity(itemId, version);
   const [tab, setTab] = useState<"comments" | "activity">("comments");
-  const tabClass = (on: boolean) => cx("inline-flex h-9 items-center border-b-2 px-1 text-sm", on ? "border-primary font-semibold text-fg" : "border-transparent font-medium text-fg-muted hover:text-fg");
+  const tabClass = (on: boolean) => cx("inline-flex h-9 items-center border-b-2 px-1 text-sm leading-none", on ? "border-primary font-semibold text-fg" : "border-transparent font-medium text-fg-muted hover:text-fg");
   const title = (
     <span role="tablist" className="flex h-9 items-center gap-4">
-      <button type="button" role="tab" aria-selected={tab === "comments"} className={tabClass(tab === "comments")} onClick={() => setTab("comments")}>
+      <button type="button" role="tab" data-pc="tab" aria-selected={tab === "comments"} className={tabClass(tab === "comments")} onClick={() => setTab("comments")}>
         {rows.length > 0 ? t("Bình luận ({n})", { n: rows.length }) : t("Bình luận")}
       </button>
-      <button type="button" role="tab" aria-selected={tab === "activity"} className={tabClass(tab === "activity")} onClick={() => setTab("activity")}>
+      <button type="button" role="tab" data-pc="tab" aria-selected={tab === "activity"} className={tabClass(tab === "activity")} onClick={() => setTab("activity")}>
         {t("Hoạt động ({n})", { n: activity.entries.length })}
       </button>
     </span>
@@ -46,7 +46,7 @@ export function TaskComments({ itemId, version, canWrite }: { itemId: string; ve
         <form className="mt-4 space-y-2 border-t border-line pt-3" onSubmit={(e) => { e.preventDefault(); submit(); }}>
           <ErrorBox error={add.error ? errorMessage(add.error) : null} />
           <RichTextEditor value={body} onChange={setBody} placeholder={t("Viết bình luận (Markdown)…")} upload={{ workspaceId: ws, itemId }} onSubmit={submit} />
-          <div className="flex justify-end"><button className="btn-primary" disabled={!body.trim() || add.isPending}>{t("Gửi")}</button></div>
+          <div className="flex justify-end"><button data-pc="send" className="btn-primary" disabled={!body.trim() || add.isPending}>{t("Gửi")}</button></div>
         </form>
       )}
     </Card>

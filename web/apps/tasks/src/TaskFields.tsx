@@ -7,7 +7,7 @@ import { useSprints } from "./SprintData";
 import { ViewFieldCell } from "./ViewFieldCell";
 import { CONTROL, PROPERTY_GRID, PropertyRow, VALUE_TEXT } from "./task/PropertyRow";
 
-const SHOWN = new Set<string>([...EDITABLE_KINDS, "sub_issues_progress"]);
+const SHOWN = new Set<string>(EDITABLE_KINDS);
 
 export function TaskFieldRows({ item, projectId, canWrite, skip }: { item: TaskItem; projectId: string; canWrite: boolean; skip: (f: ProjectField) => boolean }) {
   const { fields } = useFields(projectId);
