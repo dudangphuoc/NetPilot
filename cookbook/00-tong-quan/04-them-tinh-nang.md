@@ -129,4 +129,5 @@ Thêm một kịch bản vào `tools/Copilot.Scenarios` cho hành vi mới (quy�
 | `CPCODE001/004` | có comment (C-52) / hàm > 40 dòng | bỏ comment, kiến thức ghi vào `cookbook/`; tách hàm |
 | `CPSLN001` | csproj không có trong `Copilot.slnx` / slnx trỏ file không tồn tại | `dotnet sln Copilot.slnx add …` hoặc bỏ dòng thừa |
 | `IL2026`, `IL3050` | dùng API không chạy được với AOT (reflection, JSON không source-gen) | dùng `JsonSerializerContext`, bỏ reflection |
+| `CS1061` …`Types` | field proto tên `types` đụng lớp lồng `Types` của C# protobuf (sinh ra `Types_`) | đặt tên khác, ví dụ `item_types` |
 | `RS0030` | API bị cấm (`DateTime.UtcNow`, `NpgsqlBatch`, …) | `IClock`, file `.sql` + `[SqlQuery]` |

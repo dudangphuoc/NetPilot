@@ -2163,4 +2163,9 @@ export const en: Record<string, string> = {
   "đã sửa": "edited",
   "Tiêu đề phụ": "Heading",
   "Chèn bảng": "Insert table",
+  "Tìm theo key, tiêu đề": "Search by key or title",
+  "Tìm task": "Search tasks",
+  "Bộ lọc": "Filters",
+  "Xoá mọi bộ lọc": "Clear all filters",
+  "Xoá tất cả": "Clear all",
 };

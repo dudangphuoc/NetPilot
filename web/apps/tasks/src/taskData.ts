@@ -1,3 +1,4 @@
+import type { ListFilter } from "./listFilter";
 import { useMemo } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type ProjectField, type ProjectItemGroup, type TaskItem, type TaskPerson } from "@copilot/client";
@@ -37,10 +38,14 @@ export function useViews(projectId: string) {
   return { views: query.data?.views ?? [], loading: query.isLoading, error: query.error };
 }
 
-export function useViewItems(projectId: string, viewId: string) {
+export function useViewItems(projectId: string, viewId: string, filter?: ListFilter) {
+  const quick = filter ? {
+    search: filter.q, statuses: filter.status, assigneeIds: filter.mine ? ["me"] : filter.assignee, labels: filter.label, priorities: filter.priority,
+    iterationIds: filter.iteration, itemTypes: filter.type, dueFrom: filter.dueFrom, dueTo: filter.dueTo,
+  } : {};
   const query = useInfiniteQuery({
-    queryKey: ["task-view-items", projectId, viewId],
-    queryFn: ({ pageParam }) => api.tasks.listProjectItems({ projectId, viewId, page: pageParam }),
+    queryKey: ["task-view-items", projectId, viewId, quick],
+    queryFn: ({ pageParam }) => api.tasks.listProjectItems({ projectId, viewId, page: pageParam, ...quick }),
     initialPageParam: 0,
     getNextPageParam: (last) => last.nextPage,
     enabled: !!projectId && !!viewId,

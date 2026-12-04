@@ -122,6 +122,9 @@ message PortfolioItem {
   google.protobuf.Timestamp updated_at = 12;
   // The caller may move the item (role write or higher in its project).
   bool writable = 13;
+  repeated string labels = 14;
+  string priority = 15;
+  string type = 16;
 }
 
 // At most 2000 items, newest change first.
@@ -135,6 +138,15 @@ message ListPortfolioItemsRequest {
   string health = 4;
   google.protobuf.Timestamp due_before = 5;
   google.protobuf.Timestamp due_after = 6;
+  // Words that must all appear in the key or title.
+  string search = 7;
+  repeated string labels = 8;
+  // Item priority or the option of a field named Priority.
+  repeated string priorities = 9;
+  // Options of a field named Type.
+  repeated string item_types = 10;
+  // Only items in the running iteration of their project.
+  bool current_iteration = 11;
 }
 
 message ListPortfolioItemsResponse {

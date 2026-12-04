@@ -9,7 +9,7 @@ export function BoardCard({ item, projectId, active, assignee, canWrite, extra =
   return (
     <div draggable={canWrite} onDragStart={(e) => { e.dataTransfer.setData("text/plain", item.id); e.dataTransfer.effectAllowed = "move"; }}
       className={cx("rounded-md border border-line bg-surface px-2 py-1.5 text-sm hover:bg-surface-2", active && "border-primary bg-surface-2", canWrite && "cursor-grab")}>
-      <Link to="/p/$projectId/i/$itemId" params={{ projectId, itemId: item.id }} className="block">
+      <Link to="/p/$projectId/i/$itemId" params={{ projectId, itemId: item.id }} search={true} className="block">
         <div className="mono text-xs text-fg-muted">{item.key}</div>
         <div className="line-clamp-2">{item.title}</div>
         <div className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-fg-subtle">

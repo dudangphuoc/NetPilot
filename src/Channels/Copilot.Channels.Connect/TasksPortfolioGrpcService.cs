@@ -63,14 +63,15 @@ public sealed class TasksPortfolioGrpcService(IMediator mediator) : V1.TasksPort
     public override async Task<V1.ListPortfolioItemsResponse> ListPortfolioItems(V1.ListPortfolioItemsRequest r, ServerCallContext context)
     {
         var items = await mediator.Query(new ListPortfolioItemsQuery(Ids(r.ProjectIds, "project_ids"), r.Assignee, r.Status, r.Health,
-            r.DueBefore?.ToDateTimeOffset(), r.DueAfter?.ToDateTimeOffset()), context.CancellationToken);
+            r.DueBefore?.ToDateTimeOffset(), r.DueAfter?.ToDateTimeOffset(), r.Search, [.. r.Labels], [.. r.Priorities], [.. r.ItemTypes], r.CurrentIteration),
+            context.CancellationToken);
         var response = new V1.ListPortfolioItemsResponse();
         response.Items.AddRange(items.Select(i => new V1.PortfolioItem
         {
             Id = i.Id.ToString(), ProjectId = i.ProjectId.ToString(), ProjectKey = i.ProjectKey, Key = i.Key, Title = i.Title, Status = i.Status,
             StatusCategory = i.StatusCategory, AssigneeUserId = i.AssigneeUserId?.ToString() ?? "", AssigneeName = i.AssigneeName ?? "",
             DueAt = i.DueAt is { } due ? Timestamp.FromDateTimeOffset(due) : null, Health = i.Health, UpdatedAt = Timestamp.FromDateTimeOffset(i.UpdatedAt),
-            Writable = i.Writable,
+            Writable = i.Writable, Labels = { i.Labels }, Priority = i.Priority, Type = i.Type,
         }));
         return response;
     }

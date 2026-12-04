@@ -706,6 +706,22 @@ message ListProjectItemsRequest {
   string view_id = 2;
   // 0-based; 200 items per page.
   int32 page = 3;
+  // Ad-hoc filter from the list header, ANDed with the view's saved filter. Search matches key or title words.
+  string search = 4;
+  // Status names.
+  repeated string statuses = 5;
+  // Person ids, or "me" for the caller.
+  repeated string assignee_ids = 6;
+  repeated string labels = 7;
+  // Item priority or the option of a field named Priority.
+  repeated string priorities = 8;
+  // Iteration ids, or "current" for the running one.
+  repeated string iteration_ids = 9;
+  // Options of a field named Type.
+  repeated string item_types = 10;
+  // YYYY-MM-DD, inclusive; empty means no bound.
+  string due_from = 11;
+  string due_to = 12;
 }
 
 message ProjectViewItem {
