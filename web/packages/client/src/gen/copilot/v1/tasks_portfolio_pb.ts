@@ -12,7 +12,218 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file copilot/v1/tasks_portfolio.proto.
  */
 export const file_copilot_v1_tasks_portfolio: GenFile = /*@__PURE__*/
-  fileDesc("CiBjb3BpbG90L3YxL3Rhc2tzX3BvcnRmb2xpby5wcm90bxIKY29waWxvdC52MSJ1ChBQb3J0Zm9saW9Qcm9qZWN0EhIKCnByb2plY3RfaWQYASABKAkSFAoMd29ya3NwYWNlX2lkGAIgASgJEgsKA2tleRgDIAEoCRIMCgRuYW1lGAQgASgJEgwKBHJvbGUYBSABKAkSDgoGY2xvc2VkGAYgASgIIh4KHExpc3RQb3J0Zm9saW9Qcm9qZWN0c1JlcXVlc3QiTwodTGlzdFBvcnRmb2xpb1Byb2plY3RzUmVzcG9uc2USLgoIcHJvamVjdHMYASADKAsyHC5jb3BpbG90LnYxLlBvcnRmb2xpb1Byb2plY3QiygEKD1BvcnRmb2xpb01lbWJlchIPCgd1c2VyX2lkGAEgASgJEgwKBG5hbWUYAiABKAkSDQoFZW1haWwYAyABKAkSDgoGc3RhdHVzGAQgASgJEhIKCnByb2plY3RfaWQYBSABKAkSEwoLcHJvamVjdF9rZXkYBiABKAkSFAoMcHJvamVjdF9uYW1lGAcgASgJEgwKBHJvbGUYCCABKAkSLAoIYWRkZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIjUKG0xpc3RQb3J0Zm9saW9NZW1iZXJzUmVxdWVzdBIWCg5pbmNsdWRlX2Nsb3NlZBgBIAEoCCJMChxMaXN0UG9ydGZvbGlvTWVtYmVyc1Jlc3BvbnNlEiwKB21lbWJlcnMYASADKAsyGy5jb3BpbG90LnYxLlBvcnRmb2xpb01lbWJlciJYChJQb3J0Zm9saW9CdWxrRW50cnkSEgoKcHJvamVjdF9pZBgBIAEoCRIPCgd1c2VyX2lkGAIgASgJEg0KBWVtYWlsGAMgASgJEg4KBnJlYXNvbhgEIAEoCSIvChBQb3J0Zm9saW9JbnZpdGVlEgwKBG5hbWUYASABKAkSDQoFZW1haWwYAiABKAkiZgoRQnVsa0ludml0ZVJlcXVlc3QSLgoIaW52aXRlZXMYASADKAsyHC5jb3BpbG90LnYxLlBvcnRmb2xpb0ludml0ZWUSEwoLcHJvamVjdF9pZHMYAiADKAkSDAoEcm9sZRgDIAEoCSJ2ChJCdWxrSW52aXRlUmVzcG9uc2USLwoHYXBwbGllZBgBIAMoCzIeLmNvcGlsb3QudjEuUG9ydGZvbGlvQnVsa0VudHJ5Ei8KB3NraXBwZWQYAiADKAsyHi5jb3BpbG90LnYxLlBvcnRmb2xpb0J1bGtFbnRyeSJJChJCdWxrU2V0Um9sZVJlcXVlc3QSEAoIdXNlcl9pZHMYASADKAkSEwoLcHJvamVjdF9pZHMYAiADKAkSDAoEcm9sZRgDIAEoCSJ3ChNCdWxrU2V0Um9sZVJlc3BvbnNlEi8KB2FwcGxpZWQYASADKAsyHi5jb3BpbG90LnYxLlBvcnRmb2xpb0J1bGtFbnRyeRIvCgdza2lwcGVkGAIgAygLMh4uY29waWxvdC52MS5Qb3J0Zm9saW9CdWxrRW50cnkiOgoRQnVsa1JlbW92ZVJlcXVlc3QSEAoIdXNlcl9pZHMYASADKAkSEwoLcHJvamVjdF9pZHMYAiADKAkidgoSQnVsa1JlbW92ZVJlc3BvbnNlEi8KB2FwcGxpZWQYASADKAsyHi5jb3BpbG90LnYxLlBvcnRmb2xpb0J1bGtFbnRyeRIvCgdza2lwcGVkGAIgAygLMh4uY29waWxvdC52MS5Qb3J0Zm9saW9CdWxrRW50cnkiuAIKDVBvcnRmb2xpb0l0ZW0SCgoCaWQYASABKAkSEgoKcHJvamVjdF9pZBgCIAEoCRITCgtwcm9qZWN0X2tleRgDIAEoCRILCgNrZXkYBCABKAkSDQoFdGl0bGUYBSABKAkSDgoGc3RhdHVzGAYgASgJEhcKD3N0YXR1c19jYXRlZ29yeRgHIAEoCRIYChBhc3NpZ25lZV91c2VyX2lkGAggASgJEhUKDWFzc2lnbmVlX25hbWUYCSABKAkSKgoGZHVlX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZoZWFsdGgYCyABKAkSLgoKdXBkYXRlZF9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEAoId3JpdGFibGUYDSABKAgiwQEKGUxpc3RQb3J0Zm9saW9JdGVtc1JlcXVlc3QSEwoLcHJvamVjdF9pZHMYASADKAkSEAoIYXNzaWduZWUYAiABKAkSDgoGc3RhdHVzGAMgASgJEg4KBmhlYWx0aBgEIAEoCRIuCgpkdWVfYmVmb3JlGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBItCglkdWVfYWZ0ZXIYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkYKGkxpc3RQb3J0Zm9saW9JdGVtc1Jlc3BvbnNlEigKBWl0ZW1zGAEgAygLMhkuY29waWxvdC52MS5Qb3J0Zm9saW9JdGVtIm4KHkdldFBvcnRmb2xpb1BlcmZvcm1hbmNlUmVxdWVzdBINCgVncm91cBgBIAEoCRIOCgZwZXJpb2QYAiABKAkSDAoEZnJvbRgDIAEoCRIKCgJ0bxgEIAEoCRITCgtwcm9qZWN0X2lkcxgFIAMoCSLgAQoXUG9ydGZvbGlvUGVyZm9ybWFuY2VSb3cSEQoJZ3JvdXBfa2V5GAEgASgJEhIKCmdyb3VwX25hbWUYAiABKAkSEgoKcGVyaW9kX2tleRgDIAEoCRIUCgxwZXJpb2Rfc3RhcnQYBCABKAkSEgoKdGhyb3VnaHB1dBgFIAEoBRIfChdjeWNsZV90aW1lX21lZGlhbl9ob3VycxgGIAEoARIUCgxvbl90aW1lX3JhdGUYByABKAESFgoOb25fdGltZV9zYW1wbGUYCCABKAUSEQoJcWFfcmV3b3JrGAkgASgFImkKEVBvcnRmb2xpb0Jsb2NrZXJzEhEKCWdyb3VwX2tleRgBIAEoCRISCgpncm91cF9uYW1lGAIgASgJEhQKDG9wZW5fYmxvY2tlZBgDIAEoBRIXCg9tZWRpYW5fYWdlX2RheXMYBCABKAEinwEKH0dldFBvcnRmb2xpb1BlcmZvcm1hbmNlUmVzcG9uc2USMQoEcm93cxgBIAMoCzIjLmNvcGlsb3QudjEuUG9ydGZvbGlvUGVyZm9ybWFuY2VSb3cSLwoIYmxvY2tlcnMYAiADKAsyHS5jb3BpbG90LnYxLlBvcnRmb2xpb0Jsb2NrZXJzEgwKBGZyb20YAyABKAkSCgoCdG8YBCABKAkiYgokRXhwb3J0UG9ydGZvbGlvUGVyZm9ybWFuY2VDc3ZSZXF1ZXN0EjoKBmZpbHRlchgBIAEoCzIqLmNvcGlsb3QudjEuR2V0UG9ydGZvbGlvUGVyZm9ybWFuY2VSZXF1ZXN0IksKJUV4cG9ydFBvcnRmb2xpb1BlcmZvcm1hbmNlQ3N2UmVzcG9uc2USEQoJZmlsZV9uYW1lGAEgASgJEg8KB2NvbnRlbnQYAiABKAwiYgokRXhwb3J0UG9ydGZvbGlvUGVyZm9ybWFuY2VQZGZSZXF1ZXN0EjoKBmZpbHRlchgBIAEoCzIqLmNvcGlsb3QudjEuR2V0UG9ydGZvbGlvUGVyZm9ybWFuY2VSZXF1ZXN0ImEKJUV4cG9ydFBvcnRmb2xpb1BlcmZvcm1hbmNlUGRmUmVzcG9uc2USDwoHZmlsZV9pZBgBIAEoCRIRCglmaWxlX25hbWUYAiABKAkSFAoMY29udGVudF90eXBlGAMgASgJMsEHChVUYXNrc1BvcnRmb2xpb1NlcnZpY2USbAoVTGlzdFBvcnRmb2xpb1Byb2plY3RzEiguY29waWxvdC52MS5MaXN0UG9ydGZvbGlvUHJvamVjdHNSZXF1ZXN0GikuY29waWxvdC52MS5MaXN0UG9ydGZvbGlvUHJvamVjdHNSZXNwb25zZRJpChRMaXN0UG9ydGZvbGlvTWVtYmVycxInLmNvcGlsb3QudjEuTGlzdFBvcnRmb2xpb01lbWJlcnNSZXF1ZXN0GiguY29waWxvdC52MS5MaXN0UG9ydGZvbGlvTWVtYmVyc1Jlc3BvbnNlEksKCkJ1bGtJbnZpdGUSHS5jb3BpbG90LnYxLkJ1bGtJbnZpdGVSZXF1ZXN0Gh4uY29waWxvdC52MS5CdWxrSW52aXRlUmVzcG9uc2USTgoLQnVsa1NldFJvbGUSHi5jb3BpbG90LnYxLkJ1bGtTZXRSb2xlUmVxdWVzdBofLmNvcGlsb3QudjEuQnVsa1NldFJvbGVSZXNwb25zZRJLCgpCdWxrUmVtb3ZlEh0uY29waWxvdC52MS5CdWxrUmVtb3ZlUmVxdWVzdBoeLmNvcGlsb3QudjEuQnVsa1JlbW92ZVJlc3BvbnNlEmMKEkxpc3RQb3J0Zm9saW9JdGVtcxIlLmNvcGlsb3QudjEuTGlzdFBvcnRmb2xpb0l0ZW1zUmVxdWVzdBomLmNvcGlsb3QudjEuTGlzdFBvcnRmb2xpb0l0ZW1zUmVzcG9uc2UScgoXR2V0UG9ydGZvbGlvUGVyZm9ybWFuY2USKi5jb3BpbG90LnYxLkdldFBvcnRmb2xpb1BlcmZvcm1hbmNlUmVxdWVzdBorLmNvcGlsb3QudjEuR2V0UG9ydGZvbGlvUGVyZm9ybWFuY2VSZXNwb25zZRKEAQodRXhwb3J0UG9ydGZvbGlvUGVyZm9ybWFuY2VDc3YSMC5jb3BpbG90LnYxLkV4cG9ydFBvcnRmb2xpb1BlcmZvcm1hbmNlQ3N2UmVxdWVzdBoxLmNvcGlsb3QudjEuRXhwb3J0UG9ydGZvbGlvUGVyZm9ybWFuY2VDc3ZSZXNwb25zZRKEAQodRXhwb3J0UG9ydGZvbGlvUGVyZm9ybWFuY2VQZGYSMC5jb3BpbG90LnYxLkV4cG9ydFBvcnRmb2xpb1BlcmZvcm1hbmNlUGRmUmVxdWVzdBoxLmNvcGlsb3QudjEuRXhwb3J0UG9ydGZvbGlvUGVyZm9ybWFuY2VQZGZSZXNwb25zZUIXqgIUQ29waWxvdC5Db250cmFjdHMuVjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("CiBjb3BpbG90L3YxL3Rhc2tzX3BvcnRmb2xpby5wcm90bxIKY29waWxvdC52MSLWAQoJTXlXb3JrbG9nEgoKAmlkGAEgASgJEg8KB2l0ZW1faWQYAiABKAkSEgoKcHJvamVjdF9pZBgDIAEoCRITCgtwcm9qZWN0X2tleRgEIAEoCRIQCghpdGVtX2tleRgFIAEoCRISCgppdGVtX3RpdGxlGAYgASgJEg8KB3NlY29uZHMYByABKAUSLgoKc3RhcnRlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDgoGc291cmNlGAkgASgJEgwKBG5vdGUYCiABKAkiaQoVTGlzdE15V29ya2xvZ3NSZXF1ZXN0EigKBGZyb20YASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiYKAnRvGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJBChZMaXN0TXlXb3JrbG9nc1Jlc3BvbnNlEicKCHdvcmtsb2dzGAEgAygLMhUuY29waWxvdC52MS5NeVdvcmtsb2ci2QEKCk15QWN0aXZpdHkSCgoCaWQYASABKAkSDwoHaXRlbV9pZBgCIAEoCRISCgpwcm9qZWN0X2lkGAMgASgJEhMKC3Byb2plY3Rfa2V5GAQgASgJEhAKCGl0ZW1fa2V5GAUgASgJEhIKCml0ZW1fdGl0bGUYBiABKAkSDQoFZmllbGQYByABKAkSCwoDb2xkGAggASgJEgsKA25ldxgJIAEoCRIOCgZzb3VyY2UYCiABKAkSJgoCYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIlIKFUxpc3RNeUFjdGl2aXR5UmVxdWVzdBIqCgZiZWZvcmUYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg0KBWxpbWl0GAIgASgFIkEKFkxpc3RNeUFjdGl2aXR5UmVzcG9uc2USJwoHZW50cmllcxgBIAMoCzIWLmNvcGlsb3QudjEuTXlBY3Rpdml0eSJ1ChBQb3J0Zm9saW9Qcm9qZWN0EhIKCnByb2plY3RfaWQYASABKAkSFAoMd29ya3NwYWNlX2lkGAIgASgJEgsKA2tleRgDIAEoCRIMCgRuYW1lGAQgASgJEgwKBHJvbGUYBSABKAkSDgoGY2xvc2VkGAYgASgIIh4KHExpc3RQb3J0Zm9saW9Qcm9qZWN0c1JlcXVlc3QiTwodTGlzdFBvcnRmb2xpb1Byb2plY3RzUmVzcG9uc2USLgoIcHJvamVjdHMYASADKAsyHC5jb3BpbG90LnYxLlBvcnRmb2xpb1Byb2plY3QiygEKD1BvcnRmb2xpb01lbWJlchIPCgd1c2VyX2lkGAEgASgJEgwKBG5hbWUYAiABKAkSDQoFZW1haWwYAyABKAkSDgoGc3RhdHVzGAQgASgJEhIKCnByb2plY3RfaWQYBSABKAkSEwoLcHJvamVjdF9rZXkYBiABKAkSFAoMcHJvamVjdF9uYW1lGAcgASgJEgwKBHJvbGUYCCABKAkSLAoIYWRkZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIjUKG0xpc3RQb3J0Zm9saW9NZW1iZXJzUmVxdWVzdBIWCg5pbmNsdWRlX2Nsb3NlZBgBIAEoCCJMChxMaXN0UG9ydGZvbGlvTWVtYmVyc1Jlc3BvbnNlEiwKB21lbWJlcnMYASADKAsyGy5jb3BpbG90LnYxLlBvcnRmb2xpb01lbWJlciJYChJQb3J0Zm9saW9CdWxrRW50cnkSEgoKcHJvamVjdF9pZBgBIAEoCRIPCgd1c2VyX2lkGAIgASgJEg0KBWVtYWlsGAMgASgJEg4KBnJlYXNvbhgEIAEoCSIvChBQb3J0Zm9saW9JbnZpdGVlEgwKBG5hbWUYASABKAkSDQoFZW1haWwYAiABKAkiZgoRQnVsa0ludml0ZVJlcXVlc3QSLgoIaW52aXRlZXMYASADKAsyHC5jb3BpbG90LnYxLlBvcnRmb2xpb0ludml0ZWUSEwoLcHJvamVjdF9pZHMYAiADKAkSDAoEcm9sZRgDIAEoCSJ2ChJCdWxrSW52aXRlUmVzcG9uc2USLwoHYXBwbGllZBgBIAMoCzIeLmNvcGlsb3QudjEuUG9ydGZvbGlvQnVsa0VudHJ5Ei8KB3NraXBwZWQYAiADKAsyHi5jb3BpbG90LnYxLlBvcnRmb2xpb0J1bGtFbnRyeSJJChJCdWxrU2V0Um9sZVJlcXVlc3QSEAoIdXNlcl9pZHMYASADKAkSEwoLcHJvamVjdF9pZHMYAiADKAkSDAoEcm9sZRgDIAEoCSJ3ChNCdWxrU2V0Um9sZVJlc3BvbnNlEi8KB2FwcGxpZWQYASADKAsyHi5jb3BpbG90LnYxLlBvcnRmb2xpb0J1bGtFbnRyeRIvCgdza2lwcGVkGAIgAygLMh4uY29waWxvdC52MS5Qb3J0Zm9saW9CdWxrRW50cnkiOgoRQnVsa1JlbW92ZVJlcXVlc3QSEAoIdXNlcl9pZHMYASADKAkSEwoLcHJvamVjdF9pZHMYAiADKAkidgoSQnVsa1JlbW92ZVJlc3BvbnNlEi8KB2FwcGxpZWQYASADKAsyHi5jb3BpbG90LnYxLlBvcnRmb2xpb0J1bGtFbnRyeRIvCgdza2lwcGVkGAIgAygLMh4uY29waWxvdC52MS5Qb3J0Zm9saW9CdWxrRW50cnkiuAIKDVBvcnRmb2xpb0l0ZW0SCgoCaWQYASABKAkSEgoKcHJvamVjdF9pZBgCIAEoCRITCgtwcm9qZWN0X2tleRgDIAEoCRILCgNrZXkYBCABKAkSDQoFdGl0bGUYBSABKAkSDgoGc3RhdHVzGAYgASgJEhcKD3N0YXR1c19jYXRlZ29yeRgHIAEoCRIYChBhc3NpZ25lZV91c2VyX2lkGAggASgJEhUKDWFzc2lnbmVlX25hbWUYCSABKAkSKgoGZHVlX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZoZWFsdGgYCyABKAkSLgoKdXBkYXRlZF9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEAoId3JpdGFibGUYDSABKAgiwQEKGUxpc3RQb3J0Zm9saW9JdGVtc1JlcXVlc3QSEwoLcHJvamVjdF9pZHMYASADKAkSEAoIYXNzaWduZWUYAiABKAkSDgoGc3RhdHVzGAMgASgJEg4KBmhlYWx0aBgEIAEoCRIuCgpkdWVfYmVmb3JlGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBItCglkdWVfYWZ0ZXIYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkYKGkxpc3RQb3J0Zm9saW9JdGVtc1Jlc3BvbnNlEigKBWl0ZW1zGAEgAygLMhkuY29waWxvdC52MS5Qb3J0Zm9saW9JdGVtIm4KHkdldFBvcnRmb2xpb1BlcmZvcm1hbmNlUmVxdWVzdBINCgVncm91cBgBIAEoCRIOCgZwZXJpb2QYAiABKAkSDAoEZnJvbRgDIAEoCRIKCgJ0bxgEIAEoCRITCgtwcm9qZWN0X2lkcxgFIAMoCSLgAQoXUG9ydGZvbGlvUGVyZm9ybWFuY2VSb3cSEQoJZ3JvdXBfa2V5GAEgASgJEhIKCmdyb3VwX25hbWUYAiABKAkSEgoKcGVyaW9kX2tleRgDIAEoCRIUCgxwZXJpb2Rfc3RhcnQYBCABKAkSEgoKdGhyb3VnaHB1dBgFIAEoBRIfChdjeWNsZV90aW1lX21lZGlhbl9ob3VycxgGIAEoARIUCgxvbl90aW1lX3JhdGUYByABKAESFgoOb25fdGltZV9zYW1wbGUYCCABKAUSEQoJcWFfcmV3b3JrGAkgASgFImkKEVBvcnRmb2xpb0Jsb2NrZXJzEhEKCWdyb3VwX2tleRgBIAEoCRISCgpncm91cF9uYW1lGAIgASgJEhQKDG9wZW5fYmxvY2tlZBgDIAEoBRIXCg9tZWRpYW5fYWdlX2RheXMYBCABKAEinwEKH0dldFBvcnRmb2xpb1BlcmZvcm1hbmNlUmVzcG9uc2USMQoEcm93cxgBIAMoCzIjLmNvcGlsb3QudjEuUG9ydGZvbGlvUGVyZm9ybWFuY2VSb3cSLwoIYmxvY2tlcnMYAiADKAsyHS5jb3BpbG90LnYxLlBvcnRmb2xpb0Jsb2NrZXJzEgwKBGZyb20YAyABKAkSCgoCdG8YBCABKAkiYgokRXhwb3J0UG9ydGZvbGlvUGVyZm9ybWFuY2VDc3ZSZXF1ZXN0EjoKBmZpbHRlchgBIAEoCzIqLmNvcGlsb3QudjEuR2V0UG9ydGZvbGlvUGVyZm9ybWFuY2VSZXF1ZXN0IksKJUV4cG9ydFBvcnRmb2xpb1BlcmZvcm1hbmNlQ3N2UmVzcG9uc2USEQoJZmlsZV9uYW1lGAEgASgJEg8KB2NvbnRlbnQYAiABKAwiYgokRXhwb3J0UG9ydGZvbGlvUGVyZm9ybWFuY2VQZGZSZXF1ZXN0EjoKBmZpbHRlchgBIAEoCzIqLmNvcGlsb3QudjEuR2V0UG9ydGZvbGlvUGVyZm9ybWFuY2VSZXF1ZXN0ImEKJUV4cG9ydFBvcnRmb2xpb1BlcmZvcm1hbmNlUGRmUmVzcG9uc2USDwoHZmlsZV9pZBgBIAEoCRIRCglmaWxlX25hbWUYAiABKAkSFAoMY29udGVudF90eXBlGAMgASgJMvMIChVUYXNrc1BvcnRmb2xpb1NlcnZpY2USbAoVTGlzdFBvcnRmb2xpb1Byb2plY3RzEiguY29waWxvdC52MS5MaXN0UG9ydGZvbGlvUHJvamVjdHNSZXF1ZXN0GikuY29waWxvdC52MS5MaXN0UG9ydGZvbGlvUHJvamVjdHNSZXNwb25zZRJpChRMaXN0UG9ydGZvbGlvTWVtYmVycxInLmNvcGlsb3QudjEuTGlzdFBvcnRmb2xpb01lbWJlcnNSZXF1ZXN0GiguY29waWxvdC52MS5MaXN0UG9ydGZvbGlvTWVtYmVyc1Jlc3BvbnNlEksKCkJ1bGtJbnZpdGUSHS5jb3BpbG90LnYxLkJ1bGtJbnZpdGVSZXF1ZXN0Gh4uY29waWxvdC52MS5CdWxrSW52aXRlUmVzcG9uc2USTgoLQnVsa1NldFJvbGUSHi5jb3BpbG90LnYxLkJ1bGtTZXRSb2xlUmVxdWVzdBofLmNvcGlsb3QudjEuQnVsa1NldFJvbGVSZXNwb25zZRJLCgpCdWxrUmVtb3ZlEh0uY29waWxvdC52MS5CdWxrUmVtb3ZlUmVxdWVzdBoeLmNvcGlsb3QudjEuQnVsa1JlbW92ZVJlc3BvbnNlEmMKEkxpc3RQb3J0Zm9saW9JdGVtcxIlLmNvcGlsb3QudjEuTGlzdFBvcnRmb2xpb0l0ZW1zUmVxdWVzdBomLmNvcGlsb3QudjEuTGlzdFBvcnRmb2xpb0l0ZW1zUmVzcG9uc2UScgoXR2V0UG9ydGZvbGlvUGVyZm9ybWFuY2USKi5jb3BpbG90LnYxLkdldFBvcnRmb2xpb1BlcmZvcm1hbmNlUmVxdWVzdBorLmNvcGlsb3QudjEuR2V0UG9ydGZvbGlvUGVyZm9ybWFuY2VSZXNwb25zZRKEAQodRXhwb3J0UG9ydGZvbGlvUGVyZm9ybWFuY2VDc3YSMC5jb3BpbG90LnYxLkV4cG9ydFBvcnRmb2xpb1BlcmZvcm1hbmNlQ3N2UmVxdWVzdBoxLmNvcGlsb3QudjEuRXhwb3J0UG9ydGZvbGlvUGVyZm9ybWFuY2VDc3ZSZXNwb25zZRKEAQodRXhwb3J0UG9ydGZvbGlvUGVyZm9ybWFuY2VQZGYSMC5jb3BpbG90LnYxLkV4cG9ydFBvcnRmb2xpb1BlcmZvcm1hbmNlUGRmUmVxdWVzdBoxLmNvcGlsb3QudjEuRXhwb3J0UG9ydGZvbGlvUGVyZm9ybWFuY2VQZGZSZXNwb25zZRJXCg5MaXN0TXlXb3JrbG9ncxIhLmNvcGlsb3QudjEuTGlzdE15V29ya2xvZ3NSZXF1ZXN0GiIuY29waWxvdC52MS5MaXN0TXlXb3JrbG9nc1Jlc3BvbnNlElcKDkxpc3RNeUFjdGl2aXR5EiEuY29waWxvdC52MS5MaXN0TXlBY3Rpdml0eVJlcXVlc3QaIi5jb3BpbG90LnYxLkxpc3RNeUFjdGl2aXR5UmVzcG9uc2VCF6oCFENvcGlsb3QuQ29udHJhY3RzLlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+
+/**
+ * @generated from message copilot.v1.MyWorklog
+ */
+export type MyWorklog = Message<"copilot.v1.MyWorklog"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string item_id = 2;
+   */
+  itemId: string;
+
+  /**
+   * @generated from field: string project_id = 3;
+   */
+  projectId: string;
+
+  /**
+   * @generated from field: string project_key = 4;
+   */
+  projectKey: string;
+
+  /**
+   * @generated from field: string item_key = 5;
+   */
+  itemKey: string;
+
+  /**
+   * @generated from field: string item_title = 6;
+   */
+  itemTitle: string;
+
+  /**
+   * @generated from field: int32 seconds = 7;
+   */
+  seconds: number;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp started_at = 8;
+   */
+  startedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: string source = 9;
+   */
+  source: string;
+
+  /**
+   * @generated from field: string note = 10;
+   */
+  note: string;
+};
+
+/**
+ * Describes the message copilot.v1.MyWorklog.
+ * Use `create(MyWorklogSchema)` to create a new message.
+ */
+export const MyWorklogSchema: GenMessage<MyWorklog> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_portfolio, 0);
+
+/**
+ * @generated from message copilot.v1.ListMyWorklogsRequest
+ */
+export type ListMyWorklogsRequest = Message<"copilot.v1.ListMyWorklogsRequest"> & {
+  /**
+   * @generated from field: google.protobuf.Timestamp from = 1;
+   */
+  from?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp to = 2;
+   */
+  to?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.ListMyWorklogsRequest.
+ * Use `create(ListMyWorklogsRequestSchema)` to create a new message.
+ */
+export const ListMyWorklogsRequestSchema: GenMessage<ListMyWorklogsRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_portfolio, 1);
+
+/**
+ * @generated from message copilot.v1.ListMyWorklogsResponse
+ */
+export type ListMyWorklogsResponse = Message<"copilot.v1.ListMyWorklogsResponse"> & {
+  /**
+   * @generated from field: repeated copilot.v1.MyWorklog worklogs = 1;
+   */
+  worklogs: MyWorklog[];
+};
+
+/**
+ * Describes the message copilot.v1.ListMyWorklogsResponse.
+ * Use `create(ListMyWorklogsResponseSchema)` to create a new message.
+ */
+export const ListMyWorklogsResponseSchema: GenMessage<ListMyWorklogsResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_portfolio, 2);
+
+/**
+ * @generated from message copilot.v1.MyActivity
+ */
+export type MyActivity = Message<"copilot.v1.MyActivity"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string item_id = 2;
+   */
+  itemId: string;
+
+  /**
+   * @generated from field: string project_id = 3;
+   */
+  projectId: string;
+
+  /**
+   * @generated from field: string project_key = 4;
+   */
+  projectKey: string;
+
+  /**
+   * @generated from field: string item_key = 5;
+   */
+  itemKey: string;
+
+  /**
+   * @generated from field: string item_title = 6;
+   */
+  itemTitle: string;
+
+  /**
+   * @generated from field: string field = 7;
+   */
+  field: string;
+
+  /**
+   * JSON text; empty when null.
+   *
+   * @generated from field: string old = 8;
+   */
+  old: string;
+
+  /**
+   * @generated from field: string new = 9;
+   */
+  new: string;
+
+  /**
+   * @generated from field: string source = 10;
+   */
+  source: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp at = 11;
+   */
+  at?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message copilot.v1.MyActivity.
+ * Use `create(MyActivitySchema)` to create a new message.
+ */
+export const MyActivitySchema: GenMessage<MyActivity> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_portfolio, 3);
+
+/**
+ * Older than before when set; limit 0 = 100, at most 500.
+ *
+ * @generated from message copilot.v1.ListMyActivityRequest
+ */
+export type ListMyActivityRequest = Message<"copilot.v1.ListMyActivityRequest"> & {
+  /**
+   * @generated from field: google.protobuf.Timestamp before = 1;
+   */
+  before?: Timestamp | undefined;
+
+  /**
+   * @generated from field: int32 limit = 2;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message copilot.v1.ListMyActivityRequest.
+ * Use `create(ListMyActivityRequestSchema)` to create a new message.
+ */
+export const ListMyActivityRequestSchema: GenMessage<ListMyActivityRequest> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_portfolio, 4);
+
+/**
+ * @generated from message copilot.v1.ListMyActivityResponse
+ */
+export type ListMyActivityResponse = Message<"copilot.v1.ListMyActivityResponse"> & {
+  /**
+   * @generated from field: repeated copilot.v1.MyActivity entries = 1;
+   */
+  entries: MyActivity[];
+};
+
+/**
+ * Describes the message copilot.v1.ListMyActivityResponse.
+ * Use `create(ListMyActivityResponseSchema)` to create a new message.
+ */
+export const ListMyActivityResponseSchema: GenMessage<ListMyActivityResponse> = /*@__PURE__*/
+  messageDesc(file_copilot_v1_tasks_portfolio, 5);
 
 /**
  * @generated from message copilot.v1.PortfolioProject
@@ -56,7 +267,7 @@ export type PortfolioProject = Message<"copilot.v1.PortfolioProject"> & {
  * Use `create(PortfolioProjectSchema)` to create a new message.
  */
 export const PortfolioProjectSchema: GenMessage<PortfolioProject> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 0);
+  messageDesc(file_copilot_v1_tasks_portfolio, 6);
 
 /**
  * @generated from message copilot.v1.ListPortfolioProjectsRequest
@@ -69,7 +280,7 @@ export type ListPortfolioProjectsRequest = Message<"copilot.v1.ListPortfolioProj
  * Use `create(ListPortfolioProjectsRequestSchema)` to create a new message.
  */
 export const ListPortfolioProjectsRequestSchema: GenMessage<ListPortfolioProjectsRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 1);
+  messageDesc(file_copilot_v1_tasks_portfolio, 7);
 
 /**
  * @generated from message copilot.v1.ListPortfolioProjectsResponse
@@ -86,7 +297,7 @@ export type ListPortfolioProjectsResponse = Message<"copilot.v1.ListPortfolioPro
  * Use `create(ListPortfolioProjectsResponseSchema)` to create a new message.
  */
 export const ListPortfolioProjectsResponseSchema: GenMessage<ListPortfolioProjectsResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 2);
+  messageDesc(file_copilot_v1_tasks_portfolio, 8);
 
 /**
  * One person in one project the caller administers (role admin or owner).
@@ -147,7 +358,7 @@ export type PortfolioMember = Message<"copilot.v1.PortfolioMember"> & {
  * Use `create(PortfolioMemberSchema)` to create a new message.
  */
 export const PortfolioMemberSchema: GenMessage<PortfolioMember> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 3);
+  messageDesc(file_copilot_v1_tasks_portfolio, 9);
 
 /**
  * @generated from message copilot.v1.ListPortfolioMembersRequest
@@ -164,7 +375,7 @@ export type ListPortfolioMembersRequest = Message<"copilot.v1.ListPortfolioMembe
  * Use `create(ListPortfolioMembersRequestSchema)` to create a new message.
  */
 export const ListPortfolioMembersRequestSchema: GenMessage<ListPortfolioMembersRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 4);
+  messageDesc(file_copilot_v1_tasks_portfolio, 10);
 
 /**
  * @generated from message copilot.v1.ListPortfolioMembersResponse
@@ -181,7 +392,7 @@ export type ListPortfolioMembersResponse = Message<"copilot.v1.ListPortfolioMemb
  * Use `create(ListPortfolioMembersResponseSchema)` to create a new message.
  */
 export const ListPortfolioMembersResponseSchema: GenMessage<ListPortfolioMembersResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 5);
+  messageDesc(file_copilot_v1_tasks_portfolio, 11);
 
 /**
  * One (person, project) pair a bulk call touched or skipped. reason is set on skipped entries: owner, not_member or already_member.
@@ -215,7 +426,7 @@ export type PortfolioBulkEntry = Message<"copilot.v1.PortfolioBulkEntry"> & {
  * Use `create(PortfolioBulkEntrySchema)` to create a new message.
  */
 export const PortfolioBulkEntrySchema: GenMessage<PortfolioBulkEntry> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 6);
+  messageDesc(file_copilot_v1_tasks_portfolio, 12);
 
 /**
  * @generated from message copilot.v1.PortfolioInvitee
@@ -237,7 +448,7 @@ export type PortfolioInvitee = Message<"copilot.v1.PortfolioInvitee"> & {
  * Use `create(PortfolioInviteeSchema)` to create a new message.
  */
 export const PortfolioInviteeSchema: GenMessage<PortfolioInvitee> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 7);
+  messageDesc(file_copilot_v1_tasks_portfolio, 13);
 
 /**
  * Creates one invite per (invitee, project); nobody is added directly. A bad name or email fails the whole call with the row index.
@@ -267,7 +478,7 @@ export type BulkInviteRequest = Message<"copilot.v1.BulkInviteRequest"> & {
  * Use `create(BulkInviteRequestSchema)` to create a new message.
  */
 export const BulkInviteRequestSchema: GenMessage<BulkInviteRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 8);
+  messageDesc(file_copilot_v1_tasks_portfolio, 14);
 
 /**
  * @generated from message copilot.v1.BulkInviteResponse
@@ -289,7 +500,7 @@ export type BulkInviteResponse = Message<"copilot.v1.BulkInviteResponse"> & {
  * Use `create(BulkInviteResponseSchema)` to create a new message.
  */
 export const BulkInviteResponseSchema: GenMessage<BulkInviteResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 9);
+  messageDesc(file_copilot_v1_tasks_portfolio, 15);
 
 /**
  * Changes the role of existing members only; the owner is never changed.
@@ -318,7 +529,7 @@ export type BulkSetRoleRequest = Message<"copilot.v1.BulkSetRoleRequest"> & {
  * Use `create(BulkSetRoleRequestSchema)` to create a new message.
  */
 export const BulkSetRoleRequestSchema: GenMessage<BulkSetRoleRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 10);
+  messageDesc(file_copilot_v1_tasks_portfolio, 16);
 
 /**
  * @generated from message copilot.v1.BulkSetRoleResponse
@@ -340,7 +551,7 @@ export type BulkSetRoleResponse = Message<"copilot.v1.BulkSetRoleResponse"> & {
  * Use `create(BulkSetRoleResponseSchema)` to create a new message.
  */
 export const BulkSetRoleResponseSchema: GenMessage<BulkSetRoleResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 11);
+  messageDesc(file_copilot_v1_tasks_portfolio, 17);
 
 /**
  * Removes members; the owner is returned in skipped.
@@ -364,7 +575,7 @@ export type BulkRemoveRequest = Message<"copilot.v1.BulkRemoveRequest"> & {
  * Use `create(BulkRemoveRequestSchema)` to create a new message.
  */
 export const BulkRemoveRequestSchema: GenMessage<BulkRemoveRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 12);
+  messageDesc(file_copilot_v1_tasks_portfolio, 18);
 
 /**
  * @generated from message copilot.v1.BulkRemoveResponse
@@ -386,7 +597,7 @@ export type BulkRemoveResponse = Message<"copilot.v1.BulkRemoveResponse"> & {
  * Use `create(BulkRemoveResponseSchema)` to create a new message.
  */
 export const BulkRemoveResponseSchema: GenMessage<BulkRemoveResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 13);
+  messageDesc(file_copilot_v1_tasks_portfolio, 19);
 
 /**
  * @generated from message copilot.v1.PortfolioItem
@@ -465,7 +676,7 @@ export type PortfolioItem = Message<"copilot.v1.PortfolioItem"> & {
  * Use `create(PortfolioItemSchema)` to create a new message.
  */
 export const PortfolioItemSchema: GenMessage<PortfolioItem> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 14);
+  messageDesc(file_copilot_v1_tasks_portfolio, 20);
 
 /**
  * At most 2000 items, newest change first.
@@ -515,7 +726,7 @@ export type ListPortfolioItemsRequest = Message<"copilot.v1.ListPortfolioItemsRe
  * Use `create(ListPortfolioItemsRequestSchema)` to create a new message.
  */
 export const ListPortfolioItemsRequestSchema: GenMessage<ListPortfolioItemsRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 15);
+  messageDesc(file_copilot_v1_tasks_portfolio, 21);
 
 /**
  * @generated from message copilot.v1.ListPortfolioItemsResponse
@@ -532,7 +743,7 @@ export type ListPortfolioItemsResponse = Message<"copilot.v1.ListPortfolioItemsR
  * Use `create(ListPortfolioItemsResponseSchema)` to create a new message.
  */
 export const ListPortfolioItemsResponseSchema: GenMessage<ListPortfolioItemsResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 16);
+  messageDesc(file_copilot_v1_tasks_portfolio, 22);
 
 /**
  * group: "person" (assignee) or "team" (project). period: "week" (ISO week, UTC) or "sprint". from/to: YYYY-MM-DD, to exclusive,
@@ -572,7 +783,7 @@ export type GetPortfolioPerformanceRequest = Message<"copilot.v1.GetPortfolioPer
  * Use `create(GetPortfolioPerformanceRequestSchema)` to create a new message.
  */
 export const GetPortfolioPerformanceRequestSchema: GenMessage<GetPortfolioPerformanceRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 17);
+  messageDesc(file_copilot_v1_tasks_portfolio, 23);
 
 /**
  * One group in one period. throughput: items closed; cycle_time_median_hours: first move out of Todo to close; on_time_rate: share of
@@ -633,7 +844,7 @@ export type PortfolioPerformanceRow = Message<"copilot.v1.PortfolioPerformanceRo
  * Use `create(PortfolioPerformanceRowSchema)` to create a new message.
  */
 export const PortfolioPerformanceRowSchema: GenMessage<PortfolioPerformanceRow> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 18);
+  messageDesc(file_copilot_v1_tasks_portfolio, 24);
 
 /**
  * Open items with Health At risk or Late per group; median_age_days counts from the last Health change.
@@ -667,7 +878,7 @@ export type PortfolioBlockers = Message<"copilot.v1.PortfolioBlockers"> & {
  * Use `create(PortfolioBlockersSchema)` to create a new message.
  */
 export const PortfolioBlockersSchema: GenMessage<PortfolioBlockers> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 19);
+  messageDesc(file_copilot_v1_tasks_portfolio, 25);
 
 /**
  * @generated from message copilot.v1.GetPortfolioPerformanceResponse
@@ -699,7 +910,7 @@ export type GetPortfolioPerformanceResponse = Message<"copilot.v1.GetPortfolioPe
  * Use `create(GetPortfolioPerformanceResponseSchema)` to create a new message.
  */
 export const GetPortfolioPerformanceResponseSchema: GenMessage<GetPortfolioPerformanceResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 20);
+  messageDesc(file_copilot_v1_tasks_portfolio, 26);
 
 /**
  * @generated from message copilot.v1.ExportPortfolioPerformanceCsvRequest
@@ -716,7 +927,7 @@ export type ExportPortfolioPerformanceCsvRequest = Message<"copilot.v1.ExportPor
  * Use `create(ExportPortfolioPerformanceCsvRequestSchema)` to create a new message.
  */
 export const ExportPortfolioPerformanceCsvRequestSchema: GenMessage<ExportPortfolioPerformanceCsvRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 21);
+  messageDesc(file_copilot_v1_tasks_portfolio, 27);
 
 /**
  * @generated from message copilot.v1.ExportPortfolioPerformanceCsvResponse
@@ -738,7 +949,7 @@ export type ExportPortfolioPerformanceCsvResponse = Message<"copilot.v1.ExportPo
  * Use `create(ExportPortfolioPerformanceCsvResponseSchema)` to create a new message.
  */
 export const ExportPortfolioPerformanceCsvResponseSchema: GenMessage<ExportPortfolioPerformanceCsvResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 22);
+  messageDesc(file_copilot_v1_tasks_portfolio, 28);
 
 /**
  * Renders the performance preset as a PDF through the tasks-reports sandbox; the file is stored in the first project's workspace.
@@ -757,7 +968,7 @@ export type ExportPortfolioPerformancePdfRequest = Message<"copilot.v1.ExportPor
  * Use `create(ExportPortfolioPerformancePdfRequestSchema)` to create a new message.
  */
 export const ExportPortfolioPerformancePdfRequestSchema: GenMessage<ExportPortfolioPerformancePdfRequest> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 23);
+  messageDesc(file_copilot_v1_tasks_portfolio, 29);
 
 /**
  * @generated from message copilot.v1.ExportPortfolioPerformancePdfResponse
@@ -784,7 +995,7 @@ export type ExportPortfolioPerformancePdfResponse = Message<"copilot.v1.ExportPo
  * Use `create(ExportPortfolioPerformancePdfResponseSchema)` to create a new message.
  */
 export const ExportPortfolioPerformancePdfResponseSchema: GenMessage<ExportPortfolioPerformancePdfResponse> = /*@__PURE__*/
-  messageDesc(file_copilot_v1_tasks_portfolio, 24);
+  messageDesc(file_copilot_v1_tasks_portfolio, 30);
 
 /**
  * Cross-project overview (plan 13 D28-D31). Every call starts from the projects the caller is a member of; project_ids outside that set
@@ -864,6 +1075,26 @@ export const TasksPortfolioService: GenService<{
     methodKind: "unary";
     input: typeof ExportPortfolioPerformancePdfRequestSchema;
     output: typeof ExportPortfolioPerformancePdfResponseSchema;
+  },
+  /**
+   * The caller's own worklogs started in [from, to), at most 93 days and 2000 rows, oldest first.
+   *
+   * @generated from rpc copilot.v1.TasksPortfolioService.ListMyWorklogs
+   */
+  listMyWorklogs: {
+    methodKind: "unary";
+    input: typeof ListMyWorklogsRequestSchema;
+    output: typeof ListMyWorklogsResponseSchema;
+  },
+  /**
+   * Item changes made by the caller, newest first.
+   *
+   * @generated from rpc copilot.v1.TasksPortfolioService.ListMyActivity
+   */
+  listMyActivity: {
+    methodKind: "unary";
+    input: typeof ListMyActivityRequestSchema;
+    output: typeof ListMyActivityResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_copilot_v1_tasks_portfolio, 0);

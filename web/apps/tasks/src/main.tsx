@@ -52,7 +52,7 @@ const overview = createRoute({
 });
 const meHome = createRoute({
   getParentRoute: () => app, path: "/me",
-  beforeLoad: () => { throw redirect({ to: "/me/$section", params: { section: "appearance" } }); },
+  beforeLoad: () => { throw redirect({ to: "/me/$section", params: { section: "tasks" } }); },
 });
 const me = createRoute({ getParentRoute: () => app, path: "/me/$section", component: () => <MePage key={me.useParams().section} section={me.useParams().section} /> });
 const join = createRoute({ getParentRoute: () => app, path: "/join/$code", component: () => <JoinPage code={join.useParams().code} /> });

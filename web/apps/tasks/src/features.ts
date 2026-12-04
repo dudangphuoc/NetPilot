@@ -48,11 +48,14 @@ export const overviewLabels: Record<OverviewSection, string> = {
   connections: "Kết nối",
 };
 
-export const meSections = ["appearance", "layout", "github", "invites"] as const;
+export const meSections = ["tasks", "activity", "time", "appearance", "layout", "github", "invites"] as const;
 
 export type MeSection = (typeof meSections)[number];
 
 export const meLabels: Record<MeSection, string> = {
+  tasks: "Việc của tôi",
+  activity: "Hoạt động",
+  time: "Thời gian",
   appearance: "Giao diện",
   layout: "Bố cục",
   github: "Tài khoản GitHub",

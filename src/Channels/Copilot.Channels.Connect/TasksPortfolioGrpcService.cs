@@ -75,6 +75,30 @@ public sealed class TasksPortfolioGrpcService(IMediator mediator) : V1.TasksPort
         return response;
     }
 
+    public override async Task<V1.ListMyWorklogsResponse> ListMyWorklogs(V1.ListMyWorklogsRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListMyWorklogsQuery(r.From?.ToDateTimeOffset(), r.To?.ToDateTimeOffset()), context.CancellationToken);
+        var response = new V1.ListMyWorklogsResponse();
+        response.Worklogs.AddRange(rows.Select(w => new V1.MyWorklog
+        {
+            Id = w.Id.ToString(), ItemId = w.ItemId.ToString(), ProjectId = w.ProjectId.ToString(), ProjectKey = w.ProjectKey, ItemKey = w.ItemKey,
+            ItemTitle = w.ItemTitle, Seconds = w.Seconds, StartedAt = Timestamp.FromDateTimeOffset(w.StartedAt), Source = w.Source, Note = w.Note ?? "",
+        }));
+        return response;
+    }
+
+    public override async Task<V1.ListMyActivityResponse> ListMyActivity(V1.ListMyActivityRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListMyActivityQuery(r.Before?.ToDateTimeOffset(), r.Limit), context.CancellationToken);
+        var response = new V1.ListMyActivityResponse();
+        response.Entries.AddRange(rows.Select(e => new V1.MyActivity
+        {
+            Id = e.Id.ToString(), ItemId = e.ItemId.ToString(), ProjectId = e.ProjectId.ToString(), ProjectKey = e.ProjectKey, ItemKey = e.ItemKey,
+            ItemTitle = e.ItemTitle, Field = e.Field, Old = e.Old ?? "", New = e.New ?? "", Source = e.Source, At = Timestamp.FromDateTimeOffset(e.At),
+        }));
+        return response;
+    }
+
     public override async Task<V1.GetPortfolioPerformanceResponse> GetPortfolioPerformance(V1.GetPortfolioPerformanceRequest r, ServerCallContext context)
     {
         var data = await mediator.Query(new GetPortfolioPerformanceQuery(Filter(r)), context.CancellationToken);

@@ -70,7 +70,7 @@ export function Shell() {
         </nav>
         {projectId && <SettingsLink projectId={projectId} collapsed={collapsed} onPick={() => setNav(false)} />}
         <div className={cx("flex items-center gap-2 border-t border-line px-3 py-2 text-xs text-fg-muted", collapsed && "md:flex-col md:px-1")}>
-          <Link to="/me/$section" params={{ section: "appearance" }} onClick={() => setNav(false)} title={t("Cá nhân")}
+          <Link to="/me/$section" params={{ section: "tasks" }} onClick={() => setNav(false)} title={t("Cá nhân")}
             className={cx("flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1 hover:bg-surface-2 hover:text-fg", personal && "bg-surface-2 text-fg")}>
             <Avatar name={me.name} id={me.userId} size={20} />
             <span className={cx("truncate", collapsed && "md:hidden")}>{me.name}</span>
@@ -190,7 +190,7 @@ function OverviewNav({ path, collapsed }: { path: string; collapsed: boolean }) 
 }
 
 function MeNav({ path, collapsed }: { path: string; collapsed: boolean }) {
-  const current = path.split("/")[2] ?? "appearance";
+  const current = path.split("/")[2] ?? "tasks";
   return <>
     <Link to="/" className="mb-1 flex items-center gap-1 px-2 py-1 text-xs text-fg-muted hover:text-fg" title={t("Quay lại")}><ArrowLeft size={12} /><Label collapsed={collapsed}>{t("Quay lại")}</Label></Link>
     <div className={cx("mb-2 px-2 text-sm font-semibold", collapsed && "md:hidden")}>{t("Cá nhân")}</div>
