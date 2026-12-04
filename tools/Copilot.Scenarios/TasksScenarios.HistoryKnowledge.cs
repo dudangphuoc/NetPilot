@@ -28,12 +28,12 @@ public static class TasksHistoryKnowledgeScenarios
         await f.As(f.Gina, m => m.Send(new SaveConnectorCommand(ws, Draft(TimelineKnowledgeSteps.ConnectorName))).AsTask());
         var task = await NewTaskAsync(f, ws, project, "Viết tài liệu tri thức");
         await NewTaskAsync(f, ws, null, "Task không dự án");
-        await RunAsync(f);
+        await SettleAsync(f, ws);
         var month = task.UpdatedAt.UtcDateTime.ToString("yyyy-MM", CultureInfo.InvariantCulture);
         var (inProject, first) = await DocumentAsync(f, ws, $"tasks-history/{key}/{month}.md");
         var (loose, looseText) = await DocumentAsync(f, ws, $"tasks-history/workspace/{month}.md");
         await f.As(f.Frank, m => m.Send(new UpdateTaskItemCommand(ws, task.Id, null, new TaskItemFields { Title = "Đã đổi tiêu đề" })).AsTask());
-        await RunAsync(f);
+        await SettleAsync(f, ws);
         var (again, second) = await DocumentAsync(f, ws, $"tasks-history/{key}/{month}.md");
         var pending = await PendingAsync(f, ws);
         return Expect(inProject is not null && first.Contains($"**{task.Key}** Viết tài liệu tri thức: created", StringComparison.Ordinal)
@@ -72,6 +72,17 @@ public static class TasksHistoryKnowledgeScenarios
     {
         var steps = f.Get<TimelineKnowledgeSteps>();
         for (var round = 0; round < 20 && await steps.RunNextAsync(CancellationToken.None); round++) { }
+    }
+
+    private static async Task SettleAsync(RunsFixture f, Guid ws)
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        await RunAsync(f);
+        while (await PendingAsync(f, ws) > 0 && watch.Elapsed < TimeSpan.FromSeconds(90))
+        {
+            await Task.Delay(500);
+            await RunAsync(f);
+        }
     }
 
     private static async Task<(SourceRow? Source, string Text)> DocumentAsync(RunsFixture f, Guid ws, string externalId)
