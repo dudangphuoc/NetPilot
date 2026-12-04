@@ -92,7 +92,7 @@ function McpServers() {
   return (
     <Card title={t("MCP server cho BOT")}>
       <ErrorBox error={error ? errorMessage(error) : null} />
-      {globals.isLoading || links.isLoading ? <Skeleton rows={2} /> : rows.length === 0 ? <Empty>{t("Chưa có MCP server chung. Nhờ quản trị tích hợp thêm ở Tổng quan › Kết nối.")}</Empty> : (
+      {globals.isLoading || links.isLoading ? <Skeleton rows={2} /> : rows.length === 0 ? <Empty>{t("Chưa có MCP server chung. Nhờ quản trị tích hợp thêm ở Cài đặt chung › Kết nối.")}</Empty> : (
         <ul className="divide-y divide-line text-sm">
           {rows.map((s) => (
             <li key={s.id} className="flex items-center gap-2 py-1.5">

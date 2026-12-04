@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Bot, ClipboardList, LayoutTemplate, LineChart, FileText, FolderKanban, Gauge, GitPullRequest, History, ListTodo, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plug, Rocket, Settings, ShieldCheck, Users } from "lucide-react";
 import { api } from "@copilot/client";
 import { Avatar, cx, Logo, LogoMark, t, useSession } from "@copilot/ui";
-import { isIntegrationsAdmin, isProjectAdmin, mainSections, meLabels, meSections, moreSections, overviewLabels, overviewSections, settings, settingsLabels, settingsSections, type OverviewSection, type Section } from "./features";
+import { globalLabels, globalSections, isIntegrationsAdmin, isProjectAdmin, mainSections, meLabels, meSections, moreSections, overviewLabels, overviewSections, settings, settingsLabels, settingsSections, type OverviewSection, type Section } from "./features";
 import { useProjectQuery } from "./ProjectScope";
 import { useViews } from "./taskData";
 import { ViewNav } from "./ViewTabs";
@@ -18,7 +18,7 @@ const icons: Record<string, ReactNode> = {
 
 const overviewIcons: Record<OverviewSection, ReactNode> = {
   items: <ListTodo size={16} />, members: <Users size={16} />, performance: <Gauge size={16} />, quality: <ShieldCheck size={16} />,
-  reports: <ClipboardList size={16} />, templates: <FileText size={16} />, connections: <Plug size={16} />,
+  reports: <ClipboardList size={16} />, templates: <FileText size={16} />,
 };
 
 const routes = {
@@ -47,6 +47,7 @@ export function Shell() {
   const { projectId } = useParams({ strict: false });
   const path = useLocation({ select: (l) => l.pathname });
   const personal = path === "/me" || path.startsWith("/me/");
+  const globalArea = path === "/settings" || path.startsWith("/settings/");
   const queries = useQueryClient();
   const logout = async () => { await api.auth.logout({}); await queries.invalidateQueries({ queryKey: ["me"] }); };
   const toggle = () => { const next = !collapsed; setCollapsed(next); writeBool(sidebarCollapsedKey, next); };
@@ -64,7 +65,7 @@ export function Shell() {
           </button>
         </div>
         <nav className="flex-1 overflow-y-auto px-2" onClick={() => setNav(false)}>
-          {personal ? <MeNav path={path} collapsed={collapsed} /> : projectId ? <ProjectNav projectId={projectId} collapsed={collapsed} /> : (
+          {personal ? <MeNav path={path} collapsed={collapsed} /> : globalArea ? <GlobalNav path={path} collapsed={collapsed} /> : projectId ? <ProjectNav projectId={projectId} collapsed={collapsed} /> : (
             <OverviewNav path={path} collapsed={collapsed} />
           )}
         </nav>
@@ -176,14 +177,32 @@ function SettingsNav({ projectId, current, collapsed }: { projectId: string; cur
 
 function OverviewNav({ path, collapsed }: { path: string; collapsed: boolean }) {
   const { me } = useSession();
-  const sections = overviewSections.filter((s) => s !== "connections" || isIntegrationsAdmin(me));
   const on = (s: string) => path === `/overview/${s}` || path.startsWith(`/overview/${s}/`);
   return <>
     <div className={cx("mb-2 px-2 text-sm font-semibold", collapsed && "md:hidden")}>{t("Tổng quan")}</div>
     <Link to="/" className={linkClass(path === "/" || path === "")} title={t("Project")}><FolderKanban size={16} /><Label collapsed={collapsed}>{t("Project")}</Label></Link>
-    {sections.map((s) => (
+    {overviewSections.map((s) => (
       <Link key={s} to="/overview/$section" params={{ section: s }} className={linkClass(on(s))} title={t(overviewLabels[s])}>
         {overviewIcons[s]}<Label collapsed={collapsed}>{t(overviewLabels[s])}</Label>
+      </Link>
+    ))}
+    {isIntegrationsAdmin(me) && (
+      <Link to="/settings/$section" params={{ section: "ai" }} className={linkClass(false)} title={t("Cài đặt chung")}>
+        <Plug size={16} /><Label collapsed={collapsed}>{t("Cài đặt chung")}</Label>
+      </Link>
+    )}
+  </>;
+}
+
+function GlobalNav({ path, collapsed }: { path: string; collapsed: boolean }) {
+  const current = path.split("/")[2] ?? "ai";
+  return <>
+    <Link to="/" className="mb-1 flex items-center gap-1 px-2 py-1 text-xs text-fg-muted hover:text-fg" title={t("Về tổng quan")}><ArrowLeft size={12} /><Label collapsed={collapsed}>{t("Về tổng quan")}</Label></Link>
+    <div className={cx("mb-2 flex items-center gap-2 px-2 text-sm font-semibold", collapsed && "md:hidden")}><Settings size={14} />{t("Cài đặt chung")}</div>
+    {globalSections.map((s) => (
+      <Link key={s} to="/settings/$section" params={{ section: s }} className={linkClass(s === current)} title={t(globalLabels[s])}>
+        {collapsed ? <span className="hidden text-xs md:inline">{t(globalLabels[s]).slice(0, 2)}</span> : null}
+        <Label collapsed={collapsed}>{t(globalLabels[s])}</Label>
       </Link>
     ))}
   </>;

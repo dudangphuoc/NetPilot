@@ -429,6 +429,16 @@ public sealed class TasksGrpcService(IMediator mediator, TaskEventHub hub) : V1.
         new() { Ai = ProjectAiProto(await mediator.Send(new SetProjectAiCommand(Project(r.ProjectId), TaskInsightProto.OptionalId(r.ConnectionId, "connection_id"),
             r.Model), context.CancellationToken)) };
 
+    public override async Task<V1.GetAiDefaultResponse> GetAiDefault(V1.GetAiDefaultRequest r, ServerCallContext context) =>
+        new() { Ai = AiDefaultProto(await mediator.Query(new GetAiDefaultQuery(), context.CancellationToken)) };
+
+    public override async Task<V1.SetAiDefaultResponse> SetAiDefault(V1.SetAiDefaultRequest r, ServerCallContext context) =>
+        new() { Ai = AiDefaultProto(await mediator.Send(new SetAiDefaultCommand(TaskInsightProto.OptionalId(r.ConnectionId, "connection_id"), r.Model),
+            context.CancellationToken)) };
+
+    private static V1.AiDefault AiDefaultProto(AiDefaultRow ai) =>
+        new() { ConnectionId = ai.ConnectionId?.ToString() ?? "", Model = ai.Model ?? "" };
+
     public override async Task<V1.ListProjectBotJobsResponse> ListProjectBotJobs(V1.ListProjectBotJobsRequest r, ServerCallContext context)
     {
         var response = new V1.ListProjectBotJobsResponse();
