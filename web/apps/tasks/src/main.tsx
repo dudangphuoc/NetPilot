@@ -16,7 +16,7 @@ import { ProjectScope } from "./ProjectScope";
 import { ProjectSettings } from "./ProjectSettings";
 import { InsightsPage } from "./InsightsPage";
 import { BotPage } from "./BotPage";
-import { lastProject } from "./features";
+import { globalSections, lastProject } from "./features";
 import { ItemsPage } from "./overview/ItemsPage";
 import { MembersPage } from "./overview/MembersPage";
 import { PerformancePage } from "./overview/PerformancePage";
@@ -28,7 +28,7 @@ import { LayoutEditor } from "./reports/LayoutEditor";
 import { InvitePage } from "./access/InvitePage";
 import { JoinPage } from "./access/JoinPage";
 import { MePage } from "./me/MePage";
-import { ConnectionsPage } from "./connections/ConnectionsPage";
+import { GlobalSettings } from "./GlobalSettings";
 import { PublicProject } from "./public/PublicProject";
 import { PublicItem } from "./public/PublicItem";
 
@@ -39,7 +39,19 @@ const app = createRoute({
 });
 const projects = createRoute({ getParentRoute: () => app, path: "/", component: () => <ProjectList /> });
 const overviewHome = createRoute({ getParentRoute: () => app, path: "/overview", beforeLoad: () => { throw redirect({ to: "/" }); } });
-const overviewConnections = createRoute({ getParentRoute: () => app, path: "/overview/connections", component: () => <ConnectionsPage /> });
+const overviewConnections = createRoute({
+  getParentRoute: () => app, path: "/overview/connections",
+  beforeLoad: () => { throw redirect({ to: "/settings/$section", params: { section: "connections" } }); },
+});
+const globalHome = createRoute({
+  getParentRoute: () => app, path: "/settings",
+  beforeLoad: () => { throw redirect({ to: "/settings/$section", params: { section: "ai" } }); },
+});
+const globalSettings = createRoute({
+  getParentRoute: () => app, path: "/settings/$section",
+  validateSearch: (s: Record<string, unknown>): { project?: string } => (typeof s.project === "string" ? { project: s.project } : {}),
+  component: () => <GlobalSettings key={globalSettings.useParams().section} section={globalSettings.useParams().section} projectId={globalSettings.useSearch().project} />,
+});
 const overviewReport = createRoute({ getParentRoute: () => app, path: "/overview/reports/$layoutId", component: () => <OverviewReport layoutId={overviewReport.useParams().layoutId} /> });
 const overviewPages: Record<string, () => ReactNode> = {
   items: () => <ItemsPage />, members: () => <MembersPage />, performance: () => <PerformancePage />, quality: () => <QualityPage />,
@@ -52,7 +64,7 @@ const overview = createRoute({
 });
 const meHome = createRoute({
   getParentRoute: () => app, path: "/me",
-  beforeLoad: () => { throw redirect({ to: "/me/$section", params: { section: "appearance" } }); },
+  beforeLoad: () => { throw redirect({ to: "/me/$section", params: { section: "tasks" } }); },
 });
 const me = createRoute({ getParentRoute: () => app, path: "/me/$section", component: () => <MePage key={me.useParams().section} section={me.useParams().section} /> });
 const join = createRoute({ getParentRoute: () => app, path: "/join/$code", component: () => <JoinPage code={join.useParams().code} /> });
@@ -80,6 +92,10 @@ const settingsHome = createRoute({
 });
 const settings = createRoute({
   getParentRoute: () => project, path: "/settings/$section",
+  beforeLoad: ({ params }) => {
+    if ((globalSections as readonly string[]).includes(params.section))
+      throw redirect({ to: "/settings/$section", params: { section: params.section }, search: { project: params.projectId } });
+  },
   component: () => <ProjectSettings key={settings.useParams().section} section={settings.useParams().section} />,
 });
 
@@ -112,7 +128,7 @@ const publicItem = createRoute({
 const router = createRouter({
   routeTree: root.addChildren([
     app.addChildren([
-      projects, overviewHome, overviewConnections, overviewReport, overview, meHome, me, join,
+      projects, overviewHome, overviewConnections, globalHome, globalSettings, overviewReport, overview, meHome, me, join,
       project.addChildren([items, view, item, prs, history, reports, report, releases, release, insights, bot, settingsHome, settings]),
       legacyItem, legacyReleases, legacyRelease,
     ]),

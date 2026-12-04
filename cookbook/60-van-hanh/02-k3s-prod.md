@@ -90,7 +90,7 @@ Khác App của connector Copilot ở §6: phần này đọc PR, nhận webhook
 (không env, không gitops), theo từng project: `https://copilot.<domain>/tasks/p/<project>/settings/integrations`, chỉ
 `owner`/`admin` của project. Bí mật lưu bằng `SecretBox`, chỉ ghi, API không trả lại. Không còn GitHub App cấp máy chủ ở Admin
 Dashboard. Server chỉ còn cấu hình mặc định `TasksGitHub:ApiUrl` (`https://api.github.com/`), `BaseUrl` (`https://github.com/`),
-`PollMinutes` (5) — chỉ đổi khi dùng GitHub Enterprise. Env `TasksGitHub__AppId/ClientId` cũ: bỏ khỏi gitops và `.env`.
+`PollMinutes` (2, chỉ cho workspace chưa gắn kết nối; kết nối toàn cục có `poll_minutes` 1–60 riêng, webhook secret tuỳ chọn) — GitHub chạy hoàn toàn bằng polling (ETag), webhook chỉ để cập nhật tức thì. Env `TasksGitHub__AppId/ClientId` cũ: bỏ khỏi gitops và `.env`.
 
 Mỗi project chọn một trong hai chế độ ở mục **Jira và GitHub** của Settings project; chưa chọn = App.
 

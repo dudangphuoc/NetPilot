@@ -30,7 +30,7 @@ public sealed class SetProjectJiraCommandHandler(IWriteSession db, ProjectAccess
             throw new ConflictException("TASKS_JIRA_SITE_CHANGE_HAS_LINKS",
                 "This project already mirrors Jira issues through its connection (or a sync is running); it cannot switch to another Jira connection");
         var id = existing?.Id ?? Ids.New();
-        var next = c.Enabled ? existing is null ? now : JiraSchedule.Next(c.Cron, c.Timezone, now) : (DateTimeOffset?)null;
+        var next = c.Enabled ? existing is null ? now : JiraSchedule.NextRun(c.Cron, c.Timezone, global.PollMinutes, now) : (DateTimeOffset?)null;
         if (existing is null)
             await db.InsertProjectConnectionAsync(id, p.WorkspaceId, global.Name, c.Jql, c.StoryPointField, c.IssueType, c.Cron, c.Timezone, c.Enabled, next,
                 global.Id, user.UserId, now, ct);

@@ -26,7 +26,7 @@ public sealed class GitHubWorkerSteps(IServiceScopeFactory scopes, IClock clock,
             {
                 await db.InsertSyncRunAsync(Ids.New(), claim.WorkspaceId, claim.Id, "failed", 0, error, started, clock.UtcNow, CancellationToken.None);
                 await db.TrimSyncRunsAsync(claim.WorkspaceId, claim.Id, CancellationToken.None);
-                await db.ReleaseRepoSyncAsync(claim.WorkspaceId, claim.Id, lease, clock.UtcNow + options.PollEvery, CancellationToken.None);
+                await db.ReleaseRepoSyncAsync(claim.WorkspaceId, claim.Id, lease, clock.UtcNow, options.PollMinutes, CancellationToken.None);
                 return true;
             });
         }

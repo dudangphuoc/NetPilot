@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage, type GlobalGitHubConnection } from "@copilot/client";
-import { Badge, Card, Empty, ErrorBox, Field, Skeleton, t } from "@copilot/ui";
+import { Badge, Card, Empty, ErrorBox, Field, RelTime, Skeleton, t } from "@copilot/ui";
 import { WebhookUrl } from "./WebhookUrl";
 
 const key = ["global-github"];
@@ -26,6 +26,7 @@ export function GitHubConnections() {
 function Row({ connection: c, onEdit }: { connection: GlobalGitHubConnection; onEdit: () => void }) {
   const queries = useQueryClient();
   const test = useMutation({ mutationFn: () => api.tasksGitHub.testGlobalGitHubConnection({ id: c.id }) });
+  const sync = useMutation({ mutationFn: () => api.tasksGitHub.syncGlobalGitHubConnection({ id: c.id }), onSuccess: () => void queries.invalidateQueries({ queryKey: key }) });
   const remove = useMutation({ mutationFn: () => api.tasksGitHub.deleteGlobalGitHubConnection({ id: c.id }), onSuccess: () => void queries.invalidateQueries({ queryKey: key }) });
   const r = test.data;
   return (
@@ -38,11 +39,17 @@ function Row({ connection: c, onEdit }: { connection: GlobalGitHubConnection; on
         <span className="flex flex-wrap gap-2 sm:ml-auto">
           <button className="btn-ghost" onClick={onEdit}>{t("Sửa")}</button>
           <button className="btn-ghost" disabled={test.isPending} onClick={() => test.mutate()}>{t("Thử kết nối")}</button>
+          <button className="btn-ghost" disabled={sync.isPending || c.projects === 0} onClick={() => sync.mutate()}>{t("Sync ngay")}</button>
           <button className="btn-ghost text-danger" disabled={remove.isPending || c.projects > 0} onClick={() => remove.mutate()}>{t("Xoá")}</button>
         </span>
       </div>
-      <WebhookUrl path={c.webhookPath} />
-      <ErrorBox error={test.error ? errorMessage(test.error) : remove.error ? errorMessage(remove.error) : null} />
+      <div className="flex flex-wrap gap-x-3 text-xs text-fg-muted">
+        <span>{t("Đồng bộ mỗi {n} phút", { n: c.pollMinutes })}</span>
+        <span>{t("Lần cuối")}: <RelTime at={c.lastSyncedAt} /></span>
+        <span>{t("Lần tới")}: {c.nextSyncAt ? new Date(Number(c.nextSyncAt.seconds) * 1000).toLocaleTimeString() : "—"}</span>
+      </div>
+      {c.webhookSecretSaved && <WebhookUrl path={c.webhookPath} />}
+      <ErrorBox error={sync.error ? errorMessage(sync.error) : test.error ? errorMessage(test.error) : remove.error ? errorMessage(remove.error) : null} />
       {r && (r.ok
         ? <div className="text-xs text-success">{t("Kết nối được với GitHub ({account}).", { account: r.account })}</div>
         : <div className="text-xs text-danger">{r.problems.join(" · ")}</div>)}
@@ -55,15 +62,17 @@ function GitHubForm({ connection, onDone }: { connection?: GlobalGitHubConnectio
   const creating = !connection;
   const [f, setF] = useState({
     name: connection?.name ?? "", kind: connection?.kind ?? "app", appId: connection?.appId ?? "", clientId: connection?.clientId ?? "",
-    privateKeyPem: "", clientSecret: "", token: "", webhookSecret: "",
+    privateKeyPem: "", clientSecret: "", token: "", webhookSecret: "", pollMinutes: String(connection?.pollMinutes ?? 2),
   });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   const save = useMutation({
-    mutationFn: () => api.tasksGitHub.saveGlobalGitHubConnection({ id: connection?.id ?? "", ...f, name: f.name.trim(), appId: f.appId.trim(), clientId: f.clientId.trim() }),
+    mutationFn: () => api.tasksGitHub.saveGlobalGitHubConnection({ id: connection?.id ?? "", ...f, pollMinutes: Number(f.pollMinutes), name: f.name.trim(), appId: f.appId.trim(), clientId: f.clientId.trim() }),
     onSuccess: () => { void queries.invalidateQueries({ queryKey: key }); onDone(); },
   });
   const app = f.kind === "app";
-  const secrets = !creating || (f.webhookSecret.length >= 16 && (app ? !!f.privateKeyPem.trim() : !!f.token.trim()));
+  const poll = Number(f.pollMinutes);
+  const hookOk = f.webhookSecret.length === 0 || f.webhookSecret.length >= 16;
+  const secrets = hookOk && Number.isInteger(poll) && poll >= 1 && poll <= 60 && (!creating || (app ? !!f.privateKeyPem.trim() : !!f.token.trim()));
   const valid = !!f.name.trim() && (!app || (!!f.appId.trim() && !!f.clientId.trim())) && secrets;
   const keep = creating ? "" : t("Để trống để giữ");
   return (
@@ -83,13 +92,19 @@ function GitHubForm({ connection, onDone }: { connection?: GlobalGitHubConnectio
         </> : (
           <Field label="Token"><input className="input mono" type="password" value={f.token} onChange={set("token")} autoComplete="new-password" placeholder={keep} /></Field>
         )}
-        <Field label={t("Webhook secret (≥ 16 ký tự)")}><input className="input mono" type="password" value={f.webhookSecret} onChange={set("webhookSecret")} autoComplete="new-password" placeholder={keep} /></Field>
+        <Field label={t("Đồng bộ mỗi (phút, 1–60)")}><input className="input" type="number" min={1} max={60} value={f.pollMinutes} onChange={set("pollMinutes")} /></Field>
       </div>
       {app && (
         <Field label={t("Private key (PEM)")}>
           <textarea className="input mono h-28" value={f.privateKeyPem} onChange={set("privateKeyPem")} placeholder={keep || "-----BEGIN RSA PRIVATE KEY-----"} />
         </Field>
       )}
+      <details className="text-sm">
+        <summary className="cursor-pointer text-fg-muted" title={t("Không cần webhook: Copilot tự kiểm tra GitHub theo chu kỳ. Webhook chỉ giúp cập nhật tức thì và cần quyền admin repo.")}>{t("Nâng cao: webhook (tuỳ chọn)")}</summary>
+        <div className="mt-2 flex flex-col gap-2">
+          <Field label={t("Webhook secret (≥ 16 ký tự)")}><input className="input mono" type="password" value={f.webhookSecret} onChange={set("webhookSecret")} autoComplete="new-password" placeholder={keep} /></Field>
+        </div>
+      </details>
       <ErrorBox error={save.error ? errorMessage(save.error) : null} />
       <div className="flex justify-end gap-2">
         <button type="button" className="btn-ghost" onClick={onDone}>{t("Huỷ")}</button>

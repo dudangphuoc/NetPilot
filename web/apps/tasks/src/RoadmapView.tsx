@@ -93,7 +93,7 @@ function Bar({ row, origin, px, name, projectId, active, movable, drag, onGrab }
   const to = Math.max(e ?? s ?? 0, from ?? 0);
   return (
     <div className={cx("relative flex h-9 items-center border-b border-line", active && "bg-surface-2/60")}>
-      <Link to="/p/$projectId/i/$itemId" params={{ projectId, itemId: item.id }} className="sticky left-0 z-10 flex h-full shrink-0 items-center gap-2 truncate border-r border-line bg-surface px-2 text-sm hover:underline" style={{ width: name }}>
+      <Link to="/p/$projectId/i/$itemId" params={{ projectId, itemId: item.id }} search={true} className="sticky left-0 z-10 flex h-full shrink-0 items-center gap-2 truncate border-r border-line bg-surface px-2 text-sm hover:underline" style={{ width: name }}>
         <span className="mono text-xs text-fg-muted">{item.key}</span><span className="truncate">{item.title}</span>
       </Link>
       {from !== null && (

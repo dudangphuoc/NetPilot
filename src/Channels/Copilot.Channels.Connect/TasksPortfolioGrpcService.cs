@@ -63,14 +63,39 @@ public sealed class TasksPortfolioGrpcService(IMediator mediator) : V1.TasksPort
     public override async Task<V1.ListPortfolioItemsResponse> ListPortfolioItems(V1.ListPortfolioItemsRequest r, ServerCallContext context)
     {
         var items = await mediator.Query(new ListPortfolioItemsQuery(Ids(r.ProjectIds, "project_ids"), r.Assignee, r.Status, r.Health,
-            r.DueBefore?.ToDateTimeOffset(), r.DueAfter?.ToDateTimeOffset()), context.CancellationToken);
+            r.DueBefore?.ToDateTimeOffset(), r.DueAfter?.ToDateTimeOffset(), r.Search, [.. r.Labels], [.. r.Priorities], [.. r.ItemTypes], r.CurrentIteration),
+            context.CancellationToken);
         var response = new V1.ListPortfolioItemsResponse();
         response.Items.AddRange(items.Select(i => new V1.PortfolioItem
         {
             Id = i.Id.ToString(), ProjectId = i.ProjectId.ToString(), ProjectKey = i.ProjectKey, Key = i.Key, Title = i.Title, Status = i.Status,
             StatusCategory = i.StatusCategory, AssigneeUserId = i.AssigneeUserId?.ToString() ?? "", AssigneeName = i.AssigneeName ?? "",
             DueAt = i.DueAt is { } due ? Timestamp.FromDateTimeOffset(due) : null, Health = i.Health, UpdatedAt = Timestamp.FromDateTimeOffset(i.UpdatedAt),
-            Writable = i.Writable,
+            Writable = i.Writable, Labels = { i.Labels }, Priority = i.Priority, Type = i.Type,
+        }));
+        return response;
+    }
+
+    public override async Task<V1.ListMyWorklogsResponse> ListMyWorklogs(V1.ListMyWorklogsRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListMyWorklogsQuery(r.From?.ToDateTimeOffset(), r.To?.ToDateTimeOffset()), context.CancellationToken);
+        var response = new V1.ListMyWorklogsResponse();
+        response.Worklogs.AddRange(rows.Select(w => new V1.MyWorklog
+        {
+            Id = w.Id.ToString(), ItemId = w.ItemId.ToString(), ProjectId = w.ProjectId.ToString(), ProjectKey = w.ProjectKey, ItemKey = w.ItemKey,
+            ItemTitle = w.ItemTitle, Seconds = w.Seconds, StartedAt = Timestamp.FromDateTimeOffset(w.StartedAt), Source = w.Source, Note = w.Note ?? "",
+        }));
+        return response;
+    }
+
+    public override async Task<V1.ListMyActivityResponse> ListMyActivity(V1.ListMyActivityRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListMyActivityQuery(r.Before?.ToDateTimeOffset(), r.Limit), context.CancellationToken);
+        var response = new V1.ListMyActivityResponse();
+        response.Entries.AddRange(rows.Select(e => new V1.MyActivity
+        {
+            Id = e.Id.ToString(), ItemId = e.ItemId.ToString(), ProjectId = e.ProjectId.ToString(), ProjectKey = e.ProjectKey, ItemKey = e.ItemKey,
+            ItemTitle = e.ItemTitle, Field = e.Field, Old = e.Old ?? "", New = e.New ?? "", Source = e.Source, At = Timestamp.FromDateTimeOffset(e.At),
         }));
         return response;
     }

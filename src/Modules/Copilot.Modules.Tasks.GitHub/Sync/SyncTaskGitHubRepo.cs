@@ -18,7 +18,7 @@ public sealed class SyncTaskGitHubRepoCommandHandler(IWriteSession db, IClock cl
         var now = clock.UtcNow;
         await db.InsertSyncRunAsync(Ids.New(), c.WorkspaceId, c.RepoId, "succeeded", count, null, c.StartedAt, now, ct);
         await db.TrimSyncRunsAsync(c.WorkspaceId, c.RepoId, ct);
-        await db.ReleaseRepoSyncAsync(c.WorkspaceId, c.RepoId, c.Lease, now + options.PollEvery, ct);
+        await db.ReleaseRepoSyncAsync(c.WorkspaceId, c.RepoId, c.Lease, now, options.PollMinutes, ct);
         return count;
     }
 }

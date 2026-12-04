@@ -5,7 +5,6 @@ import { api, errorMessage, type TaskProject } from "@copilot/client";
 import { Card, ConfirmDialog, ErrorBox, Field, InfoTip, Skeleton, t } from "@copilot/ui";
 import { RichTextEditor } from "./editor/RichTextEditor";
 import { useProject } from "./ProjectScope";
-import { splitRepo } from "./settingsRepo";
 import { DuplicateProjectDialog } from "./DuplicateProjectDialog";
 import { SaveTemplateDialog } from "./SaveTemplateDialog";
 
@@ -19,9 +18,17 @@ function useRefreshProject() {
 
 export function ProjectSettingsGeneral() {
   const project = useProject();
+  return <ProjectDetails key={project.updatedAt?.seconds.toString()} project={project} />;
+}
+
+export function ProjectSettingsAccess() {
+  const project = useProject();
+  return <ProjectPublish projectId={project.id} />;
+}
+
+export function ProjectSettingsDanger() {
+  const project = useProject();
   return <>
-    <ProjectDetails key={project.updatedAt?.seconds.toString()} project={project} />
-    <ProjectPublish projectId={project.id} />
     <ProjectReuse project={project} />
     <ProjectDanger project={project} />
   </>;
@@ -32,13 +39,9 @@ function ProjectDetails({ project }: { project: TaskProject }) {
   const [name, setName] = useState(project.name);
   const [description, setDescription] = useState(project.shortDescription);
   const [readme, setReadme] = useState(project.readme);
-  const [repo, setRepo] = useState(project.defaultRepoOwner ? `${project.defaultRepoOwner}/${project.defaultRepoName}` : "");
-  const parsed = splitRepo(repo);
-  const repoOk = !repo.trim() || !!parsed;
   const save = useMutation({
     mutationFn: () => api.tasks.updateTaskProject({
       projectId: project.id, name: name.trim(), shortDescription: description.trim(), readme,
-      ...(parsed ? { defaultRepoOwner: parsed.owner, defaultRepoName: parsed.name } : { clearDefaultRepo: true }),
     }),
     onSuccess: (r) => refresh(r.project),
   });
@@ -48,14 +51,12 @@ function ProjectDetails({ project }: { project: TaskProject }) {
         <ErrorBox error={save.error ? errorMessage(save.error) : null} />
         <div className="form-grid">
           <Field label={t("Tên project")}><input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={200} /></Field>
-          <Field label={t("Repo mặc định (owner/repo)")}>
-            <input className="input mono" value={repo} placeholder="owner/repo" onChange={(e) => setRepo(e.target.value)} />
-          </Field>
+          <Field label={t("Khoá")}><input className="input mono" value={project.key} readOnly disabled /></Field>
         </div>
         <Field label={t("Mô tả ngắn")}><input className="input" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={300} /></Field>
         <Field label={t("README")}><RichTextEditor value={readme} onChange={setReadme} tall placeholder={t("Mục tiêu, cách làm việc, liên kết quan trọng của project…")} /></Field>
         {save.isSuccess && <div className="text-xs text-success">{t("Đã lưu.")}</div>}
-        <div className="flex justify-end"><button className="btn-primary" disabled={!name.trim() || !repoOk || save.isPending}>{t("Lưu")}</button></div>
+        <div className="flex justify-end"><button className="btn-primary" disabled={!name.trim() || save.isPending}>{t("Lưu")}</button></div>
       </form>
     </Card>
   );

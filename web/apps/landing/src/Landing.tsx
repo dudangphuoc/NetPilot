@@ -3,7 +3,8 @@ import { ArrowRight, ChevronDown, Terminal } from "lucide-react";
 import { DotField, t } from "@copilot/ui";
 import { Footer, Nav } from "./Chrome";
 import { Hero } from "./Hero";
-import { How } from "./How";
+import { Features } from "./Features";
+import { How, Security } from "./How";
 import { Maker } from "./Maker";
 import { McpFlow } from "./McpFlow";
 import { animate } from "./motion";
@@ -24,11 +25,13 @@ export function Landing() {
       <Hero />
       <div className="section-veil relative">
         <WorksWith />
+        <Features />
         <ChatProduct />
         <TaskProduct />
         <Mcp />
         <How />
-        <section id="status" className="site scroll-mt-24 py-24">
+        <Security />
+        <section id="status" className="site scroll-mt-24 py-20 md:py-24">
           <Head eyebrow={t("Trực tiếp")} title={t("Hệ thống, ngay lúc này.")} text={t("Đo trực tiếp từ máy chủ này mỗi phút. Không có tên người dùng, không có nội dung hội thoại.")} />
           <Status />
         </section>
@@ -56,7 +59,7 @@ function WorksWith() {
 
 function Mcp() {
   return (
-    <section id="mcp" className="site scroll-mt-24 py-16">
+    <section id="mcp" className="site scroll-mt-24 py-20 md:py-24">
       <div className="lcard grid items-center gap-10 overflow-hidden p-7 sm:p-12 lg:grid-cols-2" data-rise>
         <div className="min-w-0">
           <div className="eyebrow">MCP</div>
@@ -87,7 +90,7 @@ function Faq() {
     { q: t("Trợ lý có tự ý làm gì không?"), a: t("Không. Công cụ có tác động luôn qua quy tắc của workspace và chờ người duyệt.") },
   ];
   return (
-    <section className="site py-24">
+    <section id="faq" className="site scroll-mt-24 py-20 md:py-24">
       <div className="mx-auto max-w-3xl">
         <Head center eyebrow={t("Hỏi đáp")} title={t("Câu hỏi thường gặp")} />
         <div className="divide-y divide-line border-y border-line" data-stagger>

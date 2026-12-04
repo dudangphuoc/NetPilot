@@ -28,7 +28,8 @@ public static partial class TasksGitHubSql
     public static partial Task<RepoRefRow?> ClaimRepoSyncAsync(this IWriteSession db, DateTimeOffset now, Guid lease, CancellationToken ct);
 
     [SqlQuery("Tasks_github/ReleaseRepoSync.sql")]
-    public static partial Task ReleaseRepoSyncAsync(this IWriteSession db, Guid workspaceId, Guid id, Guid lease, DateTimeOffset nextSyncAt, CancellationToken ct);
+    public static partial Task ReleaseRepoSyncAsync(this IWriteSession db, Guid workspaceId, Guid id, Guid lease, DateTimeOffset now, int defaultMinutes,
+        CancellationToken ct);
 
     [SqlQuery("Tasks_github/InsertSyncRun.sql")]
     public static partial Task InsertSyncRunAsync(this IWriteSession db, Guid id, Guid workspaceId, Guid repoId, string status, int prs, string? error,
@@ -164,4 +165,10 @@ public static partial class TasksGitHubSql
 
     [SqlQuery("Tasks/ListItemRefs.sql")]
     public static partial Task<List<ItemRefRow>> ListItemRefsAsync(this IReadSession db, Guid workspaceId, Guid[] ids, CancellationToken ct);
+
+    [SqlQuery("Tasks_github/GetRepoPoll.sql")]
+    public static partial Task<RepoPollRow?> GetRepoPollAsync(this IReadSession db, Guid workspaceId, Guid id, CancellationToken ct);
+
+    [SqlQuery("Tasks_github/SetRepoPoll.sql")]
+    public static partial Task SetRepoPollAsync(this IWriteSession db, Guid workspaceId, Guid id, string? pollEtag, DateTimeOffset? pollCursor, CancellationToken ct);
 }

@@ -33,13 +33,14 @@ public static partial class JiraConnectionRules
         {
             Name = c.Name.Trim(), AuthEmail = c.AuthEmail.Trim(), ApiToken = c.ApiToken?.Trim() is { Length: > 0 } token ? token : null,
             WebhookSecret = c.WebhookSecret?.Trim() is { Length: > 0 } hook ? hook : null,
+            PollMinutes = c is { PollMinutes: 0, Id: null } ? JiraSchedule.DefaultPollMinutes : c.PollMinutes,
         };
         Check(errors, "name", next.Name.Length is >= 1 and <= 100, "1–100 characters");
         Check(errors, "auth_email", next.AuthEmail.Length is >= 3 and <= 254 && next.AuthEmail.Contains('@'), "The service account e-mail");
         Check(errors, "api_token", c.Id is not null || next.ApiToken is not null, "Required for a new connection");
         Check(errors, "api_token", next.ApiToken is null || next.ApiToken.Length <= 1000, "At most 1000 characters");
-        Check(errors, "webhook_secret", c.Id is not null || next.WebhookSecret is not null, "Required for a new connection");
         Check(errors, "webhook_secret", next.WebhookSecret is null || next.WebhookSecret.Length is >= 16 and <= 200, "16–200 characters");
+        Check(errors, "poll_minutes", next.PollMinutes is >= 1 and <= 60 || (c.Id is not null && next.PollMinutes == 0), "1–60 minutes");
         if (errors.Count > 0) throw new ValidationException(errors);
         return next with { BaseUrl = JiraSite.Normalize(c.BaseUrl, options.AllowAnyHost) };
     }

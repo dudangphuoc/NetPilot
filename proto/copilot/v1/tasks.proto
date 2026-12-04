@@ -68,6 +68,9 @@ service TasksService {
   // AI provider of the project (D27), admin role. Connections are created with ProvidersService using the hidden workspace_id.
   rpc GetProjectAi(GetProjectAiRequest) returns (GetProjectAiResponse);
   rpc SetProjectAi(SetProjectAiRequest) returns (SetProjectAiResponse);
+  // Global default AI provider every project without its own choice inherits; integrations admins only.
+  rpc GetAiDefault(GetAiDefaultRequest) returns (GetAiDefaultResponse);
+  rpc SetAiDefault(SetAiDefaultRequest) returns (SetAiDefaultResponse);
   // Project bot (D28): jobs are admin, a manual run is write, the run list is read. Runs post into the fixed BOT thread.
   rpc ListProjectBotJobs(ListProjectBotJobsRequest) returns (ListProjectBotJobsResponse);
   rpc SaveProjectBotJob(SaveProjectBotJobRequest) returns (SaveProjectBotJobResponse);
@@ -706,6 +709,22 @@ message ListProjectItemsRequest {
   string view_id = 2;
   // 0-based; 200 items per page.
   int32 page = 3;
+  // Ad-hoc filter from the list header, ANDed with the view's saved filter. Search matches key or title words.
+  string search = 4;
+  // Status names.
+  repeated string statuses = 5;
+  // Person ids, or "me" for the caller.
+  repeated string assignee_ids = 6;
+  repeated string labels = 7;
+  // Item priority or the option of a field named Priority.
+  repeated string priorities = 8;
+  // Iteration ids, or "current" for the running one.
+  repeated string iteration_ids = 9;
+  // Options of a field named Type.
+  repeated string item_types = 10;
+  // YYYY-MM-DD, inclusive; empty means no bound.
+  string due_from = 11;
+  string due_to = 12;
 }
 
 message ProjectViewItem {
@@ -908,6 +927,29 @@ message SetProjectAiRequest {
 
 message SetProjectAiResponse {
   ProjectAi ai = 1;
+}
+
+message AiDefault {
+  // Empty = no default; projects without their own choice fall back to the caller's own key.
+  string connection_id = 1;
+  string model = 2;
+}
+
+message GetAiDefaultRequest {}
+
+message GetAiDefaultResponse {
+  AiDefault ai = 1;
+}
+
+message SetAiDefaultRequest {
+  // A shared (instance) chat connection; empty clears the default.
+  string connection_id = 1;
+  // Empty = the connection's default model.
+  string model = 2;
+}
+
+message SetAiDefaultResponse {
+  AiDefault ai = 1;
 }
 
 message ProjectBotJob {

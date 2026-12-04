@@ -2,12 +2,11 @@ import { ArrowRight, BarChart3, BookOpen, Bot, Download, FileText, GitMerge, His
 import { t } from "@copilot/ui";
 import { Demo } from "./Demo";
 import { Point, chatHref, taskHref } from "./Parts";
-import { TaskPreview } from "./TaskPreview";
 import { Words } from "./Words";
 
 export function ChatProduct() {
   return (
-    <section id="chat" className="site scroll-mt-24 py-24">
+    <section id="chat" className="site scroll-mt-24 py-20 md:py-24">
       <ProductHead id="chat" eyebrow="Copilot Chat" title={t("Hỏi, tra cứu và làm việc — có người duyệt.")} text={t("Trợ lý AI dùng tài liệu của đội, chọn đúng nhóm công cụ cho từng câu hỏi và chạy agent; mọi hành động có tác động đều chờ bạn duyệt.")} href={chatHref} cta={t("Mở chat")} />
       <div data-rise><Demo /></div>
       <div className="mt-14 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
@@ -25,9 +24,8 @@ export function ChatProduct() {
 
 export function TaskProduct() {
   return (
-    <section id="task" className="site scroll-mt-24 py-24">
+    <section id="task" className="site scroll-mt-24 py-20 md:py-24">
       <ProductHead id="task" eyebrow="Copilot Task" title={t("Từ sprint tới release, có trí nhớ.")} text={t("Task, sprint, PR, review, release và báo cáo nằm chung một chỗ, ghi lại để tra cứu về sau. Mỗi phần bật tắt theo workspace.")} href={taskHref} cta={t("Mở task")} />
-      <div data-rise><TaskPreview /></div>
       <div className="mt-14 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
         <Point icon={<ListChecks size={16} />} title={t("Board theo sprint")}>{t("Lập sprint cho cả workspace hoặc từng dự án, kéo thẻ giữa Cần làm, Đang làm, Xong, đóng sprint khi hết hạn.")}</Point>
         <Point icon={<Download size={16} />} title={t("Nhập từ Jira")}>{t("Nhập issue theo JQL, đọc lại trạng thái Jira khi cần và đẩy trạng thái lên Jira bằng transition Jira cho phép.")}</Point>

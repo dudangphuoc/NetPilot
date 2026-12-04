@@ -4,9 +4,31 @@ import { t } from "@copilot/ui";
 import { Card, Head } from "./Parts";
 
 export function How() {
+  const steps = [
+    { title: t("Đăng nhập workspace"), text: t("Dùng tài khoản của tổ chức, hoặc tạo tài khoản mới nếu máy chủ mở đăng ký.") },
+    { title: t("Nối nguồn của đội"), text: t("Tải tài liệu vào tri thức, nối Jira và GitHub, chọn model hoặc thêm key riêng.") },
+    { title: t("Làm việc và theo dõi"), text: t("Hỏi trong Chat, chạy sprint trong Task, duyệt hành động và xuất báo cáo.") },
+  ];
   return (
-    <section id="how" className="site scroll-mt-24 py-24">
-      <Head eyebrow={t("Cách hoạt động")} title={t("Một máy chủ của bạn, hai sản phẩm dùng chung nền.")} text={t("Chat, Task và các app qua MCP cùng đi qua một máy chủ: cùng tài khoản, cùng quy tắc, cùng nhật ký.")} />
+    <section id="how" className="site scroll-mt-24 py-20 md:py-24">
+      <Head eyebrow={t("Cách hoạt động")} title={t("Bắt đầu trong ba bước.")} />
+      <ol className="grid gap-4 md:grid-cols-3" data-stagger>
+        {steps.map((s, i) => (
+          <li key={s.title} className="lcard p-6">
+            <span className="grid size-8 place-items-center rounded-md border border-line bg-bg font-mono text-sm text-accent">{i + 1}</span>
+            <h3 className="mt-5 text-[15px] font-medium">{s.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-fg-muted">{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+export function Security() {
+  return (
+    <section id="security" className="site scroll-mt-24 py-20 md:py-24">
+      <Head eyebrow={t("Bảo mật và tự host")} title={t("Một máy chủ của bạn, hai sản phẩm dùng chung nền.")} text={t("Chat, Task và các app qua MCP cùng đi qua một máy chủ: cùng tài khoản, cùng quy tắc, cùng nhật ký.")} />
       <div className="grid items-stretch gap-3 lg:grid-cols-[1fr_auto_1.15fr_auto_1fr]" data-stagger>
         <Tier title={t("Bạn dùng từ")} items={["Copilot Chat", "Copilot Task", "Claude Code · Codex · Antigravity (MCP)"]} />
         <Arrow />

@@ -20,7 +20,8 @@ public sealed class ReceiveGlobalGitHubWebhookCommandHandler(IWriteSession db, I
     public async ValueTask<bool> Handle(ReceiveGlobalGitHubWebhookCommand c, CancellationToken ct)
     {
         var global = await db.GlobalGetAsync(c.GlobalConnectionId, ct);
-        if (global is null || !WebhookSignature.Matches(box.Open(global.WebhookSecret, global.KeyVersion, GlobalIntegrations.OwnerId), c.Body, c.Signature))
+        if (global is not { WebhookSecret: { } hook }
+            || !WebhookSignature.Matches(box.Open(hook, global.KeyVersion, GlobalIntegrations.OwnerId), c.Body, c.Signature))
             throw new UnauthenticatedException("TASKS_GITHUB_WEBHOOK_SIGNATURE", "X-Hub-Signature-256 does not match the webhook secret");
         if (c.Event.Length is 0 or > 64 || c.DeliveryId.Length is 0 or > 100 || c.Body.Length > ReceiveGitHubWebhookCommandHandler.MaxBody || !IsObject(c.Body))
             throw new InvalidArgumentException("TASKS_GITHUB_WEBHOOK_INVALID", "A GitHub webhook needs X-GitHub-Event, X-GitHub-Delivery and a JSON object body");

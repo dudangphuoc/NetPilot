@@ -17,24 +17,36 @@ export const moreSections: Section[] = [
 
 export const settings: Section = { to: "settings", label: "Cài đặt", admin: true };
 
-export const settingsSections = ["general", "members", "fields", "workflows", "jira", "github", "ai", "bot", "knowledge", "mcp"] as const;
+export const settingsSections = ["general", "members", "access", "danger"] as const;
 
 export type SettingsSection = (typeof settingsSections)[number];
 
 export const settingsLabels: Record<SettingsSection, string> = {
   general: "Thông tin chung",
   members: "Thành viên",
+  access: "Truy cập",
+  danger: "Vùng nguy hiểm",
+};
+
+export const globalSections = ["ai", "connections", "fields", "workflows", "jira", "github", "bot", "knowledge", "mcp"] as const;
+
+export type GlobalSection = (typeof globalSections)[number];
+
+export const globalLabels: Record<GlobalSection, string> = {
+  ai: "Provider AI",
+  connections: "Kết nối",
   fields: "Trường",
   workflows: "Workflow",
   jira: "Jira",
   github: "GitHub",
-  ai: "Provider AI",
   bot: "BOT",
   knowledge: "Tri thức",
   mcp: "MCP",
 };
 
-export const overviewSections = ["items", "members", "performance", "quality", "reports", "templates", "connections"] as const;
+export const globalInstanceSections: readonly GlobalSection[] = ["ai", "connections"];
+
+export const overviewSections = ["items", "members", "performance", "quality", "reports", "templates"] as const;
 
 export type OverviewSection = (typeof overviewSections)[number];
 
@@ -45,14 +57,16 @@ export const overviewLabels: Record<OverviewSection, string> = {
   quality: "Chất lượng",
   reports: "Báo cáo hợp nhất",
   templates: "Mẫu",
-  connections: "Kết nối",
 };
 
-export const meSections = ["appearance", "layout", "github", "invites"] as const;
+export const meSections = ["tasks", "activity", "time", "appearance", "layout", "github", "invites"] as const;
 
 export type MeSection = (typeof meSections)[number];
 
 export const meLabels: Record<MeSection, string> = {
+  tasks: "Việc của tôi",
+  activity: "Hoạt động",
+  time: "Thời gian",
   appearance: "Giao diện",
   layout: "Bố cục",
   github: "Tài khoản GitHub",

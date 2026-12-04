@@ -15,7 +15,8 @@ public sealed class ListGlobalGitHubConnectionsQueryHandler(IReadSession db, Int
     {
         var full = await admin.IsAsync(ct);
         return [.. (await db.GlobalListAsync(ct)).Select(g => full
-            ? new GitHubGlobalView(g.Id, g.Name, g.Kind, g.AppId, g.ClientId, g.TokenLogin, g.ClientSecretSaved, g.UpdatedAt, g.Projects)
-            : new GitHubGlobalView(g.Id, g.Name, g.Kind, "", "", "", false, g.UpdatedAt, 0))];
+            ? new GitHubGlobalView(g.Id, g.Name, g.Kind, g.AppId, g.ClientId, g.TokenLogin, g.ClientSecretSaved, g.UpdatedAt, g.Projects,
+                g.WebhookSecretSaved, g.PollMinutes, g.LastSyncedAt, g.NextSyncAt)
+            : new GitHubGlobalView(g.Id, g.Name, g.Kind, "", "", "", false, g.UpdatedAt, 0, false, g.PollMinutes, g.LastSyncedAt, g.NextSyncAt))];
     }
 }

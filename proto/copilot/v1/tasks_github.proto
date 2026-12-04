@@ -9,7 +9,8 @@ option csharp_namespace = "Copilot.Contracts.V1";
 // GitHub pull requests of tasks (C-57, plan 13 D12–D16): GitHub Apps (kind app) and personal access tokens (kind token) are entered once
 // per instance as global connections by instance or integrations administrators. A project binds one global connection, then picks
 // installations and repos from it. In kind app, merges run as the person who clicks after their GitHub sign-in with that App; in kind
-// token, reads, reviews and merges run as the token owner. Webhooks arrive on POST /api/webhooks/github/global/<global connection id>
+// token, reads, reviews and merges run as the token owner. Repos are polled every poll_minutes of the connection (no webhook needed).
+// Optional webhooks arrive on POST /api/webhooks/github/global/<global connection id>
 // (HMAC X-Hub-Signature-256 with the secret of that connection) and reach only workspaces bound to it with a repo of that name.
 // Linking, merging and reviewing a PR fire the project workflows pr_linked, pr_merged, review_approved and changes_requested.
 service TasksGitHubService {
@@ -21,6 +22,8 @@ service TasksGitHubService {
   rpc DeleteGlobalGitHubConnection(DeleteGlobalGitHubConnectionRequest) returns (DeleteGlobalGitHubConnectionResponse);
   // Token: GET /user. App: a JWT and GET /app.
   rpc TestGlobalGitHubConnection(TestGlobalGitHubConnectionRequest) returns (TestGlobalGitHubConnectionResponse);
+  // Instance or integrations administrators: every repo of the projects bound to the connection is polled right away.
+  rpc SyncGlobalGitHubConnection(SyncGlobalGitHubConnectionRequest) returns (SyncGlobalGitHubConnectionResponse);
   // Project read role: the bound connection and the caller's GitHub login through it.
   rpc GetProjectGitHub(GetProjectGitHubRequest) returns (GetProjectGitHubResponse);
   // Project admin role.
@@ -116,6 +119,14 @@ message GlobalGitHubConnection {
   string webhook_path = 8;
   int32 projects = 9;
   google.protobuf.Timestamp updated_at = 10;
+  // False when the connection only polls (no webhook needed).
+  bool webhook_secret_saved = 11;
+  // Repos of bound projects are polled every poll_minutes (1–60).
+  int32 poll_minutes = 12;
+  // Unset until a poll of a bound repo succeeded.
+  google.protobuf.Timestamp last_synced_at = 13;
+  // Unset while no bound project has a repo.
+  google.protobuf.Timestamp next_sync_at = 14;
 }
 
 message ListGlobalGitHubConnectionsRequest {}
@@ -137,8 +148,10 @@ message SaveGlobalGitHubConnectionRequest {
   string client_secret = 7;
   // ghp_… or github_pat_…
   string token = 8;
-  // 16–256 characters.
+  // Optional: empty = polling only (or keep the stored one on update); otherwise 16–256 characters.
   string webhook_secret = 9;
+  // 1–60; 0 keeps the stored value (2 on create).
+  int32 poll_minutes = 10;
 }
 
 message SaveGlobalGitHubConnectionResponse {
@@ -150,6 +163,15 @@ message DeleteGlobalGitHubConnectionRequest {
 }
 
 message DeleteGlobalGitHubConnectionResponse {}
+
+message SyncGlobalGitHubConnectionRequest {
+  string id = 1;
+}
+
+message SyncGlobalGitHubConnectionResponse {
+  // Repos made due.
+  int32 repos = 1;
+}
 
 message TestGlobalGitHubConnectionRequest {
   string id = 1;

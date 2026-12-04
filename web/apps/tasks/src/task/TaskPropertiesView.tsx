@@ -3,7 +3,8 @@ import type { ProjectField, TaskItem, TaskSprint } from "@copilot/client";
 import { t } from "@copilot/ui";
 import { iterationField, sprintStateLabel, useSprints } from "../SprintData";
 import { fieldValue, useFields, usePeople } from "../taskData";
-import { PropertyRow } from "./PropertyRow";
+import { PROPERTY_GRID, PropertyRow } from "./PropertyRow";
+import { TimeRow } from "./TimeRow";
 
 const SHOWN = new Set<string>(["number", "date", "text", "single_select"]);
 
@@ -35,7 +36,7 @@ export function TaskPropertiesView({ item, projectId, skip }: { item: TaskItem; 
   const custom = fields.filter((f) => SHOWN.has(f.kind) && !skip(f));
   return (
     <section className="card" aria-label={t("Thuộc tính")}>
-      <div className="grid grid-cols-[minmax(6rem,auto)_minmax(0,1fr)] gap-x-3 gap-y-2">
+      <div className={PROPERTY_GRID}>
         <PropertyRow label={t("Trạng thái")}><Value text={item.status} /></PropertyRow>
         <PropertyRow label={t("Người làm")}><Value text={item.assigneePersonId ? name(item.assigneePersonId) : ""} /></PropertyRow>
         <PropertyRow label={iterationField(fields)?.name ?? t("Iteration")}><Value text={sprintText(sprints, item)} /></PropertyRow>
@@ -43,6 +44,7 @@ export function TaskPropertiesView({ item, projectId, skip }: { item: TaskItem; 
         <PropertyRow label={t("Hạn")}><Value text={item.dueAt ? timestampDate(item.dueAt).toISOString().slice(0, 10) : ""} /></PropertyRow>
         <PropertyRow label={t("Ước lượng (giờ)")}><Value text={hours(item)} /></PropertyRow>
         <PropertyRow label={t("Story point")}><Value text={item.storyPoints !== undefined ? String(item.storyPoints) : ""} /></PropertyRow>
+        <TimeRow itemId={item.id} canWrite={false} />
         <PropertyRow label={t("Nhãn")}><Value text={item.labels.join(", ")} /></PropertyRow>
         {custom.map((f) => <PropertyRow key={f.id} label={f.name}><Value text={customValue(item, f)} /></PropertyRow>)}
         <PropertyRow label={t("Task cha")}><Value text={item.parentId ? t("Có") : ""} /></PropertyRow>

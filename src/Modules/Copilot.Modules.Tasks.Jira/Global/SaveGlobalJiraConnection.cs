@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using Copilot.Cqrs;
 using Copilot.Data;
@@ -11,8 +12,8 @@ using Copilot.Security;
 namespace Copilot.Modules.Tasks.Jira.Global;
 
 [Access(AccessKind.Authenticated)]
-public sealed record SaveGlobalJiraConnectionCommand(Guid? Id, string Name, string BaseUrl, string AuthEmail, string? ApiToken, string? WebhookSecret)
-    : ICommand<Guid>
+public sealed record SaveGlobalJiraConnectionCommand(Guid? Id, string Name, string BaseUrl, string AuthEmail, string? ApiToken, string? WebhookSecret,
+    int PollMinutes = 0) : ICommand<Guid>
 {
     private bool PrintMembers(StringBuilder builder)
     {
@@ -35,8 +36,8 @@ public sealed class SaveGlobalJiraConnectionCommandHandler(IWriteSession db, Int
         var now = clock.UtcNow;
         if (c.Id is null)
         {
-            await db.GlobalInsertAsync(id, c.Name, c.BaseUrl, c.AuthEmail, box.Seal(c.ApiToken!, owner), box.Seal(c.WebhookSecret!, owner), box.CurrentVersion,
-                user.UserId, now, ct);
+            await db.GlobalInsertAsync(id, c.Name, c.BaseUrl, c.AuthEmail, box.Seal(c.ApiToken!, owner), box.Seal(c.WebhookSecret ?? Unguessable(), owner),
+                c.WebhookSecret is not null, c.PollMinutes, box.CurrentVersion, user.UserId, now, ct);
             return id;
         }
         var stored = await db.GlobalGetAsync(id, ct) ?? throw NotFound();
@@ -50,10 +51,14 @@ public sealed class SaveGlobalJiraConnectionCommandHandler(IWriteSession db, Int
         }
         var token = c.ApiToken ?? box.Open(stored.Secret, stored.KeyVersion, owner);
         var hook = c.WebhookSecret ?? box.Open(stored.WebhookSecret, stored.KeyVersion, owner);
-        if (await db.GlobalUpdateAsync(id, c.Name, c.BaseUrl, c.AuthEmail, box.Seal(token, owner), box.Seal(hook, owner), box.CurrentVersion, now, ct) is null)
+        var (webhook, poll) = (c.WebhookSecret is not null || stored.Webhook, c.PollMinutes == 0 ? stored.PollMinutes : c.PollMinutes);
+        if (await db.GlobalUpdateAsync(id, c.Name, c.BaseUrl, c.AuthEmail, box.Seal(token, owner), box.Seal(hook, owner), webhook, poll, box.CurrentVersion, now,
+                ct) is null)
             throw NotFound();
         return id;
     }
+
+    private static string Unguessable() => RandomNumberGenerator.GetHexString(48, lowercase: true);
 
     public static NotFoundException NotFound() => new("TASKS_JIRA_CONNECTION_NOT_FOUND", "No such Jira connection");
 }

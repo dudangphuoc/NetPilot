@@ -37,6 +37,7 @@ public static class TasksGitHubScenarios
         foreach (var fix in TasksGitHubFixScenarios.All(f, state)) yield return fix;
         foreach (var edge in TasksGitHubEdgeScenarios.All(f, state)) yield return edge;
         foreach (var mode in TasksGitHubModeScenarios.All(f)) yield return mode;
+        foreach (var poll in TasksGitHubPollScenarios.All(f)) yield return poll;
         foreach (var p11 in TasksP11W7Scenarios.All(f)) yield return p11;
     }
 
