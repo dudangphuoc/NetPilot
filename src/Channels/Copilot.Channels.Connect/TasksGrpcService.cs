@@ -16,6 +16,7 @@ using Copilot.Modules.Tasks.Views;
 using Copilot.Modules.Tasks.Workflows;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
+using System.Threading.Channels;
 using V1 = Copilot.Contracts.V1;
 
 namespace Copilot.Channels.Connect;
@@ -86,29 +87,34 @@ public sealed class TasksGrpcService(IMediator mediator, TaskEventHub hub) : V1.
     public override async Task WatchProject(V1.WatchProjectRequest r, IServerStreamWriter<V1.WatchProjectResponse> stream, ServerCallContext context)
     {
         var ct = context.CancellationToken;
-        var project = await mediator.Query(new GetTaskProjectQuery(Project(r.ProjectId)), ct);
-        var events = hub.Subscribe(project.WorkspaceId.ToString(), out var unsubscribe);
         try
         {
-            while (!ct.IsCancellationRequested)
-            {
-                using var ping = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                ping.CancelAfter(TimeSpan.FromSeconds(25));
-                bool ready;
-                try { ready = await events.WaitToReadAsync(ping.Token); }
-                catch (OperationCanceledException) when (!ct.IsCancellationRequested) { ready = true; }
-                if (!ready) return;
-                if (!events.TryPeek(out _))
-                {
-                    await stream.WriteAsync(new V1.WatchProjectResponse { Kind = "ping" }, ct);
-                    continue;
-                }
-                while (events.TryRead(out var e))
-                    await stream.WriteAsync(new V1.WatchProjectResponse { ItemId = e.ItemId, Kind = e.Kind }, ct);
-            }
+            var project = await mediator.Query(new GetTaskProjectQuery(Project(r.ProjectId)), ct);
+            var events = hub.Subscribe(project.WorkspaceId.ToString(), out var unsubscribe);
+            try { await PumpAsync(events, stream, ct); }
+            finally { unsubscribe(); }
         }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
-        finally { unsubscribe(); }
+        catch (Exception) when (ct.IsCancellationRequested) { }
+    }
+
+    private static async Task PumpAsync(ChannelReader<TaskEvent> events, IServerStreamWriter<V1.WatchProjectResponse> stream, CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            using var ping = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            ping.CancelAfter(TimeSpan.FromSeconds(25));
+            bool ready;
+            try { ready = await events.WaitToReadAsync(ping.Token); }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested) { ready = true; }
+            if (!ready) return;
+            if (!events.TryPeek(out _))
+            {
+                await stream.WriteAsync(new V1.WatchProjectResponse { Kind = "ping" }, ct);
+                continue;
+            }
+            while (events.TryRead(out var e))
+                await stream.WriteAsync(new V1.WatchProjectResponse { ItemId = e.ItemId, Kind = e.Kind }, ct);
+        }
     }
 
     public override async Task<V1.ListTaskProjectsResponse> ListTaskProjects(V1.ListTaskProjectsRequest r, ServerCallContext context)
