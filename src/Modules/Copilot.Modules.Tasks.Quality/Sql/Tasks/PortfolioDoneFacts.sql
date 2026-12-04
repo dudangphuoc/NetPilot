@@ -35,6 +35,6 @@ JOIN scope s ON s.workspace_id = d.workspace_id
 JOIN tasks.items i ON i.workspace_id = d.workspace_id AND i.id = d.item_id AND i.project_id = s.project_id
 LEFT JOIN tasks.people pe ON pe.workspace_id = i.workspace_id AND pe.id = i.assignee_person_id
 LEFT JOIN tasks.sprints sp ON sp.workspace_id = i.workspace_id AND sp.id = i.sprint_id
-WHERE d.done_at >= @from AND d.done_at < @to AND i.status_category = 'done' AND i.deleted_remote_at IS NULL
+WHERE d.done_at >= @from AND d.done_at < @to AND i.status_category = 'done' AND i.deleted_remote_at IS NULL AND i.deleted_at IS NULL
 ORDER BY d.done_at, i.id
 LIMIT 20000;

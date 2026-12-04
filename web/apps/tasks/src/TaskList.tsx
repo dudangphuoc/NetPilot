@@ -16,6 +16,7 @@ import { RoadmapView } from "./RoadmapView";
 import { JiraButtons } from "./JiraImport";
 import { useProjectCan } from "./projectCan";
 import { SyncNow } from "./task/SyncNow";
+import { BulkDeleteBar, useSelection } from "./BulkDeleteBar";
 
 export function useCurrentView(viewId?: string) {
   const project = useProject();
@@ -60,6 +61,7 @@ function ViewBody({ view, admin, canWrite, activeId }: { view: ProjectView; admi
   const onSet = (item: TaskItem, fieldId: string, value: FieldInput) => set.mutate({ itemId: item.id, fieldId, value });
   const onPatch = (item: TaskItem, p: ItemPatch) => patch.mutate({ item, patch: p });
   const writeError = set.error ?? patch.error;
+  const selection = useSelection();
   const common = { projectId: project.id, view, groups, fields, activeId, canWrite, name, onSet };
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
@@ -69,7 +71,12 @@ function ViewBody({ view, admin, canWrite, activeId }: { view: ProjectView; admi
       <ErrorBox error={query.error ? errorMessage(query.error) : fieldError ? errorMessage(fieldError) : null} />
       <ErrorBox error={writeError && errorReason(writeError) === "CONCURRENCY_CONFLICT" ? t("Task vừa được sửa ở nơi khác; bảng đã tải lại, thử lại.") : writeError ? errorMessage(writeError) : null} />
       {query.isLoading ? <Skeleton rows={6} /> : view.layout === "board" ? <ViewBoard {...common} onPatch={onPatch} />
-        : view.layout === "roadmap" ? <RoadmapView {...common} /> : <ViewTable {...common} sprints={sprints} />}
+        : view.layout === "roadmap" ? <RoadmapView {...common} /> : (
+          <>
+            {canWrite && <BulkDeleteBar projectId={project.id} selected={selection.selected} onDone={selection.clear} />}
+            <ViewTable {...common} sprints={sprints} {...(canWrite ? { selected: selection.selected, onSelect: selection.onSelect } : {})} />
+          </>
+        )}
       {query.hasNextPage && <button className="btn-ghost w-full" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>{t("Tải thêm")}</button>}
     </div>
   );

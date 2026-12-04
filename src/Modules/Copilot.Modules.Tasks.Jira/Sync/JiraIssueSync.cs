@@ -19,6 +19,7 @@ public sealed partial class JiraIssueSync(IWriteSession db, ItemWriter writer, T
         if (link is null)
             return !force && connection.SyncScope == JiraSyncScopes.Selected ? JiraOutcome.Unchanged : await CreateAsync(connection, issue, ct);
         if (!force && issue.Updated <= link.JiraUpdated) return JiraOutcome.Unchanged;
+        if (await directory.GetItemAsync(connection.WorkspaceId, link.ItemId, ct) is null) return JiraOutcome.Unchanged;
         return (await ReconcileAsync(connection, link, issue, true, ct)).Outcome;
     }
 

@@ -5,7 +5,7 @@ WITH src AS (
     SELECT i.id, i.workspace_id, i.title, i.description, i.status, i.status_category, i.priority, i.due_at, i.estimate_seconds, i.story_points,
            i.labels, i.sprint_id, i.parent_id, row_number() OVER (ORDER BY i.created_at, i.id) AS n
     FROM tasks.items i
-    WHERE i.workspace_id = @source_workspace_id AND i.project_id = @source_project_id AND i.status_category <> 'done' AND i.deleted_remote_at IS NULL
+    WHERE i.workspace_id = @source_workspace_id AND i.project_id = @source_project_id AND i.status_category <> 'done' AND i.deleted_remote_at IS NULL AND i.deleted_at IS NULL
 ), ins AS (
     INSERT INTO tasks.items (id, workspace_id, project_id, key, title, description, status, status_category, assignee_person_id, reporter_person_id,
         priority, due_at, estimate_seconds, story_points, labels, deleted_remote_at, sprint_id, parent_id, created_at, updated_at, version)

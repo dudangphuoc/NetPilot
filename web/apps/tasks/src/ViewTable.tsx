@@ -9,6 +9,7 @@ type Props = {
   projectId: string; view: ProjectView; groups: ProjectItemGroup[]; fields: ProjectField[]; sprints: TaskSprint[]; activeId?: string; canWrite: boolean;
   name: (id: string) => string; onSet: (item: TaskItem, fieldId: string, value: FieldInput) => void;
   showProject?: boolean; canWriteItem?: (item: TaskItem) => boolean;
+  selected?: ReadonlySet<string>; onSelect?: (ids: string[], on: boolean) => void;
 };
 
 export function tableColumns(view: ProjectView, fields: ProjectField[]): ProjectField[] {
@@ -17,15 +18,18 @@ export function tableColumns(view: ProjectView, fields: ProjectField[]): Project
   return fields.filter((f) => f.kind !== "builtin" || f.name === "Assignees" || f.name === "Labels");
 }
 
-export function ViewTable({ projectId, view, groups, fields, sprints, activeId, canWrite, name, onSet, showProject, canWriteItem }: Props) {
+export function ViewTable({ projectId, view, groups, fields, sprints, activeId, canWrite, name, onSet, showProject, canWriteItem, selected, onSelect }: Props) {
   const columns = tableColumns(view, fields);
-  const lead = showProject ? 3 : 2;
+  const lead = (showProject ? 3 : 2) + (onSelect ? 1 : 0);
+  const ids = groups.flatMap((g) => g.items.flatMap(({ item }) => (item ? [item.id] : [])));
+  const all = ids.length > 0 && ids.every((id) => selected?.has(id));
   const grouped = groups.length > 1 || groups.some((g) => g.key);
   return (
     <div className="min-h-0 flex-1 overflow-auto rounded-md border border-line">
       <table className="w-full min-w-max border-collapse text-sm">
         <thead className="sticky top-0 z-10 bg-surface">
           <tr className="border-b border-line text-left text-xs text-fg-subtle">
+            {onSelect && <th className="w-8 px-2 py-1.5"><input type="checkbox" aria-label={t("Chọn tất cả")} checked={all} onChange={() => onSelect(ids, !all)} /></th>}
             <th className="w-10 px-2 py-1.5 font-medium">#</th>
             {showProject && <th className="px-2 py-1.5 font-medium">{t("Project")}</th>}
             <th className="min-w-72 px-2 py-1.5 font-medium">{t("Tiêu đề")}</th>
@@ -40,6 +44,8 @@ export function ViewTable({ projectId, view, groups, fields, sprints, activeId, 
               </td></tr>}
               {g.items.map(({ item }, i) => item && (
                 <tr key={item.id} className={cx("border-b border-line hover:bg-surface-2/40", item.id === activeId && "bg-surface-2")}>
+                  {onSelect && <td className="px-2 py-1"><input type="checkbox" aria-label={t("Chọn {key}", { key: item.key })} checked={!!selected?.has(item.id)}
+                    onChange={(e) => onSelect([item.id], e.target.checked)} /></td>}
                   <td className="px-2 py-1 text-xs text-fg-subtle">{i + 1}</td>
                   {showProject && <td className="mono px-2 py-1 text-xs text-fg-muted">{item.key.split("-")[0]}</td>}
                   <td className="px-2 py-1"><Link to="/p/$projectId/i/$itemId" params={{ projectId: showProject ? item.projectId : projectId, itemId: item.id }} search={true} className="hover:underline">

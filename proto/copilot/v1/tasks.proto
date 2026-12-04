@@ -14,6 +14,8 @@ service TasksService {
   rpc GetTaskItem(GetTaskItemRequest) returns (GetTaskItemResponse);
   rpc CreateTaskItem(CreateTaskItemRequest) returns (CreateTaskItemResponse);
   rpc UpdateTaskItem(UpdateTaskItemRequest) returns (UpdateTaskItemResponse);
+  // Soft delete (write role in the project): deleted tasks leave lists, boards, public pages, reports and search; the key stays taken.
+  rpc DeleteTaskItems(DeleteTaskItemsRequest) returns (DeleteTaskItemsResponse);
   rpc ListTaskItemEvents(ListTaskItemEventsRequest) returns (ListTaskItemEventsResponse);
   rpc ListTaskPeople(ListTaskPeopleRequest) returns (ListTaskPeopleResponse);
   rpc LinkTaskPerson(LinkTaskPersonRequest) returns (LinkTaskPersonResponse);
@@ -256,6 +258,16 @@ message UpdateTaskItemRequest {
 
 message UpdateTaskItemResponse {
   TaskItem item = 1;
+}
+
+message DeleteTaskItemsRequest {
+  string project_id = 1;
+  // 1–500 task ids of the project; ids already deleted or of another project are skipped.
+  repeated string ids = 2;
+}
+
+message DeleteTaskItemsResponse {
+  int32 deleted = 1;
 }
 
 message ListTaskItemEventsRequest {
