@@ -46,6 +46,7 @@ public sealed class TasksModule : IHarnessModule
         services.AddScoped<TaskDirectory>();
         services.AddScoped<TaskJournal>();
         services.TryAddScoped<ITaskPrSource, EmptyTaskPrSource>();
+        services.TryAddScoped<ITaskReleaseSource, EmptyTaskReleaseSource>();
         services.TryAddScoped<ITaskExporter, EmptyTaskExporter>();
         services.TryAddScoped<ITaskDocumentExporter, EmptyTaskDocumentExporter>();
         services.AddSingleton<TaskToolRunner>();
