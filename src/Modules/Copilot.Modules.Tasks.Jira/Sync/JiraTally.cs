@@ -29,6 +29,17 @@ public sealed class JiraTally
         if (errors.Count < KeptErrors) errors.Add($"{key}: {Describe(e)}");
     }
 
+    public void Fail(string key, string reason)
+    {
+        Failed++;
+        Report(key, reason);
+    }
+
+    public void Report(string key, string reason)
+    {
+        if (errors.Count < KeptErrors) errors.Add($"{key}: {reason}");
+    }
+
     public string Error(string? fatal = null) =>
         JiraErrors.Cut(string.Join("; ", new[] { fatal ?? "", Note }.Concat(errors).Where(s => s.Length > 0)));
 
