@@ -38,7 +38,9 @@ export function runPixelCheck(root: ParentNode = document): Rule[] {
   const left = cards(root.querySelector("[data-pc=left]"));
   const right = cards(root.querySelector("[data-pc=right]"));
   const all = [...left, ...right];
-  add("first cards share top", [left[0], right[0]].filter(Boolean).map((c) => c.getBoundingClientRect().top), (v) => v.length === 2 && same(v));
+  if (right.length > 0) add("first cards share top", [left[0], right[0]].filter(Boolean).map((c) => c.getBoundingClientRect().top), (v) => v.length === 2 && same(v));
+  const chips = [...root.querySelectorAll("[data-pc=chip]")];
+  add("key chips share height", chips.map((c) => c.getBoundingClientRect().height), same);
   add("left column cards share left edge", left.map((c) => c.getBoundingClientRect().left), same);
   add("right column cards share left edge", right.map((c) => c.getBoundingClientRect().left), same);
   const gaps = (list: HTMLElement[]) => list.slice(1).map((c, i) => c.getBoundingClientRect().top - list[i].getBoundingClientRect().bottom);

@@ -89,6 +89,9 @@ const view = createRoute({ getParentRoute: () => project, path: "/v/$viewId", co
 const item = createRoute({
   getParentRoute: () => project, path: "/i/$itemId",
   component: () => <ItemRoute projectId={item.useParams().projectId} itemId={item.useParams().itemId} /> });
+const itemFull = createRoute({
+  getParentRoute: () => project, path: "/i/$itemId/full",
+  component: () => <ItemRoute projectId={itemFull.useParams().projectId} itemId={itemFull.useParams().itemId} full /> });
 const prs = createRoute({ getParentRoute: () => project, path: "/prs", component: () => <PrsPage /> });
 const history = createRoute({ getParentRoute: () => project, path: "/history", component: () => <HistoryPage /> });
 const reports = createRoute({ getParentRoute: () => project, path: "/reports", component: () => <ReportsHome projectId={reports.useParams().projectId} /> });
@@ -147,7 +150,7 @@ const router = createRouter({
   routeTree: root.addChildren([
     app.addChildren([
       projects, overviewHome, overviewConnections, globalHome, globalSettings, overviewReport, overviewTemplate, overview, meHome, me, join,
-      project.addChildren([items, view, item, prs, history, reports, report, sprintReport, releases, release, insights, bot, settingsHome, settings]),
+      project.addChildren([items, view, item, itemFull, prs, history, reports, report, sprintReport, releases, release, insights, bot, settingsHome, settings]),
       legacyItem, legacyReleases, legacyRelease,
     ]),
     invite, publicProject, publicItem,
