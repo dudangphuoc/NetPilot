@@ -124,12 +124,16 @@ public static class TasksJiraKeysScenarios
             jira.Add("PDI", "Hai");
             global = await GlobalAsync(f, jira, "Dialog " + p.Key);
             var unbound = await Throws<PreconditionException>(() => f.As(f.Gina, m => m.Send(new ImportProjectJiraCommand(p.Id, null)).AsTask()));
-            await f.As(f.Gina, m => m.Send(new SetProjectJiraCommand(p.Id, global.Value, "PDI", "", "", "Task", "", "UTC", false)).AsTask());
+            await f.As(f.Gina, m => m.Send(new SetProjectJiraCommand(p.Id, global.Value, "pdi-1156", "", "", "Task", "", "UTC", false)).AsTask());
             var run = await f.As(f.Gina, m => m.Send(new ImportProjectJiraCommand(p.Id, null)).AsTask());
+            var bound = await f.As(f.Gina, m => m.Query(new GetProjectJiraQuery(p.Id)).AsTask());
+            var options = await f.As(f.Gina, m => m.Query(new ListGlobalJiraProjectsQuery(global.Value, p.Id)).AsTask());
             var items = await f.As(f.Gina, m => m.Query(new ListTaskItemsQuery(p.WorkspaceId, p.Id, null, null, null, 50)).AsTask());
             return Expect(unbound?.Reason == "TASKS_JIRA_PROJECT_UNBOUND", $"unbound import: {unbound?.Reason ?? "allowed"}")
                 ?? Expect(run is { Status: "succeeded", Created: 2 }, $"dialog import: {run.Status} c={run.Created} {run.Error}")
-                ?? Expect(items.Count == 2, $"items: {items.Count}");
+                ?? Expect(items.Count == 2, $"items: {items.Count}")
+                ?? Expect(bound.JiraProjectKey == "PDI", $"issue key not reduced to project key: {bound.JiraProjectKey}")
+                ?? Expect(options.Any(o => o.Key == "PDI"), "project admin cannot list Jira projects");
         }
         finally
         {

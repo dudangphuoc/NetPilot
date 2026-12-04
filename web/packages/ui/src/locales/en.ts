@@ -2356,4 +2356,10 @@ export const en: Record<string, string> = {
   "Đơn vị": "Unit",
   "Để trống: Báo cáo + tên sprint": "Empty: Report + sprint name",
   "điểm": "points",
+  "Jira project key không hợp lệ. Chọn một project trong danh sách (ví dụ QOR), không nhập key của issue.": "Invalid Jira project key. Pick a project from the list (e.g. QOR), not an issue key.",
+  "Thông tin gắn Jira chưa hợp lệ. Chọn kết nối và Jira project trong danh sách rồi thử lại.": "The Jira binding is not valid. Pick a connection and a Jira project from the list, then try again.",
+  "Đang tải danh sách project Jira…": "Loading Jira projects…",
+  "Gõ để tìm, ví dụ QOR": "Type to search, e.g. QOR",
+  "Không tải được danh sách project Jira: {e}": "Could not load Jira projects: {e}",
+  "Đây là key của issue, sẽ gắn Jira project {k}": "This is an issue key; Jira project {k} will be bound",
 };

@@ -24,7 +24,8 @@ public sealed class JiraClient(HttpClient http, string baseUrl, string authoriza
     {
         var me = await SendAsync(HttpMethod.Get, "/rest/api/3/myself", null, ct);
         var id = me is { } m && m.TryGetProperty("timeZone", out var zone) && zone.ValueKind == JsonValueKind.String ? zone.GetString() : null;
-        return id is { Length: > 0 } && TimeZoneInfo.TryFindSystemTimeZoneById(id, out var found) ? found : null;
+        if (id is not { Length: > 0 }) return TimeZoneInfo.Utc;
+        return TimeZoneInfo.TryFindSystemTimeZoneById(id, out var found) ? found : null;
     }
 
     public async Task<List<JiraProjectOption>> ProjectsAsync(int max, CancellationToken ct)
