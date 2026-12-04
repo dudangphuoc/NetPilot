@@ -4,8 +4,11 @@ import { Check, Link2, MessageSquare, X } from "lucide-react";
 import { cx, t } from "@copilot/ui";
 import { useProject } from "../ProjectScope";
 import { readStored, viewKey } from "../taskData";
+import { TaskMenu } from "./TaskMenu";
 
-export function TaskHeader({ itemKey, chatOpen, onToggleChat }: { itemKey: string; chatOpen: boolean; onToggleChat: () => void }) {
+export function TaskHeader({ itemId, itemKey, canDelete, chatOpen, onToggleChat }: {
+  itemId: string; itemKey: string; canDelete: boolean; chatOpen: boolean; onToggleChat: () => void;
+}) {
   const project = useProject();
   const viewId = readStored(viewKey(project.id));
   const [copied, setCopied] = useState(false);
@@ -25,6 +28,7 @@ export function TaskHeader({ itemKey, chatOpen, onToggleChat }: { itemKey: strin
         <button type="button" data-pc="hitem" className={cx("btn-ghost h-8 py-0 text-sm", chatOpen && "bg-surface-2")} aria-pressed={chatOpen} onClick={onToggleChat}>
           <MessageSquare size={14} />{t("Hỏi Copilot")}
         </button>
+        {canDelete && itemId && <TaskMenu itemId={itemId} itemKey={itemKey} />}
         {close}
       </div>
     </div>

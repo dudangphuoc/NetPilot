@@ -7,11 +7,13 @@ import { useProjectCan } from "./projectCan";
 import { SettingsJiraRuns } from "./SettingsJiraRuns";
 import { JiraPullKeys } from "./connections/JiraBind";
 import { JiraScopeField, jiraScopeOf, type JiraSyncScope } from "./connections/JiraScope";
+import { JiraCleanup } from "./connections/JiraCleanup";
 
 export function ProjectSettingsJira() {
   const project = useProject();
   const jira = useQuery({ queryKey: ["project-jira", project.id], queryFn: async () => (await api.tasksJira.getProjectJira({ projectId: project.id })).jira });
   const globals = useQuery({ queryKey: ["global-jira"], queryFn: () => api.tasksJira.listGlobalJiraConnections({}) });
+  const can = useProjectCan();
   const error = jira.error ?? globals.error;
   return <>
     <Card title={t("Kết nối Jira")}>
@@ -21,6 +23,7 @@ export function ProjectSettingsJira() {
         : <JiraForm key={jira.data?.connectionId ?? "new"} saved={jira.data} globals={globals.data?.connections ?? []} />}
     </Card>
     {jira.data?.connectionId && <JiraRuns connectionId={jira.data.connectionId} whole={jira.data.syncScope === "all"} />}
+    {jira.data?.connectionId && jira.data.syncScope === "selected" && can("tasks.admin") && <JiraCleanup projectId={project.id} />}
   </>;
 }
 

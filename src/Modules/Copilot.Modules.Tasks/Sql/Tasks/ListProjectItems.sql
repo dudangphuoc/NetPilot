@@ -23,7 +23,7 @@ SELECT i.id, i.workspace_id, i.project_id, i.key, i.title, i.description, i.stat
 FROM tasks.items i
 LEFT JOIN tasks.sprints s ON s.workspace_id = i.workspace_id AND s.id = i.sprint_id
 LEFT JOIN tasks.people pe ON pe.workspace_id = i.workspace_id AND pe.id = i.assignee_person_id
-WHERE i.workspace_id = @workspace_id AND i.project_id = @project_id
+WHERE i.workspace_id = @workspace_id AND i.project_id = @project_id AND i.deleted_at IS NULL
   AND (cardinality(@statuses::text[]) = 0 OR lower(i.status) = ANY (@statuses::text[]))
   AND (@closed::boolean IS NULL OR (i.status_category = 'done') = @closed::boolean)
   AND (cardinality(@labels::text[]) = 0 OR EXISTS (SELECT 1 FROM unnest(i.labels) l WHERE lower(l) = ANY (@labels::text[])))

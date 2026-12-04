@@ -35,7 +35,7 @@ export function TaskDetail({ itemId }: { itemId: string }) {
     <div className="flex min-h-0 min-w-0 flex-1">
       <div className="@container page min-w-0">
         <div className="page-body">
-          <TaskHeader itemKey={row?.key ?? ""} chatOpen={chatOpen} onToggleChat={toggleChat} />
+          <TaskHeader itemId={row?.id ?? ""} itemKey={row?.key ?? ""} canDelete={canWrite} chatOpen={chatOpen} onToggleChat={toggleChat} />
           <ErrorBox error={item.error ? errorMessage(item.error) : null} />
           {item.isLoading ? <Skeleton rows={8} /> : row && (
             <div className="flex min-w-0 flex-col gap-4">

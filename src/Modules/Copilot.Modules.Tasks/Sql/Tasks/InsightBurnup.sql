@@ -6,7 +6,7 @@ SELECT g.day::date AS day,
 FROM generate_series(@from_day::date, @to_day::date, interval '1 day') AS g(day)
 CROSS JOIN LATERAL (SELECT (g.day::date + 1)::timestamp AT TIME ZONE 'UTC' AS day_end) b
 LEFT JOIN tasks.items i
-       ON i.workspace_id = @workspace_id AND i.project_id = @project_id AND i.deleted_remote_at IS NULL AND i.created_at < b.day_end
+       ON i.workspace_id = @workspace_id AND i.project_id = @project_id AND i.deleted_remote_at IS NULL AND i.deleted_at IS NULL AND i.created_at < b.day_end
 LEFT JOIN LATERAL (
     SELECT ev.new #>> '{}' AS category
     FROM tasks.item_events ev

@@ -10,7 +10,7 @@ LEFT JOIN LATERAL (
            count(*) FILTER (WHERE i.status_category = 'in_progress')::int AS in_progress,
            max(i.updated_at) AS last_item_at
     FROM tasks.items i
-    WHERE i.workspace_id = p.workspace_id AND i.project_id = p.id AND i.deleted_remote_at IS NULL
+    WHERE i.workspace_id = p.workspace_id AND i.project_id = p.id AND i.deleted_remote_at IS NULL AND i.deleted_at IS NULL
 ) s ON true
 WHERE p.published_at IS NOT NULL AND p.public_slug IS NOT NULL
 ORDER BY updated_at DESC, p.key

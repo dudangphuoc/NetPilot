@@ -16,6 +16,6 @@ CROSS JOIN LATERAL (
                     WHEN 'iteration' THEN s.id::text ELSE p.id::text END, '') AS key,
            COALESCE(CASE @group_kind::text WHEN 'status' THEN i.status WHEN 'option' THEN o.name
                     WHEN 'iteration' THEN s.name ELSE p.display_name END, '') AS label) k
-WHERE i.workspace_id = @workspace_id AND i.project_id = @project_id AND i.deleted_remote_at IS NULL
+WHERE i.workspace_id = @workspace_id AND i.project_id = @project_id AND i.deleted_remote_at IS NULL AND i.deleted_at IS NULL
 GROUP BY k.key, k.label
 ORDER BY total DESC, k.label, k.key;

@@ -14,14 +14,14 @@ public sealed partial class JiraKeyPull(JiraTransactions tx, JiraClientFactory c
     public const int MaxKeys = 50;
     private static readonly string[] Fields = [.. JiraField.Requested, "*navigable"];
 
-    public static List<string> ParseKeys(string text)
+    public static List<string> ParseKeys(string text, int max = MaxKeys)
     {
         List<string> keys = [.. Separator().Split(text.ToUpperInvariant()).Where(k => k.Length > 0).Distinct(StringComparer.Ordinal)];
         var bad = keys.Where(k => !IssueKey().IsMatch(k)).ToList();
-        if (keys.Count == 0 || keys.Count > MaxKeys || bad.Count > 0)
+        if (keys.Count == 0 || keys.Count > max || bad.Count > 0)
             throw new ValidationException(new Dictionary<string, string>
             {
-                ["keys"] = bad.Count > 0 ? $"Not Jira issue keys: {string.Join(", ", bad.Take(5))}" : $"1–{MaxKeys} issue keys such as PS-1842, separated by commas",
+                ["keys"] = bad.Count > 0 ? $"Not Jira issue keys: {string.Join(", ", bad.Take(5))}" : $"1–{max} issue keys such as PS-1842, separated by commas",
             });
         return keys;
     }

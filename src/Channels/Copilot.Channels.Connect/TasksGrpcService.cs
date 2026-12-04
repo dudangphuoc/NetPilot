@@ -294,6 +294,13 @@ public sealed partial class TasksGrpcService(IMediator mediator, TaskEventHub hu
         return new V1.UpdateTaskItemResponse { Item = await ItemAsync(row, context) };
     }
 
+    public override async Task<V1.DeleteTaskItemsResponse> DeleteTaskItems(V1.DeleteTaskItemsRequest r, ServerCallContext context) =>
+        new()
+        {
+            Deleted = await mediator.Send(new DeleteTaskItemsCommand(Project(r.ProjectId), [.. r.Ids.Select(id => ProtoIds.Parse(id, "ids"))]),
+                context.CancellationToken),
+        };
+
     public override async Task<V1.ListTaskItemEventsResponse> ListTaskItemEvents(V1.ListTaskItemEventsRequest r, ServerCallContext context)
     {
         var rows = await mediator.Query(new ListTaskItemEventsQuery(Ws(r.WorkspaceId), ProtoIds.Parse(r.ItemId, "item_id"), r.Limit), context.CancellationToken);

@@ -27,7 +27,7 @@ LEFT JOIN LATERAL (SELECT o.name
                    WHERE f.workspace_id = i.workspace_id AND f.project_id = i.project_id AND lower(f.name) = 'type' AND f.kind = 'single_select'
                    LIMIT 1) ty ON true
 LEFT JOIN tasks.sprints s ON s.workspace_id = i.workspace_id AND s.id = i.sprint_id
-WHERE m.user_id = @user_id AND m.project_id = ANY(@project_ids) AND i.deleted_remote_at IS NULL
+WHERE m.user_id = @user_id AND m.project_id = ANY(@project_ids) AND i.deleted_remote_at IS NULL AND i.deleted_at IS NULL
   AND (@assignee_user_id::uuid IS NULL OR pe.user_id = @assignee_user_id::uuid)
   AND (@status = '' OR i.status = @status OR i.status_category = @status)
   AND (@health = '' OR lower(h.name) = lower(@health))

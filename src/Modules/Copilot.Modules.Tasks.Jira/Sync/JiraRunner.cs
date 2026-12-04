@@ -64,7 +64,8 @@ public sealed class JiraRunner(JiraTransactions tx, JiraClientFactory clients, I
     {
         if (connection.SyncScope != JiraSyncScopes.Selected) return [connection.Jql];
         var keys = await tx.ReadAsync(db => db.ListTrackedKeysAsync(connection.WorkspaceId, connection.Id, ct));
-        return [.. keys.Select(k => k.JiraKey).Chunk(PageSize).Select(JiraQuery.Keys)];
+        HashSet<Guid> live = [.. (await tx.ReadAsync(db => db.ListLiveItemIdsAsync(connection.WorkspaceId, [.. keys.Select(k => k.ItemId)], ct))).Select(r => r.Id)];
+        return [.. keys.Where(k => live.Contains(k.ItemId)).Select(k => k.JiraKey).Chunk(PageSize).Select(JiraQuery.Keys)];
     }
 
     private async Task<bool> ReadAsync(JiraRead read, string jql, CancellationToken ct)

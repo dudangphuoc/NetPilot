@@ -24,6 +24,14 @@ public static partial class TasksSql
         string description, string status, string statusCategory, Guid? assigneePersonId, string? priority, DateTimeOffset? dueAt, int? estimateSeconds,
         decimal? storyPoints, string[] labels, DateTimeOffset? deletedRemoteAt, Guid? sprintId, DateTimeOffset now, CancellationToken ct);
 
+    [SqlQuery("Tasks/DeleteItems.sql")]
+    public static partial Task<List<DeletedItemRow>> DeleteItemsAsync(this IWriteSession db, Guid workspaceId, Guid projectId, Guid[] ids, DateTimeOffset now,
+        CancellationToken ct);
+
+    [SqlQuery("Tasks/InsertDeleteEvents.sql")]
+    public static partial Task InsertDeleteEventsAsync(this IWriteSession db, Guid workspaceId, Guid[] ids, Guid[] itemIds, string source, Guid? actorPersonId,
+        DateTimeOffset at, CancellationToken ct);
+
     [SqlQuery("Tasks/InsertItemEvents.sql")]
     public static partial Task InsertItemEventsAsync(this IWriteSession db, Guid workspaceId, Guid itemId, Guid[] ids, string[] fields, string?[] olds,
         string?[] news, string source, Guid? actorPersonId, DateTimeOffset at, CancellationToken ct);
