@@ -2,7 +2,7 @@ import { useRef, useState, type RefObject } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Camera, Copy, Download, FileText, Printer, Save } from "lucide-react";
 import { errorMessage } from "@copilot/client";
-import { Badge, ErrorBox, Skeleton, t } from "@copilot/ui";
+import { Badge, ErrorBox, languages, Skeleton, t, type Lang } from "@copilot/ui";
 import { useReportScope } from "../useReportScope";
 import { SprintOptions } from "./SprintOptions";
 import { SprintReportView } from "./SprintReportView";
@@ -45,7 +45,7 @@ function Editor({ projectId, template }: { projectId: string; template: LoadedTe
     <div className="page">
       <div className="page-body">
         <TitleBar name={name} setName={setName} builtin={template.builtin} busy={save.isPending} onBack={back} onSave={saveAs} />
-        <DataBar projectId={projectId} data={data} config={config} name={name} sprintId={sprintId} setSprintId={setSprintId} sprint={sprint}
+        <DataBar projectId={projectId} data={data} config={config} setConfig={setConfig} name={name} sprintId={sprintId} setSprintId={setSprintId} sprint={sprint}
           setSample={setSample} editable={editable} preview={preview} />
         <ErrorBox error={error ? errorMessage(error) : null} />
         <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
@@ -73,8 +73,8 @@ function TitleBar({ name, setName, builtin, busy, onBack, onSave }: {
   );
 }
 
-function DataBar({ projectId, data, config, name, sprintId, setSprintId, sprint, setSample, editable, preview }: {
-  projectId: string; data: SprintData | undefined; config: ReportConfig; name: string; sprintId: string; setSprintId: (v: string) => void;
+function DataBar({ projectId, data, config, setConfig, name, sprintId, setSprintId, sprint, setSample, editable, preview }: {
+  projectId: string; data: SprintData | undefined; config: ReportConfig; setConfig: (c: ReportConfig) => void; name: string; sprintId: string; setSprintId: (v: string) => void;
   sprint: ReturnType<typeof useSprintData>; setSample: (v: boolean) => void; editable: boolean; preview: RefObject<HTMLDivElement | null>;
 }) {
   const fileName = (data?.sprint?.name ?? "report").replace(/[^\w.-]+/g, "-");
@@ -90,6 +90,10 @@ function DataBar({ projectId, data, config, name, sprintId, setSprintId, sprint,
       </label>
       {sprint.forcedSample && <Badge tone="amber">{t("Project chưa có dữ liệu sprint, đang xem dữ liệu mẫu")}</Badge>}
       <span className="flex-1" />
+      <select className="input w-auto" value={config.language} aria-label={t("Ngôn ngữ báo cáo")} title={t("Ngôn ngữ báo cáo")}
+        onChange={(e) => setConfig({ ...config, language: e.target.value as Lang })}>
+        {languages.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+      </select>
       {data && <>
         <button className="btn-ghost" onClick={() => download(`${fileName}.md`, toMarkdown(data, config), "text/markdown")}><FileText size={14} />{t("Markdown")}</button>
         <button className="btn-ghost" onClick={() => download(`${fileName}.csv`, toCsv(data, config), "text/csv")}><Download size={14} />{t("Excel (CSV)")}</button>
