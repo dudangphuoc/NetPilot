@@ -11,7 +11,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Copilot.Modules.Tasks.Jira.Sync;
 
-public sealed class JiraStatusPush(JiraTransactions tx, JiraClientFactory clients, IClock clock, ILogger<JiraStatusPush> log)
+public sealed class JiraStatusPush(JiraTransactions tx, JiraClientFactory clients, JiraAttachmentFetch attachments, IClock clock,
+    ILogger<JiraStatusPush> log)
 {
     public const string TimelineKind = "task.jira_transitioned";
 
@@ -48,7 +49,7 @@ public sealed class JiraStatusPush(JiraTransactions tx, JiraClientFactory client
     {
         try
         {
-            return await JiraPusher.FetchAsync(client, connection, jiraId, CancellationToken.None);
+            return await JiraPusher.FetchAsync(client, connection, jiraId, attachments, CancellationToken.None);
         }
         catch (Exception e) when (e is AppException or HttpRequestException or System.Text.Json.JsonException)
         {

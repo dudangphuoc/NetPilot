@@ -8,11 +8,20 @@ public static class JiraAdf
 {
     private const string Fence = "```";
 
-    public static string ToMarkdown(JsonElement doc)
+    public static string ToMarkdown(JsonElement doc, Func<string?, string?, string?>? media = null)
     {
         if (doc.ValueKind == JsonValueKind.String) return Normalize(doc.GetString() ?? "");
         if (doc.ValueKind != JsonValueKind.Object) return "";
-        return Normalize(string.Join("\n\n", Children(doc).Select(Block).Where(b => b.Length > 0)));
+        return Normalize(string.Join("\n\n", Children(doc).Select(b => Block(b, media)).Where(b => b.Length > 0)));
+    }
+
+    public static IEnumerable<(string? Id, string? Alt)> Media(JsonElement doc)
+    {
+        if (doc.ValueKind != JsonValueKind.Object) yield break;
+        if (Type(doc) is "media" or "mediaInline") yield return (Attr(doc, "id"), Attr(doc, "alt"));
+        foreach (var child in Children(doc))
+            foreach (var m in Media(child))
+                yield return m;
     }
 
     public static JsonObject FromMarkdown(string markdown)
@@ -55,38 +64,49 @@ public static class JiraAdf
         return block;
     }
 
-    private static string Block(JsonElement node) => Type(node) switch
+    private static string Block(JsonElement node, Func<string?, string?, string?>? media) => Type(node) switch
     {
-        "paragraph" => Inline(node),
-        "heading" => new string('#', Math.Clamp(Attr(node, "level") is { } l && int.TryParse(l, out var n) ? n : 1, 1, 6)) + " " + Inline(node),
-        "bulletList" => string.Join('\n', Children(node).Select(item => "- " + Indent(ItemText(item)))),
-        "orderedList" => string.Join('\n', Children(node).Select((item, i) => $"{i + 1}. " + Indent(ItemText(item)))),
-        "codeBlock" => Fence + (Attr(node, "language") ?? "") + "\n" + Inline(node) + "\n" + Fence,
-        "blockquote" => string.Join('\n', string.Join("\n\n", Children(node).Select(Block)).Split('\n').Select(l => "> " + l)),
+        "paragraph" => Inline(node, media),
+        "heading" => new string('#', Math.Clamp(Attr(node, "level") is { } l && int.TryParse(l, out var n) ? n : 1, 1, 6)) + " " + Inline(node, media),
+        "bulletList" => string.Join('\n', Children(node).Select(item => "- " + Indent(ItemText(item, media)))),
+        "orderedList" => string.Join('\n', Children(node).Select((item, i) => $"{i + 1}. " + Indent(ItemText(item, media)))),
+        "codeBlock" => Fence + (Attr(node, "language") ?? "") + "\n" + Inline(node, null) + "\n" + Fence,
+        "blockquote" => string.Join('\n', string.Join("\n\n", Children(node).Select(b => Block(b, media))).Split('\n').Select(l => "> " + l)),
         "rule" => "---",
-        "mediaSingle" or "mediaGroup" or "media" => "",
-        _ => Children(node).Any() ? string.Join("\n\n", Children(node).Select(Block).Where(b => b.Length > 0)) : Inline(node),
+        "mediaSingle" or "mediaGroup" => string.Join('\n', Children(node).Select(m => Image(m, media)).Where(i => i.Length > 0)),
+        "media" => Image(node, media),
+        _ => Children(node).Any() ? string.Join("\n\n", Children(node).Select(b => Block(b, media)).Where(b => b.Length > 0)) : Inline(node, media),
     };
 
-    private static string ItemText(JsonElement item) => string.Join('\n', Children(item).Select(Block).Where(b => b.Length > 0));
+    private static string Image(JsonElement node, Func<string?, string?, string?>? media)
+    {
+        if (media is null || Type(node) is not ("media" or "mediaInline")) return "";
+        var alt = Attr(node, "alt");
+        if (media(Attr(node, "id"), alt) is not { Length: > 0 } url) return "";
+        return $"![{(alt ?? "").Replace('[', '(').Replace(']', ')')}]({url})";
+    }
+
+    private static string ItemText(JsonElement item, Func<string?, string?, string?>? media) =>
+        string.Join('\n', Children(item).Select(b => Block(b, media)).Where(b => b.Length > 0));
 
     private static string Indent(string text) => text.Replace("\n", "\n  ", StringComparison.Ordinal);
 
-    private static string Inline(JsonElement node)
+    private static string Inline(JsonElement node, Func<string?, string?, string?>? media)
     {
         var sb = new StringBuilder();
-        foreach (var child in Children(node)) sb.Append(InlineNode(child));
+        foreach (var child in Children(node)) sb.Append(InlineNode(child, media));
         return sb.ToString();
     }
 
-    private static string InlineNode(JsonElement node) => Type(node) switch
+    private static string InlineNode(JsonElement node, Func<string?, string?, string?>? media) => Type(node) switch
     {
         "text" => Marked(node, node.TryGetProperty("text", out var t) ? t.GetString() ?? "" : ""),
         "hardBreak" => "\n",
         "mention" or "emoji" or "status" => Attr(node, "text") ?? Attr(node, "shortName") ?? "",
         "inlineCard" => Attr(node, "url") ?? "",
         "date" => Attr(node, "timestamp") ?? "",
-        _ => Inline(node),
+        "mediaInline" => Image(node, media),
+        _ => Inline(node, media),
     };
 
     private static string Marked(JsonElement node, string text)
