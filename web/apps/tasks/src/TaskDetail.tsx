@@ -13,6 +13,7 @@ import { TaskDescription } from "./task/TaskDescription";
 import { TaskAttachments } from "./task/TaskAttachments";
 import { TaskProperties } from "./task/TaskProperties";
 import { TaskSideCards } from "./task/TaskSideCards";
+import { TaskDevPanel } from "./task/TaskDevPanel";
 import { runPixelCheck } from "./task/pixelCheck";
 
 export function TaskDetail({ itemId, full }: { itemId: string; full?: boolean }) {
@@ -48,8 +49,9 @@ export function TaskDetail({ itemId, full }: { itemId: string; full?: boolean })
               </div>
               <div data-pc="left" className="flex min-w-0 flex-col gap-4">
                 <TaskDescription item={row} canWrite={canWrite} />
-                <TaskAttachments itemId={row.id} canWrite={canWrite} />
-                <TaskSideCards item={row} projectId={project.id} canWrite={canWrite} onChanged={reload} />
+                <TaskDevPanel itemId={row.id} />
+                {full && <TaskAttachments itemId={row.id} canWrite={canWrite} />}
+                {full && <TaskSideCards item={row} projectId={project.id} canWrite={canWrite} onChanged={reload} />}
                 <TaskComments itemId={row.id} version={row.version} canWrite={canWrite} />
               </div>
             </div>

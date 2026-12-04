@@ -1,8 +1,8 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText, Loader2, Paperclip, Trash2 } from "lucide-react";
 import { api, errorMessage, type TaskAttachment } from "@copilot/client";
-import { Card, ErrorBox, Skeleton, t, useWorkspaceId } from "@copilot/ui";
+import { Card, ConfirmDialog, ErrorBox, Skeleton, t, useWorkspaceId } from "@copilot/ui";
 import { isImage, useUploads } from "../editor/useUploads";
 
 function size(bytes: bigint): string {
@@ -83,8 +83,16 @@ function Thumb({ attachment, busy, onDelete }: { attachment: TaskAttachment; bus
 }
 
 function DeleteButton({ busy, onDelete }: { busy: boolean; onDelete: () => void }) {
+  const [asking, setAsking] = useState(false);
   return (
+    <>
     <button type="button" className="btn-ghost h-7 px-1.5" disabled={busy} title={t("Xoá đính kèm")} aria-label={t("Xoá đính kèm")}
-      onClick={() => { if (window.confirm(t("Xoá đính kèm này?"))) onDelete(); }}><Trash2 size={14} /></button>
+      onClick={() => setAsking(true)}><Trash2 size={14} /></button>
+    {asking && (
+      <ConfirmDialog title={t("Xoá đính kèm")} action={t("OK")} busy={busy} onConfirm={() => { setAsking(false); onDelete(); }} onClose={() => setAsking(false)}>
+        <p>{t("Xoá đính kèm này?")}</p>
+      </ConfirmDialog>
+    )}
+    </>
   );
 }

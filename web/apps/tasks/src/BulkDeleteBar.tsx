@@ -29,7 +29,7 @@ export function BulkDeleteBar({ projectId, selected, onDone }: { projectId: stri
       <button type="button" className="btn-ghost h-8 py-0" onClick={onDone}>{t("Bỏ chọn")}</button>
       <button type="button" className="btn-danger ml-auto h-8 py-0" onClick={() => setConfirm(true)}><Trash2 size={14} />{t("Xoá")}</button>
       {confirm && (
-        <ConfirmDialog title={t("Xoá {n} task", { n: selected.size })} action={t("Xoá")} busy={remove.isPending} onConfirm={() => remove.mutate()}
+        <ConfirmDialog title={t("Xoá {n} task", { n: selected.size })} action={t("OK")} busy={remove.isPending} onConfirm={() => remove.mutate()}
           onClose={() => setConfirm(false)}>
           <p>{t("Các task đã chọn sẽ bị ẩn khỏi danh sách, bảng, trang công khai, báo cáo và tìm kiếm.")}</p>
           <ErrorBox error={remove.error ? errorMessage(remove.error) : null} />
