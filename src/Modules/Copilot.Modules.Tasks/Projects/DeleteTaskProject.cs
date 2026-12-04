@@ -14,6 +14,7 @@ public sealed class DeleteTaskProjectCommandHandler(IWriteSession db, IClock clo
     public async ValueTask<bool> Handle(DeleteTaskProjectCommand c, CancellationToken ct)
     {
         var p = await access.RequireAsync(c.ProjectId, ProjectRole.Owner, ct);
+        await db.ProjectUnpublishAsync(p.Id, ct);
         await db.ProjectDeleteMembersAsync(p.Id, ct);
         await db.ProjectDeleteWorkspaceAsync(p.WorkspaceId, clock.UtcNow, ct);
         return true;
