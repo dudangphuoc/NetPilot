@@ -2,12 +2,12 @@ import { useState } from "react";
 import { timestampDate, timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { X } from "lucide-react";
 import type { ProjectField, TaskItem } from "@copilot/client";
-import { t } from "@copilot/ui";
+import { Card, cx, t } from "@copilot/ui";
 import { iterationField, iterationsOf, sprintStateLabel, useSprints } from "../SprintData";
 import { usePeople, useFields } from "../taskData";
 import { TaskFieldRows, ParentRow } from "../TaskFields";
 import { useUpdateItem, type ItemChange } from "./useUpdateItem";
-import { CONTROL, PROPERTY_GRID, PropertyRow } from "./PropertyRow";
+import { CONTROL, PROPERTY_GRID, PropertyRow, VALUE_TEXT } from "./PropertyRow";
 import { TimeRow } from "./TimeRow";
 import { TaskPropertiesView } from "./TaskPropertiesView";
 import { useProjectCan } from "../projectCan";
@@ -32,8 +32,8 @@ function TaskPropertiesEdit({ item, projectId }: { item: TaskItem; projectId: st
   const priority = fields.find(isPriority);
   const shared = { item, disabled: false };
   return (
-    <section className="card" aria-label={t("Thuộc tính")}>
-      <div className={PROPERTY_GRID}>
+    <Card title={t("Thuộc tính")}>
+      <div data-pc="props" className={PROPERTY_GRID}>
         <StatusRow {...shared} field={status} />
         <AssigneeRow {...shared} />
         <IterationRow {...shared} projectId={projectId} field={iterationField(fields)} />
@@ -48,7 +48,7 @@ function TaskPropertiesEdit({ item, projectId }: { item: TaskItem; projectId: st
         <TaskFieldRows item={item} projectId={projectId} canWrite skip={skipBuiltin} />
         <ParentRow item={item} projectId={projectId} canWrite />
       </div>
-    </section>
+    </Card>
   );
 }
 
@@ -178,10 +178,10 @@ function LabelsRow({ item, disabled }: RowProps) {
           </span>
         ))}
         {!disabled && (
-          <input className="input h-8 min-w-20 flex-1 py-0 text-sm" value={draft} placeholder={t("Thêm nhãn…")} aria-label={t("Thêm nhãn")} disabled={update.pending}
+          <input className={cx(CONTROL, "w-auto min-w-20 flex-1")}value={draft} placeholder={t("Thêm nhãn…")} aria-label={t("Thêm nhãn")} disabled={update.pending}
             onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />
         )}
-        {disabled && item.labels.length === 0 && <span className="text-sm text-fg-subtle">—</span>}
+        {disabled && item.labels.length === 0 && <span data-pc="text" className={cx(VALUE_TEXT, "text-fg-subtle")}>—</span>}
       </div>
     </PropertyRow>
   );

@@ -2146,6 +2146,7 @@ export const en: Record<string, string> = {
   "Task mới… (Enter để tạo)": "New task… (Enter to create)",
   "Task vừa được sửa ở nơi khác; đã tải lại, thử lại.": "The task was just changed elsewhere; reloaded, try again.",
   "Thuộc tính": "Properties",
+  "Tiến độ": "Progress",
   "Thêm nhãn": "Add label",
   "Thêm nhãn…": "Add label…",
   "Thêm tệp": "Add file",
