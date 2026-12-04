@@ -35,7 +35,7 @@ export function TaskDetail({ itemId }: { itemId: string }) {
                 <TaskDescription item={row} canWrite={canWrite} />
                 <TaskAttachments itemId={row.id} canWrite={canWrite} />
                 <TaskComments itemId={row.id} canWrite={canWrite} />
-                <TaskActivity itemId={row.id} version={row.version} canWrite={canWrite} />
+                <TaskActivity itemId={row.id} version={row.version} />
               </div>
               <div className="flex min-w-0 flex-col gap-4">
                 <TaskProperties item={row} projectId={project.id} />

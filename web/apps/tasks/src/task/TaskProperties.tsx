@@ -7,7 +7,8 @@ import { iterationField, iterationsOf, sprintStateLabel, useSprints } from "../S
 import { usePeople, useFields } from "../taskData";
 import { TaskFieldRows, ParentRow } from "../TaskFields";
 import { useUpdateItem, type ItemChange } from "./useUpdateItem";
-import { CONTROL, PropertyRow } from "./PropertyRow";
+import { CONTROL, PROPERTY_GRID, PropertyRow } from "./PropertyRow";
+import { TimeRow } from "./TimeRow";
 import { TaskPropertiesView } from "./TaskPropertiesView";
 import { useProjectCan } from "../projectCan";
 
@@ -32,7 +33,7 @@ function TaskPropertiesEdit({ item, projectId }: { item: TaskItem; projectId: st
   const shared = { item, disabled: false };
   return (
     <section className="card" aria-label={t("Thuộc tính")}>
-      <div className="grid grid-cols-[minmax(6rem,auto)_minmax(0,1fr)] gap-x-3 gap-y-2">
+      <div className={PROPERTY_GRID}>
         <StatusRow {...shared} field={status} />
         <AssigneeRow {...shared} />
         <IterationRow {...shared} projectId={projectId} field={iterationField(fields)} />
@@ -42,6 +43,7 @@ function TaskPropertiesEdit({ item, projectId }: { item: TaskItem; projectId: st
           toChange={(v) => (v === undefined ? { clearFields: ["estimate_seconds"] } : { estimateSeconds: Math.round(v * 3600) })} />
         <NumberRow {...shared} label={t("Story point")} value={item.storyPoints}
           toChange={(v) => (v === undefined ? { clearFields: ["story_points"] } : { storyPoints: v })} />
+        <TimeRow itemId={item.id} canWrite />
         <LabelsRow {...shared} />
         <TaskFieldRows item={item} projectId={projectId} canWrite skip={skipBuiltin} />
         <ParentRow item={item} projectId={projectId} canWrite />
@@ -169,14 +171,14 @@ function LabelsRow({ item, disabled }: RowProps) {
     <PropertyRow label={t("Nhãn")} error={update.error}>
       <div className="flex min-h-8 flex-wrap items-center gap-1">
         {item.labels.map((l) => (
-          <span key={l} className="badge inline-flex items-center gap-1 bg-surface-2 text-fg">
+          <span key={l} className="badge inline-flex h-6 items-center gap-1 bg-surface-2 text-fg">
             {l}
             {!disabled && <button type="button" className="text-fg-muted hover:text-fg" aria-label={t("Bỏ nhãn {l}", { l })} disabled={update.pending}
               onClick={() => set(item.labels.filter((x) => x !== l))}><X size={10} /></button>}
           </span>
         ))}
         {!disabled && (
-          <input className="input h-7 min-w-20 flex-1 py-0 text-xs" value={draft} placeholder={t("Thêm nhãn…")} aria-label={t("Thêm nhãn")} disabled={update.pending}
+          <input className="input h-8 min-w-20 flex-1 py-0 text-sm" value={draft} placeholder={t("Thêm nhãn…")} aria-label={t("Thêm nhãn")} disabled={update.pending}
             onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />
         )}
         {disabled && item.labels.length === 0 && <span className="text-sm text-fg-subtle">—</span>}
