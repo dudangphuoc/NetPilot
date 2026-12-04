@@ -25,6 +25,13 @@ export async function publicGet<T>(slug: string, rest = ""): Promise<T> {
   return await r.json() as T;
 }
 
+export type PublicLocationData = { slug: string; number: number };
+
+export async function publicLocate(projectId: string, itemId: string): Promise<PublicLocationData | null> {
+  const r = await fetch(`/api/public/locate/${encodeURIComponent(projectId)}/${encodeURIComponent(itemId)}`, { credentials: "omit" }).catch(() => null);
+  return r?.ok ? await r.json() as PublicLocationData : null;
+}
+
 export function day(value: string | null): string {
   return value ? new Date(value).toLocaleDateString() : "";
 }

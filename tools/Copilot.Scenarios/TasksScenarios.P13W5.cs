@@ -14,6 +14,7 @@ public static class TasksP13W5Scenarios
 {
     private const string Guess = "ABCDEFGHIJKLMNOP";
     private static ProjectDetailRow? project;
+    private static Guid itemId;
     private static readonly Guid[] Snapshots = [Guid.CreateVersion7(), Guid.CreateVersion7()];
     private static readonly string[] Forbidden = ["@", "worklog", "user_id", "workspace_id", "jira", "token"];
 
@@ -21,6 +22,7 @@ public static class TasksP13W5Scenarios
     {
         yield return new("tasks_p13w5_unpublished_is_not_found", () => Unpublished(f));
         yield return new("tasks_p13w5_published_hides_private_data", () => Published(f));
+        yield return new("tasks_p13w5_public_task_by_internal_link", () => Locate(f));
         yield return new("tasks_p13w5_comments_only_when_shown", () => Comments(f));
         yield return new("tasks_p13w5_reports_only_published_snapshots", () => Reports(f));
         yield return new("tasks_p13w5_unpublish_kills_link", () => Unpublish(f));
@@ -33,9 +35,11 @@ public static class TasksP13W5Scenarios
         if (Http() is null) return "COPILOT_PUBLIC_URL is not set; a running host on the scenario database is needed";
         var p = await SetupAsync(f);
         var state = await f.As(f.Frank, m => m.Query(new GetProjectPublishQuery(p.Id)).AsTask());
+        var hidden = await StatusAsync($"/api/public/locate/{p.Id}/{itemId}");
         var guess = await StatusAsync($"/api/public/p/{Guess}");
         var items = await StatusAsync($"/api/public/p/{Guess}/items");
         return Expect(!state.Enabled && state.Slug.Length == 0, "a new project is published")
+            ?? Expect(hidden == HttpStatusCode.NotFound, $"task of unpublished project located: {hidden}")
             ?? Expect(guess == HttpStatusCode.NotFound && items == HttpStatusCode.NotFound, $"guessed slug: {guess} {items}");
     }
 
@@ -53,6 +57,21 @@ public static class TasksP13W5Scenarios
                 $"fields: {Cut(bodies[2])}")
             ?? Expect(leaked.Count == 0, $"leaked {string.Join(",", leaked)}: {Cut(all)}")
             ?? Expect(bodies[3].Contains("\"comments\":[]", StringComparison.Ordinal), $"comments while hidden: {Cut(bodies[3])}");
+    }
+
+    private static async Task<string?> Locate(RunsFixture f)
+    {
+        var p = project ?? throw new InvalidOperationException("no project");
+        var slug = (await f.As(f.Frank, m => m.Query(new GetProjectPublishQuery(p.Id)).AsTask())).Slug;
+        var at = await GetAsync($"/api/public/locate/{p.Id}/{itemId}");
+        var task = await GetAsync($"/api/public/p/{slug}/items/1");
+        var stranger = await StatusAsync($"/api/public/locate/{p.Id}/{Guid.CreateVersion7()}");
+        var leaked = Forbidden.Where(w => task.Contains(w, StringComparison.OrdinalIgnoreCase)).ToList();
+        return Expect(at.Contains($"\"slug\":\"{slug}\"", StringComparison.Ordinal) && at.Contains("\"number\":1", StringComparison.Ordinal), $"locate: {Cut(at)}")
+            ?? Expect(task.Contains("Public item", StringComparison.Ordinal) && task.Contains("Visible body", StringComparison.Ordinal), $"task: {Cut(task)}")
+            ?? Expect(!task.Contains("Secret score", StringComparison.Ordinal) && !task.Contains(itemId.ToString(), StringComparison.Ordinal), $"private field: {Cut(task)}")
+            ?? Expect(leaked.Count == 0 && task.Contains("\"comments\":[]", StringComparison.Ordinal), $"leaked {string.Join(",", leaked)}: {Cut(task)}")
+            ?? Expect(stranger == HttpStatusCode.NotFound, $"unknown item: {stranger}");
     }
 
     private static async Task<string?> Comments(RunsFixture f)
@@ -116,6 +135,7 @@ public static class TasksP13W5Scenarios
         var secret = (await f.As(f.Frank, m => m.Send(new CreateProjectFieldCommand(p.Id, "Secret score", "text")).AsTask())).Field.Id;
         var item = (await f.As(f.Frank, m => m.Send(new CreateTaskItemCommand(p.WorkspaceId, "Public item", "Visible body", p.Id, null, null, null, null, null, null,
             null, [])).AsTask())).Id;
+        itemId = item;
         await f.As(f.Frank, m => m.Send(new SetItemFieldValueCommand(p.Id, item, size, new FieldValueInput("L", null, null, null))).AsTask());
         await f.As(f.Frank, m => m.Send(new SetItemFieldValueCommand(p.Id, item, secret, new FieldValueInput("42", null, null, null))).AsTask());
         await f.As(f.Frank, m => m.Send(new AddTaskCommentCommand(p.WorkspaceId, item, "Public comment body")).AsTask());

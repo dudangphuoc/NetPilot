@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { timestampMs } from "@bufbuild/protobuf/wkt";
-import { ChevronDown, ChevronRight } from "lucide-react";
 import { api, errorMessage, type TaskItemEvent, type TaskWorklog } from "@copilot/client";
 import { Empty, ErrorBox, RelTime, Skeleton, t, useWorkspaceId } from "@copilot/ui";
 import { usePeople } from "../taskData";
@@ -54,40 +53,37 @@ function groupEvents(events: TaskItemEvent[]): Group[] {
     .filter((g) => g.events.length > 0);
 }
 
-export function TaskActivity({ itemId, version }: { itemId: string; version: number }) {
+export type Activity = { entries: Entry[]; loading: boolean; error: unknown };
+
+export function useTaskActivity(itemId: string, version: number): Activity {
   const ws = useWorkspaceId();
-  const { name } = usePeople();
-  const [open, setOpen] = useState(false);
-  const [shown, setShown] = useState(PAGE);
   const events = useQuery({ queryKey: ["task-events", ws, itemId, version], queryFn: () => api.tasks.listTaskItemEvents({ workspaceId: ws, itemId, limit: 200 }), enabled: !!ws });
   const logs = useQuery({ queryKey: ["task-worklogs", ws, itemId], queryFn: () => api.tasks.listTaskWorklogs({ workspaceId: ws, itemId, limit: 1000 }), enabled: !!ws });
   const entries: Entry[] = [
     ...groupEvents(events.data?.events ?? []).map((group): Entry => ({ kind: "group", at: group.at, group })),
     ...(logs.data?.worklogs ?? []).map((log): Entry => ({ kind: "worklog", at: log.startedAt ? timestampMs(log.startedAt) : 0, log })),
   ].sort((a, b) => b.at - a.at);
-  const error = events.error ?? logs.error;
+  return { entries, loading: events.isLoading || logs.isLoading, error: events.error ?? logs.error };
+}
+
+export function ActivityList({ activity }: { activity: Activity }) {
+  const { name } = usePeople();
+  const [shown, setShown] = useState(PAGE);
+  const { entries, loading, error } = activity;
   return (
-    <section className="border-t border-line pt-2">
-      <button type="button" className="btn-ghost h-8 px-2 text-sm text-fg-muted" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-        {t("Hoạt động ({n})", { n: entries.length })}
-      </button>
-      {open && (
-        <div className="mt-2">
-          <ErrorBox error={error ? errorMessage(error) : null} />
-          {events.isLoading || logs.isLoading ? <Skeleton /> : entries.length === 0 ? <Empty>{t("Chưa có hoạt động nào.")}</Empty> : (
-            <>
-              <ol className="space-y-2 text-sm">
-                {entries.slice(0, shown).map((e) => e.kind === "group"
-                  ? <GroupLine key={`g:${e.group.events[0].id}`} group={e.group} name={name} />
-                  : <Worklog key={`w:${e.log.id}`} log={e.log} />)}
-              </ol>
-              {entries.length > shown && <button type="button" className="btn-ghost mt-2 w-full text-xs" onClick={() => setShown((n) => n + PAGE)}>{t("Xem thêm")}</button>}
-            </>
-          )}
-        </div>
+    <>
+      <ErrorBox error={error ? errorMessage(error) : null} />
+      {loading ? <Skeleton /> : entries.length === 0 ? <Empty>{t("Chưa có hoạt động nào.")}</Empty> : (
+        <>
+          <ol className="space-y-2 text-sm">
+            {entries.slice(0, shown).map((e) => e.kind === "group"
+              ? <GroupLine key={`g:${e.group.events[0].id}`} group={e.group} name={name} />
+              : <Worklog key={`w:${e.log.id}`} log={e.log} />)}
+          </ol>
+          {entries.length > shown && <button type="button" className="btn-ghost mt-2 w-full text-xs" onClick={() => setShown((n) => n + PAGE)}>{t("Xem thêm")}</button>}
+        </>
       )}
-    </section>
+    </>
   );
 }
 

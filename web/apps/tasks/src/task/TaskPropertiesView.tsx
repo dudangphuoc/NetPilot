@@ -1,15 +1,15 @@
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import type { ProjectField, TaskItem, TaskSprint } from "@copilot/client";
-import { t } from "@copilot/ui";
+import { Card, t } from "@copilot/ui";
 import { iterationField, sprintStateLabel, useSprints } from "../SprintData";
 import { fieldValue, useFields, usePeople } from "../taskData";
-import { PROPERTY_GRID, PropertyRow } from "./PropertyRow";
+import { PROPERTY_GRID, PropertyRow, VALUE_TEXT } from "./PropertyRow";
 import { TimeRow } from "./TimeRow";
 
 const SHOWN = new Set<string>(["number", "date", "text", "single_select"]);
 
 function Value({ text }: { text?: string }) {
-  return <div className="flex min-h-8 items-center text-sm">{text || <span className="text-fg-subtle">—</span>}</div>;
+  return <div data-pc="text" className={VALUE_TEXT}>{text || <span className="text-fg-subtle">—</span>}</div>;
 }
 
 function hours(item: TaskItem): string {
@@ -35,8 +35,8 @@ export function TaskPropertiesView({ item, projectId, skip }: { item: TaskItem; 
   const { name } = usePeople();
   const custom = fields.filter((f) => SHOWN.has(f.kind) && !skip(f));
   return (
-    <section className="card" aria-label={t("Thuộc tính")}>
-      <div className={PROPERTY_GRID}>
+    <Card title={t("Thuộc tính")}>
+      <div data-pc="props" className={PROPERTY_GRID}>
         <PropertyRow label={t("Trạng thái")}><Value text={item.status} /></PropertyRow>
         <PropertyRow label={t("Người làm")}><Value text={item.assigneePersonId ? name(item.assigneePersonId) : ""} /></PropertyRow>
         <PropertyRow label={iterationField(fields)?.name ?? t("Iteration")}><Value text={sprintText(sprints, item)} /></PropertyRow>
@@ -49,6 +49,6 @@ export function TaskPropertiesView({ item, projectId, skip }: { item: TaskItem; 
         {custom.map((f) => <PropertyRow key={f.id} label={f.name}><Value text={customValue(item, f)} /></PropertyRow>)}
         <PropertyRow label={t("Task cha")}><Value text={item.parentId ? t("Có") : ""} /></PropertyRow>
       </div>
-    </section>
+    </Card>
   );
 }

@@ -4,6 +4,7 @@ using Copilot.Modules.Tasks.Public;
 namespace Copilot.Server.Http;
 
 [JsonSerializable(typeof(PublicProject))]
+[JsonSerializable(typeof(PublicLocation))]
 [JsonSerializable(typeof(List<PublicView>))]
 [JsonSerializable(typeof(List<PublicItem>))]
 [JsonSerializable(typeof(PublicItemDetail))]
