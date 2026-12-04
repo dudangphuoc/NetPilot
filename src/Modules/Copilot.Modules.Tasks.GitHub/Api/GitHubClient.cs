@@ -29,6 +29,33 @@ public sealed class GitHubClient(GitHubHttp http)
         return pulls;
     }
 
+    public async Task<(List<GitHubPull>? Pulls, string? ETag)> PullsUpdatedSinceAsync(string token, string owner, string name, DateTimeOffset since,
+        string? etag, CancellationToken ct)
+    {
+        var path = $"{Repo(owner, name)}/pulls?state=all&sort=updated&direction=desc&per_page=100";
+        var (first, tag) = await http.GetJsonIfChangedAsync($"{path}&page=1", token, etag, ct);
+        if (first is null) return (null, tag);
+        List<GitHubPull> pulls = [];
+        var more = Take(first, pulls, since);
+        first.Dispose();
+        for (var page = 2; more && page <= MaxPages; page++)
+        {
+            using var doc = await http.GetJsonAsync($"{path}&page={page}", token, ct);
+            more = Take(doc, pulls, since);
+        }
+        return (pulls, tag);
+    }
+
+    private static bool Take(JsonDocument doc, List<GitHubPull> pulls, DateTimeOffset since)
+    {
+        foreach (var pull in doc.RootElement.EnumerateArray().Select(GitHubJson.Pull))
+        {
+            if (pull.UpdatedAt < since) return false;
+            pulls.Add(pull);
+        }
+        return doc.RootElement.GetArrayLength() == 100;
+    }
+
     public async Task<GitHubPull> PullAsync(string token, string owner, string name, int number, CancellationToken ct)
     {
         using var doc = await http.GetJsonAsync($"{Repo(owner, name)}/pulls/{number}", token, ct);

@@ -2218,4 +2218,10 @@ export const en: Record<string, string> = {
   "Không bắt buộc. Không có webhook thì Copilot tự đọc các issue mới cập nhật theo chu kỳ ở trên.": "Optional. Without a webhook Copilot reads recently updated issues on the interval above.",
   "chưa có": "none yet",
   "Sync ngay": "Sync now",
+  "Sync ngay": "Sync now",
+  "Đồng bộ mỗi {n} phút": "Syncs every {n} min",
+  "Lần tới": "Next",
+  "Đồng bộ mỗi (phút, 1–60)": "Sync every (minutes, 1–60)",
+  "Nâng cao: webhook (tuỳ chọn)": "Advanced: webhook (optional)",
+  "Không cần webhook: Copilot tự kiểm tra GitHub theo chu kỳ. Webhook chỉ giúp cập nhật tức thì và cần quyền admin repo.": "No webhook needed: Copilot checks GitHub periodically. A webhook only makes updates instant and needs repo admin rights.",
 };
