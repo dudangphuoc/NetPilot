@@ -1920,6 +1920,7 @@ export const en: Record<string, string> = {
   "Trạng thái (mặc định)": "Status (default)",
   "Trạng thái iteration": "Iteration state",
   "Tuỳ chọn view": "View options",
+  "Tuỳ chọn hiển thị": "Display options",
   "Tên iteration": "Iteration name",
   "Tên view": "View name",
   "Tìm trong view theo key, tiêu đề": "Search this view by key or title",
