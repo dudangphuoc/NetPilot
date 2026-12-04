@@ -21,7 +21,7 @@ using V1 = Copilot.Contracts.V1;
 
 namespace Copilot.Channels.Connect;
 
-public sealed class TasksGrpcService(IMediator mediator, TaskEventHub hub) : V1.TasksService.TasksServiceBase
+public sealed partial class TasksGrpcService(IMediator mediator, TaskEventHub hub) : V1.TasksService.TasksServiceBase
 {
     public override async Task<V1.CreateTaskProjectResponse> CreateTaskProject(V1.CreateTaskProjectRequest r, ServerCallContext context) =>
         new() { Project = TaskProjectProto.From(await mediator.Send(new CreateTaskProjectCommand(r.Key, r.Name, r.ShortDescription,

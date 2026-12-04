@@ -1,84 +1,70 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, errorMessage, type ProjectField, type ProjectWorkflow } from "@copilot/client";
-import { Card, ErrorBox, InfoTip, RelTime, Skeleton, t } from "@copilot/ui";
+import { useBlocker } from "@tanstack/react-router";
+import { api, errorMessage, type ProjectWorkflowDefinition } from "@copilot/client";
+import { Badge, Card, ErrorBox, InfoTip, Skeleton, t } from "@copilot/ui";
 import { useProject } from "./ProjectScope";
-import { useProjectFields } from "./ProjectSettingsFields";
-
-const triggers: { key: string; label: string }[] = [
-  { key: "item_added", label: "Item được thêm vào project" },
-  { key: "item_reopened", label: "Item được mở lại" },
-  { key: "item_closed", label: "Item được đóng" },
-  { key: "pr_linked", label: "Pull request được liên kết" },
-  { key: "pr_merged", label: "Pull request được merge" },
-  { key: "review_approved", label: "Review được duyệt" },
-  { key: "changes_requested", label: "Review yêu cầu sửa" },
-];
-
-type Choice = { id: string; name: string };
+import { WorkflowFlow } from "./workflow/WorkflowFlow";
+import { TransitionMatrix } from "./workflow/TransitionMatrix";
+import { RemovedStatuses } from "./workflow/RemovedStatuses";
+import { applyTemplate, fromDefinition, restoreStatus, templates, toRequest, type WorkflowDraft } from "./workflow/workflowModel";
 
 export function ProjectSettingsWorkflows() {
   const project = useProject();
-  const fields = useProjectFields(project.id);
-  const flows = useQuery({ queryKey: ["task-project-workflows", project.id], queryFn: () => api.tasks.listProjectWorkflows({ projectId: project.id }) });
-  const sprints = useQuery({
-    queryKey: ["task-sprints", project.workspaceId, project.id, "workflows"],
-    queryFn: () => api.tasks.listTaskSprints({ workspaceId: project.workspaceId, projectId: project.id }),
+  const def = useQuery({
+    queryKey: ["task-project-workflow-definition", project.id],
+    queryFn: () => api.tasks.getProjectWorkflowDefinition({ projectId: project.id }),
   });
-  const targets = (fields.data?.fields ?? []).filter((f) => f.kind === "status" || f.kind === "single_select" || f.kind === "iteration");
-  const choices = (f: ProjectField): Choice[] => f.kind === "iteration"
-    ? (sprints.data?.sprints ?? []).filter((s) => s.fieldId === f.id).map((s) => ({ id: s.id, name: s.name }))
-    : f.options.map((o) => ({ id: o.id, name: o.name }));
-  const error = fields.error ?? flows.error ?? sprints.error;
   return (
-    <Card title={<>{t("Workflow")}<InfoTip label={t("Hướng dẫn")}>{t("Mỗi workflow đặt một trường của item khi sự kiện xảy ra. Workflow chạy ngay trong lần ghi, không lặp lại chính nó.")}</InfoTip></>}>
-      <ErrorBox error={error ? errorMessage(error) : null} />
-      {fields.isLoading || flows.isLoading ? <Skeleton rows={5} /> : (
-        <div className="divide-y divide-line">
-          {triggers.map((tr) => (
-            <WorkflowRow key={tr.key + (flows.data?.workflows.find((w) => w.trigger === tr.key)?.updatedAt?.seconds ?? "")} trigger={tr.key} label={tr.label}
-              saved={flows.data?.workflows.find((w) => w.trigger === tr.key)} targets={targets} choices={choices} />
-          ))}
-        </div>
+    <Card title={<>{t("Quy trình")}<InfoTip label={t("Hướng dẫn")}>{t("Kéo thả thẻ để đổi thứ tự cột trên board. Mỗi thẻ là một trạng thái; quy tắc trên thẻ tự chuyển task vào trạng thái đó khi sự kiện xảy ra.")}</InfoTip></>}>
+      <ErrorBox error={def.error ? errorMessage(def.error) : null} />
+      {def.isLoading ? <Skeleton rows={4} /> : def.data && (
+        <WorkflowEditor key={JSON.stringify(def.data.definition ?? {})} projectId={project.id} definition={def.data.definition} />
       )}
     </Card>
   );
 }
 
-function WorkflowRow({ trigger, label, saved, targets, choices }: {
-  trigger: string; label: string; saved?: ProjectWorkflow; targets: ProjectField[]; choices: (f: ProjectField) => Choice[];
-}) {
-  const project = useProject();
+function WorkflowEditor({ projectId, definition }: { projectId: string; definition?: ProjectWorkflowDefinition }) {
   const queries = useQueryClient();
-  const [enabled, setEnabled] = useState(saved?.enabled ?? false);
-  const [fieldId, setFieldId] = useState(saved?.fieldId || targets.find((f) => f.kind === "status")?.id || "");
-  const [optionId, setOptionId] = useState(saved?.optionId ?? "");
-  const field = targets.find((f) => f.id === fieldId);
-  const options = field ? choices(field) : [];
+  const initial = useMemo(() => fromDefinition(definition), [definition]);
+  const [draft, setDraft] = useState<WorkflowDraft>(initial);
+  const dirty = JSON.stringify(toRequest(projectId, draft)) !== JSON.stringify(toRequest(projectId, initial));
+  useBlocker({ shouldBlockFn: () => dirty && !window.confirm(t("Quy trình có thay đổi chưa lưu. Rời trang và bỏ thay đổi?")), enableBeforeUnload: () => dirty });
   const save = useMutation({
-    mutationFn: () => api.tasks.saveProjectWorkflow({ projectId: project.id, trigger, fieldId, optionId, enabled }),
-    onSuccess: () => void queries.invalidateQueries({ queryKey: ["task-project-workflows", project.id] }),
+    mutationFn: () => api.tasks.saveProjectWorkflowDefinition(toRequest(projectId, draft)),
+    onSuccess: (r) => {
+      queries.setQueryData(["task-project-workflow-definition", projectId], r);
+      void queries.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "task-project-workflow-definition" });
+    },
   });
+  const invalid = draft.statuses.length === 0 || draft.statuses.some((s) => !s.name.trim());
   return (
-    <form className="space-y-2 py-3 text-sm" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <label className="flex min-w-0 flex-1 items-center gap-2 font-medium">
-          <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />{t(label)}
-        </label>
-        {saved?.updatedAt && <span className="text-xs text-fg-subtle"><RelTime at={saved.updatedAt} /></span>}
-      </div>
-      <div className="form-row">
-        <select className="input" value={fieldId} onChange={(e) => { setFieldId(e.target.value); setOptionId(""); }} aria-label={t("Trường")}>
-          <option value="">{t("Chọn trường")}</option>
-          {targets.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+        <select className="input h-8 w-auto py-0 text-sm" value="" aria-label={t("Bắt đầu từ mẫu")}
+          onChange={(e) => { const tpl = templates[Number(e.target.value)]; if (tpl) setDraft(applyTemplate(draft, tpl)); }}>
+          <option value="">{t("Bắt đầu từ mẫu…")}</option>
+          {templates.map((tpl, i) => <option key={tpl.name} value={i}>{t(tpl.name)}</option>)}
         </select>
-        <select className="input" value={optionId} onChange={(e) => setOptionId(e.target.value)} aria-label={t("Giá trị")}>
-          <option value="">{t("Chọn giá trị")}</option>
-          {options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-        </select>
-        <button className="btn-primary" disabled={!fieldId || !optionId || save.isPending}>{t("Lưu")}</button>
+        <span className="flex-1" />
+        {dirty && <Badge tone="amber">{t("Chưa lưu")}</Badge>}
+        <button className="btn-ghost text-sm" disabled={!dirty || save.isPending} onClick={() => setDraft(initial)}>{t("Bỏ thay đổi")}</button>
+        <button className="btn-primary" disabled={!dirty || invalid || save.isPending} onClick={() => save.mutate()}>{t("Lưu quy trình")}</button>
       </div>
       <ErrorBox error={save.error ? errorMessage(save.error) : null} />
-    </form>
+      <WorkflowFlow draft={draft} onChange={setDraft} />
+      <RemovedStatuses removed={draft.removed} statuses={draft.statuses}
+        onTarget={(id, to) => setDraft({ ...draft, removed: draft.removed.map((r) => (r.id === id ? { ...r, to } : r)) })}
+        onRestore={(id) => setDraft(restoreStatus(draft, id))} />
+      <TransitionMatrix statuses={draft.statuses} restricted={draft.restricted} links={draft.links}
+        onRestrict={(on) => setDraft({ ...draft, restricted: on, links: on && draft.links.length === 0 ? allLinks(draft) : draft.links })}
+        onToggle={(from, to) => setDraft({ ...draft, links: toggle(draft, from, to) })} />
+    </div>
   );
 }
+
+const allLinks = (d: WorkflowDraft) => d.statuses.flatMap((a) => d.statuses.filter((b) => b.key !== a.key).map((b) => ({ from: a.key, to: b.key })));
+
+const toggle = (d: WorkflowDraft, from: string, to: string) => d.links.some((l) => l.from === from && l.to === to)
+  ? d.links.filter((l) => !(l.from === from && l.to === to)) : [...d.links, { from, to }];

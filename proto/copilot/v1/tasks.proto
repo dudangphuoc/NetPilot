@@ -52,6 +52,9 @@ service TasksService {
   rpc ListProjectItems(ListProjectItemsRequest) returns (ListProjectItemsResponse);
   rpc ListProjectWorkflows(ListProjectWorkflowsRequest) returns (ListProjectWorkflowsResponse);
   rpc SaveProjectWorkflow(SaveProjectWorkflowRequest) returns (SaveProjectWorkflowResponse);
+  // Workflow editor: ordered statuses, allowed transitions and "when trigger, move to status" rules, saved as one unit (needs admin).
+  rpc GetProjectWorkflowDefinition(GetProjectWorkflowDefinitionRequest) returns (GetProjectWorkflowDefinitionResponse);
+  rpc SaveProjectWorkflowDefinition(SaveProjectWorkflowDefinitionRequest) returns (SaveProjectWorkflowDefinitionResponse);
   // Templates are static (D20); CreateTaskProject.template picks one, empty means blank_table.
   rpc ListTaskProjectTemplates(ListTaskProjectTemplatesRequest) returns (ListTaskProjectTemplatesResponse);
   // Copies a project (needs admin): fields, views, workflows, BOT jobs switched off; members as invites; open items; global connections.
@@ -777,6 +780,56 @@ message SaveProjectWorkflowRequest {
 
 message SaveProjectWorkflowResponse {
   ProjectWorkflow workflow = 1;
+}
+
+// Indexes point into ProjectWorkflowDefinition.statuses (or the request's statuses).
+message WorkflowTransition {
+  int32 from_index = 1;
+  int32 to_index = 2;
+}
+
+message WorkflowRule {
+  // One of the ProjectWorkflow triggers or jira_status_changed.
+  string trigger = 1;
+  int32 to_index = 2;
+}
+
+message WorkflowStatusMove {
+  string removed_id = 1;
+  int32 to_index = 2;
+}
+
+message ProjectWorkflowDefinition {
+  // Empty when the project has no Status field yet; saving creates it.
+  string status_field_id = 1;
+  repeated ProjectFieldOption statuses = 2;
+  // Tasks of the project per status, aligned with statuses.
+  repeated int32 item_counts = 3;
+  // Empty = any status may move to any status.
+  repeated WorkflowTransition transitions = 4;
+  repeated WorkflowRule rules = 5;
+}
+
+message GetProjectWorkflowDefinitionRequest {
+  string project_id = 1;
+}
+
+message GetProjectWorkflowDefinitionResponse {
+  ProjectWorkflowDefinition definition = 1;
+}
+
+message SaveProjectWorkflowDefinitionRequest {
+  string project_id = 1;
+  // Kept statuses carry their id; new ones leave it empty. Order is the board column order.
+  repeated ProjectFieldOption statuses = 2;
+  repeated WorkflowTransition transitions = 3;
+  repeated WorkflowRule rules = 4;
+  // Removed statuses that still have tasks: where those tasks go.
+  repeated WorkflowStatusMove moves = 5;
+}
+
+message SaveProjectWorkflowDefinitionResponse {
+  ProjectWorkflowDefinition definition = 1;
 }
 
 message TaskProjectTemplate {

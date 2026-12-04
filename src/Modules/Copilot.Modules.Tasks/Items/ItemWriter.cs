@@ -47,6 +47,7 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
         if (patch.ExpectedVersion is { } expected && expected != current.Version) throw new ConcurrencyConflictException();
         var next = await DetachForeignSprintAsync(current, ItemRules.NormalizePatch(current, patch.Fields), ct);
         if (next.Status != current.Status || next.ProjectId != current.ProjectId) next = await StatusOptionAsync(next, source, false, ct);
+        if (!fromWorkflow) await RequireTransitionAsync(current, next, source, ct);
         var fields = ItemDiff.Compute(current, next);
         if (fields.Count == 0) return null;
         if (next.ProjectId != current.ProjectId || next.AssigneePersonId != current.AssigneePersonId)
@@ -99,6 +100,13 @@ public sealed class ItemWriter(IWriteSession db, IClock clock, IEnumerable<ITask
         if (created && row.Status == ItemRules.DefaultStatus && s.FirstName is { } first)
             return row with { Status = first, StatusCategory = s.FirstCategory ?? row.StatusCategory };
         throw new ValidationException(new Dictionary<string, string> { ["status"] = "Not an option of the project's Status field" });
+    }
+
+    private async Task RequireTransitionAsync(ItemRow current, ItemRow next, string source, CancellationToken ct)
+    {
+        if (source != TaskSources.Copilot || next.Status == current.Status || next.ProjectId != current.ProjectId || next.ProjectId is not { } project) return;
+        if (!await db.WorkflowTransitionAllowedAsync(next.WorkspaceId, project, current.Status, next.Status, ct))
+            throw new ForbiddenException("TASKS_WORKFLOW_TRANSITION", $"The project workflow does not allow moving from \"{current.Status}\" to \"{next.Status}\"");
     }
 
     private async Task<TaskItemChange> RecordAsync(List<TaskFieldChange> fields, ItemRow row, bool created, string source, Guid? actor, DateTimeOffset at,

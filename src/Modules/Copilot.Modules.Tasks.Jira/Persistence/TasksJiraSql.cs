@@ -96,7 +96,7 @@ public static partial class TasksJiraSql
         DateTimeOffset now, CancellationToken ct);
 
     [SqlQuery("Tasks_Jira/SetLinkJiraStatus.sql")]
-    public static partial Task SetLinkJiraStatusAsync(this IWriteSession db, Guid workspaceId, Guid id, string status, string category, DateTimeOffset at,
+    public static partial Task<bool> SetLinkJiraStatusAsync(this IWriteSession db, Guid workspaceId, Guid id, string status, string category, DateTimeOffset at,
         CancellationToken ct);
 
     [SqlQuery("Tasks_Jira/GetItemJiraLink.sql")]
