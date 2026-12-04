@@ -15,7 +15,8 @@ public sealed class RunNotifications(DataSources sources, RunExecutor executor, 
             try { await ListenAsync(stoppingToken); }
             catch (Exception e) when (e is not OperationCanceledException)
             {
-                log.LogWarning(e, "run notifications lost, reconnecting");
+                if (e is PostgresException { SqlState: PostgresErrorCodes.AdminShutdown }) log.LogDebug(e, "run notifications closed by the server, reconnecting");
+                else log.LogWarning(e, "run notifications lost, reconnecting");
                 await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
             }
         }

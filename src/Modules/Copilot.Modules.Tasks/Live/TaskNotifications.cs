@@ -15,7 +15,8 @@ public sealed class TaskNotifications(DataSources sources, TaskEventHub hub, ILo
             try { await ListenAsync(stoppingToken); }
             catch (Exception e) when (e is not OperationCanceledException)
             {
-                log.LogWarning(e, "task notifications lost, reconnecting");
+                if (e is PostgresException { SqlState: PostgresErrorCodes.AdminShutdown }) log.LogDebug(e, "task notifications closed by the server, reconnecting");
+                else log.LogWarning(e, "task notifications lost, reconnecting");
                 await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
             }
         }
