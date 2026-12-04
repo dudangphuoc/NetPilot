@@ -32,12 +32,17 @@ import { GlobalSettings } from "./GlobalSettings";
 import { PublicProject } from "./public/PublicProject";
 import { PublicItem } from "./public/PublicItem";
 import { PublicItemGate } from "./public/PublicItemGate";
+import { PublicHome } from "./public/PublicHome";
 import { ItemRoute } from "./public/ItemRoute";
 
 const root = createRootRoute({ component: () => <Outlet /> });
 const app = createRoute({
   getParentRoute: () => root, id: "app",
-  component: () => <SessionProvider preferHost signedOut={<PublicItemGate fallback={<Login title="Copilot Tasks" />} />}><Shell /></SessionProvider>,
+  component: () => (
+    <SessionProvider preferHost signedOut={<PublicHome login={<Login title="Copilot Tasks" />} fallback={<PublicItemGate fallback={<Login title="Copilot Tasks" />} />} />}>
+      <Shell />
+    </SessionProvider>
+  ),
 });
 const projects = createRoute({ getParentRoute: () => app, path: "/", component: () => <ProjectList /> });
 const overviewHome = createRoute({ getParentRoute: () => app, path: "/overview", beforeLoad: () => { throw redirect({ to: "/" }); } });

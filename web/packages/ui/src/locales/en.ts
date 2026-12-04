@@ -2222,6 +2222,11 @@ export const en: Record<string, string> = {
   "Sync ngay": "Sync now",
   "Đồng bộ mỗi {n} phút": "Syncs every {n} min",
   "Lần tới": "Next",
+  "Tìm project công khai": "Search public projects",
+  "Chưa có project công khai": "No public projects yet",
+  "{done}/{total} xong ({pct}%)": "{done}/{total} done ({pct}%)",
+  "{n} đang làm": "{n} in progress",
+  "Cập nhật {date}": "Updated {date}",
   "Nâng cao: webhook (tuỳ chọn)": "Advanced: webhook (optional)",
   "Không cần webhook: Copilot tự kiểm tra GitHub theo chu kỳ. Webhook chỉ giúp cập nhật tức thì và cần quyền admin repo.": "No webhook needed: Copilot checks GitHub periodically. A webhook only makes updates instant and needs repo admin rights.",
 };
