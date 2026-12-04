@@ -2205,4 +2205,9 @@ export const en: Record<string, string> = {
   "Repo mặc định": "Default repository",
   "Khoá": "Key",
   "Truy cập": "Access",
+  "Tìm theo key, tiêu đề": "Search by key or title",
+  "Tìm task": "Search tasks",
+  "Bộ lọc": "Filters",
+  "Xoá mọi bộ lọc": "Clear all filters",
+  "Xoá tất cả": "Clear all",
 };

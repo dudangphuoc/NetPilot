@@ -17,7 +17,8 @@ public static partial class PortfolioSql
 
     [SqlQuery("Tasks/PortfolioItems.sql")]
     public static partial Task<List<PortfolioItemRow>> PortfolioItemsAsync(this IReadSession db, Guid userId, Guid[] projectIds, Guid? assigneeUserId,
-        string status, string health, DateTimeOffset? dueBefore, DateTimeOffset? dueAfter, CancellationToken ct);
+        string status, string health, DateTimeOffset? dueBefore, DateTimeOffset? dueAfter, string[] terms, string[] labels, string[] priorities,
+        string[] types, bool currentIteration, DateOnly today, CancellationToken ct);
 
     [SqlQuery("Tasks/MyWorklogs.sql")]
     public static partial Task<List<MyWorklogRow>> MyWorklogsAsync(this IReadSession db, Guid userId, DateTimeOffset from, DateTimeOffset to, CancellationToken ct);

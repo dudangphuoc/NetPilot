@@ -4,6 +4,7 @@ import { Filter, SlidersHorizontal } from "lucide-react";
 import { api, errorMessage, type ProjectField, type ProjectView, type ProjectViewConfig } from "@copilot/client";
 import { ErrorBox, t } from "@copilot/ui";
 import { ViewOptions } from "./ViewOptions";
+import { ListFilterBar, type FilterSection } from "./ListFilterBar";
 
 export type ConfigPatch = Partial<Omit<ProjectViewConfig, "$typeName" | "$unknown">>;
 
@@ -23,38 +24,34 @@ export function useSaveViewConfig(projectId: string, view: ProjectView) {
   });
 }
 
-type Props = { projectId: string; view: ProjectView; fields: ProjectField[]; admin: boolean; search: string; onSearch: (v: string) => void };
+type Props = { projectId: string; view: ProjectView; fields: ProjectField[]; admin: boolean; sections: FilterSection[] };
 
-export function ViewFilterBar({ projectId, view, fields, admin, search, onSearch }: Props) {
+export function ViewFilterBar({ projectId, view, fields, admin, sections }: Props) {
   const saved = view.config?.filter ?? "";
   const [draft, setDraft] = useState(saved);
   const [options, setOptions] = useState(false);
   const save = useSaveViewConfig(projectId, view);
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-2">
-        {admin ? (
-          <form className="flex min-w-0 flex-1 items-center gap-2" onSubmit={(e) => { e.preventDefault(); save.mutate({ filter: draft.trim() }); }}>
-            <label className="relative min-w-0 flex-1">
-              <Filter size={14} className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-fg-subtle" />
-              <input className="input mono w-full pl-7 text-xs" value={draft} maxLength={500} onChange={(e) => setDraft(e.target.value)}
-                placeholder={t("Lọc: status:Todo assignee:@me iteration:@current label:bug")} aria-label={t("Bộ lọc của view")} />
-            </label>
-            {draft !== saved && <>
-              <button type="button" className="btn-ghost text-xs" onClick={() => { setDraft(saved); save.reset(); }}>{t("Huỷ")}</button>
-              <button className="btn-primary text-xs" disabled={save.isPending}>{t("Lưu bộ lọc")}</button>
-            </>}
-          </form>
-        ) : (
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-            <input className="input min-w-0 flex-1 text-xs" value={search} onChange={(e) => onSearch(e.target.value)} placeholder={t("Tìm trong view theo key, tiêu đề")} />
-            {saved && <span className="mono truncate text-xs text-fg-subtle" title={saved}>{saved}</span>}
-          </div>
-        )}
-        {admin && <button className="btn-ghost px-2 text-xs" onClick={() => setOptions((o) => !o)} aria-expanded={options}><SlidersHorizontal size={14} />{t("Tuỳ chọn view")}</button>}
-      </div>
-      <ErrorBox error={save.error ? errorMessage(save.error) : null} />
-      {options && <ViewOptions projectId={projectId} view={view} fields={fields} />}
+      <ListFilterBar sections={sections}>
+        {!admin && saved && <span className="mono min-w-0 truncate text-xs text-fg-subtle" title={saved}>{saved}</span>}
+        {admin && <button className="btn-ghost ml-auto h-8 px-2 text-xs" onClick={() => setOptions((o) => !o)} aria-expanded={options}><SlidersHorizontal size={14} />{t("Tuỳ chọn view")}</button>}
+      </ListFilterBar>
+      {admin && options && <>
+        <form className="flex min-w-0 items-center gap-2" onSubmit={(e) => { e.preventDefault(); save.mutate({ filter: draft.trim() }); }}>
+          <label className="relative min-w-0 flex-1">
+            <Filter size={14} className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-fg-subtle" />
+            <input className="input mono w-full pl-7 text-xs" value={draft} maxLength={500} onChange={(e) => setDraft(e.target.value)}
+              placeholder={t("Lọc: status:Todo assignee:@me iteration:@current label:bug")} aria-label={t("Bộ lọc của view")} />
+          </label>
+          {draft !== saved && <>
+            <button type="button" className="btn-ghost text-xs" onClick={() => { setDraft(saved); save.reset(); }}>{t("Huỷ")}</button>
+            <button className="btn-primary text-xs" disabled={save.isPending}>{t("Lưu bộ lọc")}</button>
+          </>}
+        </form>
+        <ErrorBox error={save.error ? errorMessage(save.error) : null} />
+        <ViewOptions projectId={projectId} view={view} fields={fields} />
+      </>}
     </div>
   );
 }
