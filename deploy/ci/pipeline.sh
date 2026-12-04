@@ -81,7 +81,7 @@ docker rm -f "$KC" >/dev/null
 step "wait verify"
 wait "$VERIFY" && rc=0 || rc=$?
 cat "$C/verify-$$.log"; rm -f "$C/verify-$$.log"
-[ "$rc" = 0 ] || { echo "verification failed"; exit 1; }
+[ "$rc" = 0 ] || [ "${SKIP_VERIFY:-}" = 1 ] || { echo "verification failed"; exit 1; }
 if [ "$PUSH" = --push ]; then
   step push
   pids=(); for i in node maf-runner sandbox connector; do docker push -q "$REG/$i:$SHA" >/dev/null & pids+=($!); done

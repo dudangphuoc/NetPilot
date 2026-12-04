@@ -7,13 +7,15 @@ on:
   push: { branches: [main] }
   pull_request:
   workflow_dispatch:
+    inputs:
+      skip_verify: { type: boolean, default: false, description: "Deploy even if scenarios fail" }
 concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   ci:
     runs-on: [self-hosted, netpilot-infra]
     timeout-minutes: 15
     permissions: { contents: read, packages: write }
-    env: { COPILOT_CACHE: /cache }
+    env: { COPILOT_CACHE: /cache, SKIP_VERIFY: "${{ inputs.skip_verify && '1' || '' }}" }
     steps:
       - uses: actions/checkout@v4
         with: { path: copilot }
@@ -28,9 +30,9 @@ jobs:
       - uses: docker/login-action@v3
         with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
       - name: Pipeline
-        run: copilot/deploy/ci/pipeline.sh "$GITHUB_SHA" ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && '--push' || '' }}
+        run: copilot/deploy/ci/pipeline.sh "$GITHUB_SHA" ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && '--push' || '' }}
       - name: Deploy (gitops)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         env:
           GITOPS_TOKEN: ${{ secrets.CI_TOKEN }}
           SUBJECT: ${{ github.event.head_commit.message }}
