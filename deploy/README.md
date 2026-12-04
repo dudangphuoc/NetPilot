@@ -21,7 +21,7 @@ Người mới chỉ cần đọc mục **1** và **2**. Chi tiết: [cookbook 6
 | [`node/`](node) | PC dev của bạn | Hằng ngày | `init.sh` (một lần), `build.sh` (build ảnh), `compose.yaml`, `node.Dockerfile` + `node-entry.sh`, `runner.Dockerfile`, `connector.Dockerfile` (C-36, tuỳ chọn: `COPILOT_BUILD_CONNECTOR=1 build.sh`, `--profile connector`) |
 | [`local/`](local) | laptop, **không cần máy infra** | Người mới, làm offline | `compose.local.yaml` ở gốc + `local/init.sh`; Postgres AGE + node trên máy; Ollama CPU (`--profile llm`), sandbox (`--profile files`) tuỳ chọn |
 | [`reset.sh`](reset.sh) | PC dev | Khi muốn xoá sạch DB + key và dựng lại | **Xoá dữ liệu** — hỏi trước khi chạy |
-| [`ci/`](ci) | runner CI `netpilot-infra` | GitHub Actions gọi | `pipeline.sh` (≤ 5 phút), `Dockerfile` (toolbox), `release.sh` (ghi tag vào gitops-org) |
+| [`ci/`](ci) | runner CI `netpilot-infra` | GitHub Actions gọi | `gates.sh`, `web.sh`, `scenarios.sh`, `images.sh` (mỗi job một script, chung `common.sh`), `Dockerfile` (toolbox), `release.sh` (ghi tag vào gitops-org) |
 | [`k3s/`](k3s) | **prod** trên cụm k3s `prod` | Thiết lập một lần; triển khai thì chỉ merge vào `main` | `bootstrap.sh` (secret + peer), `move-db.sh`, `tunnel.sh` — [cookbook 60/02](../cookbook/60-van-hanh/02-k3s-prod.md) |
 | [`mail/`](mail) | **mail** `mail.example.com` (Postfix, Dovecot, Rspamd, Roundcube, PostfixAdmin) trên VPS `mail-vps`, ngoài k3s (C-45) | Chạy lại `install.sh` để cập nhật / nâng cấp | `install.sh` — [cookbook 60/03](../cookbook/60-van-hanh/03-mail.md) |
 
