@@ -61,10 +61,12 @@ public sealed class TasksJiraGrpcService(IMediator mediator) : V1.TasksJiraServi
     {
         var p = await mediator.Send(new PullJiraIssuesCommand(ProtoIds.ParseOptional(r.GlobalConnectionId, "global_connection_id"),
             ProtoIds.ParseOptional(r.ProjectId, "project_id"), r.Keys), context.CancellationToken);
-        return new V1.PullJiraIssuesResponse
+        var response = new V1.PullJiraIssuesResponse
         {
             Requested = p.Requested, Created = p.Created, Updated = p.Updated, Unchanged = p.Unchanged, Failed = p.Failed, Missing = p.Missing, Error = p.Error,
         };
+        response.Items.AddRange(p.Items.Select(i => new V1.PullJiraIssueOutcome { Key = i.Key, Outcome = i.Outcome, Reason = i.Reason }));
+        return response;
     }
 
     public override async Task<V1.CleanupProjectJiraResponse> CleanupProjectJira(V1.CleanupProjectJiraRequest r, ServerCallContext context)

@@ -241,6 +241,11 @@ là người tạo kết nối (không có thì người tạo project); `JiraIs
 (tác giả + giờ), nhãn, priority, hạn, story point đã có từ trước. `parent` của issue đặt `parent_id` khi issue cha đã liên kết
 trên cùng kết nối (không chặn vòng); issue link khác chưa có chỗ lưu nên chưa nhập.
 
+Kéo theo key (`PullJiraIssues`) luôn để lại một task sống: link trỏ tới task đã xoá mềm thì tạo task mới trong project và trỏ
+lại link (`RepointLink`, baseline mới, xoá conflict), báo `created` kèm lý do. Poll, webhook, nhập và `PullJiraStatus` vẫn coi
+link tới task đã xoá là `unchanged` (không hồi sinh). Kéo theo key định tuyến qua kết nối chung bỏ project có workspace ẩn
+đã xoá (`ListLiveWorkspaceIds`). Kết quả trả từng key (`items`: key, outcome `created|updated|unchanged|error`, reason) và UI liệt kê.
+
 ## 16. GitHub
 
 Hai chế độ theo workspace ẩn (`tasks_github.workspace_settings`):

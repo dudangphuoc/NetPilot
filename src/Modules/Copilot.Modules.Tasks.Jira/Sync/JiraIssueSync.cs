@@ -23,6 +23,18 @@ public sealed partial class JiraIssueSync(IWriteSession db, ItemWriter writer, T
         return (await ReconcileAsync(connection, link, issue, true, ct)).Outcome;
     }
 
+    public async Task<JiraOutcome> PullKeyAsync(JiraConnectionRow connection, JiraIssue issue, CancellationToken ct)
+    {
+        var link = await db.LockLinkAsync(connection.WorkspaceId, connection.Id, issue.Id, ct);
+        if (link is null) return await CreateAsync(connection, issue, ct);
+        if (await directory.GetItemAsync(connection.WorkspaceId, link.ItemId, ct) is not null)
+            return (await ReconcileAsync(connection, link, issue, true, ct)).Outcome;
+        var itemId = await CreateItemAsync(connection, issue, ct);
+        await db.RepointLinkAsync(connection.WorkspaceId, link.Id, itemId, issue.Key, issue.Updated, JiraJson.Of(issue.Fields), clock.UtcNow, ct);
+        await FillAsync(connection, link.Id, itemId, issue, ct);
+        return JiraOutcome.Recreated;
+    }
+
     public async Task<JiraReconciled> ReconcileAsync(JiraConnectionRow connection, JiraLinkRow link, JiraIssue issue, bool enqueue, CancellationToken ct)
     {
         var ws = connection.WorkspaceId;
@@ -56,19 +68,29 @@ public sealed partial class JiraIssueSync(IWriteSession db, ItemWriter writer, T
 
     private async Task<JiraOutcome> CreateAsync(JiraConnectionRow connection, JiraIssue issue, CancellationToken ct)
     {
+        var itemId = await CreateItemAsync(connection, issue, ct);
+        var linkId = Ids.New();
+        await db.InsertLinkAsync(linkId, connection.WorkspaceId, connection.Id, issue.Id, issue.Key, itemId, issue.Updated, JiraJson.Of(issue.Fields),
+            clock.UtcNow, ct);
+        await FillAsync(connection, linkId, itemId, issue, ct);
+        return JiraOutcome.Created;
+    }
+
+    private async Task FillAsync(JiraConnectionRow connection, Guid linkId, Guid itemId, JiraIssue issue, CancellationToken ct)
+    {
+        await RememberStatusAsync(connection.WorkspaceId, linkId, issue, ct);
+        await journal.PullAsync(connection.WorkspaceId, itemId, issue.Journal, ct);
+        await content.ApplyAsync(connection, itemId, issue, ct);
+    }
+
+    private async Task<Guid> CreateItemAsync(JiraConnectionRow connection, JiraIssue issue, CancellationToken ct)
+    {
         var projectId = (await db.ProjectOfWorkspaceAsync(connection.WorkspaceId, ct))?.Id;
         if (projectId is { } project && ProjectKey().IsMatch(issue.ProjectKey))
             await db.LinkProjectAsync(connection.WorkspaceId, connection.Id, project, issue.ProjectKey, clock.UtcNow, ct);
         var draft = await map.DraftAsync(connection.WorkspaceId, projectId, issue, ct);
         draft = draft with { Key = await FreeKeyAsync(connection.WorkspaceId, issue.Key, ct) };
-        var change = await writer.CreateAsync(draft, TaskSources.Jira, ct);
-        var linkId = Ids.New();
-        await db.InsertLinkAsync(linkId, connection.WorkspaceId, connection.Id, issue.Id, issue.Key, change.ItemId, issue.Updated, JiraJson.Of(issue.Fields),
-            clock.UtcNow, ct);
-        await RememberStatusAsync(connection.WorkspaceId, linkId, issue, ct);
-        await journal.PullAsync(connection.WorkspaceId, change.ItemId, issue.Journal, ct);
-        await content.ApplyAsync(connection, change.ItemId, issue, ct);
-        return JiraOutcome.Created;
+        return (await writer.CreateAsync(draft, TaskSources.Jira, ct)).ItemId;
     }
 
     private async Task<string?> FreeKeyAsync(Guid workspaceId, string key, CancellationToken ct)

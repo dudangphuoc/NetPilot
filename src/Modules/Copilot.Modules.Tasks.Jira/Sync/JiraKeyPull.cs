@@ -31,27 +31,48 @@ public sealed partial class JiraKeyPull(JiraTransactions tx, JiraClientFactory c
         var g = await tx.ReadAsync(db => db.GlobalGetAsync(globalId, ct)) ?? throw SaveGlobalJiraConnectionCommandHandler.NotFound();
         var client = clients.Create(g.BaseUrl, g.AuthEmail, box.Open(g.Secret, g.KeyVersion, GlobalIntegrations.OwnerId));
         var (tally, missing) = (new JiraTally(), 0);
+        List<JiraKeyPullItem> items = [with(capacity: keys.Count)];
         foreach (var key in keys)
         {
             if (await client.GetIssueAsync(key, Fields, ct) is not { } raw)
             {
                 missing++;
-                tally.Report(key, "TASKS_JIRA_ISSUE_NOT_FOUND: Jira answered 404 (no such issue, or the service account cannot browse it)");
+                const string notFound = "TASKS_JIRA_ISSUE_NOT_FOUND: Jira answered 404 (no such issue, or the service account cannot browse it)";
+                tally.Report(key, notFound);
+                items.Add(new(key, "error", notFound));
                 continue;
             }
             List<JiraConnectionRow> targets = target is not null ? [target] : await TargetsAsync(globalId, raw, ct);
             if (targets.Count == 0)
-                tally.Fail(key, $"TASKS_JIRA_PROJECT_UNBOUND: no Copilot project is bound to Jira project {ProjectKeyOf(raw)} through this connection");
-            foreach (var connection in targets) await runner.ApplyAsync(client, connection, raw, true, tally, ct);
+            {
+                var unbound = $"TASKS_JIRA_PROJECT_UNBOUND: no Copilot project is bound to Jira project {ProjectKeyOf(raw)} through this connection";
+                tally.Fail(key, unbound);
+                items.Add(new(key, "error", unbound));
+            }
+            foreach (var connection in targets)
+            {
+                await runner.PullKeyAsync(client, connection, raw, tally, ct);
+                items.Add(ItemOf(key, tally));
+            }
         }
-        return new JiraKeyPullResult(keys.Count, tally.Created, tally.Updated, tally.Unchanged, tally.Failed, missing, tally.Error());
+        return new JiraKeyPullResult(keys.Count, tally.Created, tally.Updated, tally.Unchanged, tally.Failed, missing, tally.Error(), items);
     }
+
+    private static JiraKeyPullItem ItemOf(string key, JiraTally tally) => tally.Last switch
+    {
+        JiraOutcome.Created => new(key, "created", ""),
+        JiraOutcome.Recreated => new(key, "created", "the task linked earlier was deleted; a new task was created"),
+        JiraOutcome.Updated => new(key, "updated", ""),
+        JiraOutcome.Unchanged => new(key, "unchanged", "the task already matches Jira"),
+        _ => new(key, "error", tally.LastError),
+    };
 
     private async Task<List<JiraConnectionRow>> TargetsAsync(Guid globalId, JsonElement raw, CancellationToken ct)
     {
         var routes = await tx.ReadAsync(db => db.GlobalWebhookTargetsAsync(globalId, ProjectKeyOf(raw), ct));
+        HashSet<Guid> live = [.. (await tx.ReadAsync(db => db.ListLiveWorkspaceIdsAsync([.. routes.Select(r => r.WorkspaceId)], ct))).Select(w => w.Id)];
         List<JiraConnectionRow> all = [with(capacity: routes.Count)];
-        foreach (var r in routes)
+        foreach (var r in routes.Where(r => live.Contains(r.WorkspaceId)))
             if (await tx.ReadAsync(db => db.GetConnectionAsync(r.WorkspaceId, r.Id, ct)) is { } c) all.Add(c);
         return all;
     }

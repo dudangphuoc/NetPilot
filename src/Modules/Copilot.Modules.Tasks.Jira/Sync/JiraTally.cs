@@ -16,9 +16,13 @@ public sealed class JiraTally
 
     public string Status => Failed == 0 ? "succeeded" : "partial";
 
+    public JiraOutcome? Last { get; private set; }
+    public string LastError { get; private set; } = "";
+
     public void Count(JiraOutcome outcome)
     {
-        if (outcome == JiraOutcome.Created) Created++;
+        Last = outcome;
+        if (outcome is JiraOutcome.Created or JiraOutcome.Recreated) Created++;
         else if (outcome == JiraOutcome.Updated) Updated++;
         else Unchanged++;
     }
@@ -26,12 +30,14 @@ public sealed class JiraTally
     public void Fail(string key, Exception e)
     {
         Failed++;
-        if (errors.Count < KeptErrors) errors.Add($"{key}: {Describe(e)}");
+        (Last, LastError) = (null, Describe(e));
+        if (errors.Count < KeptErrors) errors.Add($"{key}: {LastError}");
     }
 
     public void Fail(string key, string reason)
     {
         Failed++;
+        (Last, LastError) = (null, reason);
         Report(key, reason);
     }
 
