@@ -3,7 +3,7 @@ import { Link, Outlet, useLocation, useParams } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Bot, ClipboardList, LayoutTemplate, LineChart, FileText, FolderKanban, Gauge, GitPullRequest, History, ListTodo, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plug, Rocket, Settings, ShieldCheck, Users } from "lucide-react";
 import { api } from "@copilot/client";
-import { Avatar, cx, Logo, t, useSession } from "@copilot/ui";
+import { Avatar, cx, Logo, LogoMark, t, useSession } from "@copilot/ui";
 import { isIntegrationsAdmin, isProjectAdmin, mainSections, meLabels, meSections, moreSections, overviewLabels, overviewSections, settings, settingsLabels, settingsSections, type OverviewSection, type Section } from "./features";
 import { useProjectQuery } from "./ProjectScope";
 import { useViews } from "./taskData";
@@ -56,10 +56,10 @@ export function Shell() {
     <div className="flex h-full bg-bg text-fg">
       {nav && <div className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={() => setNav(false)} />}
       <aside style={style} className={cx("fixed inset-y-0 left-0 z-40 flex w-56 shrink-0 flex-col border-r border-line bg-surface transition-transform md:relative md:w-[var(--sidebar-w)] md:translate-x-0", nav ? "translate-x-0" : "-translate-x-full")}>
-        <div className={cx("flex items-center gap-2 py-3", collapsed ? "px-4 md:flex-col md:px-2" : "px-4")}>
-          <Logo size={20} />
-          <span className={cx("flex-1 text-xs font-medium text-fg-subtle", collapsed && "md:hidden")}>{t("Task")}</span>
-          <button className="btn-ghost hidden px-1.5 py-1 md:inline-flex" onClick={toggle} title={collapsed ? t("Mở rộng") : t("Thu gọn")} aria-label={collapsed ? t("Mở rộng") : t("Thu gọn")}>
+        <div className={cx("flex min-h-12 min-w-0 items-center gap-2 py-3", collapsed ? "px-4 md:flex-col md:justify-center md:gap-1 md:px-0" : "px-4")}>
+          <span className="flex h-7 shrink-0 items-center"><Logo size={20} className={cx(collapsed && "md:hidden")} />{collapsed && <LogoMark size={20} className="hidden md:block" />}</span>
+          <span className={cx("min-w-0 flex-1 truncate text-xs font-medium text-fg-subtle", collapsed && "md:hidden")}>{t("Task")}</span>
+          <button className="btn-ghost hidden h-7 w-7 shrink-0 items-center justify-center p-0 md:inline-flex" onClick={toggle} title={collapsed ? t("Mở rộng") : t("Thu gọn")} aria-label={collapsed ? t("Mở rộng") : t("Thu gọn")}>
             {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
           </button>
         </div>

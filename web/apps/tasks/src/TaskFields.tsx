@@ -24,8 +24,10 @@ function FieldRow({ item, field, projectId, canWrite, sprints, name }: {
   const set = useSetFieldValue(projectId);
   return (
     <PropertyRow label={field.name} error={set.error ? errorMessage(set.error) : null}>
-      <ViewFieldCell item={item} field={field} sprints={sprints} canWrite={canWrite && !set.isPending} name={name} className="h-8"
-        onSet={(value) => set.mutate({ itemId: item.id, fieldId: field.id, value })} />
+      <div className="flex min-h-8 items-center">
+        <ViewFieldCell item={item} field={field} sprints={sprints} canWrite={canWrite && !set.isPending} name={name} control={CONTROL}
+          onSet={(value) => set.mutate({ itemId: item.id, fieldId: field.id, value })} />
+      </div>
     </PropertyRow>
   );
 }
