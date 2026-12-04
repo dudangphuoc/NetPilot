@@ -35,8 +35,7 @@ public sealed class TasksModule : IHarnessModule
         services.AddScoped<TaskWorkspaces>();
         services.AddScoped<WorkflowEngine>();
         services.AddScoped<ProjectInsights>();
-        services.AddScoped<ProjectAiChoices>();
-        services.AddScoped<ProjectChatClients>();
+        services.AddProjectAi();
         services.AddScoped<ItemWriter>();
         services.AddScoped<BotPerson>();
         services.AddScoped<BotRuns>();

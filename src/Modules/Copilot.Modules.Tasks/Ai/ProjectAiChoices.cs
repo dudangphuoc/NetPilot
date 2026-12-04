@@ -6,7 +6,7 @@ namespace Copilot.Modules.Tasks.Ai;
 
 public sealed class ProjectAiChoices(IMediator mediator)
 {
-    public async Task<string> RequireModelAsync(Guid workspaceId, Guid connectionId, string? model, CancellationToken ct)
+    public async Task<string> RequireModelAsync(Guid? workspaceId, Guid connectionId, string? model, CancellationToken ct)
     {
         var connection = (await mediator.Query(new ListConnectionsQuery(workspaceId), ct))
             .FirstOrDefault(c => c.Id == connectionId && c.Protocol == ProviderProtocol.Chat

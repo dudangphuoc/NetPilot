@@ -15,7 +15,7 @@ export function ProjectSettingsJira() {
     <Card title={t("Kết nối Jira")}>
       <ErrorBox error={error ? errorMessage(error) : null} />
       {jira.isLoading || globals.isLoading ? <Skeleton rows={4} /> : (globals.data?.connections.length ?? 0) === 0
-        ? <Empty>{t("Chưa có kết nối Jira chung. Nhờ quản trị tích hợp thêm ở Tổng quan › Kết nối.")}</Empty>
+        ? <Empty>{t("Chưa có kết nối Jira chung. Nhờ quản trị tích hợp thêm ở Cài đặt chung › Kết nối.")}</Empty>
         : <JiraForm key={jira.data?.connectionId ?? "new"} saved={jira.data} globals={globals.data?.connections ?? []} />}
     </Card>
     {jira.data?.connectionId && <JiraRuns connectionId={jira.data.connectionId} />}
