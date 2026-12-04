@@ -3,12 +3,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { Pencil, Trash2 } from "lucide-react";
 import { api, errorMessage, type TaskCommentV2 } from "@copilot/client";
-import { Badge, Card, ErrorBox, RelTime, Skeleton, t, useWorkspaceId } from "@copilot/ui";
+import { Badge, Card, cx, ErrorBox, RelTime, Skeleton, t, useWorkspaceId } from "@copilot/ui";
+import { ActivityList, useTaskActivity } from "./task/TaskActivity";
 import { Markdown } from "./Markdown";
 import { RichTextEditor } from "./editor/RichTextEditor";
 import { SourceBadge } from "./SourceBadge";
 
-export function TaskComments({ itemId, canWrite }: { itemId: string; canWrite: boolean }) {
+export function TaskComments({ itemId, version, canWrite }: { itemId: string; version: number; canWrite: boolean }) {
   const ws = useWorkspaceId();
   const queries = useQueryClient();
   const key = ["task-comments", ws, itemId];
@@ -21,8 +22,22 @@ export function TaskComments({ itemId, canWrite }: { itemId: string; canWrite: b
   });
   const rows = comments.data?.comments ?? [];
   const submit = () => { if (body.trim() && !add.isPending) add.mutate(); };
+  const activity = useTaskActivity(itemId, version);
+  const [tab, setTab] = useState<"comments" | "activity">("comments");
+  const tabClass = (on: boolean) => cx("inline-flex h-9 items-center border-b-2 px-1 text-sm", on ? "border-primary font-semibold text-fg" : "border-transparent font-medium text-fg-muted hover:text-fg");
+  const title = (
+    <span role="tablist" className="flex h-9 items-center gap-4">
+      <button type="button" role="tab" aria-selected={tab === "comments"} className={tabClass(tab === "comments")} onClick={() => setTab("comments")}>
+        {rows.length > 0 ? t("Bình luận ({n})", { n: rows.length }) : t("Bình luận")}
+      </button>
+      <button type="button" role="tab" aria-selected={tab === "activity"} className={tabClass(tab === "activity")} onClick={() => setTab("activity")}>
+        {t("Hoạt động ({n})", { n: activity.entries.length })}
+      </button>
+    </span>
+  );
+  if (tab === "activity") return <Card title={title}><ActivityList activity={activity} /></Card>;
   return (
-    <Card title={rows.length > 0 ? t("Bình luận ({n})", { n: rows.length }) : t("Bình luận")}>
+    <Card title={title}>
       <ErrorBox error={comments.error ? errorMessage(comments.error) : null} />
       {comments.isLoading ? <Skeleton /> : rows.length === 0 ? <p className="text-sm text-fg-subtle">{t("Chưa có bình luận nào.")}</p> : (
         <ol className="space-y-3">{rows.map((c) => <Comment key={c.id} comment={c} onChanged={refresh} />)}</ol>
