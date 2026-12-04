@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, RefreshCw, Send } from "lucide-react";
 import { api, errorMessage, type TaskJiraLink } from "@copilot/client";
-import { Badge, Card, ErrorBox, RelTime, t, useCan, useWorkspaceId } from "@copilot/ui";
+import { Badge, Card, ErrorBox, InfoTip, RelTime, t, useWorkspaceId } from "@copilot/ui";
 import { categoryLabel } from "./taskData";
+import { useProjectCan } from "./projectCan";
 
 function tone(category: string) {
   return category === "done" ? "emerald" : category === "in_progress" ? "sky" : "slate";
@@ -11,7 +12,7 @@ function tone(category: string) {
 
 export function TaskJira({ itemId, boardStatus, boardCategory, onChanged }: { itemId: string; boardStatus: string; boardCategory: string; onChanged: () => void }) {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const queries = useQueryClient();
   const link = useQuery({ queryKey: ["task-jira-link", ws, itemId], queryFn: () => api.tasksJira.getTaskJiraLink({ workspaceId: ws, itemId }), enabled: !!ws });
   const refresh = () => { void queries.invalidateQueries({ queryKey: ["task-jira-link", ws, itemId] }); void queries.invalidateQueries({ queryKey: ["jira-conflicts", ws] }); onChanged(); };
@@ -25,7 +26,7 @@ export function TaskJira({ itemId, boardStatus, boardCategory, onChanged }: { it
     </button>
   );
   return (
-    <Card className="mb-4" title={t("Jira")} actions={actions}>
+    <Card title={t("Jira")} actions={actions}>
       <JiraSummary row={row} boardStatus={boardStatus} boardCategory={boardCategory} />
       <ErrorBox error={pull.error ? errorMessage(pull.error) : null} />
       {pull.data && pull.data.missing > 0 && <p className="mt-2 text-xs text-danger">{t("Jira không trả về issue này (đã xoá hoặc tài khoản dịch vụ không còn quyền xem).")}</p>}
@@ -36,7 +37,7 @@ export function TaskJira({ itemId, boardStatus, boardCategory, onChanged }: { it
 
 function JiraSummary({ row, boardStatus, boardCategory }: { row: TaskJiraLink; boardStatus: string; boardCategory: string }) {
   return (
-    <div className="grid gap-3 text-sm sm:grid-cols-2">
+    <div className="grid gap-3 text-sm">
       <div className="min-w-0">
         <div className="text-xs text-fg-subtle">{t("Issue")}</div>
         <a className="mono inline-flex items-center gap-1 hover:underline" href={row.url} target="_blank" rel="noopener noreferrer">{row.jiraKey}<ExternalLink size={12} /></a>
@@ -49,9 +50,8 @@ function JiraSummary({ row, boardStatus, boardCategory }: { row: TaskJiraLink; b
         {row.jiraStatusAt && <div className="text-xs text-fg-subtle">{t("Đổi trên Jira")} <RelTime at={row.jiraStatusAt} /></div>}
       </div>
       <div className="min-w-0">
-        <div className="text-xs text-fg-subtle">{t("Trạng thái board")}</div>
+        <div className="flex items-center gap-1 text-xs text-fg-subtle">{t("Trạng thái board")}<InfoTip label={t("Hướng dẫn")} align="right">{t("Jira không đổi trạng thái board và ngược lại.")}</InfoTip></div>
         <Badge tone={tone(boardCategory)}>{boardStatus}</Badge>
-        <div className="text-xs text-fg-muted">{t("Jira không đổi trạng thái board và ngược lại.")}</div>
       </div>
       <div className="min-w-0">
         <div className="text-xs text-fg-subtle">{t("Đọc từ Jira lần cuối")}</div>
@@ -74,7 +74,6 @@ function PushStatus({ itemId, current, onPushed }: { itemId: string; current: st
   const list = options.data?.transitions ?? [];
   return (
     <div className="mt-3 rounded-md border border-line p-3">
-      <div className="mb-2 text-xs text-fg-muted">{t("Chọn bước chuyển Jira cho phép từ trạng thái hiện tại. Trạng thái board giữ nguyên.")}</div>
       <ErrorBox error={options.error ? errorMessage(options.error) : push.error ? errorMessage(push.error) : null} />
       <div className="flex flex-wrap items-center gap-2">
         <select className="input max-w-xs" value={choice} onChange={(e) => setChoice(e.target.value)} disabled={options.isLoading} aria-label={t("Bước chuyển Jira")}>
@@ -82,6 +81,7 @@ function PushStatus({ itemId, current, onPushed }: { itemId: string; current: st
           {list.map((o) => <option key={o.id} value={o.id}>{o.name} → {o.toStatus}</option>)}
         </select>
         <button className="btn-primary" disabled={!choice || push.isPending} onClick={() => push.mutate()}>{t("Đẩy lên Jira")}</button>
+        <InfoTip label={t("Hướng dẫn")} align="right">{t("Chọn bước chuyển Jira cho phép từ trạng thái hiện tại. Trạng thái board giữ nguyên.")}</InfoTip>
         <button className="btn-ghost" onClick={() => { setOpen(false); setChoice(""); push.reset(); }}>{t("Huỷ")}</button>
       </div>
     </div>

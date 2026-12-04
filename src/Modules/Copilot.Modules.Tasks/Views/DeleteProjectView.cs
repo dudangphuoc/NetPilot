@@ -2,13 +2,14 @@ using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Identity.Access;
 using Copilot.Modules.Tasks.Access;
+using Copilot.Modules.Tasks.Live;
 
 namespace Copilot.Modules.Tasks.Views;
 
 [Access(AccessKind.Authenticated)]
 public sealed record DeleteProjectViewCommand(Guid ProjectId, Guid ViewId) : ICommand<bool>;
 
-public sealed class DeleteProjectViewCommandHandler(IWriteSession db, ProjectAccess access) : ICommandHandler<DeleteProjectViewCommand, bool>
+public sealed class DeleteProjectViewCommandHandler(IWriteSession db, ProjectAccess access, TaskNotifier notifier) : ICommandHandler<DeleteProjectViewCommand, bool>
 {
     public async ValueTask<bool> Handle(DeleteProjectViewCommand c, CancellationToken ct)
     {
@@ -17,6 +18,7 @@ public sealed class DeleteProjectViewCommandHandler(IWriteSession db, ProjectAcc
         if (await db.ViewCountAsync(project.WorkspaceId, project.Id, ct) <= 1)
             throw new ConflictException("TASKS_VIEW_LAST", "A project keeps at least one view");
         await db.ViewDeleteAsync(project.WorkspaceId, view.Id, ct);
+        await notifier.NotifyAsync(db, project.WorkspaceId.ToString(), "", "view", ct);
         return true;
     }
 }

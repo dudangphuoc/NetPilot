@@ -46,9 +46,9 @@ public static class TasksP11W6Scenarios
 
     private static async Task<string?> ReadDenied(RunsFixture f, JiraScenarioState s)
     {
-        var read = await Throws<ForbiddenException>(() => f.As(f.Erin, m => m.Send(TasksJiraScenarios.Connection(f, s, s.Jira) with { Name = "Đọc" }).AsTask()));
+        var read = await Throws<ForbiddenException>(() => JiraConnect.SaveAsync(f, f.Erin, TasksJiraScenarios.Connection(f, s, s.Jira) with { Name = "Đọc" }));
         var listed = await f.As(f.Erin, m => m.Query(new ListJiraConnectionsQuery(s.Workspace)).AsTask());
-        return Expect(read?.Reason == "IAM_PERMISSION_DENIED", $"read member saved a connection: {read?.Reason ?? "allowed"}")
+        return Expect(read?.Reason == "TASKS_PROJECT_ROLE", $"read member saved a connection: {read?.Reason ?? "allowed"}")
             ?? Expect(listed.All(c => c.Name != "Đọc"), "the connection was stored");
     }
 
@@ -76,21 +76,25 @@ public static class TasksP11W6Scenarios
     {
         var key = "J" + Guid.CreateVersion7().ToString("N")[^8..].ToUpperInvariant();
         var project = await f.As(f.Gina, m => m.Send(new CreateTaskProjectCommand(key, "Jira theo project", "")).AsTask());
-        await f.As(f.Gina, m => m.Send(new SetProjectMemberCommand(project.Id, "frank@copilot.local", "write")).AsTask());
+        await ProjectJoin.AddMemberAsync(f, f.Gina, f.Frank, project.Id, "frank@copilot.local", "write");
         return project;
     }
 
     private static async Task<Copilot.Modules.Tasks.Jira.Persistence.JiraSyncRunRow> ImportAsync(RunsFixture f, ProjectDetailRow p, FakeJira jira)
     {
-        var connection = await f.As(f.Gina, m => m.Send(new SaveJiraConnectionCommand(p.WorkspaceId, null, "Jira " + p.Key, jira.BaseUrl, jira.Email,
-            jira.Token, "project is not EMPTY", FakeJira.StoryPoints, "Task", "", "UTC", false)).AsTask());
+        var connection = await JiraConnect.SaveAsync(f, f.Gina, new JiraConnectionSetup(p.Id, null, "Jira " + p.Key, jira.BaseUrl, jira.Email,
+            jira.Token, "project is not EMPTY", FakeJira.StoryPoints, "Task", "", "UTC", false));
         return await f.As(f.Frank, m => m.Send(new ImportJiraIssuesCommand(p.WorkspaceId, connection, null)).AsTask());
     }
 
     private static Task<List<ItemRow>> ItemsAsync(RunsFixture f, ProjectDetailRow p) =>
         f.As(f.Frank, m => m.Query(new ListTaskItemsQuery(p.WorkspaceId, p.Id, null, null, null, 200)).AsTask());
 
-    private static Task DeleteAsync(RunsFixture f, ProjectDetailRow p) => f.As(f.Gina, m => m.Send(new DeleteTaskProjectCommand(p.Id)).AsTask());
+    private static async Task DeleteAsync(RunsFixture f, ProjectDetailRow p)
+    {
+        await JiraConnect.CleanupAsync(f, p.Id, p.WorkspaceId);
+        await f.As(f.Gina, m => m.Send(new DeleteTaskProjectCommand(p.Id)).AsTask());
+    }
 
     private static async Task<T?> Throws<T>(Func<Task> body) where T : Exception
     {

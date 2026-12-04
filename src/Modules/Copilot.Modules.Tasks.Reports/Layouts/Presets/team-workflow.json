@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "margin_mm": 16,
+    "header": [
+      {
+        "id": "tw-header",
+        "type": "paragraph",
+        "text": "{{project.name}} - team workflow"
+      }
+    ],
+    "footer": [
+      {
+        "id": "tw-footer",
+        "type": "paragraph",
+        "text": "Team workflow · {{project.key}}"
+      }
+    ],
+    "page_numbers": "page_x_of_y",
+    "accent": "#14532d"
+  },
+  "blocks": [
+    {
+      "id": "tw-kicker",
+      "type": "kicker",
+      "text": "How we work"
+    },
+    {
+      "id": "tw-title",
+      "type": "heading",
+      "level": 1,
+      "text": "Team workflow"
+    },
+    {
+      "id": "tw-subtitle",
+      "type": "paragraph",
+      "text": "How work moves from request to release in {{project.name}}"
+    },
+    {
+      "id": "tw-version",
+      "type": "paragraph",
+      "text": "Version 1.0 · updated {{period.end}}"
+    },
+    {
+      "id": "tw-callout",
+      "type": "callout",
+      "tone": "warning",
+      "text": "Every item keeps Health, Commitment and Forecast up to date before the weekly update."
+    },
+    {
+      "id": "tw-h-stages",
+      "type": "heading",
+      "level": 2,
+      "numbered": true,
+      "text": "Stages"
+    },
+    {
+      "id": "tw-stages",
+      "type": "table",
+      "columns": [
+        {
+          "header": "Stage"
+        },
+        {
+          "header": "Owner"
+        },
+        {
+          "header": "Done when"
+        }
+      ],
+      "rows": [
+        [
+          "Backlog",
+          "Product owner",
+          "The item has a clear title and an owner"
+        ],
+        [
+          "In progress",
+          "Assignee",
+          "Work started and Forecast is set"
+        ],
+        [
+          "In review",
+          "Reviewer",
+          "Review approved and checks pass"
+        ],
+        [
+          "Done",
+          "Assignee",
+          "Released and verified"
+        ]
+      ]
+    },
+    {
+      "id": "tw-h-health",
+      "type": "heading",
+      "level": 2,
+      "numbered": true,
+      "text": "Health labels"
+    },
+    {
+      "id": "tw-health",
+      "type": "table",
+      "columns": [
+        {
+          "header": "Health"
+        },
+        {
+          "header": "Meaning"
+        }
+      ],
+      "rows": [
+        [
+          "On track",
+          "Forecast is on or before Commitment"
+        ],
+        [
+          "At risk",
+          "Forecast may slip; a reason is written"
+        ],
+        [
+          "Late",
+          "Forecast is after Commitment"
+        ],
+        [
+          "Needs update",
+          "Not updated this period"
+        ]
+      ]
+    },
+    {
+      "id": "tw-health-now",
+      "type": "stat_line"
+    },
+    {
+      "id": "tw-break",
+      "type": "page_break"
+    },
+    {
+      "id": "tw-h-rules",
+      "type": "heading",
+      "level": 2,
+      "numbered": true,
+      "text": "Working rules"
+    },
+    {
+      "id": "tw-rules",
+      "type": "bullet_list",
+      "text": "Write a Forecast reason whenever Forecast differs from Commitment\nRaise a Decision with a Recommendation and a Decision due date\nClose items only after they are released"
+    },
+    {
+      "id": "tw-h-decisions",
+      "type": "heading",
+      "level": 2,
+      "numbered": true,
+      "text": "Open decisions"
+    },
+    {
+      "id": "tw-decisions",
+      "type": "bullet_list",
+      "binding": {
+        "source": "decisions"
+      }
+    }
+  ]
+}

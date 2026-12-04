@@ -20,6 +20,14 @@ const texts: Record<string, () => string> = {
   IAM_SELF_CHANGE: () => t("Bạn không thể khoá, xoá hay bỏ quyền quản trị của chính mình."),
   IAM_EMAIL_UNVERIFIED: () => t("Email chưa được xác minh — mở link trong thư chúng tôi đã gửi."),
   IAM_TOKEN_INVALID: () => t("Link không đúng, đã hết hạn hoặc đã dùng rồi — hãy yêu cầu link mới."),
+  IAM_PENDING_APPROVAL: () => t("Tài khoản đang chờ quản trị viên duyệt. Bạn đăng nhập được sau khi được duyệt."),
+  IAM_ACCOUNT_OFFBOARDED: () => t("Tài khoản này đã được đánh dấu đã nghỉ và không đăng nhập được nữa."),
+  IAM_OFFBOARD_OWNER_REQUIRED: () => t("Chọn chủ sở hữu mới cho mọi project người này đang sở hữu."),
+  TASKS_PROJECT_INVITE_REQUIRED: () => t("Người này chưa là thành viên. Hãy gửi lời mời."),
+  TASKS_INVITE_EMAIL_MISMATCH: () => t("Lời mời gửi cho email khác với tài khoản đang đăng nhập."),
+  TASKS_INVITE_EXPIRED: () => t("Lời mời đã hết hạn. Nhờ người mời gửi lại."),
+  TASKS_INTEGRATIONS_ADMIN: () => t("Chỉ quản trị hệ thống hoặc quản trị tích hợp mới làm được việc này."),
+  TASKS_AI_INSTANCE_ONLY: () => t("Project chỉ dùng kết nối AI chung quản lý ở Admin Dashboard."),
   IAM_MAIL_DISABLED: () => t("Máy chủ này chưa cấu hình gửi email."),
 };
 

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 
 namespace Copilot.Modules.Identity.Mail;
@@ -22,6 +23,17 @@ public static class MailTemplates
         $"{inviter} invited you to the {workspace} workspace on Copilot as {role}. Invite code: {code}.",
         "Nhận lời mời / Accept invite", $"{o.PublicUrl}/chat/?invite={code}");
 
+    public const string ProjectInviteKind = "project_invite";
+
+    public static string ProjectInviteLink(MailOptions o, string token) => $"{o.PublicUrl}/tasks/invite/{token}";
+
+    public static OutgoingMail ProjectInvite(MailOptions o, string to, string name, string inviter, string project, string role, DateTimeOffset expiresAt,
+        string token) => Build(to,
+        $"{inviter} mời bạn vào dự án {project} / You're invited to the {project} project",
+        $"Chào {name}, {inviter} mời bạn tham gia dự án {project} trên Copilot với vai trò {role}. Lời mời hết hạn lúc {Stamp(expiresAt)} UTC.",
+        $"Hi {name}, {inviter} invited you to the {project} project on Copilot as {role}. The invite expires at {Stamp(expiresAt)} UTC.",
+        "Mở lời mời / Open invite", ProjectInviteLink(o, token));
+
     private static OutgoingMail Build(string to, string subject, string vi, string en, string button, string link)
     {
         var text = $"{vi}\n{link}\n\n—\n{en}\n{link}\n";
@@ -35,6 +47,8 @@ public static class MailTemplates
             """;
         return new OutgoingMail(to, subject, text, html);
     }
+
+    private static string Stamp(DateTimeOffset at) => at.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 
     private static string Enc(string s) => WebUtility.HtmlEncode(s);
 }

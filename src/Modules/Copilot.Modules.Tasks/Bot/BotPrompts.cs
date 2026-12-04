@@ -21,6 +21,8 @@ public static class BotPrompts
             BotKinds.PrReview => "Review the open pull requests linked to tasks of this project with the pr_* tools, "
                 + "then summarize findings on each task with task_comment.",
             BotKinds.ReleaseDraft => "A release draft was prepared for this project. Summarize it for the team and point out what still needs review.",
+            BotKinds.WeeklyReport => "A weekly report was exported for this project from its report layout. Summarize the week for the team: "
+                + "delivered, decisions needed, commitments at risk.",
             _ => "A sprint report was exported for this project. Summarize the sprint for the team: done, in progress, risks.",
         };
         var lines = new List<string>

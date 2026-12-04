@@ -7,16 +7,8 @@ public static partial class TasksGitHubSql
     [SqlQuery("Tasks_github/GetWorkspaceApp.sql")]
     public static partial Task<WorkspaceAppRow?> GetWorkspaceAppAsync(this IReadSession db, Guid workspaceId, CancellationToken ct);
 
-    [SqlQuery("Tasks_github/UpsertWorkspaceApp.sql")]
-    public static partial Task UpsertWorkspaceAppAsync(this IWriteSession db, Guid workspaceId, string appId, string clientId, byte[] privateKey,
-        byte[] webhookSecret, byte[]? clientSecret, int keyVersion, Guid? updatedBy, DateTimeOffset now, CancellationToken ct);
-
     [SqlQuery("Tasks_github/GetWorkspaceSettings.sql")]
     public static partial Task<WorkspaceSettingsRow?> GetWorkspaceSettingsAsync(this IReadSession db, Guid workspaceId, CancellationToken ct);
-
-    [SqlQuery("Tasks_github/UpsertWorkspaceSettings.sql")]
-    public static partial Task UpsertWorkspaceSettingsAsync(this IWriteSession db, Guid workspaceId, string mode, byte[]? token, string? tokenLogin,
-        byte[]? webhookSecret, int keyVersion, Guid? updatedBy, DateTimeOffset now, CancellationToken ct);
 
     [SqlQuery("Tasks_github/UpsertInstallation.sql")]
     public static partial Task UpsertInstallationAsync(this IWriteSession db, Guid workspaceId, long installationId, string accountLogin, Guid? createdBy,

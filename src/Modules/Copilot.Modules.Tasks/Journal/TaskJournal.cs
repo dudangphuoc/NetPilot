@@ -1,24 +1,38 @@
 using Copilot.Data;
 using Copilot.Modules.Tasks.Extensibility;
+using Copilot.Modules.Tasks.Live;
 using Copilot.Modules.Tasks.Persistence;
 using Copilot.Security;
 
 namespace Copilot.Modules.Tasks.Journal;
 
-public sealed class TaskJournal(IWriteSession db, IClock clock, IEnumerable<ITaskSyncTarget> targets)
+public sealed class TaskJournal(IWriteSession db, IClock clock, IEnumerable<ITaskSyncTarget> targets, TaskNotifier notifier)
 {
     public const string Comment = "comment";
     public const string Worklog = "worklog";
+    public const string CommentUpdate = "comment_update";
+    public const string CommentDelete = "comment_delete";
     public const int MaxBody = 100_000;
     public const int MaxNote = 10_000;
     public const int MaxPushError = 400;
 
-    public async Task<Guid> AddCommentAsync(ItemRow item, Guid? author, string body, CancellationToken ct)
+    public async Task<Guid> AddCommentAsync(ItemRow item, Guid? author, Guid? authorUser, string body, CancellationToken ct)
     {
         var (id, at) = (Ids.New(), clock.UtcNow);
-        await db.InsertCommentAsync(id, item.WorkspaceId, item.Id, author, body, TaskSources.Copilot, null, at, ct);
+        await db.InsertCommentAsync(id, item.WorkspaceId, item.Id, author, authorUser, body, TaskSources.Copilot, null, at, ct);
         await NotifyAsync(new TaskJournalChange(item.WorkspaceId, item.Id, item.ProjectId, Comment, id, at), ct);
+        await CommentChangedAsync(item.WorkspaceId, item.Id, ct);
         return id;
+    }
+
+    public Task CommentChangedAsync(Guid workspaceId, Guid itemId, CancellationToken ct) =>
+        notifier.NotifyAsync(db, workspaceId.ToString(), itemId.ToString(), Comment, ct);
+
+    public async Task CommentEditedAsync(Guid workspaceId, Guid itemId, Guid commentId, string? pushKind, CancellationToken ct)
+    {
+        if (pushKind is not null && await db.GetItemAsync(workspaceId, itemId, ct) is { } item)
+            await NotifyAsync(new TaskJournalChange(workspaceId, itemId, item.ProjectId, pushKind, commentId, clock.UtcNow), ct);
+        await CommentChangedAsync(workspaceId, itemId, ct);
     }
 
     public async Task<Guid> AddWorklogAsync(ItemRow item, Guid? person, int seconds, DateTimeOffset startedAt, string note, CancellationToken ct)
@@ -31,7 +45,7 @@ public sealed class TaskJournal(IWriteSession db, IClock clock, IEnumerable<ITas
 
     public async Task<bool> ImportCommentAsync(Guid workspaceId, Guid itemId, Guid? author, string body, string source, string externalId, DateTimeOffset at,
         CancellationToken ct) =>
-        await db.InsertCommentAsync(Ids.New(), workspaceId, itemId, author, body.Length > MaxBody ? body[..MaxBody] : body, source, externalId, at, ct) > 0;
+        await db.InsertCommentAsync(Ids.New(), workspaceId, itemId, author, null, body.Length > MaxBody ? body[..MaxBody] : body, source, externalId, at, ct) > 0;
 
     public async Task<bool> ImportWorklogAsync(Guid workspaceId, Guid itemId, Guid? person, int seconds, DateTimeOffset startedAt, string note, string source,
         string externalId, CancellationToken ct) =>

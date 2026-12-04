@@ -6,11 +6,21 @@ import "google/protobuf/timestamp.proto";
 
 option csharp_namespace = "Copilot.Contracts.V1";
 
-// Jira Cloud connections of a workspace (C-57, feature tasks-jira): a service-account API token and a JQL decide which issues
-// become tasks. Every call fails with TASKS_FEATURE_DISABLED until both "tasks" and "tasks-jira" policies are enabled.
+// Jira Cloud (C-57, plan 13 D12–D16): site, service account API token and webhook secret are entered once per instance as a global
+// connection (instance or integrations administrators). A project only picks a global connection and keeps its own JQL, schedule and
+// Jira project key. Global webhooks arrive on POST /hooks/jira/global/<global connection id>.
 service TasksJiraService {
-  rpc SaveJiraConnection(SaveJiraConnectionRequest) returns (SaveJiraConnectionResponse);
-  rpc TestJiraConnection(TestJiraConnectionRequest) returns (TestJiraConnectionResponse);
+  // Any signed-in user; only instance or integrations administrators see auth_email and the number of projects.
+  rpc ListGlobalJiraConnections(ListGlobalJiraConnectionsRequest) returns (ListGlobalJiraConnectionsResponse);
+  // Instance or integrations administrators (TASKS_INTEGRATIONS_ADMIN otherwise). Empty api_token or webhook_secret on update keeps the stored one.
+  rpc SaveGlobalJiraConnection(SaveGlobalJiraConnectionRequest) returns (SaveGlobalJiraConnectionResponse);
+  // TASKS_JIRA_CONNECTION_IN_USE while a project points at it.
+  rpc DeleteGlobalJiraConnection(DeleteGlobalJiraConnectionRequest) returns (DeleteGlobalJiraConnectionResponse);
+  rpc TestGlobalJiraConnection(TestGlobalJiraConnectionRequest) returns (TestGlobalJiraConnectionResponse);
+  // Project read role.
+  rpc GetProjectJira(GetProjectJiraRequest) returns (GetProjectJiraResponse);
+  // Project admin role: pick the global connection and the sync settings of the project.
+  rpc SetProjectJira(SetProjectJiraRequest) returns (SetProjectJiraResponse);
   rpc ListJiraConnections(ListJiraConnectionsRequest) returns (ListJiraConnectionsResponse);
   rpc RunJiraImport(RunJiraImportRequest) returns (RunJiraImportResponse);
   rpc ListJiraSyncRuns(ListJiraSyncRunsRequest) returns (ListJiraSyncRunsResponse);
@@ -32,12 +42,14 @@ service TasksJiraService {
   rpc PushJiraStatus(PushJiraStatusRequest) returns (PushJiraStatusResponse);
 }
 
-// The API token is write-only: it is never returned.
+// Sync settings of a project; credentials stay in the global connection.
 message JiraConnection {
   string id = 1;
   string name = 2;
+  reserved 4, 17;
+  reserved "auth_email", "has_webhook_secret";
+  // Site of the global connection.
   string base_url = 3;
-  string auth_email = 4;
   string jql = 5;
   // customfield_<n> holding story points; empty = not synchronised.
   string story_point_field = 6;
@@ -53,8 +65,8 @@ message JiraConnection {
   string last_run_id = 14;
   google.protobuf.Timestamp created_at = 15;
   google.protobuf.Timestamp updated_at = 16;
-  // The webhook secret is write-only too; register POST /hooks/jira/<id> in Jira with it.
-  bool has_webhook_secret = 17;
+  string global_connection_id = 18;
+  string global_name = 19;
 }
 
 message JiraSyncRun {
@@ -73,39 +85,100 @@ message JiraSyncRun {
   google.protobuf.Timestamp finished_at = 11;
 }
 
-message SaveJiraConnectionRequest {
-  string workspace_id = 1;
-  // Empty = create.
-  string id = 2;
-  string name = 3;
+// The API token and the webhook secret are write-only: they are never returned.
+message GlobalJiraConnection {
+  string id = 1;
+  string name = 2;
   // https://<site>.atlassian.net
-  string base_url = 4;
-  string auth_email = 5;
-  // Required on create; empty on update keeps the stored token.
-  string api_token = 6;
-  string jql = 7;
-  string story_point_field = 8;
-  string issue_type = 9;
-  // Empty = every 5 minutes.
-  string cron = 10;
-  string timezone = 11;
-  bool enabled = 12;
-  // Secret Jira signs webhooks with (X-Hub-Signature: sha256=…); empty on update keeps the stored one.
-  string webhook_secret = 13;
+  string base_url = 3;
+  // Empty for callers that are not instance or integrations administrators.
+  string auth_email = 4;
+  // Register this path in Jira with the webhook secret.
+  string webhook_path = 5;
+  int32 projects = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
 }
 
-message SaveJiraConnectionResponse {
+message ListGlobalJiraConnectionsRequest {}
+
+message ListGlobalJiraConnectionsResponse {
+  repeated GlobalJiraConnection connections = 1;
+}
+
+message SaveGlobalJiraConnectionRequest {
+  // Empty = create.
+  string id = 1;
+  string name = 2;
+  string base_url = 3;
+  string auth_email = 4;
+  // Required on create.
+  string api_token = 5;
+  // 16–200 characters, required on create; Jira signs webhooks with it (X-Hub-Signature: sha256=…).
+  string webhook_secret = 6;
+}
+
+message SaveGlobalJiraConnectionResponse {
   string id = 1;
 }
 
-message TestJiraConnectionRequest {
-  string workspace_id = 1;
-  string id = 2;
+message DeleteGlobalJiraConnectionRequest {
+  string id = 1;
 }
 
-message TestJiraConnectionResponse {
+message DeleteGlobalJiraConnectionResponse {}
+
+message TestGlobalJiraConnectionRequest {
+  string id = 1;
+}
+
+message TestGlobalJiraConnectionResponse {
   // Display name of the service account Jira authenticated.
   string account_name = 1;
+}
+
+message ProjectJira {
+  // Empty while the project has no Jira connection.
+  string connection_id = 1;
+  string global_connection_id = 2;
+  string global_name = 3;
+  string base_url = 4;
+  // Global webhooks for issues of this Jira project reach this project.
+  string jira_project_key = 5;
+  string jql = 6;
+  string story_point_field = 7;
+  string issue_type = 8;
+  string cron = 9;
+  string timezone = 10;
+  bool enabled = 11;
+}
+
+message GetProjectJiraRequest {
+  string project_id = 1;
+}
+
+message GetProjectJiraResponse {
+  ProjectJira jira = 1;
+}
+
+message SetProjectJiraRequest {
+  string project_id = 1;
+  string global_connection_id = 2;
+  // Empty keeps the key learnt from the first import.
+  string jira_project_key = 3;
+  string jql = 4;
+  // customfield_<n> holding story points; empty = not synchronised.
+  string story_point_field = 5;
+  string issue_type = 6;
+  // Empty = every 5 minutes.
+  string cron = 7;
+  string timezone = 8;
+  bool enabled = 9;
+}
+
+message SetProjectJiraResponse {
+  // Id of the project's connection (tasks_jira.connections).
+  string connection_id = 1;
 }
 
 message ListJiraConnectionsRequest {

@@ -49,7 +49,7 @@ export function ReportExportDialog({ onClose }: { onClose: () => void }) {
             {(templates.data?.templates ?? []).map((tp) => <option key={tp.id} value={tp.id}>{tp.name}</option>)}
           </select>
         </Field>
-        {templates.data && templates.data.templates.length === 0 && <div className="text-xs text-fg-muted">{t("Project chưa có template DOCX; tải lên ở mục Template.")}</div>}
+        {templates.data && templates.data.templates.length === 0 && <div className="text-xs text-warning">{t("Project chưa có template DOCX; tải lên ở mục Template.")}</div>}
         {kind === "sprint" && (
           <Field label={t("Iteration")}>
             <select className="input" value={iterationId} onChange={(e) => setIterationId(e.target.value)}>

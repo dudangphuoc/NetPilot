@@ -1,0 +1,332 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Who may enter a task project (plan 13 D7-D11, D49, D50): an invite accepted by the invited email, or a join request approved by an owner/admin.
+// Offboarding/handover (W4), publishing (W5) and manual sync (W14) are declared here and served by later waves.
+service TasksAccessService {
+  rpc InviteProjectMember(InviteProjectMemberRequest) returns (InviteProjectMemberResponse);
+  rpc ListProjectInvites(ListProjectInvitesRequest) returns (ListProjectInvitesResponse);
+  rpc RevokeProjectInvite(RevokeProjectInviteRequest) returns (RevokeProjectInviteResponse);
+  rpc AcceptProjectInvite(AcceptProjectInviteRequest) returns (AcceptProjectInviteResponse);
+  rpc ListMyInvites(ListMyInvitesRequest) returns (ListMyInvitesResponse);
+  rpc RotateProjectJoinCode(RotateProjectJoinCodeRequest) returns (RotateProjectJoinCodeResponse);
+  // Owner role: the current join code, empty while join requests are off.
+  rpc GetProjectJoinCode(GetProjectJoinCodeRequest) returns (GetProjectJoinCodeResponse);
+  rpc GetJoinTarget(GetJoinTargetRequest) returns (GetJoinTargetResponse);
+  rpc RequestProjectJoin(RequestProjectJoinRequest) returns (RequestProjectJoinResponse);
+  rpc ListProjectJoinRequests(ListProjectJoinRequestsRequest) returns (ListProjectJoinRequestsResponse);
+  rpc DecideProjectJoinRequest(DecideProjectJoinRequestRequest) returns (DecideProjectJoinRequestResponse);
+  rpc ListMyJoinRequests(ListMyJoinRequestsRequest) returns (ListMyJoinRequestsResponse);
+  rpc CancelMyJoinRequest(CancelMyJoinRequestRequest) returns (CancelMyJoinRequestResponse);
+  rpc ListProjectAccessAudit(ListProjectAccessAuditRequest) returns (ListProjectAccessAuditResponse);
+  rpc HandoverUserWork(HandoverUserWorkRequest) returns (HandoverUserWorkResponse);
+  rpc ListOrphanedWork(ListOrphanedWorkRequest) returns (ListOrphanedWorkResponse);
+  rpc ListOffboardedPeople(ListOffboardedPeopleRequest) returns (ListOffboardedPeopleResponse);
+  rpc GetProjectPublish(GetProjectPublishRequest) returns (GetProjectPublishResponse);
+  rpc SetProjectPublish(SetProjectPublishRequest) returns (SetProjectPublishResponse);
+  // Project admin role: fields whose values stay off the public page (plan 13 D26).
+  rpc ListPublicHiddenFields(ListPublicHiddenFieldsRequest) returns (ListPublicHiddenFieldsResponse);
+  rpc SetFieldPublicHidden(SetFieldPublicHiddenRequest) returns (SetFieldPublicHiddenResponse);
+  rpc RequestProjectSync(RequestProjectSyncRequest) returns (RequestProjectSyncResponse);
+  rpc GetProjectSyncState(GetProjectSyncStateRequest) returns (GetProjectSyncStateResponse);
+}
+
+message ProjectInvite {
+  string id = 1;
+  string project_id = 2;
+  string project_name = 3;
+  string project_key = 4;
+  string name = 5;
+  string email = 6;
+  // admin | write | read
+  string role = 7;
+  string created_by = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp expires_at = 10;
+  google.protobuf.Timestamp accepted_at = 11;
+  string accepted_by = 12;
+  google.protobuf.Timestamp revoked_at = 13;
+  // pending | accepted | revoked | expired
+  string state = 14;
+}
+
+message ProjectJoinRequest {
+  string id = 1;
+  string project_id = 2;
+  string project_name = 3;
+  string project_key = 4;
+  string user_id = 5;
+  string user_name = 6;
+  string user_email = 7;
+  // write | read
+  string role = 8;
+  string message = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp expires_at = 11;
+  google.protobuf.Timestamp decided_at = 12;
+  string decided_by = 13;
+  // pending | approved | rejected | expired | cancelled
+  string state = 14;
+}
+
+message ProjectAccessAuditEntry {
+  string id = 1;
+  string actor_id = 2;
+  string actor_name = 3;
+  string target_user_id = 4;
+  string target_email = 5;
+  string target_name = 6;
+  // invite_created | invite_revoked | invite_accepted | request_created | request_approved | request_rejected | request_cancelled
+  // | role_changed | member_removed | owner_transferred | offboarded | handover | published | unpublished
+  string action = 7;
+  string role = 8;
+  google.protobuf.Timestamp created_at = 9;
+}
+
+message InviteProjectMemberRequest {
+  string project_id = 1;
+  // 1-80 characters after trim; prefilled on the sign-up form.
+  string name = 2;
+  string email = 3;
+  // admin | write | read, never above the inviter's role.
+  string role = 4;
+}
+
+message InviteProjectMemberResponse {
+  string invite_id = 1;
+  // Path /tasks/invite/<token>; mailed when mail is on, shown for copying otherwise.
+  string link = 2;
+  bool mailed = 3;
+}
+
+message ListProjectInvitesRequest {
+  string project_id = 1;
+}
+
+message ListProjectInvitesResponse {
+  repeated ProjectInvite invites = 1;
+}
+
+message RevokeProjectInviteRequest {
+  string project_id = 1;
+  string invite_id = 2;
+}
+
+message RevokeProjectInviteResponse {}
+
+message AcceptProjectInviteRequest {
+  string token = 1;
+}
+
+message AcceptProjectInviteResponse {
+  string project_id = 1;
+  string workspace_id = 2;
+  string role = 3;
+}
+
+message ListMyInvitesRequest {}
+
+message ListMyInvitesResponse {
+  repeated ProjectInvite invites = 1;
+}
+
+message RotateProjectJoinCodeRequest {
+  string project_id = 1;
+  // false clears the code: the project stops taking join requests.
+  bool enabled = 2;
+}
+
+message RotateProjectJoinCodeResponse {
+  // 16 base32 characters; empty when disabled.
+  string join_code = 1;
+}
+
+message GetProjectJoinCodeRequest {
+  string project_id = 1;
+}
+
+message GetProjectJoinCodeResponse {
+  string join_code = 1;
+}
+
+message GetJoinTargetRequest {
+  string join_code = 1;
+}
+
+message GetJoinTargetResponse {
+  string project_name = 1;
+  string project_key = 2;
+}
+
+message RequestProjectJoinRequest {
+  string join_code = 1;
+  // write | read
+  string role = 2;
+  string message = 3;
+}
+
+message RequestProjectJoinResponse {
+  string request_id = 1;
+}
+
+message ListProjectJoinRequestsRequest {
+  string project_id = 1;
+}
+
+message ListProjectJoinRequestsResponse {
+  repeated ProjectJoinRequest requests = 1;
+}
+
+message DecideProjectJoinRequestRequest {
+  string request_id = 1;
+  bool approve = 2;
+  // Empty keeps the requested role; may only lower it.
+  string role = 3;
+}
+
+message DecideProjectJoinRequestResponse {
+  ProjectJoinRequest request = 1;
+}
+
+message ListMyJoinRequestsRequest {}
+
+message ListMyJoinRequestsResponse {
+  repeated ProjectJoinRequest requests = 1;
+}
+
+message CancelMyJoinRequestRequest {
+  string request_id = 1;
+}
+
+message CancelMyJoinRequestResponse {}
+
+message ListProjectAccessAuditRequest {
+  string project_id = 1;
+  // 1-500, default 100.
+  int32 limit = 2;
+}
+
+message ListProjectAccessAuditResponse {
+  repeated ProjectAccessAuditEntry entries = 1;
+}
+
+message HandoverUserWorkRequest {
+  string from_user_id = 1;
+  string to_user_id = 2;
+  // Empty means every project the caller administers.
+  repeated string project_ids = 3;
+  bool move_items = 4;
+  bool move_owner = 5;
+}
+
+message HandoverUserWorkResponse {
+  repeated string done_project_ids = 1;
+  repeated string skipped_project_ids = 2;
+  int32 items_moved = 3;
+}
+
+message ListOrphanedWorkRequest {
+  repeated string project_ids = 1;
+}
+
+message OrphanedWork {
+  string project_id = 1;
+  string project_key = 2;
+  // item | invite | owner
+  string kind = 3;
+  string ref_id = 4;
+  string title = 5;
+  string user_id = 6;
+  string user_name = 7;
+}
+
+message ListOrphanedWorkResponse {
+  repeated OrphanedWork work = 1;
+}
+
+message ListOffboardedPeopleRequest {}
+
+message OffboardedPerson {
+  string user_id = 1;
+  string name = 2;
+}
+
+message ListOffboardedPeopleResponse {
+  repeated OffboardedPerson people = 1;
+}
+
+message GetProjectPublishRequest {
+  string project_id = 1;
+}
+
+message GetProjectPublishResponse {
+  bool enabled = 1;
+  string slug = 2;
+  bool show_comments = 3;
+  google.protobuf.Timestamp published_at = 4;
+}
+
+message SetProjectPublishRequest {
+  string project_id = 1;
+  bool enabled = 2;
+  bool show_comments = 3;
+}
+
+message SetProjectPublishResponse {
+  bool enabled = 1;
+  string slug = 2;
+  bool show_comments = 3;
+  google.protobuf.Timestamp published_at = 4;
+}
+
+message ListPublicHiddenFieldsRequest {
+  string project_id = 1;
+}
+
+message ListPublicHiddenFieldsResponse {
+  repeated string field_ids = 1;
+}
+
+message SetFieldPublicHiddenRequest {
+  string project_id = 1;
+  string field_id = 2;
+  bool hidden = 3;
+}
+
+message SetFieldPublicHiddenResponse {
+  repeated string field_ids = 1;
+}
+
+message RequestProjectSyncRequest {
+  string project_id = 1;
+  // jira | github
+  string source = 2;
+}
+
+message RequestProjectSyncResponse {
+  bool already_running = 1;
+}
+
+message GetProjectSyncStateRequest {
+  string project_id = 1;
+}
+
+message ProjectSyncSourceState {
+  // jira | github
+  string source = 1;
+  // idle | queued | running | succeeded | failed
+  string state = 2;
+  google.protobuf.Timestamp started_at = 3;
+  google.protobuf.Timestamp finished_at = 4;
+  string error = 5;
+  int32 count = 6;
+}
+
+message GetProjectSyncStateResponse {
+  repeated ProjectSyncSourceState sources = 1;
+}

@@ -28,7 +28,8 @@ public static class JiraJournalParser
     private static JiraComment? Comment(JsonElement c) =>
         JiraIssueParser.Text(c, "id") is { Length: > 0 } id && JiraIssueParser.ParseTime(JiraIssueParser.Text(c, "created")) is { } at
             ? new JiraComment(id, JiraIssueParser.Person(JiraIssueParser.Obj(c, "author")),
-                c.TryGetProperty("body", out var body) ? JiraAdf.ToMarkdown(body) : "", at)
+                c.TryGetProperty("body", out var body) ? JiraAdf.ToMarkdown(body) : "", at,
+                JiraIssueParser.ParseTime(JiraIssueParser.Text(c, "updated")) ?? at)
             : null;
 
     private static JiraWorklog? Worklog(JsonElement w) =>

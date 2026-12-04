@@ -54,10 +54,15 @@ function useResumeRun(ws: string, threadId: string, follow: (runId: string) => v
   return resumed;
 }
 
-export function ChatWidget({ task }: { task: TaskRef }) {
+export function useChatOpen(): [boolean, () => void] {
+  const [open, setOpen] = useState(initiallyOpen);
+  const toggle = useCallback(() => setOpen((v) => { writeStored(OPEN_KEY, v ? "0" : "1"); return !v; }), []);
+  return [open, toggle];
+}
+
+export function ChatWidget({ task, onClose }: { task: TaskRef; onClose: () => void }) {
   const ws = useWorkspaceId();
   const queries = useQueryClient();
-  const [open, setOpen] = useState(initiallyOpen);
   const [threadId, setThreadId] = useState(() => readStored(threadKey(task.id)));
   const thread = useQuery({ queryKey: ["task-thread", threadId], queryFn: () => api.threads.getThread({ threadId }), enabled: !!threadId, retry: false });
   const settled = useCallback(() => void queries.invalidateQueries({ queryKey: ["task-thread"] }), [queries]);
@@ -71,7 +76,6 @@ export function ChatWidget({ task }: { task: TaskRef }) {
   const landed = !!live && (live.status === "done" || live.status === "stopped") && messages.some((m) => m.runId === live.runId);
   useEffect(() => { if (landed) clear(); }, [landed, clear]);
 
-  const toggle = (next: boolean) => { setOpen(next); writeStored(OPEN_KEY, next ? "1" : "0"); };
   const send = async (text: string) => {
     const marker = `${threadId}:${task.version}`;
     const inject = !threadId || readStored(contextKey(task.id)) !== marker;
@@ -84,17 +88,12 @@ export function ChatWidget({ task }: { task: TaskRef }) {
       });
   };
 
-  if (!open) return (
-    <button className="fixed bottom-4 right-4 z-20 flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm shadow-lg hover:bg-surface-2" onClick={() => toggle(true)}>
-      <MessageSquare size={16} />{t("Hỏi Copilot")}
-    </button>
-  );
   return (
-    <aside className="fixed inset-0 z-30 flex flex-col border-l border-line bg-surface md:left-auto md:w-96 md:shadow-xl xl:static xl:z-auto xl:shrink-0 xl:shadow-none" aria-label={t("Chat về task")}>
+    <aside className="flex min-h-0 w-80 shrink-0 flex-col border-l border-line bg-surface" aria-label={t("Chat về task")}>
       <div className="flex items-center gap-2 border-b border-line px-3 py-2">
         <MessageSquare size={16} className="text-primary" />
         <div className="min-w-0 flex-1 truncate text-sm font-medium">{t("Chat về {key}", { key: task.key })}</div>
-        <button className="btn-ghost px-2" onClick={() => toggle(false)} aria-label={t("Thu gọn")}><PanelRightClose size={16} /></button>
+        <button className="btn-ghost px-2" onClick={onClose} aria-label={t("Thu gọn")}><PanelRightClose size={16} /></button>
       </div>
       <Transcript messages={messages} live={live} loading={thread.isLoading && !!threadId} onDecide={decide} />
       <Composer busy={live?.status === "streaming" || live?.status === "waiting"} onSend={send} onStop={stop} />
@@ -148,7 +147,7 @@ function Transcript({ messages, live, loading, onDecide, hint }: { messages: Thr
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [messages.length, live?.text.length]);
   return (
-    <div className="flex-1 space-y-3 overflow-y-auto p-3">
+    <div className="flex-1 space-y-3 overflow-y-auto p-4">
       {loading && <div className="text-xs text-fg-subtle">{t("Đang tải…")}</div>}
       {!loading && messages.length === 0 && !live && <div className="text-sm text-fg-subtle">{hint ?? t("Hỏi về task này, ví dụ: tóm tắt task này.")}</div>}
       {messages.map((m) => <Bubble key={m.id} role={m.role} text={m.text} />)}

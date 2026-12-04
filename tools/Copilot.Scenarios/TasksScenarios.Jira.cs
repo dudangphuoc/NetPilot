@@ -1,7 +1,6 @@
 using Copilot.Cqrs;
 using Copilot.Data;
 using Microsoft.Extensions.DependencyInjection;
-using Copilot.Modules.Tasks.Access;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Persistence;
@@ -34,8 +33,8 @@ public static class TasksJiraScenarios
     private static async Task<string?> SetupAsync(RunsFixture f, JiraScenarioState s)
     {
         var project = await f.As(f.Gina, m => m.Send(new CreateTaskProjectCommand("JRA", "Jira", "")).AsTask());
-        await f.As(f.Gina, m => m.Send(new SetProjectMemberCommand(project.Id, "frank@copilot.local", "write")).AsTask());
-        await f.As(f.Gina, m => m.Send(new SetProjectMemberCommand(project.Id, "erin@copilot.local", "read")).AsTask());
+        await ProjectJoin.AddMemberAsync(f, f.Gina, f.Frank, project.Id, "frank@copilot.local", "write");
+        await ProjectJoin.AddMemberAsync(f, f.Gina, f.Erin, project.Id, "erin@copilot.local", "read");
         s.Workspace = project.WorkspaceId;
         s.Project = project.Id;
         return null;
@@ -48,8 +47,8 @@ public static class TasksJiraScenarios
         return null;
     }
 
-    public static SaveJiraConnectionCommand Connection(RunsFixture f, JiraScenarioState s, FakeJira jira, Guid? id = null, string? token = null) =>
-        new(s.Workspace, id, "Scenario Jira", jira.BaseUrl, jira.Email, token ?? jira.Token, "project = JRA", FakeJira.StoryPoints, "Task", "", "UTC", true);
+    public static JiraConnectionSetup Connection(RunsFixture f, JiraScenarioState s, FakeJira jira, Guid? id = null, string? token = null) =>
+        new(s.Project, id, "Scenario Jira", jira.BaseUrl, jira.Email, token ?? jira.Token, "project = JRA", FakeJira.StoryPoints, "Task", "", "UTC", true);
 
     public static async Task<JiraSyncRunRow> RunAsync(RunsFixture f, JiraScenarioState s, Guid connection)
     {
@@ -67,11 +66,11 @@ public static class TasksJiraScenarios
 
     private static async Task<string?> Gate(RunsFixture f, JiraScenarioState s)
     {
-        var member = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(Connection(f, s, s.Jira)).AsTask()));
-        var order = await Throws<ValidationException>(() => f.As(f.Gina, m => m.Send(Connection(f, s, s.Jira) with { Jql = "project = JRA ORDER BY key" }).AsTask()));
-        var noToken = await Throws<ValidationException>(() => f.As(f.Gina, m => m.Send(Connection(f, s, s.Jira) with { ApiToken = null }).AsTask()));
-        return Expect(member?.Reason == "IAM_PERMISSION_DENIED", $"member saved a connection: {member?.Reason ?? "allowed"}")
-            ?? Expect(order?.Metadata.ContainsKey("jql") == true, "JQL with ORDER BY accepted")
+        var noToken = await Throws<ValidationException>(() => JiraConnect.SaveAsync(f, f.Gina, Connection(f, s, s.Jira) with { ApiToken = null }));
+        var order = await Throws<ValidationException>(() => JiraConnect.SaveAsync(f, f.Gina, Connection(f, s, s.Jira) with { Jql = "ORDER BY key" }));
+        var member = await Throws<ForbiddenException>(() => JiraConnect.SaveAsync(f, f.Frank, Connection(f, s, s.Jira)));
+        return Expect(member?.Reason == "TASKS_PROJECT_ROLE", $"member saved a connection: {member?.Reason ?? "allowed"}")
+            ?? Expect(order?.Metadata.ContainsKey("jql") == true, "JQL without a filter accepted")
             ?? Expect(noToken?.Metadata.ContainsKey("api_token") == true, "new connection without token accepted");
     }
 
@@ -88,8 +87,8 @@ public static class TasksJiraScenarios
         jira.Add("JRA", new string('T', 600), i => { i.Status = "In Progress"; i.Due = "2026-12-24"; i.Estimate = 7200; });
         jira.Add("JRA", "Đã xong", i => { i.Status = "Done"; i.Assignee = null; i.Priority = null; });
         jira.Throttle = 1;
-        s.Connection = await f.As(f.Gina, m => m.Send(Connection(f, s, jira)).AsTask());
-        var account = await f.As(f.Gina, m => m.Query(new TestJiraConnectionQuery(s.Workspace, s.Connection)).AsTask());
+        s.Connection = await JiraConnect.SaveAsync(f, f.Gina, Connection(f, s, jira));
+        var account = await JiraConnect.TestAsync(f, s.Project);
         var run = await RunAsync(f, s, s.Connection);
         s.Project = await ProjectAsync(f, s, "JRA");
         var items = (await ItemsAsync(f, s, s.Project)).OrderBy(i => i.Key, StringComparer.Ordinal).ToList();
@@ -123,15 +122,15 @@ public static class TasksJiraScenarios
     private static async Task<string?> Secret(RunsFixture f, JiraScenarioState s)
     {
         var list = await f.As(f.Frank, m => m.Query(new ListJiraConnectionsQuery(s.Workspace)).AsTask());
-        await f.As(f.Gina, m => m.Send(Connection(f, s, s.Jira, s.Connection, "wrong-token-xyz")).AsTask());
-        var denied = await Throws<PreconditionException>(() => f.As(f.Gina, m => m.Query(new TestJiraConnectionQuery(s.Workspace, s.Connection)).AsTask()));
-        await f.As(f.Gina, m => m.Send(Connection(f, s, s.Jira, s.Connection)).AsTask());
-        var restored = await f.As(f.Gina, m => m.Query(new TestJiraConnectionQuery(s.Workspace, s.Connection)).AsTask());
+        await JiraConnect.SaveAsync(f, f.Gina, Connection(f, s, s.Jira, s.Connection, "wrong-token-xyz"));
+        var denied = await Throws<PreconditionException>(() => JiraConnect.TestAsync(f, s.Project));
+        await JiraConnect.SaveAsync(f, f.Gina, Connection(f, s, s.Jira, s.Connection));
+        var restored = await JiraConnect.TestAsync(f, s.Project);
         long plain;
         await using (var conn = new NpgsqlConnection(f.Connection))
         {
             await conn.OpenAsync();
-            await using var cmd = new NpgsqlCommand("SELECT count(*) FROM tasks_jira.connections WHERE position(convert_to(@t, 'UTF8') in secret) > 0", conn);
+            await using var cmd = new NpgsqlCommand("SELECT count(*) FROM tasks_jira.global_connections WHERE position(convert_to(@t, 'UTF8') in secret) > 0", conn);
             cmd.Parameters.AddWithValue("t", s.Jira.Token);
             plain = (long)(await cmd.ExecuteScalarAsync())!;
         }

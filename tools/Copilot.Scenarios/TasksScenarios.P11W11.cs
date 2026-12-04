@@ -2,7 +2,6 @@ using Copilot.Cqrs;
 using Copilot.Modules.Providers.Connections;
 using Copilot.Modules.Providers.Persistence;
 using Copilot.Modules.Providers.Runtime;
-using Copilot.Modules.Tasks.Access;
 using Copilot.Modules.Tasks.Ai;
 using Copilot.Modules.Tasks.Persistence;
 using Copilot.Modules.Tasks.Projects;
@@ -30,7 +29,7 @@ public static class TasksP11W11Scenarios
         var previous = f.Model.Current;
         try
         {
-            var connection = await ConnectAsync(f, f.Frank, p, "sk-proj-a111");
+            var connection = await ConnectAsync(f, p, "sk-proj-a111");
             var ai = await f.As(f.Frank, m => m.Send(new SetProjectAiCommand(p.Id, connection, "m")).AsTask());
             var read = await f.As(f.Frank, m => m.Query(new GetProjectAiQuery(p.Id)).AsTask());
             f.Model.Current = new ByokChatClient(f.Get<ConnectionResolver>(), f.Get<ChatClientFactory>(), f.Get<CircuitBreaker>(), f.Get<RateGate>(),
@@ -55,8 +54,8 @@ public static class TasksP11W11Scenarios
         var previous = f.Model.Current;
         try
         {
-            await ConnectAsync(f, f.Frank, p, "sk-proj-b444");
-            var chosen = await ConnectAsync(f, f.Frank, p, "sk-proj-a555");
+            await ConnectAsync(f, p, "sk-proj-b444");
+            var chosen = await ConnectAsync(f, p, "sk-proj-a555");
             await f.As(f.Frank, m => m.Send(new SetProjectAiCommand(p.Id, chosen, "m")).AsTask());
             f.Model.Current = new ByokChatClient(f.Get<ConnectionResolver>(), f.Get<ChatClientFactory>(), f.Get<CircuitBreaker>(), f.Get<RateGate>(),
                 f.Get<UsageRecorder>(), null);
@@ -77,8 +76,8 @@ public static class TasksP11W11Scenarios
         var p = await CreateAsync(f, f.Frank, "Dự án AI ghi");
         try
         {
-            var connection = await ConnectAsync(f, f.Frank, p, "sk-proj-b222");
-            await f.As(f.Frank, m => m.Send(new SetProjectMemberCommand(p.Id, "erin@copilot.local", "write")).AsTask());
+            var connection = await ConnectAsync(f, p, "sk-proj-b222");
+            await ProjectJoin.AddMemberAsync(f, f.Frank, f.Erin, p.Id, "erin@copilot.local", "write");
             var denied = await Throws<ForbiddenException>(() => f.As(f.Erin, m => m.Send(new SetProjectAiCommand(p.Id, connection, "m")).AsTask()));
             var badModel = await Throws<InvalidArgumentException>(() => f.As(f.Frank, m => m.Send(new SetProjectAiCommand(p.Id, connection, "other")).AsTask()));
             var after = await f.As(f.Frank, m => m.Query(new GetProjectAiQuery(p.Id)).AsTask());
@@ -95,7 +94,7 @@ public static class TasksP11W11Scenarios
         var b = await CreateAsync(f, f.Frank, "Dự án B");
         try
         {
-            var connection = await ConnectAsync(f, f.Frank, a, "sk-proj-c333");
+            var connection = await WorkspaceConnectAsync(f, f.Frank, a, "sk-proj-c333");
             var rejected = await Throws<InvalidArgumentException>(() => f.As(f.Frank, m => m.Send(new SetProjectAiCommand(b.Id, connection, "m")).AsTask()));
             return Expect(rejected?.Reason == "TASKS_PROJECT_AI_CONNECTION", $"connection of A picked in B: {rejected?.Reason}");
         }
@@ -124,12 +123,27 @@ public static class TasksP11W11Scenarios
         return await f.As(owner, m => m.Send(new CreateTaskProjectCommand(key, name, "")).AsTask());
     }
 
-    private static Task<Guid> ConnectAsync(RunsFixture f, Guid who, ProjectDetailRow p, string key) =>
+    private static async Task<Guid> ConnectAsync(RunsFixture f, ProjectDetailRow p, string key)
+    {
+        var id = await f.As(f.Gina, m => m.Send(new CreateConnectionCommand(OwnerKind.Instance, null, "Project " + key[^4..] + " " + p.Key, ProviderProtocol.Chat,
+            ProviderType.OpenAiCompatible, OpenAi, key, "m")).AsTask(), instanceAdmin: true);
+        Created.Add((p.Id, id));
+        return id;
+    }
+
+    private static Task<Guid> WorkspaceConnectAsync(RunsFixture f, Guid who, ProjectDetailRow p, string key) =>
         f.As(who, m => m.Send(new CreateConnectionCommand(OwnerKind.Workspace, p.WorkspaceId, "Project " + key[^4..], ProviderProtocol.Chat,
             ProviderType.OpenAiCompatible, OpenAi, key, "m")).AsTask());
 
-    private static async Task DeleteAsync(RunsFixture f, Guid owner, ProjectDetailRow p) =>
+    private static readonly List<(Guid Project, Guid Connection)> Created = [];
+
+    private static async Task DeleteAsync(RunsFixture f, Guid owner, ProjectDetailRow p)
+    {
         await f.As(owner, m => m.Send(new DeleteTaskProjectCommand(p.Id)).AsTask());
+        foreach (var c in Created.Where(c => c.Project == p.Id).Select(c => c.Connection).ToList())
+            await f.As(f.Gina, m => m.Send(new DeleteConnectionCommand(c)).AsTask(), instanceAdmin: true);
+        Created.RemoveAll(c => c.Project == p.Id);
+    }
 
     private static async Task<T?> Throws<T>(Func<Task> body) where T : Exception
     {

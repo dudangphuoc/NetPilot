@@ -3,6 +3,7 @@ using Copilot.Cqrs;
 using Copilot.Modules.Identity.Email;
 using Copilot.Modules.Identity.Invites;
 using Copilot.Modules.Identity.Sessions;
+using Copilot.Modules.Identity.Users;
 using Copilot.Modules.Identity.Workspaces;
 using Npgsql;
 
@@ -23,6 +24,7 @@ public static partial class IdentityScenarios
     {
         const string email = "verify1@scenario.test";
         var created = await f.Anonymous(m => m.Send(new RegisterCommand(email, "Xác minh", Password)).AsTask());
+        await f.AsSystem(m => m.Send(new ApproveUserCommand(created.UserId)).AsTask());
         var token = Link(await Mails(db, email, "verify"), "verify");
         var blocked = await Login(f, email, Password);
         var wrong = await Login(f, email, "sai-mat-khau-000");
@@ -78,6 +80,7 @@ public static partial class IdentityScenarios
     {
         var reset = await Throws<ForbiddenException>(() => f.Anonymous(m => m.Send(new RequestPasswordResetCommand("admin@copilot.local")).AsTask()));
         var signup = await f.Anonymous(m => m.Send(new RegisterCommand("nomail@scenario.test", "Không mail", Password)).AsTask());
+        await f.AsSystem(m => m.Send(new ApproveUserCommand(signup.UserId)).AsTask());
         var login = await Login(f, "nomail@scenario.test", Password);
         return Expect(reset?.Reason == "IAM_MAIL_DISABLED", $"reset without mail: {reset?.Reason}")
             ?? Expect(!signup.VerificationRequired && login.Ok, "sign-up without mail must sign in directly");

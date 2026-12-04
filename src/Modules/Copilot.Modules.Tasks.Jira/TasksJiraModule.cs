@@ -1,6 +1,7 @@
 using Copilot.Harness;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Jira.Client;
+using Copilot.Modules.Tasks.Jira.Global;
 using Copilot.Modules.Tasks.Jira.Generated;
 using Copilot.Modules.Tasks.Jira.Sync;
 using Copilot.Security;
@@ -30,12 +31,18 @@ public sealed class TasksJiraModule : IHarnessModule
         services.AddScoped<JiraLinker>();
         services.AddScoped<JiraJournalSync>();
         services.AddSingleton<JiraJournalPush>();
+        services.AddSingleton<JiraCommentPush>();
+        services.AddSingleton<Copilot.Modules.Tasks.Sync.IProjectSyncSource, JiraProjectSyncSource>();
         services.AddScoped<ITaskSyncTarget, JiraSyncTarget>();
+        services.AddScoped<Copilot.Modules.Tasks.Projects.IProjectDuplicateStep, JiraDuplicateStep>();
         services.AddSingleton<JiraPusher>();
         services.AddSingleton<JiraInbox>();
         services.AddSingleton<JiraManualImport>();
         services.AddSingleton<JiraManualPull>();
         services.AddSingleton<JiraStatusPush>();
+        services.TryAddScoped<IntegrationsAdmin>();
+        services.AddSingleton<JiraIntegrationsMigrator>();
+        services.AddHostedService(sp => sp.GetRequiredService<JiraIntegrationsMigrator>());
         services.AddHostedService<JiraWorker>();
         services.AddGeneratedHandlers();
     }

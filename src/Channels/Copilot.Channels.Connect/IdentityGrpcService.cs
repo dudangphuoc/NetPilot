@@ -9,7 +9,7 @@ using Grpc.Core;
 
 namespace Copilot.Channels.Connect;
 
-public sealed class IdentityGrpcService(IMediator mediator) : IdentityService.IdentityServiceBase
+public sealed partial class IdentityGrpcService(IMediator mediator) : IdentityService.IdentityServiceBase
 {
     public override async Task<GetMeResponse> GetMe(GetMeRequest request, ServerCallContext context)
     {
@@ -21,6 +21,7 @@ public sealed class IdentityGrpcService(IMediator mediator) : IdentityService.Id
             Instructions = me.User.Instructions, AvatarUrl = me.User.AvatarFileId is { } a ? $"/files/{a}" : "", CreatedAt = Timestamp.FromDateTimeOffset(me.User.CreatedAt),
             AdminDashboard = me.User.AdminDashboard || me.User.IsInstanceAdmin,
             HostWorkspace = Hosts(context).SlugFor(context.GetHttpContext().Request.Host.Value ?? ""), BaseDomain = Hosts(context).BaseDomain,
+            IntegrationsAdmin = await mediator.Query(new Copilot.Modules.Identity.Users.GetMyIntegrationsAdminQuery(), context.CancellationToken),
         };
         foreach (var w in me.Workspaces)
         {
@@ -181,8 +182,34 @@ public sealed class IdentityGrpcService(IMediator mediator) : IdentityService.Id
     {
         UserId = u.Id.ToString(), Email = u.Email, Name = u.Name, IsInstanceAdmin = u.IsInstanceAdmin, AdminDashboard = u.AdminDashboard || u.IsInstanceAdmin,
         CreatedAt = Timestamp.FromDateTimeOffset(u.CreatedAt), DisabledAt = u.DisabledAt is { } d ? Timestamp.FromDateTimeOffset(d) : null,
-        LastSeenAt = u.LastSeenAt is { } l ? Timestamp.FromDateTimeOffset(l) : null, Workspaces = u.Workspaces,
+        LastSeenAt = u.LastSeenAt is { } l ? Timestamp.FromDateTimeOffset(l) : null, Workspaces = u.Workspaces, Status = u.Status,
+        IntegrationsAdmin = u.IntegrationsAdmin,
     };
+
+    public override async Task<ListPendingUsersResponse> ListPendingUsers(ListPendingUsersRequest r, ServerCallContext context)
+    {
+        var response = new ListPendingUsersResponse();
+        response.Users.AddRange((await mediator.Query(new Copilot.Modules.Identity.Users.ListPendingUsersQuery(), context.CancellationToken)).Select(ToSummary));
+        return response;
+    }
+
+    public override async Task<ApproveUserResponse> ApproveUser(ApproveUserRequest r, ServerCallContext context) => new()
+    {
+        WorkspaceId = (await mediator.Send(new Copilot.Modules.Identity.Users.ApproveUserCommand(ProtoIds.Parse(r.UserId, "user_id")), context.CancellationToken))
+            .ToString(),
+    };
+
+    public override async Task<RejectUserResponse> RejectUser(RejectUserRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new Copilot.Modules.Identity.Users.RejectUserCommand(ProtoIds.Parse(r.UserId, "user_id")), context.CancellationToken);
+        return new RejectUserResponse();
+    }
+
+    public override async Task<SetIntegrationsAdminResponse> SetIntegrationsAdmin(SetIntegrationsAdminRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new Copilot.Modules.Identity.Users.SetIntegrationsAdminCommand(ProtoIds.Parse(r.UserId, "user_id"), r.Value), context.CancellationToken);
+        return new SetIntegrationsAdminResponse();
+    }
 
     public override async Task<ListWorkspacesResponse> ListWorkspaces(ListWorkspacesRequest r, ServerCallContext context)
     {

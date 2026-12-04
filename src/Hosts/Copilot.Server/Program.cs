@@ -4,6 +4,7 @@ using Copilot.Harness;
 using Copilot.Security;
 using Copilot.Server;
 using Copilot.Server.Http;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.AI;
 
@@ -38,17 +39,26 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
     foreach (var cidr in (builder.Configuration["Proxy:KnownNetworks"] ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
         o.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(cidr));
 });
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy(PublicEndpoints.RateLimitPolicy, ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "-",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1) }));
+});
 
 var app = builder.Build();
 if (trustProxy) app.UseForwardedHeaders();
 app.UseSpaHosting();
 app.UseDefaultFiles();
 app.UseStaticFiles(SpaHosting.StaticFiles);
+app.UseRateLimiter();
 ConnectModule.Map(app);
 app.MapHealth();
 app.MapFiles();
 app.MapGitHubWebhook();
 app.MapJiraWebhooks();
+app.MapPublic();
+app.MapPublicFiles();
 app.MapSpas();
 await app.Services.GetRequiredService<Copilot.Modules.Runs.Recording.RunsMaintenance>().MarkInterruptedAsync(CancellationToken.None);
 app.Run();

@@ -4,8 +4,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { timestampDate, timestampFromDate, type Timestamp } from "@bufbuild/protobuf/wkt";
 import { Sparkles } from "lucide-react";
 import { api, errorMessage, type CollectTaskReleaseResponse, type TaskRelease } from "@copilot/client";
-import { Badge, Card, Empty, ErrorBox, Field, locale, PageHeader, RelTime, Skeleton, t, useCan, useWorkspaceId } from "@copilot/ui";
+import { Badge, Card, Empty, ErrorBox, Field, locale, PageHeader, RelTime, Skeleton, t, useWorkspaceId } from "@copilot/ui";
 import { useProject } from "./ProjectScope";
+import { useProjectCan } from "./projectCan";
 
 export function day(ts?: Timestamp): string {
   return ts ? timestampDate(ts).toLocaleDateString(locale()) : "—";
@@ -28,7 +29,7 @@ export function ReleaseBadge({ release }: { release: TaskRelease }) {
 
 export function ReleasesPage() {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const project = useProject();
   const projectId = project.id;
   const [composing, setComposing] = useState(false);
@@ -39,16 +40,17 @@ export function ReleasesPage() {
   });
   const rows = releases.data?.releases ?? [];
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4">
+    <div className="page">
+      <div className="page-body">
       <PageHeader title={t("Release của {name}", { name: project.name })} actions={can("tasks.write") && !composing && <button className="btn-primary" onClick={() => setComposing(true)}>{t("Release mới")}</button>}>
         {t("Gom PR đã merge, task và quyết định trong khoảng thời gian thành ghi chú release; publish rồi thì không đổi.")}
       </PageHeader>
       {composing && <Composer projectId={projectId} onClose={() => setComposing(false)} />}
       <ErrorBox error={releases.error ? errorMessage(releases.error) : null} />
       {releases.isLoading ? <Skeleton rows={5} /> : rows.length === 0 ? <Empty>{t("Chưa có release nào.")}</Empty> : (
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           {rows.map((r) => (
-            <Link key={r.id} to="/p/$projectId/releases/$releaseId" params={{ projectId, releaseId: r.id }} className="block rounded-md border border-line bg-surface p-3 text-sm hover:bg-surface-2">
+            <Link key={r.id} to="/p/$projectId/releases/$releaseId" params={{ projectId, releaseId: r.id }} className="card block text-sm hover:bg-surface-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="mono font-semibold">{r.version}</span>
                 <ReleaseBadge release={r} />
@@ -60,6 +62,7 @@ export function ReleasesPage() {
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }
@@ -91,16 +94,16 @@ function Composer({ projectId, onClose }: { projectId: string; onClose: () => vo
   const error = collect.error ?? save.error ?? draft.error;
   const busy = collect.isPending || save.isPending || draft.isPending;
   return (
-    <Card title={t("Release mới")} className="mb-4" actions={<button className="btn-ghost" onClick={onClose}>{t("Đóng")}</button>}>
+    <Card title={t("Release mới")} actions={<button className="btn-ghost" onClick={onClose}>{t("Đóng")}</button>}>
       <ErrorBox error={error ? errorMessage(error) : null} />
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="form-row">
         <Field label={t("Từ ngày (trống: sau release trước)")}><input className="input" type="date" value={from} onChange={(e) => { setFrom(e.target.value); setCollected(null); }} /></Field>
         <Field label={t("Đến ngày (trống: hôm nay)")}><input className="input" type="date" value={to} onChange={(e) => { setTo(e.target.value); setCollected(null); }} /></Field>
-        <div className="flex items-end"><button className="btn-ghost w-full" disabled={busy} onClick={() => collect.mutate()}>{collect.isPending ? t("Đang gom…") : t("Gom dữ liệu")}</button></div>
+        <button className="btn-ghost" disabled={busy} onClick={() => collect.mutate()}>{collect.isPending ? t("Đang gom…") : t("Gom dữ liệu")}</button>
       </div>
       {collected && <Collected data={collected} />}
       {collected && (
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="form-grid mt-3">
           <Field label={t("Phiên bản")}><input className="input mono" value={version} onChange={(e) => setVersion(e.target.value)} /></Field>
           <Field label={t("Tiêu đề (trống: Release <phiên bản>)")}><input className="input" value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
           <div className="sm:col-span-2"><Field label={t("Ghi chú tay (đưa vào bản nháp)")}><textarea className="input min-h-20" value={notes} onChange={(e) => setNotes(e.target.value)} /></Field></div>

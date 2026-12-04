@@ -11,6 +11,12 @@ public static partial class FilesSql
     [SqlQuery("Files/GetFile.sql")]
     public static partial Task<FileDataRow?> GetFileAsync(this IReadSession db, Guid id, Guid userId, CancellationToken ct);
 
+    [SqlQuery("Files/GetWorkspaceFile.sql")]
+    public static partial Task<FileDataRow?> GetWorkspaceFileAsync(this IReadSession db, Guid id, Guid workspaceId, CancellationToken ct);
+
+    [SqlQuery("Files/GetWorkspaceFileInfo.sql")]
+    public static partial Task<FileRow?> GetWorkspaceFileInfoAsync(this IReadSession db, Guid id, Guid workspaceId, CancellationToken ct);
+
     [SqlQuery("Files/FileInfos.sql")]
     public static partial Task<List<FileRow>> FileInfosAsync(this IReadSession db, Guid[] ids, Guid userId, CancellationToken ct);
 

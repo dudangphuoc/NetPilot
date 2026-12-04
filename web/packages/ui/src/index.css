@@ -126,6 +126,8 @@ code, pre, .mono { font-family: var(--font-mono); }
 body { overflow-wrap: break-word; }
 .card { min-width: 0; }
 .grid > * { min-width: 0; }
+.page-header { margin-bottom: 0.75rem; }
+.page-body > .page-header { margin-bottom: 0; }
 /* Phones: hand-written tables scroll sideways inside their card / sheet instead of being cut (DataTable has its own scroller). */
 @media (max-width: 767px) {
   table:not(.min-w-max) { display: block; max-width: 100%; overflow-x: auto; }

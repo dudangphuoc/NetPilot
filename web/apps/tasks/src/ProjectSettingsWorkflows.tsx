@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage, type ProjectField, type ProjectWorkflow } from "@copilot/client";
-import { Card, ErrorBox, RelTime, Skeleton, t } from "@copilot/ui";
+import { Card, ErrorBox, InfoTip, RelTime, Skeleton, t } from "@copilot/ui";
 import { useProject } from "./ProjectScope";
 import { useProjectFields } from "./ProjectSettingsFields";
 
@@ -31,8 +31,7 @@ export function ProjectSettingsWorkflows() {
     : f.options.map((o) => ({ id: o.id, name: o.name }));
   const error = fields.error ?? flows.error ?? sprints.error;
   return (
-    <Card title={t("Workflow")}>
-      <div className="mb-3 text-xs text-fg-muted">{t("Mỗi workflow đặt một trường của item khi sự kiện xảy ra. Workflow chạy ngay trong lần ghi, không lặp lại chính nó.")}</div>
+    <Card title={<>{t("Workflow")}<InfoTip label={t("Hướng dẫn")}>{t("Mỗi workflow đặt một trường của item khi sự kiện xảy ra. Workflow chạy ngay trong lần ghi, không lặp lại chính nó.")}</InfoTip></>}>
       <ErrorBox error={error ? errorMessage(error) : null} />
       {fields.isLoading || flows.isLoading ? <Skeleton rows={5} /> : (
         <div className="divide-y divide-line">
@@ -68,8 +67,7 @@ function WorkflowRow({ trigger, label, saved, targets, choices }: {
         </label>
         {saved?.updatedAt && <span className="text-xs text-fg-subtle"><RelTime at={saved.updatedAt} /></span>}
       </div>
-      <div className="grid gap-2 sm:grid-cols-[auto_1fr_1fr_auto] sm:items-center">
-        <span className="text-fg-muted">{t("Đặt")}</span>
+      <div className="form-row">
         <select className="input" value={fieldId} onChange={(e) => { setFieldId(e.target.value); setOptionId(""); }} aria-label={t("Trường")}>
           <option value="">{t("Chọn trường")}</option>
           {targets.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}

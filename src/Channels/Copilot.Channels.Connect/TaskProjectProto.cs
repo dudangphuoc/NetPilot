@@ -14,6 +14,15 @@ public static class TaskProjectProto
         CreatedAt = Timestamp.FromDateTimeOffset(p.CreatedAt), MyRole = p.Role ?? "",
     };
 
+    public static V1.TaskProject From(ProjectListRow p)
+    {
+        var proto = From(p.Detail);
+        proto.OpenItems = p.OpenItems;
+        proto.Health = p.Health;
+        proto.Published = p.Published;
+        return proto;
+    }
+
     public static V1.TaskProjectMember From(ProjectMemberRow m) => new()
     {
         UserId = m.UserId.ToString(), Email = m.Email, Name = m.Name, Role = m.Role, AddedAt = Timestamp.FromDateTimeOffset(m.AddedAt),

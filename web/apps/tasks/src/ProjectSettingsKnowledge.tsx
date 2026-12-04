@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage, type KnowledgeConnector } from "@copilot/client";
-import { Card, Empty, ErrorBox, Field, RelTime, Skeleton, StatusBadge, t } from "@copilot/ui";
+import { Card, Empty, ErrorBox, Field, InfoTip, RelTime, Skeleton, StatusBadge, t } from "@copilot/ui";
 import { useProject } from "./ProjectScope";
 
 const FEED = "tasks-project";
@@ -28,8 +28,7 @@ function KnowledgeFeed() {
     onSuccess: () => void queries.invalidateQueries({ queryKey: ["project-knowledge-connectors", workspaceId] }),
   });
   return (
-    <Card title={t("Nạp tri thức project")}>
-      <div className="mb-3 text-xs text-fg-muted">{t("README, mô tả task, bình luận và tài liệu release đã publish được nạp vào tri thức của project để BOT, Copilot soạn release và MCP tìm được.")}</div>
+    <Card title={<>{t("Nạp tri thức project")}<InfoTip label={t("Hướng dẫn")}>{t("README, mô tả task, bình luận và tài liệu release đã publish được nạp vào tri thức của project để BOT, Copilot soạn release và MCP tìm được.")}</InfoTip></>}>
       <ErrorBox error={connectors.error ? errorMessage(connectors.error) : toggle.error ? errorMessage(toggle.error) : null} />
       {connectors.isLoading ? <Skeleton rows={2} /> : !feed ? <Empty>{t("Bộ nạp chưa chạy lần nào; nó tự tạo sau vài phút.")}</Empty> : (
         <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -64,8 +63,8 @@ function KnowledgeStore() {
           {status.error && <div className="text-xs text-danger">{status.error}</div>}
         </div>
       )}
-      <div className="flex flex-wrap items-end gap-2">
-        <div className="min-w-48 flex-1">
+      <div className="filter-row">
+        <div className="min-w-0 flex-1">
           <Field label={t("Chuyển sang kho")}>
             <select className="input" value={storeId} onChange={(e) => setStoreId(e.target.value)}>
               <option value="">{t("Chọn kho…")}</option>

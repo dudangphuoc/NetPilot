@@ -36,11 +36,11 @@ function McpKeys() {
   const rows = (keys.data?.keys ?? []).filter((k) => k.keyWorkspaceId === project.workspaceId && !k.revokedAt);
   return (
     <Card title={t("MCP của project")}>
-      <div className="mb-3 text-xs text-fg-muted">{t("Agent ngoài (Claude Code, Codex…) gọi tool task và tri thức của project qua MCP bằng API key gắn project. Key là của bạn và chỉ thấy project này.")}</div>
+      <div className="flex flex-col gap-3">
       <Field label={t("URL MCP")}><code className="input mono block select-all">{mcpUrl()}</code></Field>
       <ErrorBox error={keys.error ? errorMessage(keys.error) : create.error ? errorMessage(create.error) : revoke.error ? errorMessage(revoke.error) : null} />
-      {token && <div className="my-3"><OnceSecret value={token} onDone={() => setToken("")} /></div>}
-      <form className="my-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (name.trim()) create.mutate(); }}>
+      {token && <OnceSecret value={token} onDone={() => setToken("")} />}
+      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (name.trim()) create.mutate(); }}>
         <input className="input flex-1" value={name} placeholder={t("Tên key, ví dụ: laptop Claude Code")} onChange={(e) => setName(e.target.value)} />
         <button className="btn-primary" disabled={!name.trim() || create.isPending}>{t("Tạo key")}</button>
       </form>
@@ -56,6 +56,7 @@ function McpKeys() {
           ))}
         </ul>
       )}
+      </div>
     </Card>
   );
 }
@@ -78,39 +79,30 @@ function McpSnippets() {
 function McpServers() {
   const { workspaceId } = useProject();
   const queries = useQueryClient();
-  const [name, setName] = useState("");
-  const [url, setUrl] = useState("");
-  const [authorization, setAuthorization] = useState("");
-  const servers = useQuery({ queryKey: ["project-mcp-servers", workspaceId], queryFn: () => api.tools.listMcpServers({ workspaceId }) });
-  const reload = () => void queries.invalidateQueries({ queryKey: ["project-mcp-servers", workspaceId] });
-  const add = useMutation({
-    mutationFn: () => api.tools.addMcpServer({ workspaceId, name: name.trim(), url: url.trim(), authorization: authorization.trim() }),
-    onSuccess: () => { setName(""); setUrl(""); setAuthorization(""); reload(); },
+  const globals = useQuery({ queryKey: ["global-mcp"], queryFn: () => api.tools.listGlobalMcpServers({}) });
+  const links = useQuery({ queryKey: ["mcp-links", workspaceId], queryFn: () => api.tools.listWorkspaceMcpLinks({ workspaceId }) });
+  const save = useMutation({
+    mutationFn: (serverIds: string[]) => api.tools.setWorkspaceMcpLinks({ workspaceId, serverIds }),
+    onSuccess: (r) => queries.setQueryData(["mcp-links", workspaceId], { serverIds: r.serverIds }),
   });
-  const remove = useMutation({ mutationFn: (serverId: string) => api.tools.removeMcpServer({ workspaceId, serverId }), onSuccess: reload });
-  const rows = servers.data?.servers ?? [];
+  const linked = new Set(links.data?.serverIds ?? []);
+  const toggle = (id: string, on: boolean) => save.mutate(on ? [...linked, id] : [...linked].filter((x) => x !== id));
+  const rows = globals.data?.servers ?? [];
+  const error = globals.error ?? links.error ?? save.error;
   return (
-    <Card title={t("MCP server ngoài cho BOT")}>
-      <div className="mb-3 text-xs text-fg-muted">{t("BOT của project gọi được tool của các MCP server này.")}</div>
-      <ErrorBox error={servers.error ? errorMessage(servers.error) : add.error ? errorMessage(add.error) : remove.error ? errorMessage(remove.error) : null} />
-      {servers.isLoading ? <Skeleton rows={2} /> : rows.length === 0 ? <Empty>{t("Chưa có MCP server nào.")}</Empty> : (
-        <ul className="mb-3 divide-y divide-line text-sm">
+    <Card title={t("MCP server cho BOT")}>
+      <ErrorBox error={error ? errorMessage(error) : null} />
+      {globals.isLoading || links.isLoading ? <Skeleton rows={2} /> : rows.length === 0 ? <Empty>{t("Chưa có MCP server chung. Nhờ quản trị tích hợp thêm ở Tổng quan › Kết nối.")}</Empty> : (
+        <ul className="divide-y divide-line text-sm">
           {rows.map((s) => (
             <li key={s.id} className="flex items-center gap-2 py-1.5">
+              <input type="checkbox" checked={linked.has(s.id)} disabled={save.isPending} onChange={(e) => toggle(s.id, e.target.checked)} aria-label={s.name} />
               <span className="font-medium">{s.name}</span>
               <span className="mono min-w-0 flex-1 truncate text-xs text-fg-muted">{s.url}</span>
-              {s.authHint && <span className="mono text-xs text-fg-subtle">{s.authHint}</span>}
-              <button className="btn-ghost px-2" disabled={remove.isPending} onClick={() => remove.mutate(s.id)} title={t("Gỡ")} aria-label={t("Gỡ")}><Trash2 size={14} /></button>
             </li>
           ))}
         </ul>
       )}
-      <form className="grid gap-2 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); add.mutate(); }}>
-        <Field label={t("Tên")}><input className="input" value={name} onChange={(e) => setName(e.target.value)} /></Field>
-        <Field label={t("URL")}><input className="input mono" value={url} placeholder="https://…/mcp" onChange={(e) => setUrl(e.target.value)} /></Field>
-        <div className="sm:col-span-2"><Field label={t("Header Authorization (tuỳ chọn)")}><input className="input mono" type="password" value={authorization} placeholder="Bearer …" onChange={(e) => setAuthorization(e.target.value)} /></Field></div>
-        <div className="flex justify-end sm:col-span-2"><button className="btn-primary" disabled={!name.trim() || !url.trim() || add.isPending}>{t("Thêm")}</button></div>
-      </form>
     </Card>
   );
 }

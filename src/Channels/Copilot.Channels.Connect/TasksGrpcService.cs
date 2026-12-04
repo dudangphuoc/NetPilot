@@ -6,6 +6,7 @@ using Copilot.Modules.Tasks.Fields;
 using Copilot.Modules.Tasks.Insights;
 using Copilot.Modules.Tasks.Items;
 using Copilot.Modules.Tasks.Journal;
+using Copilot.Modules.Tasks.Live;
 using Copilot.Modules.Tasks.People;
 using Copilot.Modules.Tasks.Persistence;
 using Copilot.Modules.Tasks.Projects;
@@ -15,15 +16,30 @@ using Copilot.Modules.Tasks.Views;
 using Copilot.Modules.Tasks.Workflows;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
+using System.Threading.Channels;
 using V1 = Copilot.Contracts.V1;
 
 namespace Copilot.Channels.Connect;
 
-public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.TasksServiceBase
+public sealed class TasksGrpcService(IMediator mediator, TaskEventHub hub) : V1.TasksService.TasksServiceBase
 {
     public override async Task<V1.CreateTaskProjectResponse> CreateTaskProject(V1.CreateTaskProjectRequest r, ServerCallContext context) =>
         new() { Project = TaskProjectProto.From(await mediator.Send(new CreateTaskProjectCommand(r.Key, r.Name, r.ShortDescription,
-            r.Template.Length == 0 ? ProjectTemplates.Default : r.Template), context.CancellationToken)) };
+            r.Template.Length == 0 ? ProjectTemplates.Default : r.Template,
+            r.UserTemplateId.Length == 0 ? null : ProtoIds.Parse(r.UserTemplateId, "user_template_id")), context.CancellationToken)) };
+
+    public override async Task<V1.DuplicateTaskProjectResponse> DuplicateTaskProject(V1.DuplicateTaskProjectRequest r, ServerCallContext context) =>
+        new() { Project = TaskProjectProto.From(await mediator.Send(new DuplicateTaskProjectCommand(Project(r.ProjectId), r.Key, r.Name, r.CopyMembers,
+            r.CopyOpenItems, r.CopyConnections), context.CancellationToken)) };
+
+    public override async Task<V1.SaveProjectAsTemplateResponse> SaveProjectAsTemplate(V1.SaveProjectAsTemplateRequest r, ServerCallContext context) =>
+        new() { Template = Template(await mediator.Send(new SaveProjectAsTemplateCommand(Project(r.ProjectId), r.Name), context.CancellationToken)) };
+
+    public override async Task<V1.DeleteProjectTemplateResponse> DeleteProjectTemplate(V1.DeleteProjectTemplateRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new DeleteProjectTemplateCommand(ProtoIds.Parse(r.TemplateId, "template_id")), context.CancellationToken);
+        return new V1.DeleteProjectTemplateResponse();
+    }
 
     public override async Task<V1.GetTaskProjectResponse> GetTaskProject(V1.GetTaskProjectRequest r, ServerCallContext context) =>
         new() { Project = TaskProjectProto.From(await mediator.Query(new GetTaskProjectQuery(Project(r.ProjectId)), context.CancellationToken)) };
@@ -66,6 +82,39 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
     {
         await mediator.Send(new TransferProjectOwnerCommand(Project(r.ProjectId), ProtoIds.Parse(r.UserId, "user_id")), context.CancellationToken);
         return new V1.TransferProjectOwnerResponse();
+    }
+
+    public override async Task WatchProject(V1.WatchProjectRequest r, IServerStreamWriter<V1.WatchProjectResponse> stream, ServerCallContext context)
+    {
+        var ct = context.CancellationToken;
+        try
+        {
+            var project = await mediator.Query(new GetTaskProjectQuery(Project(r.ProjectId)), ct);
+            var events = hub.Subscribe(project.WorkspaceId.ToString(), out var unsubscribe);
+            try { await PumpAsync(events, stream, ct); }
+            finally { unsubscribe(); }
+        }
+        catch (Exception) when (ct.IsCancellationRequested) { }
+    }
+
+    private static async Task PumpAsync(ChannelReader<TaskEvent> events, IServerStreamWriter<V1.WatchProjectResponse> stream, CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            using var ping = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            ping.CancelAfter(TimeSpan.FromSeconds(25));
+            bool ready;
+            try { ready = await events.WaitToReadAsync(ping.Token); }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested) { ready = true; }
+            if (!ready) return;
+            if (!events.TryPeek(out _))
+            {
+                await stream.WriteAsync(new V1.WatchProjectResponse { Kind = "ping" }, ct);
+                continue;
+            }
+            while (events.TryRead(out var e))
+                await stream.WriteAsync(new V1.WatchProjectResponse { ItemId = e.ItemId, Kind = e.Kind }, ct);
+        }
     }
 
     public override async Task<V1.ListTaskProjectsResponse> ListTaskProjects(V1.ListTaskProjectsRequest r, ServerCallContext context)
@@ -197,13 +246,15 @@ public sealed class TasksGrpcService(IMediator mediator) : V1.TasksService.Tasks
     {
         var templates = await mediator.Query(new ListTaskProjectTemplatesQuery(), context.CancellationToken);
         var response = new V1.ListTaskProjectTemplatesResponse();
-        response.Templates.AddRange(templates.Select(t => new V1.TaskProjectTemplate
-        {
-            Id = t.Id, Name = t.Name, Description = t.Description, Fields = { t.Fields.Select(f => f.Name) }, Views = { t.Views.Select(v => v.Name) },
-            WorkflowCount = t.Workflows.Length,
-        }));
+        response.Templates.AddRange(templates.Select(Template));
         return response;
     }
+
+    private static V1.TaskProjectTemplate Template(ProjectTemplate t) => new()
+    {
+        Id = t.Id, Name = t.Name, Description = t.Description, Fields = { t.Fields.Select(f => f.Name) }, Views = { t.Views.Select(v => v.Name) },
+        WorkflowCount = t.Workflows.Length, Kind = t.Kind,
+    };
 
     public override async Task<V1.SaveProjectWorkflowResponse> SaveProjectWorkflow(V1.SaveProjectWorkflowRequest r, ServerCallContext context) => new()
     {

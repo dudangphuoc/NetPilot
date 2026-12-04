@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { api, errorMessage, type TaskProject } from "@copilot/client";
-import { Card, ConfirmDialog, ErrorBox, Field, t } from "@copilot/ui";
-import { MarkdownEditor } from "./MarkdownEditor";
+import { Card, ConfirmDialog, ErrorBox, Field, InfoTip, Skeleton, t } from "@copilot/ui";
+import { RichTextEditor } from "./editor/RichTextEditor";
 import { useProject } from "./ProjectScope";
 import { splitRepo } from "./settingsRepo";
+import { DuplicateProjectDialog } from "./DuplicateProjectDialog";
+import { SaveTemplateDialog } from "./SaveTemplateDialog";
 
 function useRefreshProject() {
   const queries = useQueryClient();
@@ -19,6 +21,8 @@ export function ProjectSettingsGeneral() {
   const project = useProject();
   return <>
     <ProjectDetails key={project.updatedAt?.seconds.toString()} project={project} />
+    <ProjectPublish projectId={project.id} />
+    <ProjectReuse project={project} />
     <ProjectDanger project={project} />
   </>;
 }
@@ -42,15 +46,31 @@ function ProjectDetails({ project }: { project: TaskProject }) {
     <Card title={t("Chung")}>
       <form className="space-y-3 text-sm" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         <ErrorBox error={save.error ? errorMessage(save.error) : null} />
-        <Field label={t("Tên project")}><input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={200} /></Field>
-        <Field label={t("Repo mặc định (owner/repo)")}>
-          <input className="input mono" value={repo} placeholder="owner/repo" onChange={(e) => setRepo(e.target.value)} />
-        </Field>
+        <div className="form-grid">
+          <Field label={t("Tên project")}><input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={200} /></Field>
+          <Field label={t("Repo mặc định (owner/repo)")}>
+            <input className="input mono" value={repo} placeholder="owner/repo" onChange={(e) => setRepo(e.target.value)} />
+          </Field>
+        </div>
         <Field label={t("Mô tả ngắn")}><input className="input" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={300} /></Field>
-        <Field label={t("README")}><MarkdownEditor value={readme} onChange={setReadme} tall placeholder={t("Mục tiêu, cách làm việc, liên kết quan trọng của project…")} /></Field>
+        <Field label={t("README")}><RichTextEditor value={readme} onChange={setReadme} tall placeholder={t("Mục tiêu, cách làm việc, liên kết quan trọng của project…")} /></Field>
         {save.isSuccess && <div className="text-xs text-success">{t("Đã lưu.")}</div>}
         <div className="flex justify-end"><button className="btn-primary" disabled={!name.trim() || !repoOk || save.isPending}>{t("Lưu")}</button></div>
       </form>
+    </Card>
+  );
+}
+
+function ProjectReuse({ project }: { project: TaskProject }) {
+  const [open, setOpen] = useState<"duplicate" | "template" | null>(null);
+  return (
+    <Card title={t("Tái sử dụng")}>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <button className="btn-ghost" onClick={() => setOpen("duplicate")}>{t("Nhân bản")}</button>
+        <button className="btn-ghost" onClick={() => setOpen("template")}>{t("Lưu thành mẫu")}</button>
+      </div>
+      {open === "duplicate" && <DuplicateProjectDialog project={project} onClose={() => setOpen(null)} />}
+      {open === "template" && <SaveTemplateDialog project={project} onClose={() => setOpen(null)} />}
     </Card>
   );
 }
@@ -74,13 +94,13 @@ function ProjectDanger({ project }: { project: TaskProject }) {
       <div className="space-y-3 text-sm">
         <ErrorBox error={close.error ? errorMessage(close.error) : remove.error ? errorMessage(remove.error) : null} />
         <div className="flex flex-wrap items-center gap-2">
-          <span className="min-w-0 flex-1 text-fg-muted">{closed ? t("Project đang đóng. Mở lại để tiếp tục làm việc.") : t("Đóng project: dữ liệu giữ nguyên, mở lại được bất cứ lúc nào.")}</span>
           <button className="btn-ghost" disabled={close.isPending} onClick={() => close.mutate()}>{closed ? t("Mở lại project") : t("Đóng project")}</button>
+          <InfoTip label={t("Hướng dẫn")}>{closed ? t("Project đang đóng. Mở lại để tiếp tục làm việc.") : t("Đóng project: dữ liệu giữ nguyên, mở lại được bất cứ lúc nào.")}</InfoTip>
         </div>
         {project.myRole === "owner" && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="min-w-0 flex-1 text-fg-muted">{t("Xoá project cùng task, kết nối, khoá và tri thức của nó. Không hoàn tác được.")}</span>
             <button className="btn-danger" onClick={() => setConfirm(true)}>{t("Xoá project")}</button>
+            <InfoTip label={t("Hướng dẫn")}>{t("Xoá project cùng task, kết nối, khoá và tri thức của nó. Không hoàn tác được.")}</InfoTip>
           </div>
         )}
       </div>
@@ -89,6 +109,42 @@ function ProjectDanger({ project }: { project: TaskProject }) {
           onConfirm={() => remove.mutate()} onClose={() => setConfirm(false)}>
           {t("Mọi thành viên mất quyền truy cập ngay lập tức.")}
         </ConfirmDialog>
+      )}
+    </Card>
+  );
+}
+
+function ProjectPublish({ projectId }: { projectId: string }) {
+  const queries = useQueryClient();
+  const state = useQuery({ queryKey: ["project-publish", projectId], queryFn: () => api.tasksAccess.getProjectPublish({ projectId }) });
+  const save = useMutation({
+    mutationFn: (v: { enabled: boolean; showComments: boolean }) => api.tasksAccess.setProjectPublish({ projectId, ...v }),
+    onSuccess: (r) => queries.setQueryData(["project-publish", projectId], r),
+  });
+  const s = state.data;
+  const link = s?.enabled && s.slug ? `${location.origin}/tasks/public/${s.slug}` : "";
+  return (
+    <Card title={t("Công khai")}>
+      <ErrorBox error={state.error ? errorMessage(state.error) : save.error ? errorMessage(save.error) : null} />
+      {!s ? <Skeleton rows={2} /> : (
+        <div className="flex flex-col gap-2 text-sm">
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={s.enabled} disabled={save.isPending} onChange={(e) => save.mutate({ enabled: e.target.checked, showComments: s.showComments })} />
+              {t("Công khai project")}
+            </label>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={s.showComments} disabled={save.isPending || !s.enabled} onChange={(e) => save.mutate({ enabled: s.enabled, showComments: e.target.checked })} />
+              {t("Hiện bình luận")}
+            </label>
+          </div>
+          {link && (
+            <div className="flex flex-wrap items-center gap-2">
+              <code className="input mono w-auto min-w-0 flex-1 select-all break-all text-xs">{link}</code>
+              <button type="button" className="btn-ghost" onClick={() => void navigator.clipboard.writeText(link)}>{t("Chép link")}</button>
+            </div>
+          )}
+        </div>
       )}
     </Card>
   );

@@ -1,4 +1,5 @@
 using System.Text;
+using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Jira.Persistence;
 using Copilot.Security;
 
@@ -13,7 +14,7 @@ public sealed class JiraClientFactory(SecretBox box, JiraOptions options) : IDis
     public JiraOptions Options => options;
 
     public JiraClient Open(JiraConnectionRow connection) =>
-        Create(connection.BaseUrl, connection.AuthEmail, box.Open(connection.Secret, connection.KeyVersion, connection.Id));
+        Create(connection.BaseUrl, connection.AuthEmail, box.Open(connection.Secret, connection.KeyVersion, GlobalIntegrations.OwnerId));
 
     public JiraClient Create(string baseUrl, string email, string token) =>
         new(http, JiraSite.Normalize(baseUrl, options.AllowAnyHost), "Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes(email + ":" + token)));

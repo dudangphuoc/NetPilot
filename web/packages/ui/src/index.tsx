@@ -3,7 +3,10 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { locale, t } from "./i18n";
 import "./errors";
+import { InfoTip } from "./InfoTip";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
+
+export { InfoTip } from "./InfoTip";
 
 export function cx(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(" ");
@@ -33,12 +36,12 @@ export function Badge({ children, tone = "slate" }: { children: ReactNode; tone?
 
 export function PageHeader({ title, actions, children }: { title: string; actions?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h1 className="text-lg font-semibold">{title}</h1>
-        {children && <div className="mt-1 text-sm text-fg-muted">{children}</div>}
+    <div className="page-header flex min-h-9 flex-wrap items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-1.5">
+        <h1 className="truncate text-lg font-semibold">{title}</h1>
+        {children && <InfoTip label={title}>{children}</InfoTip>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
@@ -47,8 +50,8 @@ export function Card({ title, actions, children, className, fill }: { title?: Re
   return (
     <section className={cx("card", fill && "flex min-h-[420px] flex-1 flex-col", className)}>
       {(title || actions) && (
-        <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold">{title}</h2>
+        <div className="mb-3 flex min-h-9 shrink-0 items-center justify-between gap-2">
+          <h2 className="flex min-w-0 items-center gap-1.5 text-sm font-semibold">{title}</h2>
           {actions}
         </div>
       )}
@@ -108,7 +111,7 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { key:
   );
 }
 
-export function Sheet({ title, onClose, children, wide, footer, subtitle }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean; footer?: ReactNode; subtitle?: ReactNode }) {
+export function Sheet({ title, onClose, children, wide, footer, subtitle, help }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean; footer?: ReactNode; subtitle?: ReactNode; help?: ReactNode }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -119,7 +122,10 @@ export function Sheet({ title, onClose, children, wide, footer, subtitle }: { ti
       <div data-state="open" className="sheet-overlay absolute inset-0 bg-black/40" onClick={onClose} />
       <div data-state="open" className={cx("sheet-panel absolute right-0 top-0 flex h-full w-full flex-col border-l border-line bg-surface", wide ? "max-w-3xl" : "max-w-lg")}>
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
-          <div className="min-w-0"><h2 className="truncate font-semibold">{title}</h2>{subtitle && <div className="truncate text-xs text-fg-muted">{subtitle}</div>}</div>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <div className="min-w-0"><h2 className="truncate font-semibold">{title}</h2>{subtitle && <div className="truncate text-xs text-fg-muted">{subtitle}</div>}</div>
+            {help && <InfoTip label={title}>{help}</InfoTip>}
+          </div>
           <button className="btn-ghost px-2" onClick={onClose} aria-label={t("Đóng")}><X size={16} /></button>
         </div>
         <div className="flex-1 overflow-y-auto p-4">{children}</div>
@@ -171,7 +177,7 @@ export function RelTime({ at }: { at?: Timestamp }) {
   if (!at) return <span className="text-fg-subtle">—</span>;
   const date = new Date(Number(at.seconds) * 1000);
   const s = Math.round((Date.now() - date.getTime()) / 1000);
-  const text = s < 60 ? t("{n}s trước", { n: s }) : s < 3600 ? t("{n} phút trước", { n: Math.round(s / 60) }) : s < 86400 ? t("{n} giờ trước", { n: Math.round(s / 3600) }) : date.toLocaleString(locale());
+  const text = s < 0 ? date.toLocaleString(locale()) : s < 60 ? t("{n}s trước", { n: s }) : s < 3600 ? t("{n} phút trước", { n: Math.round(s / 60) }) : s < 86400 ? t("{n} giờ trước", { n: Math.round(s / 3600) }) : date.toLocaleString(locale());
   return <span title={date.toLocaleString(locale())}>{text}</span>;
 }
 
@@ -197,4 +203,4 @@ export { Logo, LogoMark } from "./Logo";
 export { DotField } from "./DotField";
 export { ThemeToggle, getTheme, setTheme, useTheme, type Theme } from "./theme";
 export { GitHubConnect, useGitHubStatus } from "./GitHub";
-export { useGitHubSettings } from "./GitHub";
+export { EMAIL_PATTERN, isEmail, isPersonName } from "./validate";

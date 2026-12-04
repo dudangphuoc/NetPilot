@@ -27,9 +27,14 @@ public sealed class AuthGrpcService(IMediator mediator, SignupPolicy signup, Mai
 
     public override async Task<RegisterResponse> Register(RegisterRequest request, ServerCallContext context)
     {
-        var created = await mediator.Send(new RegisterCommand(request.Email, request.Name, request.Password, request.InviteCode.Length > 0 ? request.InviteCode : null), context.CancellationToken);
-        var response = new RegisterResponse { UserId = created.UserId.ToString(), WorkspaceId = created.WorkspaceId.ToString(), VerificationRequired = created.VerificationRequired };
-        if (!created.VerificationRequired) response.ExpiresAt = (await Login(new LoginRequest { Email = request.Email, Password = request.Password }, context)).ExpiresAt;
+        var created = await mediator.Send(new RegisterCommand(request.Email, request.Name, request.Password, request.InviteCode.Length > 0 ? request.InviteCode : null,
+            request.ProjectInviteToken.Length > 0 ? request.ProjectInviteToken : null), context.CancellationToken);
+        var response = new RegisterResponse
+        {
+            UserId = created.UserId.ToString(), WorkspaceId = created.PendingApproval ? "" : created.WorkspaceId.ToString(),
+            VerificationRequired = created.VerificationRequired, PendingApproval = created.PendingApproval,
+        };
+        if (!created.VerificationRequired && !created.PendingApproval) response.ExpiresAt = (await Login(new LoginRequest { Email = request.Email, Password = request.Password }, context)).ExpiresAt;
         return response;
     }
 
@@ -87,6 +92,15 @@ public sealed class AuthGrpcService(IMediator mediator, SignupPolicy signup, Mai
     {
         await mediator.Send(new ResendVerificationCommand(request.Email), context.CancellationToken);
         return new ResendVerificationResponse();
+    }
+
+    public override async Task<GetProjectInviteResponse> GetProjectInvite(GetProjectInviteRequest request, ServerCallContext context)
+    {
+        var i = await mediator.Query(new Copilot.Modules.Tasks.Access.GetProjectInvitePreviewQuery(request.Token), context.CancellationToken);
+        return new GetProjectInviteResponse
+        {
+            ProjectName = i.ProjectName, ProjectKey = i.ProjectKey, Name = i.Name, Email = i.Email, Role = i.Role, ExpiresAt = Timestamp.FromDateTimeOffset(i.ExpiresAt),
+        };
     }
 
     public override async Task<GetInviteResponse> GetInvite(GetInviteRequest request, ServerCallContext context)

@@ -2,30 +2,33 @@ import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bot, Play } from "lucide-react";
 import { api, errorMessage } from "@copilot/client";
-import { Card, Empty, ErrorBox, PageHeader, RelTime, Skeleton, StatusBadge, t, useCan } from "@copilot/ui";
+import { Card, Empty, ErrorBox, PageHeader, RelTime, Skeleton, StatusBadge, t } from "@copilot/ui";
 import { BotChat } from "./ChatWidget";
 import { isProjectAdmin } from "./features";
 import { Markdown } from "./Markdown";
 import { useProject } from "./ProjectScope";
 import { botKinds } from "./ProjectSettingsBot";
+import { useProjectCan } from "./projectCan";
 
 const label = (kind: string) => t(botKinds.find((k) => k.key === kind)?.label ?? kind);
 
 export function BotPage() {
   const project = useProject();
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4">
+    <div className="page">
+      <div className="page-body">
       <PageHeader title={t("BOT")} actions={isProjectAdmin(project.myRole) && (
         <Link to="/p/$projectId/settings/$section" params={{ projectId: project.id, section: "bot" }} className="btn-ghost">{t("Cài đặt BOT")}</Link>
       )}>
         {t("BOT của {name} chạy bằng provider AI của project, đọc và cập nhật task qua plugin task.", { name: project.name })}
       </PageHeader>
-      <div className="grid gap-4 xl:grid-cols-[1fr_24rem]">
-        <div className="min-w-0 space-y-4">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="flex min-w-0 flex-col gap-4">
           <BotChat project={project} />
           <BotThread />
         </div>
         <BotJobs />
+      </div>
       </div>
     </div>
   );
@@ -33,7 +36,7 @@ export function BotPage() {
 
 function BotJobs() {
   const project = useProject();
-  const can = useCan();
+  const can = useProjectCan();
   const queries = useQueryClient();
   const jobs = useQuery({ queryKey: ["project-bot-jobs", project.id], queryFn: () => api.tasks.listProjectBotJobs({ projectId: project.id }) });
   const run = useMutation({

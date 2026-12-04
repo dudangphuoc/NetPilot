@@ -160,3 +160,9 @@ Mục đã sửa trong các vòng fix không ghi ở đây.
 | **TASK-45** | GitHub | Kiểm repo thuộc installation dừng ở 1000 repo ✅ đã sửa (5412a3e) | `GitHubClient.cs`, `SaveTaskGitHubRepo.cs` | `GET /repos/{o}/{r}/installation` bằng JWT của App, so id installation (không dùng `RepoAsync` bằng installation token vì repo public luôn đọc được) |
 | **TASK-46** | GitHub | Webhook đóng ý định trước phản hồi merge ⇒ `merge_sha` mãi NULL ✅ đã sửa (5412a3e) | `CompleteMerge.sql` | `FillMergeSha` ghi sha cho bản ghi `site` của chính ý định khi còn NULL |
 | **TASK-47** | Reports | File PDF mồ côi khi commit UoW lỗi sau khi exporter trả về ✅ đã sửa (5412a3e) | `PdfTaskExporter.cs` | `IAfterRollback` mới (chạy sau rollback trong `UnitOfWorkBehavior`) xoá file |
+| **TASK-48** | Tasks UI | Presence (ai đang xem project/task) chưa có (plan 12 D10) | `useProjectLive.ts`, `WatchProject` | Thêm sự kiện join/leave theo stream, không lưu DB |
+| **TASK-49** | Tasks | Bảng/cột/route cũ còn nguyên nhưng không đọc: `tasks_jira.connections.base_url/auth_email/secret`, `tasks_github.workspace_apps`, `workspace_settings`, `workspace_user_tokens`, `app_settings` (plan 13 D15–D16) | `db/tasks/*` | Migration gỡ sau một bản phát hành đã chạy migrator |
+| **TASK-50** | Tasks | Thông báo cá nhân (T28) chưa có | — | Thiết kế kênh in-app + mail |
+| **TASK-51** | Tasks UI | Nút Jira ở hàng header view, không trong menu "…" như plan 12 D5 (đổi có chủ đích ở 2825905) | `JiraImport.tsx`, `TaskList.tsx` | Giữ; cập nhật plan 12 nếu chốt |
+| **TASK-52** | Tasks UI | Role `read` thấy thuộc tính dạng control bị khoá (`disabled`) thay vì ẩn (plan 12 D12); không ghi được | `task/TaskProperties.tsx` | Đổi sang hiển thị chữ thuần nếu muốn đúng D12 |
+| **TASK-53** | Identity | Xoá user tay vướng FK `tasks.item_comments.author_user_id` (không `ON DELETE SET NULL`) | `db/tasks/202612110500_task_detail.sql` | Migration thêm `ON DELETE SET NULL` |

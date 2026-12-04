@@ -6,7 +6,6 @@ using Copilot.Data;
 using Copilot.Harness;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.GitHub.Api;
-using Copilot.Modules.Tasks.GitHub.App;
 using Copilot.Modules.Tasks.GitHub.Login;
 using Copilot.Modules.Tasks.GitHub.Merge;
 using Copilot.Modules.Tasks.GitHub.Persistence;
@@ -43,10 +42,8 @@ public static class TasksGitHubScenarios
 
     private static async Task<string?> Setup(RunsFixture f, TasksGitHubState s)
     {
-        var pem = f.GitHub.AppKey.ExportRSAPrivateKeyPem();
-        var memberApp = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(new SaveTaskGitHubProjectAppCommand(f.Workspace, FakeGitHub.AppId,
-            FakeGitHub.ClientId, pem, WebhookSecret, null)).AsTask()));
-        await f.As(f.Gina, m => m.Send(new SaveTaskGitHubProjectAppCommand(f.Workspace, FakeGitHub.AppId, FakeGitHub.ClientId, pem, WebhookSecret, null)).AsTask());
+        var memberApp = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(GitHubConnect.App(f, WebhookSecret)).AsTask()));
+        var global = await GitHubConnect.BindAsync(f, f.Workspace, GitHubConnect.App(f, WebhookSecret));
         var login = await ConnectAsync(f, f.Gina, "gina-gh");
         var memberRepo = await Throws<ForbiddenException>(() => f.As(f.Frank, m => m.Send(new SaveTaskGitHubRepoCommand(f.Workspace, FakeGitHub.Installation,
             FakeGitHub.Owner, FakeGitHub.Repo)).AsTask()));
@@ -59,10 +56,10 @@ public static class TasksGitHubScenarios
         var synced = await f.Get<GitHubWorkerSteps>().SyncNextRepoAsync(CancellationToken.None);
         var prs = await f.As(f.Frank, m => m.Query(new ListTaskPrsQuery(f.Workspace, item.Id)).AsTask());
         var repos = await f.As(f.Frank, m => m.Query(new ListTaskGitHubReposQuery(f.Workspace)).AsTask());
-        var status = await f.As(f.Gina, m => m.Query(new GetTaskGitHubProjectAppQuery(f.Workspace)).AsTask());
+        var status = await GitHubConnect.ViewAsync(f, f.Gina, global, instanceAdmin: true);
         s.PrId = prs.FirstOrDefault()?.Id ?? Guid.Empty;
-        return Expect(memberApp?.Reason == "IAM_PERMISSION_DENIED", $"member saved the app: {memberApp?.Reason ?? "allowed"}")
-            ?? Expect(login == "gina-gh" && status is { Configured: true, PrivateKeySaved: true, WebhookSecretSaved: true, UserLogin: "gina-gh" }, $"login {login}, status {status}")
+        return Expect(memberApp?.Reason == "TASKS_INTEGRATIONS_ADMIN", $"member saved the app: {memberApp?.Reason ?? "allowed"}")
+            ?? Expect(login == "gina-gh" && status is { Kind: "app", AppId: FakeGitHub.AppId, Projects: 1 }, $"login {login}, status {status}")
             ?? Expect(memberRepo?.Reason == "IAM_PERMISSION_DENIED", $"member saved a repo: {memberRepo?.Reason ?? "allowed"}")
             ?? Expect(repo.AllowedMethods.SequenceEqual(["merge", "squash"]) && repo.Owner == "acme", $"repo {repo.Owner}/{repo.Name} {string.Join(",", repo.AllowedMethods)}")
             ?? Expect(synced && prs is [{ Number: 1, LinkedBy: "auto", Checks: "success", Mergeable: true, State: "open" }],
@@ -140,9 +137,7 @@ public static class TasksGitHubScenarios
 
     private static async Task<string?> RefreshKept(RunsFixture f, TasksGitHubState s)
     {
-        var pem = f.GitHub.AppKey.ExportRSAPrivateKeyPem();
-        await f.As(f.Gina, m => m.Send(new SaveTaskGitHubProjectAppCommand(f.Workspace, FakeGitHub.AppId, FakeGitHub.ClientId, pem, WebhookSecret,
-            FakeGitHub.ClientSecret)).AsTask());
+        await GitHubConnect.BindAsync(f, f.Workspace, GitHubConnect.App(f, WebhookSecret, FakeGitHub.ClientSecret));
         await f.InScope(f.Gina, async sp =>
         {
             var now = sp.GetRequiredService<IClock>().UtcNow;

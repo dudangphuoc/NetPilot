@@ -6,23 +6,25 @@ import "google/protobuf/timestamp.proto";
 
 option csharp_namespace = "Copilot.Contracts.V1";
 
-// GitHub pull requests of tasks (C-57, W5, W10c, plan 11 D23): each workspace, in practice the hidden workspace of a project, reaches
-// GitHub either through its own GitHub App (mode app: installation tokens, merge as the person who clicks after their GitHub sign-in
-// with that App) or through its own personal access token (mode token: reads, reviews and merges run as the token owner, no sign-in).
-// Repos are bound per workspace, reviews come from GitHub or the site. Webhooks arrive on POST /api/webhooks/github/app/<workspace_id>
-// (App, checked with the App webhook secret of that workspace) or /hooks/github?workspace=<id> (token mode), HMAC X-Hub-Signature-256.
+// GitHub pull requests of tasks (C-57, plan 13 D12–D16): GitHub Apps (kind app) and personal access tokens (kind token) are entered once
+// per instance as global connections by instance or integrations administrators. A project binds one global connection, then picks
+// installations and repos from it. In kind app, merges run as the person who clicks after their GitHub sign-in with that App; in kind
+// token, reads, reviews and merges run as the token owner. Webhooks arrive on POST /api/webhooks/github/global/<global connection id>
+// (HMAC X-Hub-Signature-256 with the secret of that connection) and reach only workspaces bound to it with a repo of that name.
 // Linking, merging and reviewing a PR fire the project workflows pr_linked, pr_merged, review_approved and changes_requested.
 service TasksGitHubService {
-  // Project admin; which App the workspace uses, whether its secrets are saved and the caller's GitHub login. Secrets are never returned.
-  rpc GetTaskGitHubProjectApp(GetTaskGitHubProjectAppRequest) returns (GetTaskGitHubProjectAppResponse);
-  // Project admin; the secrets are sealed per workspace. An empty private key, webhook secret or client secret keeps the saved value.
-  rpc SaveTaskGitHubProjectApp(SaveTaskGitHubProjectAppRequest) returns (SaveTaskGitHubProjectAppResponse);
-  // Mode of the workspace (tasks.read); the token and webhook secret are never returned.
-  rpc GetTaskGitHubSettings(GetTaskGitHubSettingsRequest) returns (GetTaskGitHubSettingsResponse);
-  // tasks.admin; an empty token or webhook secret keeps the saved one.
-  rpc SaveTaskGitHubSettings(SaveTaskGitHubSettingsRequest) returns (SaveTaskGitHubSettingsResponse);
-  // tasks.admin. Token: GET /user and every bound repo with its write permission. App: a JWT and GET /app.
-  rpc TestTaskGitHubConnection(TestTaskGitHubConnectionRequest) returns (TestTaskGitHubConnectionResponse);
+  // Any signed-in user; only instance or integrations administrators see app_id, client_id, token_login and the number of projects.
+  rpc ListGlobalGitHubConnections(ListGlobalGitHubConnectionsRequest) returns (ListGlobalGitHubConnectionsResponse);
+  // Instance or integrations administrators (TASKS_INTEGRATIONS_ADMIN otherwise). Empty secrets on update keep the stored ones; kind never changes.
+  rpc SaveGlobalGitHubConnection(SaveGlobalGitHubConnectionRequest) returns (SaveGlobalGitHubConnectionResponse);
+  // TASKS_GITHUB_CONNECTION_IN_USE while a project is bound to it.
+  rpc DeleteGlobalGitHubConnection(DeleteGlobalGitHubConnectionRequest) returns (DeleteGlobalGitHubConnectionResponse);
+  // Token: GET /user. App: a JWT and GET /app.
+  rpc TestGlobalGitHubConnection(TestGlobalGitHubConnectionRequest) returns (TestGlobalGitHubConnectionResponse);
+  // Project read role: the bound connection and the caller's GitHub login through it.
+  rpc GetProjectGitHub(GetProjectGitHubRequest) returns (GetProjectGitHubResponse);
+  // Project admin role.
+  rpc SetProjectGitHub(SetProjectGitHubRequest) returns (SetProjectGitHubResponse);
   rpc StartTaskGitHubLogin(StartTaskGitHubLoginRequest) returns (StartTaskGitHubLoginResponse);
   rpc PollTaskGitHubLogin(PollTaskGitHubLoginRequest) returns (PollTaskGitHubLoginResponse);
   rpc ListTaskGitHubRepos(ListTaskGitHubReposRequest) returns (ListTaskGitHubReposResponse);
@@ -99,86 +101,93 @@ message TaskPrReview {
   google.protobuf.Timestamp submitted_at = 10;
 }
 
-message TaskGitHubProjectApp {
-  bool configured = 1;
-  string app_id = 2;
-  string client_id = 3;
-  bool private_key_saved = 4;
-  bool webhook_secret_saved = 5;
-  bool client_secret_saved = 6;
-  google.protobuf.Timestamp updated_at = 7;
-  // GitHub login of the caller through this App, empty when not connected.
-  string user_login = 8;
-  // Path of the App webhook on this server, for the Webhook URL of the GitHub App.
-  string webhook_path = 9;
+// Secrets (private key, client secret, token, webhook secret) are write-only: they are never returned.
+message GlobalGitHubConnection {
+  string id = 1;
+  string name = 2;
+  // app | token
+  string kind = 3;
+  // Empty for callers that are not instance or integrations administrators.
+  string app_id = 4;
+  string client_id = 5;
+  string token_login = 6;
+  bool client_secret_saved = 7;
+  // Webhook URL path for the GitHub App or the repo webhooks.
+  string webhook_path = 8;
+  int32 projects = 9;
+  google.protobuf.Timestamp updated_at = 10;
 }
 
-message GetTaskGitHubProjectAppRequest {
-  string workspace_id = 1;
+message ListGlobalGitHubConnectionsRequest {}
+
+message ListGlobalGitHubConnectionsResponse {
+  repeated GlobalGitHubConnection connections = 1;
 }
 
-message GetTaskGitHubProjectAppResponse {
-  TaskGitHubProjectApp app = 1;
-}
-
-message SaveTaskGitHubProjectAppRequest {
-  string workspace_id = 1;
-  string app_id = 2;
-  string client_id = 3;
-  string private_key_pem = 4;
-  // 16–256 characters.
-  string webhook_secret = 5;
+message SaveGlobalGitHubConnectionRequest {
+  // Empty = create.
+  string id = 1;
+  string name = 2;
+  // app | token; ignored on update.
+  string kind = 3;
+  string app_id = 4;
+  string client_id = 5;
+  string private_key_pem = 6;
   // Needed to refresh expiring user tokens; optional.
-  string client_secret = 6;
+  string client_secret = 7;
+  // ghp_… or github_pat_…
+  string token = 8;
+  // 16–256 characters.
+  string webhook_secret = 9;
 }
 
-message SaveTaskGitHubProjectAppResponse {
-  TaskGitHubProjectApp app = 1;
+message SaveGlobalGitHubConnectionResponse {
+  string id = 1;
 }
 
-message TaskGitHubSettings {
-  // app | token
-  string mode = 1;
-  bool token_saved = 2;
-  // GitHub login that owns the token; merges and reviews in token mode run as this account.
-  string token_login = 3;
-  bool webhook_secret_saved = 4;
-  google.protobuf.Timestamp updated_at = 5;
+message DeleteGlobalGitHubConnectionRequest {
+  string id = 1;
 }
 
-message GetTaskGitHubSettingsRequest {
-  string workspace_id = 1;
+message DeleteGlobalGitHubConnectionResponse {}
+
+message TestGlobalGitHubConnectionRequest {
+  string id = 1;
 }
 
-message GetTaskGitHubSettingsResponse {
-  TaskGitHubSettings settings = 1;
-}
-
-message SaveTaskGitHubSettingsRequest {
-  string workspace_id = 1;
-  // app | token
-  string mode = 2;
-  // ghp_… or github_pat_…; empty keeps the saved token.
-  string token = 3;
-  // 16–256 characters; empty keeps the saved secret.
-  string webhook_secret = 4;
-}
-
-message SaveTaskGitHubSettingsResponse {
-  TaskGitHubSettings settings = 1;
-}
-
-message TestTaskGitHubConnectionRequest {
-  string workspace_id = 1;
-}
-
-message TestTaskGitHubConnectionResponse {
+message TestGlobalGitHubConnectionResponse {
   bool ok = 1;
-  string mode = 2;
+  string kind = 2;
   // Token owner login (token) or App slug (app).
   string account = 3;
   repeated string problems = 4;
 }
+
+message ProjectGitHub {
+  // Empty while the project is not bound.
+  string global_connection_id = 1;
+  string name = 2;
+  // app | token
+  string kind = 3;
+  // GitHub login of the caller through the bound App, empty when not connected.
+  string user_login = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+message GetProjectGitHubRequest {
+  string project_id = 1;
+}
+
+message GetProjectGitHubResponse {
+  ProjectGitHub github = 1;
+}
+
+message SetProjectGitHubRequest {
+  string project_id = 1;
+  string global_connection_id = 2;
+}
+
+message SetProjectGitHubResponse {}
 
 message StartTaskGitHubLoginRequest {
   // The sign-in uses the GitHub App of this workspace and is kept for it only.

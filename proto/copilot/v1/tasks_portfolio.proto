@@ -1,0 +1,202 @@
+syntax = "proto3";
+
+package copilot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Copilot.Contracts.V1";
+
+// Cross-project overview (plan 13 D28-D31). Every call starts from the projects the caller is a member of; project_ids outside that set
+// are dropped without an error, empty project_ids means all of them. An API key bound to a workspace sees nothing.
+service TasksPortfolioService {
+  rpc ListPortfolioProjects(ListPortfolioProjectsRequest) returns (ListPortfolioProjectsResponse);
+  rpc ListPortfolioMembers(ListPortfolioMembersRequest) returns (ListPortfolioMembersResponse);
+  rpc BulkInvite(BulkInviteRequest) returns (BulkInviteResponse);
+  rpc BulkSetRole(BulkSetRoleRequest) returns (BulkSetRoleResponse);
+  rpc BulkRemove(BulkRemoveRequest) returns (BulkRemoveResponse);
+  rpc ListPortfolioItems(ListPortfolioItemsRequest) returns (ListPortfolioItemsResponse);
+  rpc GetPortfolioPerformance(GetPortfolioPerformanceRequest) returns (GetPortfolioPerformanceResponse);
+  rpc ExportPortfolioPerformanceCsv(ExportPortfolioPerformanceCsvRequest) returns (ExportPortfolioPerformanceCsvResponse);
+  rpc ExportPortfolioPerformancePdf(ExportPortfolioPerformancePdfRequest) returns (ExportPortfolioPerformancePdfResponse);
+}
+
+message PortfolioProject {
+  string project_id = 1;
+  string workspace_id = 2;
+  string key = 3;
+  string name = 4;
+  // owner, admin, write or read: the caller's role.
+  string role = 5;
+  bool closed = 6;
+}
+
+message ListPortfolioProjectsRequest {}
+
+message ListPortfolioProjectsResponse {
+  repeated PortfolioProject projects = 1;
+}
+
+// One person in one project the caller administers (role admin or owner).
+message PortfolioMember {
+  string user_id = 1;
+  string name = 2;
+  string email = 3;
+  // active, pending or offboarded.
+  string status = 4;
+  string project_id = 5;
+  string project_key = 6;
+  string project_name = 7;
+  string role = 8;
+  google.protobuf.Timestamp added_at = 9;
+}
+
+message ListPortfolioMembersRequest {
+  bool include_closed = 1;
+}
+
+message ListPortfolioMembersResponse {
+  repeated PortfolioMember members = 1;
+}
+
+// One (person, project) pair a bulk call touched or skipped. reason is set on skipped entries: owner, not_member or already_member.
+message PortfolioBulkEntry {
+  string project_id = 1;
+  string user_id = 2;
+  string email = 3;
+  string reason = 4;
+}
+
+message PortfolioInvitee {
+  string name = 1;
+  string email = 2;
+}
+
+// Creates one invite per (invitee, project); nobody is added directly. A bad name or email fails the whole call with the row index.
+// Every project must have the caller as admin or owner, otherwise TASKS_PROJECT_ROLE and nothing is written.
+message BulkInviteRequest {
+  repeated PortfolioInvitee invitees = 1;
+  repeated string project_ids = 2;
+  string role = 3;
+}
+
+message BulkInviteResponse {
+  repeated PortfolioBulkEntry applied = 1;
+  repeated PortfolioBulkEntry skipped = 2;
+}
+
+// Changes the role of existing members only; the owner is never changed.
+message BulkSetRoleRequest {
+  repeated string user_ids = 1;
+  repeated string project_ids = 2;
+  string role = 3;
+}
+
+message BulkSetRoleResponse {
+  repeated PortfolioBulkEntry applied = 1;
+  repeated PortfolioBulkEntry skipped = 2;
+}
+
+// Removes members; the owner is returned in skipped.
+message BulkRemoveRequest {
+  repeated string user_ids = 1;
+  repeated string project_ids = 2;
+}
+
+message BulkRemoveResponse {
+  repeated PortfolioBulkEntry applied = 1;
+  repeated PortfolioBulkEntry skipped = 2;
+}
+
+message PortfolioItem {
+  string id = 1;
+  string project_id = 2;
+  string project_key = 3;
+  string key = 4;
+  string title = 5;
+  string status = 6;
+  string status_category = 7;
+  string assignee_user_id = 8;
+  string assignee_name = 9;
+  google.protobuf.Timestamp due_at = 10;
+  string health = 11;
+  google.protobuf.Timestamp updated_at = 12;
+  // The caller may move the item (role write or higher in its project).
+  bool writable = 13;
+}
+
+// At most 2000 items, newest change first.
+message ListPortfolioItemsRequest {
+  repeated string project_ids = 1;
+  // "me", a user id, or empty for everyone.
+  string assignee = 2;
+  // A status name or a status category; empty for every status.
+  string status = 3;
+  // A Health option name; empty for any.
+  string health = 4;
+  google.protobuf.Timestamp due_before = 5;
+  google.protobuf.Timestamp due_after = 6;
+}
+
+message ListPortfolioItemsResponse {
+  repeated PortfolioItem items = 1;
+}
+
+// group: "person" (assignee) or "team" (project). period: "week" (ISO week, UTC) or "sprint". from/to: YYYY-MM-DD, to exclusive,
+// at most 26 weeks; empty to = tomorrow, empty from = 4 weeks before to.
+message GetPortfolioPerformanceRequest {
+  string group = 1;
+  string period = 2;
+  string from = 3;
+  string to = 4;
+  repeated string project_ids = 5;
+}
+
+// One group in one period. throughput: items closed; cycle_time_median_hours: first move out of Todo to close; on_time_rate: share of
+// closed items with a Commitment date (first value set) closed on or before it, on_time_sample how many had one; qa_rework: reopens
+// plus changes-requested rounds of PRs merged in the period (period "week" only).
+message PortfolioPerformanceRow {
+  string group_key = 1;
+  string group_name = 2;
+  string period_key = 3;
+  string period_start = 4;
+  int32 throughput = 5;
+  double cycle_time_median_hours = 6;
+  double on_time_rate = 7;
+  int32 on_time_sample = 8;
+  int32 qa_rework = 9;
+}
+
+// Open items with Health At risk or Late per group; median_age_days counts from the last Health change.
+message PortfolioBlockers {
+  string group_key = 1;
+  string group_name = 2;
+  int32 open_blocked = 3;
+  double median_age_days = 4;
+}
+
+message GetPortfolioPerformanceResponse {
+  repeated PortfolioPerformanceRow rows = 1;
+  repeated PortfolioBlockers blockers = 2;
+  string from = 3;
+  string to = 4;
+}
+
+message ExportPortfolioPerformanceCsvRequest {
+  GetPortfolioPerformanceRequest filter = 1;
+}
+
+message ExportPortfolioPerformanceCsvResponse {
+  string file_name = 1;
+  bytes content = 2;
+}
+
+// Renders the performance preset as a PDF through the tasks-reports sandbox; the file is stored in the first project's workspace.
+message ExportPortfolioPerformancePdfRequest {
+  GetPortfolioPerformanceRequest filter = 1;
+}
+
+message ExportPortfolioPerformancePdfResponse {
+  string file_id = 1;
+  string file_name = 2;
+  string content_type = 3;
+}

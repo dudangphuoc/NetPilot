@@ -3,10 +3,11 @@ import { useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Sparkles } from "lucide-react";
 import { api, errorMessage, type TaskRelease, type TaskReleaseDocument } from "@copilot/client";
-import { Card, ConfirmDialog, ErrorBox, Field, RelTime, Skeleton, Tabs, t, useCan, useWorkspaceId } from "@copilot/ui";
+import { Card, ConfirmDialog, ErrorBox, Field, RelTime, Skeleton, Tabs, t, useWorkspaceId } from "@copilot/ui";
 import { Markdown } from "./Markdown";
-import { MarkdownEditor } from "./MarkdownEditor";
+import { RichTextEditor } from "./editor/RichTextEditor";
 import { useProject } from "./ProjectScope";
+import { useProjectCan } from "./projectCan";
 
 export type ReleaseKind = { key: string; label: string };
 
@@ -38,7 +39,7 @@ export function ReleaseDocuments({ release, kinds }: { release: TaskRelease; kin
 
 export function ReleaseMeta({ release }: { release: TaskRelease }) {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const reload = useReleaseReload(release);
   const [title, setTitle] = useState(release.title);
   const [notes, setNotes] = useState(release.manualNotes);
@@ -84,7 +85,7 @@ function useReleaseReload(release: TaskRelease) {
 
 function DraftDocs({ release, kinds, docs, tab }: { release: TaskRelease; kinds: ReleaseKind[]; docs: TaskReleaseDocument[]; tab: string }) {
   const ws = useWorkspaceId();
-  const can = useCan();
+  const can = useProjectCan();
   const reload = useReleaseReload(release);
   const saved = bodiesOf(kinds, docs);
   const [bodies, setBodies] = useState<Bodies>(saved);
@@ -118,7 +119,7 @@ function DraftDocs({ release, kinds, docs, tab }: { release: TaskRelease; kinds:
   return <>
     <ErrorBox error={error ? errorMessage(error) : null} />
     <fieldset disabled={!writable || busy} className="space-y-3">
-      <MarkdownEditor value={bodies[tab] ?? ""} onChange={(v) => setBodies((b) => ({ ...b, [tab]: v }))} tall />
+      <RichTextEditor value={bodies[tab] ?? ""} onChange={(v) => setBodies((b) => ({ ...b, [tab]: v }))} tall />
       {doc?.updatedAt && <div className="text-xs text-fg-subtle">{t("Cập nhật")} <RelTime at={doc.updatedAt} /></div>}
       <div className="flex flex-wrap items-end gap-2">
         <div className="min-w-48 flex-1"><Field label={t("Yêu cầu thêm cho Copilot (tuỳ chọn)")}><input className="input" value={instructions} onChange={(e) => setInstructions(e.target.value)} /></Field></div>
@@ -127,7 +128,7 @@ function DraftDocs({ release, kinds, docs, tab }: { release: TaskRelease; kinds:
       </div>
     </fieldset>
     {draft.isPending && <div className="mt-2 text-xs text-fg-subtle">{t("Copilot đang soạn…")}</div>}
-    {!draft.isPending && dirty && <div className="mt-2 text-xs text-fg-subtle">{t("Nhờ Copilot soạn sẽ thay nội dung hiện tại.")}</div>}
+    {!draft.isPending && dirty && <div className="mt-2 text-xs text-warning">{t("Nhờ Copilot soạn sẽ thay nội dung hiện tại.")}</div>}
     <div className="mt-3 flex flex-wrap justify-end gap-2">
       <button className="btn-ghost" disabled={!writable || !dirty || busy} onClick={() => setBodies(saved)}>{t("Huỷ")}</button>
       <button className="btn-primary" disabled={!writable || !dirty || busy} onClick={() => save.mutate()}>{t("Lưu nháp")}</button>

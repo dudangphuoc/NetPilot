@@ -1,0 +1,52 @@
+import { timestampDate } from "@bufbuild/protobuf/wkt";
+import type { ProjectField, TaskItem, TaskSprint } from "@copilot/client";
+import { t } from "@copilot/ui";
+import { iterationField, sprintStateLabel, useSprints } from "../SprintData";
+import { fieldValue, useFields, usePeople } from "../taskData";
+import { PropertyRow } from "./PropertyRow";
+
+const SHOWN = new Set<string>(["number", "date", "text", "single_select"]);
+
+function Value({ text }: { text?: string }) {
+  return <div className="flex min-h-8 items-center text-sm">{text || <span className="text-fg-subtle">—</span>}</div>;
+}
+
+function hours(item: TaskItem): string {
+  return item.estimateSeconds !== undefined ? String(Math.round((item.estimateSeconds / 3600) * 100) / 100) : "";
+}
+
+function customValue(item: TaskItem, field: ProjectField): string {
+  const v = fieldValue(item, field.id);
+  if (!v) return "";
+  if (field.kind === "single_select") return field.options.find((o) => o.id === v.optionId)?.name ?? "";
+  if (field.kind === "number") return v.numberValue !== undefined ? String(v.numberValue) : "";
+  return field.kind === "date" ? v.dateValue ?? "" : v.textValue ?? "";
+}
+
+function sprintText(sprints: TaskSprint[], item: TaskItem): string {
+  const s = sprints.find((x) => x.id === item.sprintId);
+  return s ? `${s.name} · ${sprintStateLabel(s.state)}` : t("Backlog");
+}
+
+export function TaskPropertiesView({ item, projectId, skip }: { item: TaskItem; projectId: string; skip: (f: ProjectField) => boolean }) {
+  const { fields } = useFields(projectId);
+  const { sprints } = useSprints(projectId);
+  const { name } = usePeople();
+  const custom = fields.filter((f) => SHOWN.has(f.kind) && !skip(f));
+  return (
+    <section className="card" aria-label={t("Thuộc tính")}>
+      <div className="grid grid-cols-[minmax(6rem,auto)_minmax(0,1fr)] gap-x-3 gap-y-2">
+        <PropertyRow label={t("Trạng thái")}><Value text={item.status} /></PropertyRow>
+        <PropertyRow label={t("Người làm")}><Value text={item.assigneePersonId ? name(item.assigneePersonId) : ""} /></PropertyRow>
+        <PropertyRow label={iterationField(fields)?.name ?? t("Iteration")}><Value text={sprintText(sprints, item)} /></PropertyRow>
+        <PropertyRow label={t("Độ ưu tiên")}><Value text={item.priority} /></PropertyRow>
+        <PropertyRow label={t("Hạn")}><Value text={item.dueAt ? timestampDate(item.dueAt).toISOString().slice(0, 10) : ""} /></PropertyRow>
+        <PropertyRow label={t("Ước lượng (giờ)")}><Value text={hours(item)} /></PropertyRow>
+        <PropertyRow label={t("Story point")}><Value text={item.storyPoints !== undefined ? String(item.storyPoints) : ""} /></PropertyRow>
+        <PropertyRow label={t("Nhãn")}><Value text={item.labels.join(", ")} /></PropertyRow>
+        {custom.map((f) => <PropertyRow key={f.id} label={f.name}><Value text={customValue(item, f)} /></PropertyRow>)}
+        <PropertyRow label={t("Task cha")}><Value text={item.parentId ? t("Có") : ""} /></PropertyRow>
+      </div>
+    </section>
+  );
+}

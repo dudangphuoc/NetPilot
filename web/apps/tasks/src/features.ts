@@ -2,33 +2,66 @@ export type ProjectRole = "owner" | "admin" | "write" | "read";
 
 export type Section = { to: string; label: string; admin?: boolean };
 
-export const sections: Section[] = [
+export const mainSections: Section[] = [
   { to: "", label: "Task" },
   { to: "prs", label: "PR" },
-  { to: "history", label: "Lịch sử" },
   { to: "insights", label: "Insights" },
   { to: "releases", label: "Release" },
   { to: "bot", label: "BOT" },
-  { to: "templates", label: "Template" },
-  { to: "stats", label: "Thống kê" },
-  { to: "settings", label: "Cài đặt" },
 ];
 
-export const settingsSections = ["general", "access", "fields", "workflows", "integrations", "ai", "bot", "knowledge", "mcp"] as const;
+export const moreSections: Section[] = [
+  { to: "reports", label: "Layout báo cáo" },
+  { to: "history", label: "Lịch sử" },
+];
+
+export const settings: Section = { to: "settings", label: "Cài đặt", admin: true };
+
+export const settingsSections = ["general", "members", "fields", "workflows", "jira", "github", "ai", "bot", "knowledge", "mcp"] as const;
 
 export type SettingsSection = (typeof settingsSections)[number];
 
 export const settingsLabels: Record<SettingsSection, string> = {
-  general: "Chung",
-  access: "Quyền truy cập",
+  general: "Thông tin chung",
+  members: "Thành viên",
   fields: "Trường",
   workflows: "Workflow",
-  integrations: "Jira và GitHub",
+  jira: "Jira",
+  github: "GitHub",
   ai: "Provider AI",
   bot: "BOT",
   knowledge: "Tri thức",
   mcp: "MCP",
 };
+
+export const overviewSections = ["items", "members", "performance", "quality", "reports", "templates", "connections"] as const;
+
+export type OverviewSection = (typeof overviewSections)[number];
+
+export const overviewLabels: Record<OverviewSection, string> = {
+  items: "Task",
+  members: "Thành viên",
+  performance: "Hiệu suất",
+  quality: "Chất lượng",
+  reports: "Báo cáo hợp nhất",
+  templates: "Mẫu",
+  connections: "Kết nối",
+};
+
+export const meSections = ["appearance", "layout", "github", "invites"] as const;
+
+export type MeSection = (typeof meSections)[number];
+
+export const meLabels: Record<MeSection, string> = {
+  appearance: "Giao diện",
+  layout: "Bố cục",
+  github: "Tài khoản GitHub",
+  invites: "Lời mời",
+};
+
+export function isIntegrationsAdmin(me: { isInstanceAdmin: boolean; integrationsAdmin?: boolean }): boolean {
+  return me.isInstanceAdmin || !!me.integrationsAdmin;
+}
 
 const grants: Record<ProjectRole, string[]> = {
   owner: ["*"],

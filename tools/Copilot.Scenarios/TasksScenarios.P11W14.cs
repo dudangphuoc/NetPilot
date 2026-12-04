@@ -3,7 +3,6 @@ using Copilot.Harness.Testing;
 using Copilot.Modules.Providers.Connections;
 using Copilot.Modules.Providers.Persistence;
 using Copilot.Modules.Providers.Runtime;
-using Copilot.Modules.Tasks.Access;
 using Copilot.Modules.Tasks.Ai;
 using Copilot.Modules.Tasks.Bot;
 using Copilot.Modules.Tasks.Items;
@@ -28,10 +27,11 @@ public static class TasksP11W14Scenarios
     {
         var p = await CreateAsync(f, "Dự án BOT");
         var previous = f.Model.Current;
+        List<Guid> created = [];
         try
         {
-            var connection = await f.As(f.Frank, m => m.Send(new CreateConnectionCommand(OwnerKind.Workspace, p.WorkspaceId, "Project bot", ProviderProtocol.Chat,
-                ProviderType.OpenAiCompatible, "https://openai.test/v1", "sk-proj-bot1", "m")).AsTask());
+            var connection = await ConnectAsync(f, "sk-proj-bot1");
+            created.Add(connection);
             await f.As(f.Frank, m => m.Send(new SetProjectAiCommand(p.Id, connection, "m")).AsTask());
             var item = await f.As(f.Frank, m => m.Send(new CreateTaskItemCommand(p.WorkspaceId, "Việc cho BOT", "", p.Id, null, null, null, null, null, null, null, []))
                 .AsTask());
@@ -55,7 +55,7 @@ public static class TasksP11W14Scenarios
         finally
         {
             f.Model.Current = previous;
-            await DeleteAsync(f, p);
+            await DeleteAsync(f, p, created);
         }
     }
 
@@ -63,10 +63,12 @@ public static class TasksP11W14Scenarios
     {
         var p = await CreateAsync(f, "Dự án BOT hai kết nối");
         var previous = f.Model.Current;
+        List<Guid> created = [];
         try
         {
-            await ConnectAsync(f, p, "sk-proj-b777");
-            var chosen = await ConnectAsync(f, p, "sk-proj-a888");
+            created.Add(await ConnectAsync(f, "sk-proj-b777"));
+            var chosen = await ConnectAsync(f, "sk-proj-a888");
+            created.Add(chosen);
             await f.As(f.Frank, m => m.Send(new SetProjectAiCommand(p.Id, chosen, "m")).AsTask());
             f.Model.Current = new ByokChatClient(f.Get<ConnectionResolver>(), f.Get<ChatClientFactory>(), f.Get<CircuitBreaker>(), f.Get<RateGate>(),
                 f.Get<UsageRecorder>(), null);
@@ -80,13 +82,13 @@ public static class TasksP11W14Scenarios
         finally
         {
             f.Model.Current = previous;
-            await DeleteAsync(f, p);
+            await DeleteAsync(f, p, created);
         }
     }
 
-    private static Task<Guid> ConnectAsync(RunsFixture f, ProjectDetailRow p, string key) =>
-        f.As(f.Frank, m => m.Send(new CreateConnectionCommand(OwnerKind.Workspace, p.WorkspaceId, "Project " + key[^4..], ProviderProtocol.Chat,
-            ProviderType.OpenAiCompatible, "https://openai.test/v1", key, "m")).AsTask());
+    private static Task<Guid> ConnectAsync(RunsFixture f, string key) =>
+        f.As(f.Gina, m => m.Send(new CreateConnectionCommand(OwnerKind.Instance, null, "Project " + key[^4..] + " " + Guid.CreateVersion7().ToString("N")[^6..],
+            ProviderProtocol.Chat, ProviderType.OpenAiCompatible, "https://openai.test/v1", key, "m")).AsTask(), instanceAdmin: true);
 
     private static async Task<string?> Missing(RunsFixture f)
     {
@@ -106,7 +108,7 @@ public static class TasksP11W14Scenarios
         var p = await CreateAsync(f, "Dự án BOT lịch");
         try
         {
-            await f.As(f.Frank, m => m.Send(new SetProjectMemberCommand(p.Id, "erin@copilot.local", "write")).AsTask());
+            await ProjectJoin.AddMemberAsync(f, f.Frank, f.Erin, p.Id, "erin@copilot.local", "write");
             var job = await f.As(f.Frank, m => m.Send(new SaveProjectBotJobCommand(p.Id, "daily_digest", "0 8 * * *", "Asia/Ho_Chi_Minh", true, null)).AsTask());
             var denied = await Throws<ForbiddenException>(() => f.As(f.Erin, m => m.Send(new SaveProjectBotJobCommand(p.Id, "triage", "0 8 * * *", null, true, null)).AsTask()));
             var tooOften = await Throws<ValidationException>(() => f.As(f.Frank, m => m.Send(new SaveProjectBotJobCommand(p.Id, "triage", "* * * * *", null, true, null)).AsTask()));
@@ -132,8 +134,11 @@ public static class TasksP11W14Scenarios
         return await f.As(f.Frank, m => m.Send(new CreateTaskProjectCommand(key, name, "", "kanban")).AsTask());
     }
 
-    private static async Task DeleteAsync(RunsFixture f, ProjectDetailRow p) =>
+    private static async Task DeleteAsync(RunsFixture f, ProjectDetailRow p, List<Guid>? connections = null)
+    {
         await f.As(f.Frank, m => m.Send(new DeleteTaskProjectCommand(p.Id)).AsTask());
+        foreach (var c in connections ?? []) await f.As(f.Gina, m => m.Send(new DeleteConnectionCommand(c)).AsTask(), instanceAdmin: true);
+    }
 
     private static async Task<long> CountAsync(RunsFixture f, string sql, object id)
     {

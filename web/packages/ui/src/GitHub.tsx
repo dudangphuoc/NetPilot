@@ -5,28 +5,18 @@ import { api, errorMessage, type StartTaskGitHubLoginResponse } from "@copilot/c
 import { t } from "./i18n";
 import { useWorkspaceId } from "./session";
 
-export function useGitHubStatus() {
-  const ws = useWorkspaceId();
+export function useGitHubStatus(projectId: string) {
   return useQuery({
-    queryKey: ["task-github-status", ws],
-    queryFn: async () => (await api.tasksGitHub.getTaskGitHubProjectApp({ workspaceId: ws })).app,
-    enabled: !!ws,
+    queryKey: ["task-github-status", projectId],
+    queryFn: async () => (await api.tasksGitHub.getProjectGitHub({ projectId })).github,
+    enabled: !!projectId,
     staleTime: 30_000,
   });
 }
 
-export function useGitHubSettings(on = true) {
-  const ws = useWorkspaceId();
-  return useQuery({
-    queryKey: ["task-github-settings", ws],
-    queryFn: () => api.tasksGitHub.getTaskGitHubSettings({ workspaceId: ws }),
-    enabled: !!ws && on,
-    staleTime: 30_000,
-  });
-}
-
-export function GitHubConnect({ label }: { label?: string }) {
-  const ws = useWorkspaceId();
+export function GitHubConnect({ label, workspaceId }: { label?: string; workspaceId?: string }) {
+  const current = useWorkspaceId();
+  const ws = workspaceId ?? current;
   const queries = useQueryClient();
   const [flow, setFlow] = useState<StartTaskGitHubLoginResponse | null>(null);
   const [status, setStatus] = useState("");
@@ -42,7 +32,7 @@ export function GitHubConnect({ label }: { label?: string }) {
       api.tasksGitHub.pollTaskGitHubLogin({ loginId: flow.loginId }).then(async (r) => {
         if (r.status === "pending") { setTick((n) => n + 1); return; }
         setStatus(r.status);
-        if (r.status === "connected") await queries.invalidateQueries({ queryKey: ["task-github-status", ws] });
+        if (r.status === "connected") await queries.invalidateQueries({ queryKey: ["task-github-status"] });
       }, (e: unknown) => { setError(errorMessage(e)); setStatus("error"); });
     }, Math.max(flow.intervalSeconds, 2) * 1000);
     return () => clearTimeout(timer);

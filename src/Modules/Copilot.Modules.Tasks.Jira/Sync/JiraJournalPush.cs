@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Copilot.Modules.Tasks.Jira.Sync;
 
-public sealed class JiraJournalPush(JiraTransactions tx, ILogger<JiraJournalPush> log)
+public sealed class JiraJournalPush(JiraTransactions tx, JiraCommentPush edits, ILogger<JiraJournalPush> log)
 {
     public const int MaxComment = 32_000;
     private const int Rounds = 20;
@@ -23,12 +23,14 @@ public sealed class JiraJournalPush(JiraTransactions tx, ILogger<JiraJournalPush
             foreach (var w in worklogs) await WorklogAsync(client, workspaceId, jiraId, w, ct);
             pushed += comments.Count + worklogs.Count;
         }
-        return pushed;
+        return pushed + await edits.PushAsync(client, workspaceId, itemId, jiraId, ct);
     }
 
-    public static string CommentBody(CommentRow c)
+    public static string CommentBody(CommentRow c) => CommentBody(c.Body, c.AuthorName);
+
+    public static string CommentBody(string text, string? author)
     {
-        var body = c.AuthorName is { Length: > 0 } name ? $"{name} (Copilot):\n\n{c.Body}" : c.Body;
+        var body = author is { Length: > 0 } name ? $"{name} (Copilot):\n\n{text}" : text;
         if (body.Length <= MaxComment) return body;
         var cut = char.IsHighSurrogate(body[MaxComment - 2]) ? MaxComment - 2 : MaxComment - 1;
         return body[..cut] + "…";

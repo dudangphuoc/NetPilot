@@ -17,6 +17,158 @@ service TasksReportsService {
   rpc PreviewTaskTemplateSection(PreviewTaskTemplateSectionRequest) returns (PreviewTaskTemplateSectionResponse);
   rpc ExportTaskPdf(ExportTaskPdfRequest) returns (ExportTaskPdfResponse);
   rpc ExportTaskProjectReport(ExportTaskProjectReportRequest) returns (ExportTaskProjectReportResponse);
+  rpc ListReportLayouts(ListReportLayoutsRequest) returns (ListReportLayoutsResponse);
+  rpc GetReportLayout(GetReportLayoutRequest) returns (GetReportLayoutResponse);
+  rpc SaveReportLayout(SaveReportLayoutRequest) returns (SaveReportLayoutResponse);
+  rpc DeleteReportLayout(DeleteReportLayoutRequest) returns (DeleteReportLayoutResponse);
+  rpc ListReportLayoutPresets(ListReportLayoutPresetsRequest) returns (ListReportLayoutPresetsResponse);
+  rpc RenderReportLayout(RenderReportLayoutRequest) returns (RenderReportLayoutResponse);
+  rpc ExportReportLayoutPdf(ExportReportLayoutPdfRequest) returns (ExportReportLayoutPdfResponse);
+  rpc ListReportSnapshots(ListReportSnapshotsRequest) returns (ListReportSnapshotsResponse);
+  rpc SetReportSnapshotPublished(SetReportSnapshotPublishedRequest) returns (SetReportSnapshotPublishedResponse);
+  rpc ImportReportLayout(ImportReportLayoutRequest) returns (ImportReportLayoutResponse);
+}
+
+// Plan 13 D33: a declarative report layout. Every save is a new version of layout_key; reads return the latest version.
+// scope: project | overview. An empty project_id in requests means the caller's own overview layouts.
+message ReportLayout {
+  string id = 1;
+  string layout_key = 2;
+  int32 version = 3;
+  string name = 4;
+  // JSON of schema 1 (D34).
+  string body_json = 5;
+  bool is_template = 6;
+  string scope = 7;
+  google.protobuf.Timestamp created_at = 8;
+  string project_id = 9;
+}
+
+message ReportLayoutPreset {
+  string key = 1;
+  string name = 2;
+  string body_json = 3;
+}
+
+// Plan 13 D38: the item state of one exported period, used by the "changes" source of the next period.
+message ReportSnapshot {
+  string id = 1;
+  string layout_key = 2;
+  // YYYY-MM-DD
+  string period_start = 3;
+  // YYYY-MM-DD
+  string period_end = 4;
+  bool published = 5;
+  google.protobuf.Timestamp published_at = 6;
+  google.protobuf.Timestamp created_at = 7;
+}
+
+message ListReportLayoutsRequest {
+  string project_id = 1;
+  // Shared templates of every project the caller belongs to plus the caller's own.
+  bool templates_only = 2;
+}
+
+message ListReportLayoutsResponse {
+  repeated ReportLayout layouts = 1;
+}
+
+message GetReportLayoutRequest {
+  string project_id = 1;
+  string layout_key = 2;
+}
+
+message GetReportLayoutResponse {
+  ReportLayout layout = 1;
+}
+
+// Needs the write role. Empty layout_key creates a new layout.
+message SaveReportLayoutRequest {
+  string project_id = 1;
+  string layout_key = 2;
+  string name = 3;
+  string body_json = 4;
+  bool is_template = 5;
+}
+
+message SaveReportLayoutResponse {
+  ReportLayout layout = 1;
+}
+
+// Deletes every version. Needs the write role.
+message DeleteReportLayoutRequest {
+  string project_id = 1;
+  string layout_key = 2;
+}
+
+message DeleteReportLayoutResponse {}
+
+message ListReportLayoutPresetsRequest {}
+
+message ListReportLayoutPresetsResponse {
+  repeated ReportLayoutPreset presets = 1;
+}
+
+message RenderReportLayoutRequest {
+  string project_id = 1;
+  string body_json = 2;
+  // YYYY-MM-DD; empty: the latest Sunday (UTC).
+  string period_end = 3;
+  // 7 or 14; 0 means 7.
+  int32 period_days = 4;
+  // Adds the click script that posts {blockId} to the parent frame.
+  bool preview = 5;
+}
+
+message RenderReportLayoutResponse {
+  string html = 1;
+  string css = 2;
+  repeated string warnings = 3;
+}
+
+// Needs the write role. snapshot = true also stores the period snapshot.
+message ExportReportLayoutPdfRequest {
+  string project_id = 1;
+  string layout_key = 2;
+  string period_end = 3;
+  int32 period_days = 4;
+  bool snapshot = 5;
+}
+
+message ExportReportLayoutPdfResponse {
+  string file_id = 1;
+  string file_name = 2;
+  string content_type = 3;
+  repeated string warnings = 4;
+}
+
+message ListReportSnapshotsRequest {
+  string project_id = 1;
+}
+
+message ListReportSnapshotsResponse {
+  repeated ReportSnapshot snapshots = 1;
+}
+
+// Needs the write role in the snapshot's project.
+message SetReportSnapshotPublishedRequest {
+  string snapshot_id = 1;
+  bool published = 2;
+}
+
+message SetReportSnapshotPublishedResponse {
+  ReportSnapshot snapshot = 1;
+}
+
+// Plan 13 D39: turns an uploaded file into a proposed layout; nothing is saved.
+message ImportReportLayoutRequest {
+  string project_id = 1;
+  string file_id = 2;
+}
+
+message ImportReportLayoutResponse {
+  string body_json = 1;
+  repeated string warnings = 2;
 }
 
 message TaskTemplate {

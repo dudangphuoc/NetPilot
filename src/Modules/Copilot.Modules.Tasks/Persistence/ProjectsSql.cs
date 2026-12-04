@@ -18,7 +18,7 @@ public static partial class ProjectsSql
     public static partial Task<ProjectDetailRow?> ProjectGetByWorkspaceAsync(this IReadSession db, Guid workspaceId, Guid? userId, CancellationToken ct);
 
     [SqlQuery("Tasks/ProjectListForUser.sql")]
-    public static partial Task<List<ProjectDetailRow>> ProjectListForUserAsync(this IReadSession db, Guid userId, CancellationToken ct);
+    public static partial Task<List<ProjectListRow>> ProjectListForUserAsync(this IReadSession db, Guid userId, CancellationToken ct);
 
     [SqlQuery("Tasks/ProjectUpdate.sql")]
     public static partial Task ProjectUpdateAsync(this IWriteSession db, Guid workspaceId, Guid id, string name, string shortDescription, string readme,

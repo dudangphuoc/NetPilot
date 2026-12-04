@@ -18,11 +18,15 @@ public sealed class SetProjectMemberCommandHandler(IWriteSession db, ICurrentUse
         var role = ProjectRoles.Grantable(c.Role);
         var email = c.Email.Trim();
         if (email.Length is 0 or > 254) throw new ValidationException(new Dictionary<string, string> { ["email"] = "1–254 characters" });
-        var target = await db.ProjectFindUserByEmailAsync(email, ct) ?? throw new NotFoundException("TASKS_USER_NOT_FOUND", "No account uses this email");
-        if (await db.ProjectGetMemberRoleAsync(project.Id, target, ct) == ProjectRoles.Owner)
+        var target = await db.ProjectFindUserByEmailAsync(email, ct);
+        var current = target is { } id ? await db.ProjectGetMemberRoleAsync(project.Id, id, ct) : null;
+        if (target is null || current is null)
+            throw new ForbiddenException("TASKS_PROJECT_INVITE_REQUIRED", "Only members' roles change here; invite new people with InviteProjectMember");
+        if (current == ProjectRoles.Owner)
             throw new ForbiddenException("TASKS_PROJECT_OWNER", "The owner's role changes only through TransferProjectOwner");
-        await members.SetAsync(project, target, role, user.UserId, ct);
-        var account = (await db.ProjectListUsersAsync([target], ct)).Single();
-        return new ProjectMemberRow(target, account.Email, account.Name, ProjectRoles.Name(role), clock.UtcNow);
+        await members.SetAsync(project, target.Value, role, user.UserId, ct);
+        await ProjectAudit.WriteAsync(db, clock, project.Id, user.UserId, target, email, ProjectAudit.RoleChanged, ProjectRoles.Name(role), ct);
+        var account = (await db.ProjectListUsersAsync([target.Value], ct)).Single();
+        return new ProjectMemberRow(target.Value, account.Email, account.Name, ProjectRoles.Name(role), clock.UtcNow);
     }
 }

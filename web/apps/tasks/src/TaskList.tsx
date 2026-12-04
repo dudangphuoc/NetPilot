@@ -1,18 +1,19 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { api, errorMessage, errorReason, type ProjectItemGroup, type ProjectView, type TaskItem } from "@copilot/client";
-import { Empty, ErrorBox, Skeleton, t, useCan, useWorkspaceId } from "@copilot/ui";
+import { Empty, ErrorBox, Skeleton, t, useWorkspaceId } from "@copilot/ui";
 import { useProject } from "./ProjectScope";
 import { isProjectAdmin } from "./features";
 import { readStored, useFields, useInvalidateItems, usePeople, useSetFieldValue, useViewItems, useViews, viewKey, writeStored, type FieldInput } from "./taskData";
 import { iterationField, iterationsOf, usePatchItem, useSprints, type ItemPatch } from "./SprintData";
 import { SprintBar } from "./SprintBar";
-import { ViewTabs } from "./ViewTabs";
 import { ViewFilterBar } from "./ViewFilterBar";
 import { ViewTable } from "./ViewTable";
 import { ViewBoard } from "./ViewBoard";
 import { RoadmapView } from "./RoadmapView";
+import { JiraButtons } from "./JiraImport";
+import { useProjectCan } from "./projectCan";
+import { SyncNow } from "./task/SyncNow";
 
 export function useCurrentView(viewId?: string) {
   const project = useProject();
@@ -25,14 +26,18 @@ export function useCurrentView(viewId?: string) {
 
 export function TaskList({ viewId, activeId }: { viewId?: string; activeId?: string }) {
   const project = useProject();
-  const can = useCan();
+  const can = useProjectCan();
   const admin = isProjectAdmin(project.myRole);
-  const { views, view, loading, error } = useCurrentView(viewId);
+  const { view, loading, error } = useCurrentView(viewId);
   return (
-    <div className="flex min-h-0 flex-1 flex-col p-3">
-      <ViewTabs projectId={project.id} views={views} current={view?.id ?? ""} admin={admin} />
+    <div className="flex min-h-0 flex-1 flex-col gap-4 p-4">
+      <div className="flex min-h-9 flex-wrap items-center gap-2">
+        <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{view?.name ?? ""}</h1>
+        {can("tasks.admin") && <SyncNow projectId={project.id} />}
+        {can("tasks.admin") && <JiraButtons />}
+      </div>
       <ErrorBox error={error ? errorMessage(error) : null} />
-      {loading ? <Skeleton rows={6} /> : !view ? <Empty>{admin ? t("Project chưa có view. Tạo view mới ở trên.") : t("Project chưa có view.")}</Empty> : (
+      {loading ? <Skeleton rows={6} /> : !view ? <Empty>{admin ? t("Project chưa có view. Tạo view mới ở thanh bên.") : t("Project chưa có view.")}</Empty> : (
         <ViewBody key={view.id} view={view} admin={admin} canWrite={can("tasks.write")} activeId={activeId} />
       )}
     </div>
@@ -55,7 +60,7 @@ function ViewBody({ view, admin, canWrite, activeId }: { view: ProjectView; admi
   const writeError = set.error ?? patch.error;
   const common = { projectId: project.id, view, groups: shown, fields, activeId, canWrite, name, onSet };
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
       <ViewFilterBar projectId={project.id} view={view} fields={fields} admin={admin} search={search} onSearch={setSearch} />
       {iteration && <SprintBar projectId={project.id} field={iteration} iterations={iterationsOf(sprints, iteration)} />}
       {canWrite && <NewTask />}
@@ -63,7 +68,7 @@ function ViewBody({ view, admin, canWrite, activeId }: { view: ProjectView; admi
       <ErrorBox error={writeError && errorReason(writeError) === "CONCURRENCY_CONFLICT" ? t("Task vừa được sửa ở nơi khác; bảng đã tải lại, thử lại.") : writeError ? errorMessage(writeError) : null} />
       {query.isLoading ? <Skeleton rows={6} /> : view.layout === "board" ? <ViewBoard {...common} onPatch={onPatch} />
         : view.layout === "roadmap" ? <RoadmapView {...common} /> : <ViewTable {...common} sprints={sprints} />}
-      {query.hasNextPage && <button className="btn-ghost mt-2 w-full" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>{t("Tải thêm")}</button>}
+      {query.hasNextPage && <button className="btn-ghost w-full" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>{t("Tải thêm")}</button>}
     </div>
   );
 }
@@ -78,21 +83,18 @@ function NewTask() {
   const ws = useWorkspaceId();
   const project = useProject();
   const [title, setTitle] = useState("");
+  const box = useRef<HTMLInputElement>(null);
   const invalidate = useInvalidateItems();
-  const navigate = useNavigate();
   const create = useMutation({
-    mutationFn: () => api.tasks.createTaskItem({ workspaceId: ws, title: title.trim(), projectId: project.id }),
-    onSuccess: (r) => {
-      setTitle("");
-      invalidate();
-      if (r.item) void navigate({ to: "/p/$projectId/i/$itemId", params: { projectId: project.id, itemId: r.item.id } });
-    },
+    mutationFn: (value: string) => api.tasks.createTaskItem({ workspaceId: ws, title: value, projectId: project.id }),
+    onSuccess: () => { setTitle(""); invalidate(); },
+    onSettled: () => box.current?.focus(),
   });
   return (
-    <form className="mb-3" onSubmit={(e) => { e.preventDefault(); if (title.trim()) create.mutate(); }}>
+    <form onSubmit={(e) => { e.preventDefault(); if (title.trim() && !create.isPending) create.mutate(title.trim()); }}>
       <ErrorBox error={create.error ? errorMessage(create.error) : null} />
       <div className="flex gap-2">
-        <input className="input flex-1" placeholder={t("Task mới…")} value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input ref={box} className="input flex-1" placeholder={t("Task mới… (Enter để tạo)")} aria-label={t("Tiêu đề task mới")} value={title} onChange={(e) => setTitle(e.target.value)} />
         <button className="btn-primary" disabled={!title.trim() || create.isPending}>{t("Tạo")}</button>
       </div>
     </form>

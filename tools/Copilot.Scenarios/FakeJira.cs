@@ -69,7 +69,18 @@ public sealed class FakeJira : IAsyncDisposable
         Edit(key, i => i.Comments.Add(new JsonObject
         {
             ["id"] = (nextId++).ToString(CultureInfo.InvariantCulture), ["author"] = Person(account), ["body"] = Issue.Adf(text), ["created"] = Issue.Stamp(clock),
+            ["updated"] = Issue.Stamp(clock),
         }));
+
+    public void EditComment(string key, string commentId, string text) =>
+        Edit(key, i =>
+        {
+            var comment = i.Comments.Single(c => c["id"]!.GetValue<string>() == commentId);
+            comment["body"] = Issue.Adf(text);
+            comment["updated"] = Issue.Stamp(Tick());
+        });
+
+    public void DeleteComment(string key, string commentId) => Edit(key, i => i.Comments.RemoveAll(c => c["id"]!.GetValue<string>() == commentId));
 
     public void Worklog(string key, string account, int seconds, string? note = null) =>
         Edit(key, i => i.Worklogs.Add(new JsonObject
@@ -126,6 +137,9 @@ public sealed class FakeJira : IAsyncDisposable
                 Json(400, new JsonObject { ["errorMessages"] = new JsonArray((JsonNode)"Time Tracking is disabled.") }),
             ("POST", [_, _, _, "issue", var id, "comment"]) => Find(id) is { } i ? Added(i, i.Comments, JsonNode.Parse(body)!.AsObject()) : null,
             ("POST", [_, _, _, "issue", var id, "worklog"]) => Find(id) is { } i ? Added(i, i.Worklogs, JsonNode.Parse(body)!.AsObject()) : null,
+            ("PUT", [_, _, _, "issue", var id, "comment", var cid]) => Find(id) is { } i ? Replaced(i, cid, JsonNode.Parse(body)!["body"]) : null,
+            ("DELETE", [_, _, _, "issue", var id, "comment", var cid]) =>
+                Find(id) is { } i && i.Comments.RemoveAll(c => c["id"]!.GetValue<string>() == cid) > 0 ? new FakeResponse(204, []) : null,
             _ => null,
         };
     }
@@ -138,6 +152,14 @@ public sealed class FakeJira : IAsyncDisposable
         JsonArray a => string.Concat(a.Select(Text)),
         _ => "",
     };
+
+    private FakeResponse? Replaced(Issue issue, string commentId, JsonNode? adf)
+    {
+        if (issue.Comments.FirstOrDefault(c => c["id"]!.GetValue<string>() == commentId) is not { } comment) return null;
+        comment["body"] = adf?.DeepClone();
+        comment["updated"] = Issue.Stamp(Tick());
+        return Json(200, new JsonObject { ["id"] = commentId });
+    }
 
     private FakeResponse Added(Issue issue, List<JsonObject> list, JsonObject entry)
     {
@@ -164,6 +186,7 @@ public sealed class FakeJira : IAsyncDisposable
             ("GET", [_, _, _, "issue", var id, "changelog"]) => Find(id) is { } i ? Json(200, Issue.Page(i.Changelog, "values", 0, 100)) : null,
             ("GET", [_, _, _, "status"]) => Statuses(),
             (_, [_, _, _, "issue", _, "comment" or "worklog"]) => null,
+            (_, [_, _, _, "issue", _, "comment", _]) => null,
             _ => Json(404, new JsonObject()),
         };
     }

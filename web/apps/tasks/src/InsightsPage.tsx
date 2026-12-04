@@ -21,13 +21,13 @@ export function InsightsPage() {
   const fields = useQuery({ queryKey: ["project-fields", project.id], queryFn: () => api.tasks.listProjectFields({ projectId: project.id }) });
   const options = (fields.data?.fields ?? []).filter((f) => groupable.has(f.kind) && (f.kind !== "builtin" || f.name === "Assignees"));
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4">
+    <div className="page">
+      <div className="page-body">
       <PageHeader title={t("Insights")} actions={<button className="btn-ghost" onClick={() => setExporting(true)}><FileDown size={14} />{t("Xuất PDF")}</button>}>
         {t("Burn-up, tiến độ iteration và phân bổ item của {name}.", { name: project.name })}
       </PageHeader>
-      <div className="space-y-4">
         <Card title={t("Burn-up")} actions={<CsvButton kind="burnup" extra={{ from, to }} />}>
-          <div className="mb-3 flex flex-wrap gap-3">
+          <div className="filter-row mb-3">
             <Field label={t("Từ ngày")}><input className="input" type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
             <Field label={t("Đến ngày")}><input className="input" type="date" value={to} onChange={(e) => setTo(e.target.value)} /></Field>
           </div>
@@ -40,7 +40,7 @@ export function InsightsPage() {
           {iterations.isLoading ? <Skeleton rows={3} /> : <Iterations rows={iterations.data?.iterations ?? []} />}
         </Card>
         <Card title={t("Phân bổ")} actions={<CsvButton kind="breakdown" extra={{ groupBy }} />}>
-          <div className="mb-3 max-w-xs">
+          <div className="filter-row mb-3">
             <Field label={t("Nhóm theo")}>
               <select className="input" value={groupBy} onChange={(e) => setGroupBy(e.target.value)}>
                 <option value="status">{t("Trạng thái")}</option>
@@ -62,7 +62,7 @@ function BurnupSummary({ points }: { points: BurnupPoint[] }) {
   const last = points.at(-1);
   if (!last) return null;
   const pct = last.scope > 0 ? Math.round((last.done * 100) / last.scope) : 0;
-  return <div className="mt-2 text-xs text-fg-muted">{t("Ngày {day}: xong {done}/{scope} item ({pct}%)", { day: last.day, done: last.done, scope: last.scope, pct })}</div>;
+  return <div className="mt-2 text-xs tabular-nums text-fg-muted">{t("Ngày {day}: xong {done}/{scope} item ({pct}%)", { day: last.day, done: last.done, scope: last.scope, pct })}</div>;
 }
 
 function Bar({ todo, progress, done, total }: { todo: number; progress: number; done: number; total: number }) {

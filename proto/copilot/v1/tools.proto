@@ -11,6 +11,14 @@ service ToolService {
   rpc AddMcpServer(AddMcpServerRequest) returns (AddMcpServerResponse);
   rpc ListMcpServers(ListMcpServersRequest) returns (ListMcpServersResponse);
   rpc RemoveMcpServer(RemoveMcpServerRequest) returns (RemoveMcpServerResponse);
+  // Global MCP servers (plan 13 D17) live in the hidden integrations workspace. Any signed-in user lists them; instance or integrations
+  // administrators save and delete them (TASKS_INTEGRATIONS_ADMIN otherwise).
+  rpc ListGlobalMcpServers(ListGlobalMcpServersRequest) returns (ListGlobalMcpServersResponse);
+  rpc SaveGlobalMcpServer(SaveGlobalMcpServerRequest) returns (SaveGlobalMcpServerResponse);
+  rpc DeleteGlobalMcpServer(DeleteGlobalMcpServerRequest) returns (DeleteGlobalMcpServerResponse);
+  // Admin of the project that owns the workspace: the workspace uses exactly these global servers besides its own.
+  rpc SetWorkspaceMcpLinks(SetWorkspaceMcpLinksRequest) returns (SetWorkspaceMcpLinksResponse);
+  rpc ListWorkspaceMcpLinks(ListWorkspaceMcpLinksRequest) returns (ListWorkspaceMcpLinksResponse);
 }
 
 message ToolInfo {
@@ -86,3 +94,45 @@ message RemoveMcpServerRequest {
 }
 
 message RemoveMcpServerResponse {}
+
+message ListGlobalMcpServersRequest {}
+
+message ListGlobalMcpServersResponse {
+  repeated McpServer servers = 1;
+}
+
+message SaveGlobalMcpServerRequest {
+  // Empty = create.
+  string id = 1;
+  string name = 2;
+  string url = 3;
+  // Authorization header value; empty on update keeps the stored one.
+  string authorization = 4;
+}
+
+message SaveGlobalMcpServerResponse {
+  string server_id = 1;
+}
+
+message DeleteGlobalMcpServerRequest {
+  string server_id = 1;
+}
+
+message DeleteGlobalMcpServerResponse {}
+
+message SetWorkspaceMcpLinksRequest {
+  string workspace_id = 1;
+  repeated string server_ids = 2;
+}
+
+message SetWorkspaceMcpLinksResponse {
+  repeated string server_ids = 1;
+}
+
+message ListWorkspaceMcpLinksRequest {
+  string workspace_id = 1;
+}
+
+message ListWorkspaceMcpLinksResponse {
+  repeated string server_ids = 1;
+}

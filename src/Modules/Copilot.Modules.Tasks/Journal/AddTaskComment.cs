@@ -21,6 +21,6 @@ public sealed class AddTaskCommentCommandHandler(IWriteSession db, ICurrentUser 
             throw new ValidationException(new Dictionary<string, string> { ["body"] = $"1–{TaskJournal.MaxBody} characters" });
         var item = await db.GetItemAsync(c.WorkspaceId, c.ItemId, ct) ?? throw new NotFoundException("TASKS_ITEM_NOT_FOUND", "No such task");
         var author = user.UserId is { } u ? await db.FindPersonByUserAsync(c.WorkspaceId, u, ct) : null;
-        return await journal.AddCommentAsync(item, author, body, ct);
+        return await journal.AddCommentAsync(item, author, user.UserId, body, ct);
     }
 }

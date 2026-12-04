@@ -1,6 +1,7 @@
 using Copilot.Cqrs;
 using Copilot.Modules.Tasks.Jira.Conflicts;
 using Copilot.Modules.Tasks.Jira.Connections;
+using Copilot.Modules.Tasks.Jira.Global;
 using Copilot.Modules.Tasks.Jira.Persistence;
 using Copilot.Modules.Tasks.Jira.Status;
 using Google.Protobuf.WellKnownTypes;
@@ -11,16 +12,54 @@ namespace Copilot.Channels.Connect;
 
 public sealed class TasksJiraGrpcService(IMediator mediator) : V1.TasksJiraService.TasksJiraServiceBase
 {
-    public override async Task<V1.SaveJiraConnectionResponse> SaveJiraConnection(V1.SaveJiraConnectionRequest r, ServerCallContext context)
+    public override async Task<V1.ListGlobalJiraConnectionsResponse> ListGlobalJiraConnections(V1.ListGlobalJiraConnectionsRequest r, ServerCallContext context)
     {
-        var id = await mediator.Send(new SaveJiraConnectionCommand(Ws(r.WorkspaceId), ProtoIds.ParseOptional(r.Id, "id"), r.Name, r.BaseUrl, r.AuthEmail,
-            r.ApiToken is { Length: > 0 } token ? token : null, r.Jql, r.StoryPointField, r.IssueType, r.Cron, r.Timezone, r.Enabled,
-            r.WebhookSecret is { Length: > 0 } hook ? hook : null), context.CancellationToken);
-        return new V1.SaveJiraConnectionResponse { Id = id.ToString() };
+        var rows = await mediator.Query(new ListGlobalJiraConnectionsQuery(), context.CancellationToken);
+        var response = new V1.ListGlobalJiraConnectionsResponse();
+        response.Connections.AddRange(rows.Select(g => new V1.GlobalJiraConnection
+        {
+            Id = g.Id.ToString(), Name = g.Name, BaseUrl = g.BaseUrl, AuthEmail = g.AuthEmail, WebhookPath = $"/hooks/jira/global/{g.Id}", Projects = g.Projects,
+            CreatedAt = Timestamp.FromDateTimeOffset(g.CreatedAt), UpdatedAt = Timestamp.FromDateTimeOffset(g.UpdatedAt),
+        }));
+        return response;
     }
 
-    public override async Task<V1.TestJiraConnectionResponse> TestJiraConnection(V1.TestJiraConnectionRequest r, ServerCallContext context) =>
-        new() { AccountName = await mediator.Query(new TestJiraConnectionQuery(Ws(r.WorkspaceId), ProtoIds.Parse(r.Id, "id")), context.CancellationToken) };
+    public override async Task<V1.SaveGlobalJiraConnectionResponse> SaveGlobalJiraConnection(V1.SaveGlobalJiraConnectionRequest r, ServerCallContext context)
+    {
+        var id = await mediator.Send(new SaveGlobalJiraConnectionCommand(ProtoIds.ParseOptional(r.Id, "id"), r.Name, r.BaseUrl, r.AuthEmail,
+            r.ApiToken is { Length: > 0 } token ? token : null, r.WebhookSecret is { Length: > 0 } hook ? hook : null), context.CancellationToken);
+        return new V1.SaveGlobalJiraConnectionResponse { Id = id.ToString() };
+    }
+
+    public override async Task<V1.DeleteGlobalJiraConnectionResponse> DeleteGlobalJiraConnection(V1.DeleteGlobalJiraConnectionRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new DeleteGlobalJiraConnectionCommand(ProtoIds.Parse(r.Id, "id")), context.CancellationToken);
+        return new V1.DeleteGlobalJiraConnectionResponse();
+    }
+
+    public override async Task<V1.TestGlobalJiraConnectionResponse> TestGlobalJiraConnection(V1.TestGlobalJiraConnectionRequest r, ServerCallContext context) =>
+        new() { AccountName = await mediator.Query(new TestGlobalJiraConnectionQuery(ProtoIds.Parse(r.Id, "id")), context.CancellationToken) };
+
+    public override async Task<V1.GetProjectJiraResponse> GetProjectJira(V1.GetProjectJiraRequest r, ServerCallContext context)
+    {
+        var j = await mediator.Query(new GetProjectJiraQuery(ProtoIds.Parse(r.ProjectId, "project_id")), context.CancellationToken);
+        return new V1.GetProjectJiraResponse
+        {
+            Jira = new V1.ProjectJira
+            {
+                ConnectionId = j.ConnectionId?.ToString() ?? "", GlobalConnectionId = j.GlobalConnectionId?.ToString() ?? "", GlobalName = j.GlobalName,
+                BaseUrl = j.BaseUrl, JiraProjectKey = j.JiraProjectKey, Jql = j.Jql, StoryPointField = j.StoryPointField, IssueType = j.IssueType, Cron = j.Cron,
+                Timezone = j.Timezone, Enabled = j.Enabled,
+            },
+        };
+    }
+
+    public override async Task<V1.SetProjectJiraResponse> SetProjectJira(V1.SetProjectJiraRequest r, ServerCallContext context)
+    {
+        var id = await mediator.Send(new SetProjectJiraCommand(ProtoIds.Parse(r.ProjectId, "project_id"), ProtoIds.Parse(r.GlobalConnectionId, "global_connection_id"),
+            r.JiraProjectKey, r.Jql, r.StoryPointField, r.IssueType, r.Cron, r.Timezone, r.Enabled), context.CancellationToken);
+        return new V1.SetProjectJiraResponse { ConnectionId = id.ToString() };
+    }
 
     public override async Task<V1.ListJiraConnectionsResponse> ListJiraConnections(V1.ListJiraConnectionsRequest r, ServerCallContext context)
     {
@@ -119,9 +158,9 @@ public sealed class TasksJiraGrpcService(IMediator mediator) : V1.TasksJiraServi
 
     private static V1.JiraConnection ToProto(JiraConnectionView c) => new()
     {
-        Id = c.Id.ToString(), Name = c.Name, BaseUrl = c.BaseUrl, AuthEmail = c.AuthEmail, Jql = c.Jql, StoryPointField = c.StoryPointField,
+        Id = c.Id.ToString(), Name = c.Name, BaseUrl = c.BaseUrl, Jql = c.Jql, StoryPointField = c.StoryPointField,
         IssueType = c.IssueType, Cron = c.Cron, Timezone = c.Timezone, Enabled = c.Enabled, Cursor = Time(c.Cursor), NextRunAt = Time(c.NextRunAt),
         RunRequestedAt = Time(c.RunRequestedAt), LastRunId = c.LastRunId?.ToString() ?? "", CreatedAt = Timestamp.FromDateTimeOffset(c.CreatedAt),
-        UpdatedAt = Timestamp.FromDateTimeOffset(c.UpdatedAt), HasWebhookSecret = c.HasWebhookSecret,
+        UpdatedAt = Timestamp.FromDateTimeOffset(c.UpdatedAt), GlobalConnectionId = c.GlobalConnectionId.ToString(), GlobalName = c.GlobalName,
     };
 }

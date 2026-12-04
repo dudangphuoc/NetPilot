@@ -40,6 +40,8 @@ public sealed class GitHubAppAuth(GitHubClient client, AppSecretStore secrets, I
         return GitHubJwt.Create(app.AppId, app.PrivateKeyPem, clock.UtcNow);
     }
 
+    public void ForgetAll() => _tokens.Clear();
+
     public void Forget(Guid workspaceId)
     {
         foreach (var key in _tokens.Keys.Where(k => k.Workspace == workspaceId)) _tokens.TryRemove(key, out _);

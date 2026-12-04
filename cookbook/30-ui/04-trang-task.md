@@ -133,3 +133,24 @@ Tạo API key ở Settings → MCP rồi cấu hình Claude Code hoặc Codex th
 `project_*`), tri thức của project và tool PR (`pr_list`, `pr_get`, `pr_review_submit`). `pr_review_submit` có side effect
 nên mặc định cần duyệt; review lưu nguồn `site` kèm tên client và hiện trong thẻ PR. Danh sách tool:
 [20/13 §14](../20-kien-truc/13-quan-ly-task.md#14-tool-task-và-mcp).
+
+## 12. Ba ngữ cảnh, sidebar và chuẩn bố cục
+
+- **Ba ngữ cảnh** thay sidebar, không lồng nhau: *Tổng quan* (Project, Task, Thành viên, Hiệu suất, Chất lượng, Báo cáo hợp nhất, Mẫu, Kết nối), *Project* (Task với các view, PR, Insights, Release, BOT, Báo cáo; Cài đặt ở chân sidebar, chỉ admin/owner), *Báo cáo* (Layout báo cáo, Lịch sử). Cá nhân (`/me/…`: Giao diện, Bố cục, GitHub, Lời mời) và Cài đặt project là hai ngữ cảnh phụ có nút quay lại.
+- Sidebar kéo được rộng 160–480 px, thu gọn còn icon. Key localStorage (mọi lần đọc/ghi bọc try/catch): `copilot.tasks.sidebar.width`, `copilot.tasks.sidebar.collapsed`, `copilot.tasks.detail.width`, `copilot.tasks.chat.open`, `copilot.tasks.more.open`, `copilot.tasks.projects.layout` (lưới/danh sách), `copilot.tasks.roadmap.name.width`.
+- **Chuẩn trang (D1–D3):** khung `page` + `page-body` (`p-4`, `gap-4`); header một hàng `min-h-9`, tiêu đề `text-lg`, nút chính góc phải; giải thích không nằm trong vùng làm việc mà trong `InfoTip` cạnh tiêu đề (hoặc `Sheet help`); lọc là `filter-row`, form là `form-row`/`form-grid`; bảng và card chiếm hết chiều ngang; rỗng dùng `Empty`. Gác: `web/scripts/tasks-layout-check.mjs`.
+- Nút Jira (Nhập từ Jira, Kéo trạng thái Jira) và "Sync ngay" nằm ở hàng header của view, chỉ admin project.
+- **Chi tiết task** hai cột: trái tiêu đề, mô tả (rich text, dán ảnh), Đính kèm, Bình luận (sửa/xoá realtime), Lịch sử hoạt động; phải là lưới thuộc tính lưu ngay khi đổi, không có nút Lưu chung. Role `read` thấy giá trị ở control bị khoá, không có nút ghi.
+- **Tạo task**: gõ tiêu đề + Enter, ô giữ focus.
+- **Editor báo cáo**: danh sách block kéo đổi chỗ bên trái, preview HTML (iframe không `allow-same-origin`) bên phải, bấm block trong preview chọn block; header: kỳ, Lưu, Xuất PDF, Ghi snapshot, Lưu thành mẫu. Tạo từ preset (Weekly update, Team workflow, Performance), từ mẫu, nhập từ PDF/DOCX, hoặc trống.
+- **Trang công khai** `/tasks/public/<slug>`: ngoài session, không sidebar, header một hàng, tab Tasks / Insights / Reports; không hiện email, worklog, kết nối, BOT.
+
+### Bảng setting (T1–T29, rút gọn)
+
+| Ở đâu | Setting |
+|---|---|
+| Toàn cục › Kết nối (quản trị tích hợp) | Kết nối Jira, GitHub App, MCP; token chỉ nhập ở đây |
+| Toàn cục › Mẫu | Mẫu project (tĩnh + của tôi), mẫu layout báo cáo |
+| Project › Cài đặt | Thông tin chung (công khai, nhân bản, lưu thành mẫu, vùng nguy hiểm), Thành viên (mời, yêu cầu tham gia, mã tham gia, nhật ký), Trường, Workflow, Jira (chọn kết nối + JQL), GitHub (chọn repo), Provider AI, BOT, Tri thức, MCP |
+| Project › Báo cáo | Layout báo cáo và snapshot |
+| Cá nhân | Giao diện, bố cục, token GitHub cá nhân, lời mời của tôi |
