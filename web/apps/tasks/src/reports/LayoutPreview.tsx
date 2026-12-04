@@ -13,15 +13,15 @@ function useDebounced<T>(value: T, ms: number): T {
   return v;
 }
 
-export function LayoutPreview({ projectId, body, periodEnd, periodDays, onSelect }: {
-  projectId: string; body: string; periodEnd: string; periodDays: number; onSelect: (blockId: string) => void;
+export function LayoutPreview({ projectId, body, periodEnd, periodDays, language, onSelect }: {
+  projectId: string; body: string; periodEnd: string; periodDays: number; language: string; onSelect: (blockId: string) => void;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const navigate = useNavigate();
-  const args = useDebounced({ body, periodEnd, periodDays }, 400);
+  const args = useDebounced({ body, periodEnd, periodDays, language }, 400);
   const render = useQuery({
     queryKey: ["report-layout-render", projectId, args],
-    queryFn: () => api.tasksReports.renderReportLayout({ projectId, bodyJson: args.body, periodEnd: args.periodEnd, periodDays: args.periodDays, preview: true }),
+    queryFn: () => api.tasksReports.renderReportLayout({ projectId, bodyJson: args.body, periodEnd: args.periodEnd, periodDays: args.periodDays, preview: true, language: args.language }),
     placeholderData: (prev) => prev,
   });
   useEffect(() => {

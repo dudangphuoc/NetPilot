@@ -34,7 +34,7 @@ export function TaskMenu({ itemId, itemKey }: { itemId: string; itemKey: string 
         </div>
       )}
       {confirm && (
-        <ConfirmDialog title={t("Xoá task")} action={t("Xoá task")} busy={remove.isPending} onConfirm={() => remove.mutate()} onClose={() => setConfirm(false)}>
+        <ConfirmDialog title={t("Xoá task")} action={t("OK")} busy={remove.isPending} onConfirm={() => remove.mutate()} onClose={() => setConfirm(false)}>
           <p>{t("Task {key} sẽ bị ẩn khỏi danh sách, bảng, trang công khai, báo cáo và tìm kiếm.", { key: itemKey })}</p>
           <ErrorBox error={remove.error ? errorMessage(remove.error) : null} />
         </ConfirmDialog>

@@ -227,3 +227,29 @@ rằng ngữ cảnh có ở resource `context://`, prompt kỹ năng và tool `c
 - `resources/*`, `prompts/*` chỉ đọc, không cần `Mcp-Session-Id`, không qua governance và không ghi vào phiên MCP. `tools/call context_*` đi như mọi tool:
   cần `Mcp-Session-Id`, qua governance và được ghi.
 - Đọc qua `resources/read`, `prompts/get`, `context_get`, `context_search` đánh dấu item đã dùng (hết stale).
+
+### 5d. Project và task qua MCP (C-71)
+
+App ngoài (Claude Code, Codex…) làm việc trên Projects/Tasks qua `/mcp` bằng mười tool; tool nào cũng nhận `project` = id hoặc key
+(để rỗng được khi người gọi chỉ thấy đúng một project). Cách nối Claude Code: [60/04](../60-van-hanh/04-mcp-task-claude-code.md).
+
+| Tool | Gọi | Ghi chú |
+|---|---|---|
+| `list_projects` | `ListTaskProjectsQuery` | Project mà chủ key là thành viên; key gắn workspace chỉ thấy project của workspace đó |
+| `list_tasks` | `ListProjectItemsQuery` + bộ lọc nhanh | `status` (tên, cách dấu phẩy), `assignee` (`me`, id người, email, tên), `iteration` (`current`, id, tên), `query` (chữ trong tiêu đề/key); 200 dòng một trang, `page` từ 0. Dùng view đầu tiên không có bộ lọc lưu sẵn |
+| `get_task` | `GetTaskItemQuery` / `GetTaskItemByKeyQuery`, `ListTaskCommentsV2Query`, `ITaskPrSource` | Mô tả đầy đủ, bình luận, PR đã gắn; `task` = id hoặc key (không phân biệt hoa thường) |
+| `create_task` | `CreateTaskItemCommand` | `status`, `priority`, `labels`, `assignee`, `iteration`, `estimate_minutes` |
+| `update_task` | `UpdateTaskItemCommand` | Rỗng = giữ nguyên; `none` xoá assignee, priority, iteration, estimate |
+| `add_comment` | `AddTaskCommentCommand` | Markdown |
+| `log_time` | `AddTaskWorklogCommand` | `minutes` kết thúc lúc gọi, `note` |
+| `link_pr` | `LinkTaskPrCommand` (module Tasks.GitHub) | `repo` = `owner/name` của repo đã nối, `number` |
+| `pull_jira_issue` | `PullJiraIssuesCommand` với `project_id` (module Tasks.Jira) | `keys` cách dấu phẩy; qua kết nối Jira gắn với project |
+| `delete_tasks` | `DeleteTaskItemsCommand` | Xoá mềm (C-70); `tasks` = id/key cách dấu phẩy, tối đa 500 |
+
+- Mỗi lời gọi chạy trong scope DI riêng, đăng nhập bằng **chủ key** (không mang quyền admin instance), workspace của phiên MCP làm `KeyWorkspaceId`,
+  nên `ProjectAccess` áp như trên web: không là thành viên → `TASKS_PROJECT_NOT_FOUND`; vai trò `read` mà ghi → `TASKS_PROJECT_ROLE` / `IAM_PERMISSION_DENIED`.
+- Tool ghi khai side effect → đi governance như mọi tool MCP: không có luật cho phép thì chờ duyệt (`default-side-effect`), duyệt ở Chatbox.
+- Lỗi nghiệp vụ trả `{"error":"<MÃ>: …"}` trong kết quả tool; tiêu đề, mô tả, bình luận bọc thẻ nội dung không tin cậy như tool `task_*`.
+- Tool `task_*` cũ (gắn một workspace project) giữ nguyên cho Chat; bộ mới dùng được từ mọi workspace, không cần header.
+- Kiểm: kịch bản `tasks_mcp_http_round_trip_and_denial` gọi `/mcp` qua HTTP của host thật bằng API key (tools/list, create → update → comment → get, list, xoá;
+  thành viên `read` bị từ chối ghi, key gắn workspace không thấy project khác). Host kịch bản CI dùng chung `Security:TokenPepper` với fixture để key fixture cấp hợp lệ trên host.

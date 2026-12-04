@@ -233,6 +233,14 @@ trạng thái (`PullJiraStatus`) cần `write`. Xung đột luôn `manual` (cài
 Phần còn lại giữ nguyên: webhook `POST /hooks/jira/{connectionId}`, `JiraWorker` (cron, inbox/outbox), gộp ba bên theo trường,
 trạng thái tách đôi (Jira không ghi status board; trạng thái Jira lưu trên `tasks_jira.links`), transition bằng `PushJiraStatus`.
 
+Nội dung issue (mọi đường đọc issue: poll, nhập, kéo theo key, webhook, đọc lại sau push): `JiraAttachmentFetch` tải tệp đính
+kèm chưa có (`GET /attachment/content/{id}`, theo redirect, tối đa 10 MB và 50 tệp/task) vào kho file của workspace ẩn, chủ file
+là người tạo kết nối (không có thì người tạo project); `JiraIssueContent` ghi `tasks.item_attachments` với `source='jira'`,
+`external_id` = id attachment Jira (unique theo task, cả dòng đã xoá mềm nên xoá rồi không bị kéo lại). Ảnh trong mô tả ADF
+(`media`) khớp attachment theo `alt` = tên tệp và thành `![tên](/files/<file_id>)`; media không khớp bị bỏ như trước. Comment
+(tác giả + giờ), nhãn, priority, hạn, story point đã có từ trước. `parent` của issue đặt `parent_id` khi issue cha đã liên kết
+trên cùng kết nối (không chặn vòng); issue link khác chưa có chỗ lưu nên chưa nhập.
+
 ## 16. GitHub
 
 Hai chế độ theo workspace ẩn (`tasks_github.workspace_settings`):
@@ -283,5 +291,5 @@ Người không có `tasks.quality.read` chỉ thấy số của chính mình.
 
 - **Kết nối toàn cục** Jira/GitHub/MCP do quản trị tích hợp tạo (seal bằng `Security:SecretKeys`); project chỉ chọn kết nối + JQL hoặc repo. `IntegrationsMigrator` chạy một lần lúc khởi động, idempotent, chuyển credential cũ theo project sang kết nối toàn cục. Webhook toàn cục kiểm chữ ký trước khi parse rồi định tuyến theo project.
 - **Công khai**: `/api/public/p/{slug}/…` (rate limit, 429), mọi SQL lọc theo slug + `published`; tắt là 404 ngay; chỉ báo cáo đã publish snapshot; bình luận chỉ khi bật "Hiện bình luận".
-- **Layout báo cáo**: JSON khai báo (`schema: 1`, `page` với header/footer lặp, `page_numbers: page_x_of_y`, `blocks`), binding tới nguồn `items`, `decisions`, `commitments` (có cột tính `shift` = "commitment → forecast"), `delivered`, `next_commitments`, `changes`, `insights`, `portfolio_overview`… Version chỉ INSERT. PDF dựng HTML rồi sandbox in. Preset nhúng: `weekly-update`, `team-workflow`, `performance`, không mang tên riêng.
+- **Layout báo cáo**: JSON khai báo (`schema: 1`, `page` với header/footer lặp, `page_numbers: page_x_of_y`, `blocks`), binding tới nguồn `items`, `decisions`, `commitments` (có cột tính `shift` = "commitment → forecast"), `delivered`, `next_commitments`, `changes`, `insights`, `portfolio_overview`… Version chỉ INSERT. PDF dựng HTML rồi sandbox in. Preset nhúng: `weekly-update`, `team-workflow`, `performance`, không mang tên riêng. Ngôn ngữ trình bày: `language` (`vi`|`en`) trong body là mặc định của layout/mẫu; `RenderReportLayout`/`ExportReportLayoutPdf` nhận `language` để ghi đè mỗi lần xuất (rỗng: theo body, không có thì `en` để layout cũ giữ nguyên). Nhãn cố định (cột mặc định, `None`, stat_line mặc định, tóm tắt tĩnh) theo `LayoutLabels`; prompt tóm tắt AI thêm "Write the summary in …". Báo cáo sprint dựng phía web dùng `config.language` của mẫu, chọn lại được cạnh nút xuất.
 - **Tổng quan**: tập project người dùng thấy (D28) quyết định mọi số liệu: Task (lọc "Việc của tôi", board có nhãn project), Thành viên (đổi vai trò hàng loạt), Hiệu suất (tuần/sprint, CSV, PDF), Chất lượng, Báo cáo hợp nhất (mỗi project một dòng).

@@ -113,6 +113,37 @@ public sealed class JiraClient(HttpClient http, string baseUrl, string authoriza
     public Task<List<JiraWorklog>> WorklogsAsync(string id, CancellationToken ct) =>
         PagesAsync($"/rest/api/3/issue/{Uri.EscapeDataString(id)}/worklog", "worklogs", 1000, JiraJournalParser.Worklogs, ct);
 
+    public async Task<byte[]?> AttachmentAsync(string attachmentId, int maxBytes, CancellationToken ct)
+    {
+        var path = $"/rest/api/3/attachment/content/{Uri.EscapeDataString(attachmentId)}";
+        var response = await RespondAsync(HttpMethod.Get, path, null, ct);
+        for (var hop = 0; hop < 3 && (int)response.StatusCode is >= 300 and < 400 && response.Headers.Location is { } location; hop++)
+        {
+            var target = location.IsAbsoluteUri ? location : new Uri(new Uri(baseUrl), location);
+            response.Dispose();
+            if (target.Scheme != Uri.UriSchemeHttps && !target.AbsoluteUri.StartsWith(baseUrl, StringComparison.OrdinalIgnoreCase))
+                throw new UnavailableException("TASKS_JIRA_HTTP", "Jira redirected an attachment download to an insecure address");
+            using var next = new HttpRequestMessage(HttpMethod.Get, target);
+            if (target.AbsoluteUri.StartsWith(baseUrl + "/", StringComparison.OrdinalIgnoreCase))
+                next.Headers.Authorization = AuthenticationHeaderValue.Parse(authorization);
+            response = await http.SendAsync(next, HttpCompletionOption.ResponseHeadersRead, ct);
+        }
+        using var owned = response;
+        if (response.StatusCode == HttpStatusCode.NotFound) return null;
+        if (!response.IsSuccessStatusCode) throw Http(response.StatusCode, "GET /attachment/content", await response.Content.ReadAsStringAsync(ct));
+        if (response.Content.Headers.ContentLength > maxBytes) return null;
+        await using var stream = await response.Content.ReadAsStreamAsync(ct);
+        using var buffer = new MemoryStream();
+        var chunk = new byte[81920];
+        int read;
+        while ((read = await stream.ReadAsync(chunk, ct)) > 0)
+        {
+            if (buffer.Length + read > maxBytes) return null;
+            buffer.Write(chunk, 0, read);
+        }
+        return buffer.ToArray();
+    }
+
     public Task<JiraPosted> AddCommentAsync(string id, JsonObject adf, CancellationToken ct) =>
         PostedAsync($"/rest/api/3/issue/{Uri.EscapeDataString(id)}/comment", new JsonObject { ["body"] = adf }, ct);
 

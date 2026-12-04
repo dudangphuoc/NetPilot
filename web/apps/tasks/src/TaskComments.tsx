@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { Pencil, Trash2 } from "lucide-react";
 import { api, errorMessage, type TaskCommentV2 } from "@copilot/client";
-import { Badge, Card, cx, ErrorBox, RelTime, Skeleton, t, useWorkspaceId } from "@copilot/ui";
+import { Badge, Card, ConfirmDialog, cx, ErrorBox, RelTime, Skeleton, t, useWorkspaceId } from "@copilot/ui";
 import { ActivityList, useTaskActivity } from "./task/TaskActivity";
 import { Markdown } from "./Markdown";
 import { RichTextEditor } from "./editor/RichTextEditor";
@@ -56,6 +56,7 @@ export function TaskComments({ itemId, version, canWrite }: { itemId: string; ve
 function Comment({ comment, onChanged }: { comment: TaskCommentV2; onChanged: () => void }) {
   const ws = useWorkspaceId();
   const [draft, setDraft] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
   const update = useMutation({
     mutationFn: (body: string) => api.tasksDetail.updateTaskComment({ workspaceId: ws, commentId: comment.id, body }),
     onSuccess: () => { setDraft(null); onChanged(); },
@@ -78,10 +79,15 @@ function Comment({ comment, onChanged }: { comment: TaskCommentV2; onChanged: ()
             {comment.canEdit && <button type="button" className="btn-ghost h-7 px-1.5" title={t("Sửa bình luận")} aria-label={t("Sửa bình luận")}
               onClick={() => { update.reset(); setDraft(comment.body); }}><Pencil size={13} /></button>}
             {comment.canDelete && <button type="button" className="btn-ghost h-7 px-1.5" title={t("Xoá bình luận")} aria-label={t("Xoá bình luận")} disabled={remove.isPending}
-              onClick={() => { if (window.confirm(t("Xoá bình luận này?"))) remove.mutate(); }}><Trash2 size={13} /></button>}
+              onClick={() => setAsking(true)}><Trash2 size={13} /></button>}
           </span>
         )}
       </div>
+      {asking && (
+        <ConfirmDialog title={t("Xoá bình luận")} action={t("OK")} busy={remove.isPending} onConfirm={() => { setAsking(false); remove.mutate(); }} onClose={() => setAsking(false)}>
+          <p>{t("Xoá bình luận này?")}</p>
+        </ConfirmDialog>
+      )}
       <ErrorBox error={error ? errorMessage(error) : null} />
       {comment.deleted ? <p className="text-sm italic text-fg-subtle">{t("Bình luận đã xoá")}</p>
         : draft !== null ? (

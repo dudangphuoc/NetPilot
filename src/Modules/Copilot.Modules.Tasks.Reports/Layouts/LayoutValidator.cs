@@ -26,6 +26,7 @@ public static partial class LayoutValidator
     public static void Validate(LayoutBody body)
     {
         if (body.Schema != 1) throw LayoutRules.Invalid("schema", "Only schema 1 is supported");
+        if (body.Language is not null && !ReportLanguage.IsKnown(body.Language)) throw LayoutRules.Invalid("language", "Language must be 'vi' or 'en'");
         Page(body.Page ?? new LayoutPage());
         List<LayoutBlock> all = [.. body.Blocks ?? [], .. body.Page?.Header ?? [], .. body.Page?.Footer ?? []];
         if (all.Count > LayoutRules.MaxBlocks) throw LayoutRules.Invalid("blocks", $"At most {LayoutRules.MaxBlocks} blocks");

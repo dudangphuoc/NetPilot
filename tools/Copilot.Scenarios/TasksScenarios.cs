@@ -27,6 +27,7 @@ public static class TasksScenarios
         foreach (var s in TasksP11W11Scenarios.All(f)) yield return s;
         foreach (var s in TasksP11W12Scenarios.All(f)) yield return s;
         foreach (var s in TasksP11W13Scenarios.All(f)) yield return s;
+        foreach (var s in TasksMcpToolsScenarios.All(f)) yield return s;
         foreach (var s in TasksP11W14Scenarios.All(f)) yield return s;
         foreach (var s in TasksP13W1Scenarios.All(f)) yield return s;
         foreach (var s in TasksP13W2Scenarios.All(f)) yield return s;

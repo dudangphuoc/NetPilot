@@ -5,9 +5,9 @@ namespace Copilot.Modules.Tasks.Reports.Layouts;
 
 public static class LayoutTable
 {
-    public static string Write(LayoutBlock b, LayoutDataSet data, List<string> warnings)
+    public static string Write(LayoutBlock b, LayoutDataSet data, LayoutLabels labels, List<string> warnings)
     {
-        var columns = b.Columns is { Count: > 0 } given ? given : Defaults(b.Binding?.Source);
+        var columns = b.Columns is { Count: > 0 } given ? given : Defaults(b.Binding?.Source, labels);
         var sb = new StringBuilder("<table><thead><tr>");
         foreach (var c in columns) sb.Append("<th>").Append(LayoutText.Fill(c.Header, data, warnings)).Append("</th>");
         sb.Append("</tr></thead><tbody>");
@@ -18,7 +18,7 @@ public static class LayoutTable
             foreach (var cell in cells) sb.Append("<td>").Append(cell).Append("</td>");
             sb.Append("</tr>");
         }
-        if (rows.Count == 0) sb.Append("<tr><td class=\"empty\" colspan=\"").Append(columns.Count).Append("\">None</td></tr>");
+        if (rows.Count == 0) sb.Append("<tr><td class=\"empty\" colspan=\"").Append(columns.Count).Append("\">").Append(labels.None).Append("</td></tr>");
         return sb.Append("</tbody></table>").ToString();
     }
 
@@ -31,12 +31,12 @@ public static class LayoutTable
             columns.Select(c => HtmlText.Escape(r.GetValueOrDefault((c.Field ?? c.Header).Trim()) ?? "")).ToList()))];
     }
 
-    private static List<LayoutColumn> Defaults(string? source) => source switch
+    private static List<LayoutColumn> Defaults(string? source, LayoutLabels l) => source switch
     {
-        "health_counts" => [new("Health", "health"), new("Count", "count")],
-        "insights" => [new("Status", "status"), new("Count", "count")],
-        "changes" => [new("Key", "key"), new("Title", "title"), new("Change", "change")],
-        "project" => [new("Key", "key"), new("Name", "name")],
-        _ => [new("Key", "key"), new("Title", "title"), new("Status", "status")],
+        "health_counts" => [new(l.Health, "health"), new(l.Count, "count")],
+        "insights" => [new(l.Status, "status"), new(l.Count, "count")],
+        "changes" => [new(l.Key, "key"), new(l.Title, "title"), new(l.Change, "change")],
+        "project" => [new(l.Key, "key"), new(l.Name, "name")],
+        _ => [new(l.Key, "key"), new(l.Title, "title"), new(l.Status, "status")],
     };
 }

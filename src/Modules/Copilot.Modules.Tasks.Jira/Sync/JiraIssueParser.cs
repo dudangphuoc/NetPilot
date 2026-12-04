@@ -30,8 +30,22 @@ public static partial class JiraIssueParser
         };
         var project = Obj(f, "project");
         return new JiraIssue(id, key, project is { } pk ? Text(pk, "key") ?? "" : "", project is { } pn ? Text(pn, "name") ?? "" : "",
-            Time(f, "created"), Time(f, "updated"), Category(status), assignee, Person(Obj(f, "reporter")), values) { Journal = JiraJournalParser.Parse(f) };
+            Time(f, "created"), Time(f, "updated"), Category(status), assignee, Person(Obj(f, "reporter")), values)
+        {
+            Journal = JiraJournalParser.Parse(f),
+            Attachments = Attachments(f),
+            ParentId = Obj(f, "parent") is { } parent ? Text(parent, "id") : null,
+            DescriptionAdf = d.ValueKind == JsonValueKind.Object ? d.Clone() : null,
+        };
     }
+
+    private static List<JiraAttachment> Attachments(JsonElement f) =>
+        f.TryGetProperty("attachment", out var list) && list.ValueKind == JsonValueKind.Array
+            ? [.. list.EnumerateArray()
+                .Where(a => a.ValueKind == JsonValueKind.Object && Text(a, "id") is { Length: > 0 } && Text(a, "filename") is { Length: > 0 })
+                .Select(a => new JiraAttachment(Text(a, "id")!, Text(a, "filename")!, Text(a, "mimeType") ?? "application/octet-stream",
+                    Number(a, "size") is { } size ? (long)size : 0))]
+            : [];
 
     private static string Category(JsonElement? status) => CategoryOf(status is { } s && Obj(s, "statusCategory") is { } c ? Text(c, "key") : null);
 

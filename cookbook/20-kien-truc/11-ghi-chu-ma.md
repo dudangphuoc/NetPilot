@@ -152,6 +152,7 @@ khác thường. Mã không còn comment, nên đọc trang này trước khi s�
   nhận 400/403/404/413 là từ chối vĩnh viễn (`JiraPosted.IsPermanent`): ghi `push_error` (`jira <status>: <chi tiết>`) vào
   `tasks.item_comments`/`item_worklogs`, `ListPending*` bỏ qua dòng đó nên outbox không hoãn vô hạn; 401, 429, 5xx vẫn ném
   để outbox thử lại. Ghi `push_error` đi thẳng qua `TasksSql.Mark*SkippedAsync` (chưa có hàm trên `TaskJournal`).
+- Jira ảnh trong mô tả: id của node ADF `media` là id Media Services, KHÔNG phải id attachment; chỉ khớp được qua `alt` = tên tệp. Mô tả có ảnh phải được dựng giống nhau ở mọi đường đọc issue (cùng đi qua `JiraAttachmentFetch`), nếu không baseline/remote lệch nhau và mô tả bị kéo/đẩy qua lại. `JiraClientFactory` tắt auto-redirect nên `JiraClient.AttachmentAsync` tự theo redirect (chỉ https hoặc cùng site; Authorization chỉ gửi cho cùng site). `files.files.source` chỉ nhận `upload|generated`; tệp Jira lưu là `upload`. Đẩy mô tả local có `![…](/files/…)` lên Jira vẫn gửi dạng chữ (chưa upload ngược).
 - `SaveJiraConnection`: đổi `base_url` (đã chuẩn hoá) bị từ chối `TASKS_JIRA_SITE_CHANGE_HAS_LINKS` khi kết nối đã có
   `links` hoặc một lần đồng bộ đang giữ lease (< 10 phút) — link và cursor cũ trỏ issue của site cũ, `JiraPusher.UpdateAsync`
   sẽ ghi đè issue không liên quan ở site mới. Kết nối chưa có link đổi site được (vẫn phải nhập lại token).
