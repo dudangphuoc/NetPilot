@@ -2154,6 +2154,7 @@ export const en: Record<string, string> = {
   "Lịch sử hoạt động": "Activity",
   "Nghiêng (Ctrl+I)": "Italic (Ctrl+I)",
   "Sao chép link": "Copy link",
+  "Mở toàn trang": "Open full page",
   "Sync ngay · {source}": "Sync now · {source}",
   "Sửa bình luận": "Edit comment",
   "Task mới… (Enter để tạo)": "New task… (Enter to create)",

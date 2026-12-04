@@ -29,13 +29,12 @@ function sprintText(sprints: TaskSprint[], item: TaskItem): string {
   return s ? `${s.name} · ${sprintStateLabel(s.state)}` : t("Backlog");
 }
 
-export function TaskPropertiesView({ item, projectId, skip }: { item: TaskItem; projectId: string; skip: (f: ProjectField) => boolean }) {
+export function TaskPropertiesView({ item, projectId, skip, bare }: { item: TaskItem; projectId: string; skip: (f: ProjectField) => boolean; bare?: boolean }) {
   const { fields } = useFields(projectId);
   const { sprints } = useSprints(projectId);
   const { name } = usePeople();
   const custom = fields.filter((f) => SHOWN.has(f.kind) && !skip(f));
-  return (
-    <Card title={t("Thuộc tính")}>
+  const grid = (
       <div data-pc="props" className={PROPERTY_GRID}>
         <PropertyRow label={t("Trạng thái")}><Value text={item.status} /></PropertyRow>
         <PropertyRow label={t("Người làm")}><Value text={item.assigneePersonId ? name(item.assigneePersonId) : ""} /></PropertyRow>
@@ -49,6 +48,6 @@ export function TaskPropertiesView({ item, projectId, skip }: { item: TaskItem; 
         {custom.map((f) => <PropertyRow key={f.id} label={f.name}><Value text={customValue(item, f)} /></PropertyRow>)}
         <PropertyRow label={t("Task cha")}><Value text={item.parentId ? t("Có") : ""} /></PropertyRow>
       </div>
-    </Card>
   );
+  return bare ? grid : <Card title={t("Thuộc tính")}>{grid}</Card>;
 }

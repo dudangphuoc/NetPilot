@@ -20,19 +20,18 @@ function skipBuiltin(f: ProjectField): boolean {
   return f.kind === "status" || f.kind === "iteration" || isPriority(f);
 }
 
-export function TaskProperties({ item, projectId }: { item: TaskItem; projectId: string }) {
+export function TaskProperties({ item, projectId, bare }: { item: TaskItem; projectId: string; bare?: boolean }) {
   const can = useProjectCan();
-  if (!can("tasks.write")) return <TaskPropertiesView item={item} projectId={projectId} skip={skipBuiltin} />;
-  return <TaskPropertiesEdit item={item} projectId={projectId} />;
+  if (!can("tasks.write")) return <TaskPropertiesView item={item} projectId={projectId} skip={skipBuiltin} bare={bare} />;
+  return <TaskPropertiesEdit item={item} projectId={projectId} bare={bare} />;
 }
 
-function TaskPropertiesEdit({ item, projectId }: { item: TaskItem; projectId: string }) {
+function TaskPropertiesEdit({ item, projectId, bare }: { item: TaskItem; projectId: string; bare?: boolean }) {
   const { fields } = useFields(projectId);
   const status = fields.find((f) => f.kind === "status");
   const priority = fields.find(isPriority);
   const shared = { item, disabled: false };
-  return (
-    <Card title={t("Thuộc tính")}>
+  const grid = (
       <div data-pc="props" className={PROPERTY_GRID}>
         <StatusRow {...shared} field={status} />
         <AssigneeRow {...shared} />
@@ -48,8 +47,8 @@ function TaskPropertiesEdit({ item, projectId }: { item: TaskItem; projectId: st
         <TaskFieldRows item={item} projectId={projectId} canWrite skip={skipBuiltin} />
         <ParentRow item={item} projectId={projectId} canWrite />
       </div>
-    </Card>
   );
+  return bare ? grid : <Card title={t("Thuộc tính")}>{grid}</Card>;
 }
 
 type RowProps = { item: TaskItem; disabled: boolean };
