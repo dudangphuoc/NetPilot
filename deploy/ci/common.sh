@@ -19,7 +19,7 @@ pull() { docker image inspect "$1" >/dev/null 2>&1 || docker pull -q "$1" >/dev/
 toolbox() { docker image inspect "$IMG" >/dev/null 2>&1 || docker build -q -t "$IMG" "$SRC/deploy/ci" >/dev/null; }
 sync_ws() {
   run "$IMG" sh -c "mkdir -p $C/ws/$1 && rsync -a --delete --exclude .git --exclude bin/ --exclude obj/ --exclude node_modules/ \
-    --exclude /src/Hosts/Copilot.Server/wwwroot/chat/ --exclude /src/Hosts/Copilot.Server/wwwroot/tasks/ \
+    --exclude /src/Hosts/Copilot.Server/wwwroot/chat/ --exclude /src/Hosts/Copilot.Server/wwwroot/projects/ \
     --exclude /src/Hosts/Copilot.Server/wwwroot/admin-dashboard/ --exclude /src/Hosts/Copilot.Server/wwwroot/landing/ /src/ $C/ws/$1/"
 }
 postgres_image() {

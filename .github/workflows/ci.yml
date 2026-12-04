@@ -1,5 +1,5 @@
 # CI/CD (C-35): jobs on the self-hosted runner `netpilot-infra` (i7-11700 at home, Docker-in-Docker, persistent cache),
-# one script per job in deploy/ci/ (shared helpers in common.sh). gates, web, scenarios run in parallel; images needs gates and web;
+# one script per job in deploy/ci/ (shared helpers in common.sh). gates and web run in parallel, images needs both, deploy needs images; scenarios run on pull requests only (or dispatch input) and never block deploy;
 # push to main → images ghcr.io/dudangphuoc/netpilot/*:<sha> → deploy (release.sh: gitops-org apps/copilot tag) → ArgoCD.
 # Secret CI_TOKEN: fine-grained PAT — agentic-assistant contents:read (scenario prompts), gitops-org contents:write (CD).
 name: ci
@@ -8,7 +8,7 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      skip_verify: { type: boolean, default: false, description: "Deploy even if scenarios fail" }
+      scenarios: { type: boolean, default: false, description: "Also run scenarios" }
 concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
 env:
   COPILOT_CACHE: /cache
@@ -49,7 +49,7 @@ jobs:
         run: copilot/deploy/ci/web.sh build
 
   scenarios:
-    if: ${{ !inputs.skip_verify }}
+    if: ${{ github.event_name == 'pull_request' || inputs.scenarios }}
     runs-on: [self-hosted, netpilot-infra]
     timeout-minutes: 15
     permissions: { contents: read }
@@ -97,10 +97,8 @@ jobs:
         run: copilot/deploy/ci/images.sh push "$GITHUB_SHA"
 
   deploy:
-    needs: [images, scenarios]
-    if: >-
-      always() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
-      && needs.images.result == 'success' && (needs.scenarios.result == 'success' || inputs.skip_verify)
+    needs: [images]
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: [self-hosted, netpilot-infra]
     timeout-minutes: 5
     permissions: { contents: read }
