@@ -19,6 +19,12 @@ service TasksJiraService {
   rpc TestGlobalJiraConnection(TestGlobalJiraConnectionRequest) returns (TestGlobalJiraConnectionResponse);
   // Instance or integrations administrators: request a run now for every enabled project using the connection (the worker picks them up).
   rpc RunGlobalJiraSync(RunGlobalJiraSyncRequest) returns (RunGlobalJiraSyncResponse);
+  // Instance or integrations administrators: Jira projects the service account can browse (GET /rest/api/3/project/search), at most 1000.
+  rpc ListGlobalJiraProjects(ListGlobalJiraProjectsRequest) returns (ListGlobalJiraProjectsResponse);
+  // Read issues by key (GET /rest/api/3/issue/{key}) and create or update their tasks with comments and worklogs. With project_id
+  // (project write role) they land in that project; otherwise (integrations administrators) in every project bound to the Jira
+  // project key of each issue through global_connection_id.
+  rpc PullJiraIssues(PullJiraIssuesRequest) returns (PullJiraIssuesResponse);
   // Project read role.
   rpc GetProjectJira(GetProjectJiraRequest) returns (GetProjectJiraResponse);
   // Project admin role: pick the global connection and the sync settings of the project.
@@ -107,6 +113,8 @@ message GlobalJiraConnection {
   // Newest finished run and next scheduled run over the projects using the connection; empty for non-administrators.
   google.protobuf.Timestamp last_sync_at = 11;
   google.protobuf.Timestamp next_run_at = 12;
+  // Error of the newest finished run over the projects using the connection; empty when it succeeded.
+  string last_error = 13;
 }
 
 message ListGlobalJiraConnectionsRequest {}
@@ -146,6 +154,40 @@ message RunGlobalJiraSyncRequest {
 message RunGlobalJiraSyncResponse {
   // Project connections requested.
   int32 requested = 1;
+}
+
+message ListGlobalJiraProjectsRequest {
+  string id = 1;
+}
+
+message JiraProjectOption {
+  string key = 1;
+  string name = 2;
+}
+
+message ListGlobalJiraProjectsResponse {
+  repeated JiraProjectOption projects = 1;
+}
+
+message PullJiraIssuesRequest {
+  // Required without project_id.
+  string global_connection_id = 1;
+  // Empty = route each issue by its Jira project key.
+  string project_id = 2;
+  // 1–50 issue keys such as PS-1842, separated by commas or spaces.
+  string keys = 3;
+}
+
+message PullJiraIssuesResponse {
+  int32 requested = 1;
+  int32 created = 2;
+  int32 updated = 3;
+  int32 unchanged = 4;
+  int32 failed = 5;
+  // Keys Jira answered 404 for.
+  int32 missing = 6;
+  // Up to three per-issue errors with Jira's message.
+  string error = 7;
 }
 
 message TestGlobalJiraConnectionRequest {

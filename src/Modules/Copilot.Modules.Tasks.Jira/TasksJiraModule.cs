@@ -39,6 +39,7 @@ public sealed class TasksJiraModule : IHarnessModule
         services.AddSingleton<JiraInbox>();
         services.AddSingleton<JiraManualImport>();
         services.AddSingleton<JiraManualPull>();
+        services.AddSingleton<JiraKeyPull>();
         services.AddSingleton<JiraStatusPush>();
         services.TryAddScoped<IntegrationsAdmin>();
         services.AddSingleton<JiraIntegrationsMigrator>();

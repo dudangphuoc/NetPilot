@@ -11,9 +11,10 @@ public static partial class JiraConnectionRules
     public static SetProjectJiraCommand Normalize(SetProjectJiraCommand c, JiraOptions options, DateTimeOffset now)
     {
         var errors = new Dictionary<string, string>();
+        var key = c.JiraProjectKey.Trim().ToUpperInvariant();
         var next = c with
         {
-            JiraProjectKey = c.JiraProjectKey.Trim().ToUpperInvariant(), Jql = WithoutOrder(c.Jql), StoryPointField = c.StoryPointField.Trim(),
+            JiraProjectKey = key, Jql = WithoutOrder(c.Jql) is { Length: > 0 } jql ? jql : DefaultJql(key), StoryPointField = c.StoryPointField.Trim(),
             IssueType = c.IssueType.Trim() is { Length: > 0 } t ? t : "Task", Cron = c.Cron.Trim() is { Length: > 0 } cron ? cron : JiraSchedule.DefaultCron,
             Timezone = c.Timezone.Trim() is { Length: > 0 } tz ? tz : "UTC",
         };
@@ -45,10 +46,12 @@ public static partial class JiraConnectionRules
         return next with { BaseUrl = JiraSite.Normalize(c.BaseUrl, options.AllowAnyHost) };
     }
 
+    public static string DefaultJql(string jiraProjectKey) => ProjectKey().IsMatch(jiraProjectKey) ? $"project = \"{jiraProjectKey}\"" : "";
+
     public static string Jql(string jql) =>
         WithoutOrder(jql) is var clean && JqlValid(clean) ? clean : throw new ValidationException(new Dictionary<string, string> { ["jql"] = JqlRule });
 
-    private const string JqlRule = "Required, 1–2000 characters, e.g. project = ABC";
+    private const string JqlRule = "1–2000 characters, e.g. project = ABC; may stay empty when the Jira project key is set";
 
     private static bool JqlValid(string jql) => jql.Length is >= 1 and <= 2000;
 

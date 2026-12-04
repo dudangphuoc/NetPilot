@@ -189,17 +189,26 @@ public sealed class FakeJira : IAsyncDisposable
             ("GET", [_, _, _, "myself"]) => Json(200, new JsonObject { ["accountId"] = "acc-bot", ["displayName"] = "Copilot Bot" }),
             ("POST", [_, _, _, "search", "jql"]) => Search(body),
             ("POST", [_, _, _, "issue"]) => Create(body),
-            ("GET", [_, _, _, "issue", var id]) => Find(id) is { } i ? Json(200, i.ToJson()) : Json(404, new JsonObject()),
+            ("GET", [_, _, _, "issue", var id]) => Find(id) is { } i ? Json(200, i.ToJson()) : Json(404, new JsonObject
+                { ["errorMessages"] = new JsonArray((JsonNode)"Issue does not exist or you do not have permission to see it.") }),
             ("PUT", [_, _, _, "issue", var id]) => Find(id) is { } i ? Update(i, body) : Json(404, new JsonObject()),
             ("GET", [_, _, _, "issue", var id, "transitions"]) => Find(id) is { } i ? Transitions(i) : Json(404, new JsonObject()),
             ("POST", [_, _, _, "issue", var id, "transitions"]) => Find(id) is { } i ? Transition(i, body) : Json(404, new JsonObject()),
             ("GET", [_, _, _, "issue", var id, "changelog"]) => Find(id) is { } i ? Json(200, Issue.Page(i.Changelog, "values", 0, 100)) : null,
             ("GET", [_, _, _, "status"]) => Statuses(),
+            ("GET", [_, _, _, "project", "search"]) => Projects(),
             (_, [_, _, _, "issue", _, "comment" or "worklog"]) => null,
             (_, [_, _, _, "issue", _, "comment", _]) => null,
             _ => Json(404, new JsonObject()),
         };
     }
+
+    private FakeResponse Projects() => Json(200, new JsonObject
+    {
+        ["values"] = new JsonArray([.. Issues.Values.Select(i => i.Project).Distinct().Order(StringComparer.Ordinal)
+            .Select(k => (JsonNode?)new JsonObject { ["key"] = k, ["name"] = "Project " + k })]),
+        ["isLast"] = true,
+    });
 
     private Issue? Find(string idOrKey) => Issues.TryGetValue(idOrKey, out var i) ? i : Issues.Values.FirstOrDefault(x => x.Key == idOrKey);
 

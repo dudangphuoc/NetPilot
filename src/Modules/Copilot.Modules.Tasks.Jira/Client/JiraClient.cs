@@ -20,11 +20,27 @@ public sealed class JiraClient(HttpClient http, string baseUrl, string authoriza
         return me.TryGetProperty("displayName", out var name) ? name.GetString() ?? "" : "";
     }
 
-    public async Task<TimeZoneInfo> TimeZoneAsync(CancellationToken ct)
+    public async Task<TimeZoneInfo?> TimeZoneAsync(CancellationToken ct)
     {
         var me = await SendAsync(HttpMethod.Get, "/rest/api/3/myself", null, ct);
         var id = me is { } m && m.TryGetProperty("timeZone", out var zone) && zone.ValueKind == JsonValueKind.String ? zone.GetString() : null;
-        return id is { Length: > 0 } && TimeZoneInfo.TryFindSystemTimeZoneById(id, out var found) ? found : TimeZoneInfo.Utc;
+        return id is { Length: > 0 } && TimeZoneInfo.TryFindSystemTimeZoneById(id, out var found) ? found : null;
+    }
+
+    public async Task<List<JiraProjectOption>> ProjectsAsync(int max, CancellationToken ct)
+    {
+        List<JiraProjectOption> all = [];
+        for (var start = 0; all.Count < max; )
+        {
+            var page = await SendAsync(HttpMethod.Get, $"/rest/api/3/project/search?startAt={start}&maxResults=50&orderBy=key", null, ct)
+                ?? throw Http(HttpStatusCode.NotFound, "GET /project/search", "");
+            var values = page.TryGetProperty("values", out var list) && list.ValueKind == JsonValueKind.Array ? list.EnumerateArray().ToList() : [];
+            all.AddRange(values.Select(v => new JiraProjectOption(JiraIssueParser.Text(v, "key") ?? "", JiraIssueParser.Text(v, "name") ?? ""))
+                .Where(p => p.Key.Length > 0));
+            start += values.Count;
+            if (values.Count == 0 || page.TryGetProperty("isLast", out var last) && last.ValueKind == JsonValueKind.True) break;
+        }
+        return all.Count > max ? all[..max] : all;
     }
 
     public async Task<JiraSearchPage> SearchAsync(string jql, string? nextPageToken, IReadOnlyList<string> fields, int pageSize, CancellationToken ct)
@@ -177,7 +193,8 @@ public sealed class JiraClient(HttpClient http, string baseUrl, string authoriza
     {
         var detail = JiraErrors.Summary(body);
         return status is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden
-            ? new PreconditionException("TASKS_JIRA_AUTH", $"Jira refused {what} ({(int)status}): check the e-mail, the API token and its permissions")
+            ? new PreconditionException("TASKS_JIRA_AUTH",
+                $"Jira refused {what} ({(int)status}){(detail.Length > 0 ? ": " + detail : "")}; check the e-mail, the API token and its permissions")
             : new UnavailableException("TASKS_JIRA_HTTP", $"Jira answered {(int)status} to {what}{(detail.Length > 0 ? ": " + detail : "")}");
     }
 }
