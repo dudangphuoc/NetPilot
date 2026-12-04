@@ -4,6 +4,8 @@ import { Download, RefreshCw } from "lucide-react";
 import { api, errorMessage, type JiraSyncRun, type PullJiraStatusResponse } from "@copilot/client";
 import { Empty, ErrorBox, Field, Sheet, t, useWorkspaceId } from "@copilot/ui";
 import { useProjects } from "./taskData";
+import { useProject } from "./ProjectScope";
+import { JiraPullKeys } from "./connections/JiraBind";
 
 export function JiraButtons() {
   const [sheet, setSheet] = useState<"import" | "pull" | null>(null);
@@ -24,37 +26,62 @@ function useRefreshTasks() {
 }
 
 function ImportSheet({ onClose }: { onClose: () => void }) {
-  const ws = useWorkspaceId();
+  const project = useProject();
   const refresh = useRefreshTasks();
-  const connections = useQuery({ queryKey: ["jira-connections", ws], queryFn: () => api.tasksJira.listJiraConnections({ workspaceId: ws }), enabled: !!ws });
-  const list = connections.data?.connections ?? [];
-  const [picked, setPicked] = useState("");
+  const jira = useQuery({ queryKey: ["project-jira", project.id], queryFn: async () => (await api.tasksJira.getProjectJira({ projectId: project.id })).jira });
   const [jql, setJql] = useState("");
-  const connectionId = picked || list[0]?.id || "";
-  const current = list.find((c) => c.id === connectionId);
-  const run = useMutation({ mutationFn: () => api.tasksJira.importJiraIssues({ workspaceId: ws, connectionId, jql: jql.trim() }), onSuccess: refresh });
+  const bound = !!jira.data?.connectionId;
+  const run = useMutation({ mutationFn: () => api.tasksJira.importProjectJira({ projectId: project.id, jql: jql.trim() }), onSuccess: refresh });
   const footer = (
     <>
       <button className="btn-ghost" onClick={onClose}>{t("Đóng")}</button>
-      <button className="btn-primary" disabled={!connectionId || run.isPending} onClick={() => run.mutate()}>{run.isPending ? t("Đang nhập…") : t("Nhập ngay")}</button>
+      <button className="btn-primary" disabled={!bound || run.isPending} onClick={() => run.mutate()}>{run.isPending ? t("Đang nhập…") : t("Nhập ngay")}</button>
     </>
   );
   return (
     <Sheet title={t("Nhập từ Jira")} onClose={onClose} footer={footer} help={t("Issue mới thành task, trạng thái board lấy theo nhóm trạng thái Jira lúc nhập; issue đã có chỉ cập nhật trường đồng bộ. Không đổi mốc đồng bộ định kỳ.")}>
-      <ErrorBox error={connections.error ? errorMessage(connections.error) : run.error ? errorMessage(run.error) : null} />
-      {list.length === 0 && !connections.isLoading && <Empty>{t("Chưa có kết nối Jira. Quản trị task thêm ở Cài đặt.")}</Empty>}
+      <ErrorBox error={jira.error ? errorMessage(jira.error) : run.error ? errorMessage(run.error) : null} />
       <div className="space-y-3">
-        <Field label={t("Kết nối")}>
-          <select className="input" value={connectionId} onChange={(e) => setPicked(e.target.value)}>
-            {list.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-        </Field>
-        <Field label={t("JQL (để trống = JQL của kết nối)")}>
-          <textarea className="input mono min-h-20" value={jql} placeholder={current?.jql ?? ""} onChange={(e) => setJql(e.target.value)} maxLength={2000} />
-        </Field>
-        {run.data?.run && <RunResult run={run.data.run} />}
+        {jira.data && !bound && <BindInline />}
+        {bound && jira.data && <>
+          <div className="text-sm">{t("Kết nối")}: <span className="font-medium">{jira.data.globalName}</span> · <span className="mono">{jira.data.jiraProjectKey || "—"}</span></div>
+          <Field label={t("JQL (để trống = JQL của kết nối)")}>
+            <textarea className="input mono min-h-20" value={jql} placeholder={jira.data.jql} onChange={(e) => setJql(e.target.value)} maxLength={2000} />
+          </Field>
+          {run.data?.run && <RunResult run={run.data.run} />}
+          <JiraPullKeys projectId={project.id} />
+        </>}
       </div>
     </Sheet>
+  );
+}
+
+function BindInline() {
+  const project = useProject();
+  const queries = useQueryClient();
+  const globals = useQuery({ queryKey: ["global-jira"], queryFn: () => api.tasksJira.listGlobalJiraConnections({}) });
+  const list = globals.data?.connections ?? [];
+  const [picked, setPicked] = useState("");
+  const [key, setKey] = useState("");
+  const globalConnectionId = picked || list[0]?.id || "";
+  const bind = useMutation({
+    mutationFn: () => api.tasksJira.setProjectJira({
+      projectId: project.id, globalConnectionId, jiraProjectKey: key.trim(), jql: "", issueType: "Task", storyPointField: "", cron: "", timezone: "Asia/Ho_Chi_Minh", enabled: true,
+    }),
+    onSuccess: () => void queries.invalidateQueries({ queryKey: ["project-jira", project.id] }),
+  });
+  if (!globals.isLoading && list.length === 0) return <Empty>{t("Chưa có kết nối Jira chung. Nhờ quản trị tích hợp thêm ở Cài đặt chung › Kết nối.")}</Empty>;
+  return (
+    <form className="space-y-2 rounded-md border border-line p-3" onSubmit={(e) => { e.preventDefault(); bind.mutate(); }}>
+      <ErrorBox error={globals.error ? errorMessage(globals.error) : bind.error ? errorMessage(bind.error) : null} />
+      <Field label={t("Kết nối")}>
+        <select className="input" value={globalConnectionId} onChange={(e) => setPicked(e.target.value)}>
+          {list.map((c) => <option key={c.id} value={c.id}>{c.name} · {c.baseUrl}</option>)}
+        </select>
+      </Field>
+      <Field label={t("Jira project key")}><input className="input mono" value={key} onChange={(e) => setKey(e.target.value)} placeholder="PS" /></Field>
+      <div className="flex justify-end"><button className="btn-primary" disabled={!globalConnectionId || !key.trim() || bind.isPending}>{t("Gắn project")}</button></div>
+    </form>
   );
 }
 
@@ -72,7 +99,7 @@ function PullSheet({ onClose }: { onClose: () => void }) {
   const ws = useWorkspaceId();
   const refresh = useRefreshTasks();
   const projects = useProjects();
-  const [projectId, setProjectId] = useState("");
+  const [projectId, setProjectId] = useState(useProject().id);
   const pull = useMutation({ mutationFn: () => api.tasksJira.pullJiraStatus({ workspaceId: ws, projectId }), onSuccess: refresh });
   const footer = (
     <>

@@ -60,6 +60,9 @@ public sealed class TasksJiraGrpcService(IMediator mediator) : V1.TasksJiraServi
         };
     }
 
+    public override async Task<V1.ImportProjectJiraResponse> ImportProjectJira(V1.ImportProjectJiraRequest r, ServerCallContext context) =>
+        new() { Run = ToProto(await mediator.Send(new ImportProjectJiraCommand(ProtoIds.Parse(r.ProjectId, "project_id"), r.Jql), context.CancellationToken)) };
+
     public override async Task<V1.TestGlobalJiraConnectionResponse> TestGlobalJiraConnection(V1.TestGlobalJiraConnectionRequest r, ServerCallContext context) =>
         new() { AccountName = await mediator.Query(new TestGlobalJiraConnectionQuery(ProtoIds.Parse(r.Id, "id")), context.CancellationToken) };
 
