@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@copilot/client";
 import { ErrorBox, Field, Skeleton, t } from "@copilot/ui";
 import { isProjectAdmin } from "../features";
+import { JiraScopeField, type JiraSyncScope } from "./JiraScope";
 
 export function JiraPullKeys({ globalConnectionId, projectId, initial = "" }: { globalConnectionId?: string; projectId?: string; initial?: string }) {
   const queries = useQueryClient();
@@ -30,6 +31,7 @@ export function JiraProjectBinder({ globalConnectionId, onDone }: { globalConnec
   const mine = useQuery({ queryKey: ["task-projects"], queryFn: () => api.tasks.listTaskProjects({ workspaceId: "" }) });
   const owned = (mine.data?.projects ?? []).filter((p) => isProjectAdmin(p.myRole) && !p.closedAt);
   const [f, setF] = useState({ jiraKey: "", target: "new", key: "", name: "" });
+  const [scope, setScope] = useState<JiraSyncScope>("selected");
   const picked = jira.data?.projects.find((p) => p.key === f.jiraKey);
   const bind = useMutation({
     mutationFn: async () => {
@@ -38,6 +40,7 @@ export function JiraProjectBinder({ globalConnectionId, onDone }: { globalConnec
       })).project?.id ?? "";
       await api.tasksJira.setProjectJira({
         projectId, globalConnectionId, jiraProjectKey: f.jiraKey, jql: "", issueType: "Task", storyPointField: "", cron: "", timezone: "Asia/Ho_Chi_Minh", enabled: true,
+        syncScope: scope,
       });
     },
     onSuccess: () => { void queries.invalidateQueries(); onDone(); },
@@ -64,6 +67,7 @@ export function JiraProjectBinder({ globalConnectionId, onDone }: { globalConnec
           <Field label={t("Tên project mới")}><input className="input" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder={picked?.name ?? ""} /></Field>
         </>}
       </div>
+      <JiraScopeField value={scope} onChange={setScope} source={{ globalConnectionId, jiraProjectKey: f.jiraKey }} />
       <div className="flex justify-end gap-2">
         <button type="button" className="btn-ghost" onClick={onDone}>{t("Huỷ")}</button>
         <button className="btn-primary" disabled={!f.jiraKey || bind.isPending}>{f.target === "new" ? t("Tạo và gắn") : t("Gắn")}</button>

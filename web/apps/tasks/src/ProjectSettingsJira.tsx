@@ -6,6 +6,7 @@ import { useProject } from "./ProjectScope";
 import { useProjectCan } from "./projectCan";
 import { SettingsJiraRuns } from "./SettingsJiraRuns";
 import { JiraPullKeys } from "./connections/JiraBind";
+import { JiraScopeField, jiraScopeOf, type JiraSyncScope } from "./connections/JiraScope";
 
 export function ProjectSettingsJira() {
   const project = useProject();
@@ -19,7 +20,7 @@ export function ProjectSettingsJira() {
         ? <Empty>{t("Chưa có kết nối Jira chung. Nhờ quản trị tích hợp thêm ở Cài đặt chung › Kết nối.")}</Empty>
         : <JiraForm key={jira.data?.connectionId ?? "new"} saved={jira.data} globals={globals.data?.connections ?? []} />}
     </Card>
-    {jira.data?.connectionId && <JiraRuns connectionId={jira.data.connectionId} />}
+    {jira.data?.connectionId && <JiraRuns connectionId={jira.data.connectionId} whole={jira.data.syncScope === "all"} />}
   </>;
 }
 
@@ -31,11 +32,13 @@ function JiraForm({ saved, globals }: { saved?: ProjectJira; globals: GlobalJira
     issueType: saved?.issueType || "Task", storyPointField: saved?.storyPointField ?? "", cron: saved?.cron ?? "", timezone: saved?.timezone || "Asia/Ho_Chi_Minh",
     enabled: saved?.enabled ?? true,
   });
+  const [scope, setScope] = useState<JiraSyncScope>(jiraScopeOf(saved?.syncScope));
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   const save = useMutation({
     mutationFn: () => api.tasksJira.setProjectJira({
       projectId: project.id, globalConnectionId: f.globalConnectionId, jiraProjectKey: f.jiraProjectKey.trim(), jql: f.jql.trim(), issueType: f.issueType.trim(),
       storyPointField: f.storyPointField.trim(), cron: f.cron.trim(), timezone: f.timezone.trim(), enabled: f.enabled,
+      syncScope: scope,
     }),
     onSuccess: () => void queries.invalidateQueries({ queryKey: ["project-jira", project.id] }),
   });
@@ -53,6 +56,8 @@ function JiraForm({ saved, globals }: { saved?: ProjectJira; globals: GlobalJira
         <Field label={t("Trường story point")}><input className="input mono" value={f.storyPointField} onChange={set("storyPointField")} placeholder="customfield_10016" /></Field>
         <Field label={t("Lịch (cron, trống = 5 phút)")}><input className="input mono" value={f.cron} onChange={set("cron")} placeholder="*/5 * * * *" /></Field>
         <Field label={t("Múi giờ")}><input className="input mono" value={f.timezone} onChange={set("timezone")} /></Field>
+        <JiraScopeField value={scope} onChange={setScope}
+          source={{ globalConnectionId: f.globalConnectionId, projectId: project.id, jiraProjectKey: f.jiraProjectKey.trim(), jql: f.jql.trim() }} />
         <label className="flex items-center gap-2 self-end pb-2">
           <input type="checkbox" checked={f.enabled} onChange={(e) => setF({ ...f, enabled: e.target.checked })} />{t("Bật đồng bộ")}
         </label>
@@ -64,7 +69,7 @@ function JiraForm({ saved, globals }: { saved?: ProjectJira; globals: GlobalJira
   );
 }
 
-function JiraRuns({ connectionId }: { connectionId: string }) {
+function JiraRuns({ connectionId, whole }: { connectionId: string; whole: boolean }) {
   const project = useProject();
   const can = useProjectCan();
   const queries = useQueryClient();
@@ -73,7 +78,7 @@ function JiraRuns({ connectionId }: { connectionId: string }) {
     onSuccess: () => void queries.invalidateQueries({ queryKey: ["jira-runs", project.workspaceId, connectionId] }),
   });
   return (
-    <Card title={t("Lần đồng bộ")} actions={can("tasks.admin") && <button className="btn-ghost" disabled={run.isPending} onClick={() => run.mutate()}>{t("Chạy nhập ngay")}</button>}>
+    <Card title={t("Lần đồng bộ")} actions={can("tasks.admin") && whole && <button className="btn-ghost" disabled={run.isPending} onClick={() => run.mutate()}>{t("Chạy đồng bộ toàn bộ ngay")}</button>}>
       <ErrorBox error={run.error ? errorMessage(run.error) : null} />
       {can("tasks.write") && <JiraPullKeys projectId={project.id} />}
       <SettingsJiraRuns connectionId={connectionId} />

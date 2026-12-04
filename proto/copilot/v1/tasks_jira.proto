@@ -21,6 +21,9 @@ service TasksJiraService {
   rpc RunGlobalJiraSync(RunGlobalJiraSyncRequest) returns (RunGlobalJiraSyncResponse);
   // Instance or integrations administrators (or the admin of project_id): Jira projects the service account can browse (GET /rest/api/3/project/search), at most 1000.
   rpc ListGlobalJiraProjects(ListGlobalJiraProjectsRequest) returns (ListGlobalJiraProjectsResponse);
+  // Same roles as ListGlobalJiraProjects: how many issues the JQL (empty = project = <jira_project_key>) matches, from Jira's
+  // approximate count. Shown before a project switches to sync scope "all".
+  rpc CountGlobalJiraIssues(CountGlobalJiraIssuesRequest) returns (CountGlobalJiraIssuesResponse);
   // Read issues by key (GET /rest/api/3/issue/{key}) and create or update their tasks with comments and worklogs. With project_id
   // (project write role) they land in that project; otherwise (integrations administrators) in every project bound to the Jira
   // project key of each issue through global_connection_id.
@@ -30,7 +33,8 @@ service TasksJiraService {
   rpc ImportProjectJira(ImportProjectJiraRequest) returns (ImportProjectJiraResponse);
   // Project read role.
   rpc GetProjectJira(GetProjectJiraRequest) returns (GetProjectJiraResponse);
-  // Project admin role: pick the global connection and the sync settings of the project.
+  // Project admin role: pick the global connection and the sync settings of the project. Binding never starts an import; the
+  // first scheduled run follows the cron. Import RPCs answer TASKS_JIRA_SCOPE_SELECTED while sync_scope is "selected".
   rpc SetProjectJira(SetProjectJiraRequest) returns (SetProjectJiraResponse);
   rpc ListJiraConnections(ListJiraConnectionsRequest) returns (ListJiraConnectionsResponse);
   rpc RunJiraImport(RunJiraImportRequest) returns (RunJiraImportResponse);
@@ -204,6 +208,18 @@ message PullJiraIssuesResponse {
   string error = 7;
 }
 
+message CountGlobalJiraIssuesRequest {
+  string id = 1;
+  // Project admin role on this project instead of integrations administrator.
+  string project_id = 2;
+  string jira_project_key = 3;
+  string jql = 4;
+}
+
+message CountGlobalJiraIssuesResponse {
+  int32 count = 1;
+}
+
 message TestGlobalJiraConnectionRequest {
   string id = 1;
 }
@@ -227,6 +243,8 @@ message ProjectJira {
   string cron = 9;
   string timezone = 10;
   bool enabled = 11;
+  // "selected": only issues pulled by key are tracked and refreshed; "all": every issue the JQL matches.
+  string sync_scope = 12;
 }
 
 message GetProjectJiraRequest {
@@ -250,6 +268,8 @@ message SetProjectJiraRequest {
   string cron = 7;
   string timezone = 8;
   bool enabled = 9;
+  // "selected" or "all"; empty keeps the stored scope ("selected" for a new bind).
+  string sync_scope = 10;
 }
 
 message SetProjectJiraResponse {

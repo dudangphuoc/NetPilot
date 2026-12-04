@@ -7,6 +7,7 @@ import { Empty, ErrorBox, Field, Sheet, t, useWorkspaceId } from "@copilot/ui";
 import { useProjects } from "./taskData";
 import { useProject } from "./ProjectScope";
 import { JiraPullKeys } from "./connections/JiraBind";
+import { JiraScopeField, type JiraSyncScope } from "./connections/JiraScope";
 
 export function JiraButtons() {
   const [sheet, setSheet] = useState<"import" | "pull" | null>(null);
@@ -33,11 +34,12 @@ function ImportSheet({ onClose }: { onClose: () => void }) {
   const [jql, setJql] = useState("");
   const [issue, setIssue] = useState("");
   const bound = !!jira.data?.connectionId;
+  const whole = jira.data?.syncScope === "all";
   const run = useMutation({ mutationFn: () => api.tasksJira.importProjectJira({ projectId: project.id, jql: jql.trim() }), onSuccess: refresh });
   const footer = (
     <>
       <button className="btn-ghost" onClick={onClose}>{t("Đóng")}</button>
-      <button className="btn-primary" disabled={!bound || run.isPending} onClick={() => run.mutate()}>{run.isPending ? t("Đang nhập…") : t("Nhập ngay")}</button>
+      {whole && <button className="btn-primary" disabled={!bound || run.isPending} onClick={() => run.mutate()}>{run.isPending ? t("Đang nhập…") : t("Nhập ngay toàn bộ theo JQL")}</button>}
     </>
   );
   return (
@@ -47,9 +49,9 @@ function ImportSheet({ onClose }: { onClose: () => void }) {
         {jira.data && !bound && <BindInline onBound={setIssue} />}
         {bound && jira.data && <>
           <div className="text-sm">{t("Kết nối")}: <span className="font-medium">{jira.data.globalName}</span> · <span className="mono">{jira.data.jiraProjectKey || "—"}</span></div>
-          <Field label={t("JQL (để trống = JQL của kết nối)")}>
+          {whole ? <Field label={t("JQL (để trống = JQL của kết nối)")}>
             <textarea className="input mono min-h-20" value={jql} placeholder={jira.data.jql} onChange={(e) => setJql(e.target.value)} maxLength={2000} />
-          </Field>
+          </Field> : <div className="text-sm" role="status">{t("Project chỉ đồng bộ issue đã kéo theo key.")}</div>}
           {run.data?.run && <RunResult run={run.data.run} />}
           <JiraPullKeys key={issue} projectId={project.id} initial={issue} />
         </>}
@@ -79,6 +81,7 @@ function BindInline({ onBound }: { onBound: (issue: string) => void }) {
   const list = globals.data?.connections ?? [];
   const [picked, setPicked] = useState("");
   const [text, setText] = useState("");
+  const [scope, setScope] = useState<JiraSyncScope>("selected");
   const globalConnectionId = picked || list[0]?.id || "";
   const options = useQuery({
     queryKey: ["global-jira-projects", globalConnectionId, project.id],
@@ -89,6 +92,7 @@ function BindInline({ onBound }: { onBound: (issue: string) => void }) {
   const bind = useMutation({
     mutationFn: () => api.tasksJira.setProjectJira({
       projectId: project.id, globalConnectionId, jiraProjectKey: key, jql: "", issueType: "Task", storyPointField: "", cron: "", timezone: "Asia/Ho_Chi_Minh", enabled: true,
+      syncScope: scope,
     }),
     onSuccess: () => { onBound(issue); void queries.invalidateQueries({ queryKey: ["project-jira", project.id] }); },
   });
@@ -108,6 +112,7 @@ function BindInline({ onBound }: { onBound: (issue: string) => void }) {
         </datalist>
       </Field>
       <ErrorBox error={options.error ? t("Không tải được danh sách project Jira: {e}", { e: errorMessage(options.error) }) : null} />
+      <JiraScopeField value={scope} onChange={setScope} source={{ globalConnectionId, projectId: project.id, jiraProjectKey: key }} />
       {issue && <div className="text-xs text-success" role="status">{t("Đây là key của issue, sẽ gắn Jira project {k}", { k: key })}</div>}
       <div className="flex justify-end"><button className="btn-primary" disabled={!globalConnectionId || !key || bind.isPending}>{t("Gắn project")}</button></div>
     </form>

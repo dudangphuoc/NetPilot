@@ -188,6 +188,8 @@ public sealed class FakeJira : IAsyncDisposable
         {
             ("GET", [_, _, _, "myself"]) => Json(200, new JsonObject { ["accountId"] = "acc-bot", ["displayName"] = "Copilot Bot" }),
             ("POST", [_, _, _, "search", "jql"]) => Search(body),
+            ("POST", [_, _, _, "search", "approximate-count"]) => Json(200, new JsonObject
+                { ["count"] = Matching(JsonNode.Parse(body)?["jql"]?.GetValue<string>() ?? "").Count() }),
             ("POST", [_, _, _, "issue"]) => Create(body),
             ("GET", [_, _, _, "issue", var id]) => Find(id) is { } i ? Json(200, i.ToJson()) : Json(404, new JsonObject
                 { ["errorMessages"] = new JsonArray((JsonNode)"Issue does not exist or you do not have permission to see it.") }),
@@ -223,12 +225,24 @@ public sealed class FakeJira : IAsyncDisposable
         var jql = JsonNode.Parse(body)?["jql"]?.GetValue<string>() ?? "";
         Queries.Enqueue(jql);
         var since = HonorUpdated ? Since(jql) : null;
-        var ordered = Issues.Values.Where(i => since is not { } s || i.Updated >= s).OrderBy(i => i.Updated).ThenBy(i => i.Id, StringComparer.Ordinal).ToList();
+        var ordered = Matching(jql).Where(i => since is not { } s || i.Updated >= s).OrderBy(i => i.Updated).ThenBy(i => i.Id, StringComparer.Ordinal).ToList();
         var page = new JsonArray([.. ordered.Skip(start).Take(PageSize).Select(i => (JsonNode?)i.ToJson())]);
         var last = start + PageSize >= ordered.Count;
         var reply = new JsonObject { ["issues"] = page, ["isLast"] = last };
         if (!last) reply["nextPageToken"] = (start + PageSize).ToString(CultureInfo.InvariantCulture);
         return Json(200, reply);
+    }
+
+    private IEnumerable<Issue> Matching(string jql)
+    {
+        var keys = Regex.Match(jql, @"key in \(([^)]*)\)");
+        var project = Regex.Match(jql, "^\\(?project = \"([A-Z0-9_]+)\"\\)?$");
+        if (keys.Success)
+        {
+            var wanted = keys.Groups[1].Value.Split(',', StringSplitOptions.TrimEntries).ToHashSet(StringComparer.Ordinal);
+            return Issues.Values.Where(i => wanted.Contains(i.Key));
+        }
+        return project.Success ? Issues.Values.Where(i => i.Project == project.Groups[1].Value) : Issues.Values;
     }
 
     private static DateTimeOffset? Since(string jql)

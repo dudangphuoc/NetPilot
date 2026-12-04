@@ -15,7 +15,8 @@ public sealed class GetProjectJiraQueryHandler(IReadSession db, ProjectAccess ac
         var p = await access.RequireAsync(q.ProjectId, ProjectRole.Read, ct);
         if (await db.ProjectConnectionAsync(p.WorkspaceId, p.Id, ct) is not { } link
             || (await db.ListConnectionsAsync(p.WorkspaceId, ct)).FirstOrDefault(c => c.Id == link.Id) is not { } c)
-            return new(null, null, "", "", "", "", "", "Task", "", "UTC", false);
-        return new(c.Id, c.GlobalConnectionId, c.GlobalName, c.BaseUrl, link.JiraProjectKey, c.Jql, c.StoryPointField, c.IssueType, c.Cron, c.Timezone, c.Enabled);
+            return new(null, null, "", "", "", "", "", "Task", "", "UTC", false, Sync.JiraSyncScopes.Selected);
+        return new(c.Id, c.GlobalConnectionId, c.GlobalName, c.BaseUrl, link.JiraProjectKey, c.Jql, c.StoryPointField, c.IssueType, c.Cron, c.Timezone, c.Enabled,
+            link.SyncScope);
     }
 }

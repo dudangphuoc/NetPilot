@@ -1,4 +1,5 @@
 using Copilot.Modules.Tasks.Jira.Global;
+using Copilot.Modules.Tasks.Jira.Sync;
 
 namespace Copilot.Scenarios;
 
@@ -10,7 +11,7 @@ public static class JiraConnect
     {
         var global = await SaveGlobalAsync(f, projectAdmin, c);
         return await f.As(projectAdmin, m => m.Send(new SetProjectJiraCommand(c.ProjectId, global, c.JiraProjectKey, c.Jql, c.StoryPointField, c.IssueType,
-            c.Cron, c.Timezone, c.Enabled)).AsTask());
+            c.Cron, c.Timezone, c.Enabled, JiraSyncScopes.All)).AsTask());
     }
 
     public static async Task<Guid> SaveGlobalAsync(RunsFixture f, Guid admin, JiraConnectionSetup c)

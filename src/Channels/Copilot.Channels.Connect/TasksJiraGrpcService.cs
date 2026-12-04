@@ -50,6 +50,13 @@ public sealed class TasksJiraGrpcService(IMediator mediator) : V1.TasksJiraServi
         return response;
     }
 
+    public override async Task<V1.CountGlobalJiraIssuesResponse> CountGlobalJiraIssues(V1.CountGlobalJiraIssuesRequest r, ServerCallContext context) =>
+        new()
+        {
+            Count = await mediator.Query(new CountGlobalJiraIssuesQuery(ProtoIds.Parse(r.Id, "id"), ProtoIds.ParseOptional(r.ProjectId, "project_id"),
+                r.JiraProjectKey, r.Jql), context.CancellationToken),
+        };
+
     public override async Task<V1.PullJiraIssuesResponse> PullJiraIssues(V1.PullJiraIssuesRequest r, ServerCallContext context)
     {
         var p = await mediator.Send(new PullJiraIssuesCommand(ProtoIds.ParseOptional(r.GlobalConnectionId, "global_connection_id"),
@@ -75,7 +82,7 @@ public sealed class TasksJiraGrpcService(IMediator mediator) : V1.TasksJiraServi
             {
                 ConnectionId = j.ConnectionId?.ToString() ?? "", GlobalConnectionId = j.GlobalConnectionId?.ToString() ?? "", GlobalName = j.GlobalName,
                 BaseUrl = j.BaseUrl, JiraProjectKey = j.JiraProjectKey, Jql = j.Jql, StoryPointField = j.StoryPointField, IssueType = j.IssueType, Cron = j.Cron,
-                Timezone = j.Timezone, Enabled = j.Enabled,
+                Timezone = j.Timezone, Enabled = j.Enabled, SyncScope = j.SyncScope,
             },
         };
     }
@@ -83,7 +90,7 @@ public sealed class TasksJiraGrpcService(IMediator mediator) : V1.TasksJiraServi
     public override async Task<V1.SetProjectJiraResponse> SetProjectJira(V1.SetProjectJiraRequest r, ServerCallContext context)
     {
         var id = await mediator.Send(new SetProjectJiraCommand(ProtoIds.Parse(r.ProjectId, "project_id"), ProtoIds.Parse(r.GlobalConnectionId, "global_connection_id"),
-            r.JiraProjectKey, r.Jql, r.StoryPointField, r.IssueType, r.Cron, r.Timezone, r.Enabled), context.CancellationToken);
+            r.JiraProjectKey, r.Jql, r.StoryPointField, r.IssueType, r.Cron, r.Timezone, r.Enabled, r.SyncScope), context.CancellationToken);
         return new V1.SetProjectJiraResponse { ConnectionId = id.ToString() };
     }
 

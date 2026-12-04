@@ -26,7 +26,7 @@ public static class TasksJiraPollScenarios
             global = await f.As(f.Gina, m => m.Send(new SaveGlobalJiraConnectionCommand(null, "Poll " + p.Key, jira.BaseUrl, jira.Email, jira.Token, null))
                 .AsTask(), instanceAdmin: true);
             var connection = await f.As(f.Gina, m => m.Send(new SetProjectJiraCommand(p.Id, global.Value, "JPL", "project = JPL", FakeJira.StoryPoints, "Task",
-                "", "UTC", true)).AsTask());
+                "", "UTC", true, JiraSyncScopes.All)).AsTask());
             return await CheckAsync(f, jira, p.WorkspaceId, global.Value, connection);
         }
         finally

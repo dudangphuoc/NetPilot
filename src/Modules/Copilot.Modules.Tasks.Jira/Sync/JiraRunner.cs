@@ -50,27 +50,41 @@ public sealed class JiraRunner(JiraTransactions tx, JiraClientFactory clients, I
 
     private async Task<DateTimeOffset?> ImportAsync(JiraConnectionRow connection, JiraClaim claim, JiraTally tally, CancellationToken ct)
     {
+        var queries = await QueriesAsync(connection, ct);
+        if (queries.Count == 0) return null;
         var client = clients.Open(connection);
         var zone = connection.Cursor is null ? TimeZoneInfo.Utc : await client.TimeZoneAsync(ct);
-        var jql = JiraQuery.Since(connection.Jql, connection.Cursor, zone);
-        var fields = JiraField.RequestedWith(connection.StoryPointField);
-        DateTimeOffset? seen = null;
-        var (count, token) = (0, (string?)null);
+        var read = new JiraRead(client, connection, claim, JiraField.RequestedWith(connection.StoryPointField), tally);
+        foreach (var query in queries)
+            if (!await ReadAsync(read, JiraQuery.Since(query, connection.Cursor, zone), ct)) break;
+        return read.Seen;
+    }
+
+    private async Task<List<string>> QueriesAsync(JiraConnectionRow connection, CancellationToken ct)
+    {
+        if (connection.SyncScope != JiraSyncScopes.Selected) return [connection.Jql];
+        var keys = await tx.ReadAsync(db => db.ListTrackedKeysAsync(connection.WorkspaceId, connection.Id, ct));
+        return [.. keys.Select(k => k.JiraKey).Chunk(PageSize).Select(JiraQuery.Keys)];
+    }
+
+    private async Task<bool> ReadAsync(JiraRead read, string jql, CancellationToken ct)
+    {
+        string? token = null;
         do
         {
-            var page = await client.SearchAsync(jql, token, fields, PageSize, ct);
+            var page = await read.Client.SearchAsync(jql, token, read.Fields, PageSize, ct);
             foreach (var raw in page.Issues)
             {
-                if (await ApplyAsync(client, connection, raw, false, tally, ct) is { } u) seen = seen is { } s && s > u ? s : u;
-                if (++count < clients.Options.MaxIssuesPerRun) continue;
-                tally.Note = $"TASKS_JIRA_LIMIT: read {count} issues; the rest follows on the next run";
-                return seen;
+                if (await ApplyAsync(read.Client, read.Connection, raw, false, read.Tally, ct) is { } u) read.Saw(u);
+                if (++read.Count < clients.Options.MaxIssuesPerRun) continue;
+                read.Tally.Note = $"TASKS_JIRA_LIMIT: read {read.Count} issues; the rest follows on the next run";
+                return false;
             }
-            await HoldAsync(claim, ct);
+            await HoldAsync(read.Claim, ct);
             token = page.NextPageToken;
         }
         while (token is not null);
-        return seen;
+        return true;
     }
 
     public async Task<DateTimeOffset?> ApplyAsync(JiraClient client, JiraConnectionRow connection, System.Text.Json.JsonElement raw, bool force, JiraTally tally,

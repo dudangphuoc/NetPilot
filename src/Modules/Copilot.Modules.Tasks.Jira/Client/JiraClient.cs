@@ -55,6 +55,13 @@ public sealed class JiraClient(HttpClient http, string baseUrl, string authoriza
         return new JiraSearchPage(issues, last ? null : token);
     }
 
+    public async Task<int> CountAsync(string jql, CancellationToken ct)
+    {
+        var reply = await SendAsync(HttpMethod.Post, "/rest/api/3/search/approximate-count", new JsonObject { ["jql"] = jql }, ct)
+            ?? throw Http(HttpStatusCode.NotFound, "POST /search/approximate-count", "");
+        return reply.TryGetProperty("count", out var count) && count.TryGetInt32(out var n) ? n : 0;
+    }
+
     public Task<JsonElement?> GetIssueAsync(string idOrKey, IReadOnlyList<string> fields, CancellationToken ct) =>
         SendAsync(HttpMethod.Get, $"/rest/api/3/issue/{Uri.EscapeDataString(idOrKey)}?fields={Uri.EscapeDataString(string.Join(',', fields))}", null, ct);
 
