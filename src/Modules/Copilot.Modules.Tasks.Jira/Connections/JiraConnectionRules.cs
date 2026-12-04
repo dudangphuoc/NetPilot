@@ -11,7 +11,7 @@ public static partial class JiraConnectionRules
     public static SetProjectJiraCommand Normalize(SetProjectJiraCommand c, JiraOptions options, DateTimeOffset now)
     {
         var errors = new Dictionary<string, string>();
-        var key = c.JiraProjectKey.Trim().ToUpperInvariant();
+        var key = ProjectKeyOf(c.JiraProjectKey);
         var next = c with
         {
             JiraProjectKey = key, Jql = WithoutOrder(c.Jql) is { Length: > 0 } jql ? jql : DefaultJql(key), StoryPointField = c.StoryPointField.Trim(),
@@ -46,6 +46,9 @@ public static partial class JiraConnectionRules
         return next with { BaseUrl = JiraSite.Normalize(c.BaseUrl, options.AllowAnyHost) };
     }
 
+    public static string ProjectKeyOf(string text) =>
+        text.Trim().ToUpperInvariant() is var key && IssueKey().Match(key) is { Success: true } m ? m.Groups[1].Value : key;
+
     public static string DefaultJql(string jiraProjectKey) => ProjectKey().IsMatch(jiraProjectKey) ? $"project = \"{jiraProjectKey}\"" : "";
 
     public static string Jql(string jql) =>
@@ -64,6 +67,9 @@ public static partial class JiraConnectionRules
 
     [GeneratedRegex(@"\border\s+by\b", RegexOptions.IgnoreCase)]
     private static partial Regex OrderBy();
+
+    [GeneratedRegex("^([A-Z][A-Z0-9_]{0,19})-[0-9]{1,10}$")]
+    private static partial Regex IssueKey();
 
     [GeneratedRegex("^customfield_[0-9]{1,10}$")]
     private static partial Regex StoryPoints();

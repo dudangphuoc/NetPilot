@@ -4,9 +4,9 @@ import { api, errorMessage } from "@copilot/client";
 import { ErrorBox, Field, Skeleton, t } from "@copilot/ui";
 import { isProjectAdmin } from "../features";
 
-export function JiraPullKeys({ globalConnectionId, projectId }: { globalConnectionId?: string; projectId?: string }) {
+export function JiraPullKeys({ globalConnectionId, projectId, initial = "" }: { globalConnectionId?: string; projectId?: string; initial?: string }) {
   const queries = useQueryClient();
-  const [keys, setKeys] = useState("");
+  const [keys, setKeys] = useState(initial);
   const pull = useMutation({
     mutationFn: () => api.tasksJira.pullJiraIssues({ globalConnectionId: globalConnectionId ?? "", projectId: projectId ?? "", keys: keys.trim() }),
     onSuccess: () => void queries.invalidateQueries(),

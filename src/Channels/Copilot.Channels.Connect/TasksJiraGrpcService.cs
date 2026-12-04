@@ -44,7 +44,7 @@ public sealed class TasksJiraGrpcService(IMediator mediator) : V1.TasksJiraServi
 
     public override async Task<V1.ListGlobalJiraProjectsResponse> ListGlobalJiraProjects(V1.ListGlobalJiraProjectsRequest r, ServerCallContext context)
     {
-        var rows = await mediator.Query(new ListGlobalJiraProjectsQuery(ProtoIds.Parse(r.Id, "id")), context.CancellationToken);
+        var rows = await mediator.Query(new ListGlobalJiraProjectsQuery(ProtoIds.Parse(r.Id, "id"), ProtoIds.ParseOptional(r.ProjectId, "project_id")), context.CancellationToken);
         var response = new V1.ListGlobalJiraProjectsResponse();
         response.Projects.AddRange(rows.Select(p => new V1.JiraProjectOption { Key = p.Key, Name = p.Name }));
         return response;

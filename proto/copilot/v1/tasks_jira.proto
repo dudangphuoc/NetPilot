@@ -19,7 +19,7 @@ service TasksJiraService {
   rpc TestGlobalJiraConnection(TestGlobalJiraConnectionRequest) returns (TestGlobalJiraConnectionResponse);
   // Instance or integrations administrators: request a run now for every enabled project using the connection (the worker picks them up).
   rpc RunGlobalJiraSync(RunGlobalJiraSyncRequest) returns (RunGlobalJiraSyncResponse);
-  // Instance or integrations administrators: Jira projects the service account can browse (GET /rest/api/3/project/search), at most 1000.
+  // Instance or integrations administrators (or the admin of project_id): Jira projects the service account can browse (GET /rest/api/3/project/search), at most 1000.
   rpc ListGlobalJiraProjects(ListGlobalJiraProjectsRequest) returns (ListGlobalJiraProjectsResponse);
   // Read issues by key (GET /rest/api/3/issue/{key}) and create or update their tasks with comments and worklogs. With project_id
   // (project write role) they land in that project; otherwise (integrations administrators) in every project bound to the Jira
@@ -161,6 +161,8 @@ message RunGlobalJiraSyncResponse {
 
 message ListGlobalJiraProjectsRequest {
   string id = 1;
+  // Set by a project admin binding that project (instead of the integrations administrator check).
+  string project_id = 2;
 }
 
 message JiraProjectOption {

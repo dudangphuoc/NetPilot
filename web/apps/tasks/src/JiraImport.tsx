@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, RefreshCw } from "lucide-react";
-import { api, errorMessage, type JiraSyncRun, type PullJiraStatusResponse } from "@copilot/client";
+import { ConnectError } from "@connectrpc/connect";
+import { api, errorMessage, errorReason, type JiraSyncRun, type PullJiraStatusResponse } from "@copilot/client";
 import { Empty, ErrorBox, Field, Sheet, t, useWorkspaceId } from "@copilot/ui";
 import { useProjects } from "./taskData";
 import { useProject } from "./ProjectScope";
@@ -30,6 +31,7 @@ function ImportSheet({ onClose }: { onClose: () => void }) {
   const refresh = useRefreshTasks();
   const jira = useQuery({ queryKey: ["project-jira", project.id], queryFn: async () => (await api.tasksJira.getProjectJira({ projectId: project.id })).jira });
   const [jql, setJql] = useState("");
+  const [issue, setIssue] = useState("");
   const bound = !!jira.data?.connectionId;
   const run = useMutation({ mutationFn: () => api.tasksJira.importProjectJira({ projectId: project.id, jql: jql.trim() }), onSuccess: refresh });
   const footer = (
@@ -42,45 +44,72 @@ function ImportSheet({ onClose }: { onClose: () => void }) {
     <Sheet title={t("Nhập từ Jira")} onClose={onClose} footer={footer} help={t("Issue mới thành task, trạng thái board lấy theo nhóm trạng thái Jira lúc nhập; issue đã có chỉ cập nhật trường đồng bộ. Không đổi mốc đồng bộ định kỳ.")}>
       <ErrorBox error={jira.error ? errorMessage(jira.error) : run.error ? errorMessage(run.error) : null} />
       <div className="space-y-3">
-        {jira.data && !bound && <BindInline />}
+        {jira.data && !bound && <BindInline onBound={setIssue} />}
         {bound && jira.data && <>
           <div className="text-sm">{t("Kết nối")}: <span className="font-medium">{jira.data.globalName}</span> · <span className="mono">{jira.data.jiraProjectKey || "—"}</span></div>
           <Field label={t("JQL (để trống = JQL của kết nối)")}>
             <textarea className="input mono min-h-20" value={jql} placeholder={jira.data.jql} onChange={(e) => setJql(e.target.value)} maxLength={2000} />
           </Field>
           {run.data?.run && <RunResult run={run.data.run} />}
-          <JiraPullKeys projectId={project.id} />
+          <JiraPullKeys key={issue} projectId={project.id} initial={issue} />
         </>}
       </div>
     </Sheet>
   );
 }
 
-function BindInline() {
+const issueKey = /^([A-Z][A-Z0-9_]{0,19})-[0-9]{1,10}$/;
+
+export function jiraProjectKeyOf(text: string): { key: string; issue: string } {
+  const raw = text.split("·")[0].trim().toUpperCase();
+  const m = issueKey.exec(raw);
+  return m ? { key: m[1], issue: raw } : { key: raw, issue: "" };
+}
+
+function bindError(e: unknown): string {
+  if (errorReason(e) !== "VALIDATION_FAILED") return errorMessage(e);
+  if (e instanceof ConnectError && e.metadata.get("x-error-field-jira_project_key")) return t("Jira project key không hợp lệ. Chọn một project trong danh sách (ví dụ QOR), không nhập key của issue.");
+  return t("Thông tin gắn Jira chưa hợp lệ. Chọn kết nối và Jira project trong danh sách rồi thử lại.");
+}
+
+function BindInline({ onBound }: { onBound: (issue: string) => void }) {
   const project = useProject();
   const queries = useQueryClient();
   const globals = useQuery({ queryKey: ["global-jira"], queryFn: () => api.tasksJira.listGlobalJiraConnections({}) });
   const list = globals.data?.connections ?? [];
   const [picked, setPicked] = useState("");
-  const [key, setKey] = useState("");
+  const [text, setText] = useState("");
   const globalConnectionId = picked || list[0]?.id || "";
+  const options = useQuery({
+    queryKey: ["global-jira-projects", globalConnectionId, project.id],
+    queryFn: () => api.tasksJira.listGlobalJiraProjects({ id: globalConnectionId, projectId: project.id }),
+    enabled: !!globalConnectionId,
+  });
+  const { key, issue } = jiraProjectKeyOf(text);
   const bind = useMutation({
     mutationFn: () => api.tasksJira.setProjectJira({
-      projectId: project.id, globalConnectionId, jiraProjectKey: key.trim(), jql: "", issueType: "Task", storyPointField: "", cron: "", timezone: "Asia/Ho_Chi_Minh", enabled: true,
+      projectId: project.id, globalConnectionId, jiraProjectKey: key, jql: "", issueType: "Task", storyPointField: "", cron: "", timezone: "Asia/Ho_Chi_Minh", enabled: true,
     }),
-    onSuccess: () => void queries.invalidateQueries({ queryKey: ["project-jira", project.id] }),
+    onSuccess: () => { onBound(issue); void queries.invalidateQueries({ queryKey: ["project-jira", project.id] }); },
   });
   if (!globals.isLoading && list.length === 0) return <Empty>{t("Chưa có kết nối Jira chung. Nhờ quản trị tích hợp thêm ở Cài đặt chung › Kết nối.")}</Empty>;
   return (
     <form className="space-y-2 rounded-md border border-line p-3" onSubmit={(e) => { e.preventDefault(); bind.mutate(); }}>
-      <ErrorBox error={globals.error ? errorMessage(globals.error) : bind.error ? errorMessage(bind.error) : null} />
+      <ErrorBox error={globals.error ? errorMessage(globals.error) : bind.error ? bindError(bind.error) : null} />
       <Field label={t("Kết nối")}>
         <select className="input" value={globalConnectionId} onChange={(e) => setPicked(e.target.value)}>
           {list.map((c) => <option key={c.id} value={c.id}>{c.name} · {c.baseUrl}</option>)}
         </select>
       </Field>
-      <Field label={t("Jira project key")}><input className="input mono" value={key} onChange={(e) => setKey(e.target.value)} placeholder="PS" /></Field>
-      <div className="flex justify-end"><button className="btn-primary" disabled={!globalConnectionId || !key.trim() || bind.isPending}>{t("Gắn project")}</button></div>
+      <Field label={t("Jira project")}>
+        <input className="input mono" list="jira-project-options" value={text} onChange={(e) => setText(e.target.value)} placeholder={options.isLoading ? t("Đang tải danh sách project Jira…") : t("Gõ để tìm, ví dụ QOR")} />
+        <datalist id="jira-project-options">
+          {(options.data?.projects ?? []).map((o) => <option key={o.key} value={`${o.key} · ${o.name}`} />)}
+        </datalist>
+      </Field>
+      <ErrorBox error={options.error ? t("Không tải được danh sách project Jira: {e}", { e: errorMessage(options.error) }) : null} />
+      {issue && <div className="text-xs text-success" role="status">{t("Đây là key của issue, sẽ gắn Jira project {k}", { k: key })}</div>}
+      <div className="flex justify-end"><button className="btn-primary" disabled={!globalConnectionId || !key || bind.isPending}>{t("Gắn project")}</button></div>
     </form>
   );
 }
