@@ -73,7 +73,7 @@ export function Sidebar({ activeId, onNavigate }: { activeId?: string; onNavigat
         ))}
         {threads.data && threads.data.threads.length === 0 && <div className="px-3 py-2 text-sm text-fg-subtle">{search ? tr("Không thấy hội thoại.") : tr("Chưa có hội thoại — bắt đầu bằng một câu hỏi.")}</div>}
       </nav>
-      <a href="/tasks/" className="mx-3 flex items-center gap-2 rounded-md px-3 py-2 text-xs text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"><ListTodo size={14} /> {tr("Task")}</a>
+      <a href="/projects/" className="mx-3 flex items-center gap-2 rounded-md px-3 py-2 text-xs text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"><ListTodo size={14} /> {tr("Các dự án")}</a>
       <button onClick={() => setDocs(true)} className="mx-3 flex items-center gap-2 rounded-md px-3 py-2 text-left text-xs text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"><Library size={14} /> {tr("Tài liệu của tôi")}</button>
       <a href="/guide" className="mx-3 mb-2 flex items-center gap-2 rounded-md px-3 py-2 text-xs text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"><BookOpen size={14} /> {tr("Hướng dẫn dùng Chat")}</a>
       {docs && <MyDocuments onClose={() => setDocs(false)} />}

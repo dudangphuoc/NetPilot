@@ -1,10 +1,10 @@
 # 30/04 — Trang Task
 
-App web `/tasks/` (mã ở `web/apps/tasks/src`) là nơi người dùng làm việc với project: item, view, PR, lịch sử, insights,
+App web `/projects/` (mã ở `web/apps/tasks/src`) là nơi người dùng làm việc với project: item, view, PR, lịch sử, insights,
 release, BOT, template, thống kê và cài đặt. Đọc trang này khi sửa giao diện task. Kiến trúc phía server:
 [20/13](../20-kien-truc/13-quan-ly-task.md); quyết định: C-63 ở [sổ quyết định](../00-tong-quan/03-quyet-dinh.md).
 
-Không còn bộ chọn workspace, không còn trang Cài đặt chung `/tasks/settings` và không còn mục Task ở Admin Dashboard: mọi cấu
+Không còn bộ chọn workspace, không còn trang Cài đặt chung `/projects/settings` và không còn mục Task ở Admin Dashboard: mọi cấu
 hình nằm trong Settings của từng project. App Chat luôn có link "Task" ở thanh bên.
 
 ## 1. Bố cục
@@ -21,12 +21,18 @@ hình nằm trong Settings của từng project. App Chat luôn có link "Task" 
 └──────────────────────┴──────────────────────────────────────┴──────────────────────────┘
 ```
 
+Đầu thanh bên luôn có nút "Trang chủ dự án" (cả khi thu gọn, chỉ còn icon) về danh sách project; trong một project, ngay dưới là
+thẻ project hiện tại (`ProjectSwitcher.tsx`: avatar màu theo id, tên, key) mở menu đổi project (tìm theo tên/key, Gần đây,
+Tất cả dự án). Trang chủ (`ProjectList.tsx`) là thẻ lớn: avatar, key, tên, mô tả ngắn, thanh tiến độ xong/tổng, tối đa năm
+avatar thành viên, hoạt động gần nhất, nút sao ghim lên đầu. Sao và danh sách gần đây lưu localStorage theo trình duyệt
+(`projectPrefs.ts`: `copilot.projects.favorites`, `copilot.projects.recent`), không đồng bộ giữa máy (C-69).
+
 Thanh bên (`Shell.tsx`, danh sách mục ở `features.ts`) chỉ hiện các mục project khi đang ở trong một project; mục "Cài đặt"
 chỉ hiện với `owner`/`admin`. Mở item: view thu về bên trái, item mở ở khung phải; dưới `xl` chỉ hiện item.
 
 ## 2. Route (D32)
 
-Router có `basepath: "/tasks"`. Route thật dùng id project, giao diện hiển thị key.
+Router có `basepath: "/projects"` (C-69; trước là `/tasks`, server trả 301 `/tasks[/…]` → `/projects[/…]` giữ query). Route thật dùng id project, giao diện hiển thị key.
 
 | Đường dẫn | File | Nội dung |
 |---|---|---|
@@ -143,7 +149,7 @@ nên mặc định cần duyệt; review lưu nguồn `site` kèm tên client v�
 - **Chi tiết task** hai cột: trái tiêu đề, mô tả (rich text, dán ảnh), Đính kèm, Bình luận (sửa/xoá realtime), Lịch sử hoạt động; phải là lưới thuộc tính lưu ngay khi đổi, không có nút Lưu chung. Role `read` thấy giá trị ở control bị khoá, không có nút ghi.
 - **Tạo task**: gõ tiêu đề + Enter, ô giữ focus.
 - **Editor báo cáo**: danh sách block kéo đổi chỗ bên trái, preview HTML (iframe không `allow-same-origin`) bên phải, bấm block trong preview chọn block; header: kỳ, Lưu, Xuất PDF, Ghi snapshot, Lưu thành mẫu. Tạo từ preset (Weekly update, Team workflow, Performance), từ mẫu, nhập từ PDF/DOCX, hoặc trống.
-- **Trang công khai** `/tasks/public/<slug>`: ngoài session, không sidebar, header một hàng, tab Tasks / Insights / Reports; không hiện email, worklog, kết nối, BOT.
+- **Trang công khai** `/projects/public/<slug>`: ngoài session, không sidebar, header một hàng, tab Tasks / Insights / Reports; không hiện email, worklog, kết nối, BOT.
 
 ### Bảng setting (T1–T29, rút gọn)
 

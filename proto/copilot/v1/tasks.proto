@@ -103,6 +103,12 @@ message TaskProject {
   int32 open_items = 15;
   string health = 16;
   bool published = 17;
+  // Filled by ListTaskProjects only (C-69): live items (done = total_items - open_items), newest item or project change,
+  // member count and the first five members (user_id and name only).
+  int32 total_items = 18;
+  google.protobuf.Timestamp last_activity_at = 19;
+  int32 member_count = 20;
+  repeated TaskProjectMember members = 21;
 }
 
 message TaskProjectMember {
