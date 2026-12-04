@@ -80,7 +80,7 @@ Thứ tự ưu tiên: **P0** sửa ngay (rẻ, lệch spec/bảo mật) · **P1*
 | Phụ thuộc | Đang ghim | Vì sao theo dõi | Khi có bản mới |
 |---|---|---|---|
 | `Microsoft.Agents.AI` (MAF) | 1.28.0 | `MafSessionState` dựng JSON session với khoá nội bộ `_pendingApprovalRequests` (C-25); `SerializeSessionAsync` hỏng AOT sau duyệt (C-30) | chạy nhóm kịch bản `maf_*` / `maf_runner_*`; nếu `ChatHistoryProvider` sạch AOT thì bỏ khoá nội bộ |
-| Apache AGE | `PG17/v1.6.0-rc0` (build từ nguồn, `deploy/infra/postgres`) | bản RC | lên GA: đổi tag trong Dockerfile + `PGTAG` của `deploy/ci/pipeline.sh` + `postgres.version` của gitops `apps/copilot`; kịch bản `knowledge_*` |
+| Apache AGE | `PG17/v1.6.0-rc0` (build từ nguồn, `deploy/infra/postgres`) | bản RC | lên GA: đổi tag trong Dockerfile + `PGTAG` của `deploy/ci/common.sh` + `postgres.version` của gitops `apps/copilot`; kịch bản `knowledge_*` |
 | `Microsoft.Extensions.AI` | 10.11.0 | `AgentLoop` tự điều khiển vòng lặp trên kiểu MEAI | đọc changelog phần `FunctionCallContent`, streaming usage |
 | `ModelContextProtocol.Core` | 2.2.0 | adapter MCP | kịch bản `mcp_*` |
 | Ollama | 0.9.6 | API `/v1` + `OLLAMA_CONTEXT_LENGTH` | khớp `Chat:ContextWindows` (C-32) |
