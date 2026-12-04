@@ -18,6 +18,57 @@ service TasksPortfolioService {
   rpc GetPortfolioPerformance(GetPortfolioPerformanceRequest) returns (GetPortfolioPerformanceResponse);
   rpc ExportPortfolioPerformanceCsv(ExportPortfolioPerformanceCsvRequest) returns (ExportPortfolioPerformanceCsvResponse);
   rpc ExportPortfolioPerformancePdf(ExportPortfolioPerformancePdfRequest) returns (ExportPortfolioPerformancePdfResponse);
+  // The caller's own worklogs started in [from, to), at most 93 days and 2000 rows, oldest first.
+  rpc ListMyWorklogs(ListMyWorklogsRequest) returns (ListMyWorklogsResponse);
+  // Item changes made by the caller, newest first.
+  rpc ListMyActivity(ListMyActivityRequest) returns (ListMyActivityResponse);
+}
+
+message MyWorklog {
+  string id = 1;
+  string item_id = 2;
+  string project_id = 3;
+  string project_key = 4;
+  string item_key = 5;
+  string item_title = 6;
+  int32 seconds = 7;
+  google.protobuf.Timestamp started_at = 8;
+  string source = 9;
+  string note = 10;
+}
+
+message ListMyWorklogsRequest {
+  google.protobuf.Timestamp from = 1;
+  google.protobuf.Timestamp to = 2;
+}
+
+message ListMyWorklogsResponse {
+  repeated MyWorklog worklogs = 1;
+}
+
+message MyActivity {
+  string id = 1;
+  string item_id = 2;
+  string project_id = 3;
+  string project_key = 4;
+  string item_key = 5;
+  string item_title = 6;
+  string field = 7;
+  // JSON text; empty when null.
+  string old = 8;
+  string new = 9;
+  string source = 10;
+  google.protobuf.Timestamp at = 11;
+}
+
+// Older than before when set; limit 0 = 100, at most 500.
+message ListMyActivityRequest {
+  google.protobuf.Timestamp before = 1;
+  int32 limit = 2;
+}
+
+message ListMyActivityResponse {
+  repeated MyActivity entries = 1;
 }
 
 message PortfolioProject {
