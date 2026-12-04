@@ -1802,7 +1802,7 @@ Bảng kiểm từng page và section (đo tĩnh trên mã; ảnh ở W13):
   - Log node: xem RUN-LOG plan 12 (WatchProject canceled ⇒ aa286f4).
   - Tắt stack, xoá container/image tạm (`copilot/sandbox:w13|local`, `copilot/node:w13`, `copilot/maf-runner:w13`, playwright); `docker ps | grep -c copilot-local` → 0. DEVIATION: `copilot/node:latest` và `copilot/maf-runner:latest` trên máy build trỏ tới bản build của nhánh này (image cũ đã bị dọn trước khi gắn lại tag).
 
-### Báo cáo sprint và mẫu báo cáo — 2026-12-04, base 3806a38 (C-67)
+### Báo cáo sprint và mẫu báo cáo — 2026-12-04, base 3806a38 (C-68)
 - Dữ liệu sống: `GetSprintReport(project_id, sprint_id)` tính lại từ task mỗi lần gọi (web refetch 30 s); sprint rỗng thì chọn sprint `active`, rồi sprint gần nhất đã bắt đầu. `SnapshotSprintReport` ghi `tasks.report_snapshots` với `layout_key = sprint-report`, publish bằng `SetReportSnapshotPublished` như cũ.
 - Release lấy qua cổng `ITaskReleaseSource` (Tasks.History hiện thực, mặc định rỗng): release mới nhất của project có `item_refs` chứa task, ưu tiên bản published. Task "đã release" khi release published có `published_at` ≤ ngày cuối sprint.
 - Lý do chưa release (`SprintReleaseReasons`, theo thứ tự): nhãn `blocked|blocker|on-hold` hoặc trạng thái chứa "block" → `blocked`; nhãn `failed-qa|qa-failed|reopened` hoặc trạng thái chứa "fail" → `failed_qa`; xong mà release còn nháp → `release_draft`, release sau sprint → `released_later`, không có release → `no_release`; trạng thái chứa review/qa/test → `in_review`; sprint đã đóng hoặc quá ngày cuối → `carried_over`; còn lại `in_progress`/`not_started`. Repo chưa có bảng liên kết task nên chưa suy lý do từ link. Ghi chú tự do lưu ở `tasks.item_release_notes` (sửa trong chi tiết task hoặc ngay trong báo cáo).
