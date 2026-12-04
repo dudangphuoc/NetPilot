@@ -5,4 +5,5 @@ public enum JiraOutcome
     Created,
     Updated,
     Unchanged,
+    Recreated,
 }

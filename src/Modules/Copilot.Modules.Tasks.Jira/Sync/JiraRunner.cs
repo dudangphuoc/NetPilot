@@ -88,15 +88,23 @@ public sealed class JiraRunner(JiraTransactions tx, JiraClientFactory clients, J
         return true;
     }
 
-    public async Task<DateTimeOffset?> ApplyAsync(JiraClient client, JiraConnectionRow connection, System.Text.Json.JsonElement raw, bool force, JiraTally tally,
-        CancellationToken ct)
+    public Task<DateTimeOffset?> ApplyAsync(JiraClient client, JiraConnectionRow connection, System.Text.Json.JsonElement raw, bool force, JiraTally tally,
+        CancellationToken ct) =>
+        ApplyAsync(client, connection, raw, tally, (sync, issue) => sync.ApplyAsync(connection, issue, force, ct), ct);
+
+    public Task<DateTimeOffset?> PullKeyAsync(JiraClient client, JiraConnectionRow connection, System.Text.Json.JsonElement raw, JiraTally tally,
+        CancellationToken ct) =>
+        ApplyAsync(client, connection, raw, tally, (sync, issue) => sync.PullKeyAsync(connection, issue, ct), ct);
+
+    private async Task<DateTimeOffset?> ApplyAsync(JiraClient client, JiraConnectionRow connection, System.Text.Json.JsonElement raw, JiraTally tally,
+        Func<JiraIssueSync, JiraIssue, Task<JiraOutcome>> apply, CancellationToken ct)
     {
         JiraIssue? issue = null;
         try
         {
             issue = JiraIssueParser.Parse(raw, connection.StoryPointField);
             var parsed = await attachments.CompleteAsync(client, connection, await JiraJournalFetch.CompleteAsync(client, issue, ct), ct);
-            tally.Count(await tx.WriteAsync(sp => sp.GetRequiredService<JiraIssueSync>().ApplyAsync(connection, parsed, force, ct), ct));
+            tally.Count(await tx.WriteAsync(sp => apply(sp.GetRequiredService<JiraIssueSync>(), parsed), ct));
             return issue.Updated;
         }
         catch (Exception e) when (!ct.IsCancellationRequested)
