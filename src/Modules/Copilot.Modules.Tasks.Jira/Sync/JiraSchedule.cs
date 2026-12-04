@@ -6,7 +6,16 @@ namespace Copilot.Modules.Tasks.Jira.Sync;
 public static class JiraSchedule
 {
     public const string DefaultCron = "*/5 * * * *";
+    public const int DefaultPollMinutes = 2;
+    public const int WebhookPollMinutes = 15;
     private const int Checked = 10;
+
+    public static DateTimeOffset NextRun(string cron, string timezone, int pollMinutes, DateTimeOffset utc)
+    {
+        var poll = utc.AddMinutes(Math.Clamp(pollMinutes, 1, 60));
+        return Next(cron, timezone, utc) is { } next && next < poll ? next : poll;
+    }
+
 
     public static DateTimeOffset? Next(string cron, string timezone, DateTimeOffset utc)
     {

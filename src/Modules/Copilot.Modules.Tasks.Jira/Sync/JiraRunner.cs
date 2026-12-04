@@ -51,7 +51,8 @@ public sealed class JiraRunner(JiraTransactions tx, JiraClientFactory clients, I
     private async Task<DateTimeOffset?> ImportAsync(JiraConnectionRow connection, JiraClaim claim, JiraTally tally, CancellationToken ct)
     {
         var client = clients.Open(connection);
-        var jql = JiraQuery.Since(connection.Jql, connection.Cursor);
+        var zone = connection.Cursor is null ? TimeZoneInfo.Utc : await client.TimeZoneAsync(ct);
+        var jql = JiraQuery.Since(connection.Jql, connection.Cursor, zone);
         var fields = JiraField.RequestedWith(connection.StoryPointField);
         DateTimeOffset? seen = null;
         var (count, token) = (0, (string?)null);
@@ -103,7 +104,7 @@ public sealed class JiraRunner(JiraTransactions tx, JiraClientFactory clients, I
         var now = clock.UtcNow;
         DateTimeOffset? next = null;
         if (connection is { Enabled: true })
-            try { next = JiraSchedule.Next(connection.Cron, connection.Timezone, now); }
+            try { next = JiraSchedule.NextRun(connection.Cron, connection.Timezone, connection.PollMinutes, now); }
             catch (InvalidArgumentException e) { log.LogWarning(e, "jira connection {Connection} has an invalid schedule", claim.ConnectionId); }
         await tx.WriteAsync(sp => sp.GetRequiredService<IWriteSession>().FinishRunAsync(claim.WorkspaceId, claim.ConnectionId, claim.RunId, claim.Lease, status,
             status == "failed" ? null : cursor, tally.Created, tally.Updated, tally.Unchanged, tally.Failed, error, next, claim.StartedAt, now, CancellationToken.None),

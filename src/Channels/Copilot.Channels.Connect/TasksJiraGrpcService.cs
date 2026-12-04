@@ -19,7 +19,9 @@ public sealed class TasksJiraGrpcService(IMediator mediator) : V1.TasksJiraServi
         response.Connections.AddRange(rows.Select(g => new V1.GlobalJiraConnection
         {
             Id = g.Id.ToString(), Name = g.Name, BaseUrl = g.BaseUrl, AuthEmail = g.AuthEmail, WebhookPath = $"/hooks/jira/global/{g.Id}", Projects = g.Projects,
-            CreatedAt = Timestamp.FromDateTimeOffset(g.CreatedAt), UpdatedAt = Timestamp.FromDateTimeOffset(g.UpdatedAt),
+            CreatedAt = Timestamp.FromDateTimeOffset(g.CreatedAt), UpdatedAt = Timestamp.FromDateTimeOffset(g.UpdatedAt), HasWebhook = g.Webhook,
+            PollMinutes = g.PollMinutes, LastSyncAt = g.LastSyncAt is { } last ? Timestamp.FromDateTimeOffset(last) : null,
+            NextRunAt = g.NextRunAt is { } next ? Timestamp.FromDateTimeOffset(next) : null,
         }));
         return response;
     }
@@ -27,7 +29,7 @@ public sealed class TasksJiraGrpcService(IMediator mediator) : V1.TasksJiraServi
     public override async Task<V1.SaveGlobalJiraConnectionResponse> SaveGlobalJiraConnection(V1.SaveGlobalJiraConnectionRequest r, ServerCallContext context)
     {
         var id = await mediator.Send(new SaveGlobalJiraConnectionCommand(ProtoIds.ParseOptional(r.Id, "id"), r.Name, r.BaseUrl, r.AuthEmail,
-            r.ApiToken is { Length: > 0 } token ? token : null, r.WebhookSecret is { Length: > 0 } hook ? hook : null), context.CancellationToken);
+            r.ApiToken is { Length: > 0 } token ? token : null, r.WebhookSecret is { Length: > 0 } hook ? hook : null, r.PollMinutes), context.CancellationToken);
         return new V1.SaveGlobalJiraConnectionResponse { Id = id.ToString() };
     }
 

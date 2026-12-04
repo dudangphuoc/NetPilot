@@ -4,6 +4,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace Copilot.Scenarios;
 
@@ -31,6 +32,15 @@ public sealed class FakeJira : IAsyncDisposable
     public Action<Issue>? AfterCreate { get; set; }
 
     public string? RefuseTransition { get; set; }
+
+    public bool HonorUpdated { get; set; }
+
+    public ConcurrentQueue<string> Queries { get; } = new();
+
+    public void Advance(int minutes)
+    {
+        lock (gate) clock = clock.AddMinutes(minutes);
+    }
 
     public FakeJira Start()
     {
@@ -201,12 +211,23 @@ public sealed class FakeJira : IAsyncDisposable
             return new FakeResponse(429, [], "application/json", new Dictionary<string, string> { ["Retry-After"] = "1" });
         }
         var start = JsonNode.Parse(body)?["nextPageToken"]?.GetValue<string>() is { } t ? int.Parse(t, CultureInfo.InvariantCulture) : 0;
-        var ordered = Issues.Values.OrderBy(i => i.Updated).ThenBy(i => i.Id, StringComparer.Ordinal).ToList();
+        var jql = JsonNode.Parse(body)?["jql"]?.GetValue<string>() ?? "";
+        Queries.Enqueue(jql);
+        var since = HonorUpdated ? Since(jql) : null;
+        var ordered = Issues.Values.Where(i => since is not { } s || i.Updated >= s).OrderBy(i => i.Updated).ThenBy(i => i.Id, StringComparer.Ordinal).ToList();
         var page = new JsonArray([.. ordered.Skip(start).Take(PageSize).Select(i => (JsonNode?)i.ToJson())]);
         var last = start + PageSize >= ordered.Count;
         var reply = new JsonObject { ["issues"] = page, ["isLast"] = last };
         if (!last) reply["nextPageToken"] = (start + PageSize).ToString(CultureInfo.InvariantCulture);
         return Json(200, reply);
+    }
+
+    private static DateTimeOffset? Since(string jql)
+    {
+        var match = Regex.Match(jql, "updated >= \"([0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2})\"");
+        return match.Success
+            ? DateTimeOffset.ParseExact(match.Groups[1].Value, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal)
+            : null;
     }
 
     private FakeResponse Create(string body)

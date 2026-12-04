@@ -20,6 +20,13 @@ public sealed class JiraClient(HttpClient http, string baseUrl, string authoriza
         return me.TryGetProperty("displayName", out var name) ? name.GetString() ?? "" : "";
     }
 
+    public async Task<TimeZoneInfo> TimeZoneAsync(CancellationToken ct)
+    {
+        var me = await SendAsync(HttpMethod.Get, "/rest/api/3/myself", null, ct);
+        var id = me is { } m && m.TryGetProperty("timeZone", out var zone) && zone.ValueKind == JsonValueKind.String ? zone.GetString() : null;
+        return id is { Length: > 0 } && TimeZoneInfo.TryFindSystemTimeZoneById(id, out var found) ? found : TimeZoneInfo.Utc;
+    }
+
     public async Task<JiraSearchPage> SearchAsync(string jql, string? nextPageToken, IReadOnlyList<string> fields, int pageSize, CancellationToken ct)
     {
         var body = new JsonObject { ["jql"] = jql, ["maxResults"] = pageSize, ["fields"] = new JsonArray([.. fields.Select(f => (JsonNode?)f)]) };

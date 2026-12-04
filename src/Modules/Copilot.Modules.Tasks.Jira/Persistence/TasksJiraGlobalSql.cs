@@ -12,11 +12,11 @@ public static partial class TasksJiraGlobalSql
 
     [SqlQuery("Tasks_Jira/GlobalInsert.sql")]
     public static partial Task GlobalInsertAsync(this IWriteSession db, Guid id, string name, string baseUrl, string authEmail, byte[] secret, byte[] webhookSecret,
-        int keyVersion, Guid? createdBy, DateTimeOffset now, CancellationToken ct);
+        bool webhook, int pollMinutes, int keyVersion, Guid? createdBy, DateTimeOffset now, CancellationToken ct);
 
     [SqlQuery("Tasks_Jira/GlobalUpdate.sql")]
     public static partial Task<int?> GlobalUpdateAsync(this IWriteSession db, Guid id, string name, string baseUrl, string authEmail, byte[] secret,
-        byte[] webhookSecret, int keyVersion, DateTimeOffset now, CancellationToken ct);
+        byte[] webhookSecret, bool webhook, int pollMinutes, int keyVersion, DateTimeOffset now, CancellationToken ct);
 
     [SqlQuery("Tasks_Jira/GlobalDelete.sql")]
     public static partial Task<int?> GlobalDeleteAsync(this IWriteSession db, Guid id, CancellationToken ct);

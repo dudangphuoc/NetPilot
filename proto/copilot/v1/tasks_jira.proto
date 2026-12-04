@@ -98,6 +98,13 @@ message GlobalJiraConnection {
   int32 projects = 6;
   google.protobuf.Timestamp created_at = 7;
   google.protobuf.Timestamp updated_at = 8;
+  // False when saved without a webhook secret (the account is not a Jira admin): sync relies on polling only.
+  bool has_webhook = 9;
+  // At most this many minutes between two incremental runs of each project using the connection (1–60).
+  int32 poll_minutes = 10;
+  // Newest finished run and next scheduled run over the projects using the connection; empty for non-administrators.
+  google.protobuf.Timestamp last_sync_at = 11;
+  google.protobuf.Timestamp next_run_at = 12;
 }
 
 message ListGlobalJiraConnectionsRequest {}
@@ -114,8 +121,10 @@ message SaveGlobalJiraConnectionRequest {
   string auth_email = 4;
   // Required on create.
   string api_token = 5;
-  // 16–200 characters, required on create; Jira signs webhooks with it (X-Hub-Signature: sha256=…).
+  // Optional, 16–200 characters; Jira signs webhooks with it (X-Hub-Signature: sha256=…). Without it the connection only polls.
   string webhook_secret = 6;
+  // 1–60; 0 = 2 on create, keep the stored value on update.
+  int32 poll_minutes = 7;
 }
 
 message SaveGlobalJiraConnectionResponse {

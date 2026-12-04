@@ -2210,4 +2210,11 @@ export const en: Record<string, string> = {
   "Bộ lọc": "Filters",
   "Xoá mọi bộ lọc": "Clear all filters",
   "Xoá tất cả": "Clear all",
+  "Webhook + đồng bộ mỗi {n} phút": "Webhook + sync every {n} min",
+  "Không webhook, đồng bộ mỗi {n} phút": "No webhook, sync every {n} min",
+  "Đồng bộ lần cuối:": "Last sync:",
+  "Đồng bộ mỗi (phút, 1–60)": "Sync every (minutes, 1–60)",
+  "Nâng cao: webhook (cần quyền admin Jira)": "Advanced: webhook (needs Jira admin)",
+  "Không bắt buộc. Không có webhook thì Copilot tự đọc các issue mới cập nhật theo chu kỳ ở trên.": "Optional. Without a webhook Copilot reads recently updated issues on the interval above.",
+  "chưa có": "none yet",
 };
