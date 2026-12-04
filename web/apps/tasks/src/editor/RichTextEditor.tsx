@@ -90,23 +90,23 @@ export function RichTextEditor({ value, onChange, placeholder, tall, upload, aut
   );
 
   return (
-    <div className="@container rounded-md">
-      <div className="mb-1 flex flex-wrap items-center gap-0.5">
+    <div className="rounded-md">
+      <div className="mb-2 flex flex-wrap items-center gap-1">
         {TOOLS.map((tool) => (
-          <button key={tool.action} type="button" className="btn-ghost h-7 px-1.5" title={t(tool.label)} aria-label={t(tool.label)}
+          <button key={tool.action} type="button" className="btn-ghost h-8 w-8 px-0 py-0" title={t(tool.label)} aria-label={t(tool.label)}
             onMouseDown={(e) => e.preventDefault()} onClick={() => run(tool.action)}>{tool.icon}</button>
         ))}
         {upload && (
           <>
-            <button type="button" className="btn-ghost h-7 px-1.5" title={t("Đính kèm tệp")} aria-label={t("Đính kèm tệp")} onClick={() => picker.current?.click()}>
+            <button type="button" className="btn-ghost h-8 w-8 px-0 py-0" title={t("Đính kèm tệp")} aria-label={t("Đính kèm tệp")} onClick={() => picker.current?.click()}>
               <Paperclip size={14} />
             </button>
             <input ref={picker} type="file" multiple hidden onChange={(e) => { const files = [...(e.target.files ?? [])]; e.target.value = ""; void attach(files); }} />
           </>
         )}
-        <span className="ml-auto flex gap-0.5 text-xs @3xl:hidden">
-          <button type="button" className={cx("rounded px-2 py-0.5", tab === "write" ? "bg-surface-2 text-fg" : "text-fg-muted")} onClick={() => setTab("write")}>{t("Viết")}</button>
-          <button type="button" className={cx("rounded px-2 py-0.5", tab === "preview" ? "bg-surface-2 text-fg" : "text-fg-muted")} onClick={() => setTab("preview")}>{t("Xem trước")}</button>
+        <span role="tablist" className="ml-auto flex h-8 items-center gap-1 text-xs">
+          <button type="button" role="tab" aria-selected={tab === "write"} className={cx("inline-flex h-8 items-center rounded-md px-2", tab === "write" ? "bg-surface-2 text-fg" : "text-fg-muted")} onClick={() => setTab("write")}>{t("Viết")}</button>
+          <button type="button" role="tab" aria-selected={tab === "preview"} className={cx("inline-flex h-8 items-center rounded-md px-2", tab === "preview" ? "bg-surface-2 text-fg" : "text-fg-muted")} onClick={() => setTab("preview")}>{t("Xem trước")}</button>
         </span>
       </div>
       {uploads.chips.length > 0 && (
@@ -115,9 +115,8 @@ export function RichTextEditor({ value, onChange, placeholder, tall, upload, aut
         </div>
       )}
       <ErrorBox error={uploads.error} />
-      <div className="grid gap-2 @3xl:grid-cols-2">
-        <div className={cx(tab === "preview" && "hidden @3xl:block")}>{writer}</div>
-        <div className={cx(tab === "write" && "hidden @3xl:block")}>{preview}</div>
+      <div>
+        {tab === "write" ? writer : preview}
       </div>
     </div>
   );
