@@ -33,9 +33,9 @@ export function ViewOptions({ projectId, view, fields }: { projectId: string; vi
   );
   const groupChoices = [...groupable, { id: "assignee", name: t("Người làm") }];
   return (
-    <div className="space-y-3 rounded-md border border-line bg-surface p-3">
+    <div className="space-y-3">
       <ErrorBox error={save.error ? errorMessage(save.error) : layout.error ? errorMessage(layout.error) : null} />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("Kiểu hiển thị")}>
           <select className="input text-xs" value={view.layout} onChange={(e) => layout.mutate(e.target.value)}>
             {LAYOUTS.map((l) => <option key={l} value={l}>{layoutLabel(l)}</option>)}

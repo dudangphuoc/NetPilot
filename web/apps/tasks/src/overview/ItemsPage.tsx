@@ -114,7 +114,7 @@ export function ItemsPage() {
           </select>
         </label>
       </>}>
-        <div className="ml-auto">
+        <div className="flex h-8 items-center">
           <Segmented label={t("Kiểu xem")} value={layout} onChange={setLayout}
             options={[{ key: "table", label: t("Bảng") }, { key: "board", label: t("Board") }, { key: "roadmap", label: t("Roadmap") }]} />
         </div>
