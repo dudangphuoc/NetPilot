@@ -2217,4 +2217,5 @@ export const en: Record<string, string> = {
   "Nâng cao: webhook (cần quyền admin Jira)": "Advanced: webhook (needs Jira admin)",
   "Không bắt buộc. Không có webhook thì Copilot tự đọc các issue mới cập nhật theo chu kỳ ở trên.": "Optional. Without a webhook Copilot reads recently updated issues on the interval above.",
   "chưa có": "none yet",
+  "Sync ngay": "Sync now",
 };

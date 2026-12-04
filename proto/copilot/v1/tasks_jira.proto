@@ -17,6 +17,8 @@ service TasksJiraService {
   // TASKS_JIRA_CONNECTION_IN_USE while a project points at it.
   rpc DeleteGlobalJiraConnection(DeleteGlobalJiraConnectionRequest) returns (DeleteGlobalJiraConnectionResponse);
   rpc TestGlobalJiraConnection(TestGlobalJiraConnectionRequest) returns (TestGlobalJiraConnectionResponse);
+  // Instance or integrations administrators: request a run now for every enabled project using the connection (the worker picks them up).
+  rpc RunGlobalJiraSync(RunGlobalJiraSyncRequest) returns (RunGlobalJiraSyncResponse);
   // Project read role.
   rpc GetProjectJira(GetProjectJiraRequest) returns (GetProjectJiraResponse);
   // Project admin role: pick the global connection and the sync settings of the project.
@@ -136,6 +138,15 @@ message DeleteGlobalJiraConnectionRequest {
 }
 
 message DeleteGlobalJiraConnectionResponse {}
+
+message RunGlobalJiraSyncRequest {
+  string id = 1;
+}
+
+message RunGlobalJiraSyncResponse {
+  // Project connections requested.
+  int32 requested = 1;
+}
 
 message TestGlobalJiraConnectionRequest {
   string id = 1;

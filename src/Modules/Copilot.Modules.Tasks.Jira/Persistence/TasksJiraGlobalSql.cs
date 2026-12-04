@@ -18,6 +18,9 @@ public static partial class TasksJiraGlobalSql
     public static partial Task<int?> GlobalUpdateAsync(this IWriteSession db, Guid id, string name, string baseUrl, string authEmail, byte[] secret,
         byte[] webhookSecret, bool webhook, int pollMinutes, int keyVersion, DateTimeOffset now, CancellationToken ct);
 
+    [SqlQuery("Tasks_Jira/GlobalRequestRun.sql")]
+    public static partial Task<int?> GlobalRequestRunAsync(this IWriteSession db, Guid id, DateTimeOffset now, CancellationToken ct);
+
     [SqlQuery("Tasks_Jira/GlobalDelete.sql")]
     public static partial Task<int?> GlobalDeleteAsync(this IWriteSession db, Guid id, CancellationToken ct);
 

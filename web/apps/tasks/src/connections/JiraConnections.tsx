@@ -26,6 +26,7 @@ export function JiraConnections() {
 function Row({ connection: c, onEdit }: { connection: GlobalJiraConnection; onEdit: () => void }) {
   const queries = useQueryClient();
   const test = useMutation({ mutationFn: () => api.tasksJira.testGlobalJiraConnection({ id: c.id }) });
+  const sync = useMutation({ mutationFn: () => api.tasksJira.runGlobalJiraSync({ id: c.id }), onSuccess: () => void queries.invalidateQueries({ queryKey: key }) });
   const remove = useMutation({ mutationFn: () => api.tasksJira.deleteGlobalJiraConnection({ id: c.id }), onSuccess: () => void queries.invalidateQueries({ queryKey: key }) });
   return (
     <div className="flex flex-col gap-1 py-2 text-sm">
@@ -36,6 +37,7 @@ function Row({ connection: c, onEdit }: { connection: GlobalJiraConnection; onEd
         <span className="text-xs text-fg-subtle">{t("{n} project", { n: c.projects })}</span>
         <span className="flex flex-wrap gap-2 sm:ml-auto">
           <button className="btn-ghost" onClick={onEdit}>{t("Sửa")}</button>
+          <button className="btn-ghost" disabled={sync.isPending || c.projects === 0} onClick={() => sync.mutate()}>{t("Sync ngay")}</button>
           <button className="btn-ghost" disabled={test.isPending} onClick={() => test.mutate()}>{t("Thử kết nối")}</button>
           <button className="btn-ghost text-danger" disabled={remove.isPending || c.projects > 0} onClick={() => remove.mutate()}>{t("Xoá")}</button>
         </span>
@@ -46,7 +48,7 @@ function Row({ connection: c, onEdit }: { connection: GlobalJiraConnection; onEd
         {c.nextRunAt && <span>{t("Lần chạy tới")} <RelTime at={c.nextRunAt} /></span>}
       </div>
       {c.hasWebhook && <WebhookUrl path={c.webhookPath} />}
-      <ErrorBox error={test.error ? errorMessage(test.error) : remove.error ? errorMessage(remove.error) : null} />
+      <ErrorBox error={test.error ? errorMessage(test.error) : sync.error ? errorMessage(sync.error) : remove.error ? errorMessage(remove.error) : null} />
       {test.data && <div className="text-xs text-success">{t("Kết nối được, tài khoản dịch vụ: {name}", { name: test.data.accountName })}</div>}
     </div>
   );

@@ -39,6 +39,9 @@ public sealed class TasksJiraGrpcService(IMediator mediator) : V1.TasksJiraServi
         return new V1.DeleteGlobalJiraConnectionResponse();
     }
 
+    public override async Task<V1.RunGlobalJiraSyncResponse> RunGlobalJiraSync(V1.RunGlobalJiraSyncRequest r, ServerCallContext context) =>
+        new() { Requested = await mediator.Send(new RunGlobalJiraSyncCommand(ProtoIds.Parse(r.Id, "id")), context.CancellationToken) };
+
     public override async Task<V1.TestGlobalJiraConnectionResponse> TestGlobalJiraConnection(V1.TestGlobalJiraConnectionRequest r, ServerCallContext context) =>
         new() { AccountName = await mediator.Query(new TestGlobalJiraConnectionQuery(ProtoIds.Parse(r.Id, "id")), context.CancellationToken) };
 
