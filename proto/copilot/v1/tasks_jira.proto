@@ -35,7 +35,7 @@ service TasksJiraService {
   // Fields both sides changed while the conflict policy (tasks-jira settings {"conflict": "manual|jira_wins|copilot_wins"}) is manual.
   rpc ListJiraConflicts(ListJiraConflictsRequest) returns (ListJiraConflictsResponse);
   rpc ResolveJiraConflict(ResolveJiraConflictRequest) returns (ResolveJiraConflictResponse);
-  // D28 (tasks.admin): import now from /tasks/ with the connection's JQL or another one; waits for the run and returns it.
+  // D28 (tasks.admin): import now from /projects/ with the connection's JQL or another one; waits for the run and returns it.
   // Does not move the poll cursor of the connection.
   rpc ImportJiraIssues(ImportJiraIssuesRequest) returns (ImportJiraIssuesResponse);
   // D28 (tasks.admin): re-read linked issues from Jira now (one task, one project or the whole workspace, at most 500 links

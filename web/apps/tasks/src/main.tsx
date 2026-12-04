@@ -40,7 +40,7 @@ const root = createRootRoute({ component: () => <Outlet /> });
 const app = createRoute({
   getParentRoute: () => root, id: "app",
   component: () => (
-    <SessionProvider preferHost signedOut={<PublicHome login={<Login title="Copilot Tasks" />} fallback={<PublicItemGate fallback={<Login title="Copilot Tasks" />} />} />}>
+    <SessionProvider preferHost signedOut={<PublicHome login={<Login title="Copilot Projects" />} fallback={<PublicItemGate fallback={<Login title="Copilot Projects" />} />} />}>
       <Shell />
     </SessionProvider>
   ),
@@ -152,7 +152,7 @@ const router = createRouter({
     ]),
     invite, publicProject, publicItem,
   ]),
-  basepath: "/tasks",
+  basepath: "/projects",
 });
 declare module "@tanstack/react-router" { interface Register { router: typeof router } }
 

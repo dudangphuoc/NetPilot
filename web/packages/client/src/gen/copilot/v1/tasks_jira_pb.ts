@@ -1557,7 +1557,7 @@ export const TasksJiraService: GenService<{
     output: typeof ResolveJiraConflictResponseSchema;
   },
   /**
-   * D28 (tasks.admin): import now from /tasks/ with the connection's JQL or another one; waits for the run and returns it.
+   * D28 (tasks.admin): import now from /projects/ with the connection's JQL or another one; waits for the run and returns it.
    * Does not move the poll cursor of the connection.
    *
    * @generated from rpc copilot.v1.TasksJiraService.ImportJiraIssues

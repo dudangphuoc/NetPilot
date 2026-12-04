@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { publicLocate } from "./publicApi";
 
-const ITEM_PATH = /^\/tasks\/p\/([^/]+)\/i\/([^/?#]+)/;
+const ITEM_PATH = /^\/projects\/p\/([^/]+)\/i\/([^/?#]+)/;
 
 export function PublicItemGate({ fallback }: { fallback: ReactNode }) {
   const navigate = useNavigate();

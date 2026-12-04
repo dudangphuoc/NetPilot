@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { PublicDirectory } from "./PublicDirectory";
 
-const HOME_PATH = /^\/tasks\/?$/;
+const HOME_PATH = /^\/projects\/?$/;
 
 export function PublicHome({ login, fallback }: { login: ReactNode; fallback: ReactNode }) {
   const [signingIn, setSigningIn] = useState(false);

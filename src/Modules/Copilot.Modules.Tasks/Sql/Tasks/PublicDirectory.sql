@@ -1,5 +1,5 @@
 -- copilot:query PublicDirectory :many
--- copilot:no-workspace anonymous directory of published projects (tasks /tasks/ signed out); subqueries stay inside p.workspace_id, no private data.
+-- copilot:no-workspace anonymous directory of published projects (tasks /projects/ signed out); subqueries stay inside p.workspace_id, no private data.
 SELECT p.public_slug AS slug, p.key, p.name, p.short_description,
        coalesce(s.total, 0) AS total, coalesce(s.done, 0) AS done, coalesce(s.in_progress, 0) AS in_progress,
        greatest(p.updated_at, coalesce(s.last_item_at, p.updated_at)) AS updated_at

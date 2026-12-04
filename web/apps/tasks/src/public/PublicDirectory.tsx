@@ -14,7 +14,7 @@ export function PublicDirectory({ onLogin }: { onLogin: () => void }) {
     <div className="flex h-full flex-col bg-bg text-fg">
       <header className="flex min-h-12 items-center gap-3 border-b border-line bg-surface px-4">
         <LogoMark size={20} />
-        <div className="min-w-0 flex-1 truncate text-sm font-semibold">Copilot Tasks</div>
+        <div className="min-w-0 flex-1 truncate text-sm font-semibold">Copilot Projects</div>
         <LanguageSwitch />
         <button className="btn-primary" onClick={onLogin}>{t("Đăng nhập")}</button>
       </header>

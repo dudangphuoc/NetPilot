@@ -8,7 +8,7 @@ release, báo cáo PDF, thống kê).
 
 | Thứ tự | Phần | File | Nội dung |
 |---|---|---|---|
-| 1 | Nav | `Chrome.tsx` | Logo (dưới `sm` chỉ còn `LogoMark`), liên kết `#chat`, `#task`, `#how`, `#status`, `/guide` (từ `lg`), GitHub (từ `sm`), ngôn ngữ, sáng/tối, **Mở chat** (`/chat/`), **Mở task** (`/tasks/`) |
+| 1 | Nav | `Chrome.tsx` | Logo (dưới `sm` chỉ còn `LogoMark`), liên kết `#chat`, `#task`, `#how`, `#status`, `/guide` (từ `lg`), GitHub (từ `sm`), ngôn ngữ, sáng/tối, **Mở chat** (`/chat/`), **Mở task** (`/projects/`) |
 | 2 | Hero | `Hero.tsx` | Tiêu đề, mô tả, hai nút Mở chat / Mở task, hai thẻ sản phẩm dẫn xuống `#chat`, `#task` |
 | 3 | Model và công cụ | `Landing.tsx` | Dải chữ chạy (provider, app MCP, Jira, GitHub, PostgreSQL) |
 | 4 | Copilot Chat `#chat` | `Products.tsx`, `Demo.tsx` | Demo tương tác 3 cảnh, 6 điểm nổi bật, nút Mở chat, link hướng dẫn |
@@ -20,7 +20,7 @@ release, báo cáo PDF, thống kê).
 
 ## Luật
 
-- Đường dẫn sản phẩm là đường dẫn tuyệt đối gốc: `chatHref = "/chat/"`, `taskHref = "/tasks/"` trong `Parts.tsx`; mọi nút
+- Đường dẫn sản phẩm là đường dẫn tuyệt đối gốc: `chatHref = "/chat/"`, `taskHref = "/projects/"` trong `Parts.tsx`; mọi nút
   dùng hai hằng này. Nút chính có `data-cta` (`nav-*`, `hero-*`, `section-*`, `final-*`) để kiểm tự động.
 - Không có số liệu, logo khách hàng hay lời chứng thực bịa; nội dung điểm nổi bật lấy từ tính năng thật ([30/04](04-trang-task.md), [30/02](02-chatbox.md)).
   Khối số đếm cố định cũ (số tool, số kịch bản) đã bỏ vì dễ lệch với thực tế.

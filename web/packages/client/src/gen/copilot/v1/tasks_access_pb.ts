@@ -292,7 +292,7 @@ export type InviteProjectMemberResponse = Message<"copilot.v1.InviteProjectMembe
   inviteId: string;
 
   /**
-   * Path /tasks/invite/<token>; mailed when mail is on, shown for copying otherwise.
+   * Path /projects/invite/<token>; mailed when mail is on, shown for copying otherwise.
    *
    * @generated from field: string link = 2;
    */

@@ -123,7 +123,7 @@ function ProjectPublish({ projectId }: { projectId: string }) {
     onSuccess: (r) => queries.setQueryData(["project-publish", projectId], r),
   });
   const s = state.data;
-  const link = s?.enabled && s.slug ? `${location.origin}/tasks/public/${s.slug}` : "";
+  const link = s?.enabled && s.slug ? `${location.origin}/projects/public/${s.slug}` : "";
   return (
     <Card title={t("Công khai")}>
       <ErrorBox error={state.error ? errorMessage(state.error) : save.error ? errorMessage(save.error) : null} />
