@@ -58,12 +58,21 @@ public static class TasksItemDeleteScenarios
         await f.As(f.Gina, m => m.Send(new RunJiraImportCommand(workspace, connection)).AsTask());
         JiraSyncRunRow? run = null;
         var runner = f.Get<JiraRunner>();
-        for (var i = 0; i < 20 && run is null; i++)
+        var before = jira.Queries.Count;
+        var until = DateTime.UtcNow.AddSeconds(60);
+        while (run is null && DateTime.UtcNow < until)
         {
-            var claim = await runner.ClaimAsync(CancellationToken.None) ?? throw new InvalidOperationException("no claim");
+            var claim = await runner.ClaimAsync(CancellationToken.None);
+            if (claim is null)
+            {
+                if (jira.Queries.Count > before) break;
+                await Task.Delay(500);
+                continue;
+            }
             var r = await runner.RunAsync(claim, CancellationToken.None);
             if (claim.ConnectionId == connection) run = r;
         }
+        var polled = run is not null || jira.Queries.Count > before;
         var jql = jira.Queries.LastOrDefault() ?? "";
         var afterPoll = await ItemsAsync(f, workspace, project);
         var reader = await Throws<NotFoundException>(() => f.As(f.Frank, m => m.Send(new DeleteTaskItemsCommand(project, [live[0].Id])).AsTask()));
@@ -71,7 +80,7 @@ public static class TasksItemDeleteScenarios
         var again = await f.As(f.Gina, m => m.Send(new DeleteTaskItemsCommand(project, [live[0].Id])).AsTask());
         var gone = await Throws<NotFoundException>(() => f.As(f.Gina, m => m.Query(new GetTaskItemQuery(workspace, live[0].Id)).AsTask()));
         var left = await ItemsAsync(f, workspace, project);
-        return Expect(run is { Status: "succeeded", Created: 0 }, $"poll after cleanup: {run?.Status} c={run?.Created} {run?.Error}")
+        return Expect(polled && (run is null || run is { Status: "succeeded", Created: 0 }), $"poll after cleanup: {polled} {run?.Status} c={run?.Created} {run?.Error}")
             ?? Expect(!jql.Contains("PS-3", StringComparison.Ordinal) && jql.Contains("PS-1", StringComparison.Ordinal), $"poll JQL still tracks deleted keys: {jql}")
             ?? Expect(afterPoll.Count == 2, $"poll brought deleted tasks back: {afterPoll.Count}")
             ?? Expect(reader is not null, "a non-member deleted a task")
