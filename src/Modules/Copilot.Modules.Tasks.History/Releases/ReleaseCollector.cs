@@ -14,6 +14,7 @@ public sealed class ReleaseCollector(IReadSession db, ITaskPrSource prs, IClock 
 {
     public const int MaxTasks = 500;
     public const int MaxDecisions = 200;
+    private const int MaxScan = 5000;
     public const int MaxKnowledge = 6;
 
     public async Task<ReleaseCollection> CollectAsync(Guid workspaceId, Guid? projectId, DateTimeOffset? from, DateTimeOffset? to, string? version,
@@ -26,8 +27,12 @@ public sealed class ReleaseCollector(IReadSession db, ITaskPrSource prs, IClock 
         var rangeFrom = from ?? await DefaultStartAsync(workspaceId, projectId, version, last, ct);
         if (rangeFrom >= rangeTo) throw new ValidationException(new Dictionary<string, string> { ["range"] = "from must be before to" });
         var pulls = await prs.ListMergedAsync(workspaceId, rangeFrom ?? DateTimeOffset.UnixEpoch, rangeTo, ct);
-        var tasks = await db.ListTouchedTasksAsync(workspaceId, projectId, rangeFrom, rangeTo, MaxTasks, ct);
-        var decisions = await db.ListEntriesInRangeAsync(workspaceId, projectId, HistoryKinds.Decision, rangeFrom, rangeTo, MaxDecisions, ct);
+        var touched = await db.ListTouchedTasksAsync(workspaceId, projectId, rangeFrom, rangeTo, MaxScan, ct);
+        var decided = await db.ListEntriesInRangeAsync(workspaceId, projectId, HistoryKinds.Decision, rangeFrom, rangeTo, MaxScan, ct);
+        Guid[] ids = [.. touched.Select(t => t.ItemId).Concat(decided.Where(d => d.ItemId is not null).Select(d => d.ItemId!.Value)).Distinct()];
+        HashSet<Guid> live = ids.Length == 0 ? [] : (await db.LiveItemIdsAsync(workspaceId, ids, ct)).Select(r => r.ItemId).ToHashSet();
+        List<ReleaseTaskRow> tasks = [.. touched.Where(t => live.Contains(t.ItemId)).Take(MaxTasks)];
+        List<EntryRow> decisions = [.. decided.Where(d => d.ItemId is not { } i || live.Contains(i)).Take(MaxDecisions)];
         return new ReleaseCollection(rangeFrom, rangeTo, last?.Version, ReleaseVersions.SuggestNext(last?.Version),
             [.. pulls.Where(pr => pr.MergedAt is not null).OrderBy(pr => pr.MergedAt)], tasks, decisions);
     }

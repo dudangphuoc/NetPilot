@@ -17,6 +17,9 @@ public static partial class ReleaseDocumentSql
     [SqlQuery("Tasks/ListReleaseItemDetails.sql")]
     public static partial Task<List<ReleaseItemDetailRow>> ListReleaseItemDetailsAsync(this IReadSession db, Guid workspaceId, Guid[] ids, CancellationToken ct);
 
+    [SqlQuery("Tasks/LiveItemIds.sql")]
+    public static partial Task<List<LiveItemRow>> LiveItemIdsAsync(this IReadSession db, Guid workspaceId, Guid[] ids, CancellationToken ct);
+
     [SqlQuery("Tasks_Jira/ListReleaseJiraLinks.sql")]
     public static partial Task<List<ReleaseJiraLinkRow>> ListReleaseJiraLinksAsync(this IReadSession db, Guid workspaceId, Guid[] ids, CancellationToken ct);
 }
