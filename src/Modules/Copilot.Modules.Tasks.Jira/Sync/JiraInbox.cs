@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Copilot.Modules.Tasks.Jira.Sync;
 
-public sealed class JiraInbox(JiraTransactions tx, JiraClientFactory clients, IClock clock, ILogger<JiraInbox> log)
+public sealed class JiraInbox(JiraTransactions tx, JiraClientFactory clients, JiraAttachmentFetch attachments, IClock clock, ILogger<JiraInbox> log)
 {
     public const string Deleted = "jira:issue_deleted";
 
@@ -38,11 +38,8 @@ public sealed class JiraInbox(JiraTransactions tx, JiraClientFactory clients, IC
         var connection = await tx.ReadAsync(db => db.GetConnectionAsync(claim.WorkspaceId, claim.ConnectionId, ct));
         if (connection is null) return;
         if (await StaleAsync(claim, ct)) return;
-        var fields = JiraField.RequestedWith(connection.StoryPointField);
         var client = clients.Open(connection);
-        var issue = claim.Event == Deleted || await client.GetIssueAsync(claim.JiraId, fields, ct) is not { } raw
-            ? null
-            : await JiraJournalFetch.CompleteAsync(client, JiraIssueParser.Parse(raw, connection.StoryPointField), ct);
+        var issue = claim.Event == Deleted ? null : await JiraPusher.FetchAsync(client, connection, claim.JiraId, attachments, ct);
         await tx.WriteAsync(async sp =>
         {
             var sync = sp.GetRequiredService<JiraIssueSync>();

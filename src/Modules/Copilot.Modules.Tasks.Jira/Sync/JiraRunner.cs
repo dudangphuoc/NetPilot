@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Copilot.Modules.Tasks.Jira.Sync;
 
-public sealed class JiraRunner(JiraTransactions tx, JiraClientFactory clients, IClock clock, ILogger<JiraRunner> log)
+public sealed class JiraRunner(JiraTransactions tx, JiraClientFactory clients, JiraAttachmentFetch attachments, IClock clock, ILogger<JiraRunner> log)
 {
     private const int PageSize = 50;
 
@@ -95,7 +95,7 @@ public sealed class JiraRunner(JiraTransactions tx, JiraClientFactory clients, I
         try
         {
             issue = JiraIssueParser.Parse(raw, connection.StoryPointField);
-            var parsed = await JiraJournalFetch.CompleteAsync(client, issue, ct);
+            var parsed = await attachments.CompleteAsync(client, connection, await JiraJournalFetch.CompleteAsync(client, issue, ct), ct);
             tally.Count(await tx.WriteAsync(sp => sp.GetRequiredService<JiraIssueSync>().ApplyAsync(connection, parsed, force, ct), ct));
             return issue.Updated;
         }

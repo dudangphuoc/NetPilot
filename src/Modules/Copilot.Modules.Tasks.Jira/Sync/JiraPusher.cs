@@ -10,7 +10,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Copilot.Modules.Tasks.Jira.Sync;
 
-public sealed class JiraPusher(JiraTransactions tx, JiraClientFactory clients, JiraJournalPush journal, IClock clock, ILogger<JiraPusher> log)
+public sealed class JiraPusher(JiraTransactions tx, JiraClientFactory clients, JiraJournalPush journal, JiraAttachmentFetch attachments, IClock clock,
+    ILogger<JiraPusher> log)
 {
     private static readonly TimeSpan Disabled = TimeSpan.FromMinutes(5);
 
@@ -69,7 +70,7 @@ public sealed class JiraPusher(JiraTransactions tx, JiraClientFactory clients, J
     {
         try
         {
-            return await FetchAsync(client, c, id, CancellationToken.None);
+            return await FetchAsync(client, c, id, attachments, CancellationToken.None);
         }
         catch (Exception e) when (e is AppException or HttpRequestException or System.Text.Json.JsonException)
         {
@@ -95,7 +96,7 @@ public sealed class JiraPusher(JiraTransactions tx, JiraClientFactory clients, J
         var c = target.Connection;
         var client = clients.Open(c);
         if (link.JiraUpdated == DateTimeOffset.UnixEpoch) await RenameAsync(c.WorkspaceId, link.ItemId, link.JiraKey, ct);
-        if ((known ?? await FetchAsync(client, c, link.JiraId, ct)) is not { } remote)
+        if ((known ?? await FetchAsync(client, c, link.JiraId, attachments, ct)) is not { } remote)
         {
             await tx.WriteAsync(sp => sp.GetRequiredService<JiraIssueSync>().MarkDeletedAsync(c.WorkspaceId, link.ItemId, ct), ct);
             return;
@@ -114,13 +115,13 @@ public sealed class JiraPusher(JiraTransactions tx, JiraClientFactory clients, J
         var push = reconciled.Merge.Push;
         var body = JiraRemoteFields.Build(reconciled.Local, push, c.StoryPointField);
         if (body.Count > 0) await client.UpdateIssueAsync(link.JiraId, body, ct);
-        var after = await FetchAsync(client, c, link.JiraId, ct) ?? remote;
+        var after = await FetchAsync(client, c, link.JiraId, attachments, ct) ?? remote;
         await tx.WriteAsync(sp => sp.GetRequiredService<JiraLinker>().PushedAsync(c, link.ItemId, after, push, reconciled.Local, ct), ct);
     }
 
-    public static async Task<JiraIssue?> FetchAsync(JiraClient client, JiraConnectionRow c, string id, CancellationToken ct) =>
+    public static async Task<JiraIssue?> FetchAsync(JiraClient client, JiraConnectionRow c, string id, JiraAttachmentFetch attachments, CancellationToken ct) =>
         await client.GetIssueAsync(id, JiraField.RequestedWith(c.StoryPointField), ct) is { } raw
-            ? await JiraJournalFetch.CompleteAsync(client, JiraIssueParser.Parse(raw, c.StoryPointField), ct)
+            ? await attachments.CompleteAsync(client, c, await JiraJournalFetch.CompleteAsync(client, JiraIssueParser.Parse(raw, c.StoryPointField), ct), ct)
             : null;
 
     private Task Write(Func<IWriteSession, Task> body) =>

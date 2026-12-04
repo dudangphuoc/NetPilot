@@ -11,7 +11,7 @@ using Copilot.Security;
 namespace Copilot.Modules.Tasks.Jira.Sync;
 
 public sealed partial class JiraIssueSync(IWriteSession db, ItemWriter writer, TaskDirectory directory, JiraFieldMap map,
-    JiraJournalSync journal, IClock clock)
+    JiraJournalSync journal, JiraIssueContent content, IClock clock)
 {
     public async Task<JiraOutcome> ApplyAsync(JiraConnectionRow connection, JiraIssue issue, bool force, CancellationToken ct)
     {
@@ -42,6 +42,7 @@ public sealed partial class JiraIssueSync(IWriteSession db, ItemWriter writer, T
         if (await RememberStatusAsync(ws, link.Id, issue, ct)) await writer.FireWorkflowAsync(ws, item.Id, WorkflowTriggers.JiraStatusChanged, ct);
         if (enqueue && merge.Push.Count > 0) await db.EnqueueOutboxAsync(Ids.New(), ws, item.Id, item.ProjectId, [.. merge.Push], clock.UtcNow, ct);
         await journal.PullAsync(ws, item.Id, issue.Journal, ct);
+        await content.ApplyAsync(connection, item.Id, issue, ct);
         return new JiraReconciled(change is null ? JiraOutcome.Unchanged : JiraOutcome.Updated, merge, local, item);
     }
 
@@ -66,6 +67,7 @@ public sealed partial class JiraIssueSync(IWriteSession db, ItemWriter writer, T
             clock.UtcNow, ct);
         await RememberStatusAsync(connection.WorkspaceId, linkId, issue, ct);
         await journal.PullAsync(connection.WorkspaceId, change.ItemId, issue.Journal, ct);
+        await content.ApplyAsync(connection, change.ItemId, issue, ct);
         return JiraOutcome.Created;
     }
 

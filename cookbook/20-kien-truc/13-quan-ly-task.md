@@ -233,6 +233,14 @@ trạng thái (`PullJiraStatus`) cần `write`. Xung đột luôn `manual` (cài
 Phần còn lại giữ nguyên: webhook `POST /hooks/jira/{connectionId}`, `JiraWorker` (cron, inbox/outbox), gộp ba bên theo trường,
 trạng thái tách đôi (Jira không ghi status board; trạng thái Jira lưu trên `tasks_jira.links`), transition bằng `PushJiraStatus`.
 
+Nội dung issue (mọi đường đọc issue: poll, nhập, kéo theo key, webhook, đọc lại sau push): `JiraAttachmentFetch` tải tệp đính
+kèm chưa có (`GET /attachment/content/{id}`, theo redirect, tối đa 10 MB và 50 tệp/task) vào kho file của workspace ẩn, chủ file
+là người tạo kết nối (không có thì người tạo project); `JiraIssueContent` ghi `tasks.item_attachments` với `source='jira'`,
+`external_id` = id attachment Jira (unique theo task, cả dòng đã xoá mềm nên xoá rồi không bị kéo lại). Ảnh trong mô tả ADF
+(`media`) khớp attachment theo `alt` = tên tệp và thành `![tên](/files/<file_id>)`; media không khớp bị bỏ như trước. Comment
+(tác giả + giờ), nhãn, priority, hạn, story point đã có từ trước. `parent` của issue đặt `parent_id` khi issue cha đã liên kết
+trên cùng kết nối (không chặn vòng); issue link khác chưa có chỗ lưu nên chưa nhập.
+
 ## 16. GitHub
 
 Hai chế độ theo workspace ẩn (`tasks_github.workspace_settings`):

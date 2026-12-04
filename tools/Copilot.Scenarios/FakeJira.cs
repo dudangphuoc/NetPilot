@@ -37,6 +37,8 @@ public sealed class FakeJira : IAsyncDisposable
 
     public ConcurrentQueue<string> Queries { get; } = new();
 
+    public ConcurrentQueue<string> Downloads { get; } = new();
+
     public void Advance(int minutes)
     {
         lock (gate) clock = clock.AddMinutes(minutes);
@@ -91,6 +93,17 @@ public sealed class FakeJira : IAsyncDisposable
         });
 
     public void DeleteComment(string key, string commentId) => Edit(key, i => i.Comments.RemoveAll(c => c["id"]!.GetValue<string>() == commentId));
+
+    public string Attach(string key, string name, string mediaType, byte[] content)
+    {
+        var id = "";
+        Edit(key, i =>
+        {
+            id = (nextId++).ToString(CultureInfo.InvariantCulture);
+            i.Attachments.Add(new Attachment(id, name, mediaType, content));
+        });
+        return id;
+    }
 
     public void Worklog(string key, string account, int seconds, string? note = null) =>
         Edit(key, i => i.Worklogs.Add(new JsonObject
@@ -186,6 +199,10 @@ public sealed class FakeJira : IAsyncDisposable
         var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
         return (method, parts) switch
         {
+            ("GET", [_, _, _, "attachment", "content", var aid]) => AttachmentById(aid) is not null
+                ? new FakeResponse(303, [], "text/plain", new Dictionary<string, string> { ["Location"] = $"{BaseUrl}/media/{aid}" })
+                : Json(404, new JsonObject()),
+            ("GET", ["media", var aid]) => AttachmentById(aid) is { } file ? Downloaded(file) : Json(404, new JsonObject()),
             ("GET", [_, _, _, "myself"]) => Json(200, new JsonObject { ["accountId"] = "acc-bot", ["displayName"] = "Copilot Bot" }),
             ("POST", [_, _, _, "search", "jql"]) => Search(body),
             ("POST", [_, _, _, "search", "approximate-count"]) => Json(200, new JsonObject
@@ -203,6 +220,14 @@ public sealed class FakeJira : IAsyncDisposable
             (_, [_, _, _, "issue", _, "comment", _]) => null,
             _ => Json(404, new JsonObject()),
         };
+    }
+
+    private Attachment? AttachmentById(string id) => Issues.Values.SelectMany(i => i.Attachments).FirstOrDefault(a => a.Id == id);
+
+    private FakeResponse Downloaded(Attachment file)
+    {
+        Downloads.Enqueue(file.Id);
+        return new FakeResponse(200, file.Content, file.MediaType);
     }
 
     private FakeResponse Projects() => Json(200, new JsonObject
@@ -301,6 +326,8 @@ public sealed class FakeJira : IAsyncDisposable
 
     private static FakeResponse Json(int status, JsonObject body) => new(status, Encoding.UTF8.GetBytes(body.ToJsonString()), "application/json");
 
+    public sealed record Attachment(string Id, string Name, string MediaType, byte[] Content);
+
     public sealed class Issue
     {
         public string Id { get; set; } = "";
@@ -320,6 +347,8 @@ public sealed class FakeJira : IAsyncDisposable
         public List<JsonObject> Comments { get; } = [];
         public List<JsonObject> Worklogs { get; } = [];
         public List<JsonObject> Changelog { get; } = [];
+        public List<Attachment> Attachments { get; } = [];
+        public string? ParentId { get; set; }
         public string? BrokenCreated { get; set; }
 
         public string Category => Status switch { "Done" => "done", "In Progress" => "indeterminate", _ => "new" };
@@ -352,6 +381,9 @@ public sealed class FakeJira : IAsyncDisposable
                 ["created"] = BrokenCreated ?? Stamp(Created), ["updated"] = Stamp(Updated),
                 ["comment"] = Page(Comments, "comments", 0, 2), ["worklog"] = Page(Worklogs, "worklogs", 0, 2),
                 ["project"] = new JsonObject { ["key"] = Project, ["name"] = "Project " + Project },
+                ["attachment"] = new JsonArray([.. Attachments.Select(a => (JsonNode?)new JsonObject
+                    { ["id"] = a.Id, ["filename"] = a.Name, ["mimeType"] = a.MediaType, ["size"] = a.Content.Length })]),
+                ["parent"] = ParentId is null ? null : new JsonObject { ["id"] = ParentId },
             },
         };
 
@@ -369,6 +401,22 @@ public sealed class FakeJira : IAsyncDisposable
         {
             [name] = new JsonArray([.. list.Skip(start).Take(size).Select(e => (JsonNode?)e.DeepClone())]), ["startAt"] = start, ["maxResults"] = size,
             ["total"] = list.Count,
+        };
+
+        public static JsonObject AdfWithImage(string text, string imageName) => new()
+        {
+            ["type"] = "doc", ["version"] = 1,
+            ["content"] = new JsonArray(
+                JsonDocumentParagraph(text),
+                new JsonObject
+                {
+                    ["type"] = "mediaSingle",
+                    ["content"] = new JsonArray((JsonNode)new JsonObject
+                    {
+                        ["type"] = "media", ["attrs"] = new JsonObject
+                            { ["id"] = Guid.CreateVersion7().ToString(), ["type"] = "file", ["collection"] = "", ["alt"] = imageName },
+                    }),
+                }),
         };
 
         public static string Stamp(DateTimeOffset at) => at.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff", CultureInfo.InvariantCulture) + "+0000";
