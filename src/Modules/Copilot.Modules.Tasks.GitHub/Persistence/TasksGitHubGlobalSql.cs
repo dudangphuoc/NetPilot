@@ -12,11 +12,11 @@ public static partial class TasksGitHubGlobalSql
 
     [SqlQuery("Tasks_github/GlobalInsert.sql")]
     public static partial Task GlobalInsertAsync(this IWriteSession db, Guid id, string name, string kind, string? appId, string? clientId, byte[]? privateKey,
-        byte[]? clientSecret, byte[]? token, string? tokenLogin, byte[] webhookSecret, int keyVersion, Guid? updatedBy, DateTimeOffset now, CancellationToken ct);
+        byte[]? clientSecret, byte[]? token, string? tokenLogin, byte[]? webhookSecret, int pollMinutes, int keyVersion, Guid? updatedBy, DateTimeOffset now, CancellationToken ct);
 
     [SqlQuery("Tasks_github/GlobalUpdate.sql")]
     public static partial Task<int?> GlobalUpdateAsync(this IWriteSession db, Guid id, string name, string? appId, string? clientId, byte[]? privateKey,
-        byte[]? clientSecret, byte[]? token, string? tokenLogin, byte[] webhookSecret, int keyVersion, Guid? updatedBy, DateTimeOffset now, CancellationToken ct);
+        byte[]? clientSecret, byte[]? token, string? tokenLogin, byte[]? webhookSecret, int pollMinutes, int keyVersion, Guid? updatedBy, DateTimeOffset now, CancellationToken ct);
 
     [SqlQuery("Tasks_github/GlobalDelete.sql")]
     public static partial Task<int?> GlobalDeleteAsync(this IWriteSession db, Guid id, CancellationToken ct);
@@ -62,4 +62,7 @@ public static partial class TasksGitHubGlobalSql
 
     [SqlQuery("Tasks_github/MigrateUserTokens.sql")]
     public static partial Task<int> MigrateUserTokensAsync(this IWriteSession db, Guid workspaceId, Guid globalConnectionId, CancellationToken ct);
+
+    [SqlQuery("Tasks_github/GlobalSyncNow.sql")]
+    public static partial Task<int> GlobalSyncNowAsync(this IWriteSession db, Guid globalConnectionId, DateTimeOffset now, CancellationToken ct);
 }

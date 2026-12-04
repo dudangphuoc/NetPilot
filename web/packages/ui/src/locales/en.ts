@@ -2210,4 +2210,10 @@ export const en: Record<string, string> = {
   "Bộ lọc": "Filters",
   "Xoá mọi bộ lọc": "Clear all filters",
   "Xoá tất cả": "Clear all",
+  "Sync ngay": "Sync now",
+  "Đồng bộ mỗi {n} phút": "Syncs every {n} min",
+  "Lần tới": "Next",
+  "Đồng bộ mỗi (phút, 1–60)": "Sync every (minutes, 1–60)",
+  "Nâng cao: webhook (tuỳ chọn)": "Advanced: webhook (optional)",
+  "Không cần webhook: Copilot tự kiểm tra GitHub theo chu kỳ. Webhook chỉ giúp cập nhật tức thì và cần quyền admin repo.": "No webhook needed: Copilot checks GitHub periodically. A webhook only makes updates instant and needs repo admin rights.",
 };

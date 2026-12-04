@@ -68,7 +68,8 @@ public sealed class GitHubIntegrationsMigrator(IServiceScopeFactory scopes, Secr
         var id = Ids.New();
         var name = baseName;
         for (var n = 2; await db.GlobalNameTakenAsync(name, id, ct); n++) name = $"{baseName} ({n})";
-        await db.GlobalInsertAsync(id, name, kind, appId, clientId, key, clientSecret, token, login, hook, box.CurrentVersion, by, clock.UtcNow, ct);
+        await db.GlobalInsertAsync(id, name, kind, appId, clientId, key, clientSecret, token, login, hook, GitHubAppOptions.DefaultPollMinutes, box.CurrentVersion, by,
+            clock.UtcNow, ct);
         return id;
     }
 }

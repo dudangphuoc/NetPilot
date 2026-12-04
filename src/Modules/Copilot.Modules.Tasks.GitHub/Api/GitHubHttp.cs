@@ -20,6 +20,17 @@ public sealed class GitHubHttp(GitHubAppOptions options)
         return await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
     }
 
+    public async Task<(JsonDocument? Doc, string? ETag)> GetJsonIfChangedAsync(string path, string token, string? etag, CancellationToken ct)
+    {
+        using var request = Request(HttpMethod.Get, new Uri(options.ApiUrl, path), token, "application/vnd.github+json");
+        if (etag is not null) request.Headers.TryAddWithoutValidation("If-None-Match", etag);
+        using var response = await _client.SendAsync(request, ct);
+        if (response.StatusCode == System.Net.HttpStatusCode.NotModified) return (null, etag);
+        await RequireSuccessAsync(response, ct);
+        var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
+        return (doc, response.Headers.ETag?.ToString());
+    }
+
     public async Task<(string Text, bool Truncated)> GetTextAsync(string path, string token, string accept, int maxBytes, CancellationToken ct)
     {
         using var request = Request(HttpMethod.Get, new Uri(options.ApiUrl, path), token, accept);

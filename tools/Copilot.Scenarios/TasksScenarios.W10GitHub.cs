@@ -74,7 +74,7 @@ public static class TasksGitHubModeScenarios
         return Expect(before.Mode == "app" && before.Token is null, $"default settings: {before}")
             ?? Expect(member?.Reason == "TASKS_INTEGRATIONS_ADMIN", $"member saved the token: {member?.Reason ?? "allowed"}")
             ?? Expect(shape?.Metadata.ContainsKey("token") == true, "a token without ghp_/github_pat_ was accepted")
-            ?? Expect(missing?.Metadata.ContainsKey("token") == true && missing.Metadata.ContainsKey("webhook_secret"), "token mode saved without token or secret")
+            ?? Expect(missing?.Metadata.ContainsKey("token") == true && !missing.Metadata.ContainsKey("webhook_secret"), "no token accepted, or webhook secret required")
             ?? Expect(saved is { Kind: "token", TokenLogin: "rita" }, $"saved: {saved}")
             ?? Expect(read is { Kind: "token", TokenLogin: "" } && !read.ToString().Contains(ReadOnly, StringComparison.Ordinal)
                 && !read.ToString().Contains(Secret, StringComparison.Ordinal), $"read back: {read}")

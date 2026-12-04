@@ -29,6 +29,7 @@ public sealed class FakeGitHub : IAsyncDisposable
     private readonly Lock _gate = new();
     private int _clock;
     private int _refreshes;
+    private int _notModified;
 
     public RSA AppKey { get; } = RSA.Create(2048);
 
@@ -61,6 +62,8 @@ public sealed class FakeGitHub : IAsyncDisposable
     public void Authorize(string userCode, string login) => _devices["dc-" + userCode] = login;
 
     public int Refreshes => _refreshes;
+
+    public int NotModified => _notModified;
 
     public FakeGitHubPull AddPull(int number, string title, string headRef, string sha, string body = "")
     {
@@ -110,6 +113,7 @@ public sealed class FakeGitHub : IAsyncDisposable
         var rest = path[prefix.Length..];
         if (ChecksHoldSha is { } held && rest.StartsWith($"/commits/{held}/", StringComparison.Ordinal) && ChecksHold is { } checks) Hold(ChecksAsked, checks);
         FakeResponse reply;
+        if (rest == "/pulls") lock (_gate) return PullList(HttpUtility.ParseQueryString(request.Url.Query), request.Headers["If-None-Match"], page);
         lock (_gate) reply = RepoRoute(request.HttpMethod, rest, request.Headers["Accept"] ?? "", bearer, body, page);
         if (request.HttpMethod == "PUT" && rest.EndsWith("/merge", StringComparison.Ordinal) && MergeHold is { } merge) Hold(null, merge);
         return reply;
@@ -171,7 +175,6 @@ public sealed class FakeGitHub : IAsyncDisposable
     private FakeResponse RepoRoute(string method, string rest, string accept, string bearer, string body, int page)
     {
         if (rest == "") return Json(200, RepoNode(Owner, Repo, bearer.StartsWith(ReadOnlyPat, StringComparison.Ordinal) ? false : null));
-        if (rest == "/pulls") return Json(200, new JsonArray([.. Pulls.Values.Where(p => p.State == "open").OrderBy(p => p.Number).Select(p => (JsonNode)PullNode(p))]));
         if (rest.StartsWith("/commits/", StringComparison.Ordinal))
             return Json(200, new JsonObject { ["check_runs"] = new JsonArray(new JsonObject { ["status"] = "completed", ["conclusion"] = "success" }) });
         var segments = rest.Split('/', StringSplitOptions.RemoveEmptyEntries);
@@ -187,6 +190,21 @@ public sealed class FakeGitHub : IAsyncDisposable
             ("PUT", "merge") => Merge(pull, bearer, body),
             _ => Json(404, new JsonObject { ["message"] = "Not Found" }),
         };
+    }
+
+    private FakeResponse PullList(System.Collections.Specialized.NameValueCollection query, string? ifNoneMatch, int page)
+    {
+        var all = query["state"] == "all";
+        var pulls = Pulls.Values.Where(p => all || p.State == "open");
+        var ordered = query["sort"] == "updated" ? pulls.OrderByDescending(p => p.UpdatedAt) : pulls.OrderBy(p => p.Number);
+        var body = Encoding.UTF8.GetBytes(new JsonArray([.. ordered.Skip((page - 1) * 100).Take(100).Select(p => (JsonNode)PullNode(p))]).ToJsonString());
+        var etag = $"\"{Convert.ToHexStringLower(SHA256.HashData(body))[..16]}\"";
+        if (ifNoneMatch == etag)
+        {
+            Interlocked.Increment(ref _notModified);
+            return new FakeResponse(304, [], "application/json", new Dictionary<string, string> { ["ETag"] = etag });
+        }
+        return new FakeResponse(200, body, "application/json", new Dictionary<string, string> { ["ETag"] = etag });
     }
 
     private FakeResponse PostReview(int number, string bearer, string body)
