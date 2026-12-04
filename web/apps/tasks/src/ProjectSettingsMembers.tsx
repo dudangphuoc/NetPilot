@@ -231,7 +231,7 @@ function JoinCode({ projectId }: { projectId: string }) {
     onSuccess: (r) => queries.setQueryData(["project-join-code", projectId], { joinCode: r.joinCode }),
   });
   const value = code.data?.joinCode ?? "";
-  const link = value ? `${location.origin}/tasks/join/${value}` : "";
+  const link = value ? `${location.origin}/projects/join/${value}` : "";
   return (
     <Card title={t("Mã tham gia")} actions={
       <div className="flex gap-2">

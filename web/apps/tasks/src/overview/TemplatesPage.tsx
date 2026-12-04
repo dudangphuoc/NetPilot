@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { api, errorMessage, type ReportLayout, type TaskProjectTemplate } from "@copilot/client";
+import { ReportTemplatesCard } from "../reports/sprint/ReportTemplatesCard";
 import { Badge, Card, ConfirmDialog, Empty, ErrorBox, PageHeader, RelTime, Skeleton, t } from "@copilot/ui";
 
 const grid = "grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-3";
@@ -30,6 +31,7 @@ export function TemplatesPage() {
         <Card title={t("Mẫu có sẵn")}>
           {projects.isLoading ? <Skeleton rows={2} /> : <div className={grid}>{builtin.map((x) => <ProjectTemplateCard key={x.id} template={x} />)}</div>}
         </Card>
+        <ReportTemplatesCard />
         <Card title={t("Mẫu layout báo cáo")}>
           {layouts.isLoading ? <Skeleton rows={2} /> : (layouts.data?.layouts ?? []).length === 0 ? <Empty>{t("Chưa có layout báo cáo.")}</Empty> : (
             <div className={grid}>{(layouts.data?.layouts ?? []).map((l) => <LayoutCard key={l.id} layout={l} />)}</div>

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api, errorMessage, type TaskProject } from "@copilot/client";
 import { ErrorBox, Skeleton, WorkspaceScope } from "@copilot/ui";
 import { permissionsOf, rememberProject } from "./features";
+import { pushRecentProject } from "./projectPrefs";
 import { useProjectLive } from "./useProjectLive";
 
 const ProjectContext = createContext<TaskProject | null>(null);
@@ -19,7 +20,7 @@ export function ProjectScope({ projectId, children }: { projectId: string; child
   const query = useProjectQuery(projectId);
   useProjectLive(projectId);
   const project = query.data;
-  useEffect(() => { if (project) rememberProject(project.id); }, [project]);
+  useEffect(() => { if (project) { rememberProject(project.id); pushRecentProject(project.id); } }, [project]);
   if (query.isLoading) return <div className="p-6"><Skeleton /></div>;
   if (query.error || !project) return <div className="p-6"><ErrorBox error={query.error ? errorMessage(query.error) : null} /></div>;
   return (

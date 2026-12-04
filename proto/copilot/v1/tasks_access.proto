@@ -99,7 +99,7 @@ message InviteProjectMemberRequest {
 
 message InviteProjectMemberResponse {
   string invite_id = 1;
-  // Path /tasks/invite/<token>; mailed when mail is on, shown for copying otherwise.
+  // Path /projects/invite/<token>; mailed when mail is on, shown for copying otherwise.
   string link = 2;
   bool mailed = 3;
 }

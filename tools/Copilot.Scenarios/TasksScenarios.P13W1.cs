@@ -71,7 +71,7 @@ public static class TasksP13W1Scenarios
             var members = await f.As(f.Frank, m => m.Query(new ListProjectMembersQuery(project.Id)).AsTask());
             var iam = await ScalarAsync<string>(f, $"SELECT role FROM iam.members WHERE workspace_id = '{project.WorkspaceId}' AND user_id = @id", joined.UserId);
             var login = await LoginAsync(f, email);
-            return Expect(invite.Link.StartsWith("/tasks/invite/", StringComparison.Ordinal) && !invite.Mailed, $"link {invite.Link}, mailed {invite.Mailed}")
+            return Expect(invite.Link.StartsWith("/projects/invite/", StringComparison.Ordinal) && !invite.Mailed, $"link {invite.Link}, mailed {invite.Mailed}")
                 ?? Expect(preview is { Name: "Người được mời", Role: "write" } && preview.Email == email, $"preview {preview.Name} {preview.Email} {preview.Role}")
                 ?? Expect(closed?.Reason == "IAM_SIGNUP_DISABLED", $"plain sign-up with signup off: {closed?.Reason ?? "allowed"}")
                 ?? Expect(mismatch?.Reason == "TASKS_INVITE_EMAIL_MISMATCH", $"other email with the link: {mismatch?.Reason ?? "allowed"}")
@@ -123,7 +123,7 @@ public static class TasksP13W1Scenarios
             var sent = await InScopeTxAsync(f, f.Frank, sp => new InviteProjectMemberCommandHandler(sp.GetRequiredService<IWriteSession>(),
                 sp.GetRequiredService<Copilot.Modules.Identity.Access.ICurrentUser>(), sp.GetRequiredService<IClock>(), mailOn, sp.GetRequiredService<ProjectAccess>())
                 .Handle(new InviteProjectMemberCommand(project.Id, "Người nhận thư", email, "read"), default).AsTask());
-            var mails = await ScalarAsync<long>(f, $"SELECT count(*) FROM iam.mail_outbox WHERE kind = 'project_invite' AND text_body LIKE '%https://copilot.scenario.test/tasks/invite/%' AND to_address = '{email}' AND @id IS NOT NULL", sent.InviteId);
+            var mails = await ScalarAsync<long>(f, $"SELECT count(*) FROM iam.mail_outbox WHERE kind = 'project_invite' AND text_body LIKE '%https://copilot.scenario.test/projects/invite/%' AND to_address = '{email}' AND @id IS NOT NULL", sent.InviteId);
             return Expect(noName?.Metadata.ContainsKey("name") == true, "an invite without a name was accepted")
                 ?? Expect(badEmails is [true, true, true], $"bad emails rejected: {string.Join(",", badEmails)}")
                 ?? Expect(sent.Mailed && mails == 1, $"mailed {sent.Mailed}, outbox rows {mails}");

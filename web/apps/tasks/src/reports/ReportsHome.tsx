@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FilePlus, FileUp, LayoutTemplate, Sparkles, Trash2 } from "lucide-react";
+import { CalendarRange, FilePlus, FileUp, LayoutTemplate, Sparkles, Trash2 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { api, errorMessage, type ReportLayout } from "@copilot/client";
 import { Badge, Card, ConfirmDialog, Empty, ErrorBox, PageHeader, RelTime, Sheet, Skeleton, t } from "@copilot/ui";
 import { ImportLayoutDialog } from "./ImportLayoutDialog";
@@ -25,11 +26,14 @@ export function ReportsHome({ projectId }: { projectId: string }) {
     void scope.openLayout(newLayoutId);
   };
   const rows = layouts.data?.layouts ?? [];
-  const actions = scope.canWrite && <>
-    <button className="btn-ghost" onClick={() => setPicker("preset")}><Sparkles size={14} />{t("Từ preset")}</button>
-    <button className="btn-ghost" onClick={() => setPicker("template")}><LayoutTemplate size={14} />{t("Từ mẫu")}</button>
-    <button className="btn-ghost" onClick={() => setPicker("import")}><FileUp size={14} />{t("Nhập từ file")}</button>
-    <button className="btn-primary" onClick={() => start(t("Layout mới"), JSON.stringify(emptyBody()))}><FilePlus size={14} />{t("Trống")}</button>
+  const actions = <>
+    {projectId && <Link className="btn-ghost" to="/p/$projectId/sprint-report/$templateId" params={{ projectId, templateId: "sprint" }}><CalendarRange size={14} />{t("Báo cáo sprint")}</Link>}
+    {scope.canWrite && <>
+      <button className="btn-ghost" onClick={() => setPicker("preset")}><Sparkles size={14} />{t("Từ preset")}</button>
+      <button className="btn-ghost" onClick={() => setPicker("template")}><LayoutTemplate size={14} />{t("Từ mẫu")}</button>
+      <button className="btn-ghost" onClick={() => setPicker("import")}><FileUp size={14} />{t("Nhập từ file")}</button>
+      <button className="btn-primary" onClick={() => start(t("Layout mới"), JSON.stringify(emptyBody()))}><FilePlus size={14} />{t("Trống")}</button>
+    </>}
   </>;
   return (
     <div className="page">

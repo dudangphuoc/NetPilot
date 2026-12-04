@@ -8,7 +8,7 @@ feature mới vào lõi. Quyết định: [C-63](../00-tong-quan/03-quyet-dinh.m
 ## 1. Sơ đồ
 
 ```
-web/apps/tasks (/tasks/, /tasks/p/<project>/…)            Claude Code / Codex (MCP /mcp, key gắn workspace ẩn)
+web/apps/tasks (/tasks/, /projects/p/<project>/…)            Claude Code / Codex (MCP /mcp, key gắn workspace ẩn)
         │ gRPC-Web (proto/copilot/v1/tasks*.proto)                    │
         ▼                                                             ▼
 Copilot.Modules.Tasks   project, quyền, trường, view, workflow, mẫu, insights, provider AI, BOT, plugin task
@@ -276,7 +276,7 @@ Người không có `tasks.quality.read` chỉ thấy số của chính mình.
 ## 20. Quyền trên web
 
 - `useProjectCan()` (`web/apps/tasks/src/projectCan.ts`) đọc `myRole` của project; mọi nút ghi đi qua `can("tasks.write")`/`can("tasks.admin")`. Gác: `web/scripts/tasks-perm-check.mjs` (chạy trong CI).
-- Vào project chỉ bằng: lời mời của owner/admin (`/tasks/invite/<token>`, token lưu hash, email khoá, có hạn, vai trò không vượt người mời) hoặc yêu cầu tham gia bằng mã (owner duyệt, có thể hạ vai trò). Signup mới ở trạng thái chờ duyệt; admin duyệt ở Admin Dashboard. Không gỡ được owner.
+- Vào project chỉ bằng: lời mời của owner/admin (`/projects/invite/<token>`, token lưu hash, email khoá, có hạn, vai trò không vượt người mời) hoặc yêu cầu tham gia bằng mã (owner duyệt, có thể hạ vai trò). Signup mới ở trạng thái chờ duyệt; admin duyệt ở Admin Dashboard. Không gỡ được owner.
 - **Offboard** (Admin Dashboard): một transaction; bắt chọn owner nhận các project người đó sở hữu; khoá đăng nhập, xoá API key và token GitHub; lịch sử giữ tên kèm "đã nghỉ". Tổng quan › Thành viên liệt kê việc treo.
 
 ## 21. Kết nối toàn cục, công khai, layout báo cáo, Tổng quan

@@ -14,7 +14,7 @@ web/node_modules/
 web/apps/*/dist/
 src/Hosts/Copilot.Server/wwwroot/admin-dashboard/
 src/Hosts/Copilot.Server/wwwroot/chat/
-src/Hosts/Copilot.Server/wwwroot/tasks/
+src/Hosts/Copilot.Server/wwwroot/projects/
 src/Hosts/Copilot.Server/wwwroot/landing/
 deploy/infra/.env
 deploy/node/.env

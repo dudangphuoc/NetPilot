@@ -5,7 +5,7 @@ namespace Copilot.Server.Http;
 public static class SpaHosting
 {
     private static readonly string[] LandingRoutes = ["/", "/guide", "/guide/"];
-    private static readonly string[] AppPrefixes = ["/chat", "/admin-dashboard", "/tasks"];
+    private static readonly string[] AppPrefixes = ["/chat", "/admin-dashboard", "/projects"];
 
     public static void UseSpaHosting(this WebApplication app)
     {
@@ -19,6 +19,11 @@ public static class SpaHosting
             if (path == "/devtools" || path.StartsWith("/devtools/", StringComparison.Ordinal))
             {
                 context.Response.Redirect("/admin-dashboard" + path["/devtools".Length..] + query, permanent: true);
+                return;
+            }
+            if (path == "/tasks" || path.StartsWith("/tasks/", StringComparison.Ordinal))
+            {
+                context.Response.Redirect("/projects" + path["/tasks".Length..] + query, permanent: true);
                 return;
             }
             var onLanding = landingHost.Length > 0 && host == landingHost;
@@ -55,7 +60,7 @@ public static class SpaHosting
     {
         app.MapFallbackToFile("/admin-dashboard/{*path:nonfile}", "admin-dashboard/index.html", StaticFiles);
         app.MapFallbackToFile("/chat/{*path:nonfile}", "chat/index.html", StaticFiles);
-        app.MapFallbackToFile("/tasks/{*path:nonfile}", "tasks/index.html", StaticFiles);
+        app.MapFallbackToFile("/projects/{*path:nonfile}", "projects/index.html", StaticFiles);
     }
 
     private static string Host(string? value) => (value ?? "").Trim().TrimEnd('.').ToLowerInvariant();

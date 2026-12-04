@@ -1,13 +1,14 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { Link, Outlet, useLocation, useParams } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Bot, ClipboardList, LayoutTemplate, LineChart, FileText, FolderKanban, Gauge, GitPullRequest, History, ListTodo, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plug, Rocket, Settings, ShieldCheck, Users } from "lucide-react";
+import { ArrowLeft, Bot, ClipboardList, LayoutTemplate, LineChart, FileText, Gauge, GitPullRequest, History, Home, ListTodo, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plug, Rocket, Settings, ShieldCheck, Users } from "lucide-react";
 import { api } from "@copilot/client";
 import { Avatar, cx, Logo, LogoMark, t, useSession } from "@copilot/ui";
 import { globalLabels, globalSections, isIntegrationsAdmin, isProjectAdmin, mainSections, meLabels, meSections, moreSections, overviewLabels, overviewSections, settings, settingsLabels, settingsSections, type OverviewSection, type Section } from "./features";
 import { useProjectQuery } from "./ProjectScope";
 import { useViews } from "./taskData";
 import { ViewNav } from "./ViewTabs";
+import { ProjectSwitcher } from "./ProjectSwitcher";
 import { lastViewKey, readBool, readNumber, readString, sidebarCollapsedKey, sidebarWidth, sidebarWidthKey, startResize, writeBool, writeNumber, writeString } from "./layoutStore";
 
 const icons: Record<string, ReactNode> = {
@@ -59,11 +60,12 @@ export function Shell() {
       <aside style={style} className={cx("fixed inset-y-0 left-0 z-40 flex w-56 shrink-0 flex-col border-r border-line bg-surface transition-transform md:relative md:w-[var(--sidebar-w)] md:translate-x-0", nav ? "translate-x-0" : "-translate-x-full")}>
         <div className={cx("flex min-h-12 min-w-0 items-center gap-2 py-3", collapsed ? "px-4 md:flex-col md:justify-center md:gap-1 md:px-0" : "px-4")}>
           <span className="flex h-7 shrink-0 items-center"><Logo size={20} className={cx(collapsed && "md:hidden")} />{collapsed && <LogoMark size={20} className="hidden md:block" />}</span>
-          <span className={cx("min-w-0 flex-1 truncate text-xs font-medium text-fg-subtle", collapsed && "md:hidden")}>{t("Task")}</span>
+          <span className={cx("min-w-0 flex-1 truncate text-xs font-medium text-fg-subtle", collapsed && "md:hidden")}>{t("Các dự án")}</span>
           <button className="btn-ghost hidden h-7 w-7 shrink-0 items-center justify-center p-0 md:inline-flex" onClick={toggle} title={collapsed ? t("Mở rộng") : t("Thu gọn")} aria-label={collapsed ? t("Mở rộng") : t("Thu gọn")}>
             {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
           </button>
         </div>
+        <SidebarTop path={path} projectId={projectId} collapsed={collapsed} onPick={() => setNav(false)} />
         <nav className="flex-1 overflow-y-auto px-2" onClick={() => setNav(false)}>
           {personal ? <MeNav path={path} collapsed={collapsed} /> : globalArea ? <GlobalNav path={path} collapsed={collapsed} /> : projectId ? <ProjectNav projectId={projectId} collapsed={collapsed} /> : (
             <OverviewNav path={path} collapsed={collapsed} />
@@ -91,6 +93,17 @@ export function Shell() {
         <button className="btn-ghost m-2 self-start px-2 md:hidden" onClick={() => setNav(true)} aria-label={t("Mở menu")}><Menu size={16} /></button>
         <Outlet />
       </main>
+    </div>
+  );
+}
+
+function SidebarTop({ path, projectId, collapsed, onPick }: { path: string; projectId?: string; collapsed: boolean; onPick: () => void }) {
+  return (
+    <div className="px-2">
+      <Link to="/" onClick={onPick} className={cx(linkClass(path === "/" || path === ""), "mb-2 font-medium")} title={t("Trang chủ dự án")} aria-label={t("Trang chủ dự án")}>
+        <Home size={16} /><Label collapsed={collapsed}>{t("Trang chủ dự án")}</Label>
+      </Link>
+      {projectId && <ProjectSwitcher projectId={projectId} collapsed={collapsed} />}
     </div>
   );
 }
@@ -125,10 +138,6 @@ function ProjectNav({ projectId, collapsed }: { projectId: string; collapsed: bo
   if (reportRoutes.some((r) => startsWith(rest, r))) return <ReportNav projectId={projectId} rest={rest} collapsed={collapsed} />;
   const taskOn = rest === "" || rest.startsWith("i/") || rest.startsWith("v/");
   return <>
-    <Link to="/" className="mb-1 flex items-center gap-1 px-2 py-1 text-xs text-fg-muted hover:text-fg" title={t("Về tổng quan")}><ArrowLeft size={12} /><Label collapsed={collapsed}>{t("Về tổng quan")}</Label></Link>
-    <div className={cx("mb-2 truncate px-2 text-sm font-semibold", collapsed && "md:hidden")} title={project?.name}>
-      {project ? <><span className="mono mr-1 text-xs text-fg-subtle">{project.key}</span>{project.name}</> : "…"}
-    </div>
     {mainSections.map((s) => s.to === "" ? <TaskSection key="task" projectId={projectId} rest={rest} on={taskOn} collapsed={collapsed} admin={!!project && isProjectAdmin(project.myRole)} /> : (
       <SectionLink key={s.to} projectId={projectId} section={s} on={startsWith(rest, s.to)} collapsed={collapsed} />
     ))}
@@ -180,8 +189,7 @@ function OverviewNav({ path, collapsed }: { path: string; collapsed: boolean }) 
   const on = (s: string) => path === `/overview/${s}` || path.startsWith(`/overview/${s}/`);
   return <>
     <div className={cx("mb-2 px-2 text-sm font-semibold", collapsed && "md:hidden")}>{t("Tổng quan")}</div>
-    <Link to="/" className={linkClass(path === "/" || path === "")} title={t("Project")}><FolderKanban size={16} /><Label collapsed={collapsed}>{t("Project")}</Label></Link>
-    {overviewSections.map((s) => (
+        {overviewSections.map((s) => (
       <Link key={s} to="/overview/$section" params={{ section: s }} className={linkClass(on(s))} title={t(overviewLabels[s])}>
         {overviewIcons[s]}<Label collapsed={collapsed}>{t(overviewLabels[s])}</Label>
       </Link>

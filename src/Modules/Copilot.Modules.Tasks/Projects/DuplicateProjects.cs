@@ -36,6 +36,7 @@ public sealed partial class DuplicateProjects(IWriteSession db, IClock clock, Pr
         await db.DuplicateFieldOptionsAsync(sw, sp, tw, tp, ct);
         await CopyViewsAsync(source, target, actor, ct);
         await db.DuplicateWorkflowsAsync(sw, sp, tw, tp, now, ct);
+        await db.DuplicateTransitionsAsync(sw, sp, tw, tp, ct);
         await db.DuplicateSprintsAsync(sw, sp, tw, tp, now, ct);
         await db.DuplicateBotJobsAsync(sw, sp, tw, tp, actor, now, ct);
         foreach (var step in steps.Where(s => !s.CopiesConnection)) await step.CopyAsync(sp, tp, db, ct);

@@ -5,6 +5,7 @@ import { Card, Empty, ErrorBox, Field, Skeleton, t } from "@copilot/ui";
 import { useProject } from "./ProjectScope";
 import { useProjectCan } from "./projectCan";
 import { SettingsJiraRuns } from "./SettingsJiraRuns";
+import { JiraPullKeys } from "./connections/JiraBind";
 
 export function ProjectSettingsJira() {
   const project = useProject();
@@ -47,7 +48,7 @@ function JiraForm({ saved, globals }: { saved?: ProjectJira; globals: GlobalJira
           </select>
         </Field>
         <Field label={t("Jira project key")}><input className="input mono" value={f.jiraProjectKey} onChange={set("jiraProjectKey")} placeholder="ABC" /></Field>
-        <Field label="JQL"><input className="input mono" value={f.jql} onChange={set("jql")} placeholder="project = ABC ORDER BY updated" /></Field>
+        <Field label="JQL"><input className="input mono" value={f.jql} onChange={set("jql")} placeholder={f.jiraProjectKey.trim() ? `project = "${f.jiraProjectKey.trim().toUpperCase()}"` : "project = ABC"} /></Field>
         <Field label={t("Loại issue")}><input className="input" value={f.issueType} onChange={set("issueType")} /></Field>
         <Field label={t("Trường story point")}><input className="input mono" value={f.storyPointField} onChange={set("storyPointField")} placeholder="customfield_10016" /></Field>
         <Field label={t("Lịch (cron, trống = 5 phút)")}><input className="input mono" value={f.cron} onChange={set("cron")} placeholder="*/5 * * * *" /></Field>
@@ -58,7 +59,7 @@ function JiraForm({ saved, globals }: { saved?: ProjectJira; globals: GlobalJira
       </div>
       <ErrorBox error={save.error ? errorMessage(save.error) : null} />
       {save.isSuccess && <div className="text-xs text-success">{t("Đã lưu.")}</div>}
-      <div className="flex justify-end"><button className="btn-primary" disabled={!f.globalConnectionId || !f.jql.trim() || save.isPending}>{t("Lưu")}</button></div>
+      <div className="flex justify-end"><button className="btn-primary" disabled={!f.globalConnectionId || !(f.jql.trim() || f.jiraProjectKey.trim()) || save.isPending}>{t("Lưu")}</button></div>
     </form>
   );
 }
@@ -74,6 +75,7 @@ function JiraRuns({ connectionId }: { connectionId: string }) {
   return (
     <Card title={t("Lần đồng bộ")} actions={can("tasks.admin") && <button className="btn-ghost" disabled={run.isPending} onClick={() => run.mutate()}>{t("Chạy nhập ngay")}</button>}>
       <ErrorBox error={run.error ? errorMessage(run.error) : null} />
+      {can("tasks.write") && <JiraPullKeys projectId={project.id} />}
       <SettingsJiraRuns connectionId={connectionId} />
     </Card>
   );

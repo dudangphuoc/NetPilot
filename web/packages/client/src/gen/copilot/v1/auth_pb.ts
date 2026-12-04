@@ -189,7 +189,7 @@ export type RegisterRequest = Message<"copilot.v1.RegisterRequest"> & {
   inviteCode: string;
 
   /**
-   * Token of a project invite link (/tasks/invite/<token>): the account is active at once and joins the project (plan 13 D50).
+   * Token of a project invite link (/projects/invite/<token>): the account is active at once and joins the project (plan 13 D50).
    *
    * @generated from field: string project_invite_token = 5;
    */

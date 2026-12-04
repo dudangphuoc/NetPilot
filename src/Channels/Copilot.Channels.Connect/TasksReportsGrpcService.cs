@@ -3,6 +3,7 @@ using Copilot.Modules.Tasks.Reports.Exports;
 using Copilot.Modules.Tasks.Reports.Import;
 using Copilot.Modules.Tasks.Reports.Layouts;
 using Copilot.Modules.Tasks.Reports.Snapshots;
+using Copilot.Modules.Tasks.Reports.SprintReports;
 using Copilot.Modules.Tasks.Reports.Persistence;
 using Copilot.Modules.Tasks.Reports.Projects;
 using Copilot.Modules.Tasks.Reports.Templates;
@@ -142,6 +143,51 @@ public sealed class TasksReportsGrpcService(IMediator mediator) : V1.TasksReport
         var response = new V1.ImportReportLayoutResponse { BodyJson = result.BodyJson };
         response.Warnings.AddRange(result.Warnings);
         return response;
+    }
+
+    public override async Task<V1.GetSprintReportResponse> GetSprintReport(V1.GetSprintReportRequest r, ServerCallContext context) =>
+        SprintReportProto.Report(await mediator.Query(new GetSprintReportQuery(ProtoIds.Parse(r.ProjectId, "project_id"), Optional(r.SprintId, "sprint_id")),
+            context.CancellationToken));
+
+    public override async Task<V1.SnapshotSprintReportResponse> SnapshotSprintReport(V1.SnapshotSprintReportRequest r, ServerCallContext context) =>
+        new()
+        {
+            Snapshot = ToProto(await mediator.Send(new SnapshotSprintReportCommand(ProtoIds.Parse(r.ProjectId, "project_id"), Optional(r.SprintId, "sprint_id")),
+                context.CancellationToken)),
+        };
+
+    public override async Task<V1.GetTaskReleaseNoteResponse> GetTaskReleaseNote(V1.GetTaskReleaseNoteRequest r, ServerCallContext context) =>
+        new() { Note = await mediator.Query(new GetTaskReleaseNoteQuery(ProtoIds.Parse(r.ItemId, "item_id")), context.CancellationToken) };
+
+    public override async Task<V1.SetTaskReleaseNoteResponse> SetTaskReleaseNote(V1.SetTaskReleaseNoteRequest r, ServerCallContext context) =>
+        new() { Note = await mediator.Send(new SetTaskReleaseNoteCommand(ProtoIds.Parse(r.ItemId, "item_id"), r.Note), context.CancellationToken) };
+
+    public override async Task<V1.SetSprintGoalResponse> SetSprintGoal(V1.SetSprintGoalRequest r, ServerCallContext context) =>
+        new()
+        {
+            Goal = await mediator.Send(new SetSprintGoalCommand(ProtoIds.Parse(r.ProjectId, "project_id"), ProtoIds.Parse(r.SprintId, "sprint_id"), r.Goal),
+                context.CancellationToken),
+        };
+
+    public override async Task<V1.ListReportTemplatesResponse> ListReportTemplates(V1.ListReportTemplatesRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListReportTemplatesQuery(), context.CancellationToken);
+        var response = new V1.ListReportTemplatesResponse();
+        response.Templates.AddRange(rows.Select(SprintReportProto.Template));
+        return response;
+    }
+
+    public override async Task<V1.SaveReportTemplateResponse> SaveReportTemplate(V1.SaveReportTemplateRequest r, ServerCallContext context) =>
+        new()
+        {
+            Template = SprintReportProto.Template(await mediator.Send(new SaveReportTemplateCommand(Optional(r.Id, "id"), r.Kind, r.Name, r.ConfigJson),
+                context.CancellationToken)),
+        };
+
+    public override async Task<V1.DeleteReportTemplateResponse> DeleteReportTemplate(V1.DeleteReportTemplateRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new DeleteReportTemplateCommand(ProtoIds.Parse(r.Id, "id")), context.CancellationToken);
+        return new V1.DeleteReportTemplateResponse();
     }
 
     private static V1.ReportLayout ToProto(LayoutRow l) => new()

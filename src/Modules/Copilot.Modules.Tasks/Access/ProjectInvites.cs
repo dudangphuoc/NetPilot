@@ -19,7 +19,7 @@ public static class ProjectInvites
 
     public static string Hash(string token) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(token.Trim())));
 
-    public static string Link(string token) => $"/tasks/invite/{token}";
+    public static string Link(string token) => $"/projects/invite/{token}";
 
     public static async Task<InviteCreated> CreateAsync(IWriteSession db, IClock clock, MailOptions mail, ProjectDetailRow project, Guid inviter,
         ProjectRole inviterRole, string name, string email, string role, CancellationToken ct)

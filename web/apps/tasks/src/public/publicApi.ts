@@ -32,6 +32,16 @@ export async function publicLocate(projectId: string, itemId: string): Promise<P
   return r?.ok ? await r.json() as PublicLocationData : null;
 }
 
+export type PublicDirectoryEntryData = {
+  slug: string; key: string; name: string; short_description: string; total: number; done: number; in_progress: number; updated_at: string;
+};
+
+export async function publicDirectory(): Promise<PublicDirectoryEntryData[]> {
+  const r = await fetch("/api/public/projects", { credentials: "omit" });
+  if (!r.ok) throw new Error(`${r.status}`);
+  return await r.json() as PublicDirectoryEntryData[];
+}
+
 export function day(value: string | null): string {
   return value ? new Date(value).toLocaleDateString() : "";
 }

@@ -24,7 +24,7 @@ step "toolbox $IMG"
 docker image inspect "$IMG" >/dev/null 2>&1 || docker build -q -t "$IMG" "$SRC/deploy/ci" >/dev/null
 step sync
 run "$IMG" sh -c "for w in aot dbg; do mkdir -p $C/ws/\$w && rsync -a --delete --exclude .git --exclude bin/ --exclude obj/ \
-  --exclude node_modules/ --exclude /src/Hosts/Copilot.Server/wwwroot/chat/ --exclude /src/Hosts/Copilot.Server/wwwroot/tasks/ --exclude /src/Hosts/Copilot.Server/wwwroot/admin-dashboard/ --exclude /src/Hosts/Copilot.Server/wwwroot/landing/ /src/ $C/ws/\$w/; done"
+  --exclude node_modules/ --exclude /src/Hosts/Copilot.Server/wwwroot/chat/ --exclude /src/Hosts/Copilot.Server/wwwroot/projects/ --exclude /src/Hosts/Copilot.Server/wwwroot/admin-dashboard/ --exclude /src/Hosts/Copilot.Server/wwwroot/landing/ /src/ $C/ws/\$w/; done"
 
 verify() {
   docker network create "$NET" >/dev/null

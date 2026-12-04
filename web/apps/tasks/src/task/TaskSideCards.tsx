@@ -4,6 +4,7 @@ import { TaskJira } from "../TaskJira";
 import { TaskPrs } from "../TaskPrs";
 import { TaskReleases } from "../TaskReleases";
 import { SubIssues } from "../TaskFields";
+import { TaskReleaseNote } from "./TaskReleaseNote";
 
 export function TaskSideCards({ item, projectId, canWrite, onChanged }: { item: TaskItem; projectId: string; canWrite: boolean; onChanged: () => void }) {
   return (
@@ -13,6 +14,7 @@ export function TaskSideCards({ item, projectId, canWrite, onChanged }: { item: 
       <SubIssues item={item} projectId={projectId} canWrite={canWrite} />
       <TaskPrs itemId={item.id} />
       <TaskReleases itemId={item.id} />
+      <TaskReleaseNote itemId={item.id} canWrite={canWrite} />
     </>
   );
 }
