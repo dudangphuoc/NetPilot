@@ -3,7 +3,9 @@
    Motion lives in motion.ts (GSAP) and the dot field in packages/ui/DotField.tsx; everything here is static. */
 .landing { background: var(--t-bg); color: var(--t-fg); font-feature-settings: "ss01", "cv11"; }
 
-.site { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 1.5rem; }
+.site { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 1.25rem; }
+@media (min-width: 768px) { .site { padding-inline: 2rem; } }
+@media (min-width: 1536px) { .site { max-width: 1280px; } }
 
 .display { font-size: clamp(2.5rem, 6.5vw, 4.5rem); font-weight: 500; line-height: 1.02; letter-spacing: -0.035em; }
 .heading { font-size: clamp(1.9rem, 4vw, 3rem); font-weight: 500; line-height: 1.08; letter-spacing: -0.03em; }

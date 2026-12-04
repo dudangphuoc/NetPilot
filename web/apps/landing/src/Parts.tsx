@@ -3,6 +3,7 @@ import { Words } from "./Words";
 
 export const chatHref = "/chat/";
 export const taskHref = "/tasks/";
+export const signupHref = "/chat/?signup=1";
 
 export function Head({ eyebrow, title, text, center }: { eyebrow: string; title: string; text?: string; center?: boolean }) {
   return (
