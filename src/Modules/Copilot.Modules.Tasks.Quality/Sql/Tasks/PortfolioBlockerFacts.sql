@@ -15,6 +15,6 @@ JOIN LATERAL (SELECT f.id AS field_id, o.name
               WHERE f.workspace_id = i.workspace_id AND f.project_id = i.project_id AND lower(f.name) = 'health' AND f.kind = 'single_select'
               LIMIT 1) h ON true
 LEFT JOIN tasks.people pe ON pe.workspace_id = i.workspace_id AND pe.id = i.assignee_person_id
-WHERE m.user_id = @user_id AND m.project_id = ANY(@project_ids) AND i.status_category <> 'done' AND i.deleted_remote_at IS NULL
+WHERE m.user_id = @user_id AND m.project_id = ANY(@project_ids) AND i.status_category <> 'done' AND i.deleted_remote_at IS NULL AND i.deleted_at IS NULL
   AND h.name IN ('At risk', 'Late')
 LIMIT 20000;

@@ -8,6 +8,6 @@ SELECT i.id, i.project_id, i.key, i.title, i.status, i.status_category, i.create
                  WHERE v.workspace_id = i.workspace_id AND v.item_id = i.id), '{}'::jsonb)::text AS fields
 FROM mine
 JOIN tasks.projects p ON p.id = mine.project_id AND p.closed_at IS NULL
-JOIN tasks.items i ON i.workspace_id = p.workspace_id AND i.project_id = p.id
+JOIN tasks.items i ON i.workspace_id = p.workspace_id AND i.project_id = p.id AND i.deleted_at IS NULL
 ORDER BY p.created_at, p.id, i.created_at, i.id
 LIMIT 2000;

@@ -29,6 +29,7 @@ public static class TasksJiraScenarios
         foreach (var s in TasksP11W6Scenarios.All(f, state)) yield return s;
         foreach (var s in TasksJiraPollScenarios.All(f)) yield return s;
         foreach (var s in TasksJiraKeysScenarios.All(f)) yield return s;
+        foreach (var s in TasksItemDeleteScenarios.All(f)) yield return s;
         yield return new("tasks_jira_cleanup", () => CleanupAsync(f, state));
     }
 

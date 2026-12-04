@@ -4,7 +4,7 @@ SELECT p.id AS project_id, p.key AS project_key, 'item' AS kind, i.id AS ref_id,
 FROM tasks.items i
 JOIN tasks.projects p ON p.workspace_id = i.workspace_id AND p.id = i.project_id
 JOIN tasks.people pe ON pe.workspace_id = i.workspace_id AND pe.id = i.assignee_person_id
-WHERE p.id = ANY(@project_ids) AND pe.user_id = ANY(@user_ids) AND i.status_category <> 'done' AND i.deleted_remote_at IS NULL
+WHERE p.id = ANY(@project_ids) AND pe.user_id = ANY(@user_ids) AND i.status_category <> 'done' AND i.deleted_remote_at IS NULL AND i.deleted_at IS NULL
 UNION ALL
 SELECT p.id, p.key, 'invite', v.id, v.name || ' <' || v.email || '>', v.created_by
 FROM tasks.project_invites v

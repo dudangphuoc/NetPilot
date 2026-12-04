@@ -28,6 +28,9 @@ service TasksJiraService {
   // (project write role) they land in that project; otherwise (integrations administrators) in every project bound to the Jira
   // project key of each issue through global_connection_id.
   rpc PullJiraIssues(PullJiraIssuesRequest) returns (PullJiraIssuesResponse);
+  // Project admin role, sync_scope "selected" only (TASKS_JIRA_SCOPE_ALL otherwise): soft-deletes the tasks imported from Jira whose key is not
+  // in keep_keys. Deleted tasks are no longer tracked, so polling does not bring them back. dry_run = count only.
+  rpc CleanupProjectJira(CleanupProjectJiraRequest) returns (CleanupProjectJiraResponse);
   // Project admin role: full import for the project through its global connection (TASKS_JIRA_PROJECT_UNBOUND when not bound);
   // empty jql = the project's JQL. Waits for the run and returns it; does not move the poll cursor.
   rpc ImportProjectJira(ImportProjectJiraRequest) returns (ImportProjectJiraResponse);
@@ -206,6 +209,20 @@ message PullJiraIssuesResponse {
   int32 missing = 6;
   // Up to three per-issue errors with Jira's message.
   string error = 7;
+}
+
+message CleanupProjectJiraRequest {
+  string project_id = 1;
+  // Jira issue keys to keep (1–2000, separated by commas or spaces), such as PS-1842.
+  string keep_keys = 2;
+  bool dry_run = 3;
+}
+
+message CleanupProjectJiraResponse {
+  // Tasks outside keep_keys (deleted unless dry_run).
+  int32 count = 1;
+  // Up to 20 of their keys.
+  repeated string sample_keys = 2;
 }
 
 message CountGlobalJiraIssuesRequest {

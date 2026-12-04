@@ -2,7 +2,7 @@
 -- Items of one project changed after the (@since, @since_id) mark, by the later of the item update and its last comment.
 SELECT x.id, x.key, x.title, x.description, x.status, x.deleted, x.stamp
 FROM (
-    SELECT i.id, i.key, i.title, i.description, i.status, i.deleted_remote_at IS NOT NULL AS deleted,
+    SELECT i.id, i.key, i.title, i.description, i.status, (i.deleted_remote_at IS NOT NULL OR i.deleted_at IS NOT NULL) AS deleted,
            GREATEST(i.updated_at, COALESCE((SELECT max(c.at) FROM tasks.item_comments c
                                             WHERE c.workspace_id = i.workspace_id AND c.item_id = i.id), i.updated_at)) AS stamp
     FROM tasks.items i

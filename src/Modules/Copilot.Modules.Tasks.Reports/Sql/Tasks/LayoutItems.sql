@@ -6,6 +6,6 @@ SELECT i.id, i.key, i.title, i.status, i.status_category, i.created_at, i.update
                  LEFT JOIN tasks.field_options o ON o.workspace_id = v.workspace_id AND o.id = v.option_id
                  WHERE v.workspace_id = i.workspace_id AND v.item_id = i.id), '{}'::jsonb)::text AS fields
 FROM tasks.items i
-WHERE i.workspace_id = @workspace_id AND i.project_id = @project_id
+WHERE i.workspace_id = @workspace_id AND i.project_id = @project_id AND i.deleted_at IS NULL
 ORDER BY i.created_at, i.id
 LIMIT 1000;

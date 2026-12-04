@@ -67,6 +67,14 @@ public sealed class TasksJiraGrpcService(IMediator mediator) : V1.TasksJiraServi
         };
     }
 
+    public override async Task<V1.CleanupProjectJiraResponse> CleanupProjectJira(V1.CleanupProjectJiraRequest r, ServerCallContext context)
+    {
+        var result = await mediator.Send(new CleanupProjectJiraCommand(ProtoIds.Parse(r.ProjectId, "project_id"), r.KeepKeys, r.DryRun), context.CancellationToken);
+        var response = new V1.CleanupProjectJiraResponse { Count = result.Count };
+        response.SampleKeys.AddRange(result.SampleKeys);
+        return response;
+    }
+
     public override async Task<V1.ImportProjectJiraResponse> ImportProjectJira(V1.ImportProjectJiraRequest r, ServerCallContext context) =>
         new() { Run = ToProto(await mediator.Send(new ImportProjectJiraCommand(ProtoIds.Parse(r.ProjectId, "project_id"), r.Jql), context.CancellationToken)) };
 

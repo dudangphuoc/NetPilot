@@ -14,6 +14,6 @@ SELECT i.id AS item_id, i.assignee_person_id AS person_id, d.done_at, i.due_at,
        EXISTS (SELECT 1 FROM moves m WHERE m.item_id = i.id AND m.old_category = 'done' AND m.new_category <> 'done' AND m.at < @to) AS reopened
 FROM last_done d
 JOIN tasks.items i ON i.workspace_id = @workspace_id AND i.id = d.item_id
-WHERE d.done_at >= @from AND d.done_at < @to AND i.assignee_person_id IS NOT NULL AND i.deleted_remote_at IS NULL
+WHERE d.done_at >= @from AND d.done_at < @to AND i.assignee_person_id IS NOT NULL AND i.deleted_remote_at IS NULL AND i.deleted_at IS NULL
   AND (@person_id::uuid IS NULL OR i.assignee_person_id = @person_id)
 ORDER BY d.done_at, i.id;
