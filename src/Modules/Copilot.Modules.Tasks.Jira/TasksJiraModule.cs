@@ -4,7 +4,9 @@ using Copilot.Modules.Tasks.Jira.Client;
 using Copilot.Modules.Tasks.Jira.Global;
 using Copilot.Modules.Tasks.Jira.Generated;
 using Copilot.Modules.Tasks.Jira.Sync;
+using Copilot.Modules.Tasks.Plugin;
 using Copilot.Security;
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -47,6 +49,7 @@ public sealed class TasksJiraModule : IHarnessModule
         services.AddSingleton<JiraIntegrationsMigrator>();
         services.AddHostedService(sp => sp.GetRequiredService<JiraIntegrationsMigrator>());
         services.AddHostedService<JiraWorker>();
+        services.AddSingleton<AITool>(sp => PullJiraIssueTool.Create(sp.GetRequiredService<TaskToolRunner>()));
         services.AddGeneratedHandlers();
     }
 }

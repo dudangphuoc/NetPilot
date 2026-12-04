@@ -7,6 +7,9 @@ public static partial class TasksSql
     [SqlQuery("Tasks/GetItem.sql")]
     public static partial Task<ItemRow?> GetItemAsync(this IReadSession db, Guid workspaceId, Guid id, CancellationToken ct);
 
+    [SqlQuery("Tasks/GetItemByKey.sql")]
+    public static partial Task<ItemRow?> GetItemByKeyAsync(this IReadSession db, Guid workspaceId, string key, CancellationToken ct);
+
     [SqlQuery("Tasks/LockItem.sql")]
     public static partial Task<ItemRow?> LockItemAsync(this IWriteSession db, Guid workspaceId, Guid id, CancellationToken ct);
 

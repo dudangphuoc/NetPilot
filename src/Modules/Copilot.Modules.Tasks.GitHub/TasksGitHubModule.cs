@@ -52,6 +52,7 @@ public sealed class TasksGitHubModule : IHarnessModule
         services.AddHostedService<GitHubWorker>();
         services.AddSingleton<PrToolScope>();
         services.AddSingleton(PrTools.Plugin);
+        services.AddSingleton<AITool>(sp => LinkPrTool.Create(sp.GetRequiredService<Copilot.Modules.Tasks.Plugin.TaskToolRunner>()));
         for (var i = 0; i < PrTools.Count; i++)
         {
             var index = i;
