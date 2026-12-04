@@ -209,6 +209,16 @@ message PullJiraIssuesResponse {
   int32 missing = 6;
   // Up to three per-issue errors with Jira's message.
   string error = 7;
+  // One row per key and target project, in request order.
+  repeated PullJiraIssueOutcome items = 8;
+}
+
+message PullJiraIssueOutcome {
+  string key = 1;
+  // created, updated, unchanged or error.
+  string outcome = 2;
+  // Why: recreated after a delete, Jira's error, or empty.
+  string reason = 3;
 }
 
 message CleanupProjectJiraRequest {

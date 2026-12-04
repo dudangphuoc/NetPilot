@@ -43,6 +43,10 @@ public static partial class TasksJiraSql
     [SqlQuery("Tasks_Jira/LockLink.sql")]
     public static partial Task<JiraLinkRow?> LockLinkAsync(this IWriteSession db, Guid workspaceId, Guid connectionId, string jiraId, CancellationToken ct);
 
+    [SqlQuery("Tasks_Jira/RepointLink.sql")]
+    public static partial Task RepointLinkAsync(this IWriteSession db, Guid workspaceId, Guid id, Guid itemId, string jiraKey, DateTimeOffset jiraUpdated,
+        string baseJson, DateTimeOffset now, CancellationToken ct);
+
     [SqlQuery("Tasks_Jira/InsertLink.sql")]
     public static partial Task InsertLinkAsync(this IWriteSession db, Guid id, Guid workspaceId, Guid connectionId, string jiraId, string jiraKey, Guid itemId,
         DateTimeOffset jiraUpdated, string baseJson, DateTimeOffset now, CancellationToken ct);
@@ -108,6 +112,9 @@ public static partial class TasksJiraSql
     [SqlQuery("Tasks_Jira/ListOutOfScopeLinks.sql")]
     public static partial Task<List<JiraOutOfScopeRow>> ListOutOfScopeLinksAsync(this IReadSession db, Guid workspaceId, Guid connectionId, string[] keepKeys,
         CancellationToken ct);
+
+    [SqlQuery("Iam/ListLiveWorkspaceIds.sql")]
+    public static partial Task<List<JiraItemIdRow>> ListLiveWorkspaceIdsAsync(this IReadSession db, Guid[] ids, CancellationToken ct);
 
     [SqlQuery("Tasks/ListLiveItemIds.sql")]
     public static partial Task<List<JiraItemIdRow>> ListLiveItemIdsAsync(this IReadSession db, Guid workspaceId, Guid[] ids, CancellationToken ct);

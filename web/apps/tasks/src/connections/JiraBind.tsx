@@ -21,8 +21,24 @@ export function JiraPullKeys({ globalConnectionId, projectId, initial = "" }: { 
       </div>
       <ErrorBox error={pull.error ? errorMessage(pull.error) : r && r.error ? r.error : null} />
       {r && <div className="text-xs text-success" role="status">{t("Đã kéo {n} key: tạo {c}, sửa {u}, không đổi {k}, lỗi {f}, không thấy {m}", { n: r.requested, c: r.created, u: r.updated, k: r.unchanged, f: r.failed, m: r.missing })}</div>}
+      {r && r.items.length > 0 && (
+        <ul className="flex flex-col gap-0.5 text-xs">
+          {r.items.map((i, n) => (
+            <li key={`${i.key}-${n}`} className={i.outcome === "error" ? "text-danger" : "text-fg-muted"}>
+              <span className="mono">{i.key}</span> · {outcomeLabel(i.outcome)}{i.reason ? ` · ${i.reason}` : ""}
+            </li>
+          ))}
+        </ul>
+      )}
     </form>
   );
+}
+
+function outcomeLabel(outcome: string) {
+  if (outcome === "created") return t("đã tạo");
+  if (outcome === "updated") return t("đã cập nhật");
+  if (outcome === "unchanged") return t("không đổi");
+  return t("lỗi");
 }
 
 export function JiraProjectBinder({ globalConnectionId, onDone }: { globalConnectionId: string; onDone: () => void }) {
