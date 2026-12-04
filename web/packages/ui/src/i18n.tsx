@@ -31,6 +31,11 @@ export function t(text: string, vars?: Record<string, string | number>): string 
   return vars ? out.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : out;
 }
 
+export function translate(lang: Lang, text: string, vars?: Record<string, string | number>): string {
+  const out = dictionaries[lang]?.[text] ?? text;
+  return vars ? out.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : out;
+}
+
 export function locale(): string { return current === "vi" ? "vi-VN" : "en-US"; }
 
 export function I18nRoot({ children }: { children: ReactNode }) {

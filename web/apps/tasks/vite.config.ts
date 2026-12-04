@@ -7,7 +7,7 @@ const root = fileURLToPath(new URL(".", import.meta.url));
 const api = process.env.COPILOT_API ?? "http://127.0.0.1:5199";
 export default defineConfig({
   root,
-  base: "/tasks/",
+  base: "/projects/",
   publicDir: fileURLToPath(new URL("../../packages/ui/public", import.meta.url)),
   plugins: [react(), tailwindcss()],
   resolve: {
@@ -16,6 +16,6 @@ export default defineConfig({
       "@copilot/ui": fileURLToPath(new URL("../../packages/ui/src/index.tsx", import.meta.url)),
     },
   },
-  build: { outDir: fileURLToPath(new URL("../../../src/Hosts/Copilot.Server/wwwroot/tasks", import.meta.url)), emptyOutDir: true },
+  build: { outDir: fileURLToPath(new URL("../../../src/Hosts/Copilot.Server/wwwroot/projects", import.meta.url)), emptyOutDir: true },
   server: { port: 5177, proxy: { "/copilot.v1.": { target: api, changeOrigin: false } } },
 });

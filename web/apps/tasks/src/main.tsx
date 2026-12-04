@@ -25,19 +25,25 @@ import { OverviewReport, OverviewReports } from "./overview/OverviewReports";
 import { TemplatesPage } from "./overview/TemplatesPage";
 import { ReportsHome } from "./reports/ReportsHome";
 import { LayoutEditor } from "./reports/LayoutEditor";
+import { SprintReportEditor } from "./reports/sprint/SprintReportEditor";
 import { InvitePage } from "./access/InvitePage";
 import { JoinPage } from "./access/JoinPage";
 import { MePage } from "./me/MePage";
 import { GlobalSettings } from "./GlobalSettings";
 import { PublicProject } from "./public/PublicProject";
 import { PublicItem } from "./public/PublicItem";
-import { publicLocate } from "./public/publicApi";
-import { api } from "@copilot/client";
+import { PublicItemGate } from "./public/PublicItemGate";
+import { PublicHome } from "./public/PublicHome";
+import { ItemRoute } from "./public/ItemRoute";
 
 const root = createRootRoute({ component: () => <Outlet /> });
 const app = createRoute({
   getParentRoute: () => root, id: "app",
-  component: () => <SessionProvider preferHost signedOut={<Login title="Copilot Tasks" />}><Shell /></SessionProvider>,
+  component: () => (
+    <SessionProvider preferHost signedOut={<PublicHome login={<Login title="Copilot Projects" />} fallback={<PublicItemGate fallback={<Login title="Copilot Projects" />} />} />}>
+      <Shell />
+    </SessionProvider>
+  ),
 });
 const projects = createRoute({ getParentRoute: () => app, path: "/", component: () => <ProjectList /> });
 const overviewHome = createRoute({ getParentRoute: () => app, path: "/overview", beforeLoad: () => { throw redirect({ to: "/" }); } });
@@ -53,6 +59,10 @@ const globalSettings = createRoute({
   getParentRoute: () => app, path: "/settings/$section",
   validateSearch: (s: Record<string, unknown>): { project?: string } => (typeof s.project === "string" ? { project: s.project } : {}),
   component: () => <GlobalSettings key={globalSettings.useParams().section} section={globalSettings.useParams().section} projectId={globalSettings.useSearch().project} />,
+});
+const overviewTemplate = createRoute({
+  getParentRoute: () => app, path: "/overview/report-templates/$templateId",
+  component: () => <SprintReportEditor projectId="" templateRef={overviewTemplate.useParams().templateId} />,
 });
 const overviewReport = createRoute({ getParentRoute: () => app, path: "/overview/reports/$layoutId", component: () => <OverviewReport layoutId={overviewReport.useParams().layoutId} /> });
 const overviewPages: Record<string, () => ReactNode> = {
@@ -78,16 +88,15 @@ const items = createRoute({ getParentRoute: () => project, path: "/", component:
 const view = createRoute({ getParentRoute: () => project, path: "/v/$viewId", component: () => <TasksPage viewId={view.useParams().viewId} /> });
 const item = createRoute({
   getParentRoute: () => project, path: "/i/$itemId",
-  beforeLoad: async ({ params }) => {
-    if (await api.tasks.getTaskProject({ projectId: params.projectId }).then(() => true, () => false)) return;
-    const at = await publicLocate(params.projectId, params.itemId);
-    if (at) throw redirect({ to: "/public/$slug/i/$number", params: { slug: at.slug, number: String(at.number) } });
-  },
-  component: () => <TasksPage itemId={item.useParams().itemId} /> });
+  component: () => <ItemRoute projectId={item.useParams().projectId} itemId={item.useParams().itemId} /> });
 const prs = createRoute({ getParentRoute: () => project, path: "/prs", component: () => <PrsPage /> });
 const history = createRoute({ getParentRoute: () => project, path: "/history", component: () => <HistoryPage /> });
 const reports = createRoute({ getParentRoute: () => project, path: "/reports", component: () => <ReportsHome projectId={reports.useParams().projectId} /> });
 const report = createRoute({ getParentRoute: () => project, path: "/reports/$layoutId", component: () => { const { projectId, layoutId } = report.useParams(); return <LayoutEditor key={layoutId} projectId={projectId} layoutId={layoutId} />; } });
+const sprintReport = createRoute({
+  getParentRoute: () => project, path: "/sprint-report/$templateId",
+  component: () => { const { projectId, templateId } = sprintReport.useParams(); return <SprintReportEditor key={templateId} projectId={projectId} templateRef={templateId} />; },
+});
 const releases = createRoute({ getParentRoute: () => project, path: "/releases", component: () => <ReleasesPage /> });
 const release = createRoute({
   getParentRoute: () => project, path: "/releases/$releaseId",
@@ -137,13 +146,13 @@ const publicItem = createRoute({
 const router = createRouter({
   routeTree: root.addChildren([
     app.addChildren([
-      projects, overviewHome, overviewConnections, globalHome, globalSettings, overviewReport, overview, meHome, me, join,
-      project.addChildren([items, view, item, prs, history, reports, report, releases, release, insights, bot, settingsHome, settings]),
+      projects, overviewHome, overviewConnections, globalHome, globalSettings, overviewReport, overviewTemplate, overview, meHome, me, join,
+      project.addChildren([items, view, item, prs, history, reports, report, sprintReport, releases, release, insights, bot, settingsHome, settings]),
       legacyItem, legacyReleases, legacyRelease,
     ]),
     invite, publicProject, publicItem,
   ]),
-  basepath: "/tasks",
+  basepath: "/projects",
 });
 declare module "@tanstack/react-router" { interface Register { router: typeof router } }
 

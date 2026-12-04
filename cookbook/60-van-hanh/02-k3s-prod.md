@@ -87,7 +87,7 @@ Mặc định tắt (`connector.enabled: false`): thẻ "GitHub Copilot" trong C
 ## 7. Nối GitHub cho quản lý task (C-60, C-63)
 
 Khác App của connector Copilot ở §6: phần này đọc PR, nhận webhook, đăng review và merge. **Mọi cấu hình nằm trên web**
-(không env, không gitops), theo từng project: `https://copilot.<domain>/tasks/p/<project>/settings/integrations`, chỉ
+(không env, không gitops), theo từng project: `https://copilot.<domain>/projects/p/<project>/settings/integrations`, chỉ
 `owner`/`admin` của project. Bí mật lưu bằng `SecretBox`, chỉ ghi, API không trả lại. Không còn GitHub App cấp máy chủ ở Admin
 Dashboard. Server chỉ còn cấu hình mặc định `TasksGitHub:ApiUrl` (`https://api.github.com/`), `BaseUrl` (`https://github.com/`),
 `PollMinutes` (2, chỉ cho workspace chưa gắn kết nối; kết nối toàn cục có `poll_minutes` 1–60 riêng, webhook secret tuỳ chọn) — GitHub chạy hoàn toàn bằng polling (ETag), webhook chỉ để cập nhật tức thì. Env `TasksGitHub__AppId/ClientId` cũ: bỏ khỏi gitops và `.env`.
@@ -119,7 +119,7 @@ Mỗi project chọn một trong hai chế độ ở mục **Jira và GitHub** c
 
 Route App toàn máy `POST /hooks/github` đã bỏ: App cũ còn trỏ về đó phải đổi URL webhook sang đường dẫn của project.
 
-**Kiểm** (cả hai chế độ): mở một PR ở repo đã gắn → trang PR của project (`/tasks/p/<project>/prs`) hiện PR trong vài giây
+**Kiểm** (cả hai chế độ): mở một PR ở repo đã gắn → trang PR của project (`/projects/p/<project>/prs`) hiện PR trong vài giây
 (webhook) hoặc ≤ 5 phút (đồng bộ định kỳ).
 Log: `kubectl -n copilot logs deploy/copilot -c copilot | grep -i github`.
 

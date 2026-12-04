@@ -52,6 +52,7 @@ public sealed class JiraRunner(JiraTransactions tx, JiraClientFactory clients, I
     {
         var client = clients.Open(connection);
         var zone = connection.Cursor is null ? TimeZoneInfo.Utc : await client.TimeZoneAsync(ct);
+        var blocked = false;
         var jql = JiraQuery.Since(connection.Jql, connection.Cursor, zone);
         var fields = JiraField.RequestedWith(connection.StoryPointField);
         DateTimeOffset? seen = null;
@@ -61,7 +62,10 @@ public sealed class JiraRunner(JiraTransactions tx, JiraClientFactory clients, I
             var page = await client.SearchAsync(jql, token, fields, PageSize, ct);
             foreach (var raw in page.Issues)
             {
-                if (await ApplyAsync(client, connection, raw, false, tally, ct) is { } u) seen = seen is { } s && s > u ? s : u;
+                var failed = tally.Failed;
+                var updated = await ApplyAsync(client, connection, raw, false, tally, ct);
+                blocked |= tally.Failed > failed;
+                if (!blocked && updated is { } u) seen = seen is { } s && s > u ? s : u;
                 if (++count < clients.Options.MaxIssuesPerRun) continue;
                 tally.Note = $"TASKS_JIRA_LIMIT: read {count} issues; the rest follows on the next run";
                 return seen;

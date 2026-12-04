@@ -20,6 +20,10 @@ public static class TaskProjectProto
         proto.OpenItems = p.OpenItems;
         proto.Health = p.Health;
         proto.Published = p.Published;
+        proto.TotalItems = p.TotalItems;
+        proto.LastActivityAt = Timestamp.FromDateTimeOffset(p.LastActivityAt);
+        proto.MemberCount = p.MemberCount;
+        proto.Members.AddRange(p.Members.Select(m => new V1.TaskProjectMember { UserId = m.UserId.ToString(), Name = m.Name }));
         return proto;
     }
 

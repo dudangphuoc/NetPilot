@@ -7,6 +7,9 @@ public static partial class PublicSql
     [SqlQuery("Tasks/PublicProject.sql")]
     public static partial Task<PublicProject?> PublicProjectAsync(this IReadSession db, string slug, CancellationToken ct);
 
+    [SqlQuery("Tasks/PublicDirectory.sql")]
+    public static partial Task<List<PublicDirectoryEntry>> PublicDirectoryAsync(this IReadSession db, CancellationToken ct);
+
     [SqlQuery("Tasks/PublicLocate.sql")]
     public static partial Task<PublicLocation?> PublicLocateAsync(this IReadSession db, Guid projectId, Guid itemId, CancellationToken ct);
 

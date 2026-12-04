@@ -21,7 +21,7 @@ public sealed class TasksJiraGrpcService(IMediator mediator) : V1.TasksJiraServi
             Id = g.Id.ToString(), Name = g.Name, BaseUrl = g.BaseUrl, AuthEmail = g.AuthEmail, WebhookPath = $"/hooks/jira/global/{g.Id}", Projects = g.Projects,
             CreatedAt = Timestamp.FromDateTimeOffset(g.CreatedAt), UpdatedAt = Timestamp.FromDateTimeOffset(g.UpdatedAt), HasWebhook = g.Webhook,
             PollMinutes = g.PollMinutes, LastSyncAt = g.LastSyncAt is { } last ? Timestamp.FromDateTimeOffset(last) : null,
-            NextRunAt = g.NextRunAt is { } next ? Timestamp.FromDateTimeOffset(next) : null,
+            NextRunAt = g.NextRunAt is { } next ? Timestamp.FromDateTimeOffset(next) : null, LastError = g.LastError,
         }));
         return response;
     }
@@ -41,6 +41,24 @@ public sealed class TasksJiraGrpcService(IMediator mediator) : V1.TasksJiraServi
 
     public override async Task<V1.RunGlobalJiraSyncResponse> RunGlobalJiraSync(V1.RunGlobalJiraSyncRequest r, ServerCallContext context) =>
         new() { Requested = await mediator.Send(new RunGlobalJiraSyncCommand(ProtoIds.Parse(r.Id, "id")), context.CancellationToken) };
+
+    public override async Task<V1.ListGlobalJiraProjectsResponse> ListGlobalJiraProjects(V1.ListGlobalJiraProjectsRequest r, ServerCallContext context)
+    {
+        var rows = await mediator.Query(new ListGlobalJiraProjectsQuery(ProtoIds.Parse(r.Id, "id")), context.CancellationToken);
+        var response = new V1.ListGlobalJiraProjectsResponse();
+        response.Projects.AddRange(rows.Select(p => new V1.JiraProjectOption { Key = p.Key, Name = p.Name }));
+        return response;
+    }
+
+    public override async Task<V1.PullJiraIssuesResponse> PullJiraIssues(V1.PullJiraIssuesRequest r, ServerCallContext context)
+    {
+        var p = await mediator.Send(new PullJiraIssuesCommand(ProtoIds.ParseOptional(r.GlobalConnectionId, "global_connection_id"),
+            ProtoIds.ParseOptional(r.ProjectId, "project_id"), r.Keys), context.CancellationToken);
+        return new V1.PullJiraIssuesResponse
+        {
+            Requested = p.Requested, Created = p.Created, Updated = p.Updated, Unchanged = p.Unchanged, Failed = p.Failed, Missing = p.Missing, Error = p.Error,
+        };
+    }
 
     public override async Task<V1.TestGlobalJiraConnectionResponse> TestGlobalJiraConnection(V1.TestGlobalJiraConnectionRequest r, ServerCallContext context) =>
         new() { AccountName = await mediator.Query(new TestGlobalJiraConnectionQuery(ProtoIds.Parse(r.Id, "id")), context.CancellationToken) };

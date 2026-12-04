@@ -68,7 +68,7 @@ message RegisterRequest {
   string password = 3;
   // Joins the inviter's workspace with the invite's role instead of creating a personal workspace (C-42).
   string invite_code = 4;
-  // Token of a project invite link (/tasks/invite/<token>): the account is active at once and joins the project (plan 13 D50).
+  // Token of a project invite link (/projects/invite/<token>): the account is active at once and joins the project (plan 13 D50).
   string project_invite_token = 5;
 }
 message GetProjectInviteRequest {

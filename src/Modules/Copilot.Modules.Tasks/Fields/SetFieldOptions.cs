@@ -27,7 +27,7 @@ public sealed class SetFieldOptionsCommandHandler(IWriteSession db, ProjectAcces
         return await ProjectFieldsReader.GetAsync(db, project, field.Id, ct);
     }
 
-    private static List<FieldOptionInput> Clean(List<FieldOptionInput> input, bool status)
+    internal static List<FieldOptionInput> Clean(List<FieldOptionInput> input, bool status)
     {
         var options = input.Select(o => o with { Name = (o.Name ?? "").Trim(), Color = o.Color?.Trim() is { Length: > 0 } col ? col : null,
             Category = o.Category?.Trim().ToLowerInvariant() is { Length: > 0 } cat ? cat : null }).ToList();

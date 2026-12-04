@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage, type GlobalJiraConnection } from "@copilot/client";
 import { Card, Empty, ErrorBox, Field, InfoTip, RelTime, Skeleton, t } from "@copilot/ui";
 import { WebhookUrl } from "./WebhookUrl";
+import { JiraProjectBinder, JiraPullKeys } from "./JiraBind";
 
 const key = ["global-jira"];
 
@@ -28,6 +29,7 @@ function Row({ connection: c, onEdit }: { connection: GlobalJiraConnection; onEd
   const test = useMutation({ mutationFn: () => api.tasksJira.testGlobalJiraConnection({ id: c.id }) });
   const sync = useMutation({ mutationFn: () => api.tasksJira.runGlobalJiraSync({ id: c.id }), onSuccess: () => void queries.invalidateQueries({ queryKey: key }) });
   const remove = useMutation({ mutationFn: () => api.tasksJira.deleteGlobalJiraConnection({ id: c.id }), onSuccess: () => void queries.invalidateQueries({ queryKey: key }) });
+  const [binding, setBinding] = useState(false);
   return (
     <div className="flex flex-col gap-1 py-2 text-sm">
       <div className="flex flex-wrap items-center gap-2">
@@ -39,6 +41,7 @@ function Row({ connection: c, onEdit }: { connection: GlobalJiraConnection; onEd
           <button className="btn-ghost" onClick={onEdit}>{t("Sửa")}</button>
           <button className="btn-ghost" disabled={sync.isPending || c.projects === 0} onClick={() => sync.mutate()}>{t("Sync ngay")}</button>
           <button className="btn-ghost" disabled={test.isPending} onClick={() => test.mutate()}>{t("Thử kết nối")}</button>
+          <button className="btn-ghost" disabled={binding} onClick={() => setBinding(true)}>{t("Gắn project")}</button>
           <button className="btn-ghost text-danger" disabled={remove.isPending || c.projects > 0} onClick={() => remove.mutate()}>{t("Xoá")}</button>
         </span>
       </div>
@@ -50,6 +53,9 @@ function Row({ connection: c, onEdit }: { connection: GlobalJiraConnection; onEd
       {c.hasWebhook && <WebhookUrl path={c.webhookPath} />}
       <ErrorBox error={test.error ? errorMessage(test.error) : sync.error ? errorMessage(sync.error) : remove.error ? errorMessage(remove.error) : null} />
       {test.data && <div className="text-xs text-success">{t("Kết nối được, tài khoản dịch vụ: {name}", { name: test.data.accountName })}</div>}
+      {c.lastError && <div className="text-xs text-danger">{t("Lỗi lần đồng bộ gần nhất:")} {c.lastError}</div>}
+      {binding && <JiraProjectBinder globalConnectionId={c.id} onDone={() => setBinding(false)} />}
+      {c.projects > 0 && <JiraPullKeys globalConnectionId={c.id} />}
     </div>
   );
 }

@@ -33,7 +33,7 @@ export function Hero() {
         <div className="rounded-xl border border-line bg-surface/60 p-1.5 shadow-[0_24px_80px_-32px_rgb(0_0_0/.45)] sm:p-2">
           <div className="flex items-center gap-1.5 px-2 pb-2 pt-1" aria-hidden>
             <span className="size-2.5 rounded-full bg-fg-subtle/40" /><span className="size-2.5 rounded-full bg-fg-subtle/40" /><span className="size-2.5 rounded-full bg-fg-subtle/40" />
-            <span className="mx-auto truncate rounded-md border border-line bg-bg/60 px-3 py-0.5 font-mono text-[11px] text-fg-subtle">/tasks/</span>
+            <span className="mx-auto truncate rounded-md border border-line bg-bg/60 px-3 py-0.5 font-mono text-[11px] text-fg-subtle">/projects/</span>
           </div>
           <TaskPreview />
         </div>
