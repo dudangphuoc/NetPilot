@@ -31,13 +31,13 @@ import { MePage } from "./me/MePage";
 import { GlobalSettings } from "./GlobalSettings";
 import { PublicProject } from "./public/PublicProject";
 import { PublicItem } from "./public/PublicItem";
-import { publicLocate } from "./public/publicApi";
-import { api } from "@copilot/client";
+import { PublicItemGate } from "./public/PublicItemGate";
+import { ItemRoute } from "./public/ItemRoute";
 
 const root = createRootRoute({ component: () => <Outlet /> });
 const app = createRoute({
   getParentRoute: () => root, id: "app",
-  component: () => <SessionProvider preferHost signedOut={<Login title="Copilot Tasks" />}><Shell /></SessionProvider>,
+  component: () => <SessionProvider preferHost signedOut={<PublicItemGate fallback={<Login title="Copilot Tasks" />} />}><Shell /></SessionProvider>,
 });
 const projects = createRoute({ getParentRoute: () => app, path: "/", component: () => <ProjectList /> });
 const overviewHome = createRoute({ getParentRoute: () => app, path: "/overview", beforeLoad: () => { throw redirect({ to: "/" }); } });
@@ -78,12 +78,7 @@ const items = createRoute({ getParentRoute: () => project, path: "/", component:
 const view = createRoute({ getParentRoute: () => project, path: "/v/$viewId", component: () => <TasksPage viewId={view.useParams().viewId} /> });
 const item = createRoute({
   getParentRoute: () => project, path: "/i/$itemId",
-  beforeLoad: async ({ params }) => {
-    if (await api.tasks.getTaskProject({ projectId: params.projectId }).then(() => true, () => false)) return;
-    const at = await publicLocate(params.projectId, params.itemId);
-    if (at) throw redirect({ to: "/public/$slug/i/$number", params: { slug: at.slug, number: String(at.number) } });
-  },
-  component: () => <TasksPage itemId={item.useParams().itemId} /> });
+  component: () => <ItemRoute projectId={item.useParams().projectId} itemId={item.useParams().itemId} /> });
 const prs = createRoute({ getParentRoute: () => project, path: "/prs", component: () => <PrsPage /> });
 const history = createRoute({ getParentRoute: () => project, path: "/history", component: () => <HistoryPage /> });
 const reports = createRoute({ getParentRoute: () => project, path: "/reports", component: () => <ReportsHome projectId={reports.useParams().projectId} /> });
