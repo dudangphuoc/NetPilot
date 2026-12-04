@@ -216,7 +216,7 @@ public sealed class TasksGrpcService(IMediator mediator, TaskEventHub hub) : V1.
 
     public override async Task<V1.ListProjectItemsResponse> ListProjectItems(V1.ListProjectItemsRequest r, ServerCallContext context)
     {
-        var page = await mediator.Query(new ListProjectItemsQuery(Project(r.ProjectId), ProtoIds.Parse(r.ViewId, "view_id"), r.Page),
+        var page = await mediator.Query(new ListProjectItemsQuery(Project(r.ProjectId), ProtoIds.Parse(r.ViewId, "view_id"), r.Page, Quick(r)),
             context.CancellationToken);
         var rows = page.Groups.SelectMany(g => g.Items).Select(i => i.Item).ToList();
         var items = (await ItemsAsync(page.View.Row.WorkspaceId, rows, context.CancellationToken)).ToDictionary(i => i.Id);
@@ -429,6 +429,16 @@ public sealed class TasksGrpcService(IMediator mediator, TaskEventHub hub) : V1.
         new() { Ai = ProjectAiProto(await mediator.Send(new SetProjectAiCommand(Project(r.ProjectId), TaskInsightProto.OptionalId(r.ConnectionId, "connection_id"),
             r.Model), context.CancellationToken)) };
 
+    public override async Task<V1.GetAiDefaultResponse> GetAiDefault(V1.GetAiDefaultRequest r, ServerCallContext context) =>
+        new() { Ai = AiDefaultProto(await mediator.Query(new GetAiDefaultQuery(), context.CancellationToken)) };
+
+    public override async Task<V1.SetAiDefaultResponse> SetAiDefault(V1.SetAiDefaultRequest r, ServerCallContext context) =>
+        new() { Ai = AiDefaultProto(await mediator.Send(new SetAiDefaultCommand(TaskInsightProto.OptionalId(r.ConnectionId, "connection_id"), r.Model),
+            context.CancellationToken)) };
+
+    private static V1.AiDefault AiDefaultProto(AiDefaultRow ai) =>
+        new() { ConnectionId = ai.ConnectionId?.ToString() ?? "", Model = ai.Model ?? "" };
+
     public override async Task<V1.ListProjectBotJobsResponse> ListProjectBotJobs(V1.ListProjectBotJobsRequest r, ServerCallContext context)
     {
         var response = new V1.ListProjectBotJobsResponse();
@@ -452,6 +462,12 @@ public sealed class TasksGrpcService(IMediator mediator, TaskEventHub hub) : V1.
 
     private static V1.ProjectAi ProjectAiProto(ProjectAiRow ai) =>
         new() { ProjectId = ai.Id.ToString(), ConnectionId = ai.BotConnectionId?.ToString() ?? "", Model = ai.BotModel ?? "" };
+
+    private static ViewQuickFilter Quick(V1.ListProjectItemsRequest r) =>
+        new(r.Search, [.. r.Statuses], [.. r.AssigneeIds.Where(a => a != "me").Select(a => ProtoIds.Parse(a, "assignee_ids"))], r.AssigneeIds.Contains("me"),
+            [.. r.Labels], [.. r.Priorities], [.. r.IterationIds.Where(i => i != "current").Select(i => ProtoIds.Parse(i, "iteration_ids"))],
+            r.IterationIds.Contains("current"), [.. r.ItemTypes], r.DueFrom.Length == 0 ? null : Day(r.DueFrom, "due_from"),
+            r.DueTo.Length == 0 ? null : Day(r.DueTo, "due_to"));
 
     private static DateOnly Day(string value, string field) =>
         DateOnly.TryParseExact(value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var day)

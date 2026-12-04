@@ -28,5 +28,7 @@ public static partial class ViewsSql
     public static partial Task<List<ViewItemRow>> ListProjectItemsAsync(this IReadSession db, Guid workspaceId, Guid projectId, string groupKind,
         Guid? groupFieldId, bool roadmapIteration, Guid? startFieldId, Guid? targetFieldId, string[] statuses, bool? closed, string[] labels,
         bool assigneeFilter, bool me, Guid? userId, string[] assignees, bool iterationFilter, bool currentIteration, DateOnly today, string[] iterations,
-        string[] terms, int[] fieldGroups, string[] fieldNames, string[] fieldValues, bool desc, string sort, int limit, int offset, CancellationToken ct);
+        string[] terms, int[] fieldGroups, string[] fieldNames, string[] fieldValues, string[] qStatuses, string[] qLabels, bool qAssigneeFilter,
+        bool qMe, Guid[] qAssigneeIds, string[] qPriorities, string[] qTypes, bool qIterationFilter, bool qCurrentIteration, Guid[] qIterationIds,
+        DateOnly? dueFrom, DateOnly? dueTo, bool desc, string sort, int limit, int offset, CancellationToken ct);
 }

@@ -17,6 +17,11 @@ public static class PublicEndpoints
             context.HttpContext.Response.Headers.CacheControl = "no-store";
             return await next(context);
         });
+        app.MapGet("/api/public/locate/{projectId:guid}/{itemId:guid}", async (Guid projectId, Guid itemId, HttpContext http, IReadSession db, CancellationToken ct) =>
+        {
+            http.Response.Headers.CacheControl = "no-store";
+            return await db.PublicLocateAsync(projectId, itemId, ct) is { } at ? Results.Json(at, PublicJson.Default.PublicLocation) : Results.NotFound();
+        }).RequireRateLimiting(RateLimitPolicy);
         p.MapGet("", (string slug, IReadSession db, CancellationToken ct) =>
             WithProjectAsync(db, slug, ct, async () => Results.Json(await PublicReader.ProjectAsync(db, slug, ct), PublicJson.Default.PublicProject)));
         p.MapGet("/views", (string slug, IReadSession db, CancellationToken ct) =>

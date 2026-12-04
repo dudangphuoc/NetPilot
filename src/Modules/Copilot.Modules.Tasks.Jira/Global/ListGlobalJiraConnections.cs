@@ -15,7 +15,7 @@ public sealed class ListGlobalJiraConnectionsQueryHandler(IReadSession db, Integ
     {
         var full = await admin.IsAsync(ct);
         return [.. (await db.GlobalListAsync(ct)).Select(g => full
-            ? new JiraGlobalView(g.Id, g.Name, g.BaseUrl, g.AuthEmail, g.CreatedAt, g.UpdatedAt, g.Projects)
-            : new JiraGlobalView(g.Id, g.Name, g.BaseUrl, "", g.CreatedAt, g.UpdatedAt, 0))];
+            ? new JiraGlobalView(g.Id, g.Name, g.BaseUrl, g.AuthEmail, g.CreatedAt, g.UpdatedAt, g.Projects, g.Webhook, g.PollMinutes, g.LastSyncAt, g.NextRunAt)
+            : new JiraGlobalView(g.Id, g.Name, g.BaseUrl, "", g.CreatedAt, g.UpdatedAt, 0, g.Webhook, g.PollMinutes, null, null))];
     }
 }

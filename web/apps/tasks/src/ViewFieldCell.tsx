@@ -5,11 +5,11 @@ import { fieldValue, statusOption, type FieldInput } from "./taskData";
 
 type Props = {
   item: TaskItem; field: ProjectField; sprints: TaskSprint[]; canWrite: boolean; name: (id: string) => string;
-  onSet: (value: FieldInput) => void; className?: string;
+  onSet: (value: FieldInput) => void; className?: string; control?: string;
 };
 
-export function ViewFieldCell({ item, field, sprints, canWrite, name, onSet, className }: Props) {
-  const box = cx("input w-full min-w-0 py-0.5 text-xs", className);
+export function ViewFieldCell({ item, field, sprints, canWrite, name, onSet, className, control }: Props) {
+  const box = control ?? cx("input w-full min-w-0 py-0.5 text-xs", className);
   if (field.kind === "status" || field.kind === "single_select" || field.kind === "iteration") {
     return <ChoiceCell item={item} field={field} sprints={sprints} disabled={!canWrite} className={box} onSet={onSet} />;
   }

@@ -3,6 +3,7 @@ using Copilot.Cqrs;
 using Copilot.Data;
 using Copilot.Modules.Tasks.Extensibility;
 using Copilot.Modules.Tasks.Jira.Persistence;
+using Copilot.Modules.Tasks.Jira.Sync;
 using Copilot.Security;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -52,7 +53,8 @@ public sealed class JiraIntegrationsMigrator(IServiceScopeFactory scopes, Secret
         var hook = c is { WebhookSecret: { } w, WebhookKeyVersion: { } v } ? box.Open(w, v, c.Id) : RandomNumberGenerator.GetHexString(48, lowercase: true);
         var name = c.Name;
         for (var n = 2; await db.GlobalNameTakenAsync(name, id, ct); n++) name = $"{c.Name[..Math.Min(c.Name.Length, 90)]} ({n})";
-        await db.GlobalInsertAsync(id, name, c.BaseUrl, c.AuthEmail, box.Seal(token, owner), box.Seal(hook, owner), box.CurrentVersion, c.CreatedBy, clock.UtcNow, ct);
+        await db.GlobalInsertAsync(id, name, c.BaseUrl, c.AuthEmail, box.Seal(token, owner), box.Seal(hook, owner), c.WebhookSecret is not null,
+            c.WebhookSecret is not null ? JiraSchedule.WebhookPollMinutes : JiraSchedule.DefaultPollMinutes, box.CurrentVersion, c.CreatedBy, clock.UtcNow, ct);
         return id;
     }
 }

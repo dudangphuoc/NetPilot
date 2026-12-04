@@ -42,7 +42,7 @@ export function ViewTable({ projectId, view, groups, fields, sprints, activeId, 
                 <tr key={item.id} className={cx("border-b border-line hover:bg-surface-2/40", item.id === activeId && "bg-surface-2")}>
                   <td className="px-2 py-1 text-xs text-fg-subtle">{i + 1}</td>
                   {showProject && <td className="mono px-2 py-1 text-xs text-fg-muted">{item.key.split("-")[0]}</td>}
-                  <td className="px-2 py-1"><Link to="/p/$projectId/i/$itemId" params={{ projectId: showProject ? item.projectId : projectId, itemId: item.id }} className="hover:underline">
+                  <td className="px-2 py-1"><Link to="/p/$projectId/i/$itemId" params={{ projectId: showProject ? item.projectId : projectId, itemId: item.id }} search={true} className="hover:underline">
                     <span className="mono mr-2 text-xs text-fg-muted">{item.key}</span>{item.title}</Link></td>
                   {columns.map((f) => <td key={f.id} className="px-2 py-1">
                     <ViewFieldCell item={item} field={f} sprints={sprints} canWrite={canWrite && (canWriteItem?.(item) ?? true)} name={name} onSet={(v) => onSet(item, f.id, v)} className="border-transparent bg-transparent hover:border-line" />

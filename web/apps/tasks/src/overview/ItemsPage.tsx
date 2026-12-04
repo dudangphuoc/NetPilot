@@ -2,28 +2,33 @@ import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { create } from "@bufbuild/protobuf";
 import { timestampDate, timestampFromDate } from "@bufbuild/protobuf/wkt";
-import { UserCheck } from "lucide-react";
 import { api, errorMessage, ProjectFieldSchema, ProjectItemGroupSchema, ProjectViewSchema, TaskItemSchema, type PortfolioItem, type ProjectField, type ProjectItemGroup, type TaskItem } from "@copilot/client";
-import { cx, ErrorBox, PageHeader, Skeleton, t } from "@copilot/ui";
+import { ErrorBox, PageHeader, Skeleton, t } from "@copilot/ui";
 import { ViewTable } from "../ViewTable";
 import { ViewBoard } from "../ViewBoard";
 import { RoadmapView } from "../RoadmapView";
 import type { FieldInput } from "../taskData";
 import { healthNames, usePortfolioProjects } from "./portfolio";
 import { Segmented } from "./Segmented";
+import { ListFilterBar, type FilterSection } from "../ListFilterBar";
+import { useListFilter } from "../listFilter";
 
 type Layout = "table" | "board" | "roadmap";
-
-const control = "input h-8 w-auto py-0";
 
 function day(value: string) {
   return value ? timestampFromDate(new Date(`${value}T00:00:00Z`)) : undefined;
 }
 
+function nextDay(value: string) {
+  const d = new Date(`${value}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return timestampFromDate(d);
+}
+
 function toItem(p: PortfolioItem): TaskItem {
   return create(TaskItemSchema, {
     id: p.id, projectId: p.projectId, key: p.key, title: p.title, status: p.status, statusCategory: p.statusCategory,
-    assigneePersonId: p.assigneeUserId, dueAt: p.dueAt, updatedAt: p.updatedAt,
+    assigneePersonId: p.assigneeUserId, dueAt: p.dueAt, updatedAt: p.updatedAt, labels: p.labels, priority: p.priority,
     fieldValues: [{ fieldId: "health", textValue: p.health }, { fieldId: "due", dateValue: p.dueAt ? timestampDate(p.dueAt).toISOString().slice(0, 10) : undefined }],
   });
 }
@@ -40,23 +45,35 @@ function columns(statuses: string[]): ProjectField[] {
 export function ItemsPage() {
   const { projects } = usePortfolioProjects();
   const queries = useQueryClient();
-  const [projectId, setProjectId] = useState("");
-  const [mine, setMine] = useState(false);
-  const [person, setPerson] = useState("");
-  const [status, setStatus] = useState("");
-  const [health, setHealth] = useState("");
-  const [dueAfter, setDueAfter] = useState("");
-  const [dueBefore, setDueBefore] = useState("");
+  const { filter: f } = useListFilter();
   const [layout, setLayout] = useState<Layout>("table");
-  const assignee = mine ? "me" : person;
-  const filter = { projectIds: projectId ? [projectId] : [], assignee, status, health, dueAfter, dueBefore };
+  const filter = {
+    projectIds: f.project ? [f.project] : [], assignee: f.mine ? "me" : f.assignee.length === 1 ? f.assignee[0] : "", status: f.status.length === 1 ? f.status[0] : "",
+    health: f.health, search: f.q, labels: f.label, priorities: f.priority, itemTypes: f.type, currentIteration: f.iteration.includes("current"),
+  };
   const list = useQuery({
-    queryKey: ["portfolio-items", filter],
-    queryFn: () => api.tasksPortfolio.listPortfolioItems({ ...filter, dueAfter: day(dueAfter), dueBefore: day(dueBefore) }),
+    queryKey: ["portfolio-items", filter, f.dueFrom, f.dueTo],
+    queryFn: () => api.tasksPortfolio.listPortfolioItems({ ...filter, dueAfter: day(f.dueFrom), dueBefore: f.dueTo ? nextDay(f.dueTo) : undefined }),
   });
   const seen = useRef(new Map<string, string>());
-  const raw = list.data?.items ?? [];
-  for (const i of raw) if (i.assigneeUserId) seen.current.set(i.assigneeUserId, i.assigneeName || i.assigneeUserId.slice(0, 8));
+  const facets = useRef({ label: new Set<string>(), priority: new Set<string>(), type: new Set<string>() });
+  const raw = (list.data?.items ?? []).filter((i) => (f.mine || f.assignee.length < 2 || f.assignee.includes(i.assigneeUserId))
+    && (f.status.length < 2 || f.status.includes(i.statusCategory)));
+  for (const i of list.data?.items ?? []) {
+    if (i.assigneeUserId) seen.current.set(i.assigneeUserId, i.assigneeName || i.assigneeUserId.slice(0, 8));
+    for (const l of i.labels) facets.current.label.add(l);
+    if (i.priority) facets.current.priority.add(i.priority);
+    if (i.type) facets.current.type.add(i.type);
+  }
+  const facet = (set: Set<string>) => [...set].sort().map((x) => ({ id: x, label: x }));
+  const sections: FilterSection[] = [
+    { key: "status", label: t("Trạng thái"), options: [{ id: "todo", label: t("Cần làm") }, { id: "in_progress", label: t("Đang làm") }, { id: "done", label: t("Xong") }] },
+    { key: "assignee", label: t("Người làm"), options: [...seen.current].map(([id, n]) => ({ id, label: n })) },
+    { key: "priority", label: t("Độ ưu tiên"), options: facet(facets.current.priority) },
+    { key: "label", label: t("Nhãn"), options: facet(facets.current.label) },
+    { key: "iteration", label: t("Iteration"), options: [{ id: "current", label: t("Iteration hiện tại") }] },
+    { key: "type", label: t("Loại"), options: facet(facets.current.type) },
+  ];
   const items = raw.map(toItem);
   const writable = new Set(raw.filter((i) => i.writable).map((i) => i.id));
   const statuses = [...new Set(raw.map((i) => i.status).filter(Boolean))];
@@ -81,35 +98,27 @@ export function ItemsPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 p-4">
       <PageHeader title={t("Task")}>{t("Task của mọi project bạn tham gia, tối đa 2000 dòng mới nhất.")}</PageHeader>
-      <div className="filter-row">
-        <select className={control} value={projectId} onChange={(e) => setProjectId(e.target.value)} aria-label={t("Project")}>
-          <option value="">{t("Mọi project")}</option>
-          {projects.map((p) => <option key={p.projectId} value={p.projectId}>{p.key} · {p.name}</option>)}
-        </select>
-        <button type="button" aria-pressed={mine} onClick={() => setMine(!mine)} className={cx("btn-ghost h-8", mine && "border-primary bg-surface-2")}>
-          <UserCheck size={14} />{t("Việc của tôi")}
-        </button>
-        <select className={control} value={person} disabled={mine} onChange={(e) => setPerson(e.target.value)} aria-label={t("Người")}>
-          <option value="">{t("Mọi người")}</option>
-          {[...seen.current].map(([id, n]) => <option key={id} value={id}>{n}</option>)}
-        </select>
-        <select className={control} value={status} onChange={(e) => setStatus(e.target.value)} aria-label={t("Trạng thái")}>
-          <option value="">{t("Mọi trạng thái")}</option>
-          <option value="todo">{t("Cần làm")}</option>
-          <option value="in_progress">{t("Đang làm")}</option>
-          <option value="done">{t("Xong")}</option>
-        </select>
-        <select className={control} value={health} onChange={(e) => setHealth(e.target.value)} aria-label="Health">
-          <option value="">{t("Mọi health")}</option>
-          {healthNames.map((h) => <option key={h} value={h}>{h}</option>)}
-        </select>
-        <input className={control} type="date" value={dueAfter} onChange={(e) => setDueAfter(e.target.value)} aria-label={t("Hạn từ")} title={t("Hạn từ")} />
-        <input className={control} type="date" value={dueBefore} onChange={(e) => setDueBefore(e.target.value)} aria-label={t("Hạn đến")} title={t("Hạn đến")} />
-        <div className="ml-auto">
+      <ListFilterBar sections={sections} extra={(v, set) => <>
+        <label className="block space-y-2">
+          <span className="text-xs font-semibold text-fg-muted">{t("Project")}</span>
+          <select className="input h-8 py-0 text-xs" value={v.project} onChange={(e) => set({ project: e.target.value })}>
+            <option value="">{t("Mọi project")}</option>
+            {projects.map((p) => <option key={p.projectId} value={p.projectId}>{p.key} · {p.name}</option>)}
+          </select>
+        </label>
+        <label className="block space-y-2">
+          <span className="text-xs font-semibold text-fg-muted">Health</span>
+          <select className="input h-8 py-0 text-xs" value={v.health} onChange={(e) => set({ health: e.target.value })}>
+            <option value="">{t("Mọi health")}</option>
+            {healthNames.map((h) => <option key={h} value={h}>{h}</option>)}
+          </select>
+        </label>
+      </>}>
+        <div className="flex h-8 items-center">
           <Segmented label={t("Kiểu xem")} value={layout} onChange={setLayout}
             options={[{ key: "table", label: t("Bảng") }, { key: "board", label: t("Board") }, { key: "roadmap", label: t("Roadmap") }]} />
         </div>
-      </div>
+      </ListFilterBar>
       <ErrorBox error={list.error ? errorMessage(list.error) : update.error ? errorMessage(update.error) : null} />
       {list.isLoading ? <Skeleton rows={6} />
         : layout === "board" ? <ViewBoard {...common} name={name} onPatch={() => undefined} />

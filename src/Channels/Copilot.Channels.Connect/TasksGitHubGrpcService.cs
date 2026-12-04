@@ -25,7 +25,9 @@ public sealed class TasksGitHubGrpcService(IMediator mediator) : V1.TasksGitHubS
         {
             Id = g.Id.ToString(), Name = g.Name, Kind = g.Kind, AppId = g.AppId, ClientId = g.ClientId, TokenLogin = g.TokenLogin,
             ClientSecretSaved = g.ClientSecretSaved, WebhookPath = $"/api/webhooks/github/global/{g.Id}", Projects = g.Projects,
-            UpdatedAt = Timestamp.FromDateTimeOffset(g.UpdatedAt),
+            UpdatedAt = Timestamp.FromDateTimeOffset(g.UpdatedAt), WebhookSecretSaved = g.WebhookSecretSaved, PollMinutes = g.PollMinutes,
+            LastSyncedAt = g.LastSyncedAt is { } last ? Timestamp.FromDateTimeOffset(last) : null,
+            NextSyncAt = g.NextSyncAt is { } next ? Timestamp.FromDateTimeOffset(next) : null,
         }));
         return response;
     }
@@ -34,7 +36,7 @@ public sealed class TasksGitHubGrpcService(IMediator mediator) : V1.TasksGitHubS
         ServerCallContext context)
     {
         var id = await mediator.Send(new SaveGlobalGitHubConnectionCommand(ProtoIds.ParseOptional(r.Id, "id"), r.Name, r.Kind, r.AppId, r.ClientId,
-            r.PrivateKeyPem, r.ClientSecret, r.Token, r.WebhookSecret), context.CancellationToken);
+            r.PrivateKeyPem, r.ClientSecret, r.Token, r.WebhookSecret, r.PollMinutes), context.CancellationToken);
         return new V1.SaveGlobalGitHubConnectionResponse { Id = id.ToString() };
     }
 
@@ -44,6 +46,10 @@ public sealed class TasksGitHubGrpcService(IMediator mediator) : V1.TasksGitHubS
         await mediator.Send(new DeleteGlobalGitHubConnectionCommand(ProtoIds.Parse(r.Id, "id")), context.CancellationToken);
         return new V1.DeleteGlobalGitHubConnectionResponse();
     }
+
+    public override async Task<V1.SyncGlobalGitHubConnectionResponse> SyncGlobalGitHubConnection(V1.SyncGlobalGitHubConnectionRequest r,
+        ServerCallContext context) =>
+        new() { Repos = await mediator.Send(new SyncGlobalGitHubConnectionCommand(ProtoIds.Parse(r.Id, "id")), context.CancellationToken) };
 
     public override async Task<V1.TestGlobalGitHubConnectionResponse> TestGlobalGitHubConnection(V1.TestGlobalGitHubConnectionRequest r,
         ServerCallContext context)

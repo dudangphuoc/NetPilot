@@ -4,6 +4,7 @@ import { api, errorMessage, type ProjectGitHub } from "@copilot/client";
 import { Badge, Card, Empty, ErrorBox, Field, GitHubConnect, RelTime, Skeleton, StatusBadge, t, useGitHubStatus } from "@copilot/ui";
 import { useProject } from "./ProjectScope";
 import { splitRepo, useSaveRepo } from "./settingsRepo";
+import { ProjectDefaultRepo } from "./ProjectDefaultRepo";
 
 export function ProjectSettingsGitHub() {
   const project = useProject();
@@ -11,6 +12,7 @@ export function ProjectSettingsGitHub() {
   const bound = status.data?.globalConnectionId ? status.data : undefined;
   return <>
     <Binding />
+    <ProjectDefaultRepo />
     {bound && <Repos github={bound} />}
   </>;
 }
@@ -32,7 +34,7 @@ function Binding() {
     <Card title={t("Kết nối GitHub")}>
       <ErrorBox error={error ? errorMessage(error) : null} />
       {status.isLoading || globals.isLoading ? <Skeleton rows={2} /> : rows.length === 0
-        ? <Empty>{t("Chưa có kết nối GitHub chung. Nhờ quản trị tích hợp thêm ở Tổng quan › Kết nối.")}</Empty> : (
+        ? <Empty>{t("Chưa có kết nối GitHub chung. Nhờ quản trị tích hợp thêm ở Cài đặt chung › Kết nối.")}</Empty> : (
           <form className="grid gap-2 text-sm sm:grid-cols-[minmax(0,1fr)_auto]" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
             <select className="input" value={current} onChange={(e) => setPicked(e.target.value)} aria-label={t("Kết nối")}>
               <option value="">{t("Chưa chọn")}</option>

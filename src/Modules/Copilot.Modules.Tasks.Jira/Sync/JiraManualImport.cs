@@ -44,7 +44,7 @@ public sealed class JiraManualImport(JiraTransactions tx, JiraClientFactory clie
         var (count, token) = (0, (string?)null);
         do
         {
-            var page = await client.SearchAsync(JiraQuery.Since(jql, null), token, fields, PageSize, ct);
+            var page = await client.SearchAsync(JiraQuery.Since(jql, null, TimeZoneInfo.Utc), token, fields, PageSize, ct);
             foreach (var raw in page.Issues)
             {
                 await runner.ApplyAsync(client, connection, raw, false, tally, ct);

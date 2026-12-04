@@ -1,13 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { api, errorMessage, type ProjectField, type TaskItem } from "@copilot/client";
-import { Card, ErrorBox, t, useWorkspaceId } from "@copilot/ui";
+import { Card, cx, ErrorBox, t, useWorkspaceId } from "@copilot/ui";
 import { EDITABLE_KINDS, useFields, useInvalidateItems, usePeople, useSetFieldValue } from "./taskData";
 import { useSprints } from "./SprintData";
 import { ViewFieldCell } from "./ViewFieldCell";
-import { CONTROL, PropertyRow } from "./task/PropertyRow";
+import { CONTROL, PROPERTY_GRID, PropertyRow, VALUE_TEXT } from "./task/PropertyRow";
 
-const SHOWN = new Set<string>([...EDITABLE_KINDS, "sub_issues_progress"]);
+const SHOWN = new Set<string>(EDITABLE_KINDS);
 
 export function TaskFieldRows({ item, projectId, canWrite, skip }: { item: TaskItem; projectId: string; canWrite: boolean; skip: (f: ProjectField) => boolean }) {
   const { fields } = useFields(projectId);
@@ -24,8 +24,10 @@ function FieldRow({ item, field, projectId, canWrite, sprints, name }: {
   const set = useSetFieldValue(projectId);
   return (
     <PropertyRow label={field.name} error={set.error ? errorMessage(set.error) : null}>
-      <ViewFieldCell item={item} field={field} sprints={sprints} canWrite={canWrite && !set.isPending} name={name} className="h-8"
-        onSet={(value) => set.mutate({ itemId: item.id, fieldId: field.id, value })} />
+      <div className="flex h-8 w-full items-center">
+        <ViewFieldCell item={item} field={field} sprints={sprints} canWrite={canWrite && !set.isPending} name={name} control={CONTROL}
+          onSet={(value) => set.mutate({ itemId: item.id, fieldId: field.id, value })} />
+      </div>
     </PropertyRow>
   );
 }
@@ -72,15 +74,17 @@ export function SubIssues({ item, projectId, canWrite }: { item: TaskItem; proje
   const free = all.filter((i) => !i.parentId && i.id !== item.id && i.id !== item.parentId);
   if (children.length === 0 && !canWrite) return null;
   const done = children.filter((c) => c.statusCategory === "done").length;
-  const title = (
-    <span className="flex items-center gap-2">
-      {t("Sub-issue")}<span className="text-xs font-normal text-fg-subtle">{done}/{children.length}</span>
-      {children.length > 0 && <span className="h-1.5 w-16 overflow-hidden rounded-full bg-surface-2"><span className="block h-full bg-primary" style={{ width: `${(done / children.length) * 100}%` }} /></span>}
-    </span>
-  );
   return (
-    <Card title={title}>
+    <Card title={t("Sub-issue")}>
       <ErrorBox error={parent.error ? errorMessage(parent.error) : null} />
+      <div data-pc="props" className={PROPERTY_GRID}>
+        <PropertyRow label={t("Tiến độ")}>
+          <div data-pc="text" className={cx(VALUE_TEXT, "gap-2")}>
+            <span>{done}/{children.length}</span>
+            {children.length > 0 && <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2"><span className="block h-full bg-primary" style={{ width: `${(done / children.length) * 100}%` }} /></span>}
+          </div>
+        </PropertyRow>
+      </div>
       {children.length > 0 && (
         <ul className="mb-2 space-y-1 text-sm">
           {children.map((c) => (

@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
-import { ArrowDown, ArrowRight, ListChecks, MessageSquare } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { t } from "@copilot/ui";
-import { chatHref, taskHref } from "./Parts";
+import { chatHref, signupHref, taskHref } from "./Parts";
+import { TaskPreview } from "./TaskPreview";
 import { Words } from "./Words";
 
 export function Hero() {
@@ -24,29 +24,21 @@ export function Hero() {
           {t("Copilot Chat trả lời từ tài liệu của đội, gọi công cụ và chạy agent có người duyệt. Copilot Task giữ sprint, PR, release và báo cáo ở một chỗ. Dùng model bạn chọn, dữ liệu ở lại máy chủ của bạn.")}
         </p>
         <div className="mt-9 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row" data-intro-fade>
-          <a href={chatHref} data-cta="hero-chat" className="btn-l btn-solid">{t("Mở chat")} <ArrowRight size={16} /></a>
-          <a href={taskHref} data-cta="hero-task" className="btn-l btn-line">{t("Mở task")} <ArrowRight size={16} /></a>
+          <a href={signupHref} data-cta="hero-start" className="btn-l btn-solid">{t("Bắt đầu")} <ArrowRight size={16} /></a>
+          <a href={chatHref} data-cta="hero-chat" className="btn-l btn-line">{t("Mở chat")}</a>
+          <a href={taskHref} data-cta="hero-task" className="btn-l btn-line">{t("Mở task")}</a>
         </div>
       </div>
-      <div className="site relative mt-14 grid gap-3 md:mt-20 md:grid-cols-2" data-intro-fade>
-        <Pick href="#chat" icon={<MessageSquare size={18} />} name="Copilot Chat" text={t("Trợ lý AI có tri thức, công cụ và agent.")} tags={[t("Tri thức"), t("Công cụ"), "Agent", "MCP"]} />
-        <Pick href="#task" icon={<ListChecks size={18} />} name="Copilot Task" text={t("Quản lý task theo sprint, từ Jira tới PR, release và báo cáo.")} tags={["Sprint", "Jira", "PR", "Release", "PDF"]} />
+      <div className="site relative mt-14 md:mt-20" data-intro-fade>
+        <div className="rounded-xl border border-line bg-surface/60 p-1.5 shadow-[0_24px_80px_-32px_rgb(0_0_0/.45)] sm:p-2">
+          <div className="flex items-center gap-1.5 px-2 pb-2 pt-1" aria-hidden>
+            <span className="size-2.5 rounded-full bg-fg-subtle/40" /><span className="size-2.5 rounded-full bg-fg-subtle/40" /><span className="size-2.5 rounded-full bg-fg-subtle/40" />
+            <span className="mx-auto truncate rounded-md border border-line bg-bg/60 px-3 py-0.5 font-mono text-[11px] text-fg-subtle">/tasks/</span>
+          </div>
+          <TaskPreview />
+        </div>
       </div>
     </section>
-  );
-}
-
-function Pick({ href, icon, name, text, tags }: { href: string; icon: ReactNode; name: string; text: string; tags: string[] }) {
-  return (
-    <a href={href} className="lcard group flex flex-col gap-4 p-6 text-left transition-colors hover:border-fg-subtle sm:p-7">
-      <div className="flex items-center gap-3">
-        <span className="grid size-9 place-items-center rounded-md bg-primary/15 text-accent">{icon}</span>
-        <span className="text-lg font-medium tracking-[-0.02em]">{name}</span>
-        <ArrowDown size={16} className="ml-auto text-fg-subtle transition-colors group-hover:text-fg" />
-      </div>
-      <p className="text-sm text-fg-muted">{text}</p>
-      <div className="flex flex-wrap gap-1.5">{tags.map((x) => <span key={x} className="chip">{x}</span>)}</div>
-    </a>
   );
 }
 

@@ -2,9 +2,9 @@ import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bot, Play } from "lucide-react";
 import { api, errorMessage } from "@copilot/client";
-import { Card, Empty, ErrorBox, PageHeader, RelTime, Skeleton, StatusBadge, t } from "@copilot/ui";
+import { Card, Empty, ErrorBox, PageHeader, RelTime, Skeleton, StatusBadge, t, useSession } from "@copilot/ui";
 import { BotChat } from "./ChatWidget";
-import { isProjectAdmin } from "./features";
+import { isIntegrationsAdmin, isProjectAdmin } from "./features";
 import { Markdown } from "./Markdown";
 import { useProject } from "./ProjectScope";
 import { botKinds } from "./ProjectSettingsBot";
@@ -14,11 +14,12 @@ const label = (kind: string) => t(botKinds.find((k) => k.key === kind)?.label ??
 
 export function BotPage() {
   const project = useProject();
+  const { me } = useSession();
   return (
     <div className="page">
       <div className="page-body">
-      <PageHeader title={t("BOT")} actions={isProjectAdmin(project.myRole) && (
-        <Link to="/p/$projectId/settings/$section" params={{ projectId: project.id, section: "bot" }} className="btn-ghost">{t("Cài đặt BOT")}</Link>
+      <PageHeader title={t("BOT")} actions={isProjectAdmin(project.myRole) && isIntegrationsAdmin(me) && (
+        <Link to="/settings/$section" params={{ section: "bot" }} search={{ project: project.id }} className="btn-ghost">{t("Cài đặt BOT")}</Link>
       )}>
         {t("BOT của {name} chạy bằng provider AI của project, đọc và cập nhật task qua plugin task.", { name: project.name })}
       </PageHeader>

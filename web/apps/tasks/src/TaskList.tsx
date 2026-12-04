@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { api, errorMessage, errorReason, type ProjectItemGroup, type ProjectView, type TaskItem } from "@copilot/client";
+import { api, errorMessage, errorReason, type ProjectField, type ProjectItemGroup, type ProjectView, type TaskItem, type TaskPerson, type TaskSprint } from "@copilot/client";
 import { Empty, ErrorBox, Skeleton, t, useWorkspaceId } from "@copilot/ui";
 import { useProject } from "./ProjectScope";
 import { isProjectAdmin } from "./features";
@@ -8,6 +8,8 @@ import { readStored, useFields, useInvalidateItems, usePeople, useSetFieldValue,
 import { iterationField, iterationsOf, usePatchItem, useSprints, type ItemPatch } from "./SprintData";
 import { SprintBar } from "./SprintBar";
 import { ViewFilterBar } from "./ViewFilterBar";
+import type { FilterSection } from "./ListFilterBar";
+import { useListFilter } from "./listFilter";
 import { ViewTable } from "./ViewTable";
 import { ViewBoard } from "./ViewBoard";
 import { RoadmapView } from "./RoadmapView";
@@ -46,22 +48,22 @@ export function TaskList({ viewId, activeId }: { viewId?: string; activeId?: str
 
 function ViewBody({ view, admin, canWrite, activeId }: { view: ProjectView; admin: boolean; canWrite: boolean; activeId?: string }) {
   const project = useProject();
-  const [search, setSearch] = useState("");
+  const { filter } = useListFilter();
   const { fields, error: fieldError } = useFields(project.id);
   const { sprints } = useSprints(project.id);
-  const { name } = usePeople();
-  const { query, groups } = useViewItems(project.id, view.id);
+  const { people, name } = usePeople();
+  const { query, groups } = useViewItems(project.id, view.id, filter);
   const set = useSetFieldValue(project.id);
   const patch = usePatchItem();
   const iteration = iterationField(fields);
-  const shown = filterGroups(groups, search);
+  const sections = useViewSections(fields, sprints, people, groups);
   const onSet = (item: TaskItem, fieldId: string, value: FieldInput) => set.mutate({ itemId: item.id, fieldId, value });
   const onPatch = (item: TaskItem, p: ItemPatch) => patch.mutate({ item, patch: p });
   const writeError = set.error ?? patch.error;
-  const common = { projectId: project.id, view, groups: shown, fields, activeId, canWrite, name, onSet };
+  const common = { projectId: project.id, view, groups, fields, activeId, canWrite, name, onSet };
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <ViewFilterBar projectId={project.id} view={view} fields={fields} admin={admin} search={search} onSearch={setSearch} />
+      <ViewFilterBar projectId={project.id} view={view} fields={fields} admin={admin} sections={sections} />
       {iteration && <SprintBar projectId={project.id} field={iteration} iterations={iterationsOf(sprints, iteration)} />}
       {canWrite && <NewTask />}
       <ErrorBox error={query.error ? errorMessage(query.error) : fieldError ? errorMessage(fieldError) : null} />
@@ -73,10 +75,19 @@ function ViewBody({ view, admin, canWrite, activeId }: { view: ProjectView; admi
   );
 }
 
-function filterGroups(groups: ProjectItemGroup[], search: string): ProjectItemGroup[] {
-  const needle = search.trim().toLowerCase();
-  if (!needle) return groups;
-  return groups.map((g) => ({ ...g, items: g.items.filter((v) => v.item && `${v.item.key} ${v.item.title}`.toLowerCase().includes(needle)) }));
+function useViewSections(fields: ProjectField[], sprints: TaskSprint[], people: TaskPerson[], groups: ProjectItemGroup[]): FilterSection[] {
+  const seen = useRef(new Set<string>());
+  for (const g of groups) for (const v of g.items) for (const l of v.item?.labels ?? []) seen.current.add(l);
+  const named = (name: string) => fields.find((f) => f.name.toLowerCase() === name)?.options.map((o) => ({ id: o.name, label: o.name })) ?? [];
+  const iteration = iterationField(fields);
+  return [
+    { key: "status", label: t("Trạng thái"), options: fields.find((f) => f.kind === "status")?.options.map((o) => ({ id: o.name, label: o.name })) ?? [] },
+    { key: "assignee", label: t("Người làm"), options: people.map((p) => ({ id: p.id, label: p.displayName || p.email || p.id.slice(0, 8) })) },
+    { key: "priority", label: t("Độ ưu tiên"), options: named("priority") },
+    { key: "label", label: t("Nhãn"), options: [...seen.current].sort().map((l) => ({ id: l, label: l })) },
+    { key: "iteration", label: t("Iteration"), options: iteration ? [{ id: "current", label: t("Iteration hiện tại") }, ...iterationsOf(sprints, iteration).map((s) => ({ id: s.id, label: s.name }))] : [] },
+    { key: "type", label: t("Loại"), options: named("type") },
+  ];
 }
 
 function NewTask() {
