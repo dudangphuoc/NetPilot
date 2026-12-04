@@ -58,6 +58,8 @@ service TasksService {
   rpc DuplicateTaskProject(DuplicateTaskProjectRequest) returns (DuplicateTaskProjectResponse);
   // Saves the project as a template of the caller (needs admin); CreateTaskProject.user_template_id uses it.
   rpc SaveProjectAsTemplate(SaveProjectAsTemplateRequest) returns (SaveProjectAsTemplateResponse);
+  // Deletes a user template of the caller; builtin templates cannot be deleted.
+  rpc DeleteProjectTemplate(DeleteProjectTemplateRequest) returns (DeleteProjectTemplateResponse);
   // Insights (D24) need the read role in the project.
   rpc GetProjectBurnup(GetProjectBurnupRequest) returns (GetProjectBurnupResponse);
   rpc GetIterationProgress(GetIterationProgressRequest) returns (GetIterationProgressResponse);
@@ -792,6 +794,12 @@ message SaveProjectAsTemplateRequest {
 message SaveProjectAsTemplateResponse {
   TaskProjectTemplate template = 1;
 }
+
+message DeleteProjectTemplateRequest {
+  string template_id = 1;
+}
+
+message DeleteProjectTemplateResponse {}
 
 message ListTaskProjectTemplatesResponse {
   repeated TaskProjectTemplate templates = 1;

@@ -11,6 +11,9 @@ public static partial class TemplatesSql
     public static partial Task UserTemplateInsertAsync(this IWriteSession db, Guid id, Guid ownerUserId, string name, Guid sourceProjectId,
         DateTimeOffset now, CancellationToken ct);
 
+    [SqlQuery("Tasks/UserTemplateDelete.sql")]
+    public static partial Task UserTemplateDeleteAsync(this IWriteSession db, Guid id, Guid ownerUserId, CancellationToken ct);
+
     [SqlQuery("Tasks/UserTemplateGet.sql")]
     public static partial Task<UserTemplateRow?> UserTemplateGetAsync(this IReadSession db, Guid id, Guid ownerUserId, CancellationToken ct);
 

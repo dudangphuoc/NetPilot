@@ -34,6 +34,12 @@ public sealed class TasksGrpcService(IMediator mediator, TaskEventHub hub) : V1.
     public override async Task<V1.SaveProjectAsTemplateResponse> SaveProjectAsTemplate(V1.SaveProjectAsTemplateRequest r, ServerCallContext context) =>
         new() { Template = Template(await mediator.Send(new SaveProjectAsTemplateCommand(Project(r.ProjectId), r.Name), context.CancellationToken)) };
 
+    public override async Task<V1.DeleteProjectTemplateResponse> DeleteProjectTemplate(V1.DeleteProjectTemplateRequest r, ServerCallContext context)
+    {
+        await mediator.Send(new DeleteProjectTemplateCommand(ProtoIds.Parse(r.TemplateId, "template_id")), context.CancellationToken);
+        return new V1.DeleteProjectTemplateResponse();
+    }
+
     public override async Task<V1.GetTaskProjectResponse> GetTaskProject(V1.GetTaskProjectRequest r, ServerCallContext context) =>
         new() { Project = TaskProjectProto.From(await mediator.Query(new GetTaskProjectQuery(Project(r.ProjectId)), context.CancellationToken)) };
 
